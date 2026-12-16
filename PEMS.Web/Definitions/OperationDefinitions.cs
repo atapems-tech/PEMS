@@ -32,12 +32,22 @@ public sealed class OperationCatalog
 {
     private readonly Dictionary<(string Model, string Action), OperationRegistration> _operations = new();
 
-    /// <summary>Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>.</summary>
+    /// <summary>
+    /// Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>. SCRUM-1319 (G-NF): a scan of the product (the assembly of the
+    /// attribute) also takes the operations of the named-function home, the public methods marked so of its module classes (<see cref="EngineRegistrations.ModuleClassTypes"/>);
+    /// each is run on the class itself, which the home registers.
+    /// </summary>
     public static OperationCatalog Scan(params Assembly[] assemblies)
     {
         var catalog = new OperationCatalog();
-        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface))
-            foreach (var method in type.GetMethods())
+        var home = assemblies.Contains(typeof(PemsOperationAttribute).Assembly)
+            ? EngineRegistrations.ModuleClassTypes(typeof(OperationCatalog).Assembly, EngineRegistrations.FunctionNamespace).Where(EngineRegistrations.HasOperations)
+            : Enumerable.Empty<Type>();
+        var declaring = assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface)
+            .Select(t => (Type: t, Methods: t.GetMethods()))
+            .Concat(home.Select(t => (Type: t, Methods: t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))));
+        foreach (var (type, methods) in declaring)
+            foreach (var method in methods)
                 if (method.GetCustomAttribute<PemsOperationAttribute>() is { } attr)
                 {
                     if (catalog._operations.ContainsKey((attr.Model, attr.Action))) throw new InvalidOperationException($"The operation '{attr.Model}.{attr.Action}' is declared twice.");
@@ -66,8 +76,16 @@ public sealed class OperationCatalog
 /// <c>context:employeeId|roles|userName|culture|ip|userAgent|userId|disciplineId</c>; a parameter without an entry reads the field of the same name). A parameter that is a record (an "actor") is built from the context by the names of its
 /// constructor parameters. The method's answer <c>(bool Success, string? Error)</c>, <c>bool</c> or none is turned into the outcome of the action; a refusal shows the service's own message.
 /// </summary>
-public sealed class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : IActionHandler
+public sealed class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>SCRUM-1283: the gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        if (catalog.Get(EntityJson.Str(invocation.Parameters?["model"]), EntityJson.Str(invocation.Parameters?["action"])) is not { } op) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
+    }
+
     public string Key => "operation.invoke";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -78,7 +96,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     }
 
     /// <summary>SCRUM-635: the upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
-    private static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
+    internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
     {
         ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv, ["pdf"] = UploadProfile.Pdf, ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
     };
@@ -194,9 +212,9 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <summary>
     /// The access-control decision of the old controllers, as a setting of the action: <c>guard: { resource, action, resourceId, mode }</c>. It asks IAccessControlService (scope + separation of duties,
     /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict" (the
-    /// ProtectedActionGuard of procurement) stops everything except an explicit allow, and a user without identity. Null = the action may go on.
+    /// ProtectedActionGuard of procurement) stops everything except an explicit allow, and a user without identity. Null = the action may go on. SCRUM-1321: function.call asks the same guard.
     /// </summary>
-    private static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId, CancellationToken ct)
+    internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId, CancellationToken ct)
     {
         var access = services.GetRequiredService<PEMS.Application.Interfaces.IAccessControlService>();
         var resource = EntityJson.Str(guard["resource"])!;
@@ -272,6 +290,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         return (ok, error, args);
     }
 
+    /// <summary>SCRUM-1272: a result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
+    private static TranslatableText WithFa(TranslatableText text, object answer) =>
+        answer.GetType().GetProperty("MessageFa")?.GetValue(answer) is string fa && fa.Length > 0 ? text.With("fa", fa) : text;
+
     private static TranslatableText ResultMessage(IServiceProvider services, (bool Success, string? Error, object?[] Args) result)
     {
         var key = result.Error ?? "The operation was refused.";
@@ -290,8 +312,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var op = catalog.Get(EntityJson.Str(invocation.Parameters?["model"]), EntityJson.Str(invocation.Parameters?["action"]));
         if (op is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
         using var scope = ActionScope.Open(scopes);
-        if (!await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(op.Permission, invocation.Roles, ct)
-            || op.Roles.Count > 0 && !invocation.Roles.Any(r => op.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)))      // SCRUM-773: an operation may also name the roles that can run it
+        if (!await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct))      // SCRUM-773: an operation may also name the roles that can run it; SCRUM-1283: the gate MayAsync asks
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
 
         // SCRUM-781: fields that must be ticked (a confirmation), then a precondition operation of a service (entitlement, state) that must succeed
@@ -456,7 +477,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
             _ when answer is not null && SecretOf(scope.ServiceProvider, answer) is { } secret => ActionOutcome.Revealed(secret),
             _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
-            _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : ResultMessage(scope.ServiceProvider, result), returned: ReturnedOf(answer)) : ActionOutcome.Refused(ResultMessage(scope.ServiceProvider, result)),
+            _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(scope.ServiceProvider, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(scope.ServiceProvider, result), answer)),
             _ => ActionOutcome.Done()
         };
         if (outcome.Ok && sectionPlan is not null)

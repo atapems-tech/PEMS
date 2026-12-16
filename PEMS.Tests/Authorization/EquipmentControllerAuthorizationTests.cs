@@ -48,6 +48,12 @@ public class EquipmentControllerAuthorizationTests
             AssignFoundationCalled = true;
             return Task.FromResult<(bool, string?)>((true, null));
         }
+
+        public Task<(bool Success, string? Error)> UpdateDetailsAsync(
+            int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
+            string? manufacturer, string? model, string? status, string? area, string? pidNumber,
+            int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? description, string? currentUserName)
+            => Task.FromResult<(bool, string?)>((true, null));
     }
 
 
@@ -92,7 +98,7 @@ public class EquipmentControllerAuthorizationTests
     public async Task AssignFoundationOperation_CallsTheService()
     {
         var spy = new SpyEquipmentService();
-        var ops = new PEMS.Web.Services.ReliabilityRegisterOperations(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
 
         var result = await ops.AssignFoundationAsync(1);
 

@@ -1,0 +1,714 @@
+{
+  "kind": "screen",
+  "key": "core.qc-itp-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ITP details",
+    "fa": "جزئیات ITP"
+  },
+  "description": {
+    "en": "ITP details",
+    "fa": "جزئیات ITP"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "qc-itp-details",
+      "origin": {
+        "kind": "page",
+        "key": "qc-itp-details"
+      }
+    },
+    "pages": {
+      "qc-itp-details": {
+        "version": 1,
+        "title": {
+          "en": "ITP details",
+          "fa": "جزئیات ITP"
+        },
+        "description": {
+          "en": "ITP details",
+          "fa": "جزئیات ITP"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "qc-itp-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "itp-record",
+                  "fields": [
+                    {
+                      "key": "itpNumber",
+                      "label": {
+                        "en": "ITP",
+                        "fa": "ITP"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "revision",
+                      "label": {
+                        "en": "Revision",
+                        "fa": "ویرایش"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
+                    },
+                    {
+                      "key": "equipment",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      }
+                    },
+                    {
+                      "key": "package",
+                      "label": {
+                        "en": "Procurement package",
+                        "fa": "پکیج"
+                      },
+                      "hrefTemplate": "/p/procurement-package-details?id={{packageId}}"
+                    },
+                    {
+                      "key": "contract",
+                      "label": {
+                        "en": "Contract",
+                        "fa": "قرارداد"
+                      },
+                      "hrefTemplate": "/p/contract-details?id={{contractId}}"
+                    },
+                    {
+                      "key": "referenceCodeStandard",
+                      "label": {
+                        "en": "Reference code / standard",
+                        "fa": "کد / استاندارد مرجع"
+                      }
+                    },
+                    {
+                      "key": "approvedDate",
+                      "label": {
+                        "en": "Approved",
+                        "fa": "تأیید"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-itp-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/qc-itp-approve?id={{params.id}}",
+                      "text": {
+                        "en": "Approve and activate",
+                        "fa": "تأیید و فعال‌سازی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
+                      "text": {
+                        "en": "Add a line item",
+                        "fa": "افزودن ردیف"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/qc-itps",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "lines",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "lines",
+                  "title": {
+                    "en": "Line items",
+                    "fa": "ردیف‌ها"
+                  },
+                  "url": "/d/qc-itp-line-items?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "sequenceNo",
+                      "header": {
+                        "en": "#",
+                        "fa": "#"
+                      },
+                      "width": 60,
+                      "type": "number"
+                    },
+                    {
+                      "key": "activity",
+                      "header": {
+                        "en": "Activity",
+                        "fa": "فعالیت"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 140
+                    },
+                    {
+                      "key": "inspectionCategory",
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "acceptanceCriteria",
+                      "header": {
+                        "en": "Acceptance criteria",
+                        "fa": "معیار پذیرش"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "responsibleParty",
+                      "header": {
+                        "en": "Responsible",
+                        "fa": "مسئول"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "status",
+                      "width": 100
+                    },
+                    {
+                      "key": "notifiedDate",
+                      "header": {
+                        "en": "Notified",
+                        "fa": "اعلان"
+                      },
+                      "width": 110,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "notify",
+                          "label": {
+                            "en": "Notify hold point",
+                            "fa": "اعلان Hold Point"
+                          },
+                          "url": "/a/qc-itp-notify-hold-point",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Record the hold point notice?",
+                            "fa": "اعلان ثبت شود؟"
+                          }
+                        },
+                        {
+                          "key": "inspect",
+                          "label": {
+                            "en": "Record inspection",
+                            "fa": "ثبت بازرسی"
+                          },
+                          "url": "/f/qc-itp-perform-inspection?lineItemId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "qc-itp-add-line-item": {
+        "version": 1,
+        "title": {
+          "en": "Add an ITP line item",
+          "fa": "افزودن ردیف ITP"
+        },
+        "description": {
+          "en": "Add an ITP line item",
+          "fa": "افزودن ردیف ITP"
+        },
+        "payload": {
+          "id": "qc-itp-add-line-item",
+          "title": {
+            "en": "Add an ITP line item",
+            "fa": "افزودن ردیف ITP"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "qc-itp-add-line-item",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "itpId",
+              "label": {
+                "en": "ITP id",
+                "fa": "شناسه ITP"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "activity",
+              "label": {
+                "en": "Activity",
+                "fa": "فعالیت"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            },
+            {
+              "name": "qcDisciplineId",
+              "label": {
+                "en": "QC discipline",
+                "fa": "دیسیپلین QC"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "qc-discipline-options"
+            },
+            {
+              "name": "inspectionCategory",
+              "label": {
+                "en": "Inspection category",
+                "fa": "دسته بازرسی"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "H",
+                  "label": {
+                    "en": "H - Hold",
+                    "fa": "H - توقف"
+                  }
+                },
+                {
+                  "value": "W",
+                  "label": {
+                    "en": "W - Witness",
+                    "fa": "W - شاهد"
+                  }
+                },
+                {
+                  "value": "R",
+                  "label": {
+                    "en": "R - Review",
+                    "fa": "R - بازبینی"
+                  }
+                },
+                {
+                  "value": "S",
+                  "label": {
+                    "en": "S - Surveillance",
+                    "fa": "S - نظارت"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "acceptanceCriteria",
+              "label": {
+                "en": "Acceptance criteria",
+                "fa": "معیار پذیرش"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "referenceCodeStandard",
+              "label": {
+                "en": "Reference code / standard",
+                "fa": "کد / استاندارد مرجع"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "responsibleParty",
+              "label": {
+                "en": "Responsible party",
+                "fa": "مسئول"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
+      "qc-itp-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve and activate the ITP",
+          "fa": "تأیید و فعال‌سازی ITP"
+        },
+        "description": {
+          "en": "Approve and activate the ITP",
+          "fa": "تأیید و فعال‌سازی ITP"
+        },
+        "payload": {
+          "id": "qc-itp-approve",
+          "title": {
+            "en": "Approve and activate the ITP",
+            "fa": "تأیید و فعال‌سازی ITP"
+          },
+          "submitLabel": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "actionKey": "qc-itp-approve",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "qc-itp-perform-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Record an inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "description": {
+          "en": "Record an inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "qc-itp-perform-inspection",
+          "title": {
+            "en": "Record an inspection",
+            "fa": "ثبت بازرسی"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "qc-itp-perform-inspection",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "lineItemId",
+              "label": {
+                "en": "Line item id",
+                "fa": "شناسه ردیف"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "result",
+              "label": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Acceptable",
+                  "label": {
+                    "en": "Acceptable",
+                    "fa": "قابل قبول"
+                  }
+                },
+                {
+                  "value": "Reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  }
+                },
+                {
+                  "value": "Warning",
+                  "label": {
+                    "en": "Warning",
+                    "fa": "هشدار"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "inspector",
+              "label": {
+                "en": "Inspector",
+                "fa": "بازرس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "qc-discipline-options": {
+        "version": 1,
+        "title": {
+          "en": "QC DisciplineOptions",
+          "fa": "QC DisciplineOptions"
+        },
+        "description": {
+          "en": "QC DisciplineOptions",
+          "fa": "QC DisciplineOptions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "QCDiscipline",
+            "value": "QCDisciplineId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "qc-itp-head": {
+        "version": 1,
+        "title": {
+          "en": "QC ItpHead",
+          "fa": "QC ItpHead"
+        },
+        "description": {
+          "en": "QC ItpHead",
+          "fa": "QC ItpHead"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-itp",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "qc-itp-line-items": {
+        "version": 1,
+        "title": {
+          "en": "QC ItpLineItems",
+          "fa": "QC ItpLineItems"
+        },
+        "description": {
+          "en": "QC ItpLineItems",
+          "fa": "QC ItpLineItems"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-itp-line-items",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "qc-itp-add-line-item": {
+        "version": 1,
+        "title": {
+          "en": "Add ITP line item",
+          "fa": "افزودن ردیف ITP"
+        },
+        "description": {
+          "en": "Add ITP line item",
+          "fa": "افزودن ردیف ITP"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-itp-add-line-item",
+            "args": {
+              "itpId": "field:itpId",
+              "activity": "field:activity",
+              "qcDisciplineId": "field:qcDisciplineId",
+              "inspectionCategory": "field:inspectionCategory",
+              "acceptanceCriteria": "field:acceptanceCriteria",
+              "referenceCodeStandard": "field:referenceCodeStandard",
+              "responsibleParty": "field:responsibleParty"
+            }
+          },
+          "success": {
+            "en": "Line item added.",
+            "fa": "ردیف اضافه شد."
+          },
+          "redirect": "/p/qc-itp-details?id={itpId}"
+        }
+      },
+      "qc-itp-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve and activate ITP",
+          "fa": "تأیید و فعال‌سازی ITP"
+        },
+        "description": {
+          "en": "Approve and activate ITP",
+          "fa": "تأیید و فعال‌سازی ITP"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-itp-approve",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "ITP approved and activated.",
+            "fa": "ITP تایید و فعال شد."
+          },
+          "redirect": "/p/qc-itp-details?id={id}"
+        }
+      },
+      "qc-itp-notify-hold-point": {
+        "version": 1,
+        "title": {
+          "en": "Notify hold point",
+          "fa": "اعلان نقطه توقف"
+        },
+        "description": {
+          "en": "Notify hold point",
+          "fa": "اعلان نقطه توقف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-itp-notify-hold-point",
+            "args": {
+              "lineItemId": "field:lineItemId"
+            }
+          },
+          "success": {
+            "en": "Notice recorded.",
+            "fa": "اعلان ثبت شد."
+          },
+          "redirect": "/p/qc-itps",
+          "redirectBack": true
+        }
+      },
+      "qc-itp-perform-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Record inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "description": {
+          "en": "Record inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-itp-perform-inspection",
+            "args": {
+              "lineItemId": "field:lineItemId",
+              "result": "field:result",
+              "inspector": "field:inspector",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Inspection recorded. If it failed, consider raising an NCR for this row.",
+            "fa": "بازرسی ثبت شد. در صورت ناموفق بودن، ثبت یک NCR برای این ردیف توصیه می‌شود."
+          },
+          "redirect": "/p/qc-itps"
+        }
+      }
+    }
+  }
+}

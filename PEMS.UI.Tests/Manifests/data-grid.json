@@ -128,25 +128,105 @@
                       "null"
                     ]
                   },
+                  "permission": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "icon": {
                     "type": [
                       "string",
                       "null"
                     ]
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
                   }
                 },
                 "required": [
                   "key",
-                  "label",
                   "url"
                 ],
                 "additionalProperties": false
               }
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "iconOff": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subtitleKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tones": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "icons": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "showAvatar": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hideZero": {
+              "type": "boolean"
+            },
+            "inlineActions": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
+            },
+            "revealOnHover": {
+              "type": "boolean"
+            },
+            "overdueField": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
-            "key",
-            "header"
+            "key"
           ],
           "additionalProperties": false
         }
@@ -353,6 +433,20 @@
               }
             ]
           },
+          "selectRows": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
           "selectAllMatching": {
             "oneOf": [
               {
@@ -410,6 +504,20 @@
             ]
           },
           "more": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "summary": {
             "oneOf": [
               {
                 "type": "string"
@@ -492,28 +600,78 @@
                 }
               }
             ]
+          },
+          "all": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "resetColumns": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "first": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "last": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "showing": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           }
         },
-        "required": [
-          "search",
-          "columns",
-          "density",
-          "compact",
-          "comfortable",
-          "export",
-          "views",
-          "saveView",
-          "viewName",
-          "loading",
-          "empty",
-          "error",
-          "rows",
-          "selected",
-          "selectAllMatching",
-          "clearSelection",
-          "filter",
-          "delete"
-        ],
         "additionalProperties": false
       },
       "pageSize": {
@@ -539,6 +697,18 @@
       },
       "density": {
         "type": "string"
+      },
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "size": {
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "selectable": {
         "type": "boolean"
@@ -590,6 +760,21 @@
             },
             "tone": {
               "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overflow": {
+              "type": "boolean"
+            },
+            "whenParam": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -617,7 +802,381 @@
           "null"
         ]
       },
-      "pageClass": {
+      "emphasisField": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "keys": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "command": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "href": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "fit": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "facets": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "dockLinks": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "nav": {
+            "type": "string"
+          },
+          "icons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false
+      },
+      "settings": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "previewUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "titleField": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paneActions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "pane": {
+            "type": "string"
+          },
+          "markReadAction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "markRead": {
+            "type": "boolean"
+          },
+          "confirmAction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "pageSizes": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
+            }
+          },
+          "texts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "settings": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "readingPane": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "paneOff": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "paneSide": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "markRead": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "confirm": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "shortcuts": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "openPage": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "close": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "rowDetail": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "header": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "header"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "toggleLabel": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "columns"
+        ],
+        "additionalProperties": false
+      },
+      "rowToneField": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bulkPosition": {
         "type": [
           "string",
           "null"
@@ -778,5 +1337,35 @@
         "fa": "حذف"
       }
     }
-  }
+  },
+  "settings": [
+    "pageSize",
+    "rowHeight",
+    "height",
+    "density",
+    "variant",
+    "size",
+    "selectable",
+    "css",
+    "fit"
+  ],
+  "inputs": [
+    "id",
+    "url",
+    "idField",
+    "columns",
+    "texts",
+    "bulkActions",
+    "exportUrl",
+    "viewsKey",
+    "emphasisField",
+    "keys",
+    "facets",
+    "dockLinks",
+    "settings",
+    "rowDetail",
+    "rowToneField",
+    "bulkPosition",
+    "attributes"
+  ]
 }

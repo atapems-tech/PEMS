@@ -1,0 +1,873 @@
+{
+  "kind": "screen",
+  "key": "erm.dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد ریسک سازمانی",
+    "en": "Enterprise risk dashboard"
+  },
+  "description": {
+    "fa": "جمع‌ها و گروه‌بندی‌های ثبت ریسک، اقدام‌های تیمار و رخدادها.",
+    "en": "Totals and groups of the risk register, treatment actions and events."
+  },
+  "payload": {
+    "screen": {
+      "module": "erm",
+      "slug": "dashboard",
+      "origin": {
+        "kind": "page",
+        "key": "erm-dashboard"
+      }
+    },
+    "pages": {
+      "erm-dashboard": {
+        "version": 1,
+        "title": {
+          "fa": "داشبورد ریسک سازمانی",
+          "en": "Enterprise risk dashboard"
+        },
+        "description": {
+          "fa": "جمع‌ها و گروه‌بندی‌های ثبت ریسک، اقدام‌های تیمار و رخدادها.",
+          "en": "Totals and groups of the risk register, treatment actions and events."
+        },
+        "payload": {
+          "layout": "dashboard-page",
+          "route": "erm-dashboard",
+          "regions": {
+            "kpis": [
+              {
+                "id": "risks",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "ریسک‌ها و فرصت‌های فعال",
+                    "en": "Active risks and opportunities"
+                  },
+                  "icon": "bi-shield-exclamation"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-entries",
+                    "first": true,
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "high",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "ریسک‌های سطح بالا",
+                    "en": "High risks"
+                  },
+                  "icon": "bi-exclamation-triangle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-high",
+                    "first": true,
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "avg-rpn",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "میانگین عدد اولویت",
+                    "en": "Average RPN"
+                  },
+                  "icon": "bi-speedometer2"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-entries",
+                    "first": true,
+                    "map": {
+                      "value": "avgRpn"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "اقدام‌های در جریان",
+                    "en": "Actions in progress"
+                  },
+                  "icon": "bi-list-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-actions-open",
+                    "first": true,
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "progress",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "میانگین پیشرفت اقدام‌های در جریان",
+                    "en": "Average progress of open actions"
+                  },
+                  "icon": "bi-graph-up-arrow"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-actions-open",
+                    "first": true,
+                    "map": {
+                      "value": "avgProgress"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "events",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "رخدادها",
+                    "en": "Events"
+                  },
+                  "icon": "bi-lightning"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-events",
+                    "first": true,
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "loss",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "جمع زیان",
+                    "en": "Total loss"
+                  },
+                  "icon": "bi-cash-stack"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/erm-total-events",
+                    "first": true,
+                    "map": {
+                      "value": "loss"
+                    }
+                  }
+                }
+              }
+            ],
+            "main": [
+              {
+                "id": "heat-risk-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "heat-risk-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 5,
+                      "text": {
+                        "fa": "نقشه‌ی حرارتی ریسک (شدت در احتمال)",
+                        "en": "Risk heat map (severity by probability)"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "heat-risk",
+                "component": "def:entity-matrix",
+                "inputs": {
+                  "id": "heat-risk",
+                  "url": "/d/erm-matrix",
+                  "rowField": "severity",
+                  "columnField": "probability",
+                  "valueField": "count",
+                  "variant": "heatmap",
+                  "bandBy": "product",
+                  "bands": [
+                    {
+                      "from": 10,
+                      "tone": "danger"
+                    },
+                    {
+                      "from": 6,
+                      "to": 9,
+                      "tone": "warning"
+                    },
+                    {
+                      "to": 5,
+                      "tone": "success"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "key": "5",
+                      "label": "5"
+                    },
+                    {
+                      "key": "4",
+                      "label": "4"
+                    },
+                    {
+                      "key": "3",
+                      "label": "3"
+                    },
+                    {
+                      "key": "2",
+                      "label": "2"
+                    },
+                    {
+                      "key": "1",
+                      "label": "1"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "key": "1",
+                      "label": "1"
+                    },
+                    {
+                      "key": "2",
+                      "label": "2"
+                    },
+                    {
+                      "key": "3",
+                      "label": "3"
+                    },
+                    {
+                      "key": "4",
+                      "label": "4"
+                    },
+                    {
+                      "key": "5",
+                      "label": "5"
+                    }
+                  ],
+                  "cellUrl": "/p/erm-entry?entryType=RISK&severity={row}&probability={column}"
+                }
+              },
+              {
+                "id": "heat-opportunity-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "heat-opportunity-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 5,
+                      "text": {
+                        "fa": "نقشه‌ی حرارتی فرصت (منفعت در احتمال)",
+                        "en": "Opportunity heat map (benefit by probability)"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "heat-opportunity",
+                "component": "def:entity-matrix",
+                "inputs": {
+                  "id": "heat-opportunity",
+                  "url": "/d/erm-matrix-opportunity",
+                  "rowField": "severity",
+                  "columnField": "probability",
+                  "valueField": "count",
+                  "variant": "heatmap",
+                  "bandBy": "product",
+                  "bands": [
+                    {
+                      "from": 10,
+                      "tone": "danger"
+                    },
+                    {
+                      "from": 6,
+                      "to": 9,
+                      "tone": "warning"
+                    },
+                    {
+                      "to": 5,
+                      "tone": "success"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "key": "5",
+                      "label": "5"
+                    },
+                    {
+                      "key": "4",
+                      "label": "4"
+                    },
+                    {
+                      "key": "3",
+                      "label": "3"
+                    },
+                    {
+                      "key": "2",
+                      "label": "2"
+                    },
+                    {
+                      "key": "1",
+                      "label": "1"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "key": "1",
+                      "label": "1"
+                    },
+                    {
+                      "key": "2",
+                      "label": "2"
+                    },
+                    {
+                      "key": "3",
+                      "label": "3"
+                    },
+                    {
+                      "key": "4",
+                      "label": "4"
+                    },
+                    {
+                      "key": "5",
+                      "label": "5"
+                    }
+                  ],
+                  "cellUrl": "/p/erm-entry?entryType=OPPORTUNITY&severity={row}&probability={column}"
+                }
+              },
+              {
+                "id": "by-level",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "by-level",
+                  "title": {
+                    "fa": "ریسک‌ها به تفکیک سطح",
+                    "en": "Risks by level"
+                  },
+                  "url": "/d/erm-by-level",
+                  "idField": "level",
+                  "columns": [
+                    {
+                      "key": "level",
+                      "header": {
+                        "fa": "سطح",
+                        "en": "Level"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgRpn",
+                      "header": {
+                        "fa": "میانگین عدد اولویت",
+                        "en": "Average RPN"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "by-type",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "by-type",
+                  "title": {
+                    "fa": "ریسک‌ها و فرصت‌ها",
+                    "en": "Risks and opportunities"
+                  },
+                  "url": "/d/erm-by-type",
+                  "idField": "entryType",
+                  "columns": [
+                    {
+                      "key": "entryType",
+                      "header": {
+                        "fa": "نوع",
+                        "en": "Type"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgRpn",
+                      "header": {
+                        "fa": "میانگین عدد اولویت",
+                        "en": "Average RPN"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ],
+            "middle": [
+              {
+                "id": "by-strategy",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "by-strategy",
+                  "title": {
+                    "fa": "ریسک‌ها به تفکیک راهبرد تیمار",
+                    "en": "Risks by treatment strategy"
+                  },
+                  "url": "/d/erm-by-strategy",
+                  "idField": "strategy",
+                  "columns": [
+                    {
+                      "key": "strategy",
+                      "header": {
+                        "fa": "راهبرد",
+                        "en": "Strategy"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgRpn",
+                      "header": {
+                        "fa": "میانگین عدد اولویت",
+                        "en": "Average RPN"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "actions-by-state",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "actions-by-state",
+                  "title": {
+                    "fa": "اقدام‌های تیمار به تفکیک وضعیت",
+                    "en": "Treatment actions by state"
+                  },
+                  "url": "/d/erm-actions-by-state",
+                  "idField": "actionState",
+                  "columns": [
+                    {
+                      "key": "actionState",
+                      "header": {
+                        "fa": "وضعیت",
+                        "en": "State"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgProgress",
+                      "header": {
+                        "fa": "میانگین پیشرفت",
+                        "en": "Average progress"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "by-unit",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "by-unit",
+                  "title": {
+                    "fa": "ریسک‌ها به تفکیک واحد",
+                    "en": "Risks by unit"
+                  },
+                  "url": "/d/erm-by-unit",
+                  "idField": "unitId",
+                  "columns": [
+                    {
+                      "key": "unitName",
+                      "header": {
+                        "fa": "واحد",
+                        "en": "Unit"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgRpn",
+                      "header": {
+                        "fa": "میانگین عدد اولویت",
+                        "en": "Average RPN"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "actions-by-unit",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "actions-by-unit",
+                  "title": {
+                    "fa": "اقدام‌های تیمار به تفکیک واحد",
+                    "en": "Treatment actions by unit"
+                  },
+                  "url": "/d/erm-actions-by-unit",
+                  "idField": "unitId",
+                  "columns": [
+                    {
+                      "key": "unitName",
+                      "header": {
+                        "fa": "واحد",
+                        "en": "Unit"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "avgProgress",
+                      "header": {
+                        "fa": "میانگین پیشرفت",
+                        "en": "Average progress"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "events-by-risk",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "events-by-risk",
+                  "title": {
+                    "fa": "رخدادها و زیان‌ها به تفکیک ریسک",
+                    "en": "Events and losses by risk"
+                  },
+                  "url": "/d/erm-events-by-risk",
+                  "idField": "entryId",
+                  "columns": [
+                    {
+                      "key": "entryCode",
+                      "header": {
+                        "fa": "ریسک",
+                        "en": "Risk"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "count",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "loss",
+                      "header": {
+                        "fa": "زیان",
+                        "en": "Loss"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ],
+            "side": [
+              {
+                "id": "export-entry",
+                "component": "action-button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "action": "erm-entry-export",
+                  "label": {
+                    "fa": "خروجی: ثبت ریسک‌ها",
+                    "en": "Export: Risk register"
+                  },
+                  "icon": "bi-download"
+                }
+              },
+              {
+                "id": "export-action",
+                "component": "action-button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "action": "erm-action-export",
+                  "label": {
+                    "fa": "خروجی: اقدام‌های تیمار",
+                    "en": "Export: Treatment actions"
+                  },
+                  "icon": "bi-download"
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/erm-entry",
+                      "text": {
+                        "fa": "ثبت ریسک‌ها",
+                        "en": "Risk register"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/erm-action",
+                      "text": {
+                        "fa": "اقدام‌های تیمار",
+                        "en": "Treatment actions"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/erm-event",
+                      "text": {
+                        "fa": "رخدادها و زیان‌ها",
+                        "en": "Events and losses"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/erm-kri",
+                      "text": {
+                        "fa": "شاخص‌های کلیدی ریسک",
+                        "en": "Key risk indicators"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "erm-action-export": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی: اقدام‌های تیمار",
+          "en": "Export: Treatment actions"
+        },
+        "description": {
+          "fa": "فایل اکسل فهرست برای گزارش ماهانه.",
+          "en": "Excel file of the list for the monthly report."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "erm-action-grid",
+            "format": "xlsx",
+            "fileName": "TreatmentActions",
+            "columns": [
+              {
+                "field": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "field": "entryCode",
+                "header": {
+                  "fa": "ریسک",
+                  "en": "Risk"
+                }
+              },
+              {
+                "field": "description",
+                "header": {
+                  "fa": "شرح (انگلیسی)",
+                  "en": "Description (English)"
+                }
+              },
+              {
+                "field": "doer",
+                "header": {
+                  "fa": "انجام‌دهنده",
+                  "en": "Doer"
+                }
+              },
+              {
+                "field": "dueOn",
+                "header": {
+                  "fa": "سررسید",
+                  "en": "Due"
+                }
+              },
+              {
+                "field": "progress",
+                "header": {
+                  "fa": "پیشرفت ٪",
+                  "en": "Progress %"
+                }
+              },
+              {
+                "field": "actionState",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "State"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "erm-entry-export": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی: ثبت ریسک‌ها",
+          "en": "Export: Risk register"
+        },
+        "description": {
+          "fa": "فایل اکسل فهرست برای گزارش ماهانه.",
+          "en": "Excel file of the list for the monthly report."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "erm-entry-grid",
+            "format": "xlsx",
+            "fileName": "RiskRegister",
+            "columns": [
+              {
+                "field": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "field": "unitName",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "field": "entryType",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                }
+              },
+              {
+                "field": "description",
+                "header": {
+                  "fa": "شرح (انگلیسی)",
+                  "en": "Description (English)"
+                }
+              },
+              {
+                "field": "severity",
+                "header": {
+                  "fa": "شدت",
+                  "en": "Severity"
+                }
+              },
+              {
+                "field": "probability",
+                "header": {
+                  "fa": "احتمال",
+                  "en": "Probability"
+                }
+              },
+              {
+                "field": "rpn",
+                "header": {
+                  "fa": "عدد اولویت (شدت در احتمال)",
+                  "en": "RPN (severity x probability)"
+                }
+              },
+              {
+                "field": "level",
+                "header": {
+                  "fa": "سطح",
+                  "en": "Level"
+                }
+              },
+              {
+                "field": "strategy",
+                "header": {
+                  "fa": "راهبرد",
+                  "en": "Strategy"
+                }
+              },
+              {
+                "field": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

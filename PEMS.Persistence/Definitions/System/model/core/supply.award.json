@@ -1,0 +1,198 @@
+{
+  "kind": "model",
+  "key": "supply.award",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم انتخاب برنده",
+    "en": "Award decision"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "award",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-award"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-award",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "AW-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "routeId",
+        "type": "lookup",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "target": "supply-purchase-route"
+      },
+      {
+        "name": "minutesId",
+        "type": "lookup",
+        "title": {
+          "fa": "صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes"
+        },
+        "target": "supply-opening-minutes"
+      },
+      {
+        "name": "committeeDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ کمیسیون",
+          "en": "Committee date"
+        },
+        "required": true
+      },
+      {
+        "name": "decisionId",
+        "type": "lookup",
+        "title": {
+          "fa": "تصمیم کمیسیون",
+          "en": "Committee decision"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "winnerVendorId",
+        "type": "number",
+        "title": {
+          "fa": "برنده",
+          "en": "Winner"
+        }
+      },
+      {
+        "name": "awardAmount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ قرارداد/سفارش",
+          "en": "Award amount"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "reasons",
+        "type": "text",
+        "title": {
+          "fa": "دلایل",
+          "en": "Reasons"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "letterDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ابلاغ برنده",
+          "en": "Award letter date"
+        }
+      },
+      {
+        "name": "signedLetter",
+        "type": "file",
+        "title": {
+          "fa": "نامه‌ی ابلاغ امضاشده",
+          "en": "Signed award letter"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-award-approval"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Tender",
+        "edit": "Supply.Tender",
+        "delete": "Supply.Approve"
+      }
+    },
+    "list": {
+      "page": "/p/supply-awards"
+    },
+    "sources": {
+      "supply-award-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست تصمیم انتخاب برنده",
+          "en": "Award decision list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-award",
+            "fields": [
+              "code",
+              "routeId",
+              "minutesId",
+              "committeeDate",
+              "decisionId",
+              "winnerVendorId",
+              "awardAmount",
+              "letterDate",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "routeIdName",
+                "field": "routeId",
+                "label": "code"
+              },
+              {
+                "name": "minutesIdName",
+                "field": "minutesId",
+                "label": "code"
+              },
+              {
+                "name": "decisionIdName",
+                "field": "decisionId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

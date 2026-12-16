@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.Localization
 @using PEMS.Web.Resources
 @using System.Globalization
+@using PEMS.UI.Abstractions
 @inject IStringLocalizer<SharedResource> Localizer
 @{
     ViewData["Title"] = Localizer["Login_Title"];
@@ -13,105 +14,75 @@
     var englishLoginUrl = Url.Action("SetCulture", "Culture", new { culture = "en", returnUrl = loginUrl });
 }
 
+@* SCRUM-1013: the sign-in page stays a hand-written view (it must work when definitions are broken), built only from library components; texts from the resources (fa+en) *@
 <div class="auth-card-content">
     <div class="login-squircle-badge">
-        <img src="~/images/pems-icon-512.png" alt="PEMS" class="login-squircle-img" />
+        <pems-image src="~/images/pems-icon-512.png" alt="PEMS" css="login-squircle-img" />
     </div>
 
-    <h2 class="login-card-title">@Localizer["Login_Welcome"]</h2>
-    <p class="login-card-subtitle">@Localizer["Login_Subtitle"]</p>
+    <pems-heading level="2" css="login-card-title">@Localizer["Login_Welcome"]</pems-heading>
+    <pems-text css="login-card-subtitle">@Localizer["Login_Subtitle"]</pems-text>
 
-    <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small @(ViewData.ModelState.IsValid ? "d-none" : "")"></div>
+    <pems-validation-summary asp-validation-summary="All" css="py-2 px-3 small @(ViewData.ModelState.IsValid ? "d-none" : "")"></pems-validation-summary>
 
-    <form asp-controller="Account" asp-action="Login" method="post" id="accountLoginForm">
-        <input type="hidden" asp-for="ReturnUrl" />
+    <pems-form asp-controller="Account" asp-action="Login" method="post" id="accountLoginForm">
+        <pems-field asp-for="ReturnUrl" hidden="true" />
 
-        <div class="auth-field-wrapper mb-3">
-            <input asp-for="UserName" class="form-control auth-input-styled" placeholder="@Localizer["Login_UserNamePlaceholder"]" autofocus />
-            <i class="bi bi-person auth-field-icon"></i>
-            <span asp-validation-for="UserName" class="text-danger small d-block mt-1"></span>
-        </div>
+        <pems-field asp-for="UserName" label="@Localizer["Login_UserName"]" label-hidden="true" placeholder="@Localizer["Login_UserNamePlaceholder"]"
+                    icon="bi-person" autocomplete="username" autofocus="true" />
 
-        <div class="auth-field-wrapper mb-3">
-            <input asp-for="Password" id="passwordInput" type="password" class="form-control auth-input-styled" placeholder="@Localizer["Login_PasswordPlaceholder"]" />
-            <i class="bi bi-lock auth-field-icon"></i>
-            <button type="button" class="auth-eye-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
-                <i class="bi bi-eye" id="togglePasswordIcon"></i>
-            </button>
-            <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
-        </div>
+        <pems-field asp-for="Password" kind="FieldKind.Password" label="@Localizer["Login_Password"]" label-hidden="true" placeholder="@Localizer["Login_PasswordPlaceholder"]"
+                    icon="bi-lock" reveal="true" autocomplete="current-password" />
 
         <div class="auth-options-row mb-4">
-            <div class="auth-remember-wrap">
-                <input type="checkbox" asp-for="RememberMe" id="rememberMeCheck" class="auth-custom-check" />
-                <label for="rememberMeCheck" class="auth-check-label">@Localizer["Login_RememberMe"]</label>
-            </div>
-            <a asp-action="ForgotPassword" class="auth-forgot-link">@Localizer["Login_ForgotPassword"]</a>
+            <pems-field asp-for="RememberMe" label="@Localizer["Login_RememberMe"]" />
+            <pems-link asp-action="ForgotPassword" css="auth-forgot-link">@Localizer["Login_ForgotPassword"]</pems-link>
         </div>
 
-        <button type="submit" class="btn btn-pems-submit" id="loginSubmitBtn">
+        <pems-button tone="none" type="submit" css="btn-pems-submit" id="loginSubmitBtn">
             <span id="loginSubmitLabel" data-signing-in="@Localizer["Login_SigningIn"]">
                 <span>@Localizer["Login_SignIn"]</span>
-                <i class="bi @(isRtl ? "bi-box-arrow-in-left" : "bi-box-arrow-in-right") auth-submit-arrow"></i>
+                <pems-icon name="@(isRtl ? "bi-box-arrow-in-left" : "bi-box-arrow-in-right")" css="auth-submit-arrow" aria-hidden="true" />
             </span>
-        </button>
+        </pems-button>
 
         <div class="auth-lang-row mt-4">
             <span class="auth-lang-label">
-                <i class="bi bi-globe me-1"></i> Language / زبان
+                <pems-icon name="bi-globe" css="me-1" aria-hidden="true" /> @Localizer.In("Auth_Language", "en") / @Localizer.In("Auth_Language", "fa")
             </span>
             <div class="auth-lang-pills">
-                <a href="@persianLoginUrl" class="lang-pill @(isRtl ? "active" : "")" aria-label="@Localizer["Auth_SwitchToPersian"]">FA</a>
-                <a href="@englishLoginUrl" class="lang-pill @(!isRtl ? "active" : "")" aria-label="@Localizer["Auth_SwitchToEnglish"]">EN</a>
+                <pems-link href="@persianLoginUrl" css="lang-pill @(isRtl ? "active" : "")" aria-label="@Localizer["Auth_SwitchToPersian"]">@Localizer["Auth_LanguageFA"]</pems-link>
+                <pems-link href="@englishLoginUrl" css="lang-pill @(!isRtl ? "active" : "")" aria-label="@Localizer["Auth_SwitchToEnglish"]">@Localizer["Auth_LanguageEN"]</pems-link>
             </div>
         </div>
 
         <div class="auth-trust-row mt-4">
             <div class="trust-item">
-                <i class="bi bi-shield-check trust-icon"></i>
+                <pems-icon name="bi-shield-check" css="trust-icon" aria-hidden="true" />
                 <div class="trust-labels">
                     <span class="trust-title">@Localizer["Auth_SSLBadge"]</span>
-                    <span class="trust-sub">@Localizer["Auth_SSLBadgeEn"]</span>
+                    <span class="trust-sub">@Localizer.In("Auth_SSLBadge", "en")</span>
                 </div>
             </div>
             <div class="trust-sep"></div>
             <div class="trust-item">
-                <i class="bi bi-headset trust-icon"></i>
+                <pems-icon name="bi-headset" css="trust-icon" aria-hidden="true" />
                 <div class="trust-labels">
                     <span class="trust-title">@Localizer["Auth_SupportBadge"]</span>
-                    <span class="trust-sub">@Localizer["Auth_SupportBadgeEn"]</span>
+                    <span class="trust-sub">@Localizer.In("Auth_SupportBadge", "en")</span>
                 </div>
             </div>
         </div>
 
         <div class="auth-recovery-row mt-3 text-center">
-            <a asp-controller="AccountRecovery" asp-action="Index" class="recovery-text-link">@Localizer["Use a recovery code"]</a>
+            <pems-link asp-controller="AccountRecovery" asp-action="Index" css="recovery-text-link">@Localizer["Use a recovery code"]</pems-link>
         </div>
-    </form>
+    </pems-form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <pems-script-templates set="account-login"></pems-script-templates>
+    @* SCRUM-1013: the password show/hide button is the library's (pems-form.js, loaded by the layout) *@
     <script src="~/js/views/account-login.js" asp-append-version="true"></script>
-    <script>
-        (function () {
-            var toggleBtn = document.getElementById('togglePasswordBtn');
-            var pwdInput = document.getElementById('passwordInput');
-            var eyeIcon = document.getElementById('togglePasswordIcon');
-            if (toggleBtn && pwdInput && eyeIcon) {
-                toggleBtn.addEventListener('click', function () {
-                    if (pwdInput.type === 'password') {
-                        pwdInput.type = 'text';
-                        eyeIcon.classList.remove('bi-eye');
-                        eyeIcon.classList.add('bi-eye-slash');
-                    } else {
-                        pwdInput.type = 'password';
-                        eyeIcon.classList.remove('bi-eye-slash');
-                        eyeIcon.classList.add('bi-eye');
-                    }
-                });
-            }
-        })();
-    </script>
 }

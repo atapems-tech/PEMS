@@ -11,6 +11,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -43,7 +44,7 @@ public class TenderContractCreatorEventControllerTests
     private sealed record Actor(int UserId, string UserName, string Role);
 
     private sealed record Arrange(
-        TenderOperations Operations, PEMSDbContext Ctx, FailOnNthSave Faults, FakeCurrentUserService User, string Db, int TenderId, int BidId);
+        TenderApprovals Operations, PEMSDbContext Ctx, FailOnNthSave Faults, FakeCurrentUserService User, string Db, int TenderId, int BidId);
 
     private static PEMSDbContext NewContext(string db, FailOnNthSave? interceptor = null)
     {
@@ -90,7 +91,7 @@ public class TenderContractCreatorEventControllerTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         var m1 = await AddUserAsync(ctx, "manager.one", SystemRoles.ContractManager);
         var m2 = await AddUserAsync(ctx, "manager.two", SystemRoles.ContractManager);
@@ -106,7 +107,7 @@ public class TenderContractCreatorEventControllerTests
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var tenderService = new TenderService(ctx, new FakeNumberingService());
+        var tenderService = new TenderLifecycle(ctx, new FakeNumberingService());
         var tenderId = await tenderService.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
         await tenderService.InviteVendorAsync(tenderId, vendor.VendorId);
         await tenderService.OpenForBiddingAsync(tenderId);
@@ -116,7 +117,7 @@ public class TenderContractCreatorEventControllerTests
         await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", 1, "Finance", "Passed", null);
 
         var user = new FakeCurrentUserService { UserId = m1.UserId, Roles = new[] { m1.Role } };
-        var operations = new TenderOperations(ctx, null!, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
         var arrange = new Arrange(operations, ctx, faults, user, db, tenderId, bid.BidId!.Value);
         ActAs(arrange, m1);
         return (arrange, m1, m2, unauthorized, tenderOnly);

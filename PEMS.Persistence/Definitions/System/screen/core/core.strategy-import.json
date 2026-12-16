@@ -1,0 +1,518 @@
+{
+  "kind": "screen",
+  "key": "core.strategy-import",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Import strategies",
+    "fa": "ورود استراتژی‌ها"
+  },
+  "description": {
+    "en": "Import strategies",
+    "fa": "ورود استراتژی‌ها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "strategy-import",
+      "origin": {
+        "kind": "page",
+        "key": "strategy-import"
+      }
+    },
+    "pages": {
+      "strategy-import": {
+        "version": 1,
+        "title": {
+          "en": "Import strategies",
+          "fa": "ورود استراتژی‌ها"
+        },
+        "description": {
+          "en": "Import strategies",
+          "fa": "ورود استراتژی‌ها"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "strategy-import",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "strategy-import-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/strategy-import-strategies",
+                      "text": {
+                        "en": "Import strategies (validate, then write)",
+                        "fa": "ورود استراتژی‌ها (بررسی، سپس ثبت)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/strategy-import-assignments",
+                      "text": {
+                        "en": "Import tag assignments (validate, then write)",
+                        "fa": "ورود تخصیص تگ‌ها (بررسی، سپس ثبت)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/strategy-list",
+                      "text": {
+                        "en": "Back to maintenance strategies",
+                        "fa": "بازگشت به استراتژی‌های نگهداری"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "tpl-strategies",
+                "component": "action-button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "action": "strategy-import-strategies-template",
+                  "label": {
+                    "en": "Download the strategies template",
+                    "fa": "دریافت الگوی استراتژی‌ها"
+                  },
+                  "icon": "bi-download"
+                }
+              },
+              {
+                "id": "tpl-assignments",
+                "component": "action-button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "action": "strategy-import-assignments-template",
+                  "label": {
+                    "en": "Download the assignments template",
+                    "fa": "دریافت الگوی تخصیص‌ها"
+                  },
+                  "icon": "bi-download"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "strategy-import-assignments": {
+        "version": 1,
+        "title": {
+          "en": "Import tag assignments (Excel)",
+          "fa": "ورود تخصیص تگ‌ها (Excel)"
+        },
+        "description": {
+          "en": "Import tag assignments (Excel)",
+          "fa": "ورود تخصیص تگ‌ها (Excel)"
+        },
+        "payload": {
+          "id": "strategy-import-assignments",
+          "title": {
+            "en": "Import tag assignments (Excel)",
+            "fa": "ورود تخصیص تگ‌ها (Excel)"
+          },
+          "submitLabel": {
+            "en": "Validate",
+            "fa": "اعتبارسنجی"
+          },
+          "actionKey": "strategy-import-assignments",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx, max 5 MB)",
+                "fa": "فایل Excel (.xlsx، حداکثر ۵ مگابایت)"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      },
+      "strategy-import-strategies": {
+        "version": 1,
+        "title": {
+          "en": "Import strategies (Excel)",
+          "fa": "ورود استراتژی‌ها (Excel)"
+        },
+        "description": {
+          "en": "Import strategies (Excel)",
+          "fa": "ورود استراتژی‌ها (Excel)"
+        },
+        "payload": {
+          "id": "strategy-import-strategies",
+          "title": {
+            "en": "Import strategies (Excel)",
+            "fa": "ورود استراتژی‌ها (Excel)"
+          },
+          "submitLabel": {
+            "en": "Validate",
+            "fa": "اعتبارسنجی"
+          },
+          "actionKey": "strategy-import-strategies",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx, max 5 MB)",
+                "fa": "فایل Excel (.xlsx، حداکثر ۵ مگابایت)"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "assignment-template": {
+        "version": 1,
+        "title": {
+          "en": "assignment-template",
+          "fa": "assignment-template"
+        },
+        "description": {
+          "en": "assignment-template",
+          "fa": "assignment-template"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyImport",
+            "action": "AssignmentTemplate"
+          }
+        }
+      },
+      "strategy-template": {
+        "version": 1,
+        "title": {
+          "en": "strategy-template",
+          "fa": "strategy-template"
+        },
+        "description": {
+          "en": "strategy-template",
+          "fa": "strategy-template"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyImport",
+            "action": "StrategyTemplate"
+          }
+        }
+      }
+    },
+    "actions": {
+      "strategy-import-assignments": {
+        "version": 1,
+        "title": {
+          "en": "Import tag assignments (Excel)",
+          "fa": "ورود تخصیص تگ‌ها (Excel)"
+        },
+        "description": {
+          "en": "Import tag assignments (Excel)",
+          "fa": "ورود تخصیص تگ‌ها (Excel)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ImportPreview",
+            "action": "Validate",
+            "args": {
+              "kind": "literal:assignments",
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 5
+            }
+          },
+          "redirect": "/p/import-preview?token={result}"
+        }
+      },
+      "strategy-import-assignments-template": {
+        "version": 1,
+        "title": {
+          "en": "Download template",
+          "fa": "دریافت الگو"
+        },
+        "description": {
+          "en": "Download template",
+          "fa": "دریافت الگو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "assignment-template",
+            "format": "xlsx",
+            "fileName": "rcm-assignments-template",
+            "columns": [
+              {
+                "field": "strategyId",
+                "header": {
+                  "en": "StrategyId",
+                  "fa": "StrategyId"
+                }
+              },
+              {
+                "field": "equipmentClassCode",
+                "header": {
+                  "en": "EquipmentClassCode",
+                  "fa": "EquipmentClassCode"
+                }
+              },
+              {
+                "field": "strategyType",
+                "header": {
+                  "en": "StrategyType",
+                  "fa": "StrategyType"
+                }
+              },
+              {
+                "field": "failureModeCode",
+                "header": {
+                  "en": "FailureModeCode",
+                  "fa": "FailureModeCode"
+                }
+              },
+              {
+                "field": "tag",
+                "header": {
+                  "en": "Tag",
+                  "fa": "Tag"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "strategy-import-strategies": {
+        "version": 1,
+        "title": {
+          "en": "Import strategies (Excel)",
+          "fa": "ورود استراتژی‌ها (Excel)"
+        },
+        "description": {
+          "en": "Import strategies (Excel)",
+          "fa": "ورود استراتژی‌ها (Excel)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ImportPreview",
+            "action": "Validate",
+            "args": {
+              "kind": "literal:strategies",
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 5
+            }
+          },
+          "redirect": "/p/import-preview?token={result}"
+        }
+      },
+      "strategy-import-strategies-template": {
+        "version": 1,
+        "title": {
+          "en": "Download template",
+          "fa": "دریافت الگو"
+        },
+        "description": {
+          "en": "Download template",
+          "fa": "دریافت الگو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "strategy-template",
+            "format": "xlsx",
+            "fileName": "rcm-strategies-template",
+            "columns": [
+              {
+                "field": "equipmentClassCode",
+                "header": {
+                  "en": "EquipmentClassCode",
+                  "fa": "EquipmentClassCode"
+                }
+              },
+              {
+                "field": "strategyType",
+                "header": {
+                  "en": "StrategyType",
+                  "fa": "StrategyType"
+                }
+              },
+              {
+                "field": "failureModeCode",
+                "header": {
+                  "en": "FailureModeCode",
+                  "fa": "FailureModeCode"
+                }
+              },
+              {
+                "field": "consequenceCategory",
+                "header": {
+                  "en": "ConsequenceCategory",
+                  "fa": "ConsequenceCategory"
+                }
+              },
+              {
+                "field": "isHiddenFailure",
+                "header": {
+                  "en": "IsHiddenFailure",
+                  "fa": "IsHiddenFailure"
+                }
+              },
+              {
+                "field": "justification",
+                "header": {
+                  "en": "Justification",
+                  "fa": "Justification"
+                }
+              },
+              {
+                "field": "frequency",
+                "header": {
+                  "en": "Frequency",
+                  "fa": "Frequency"
+                }
+              },
+              {
+                "field": "defaultIntervalDays",
+                "header": {
+                  "en": "DefaultIntervalDays",
+                  "fa": "DefaultIntervalDays"
+                }
+              },
+              {
+                "field": "taskType",
+                "header": {
+                  "en": "TaskType",
+                  "fa": "TaskType"
+                }
+              },
+              {
+                "field": "ownerDisciplineCode",
+                "header": {
+                  "en": "OwnerDisciplineCode",
+                  "fa": "OwnerDisciplineCode"
+                }
+              },
+              {
+                "field": "cbmParameter",
+                "header": {
+                  "en": "CbmParameter",
+                  "fa": "CbmParameter"
+                }
+              },
+              {
+                "field": "thresholdUnit",
+                "header": {
+                  "en": "ThresholdUnit",
+                  "fa": "ThresholdUnit"
+                }
+              },
+              {
+                "field": "alarmThreshold",
+                "header": {
+                  "en": "AlarmThreshold",
+                  "fa": "AlarmThreshold"
+                }
+              },
+              {
+                "field": "tripThreshold",
+                "header": {
+                  "en": "TripThreshold",
+                  "fa": "TripThreshold"
+                }
+              },
+              {
+                "field": "pfIntervalDays",
+                "header": {
+                  "en": "PfIntervalDays",
+                  "fa": "PfIntervalDays"
+                }
+              },
+              {
+                "field": "inspectionIntervalDays",
+                "header": {
+                  "en": "InspectionIntervalDays",
+                  "fa": "InspectionIntervalDays"
+                }
+              },
+              {
+                "field": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "Source"
+                }
+              },
+              {
+                "field": "title",
+                "header": {
+                  "en": "Title",
+                  "fa": "Title"
+                }
+              },
+              {
+                "field": "functionalFailure",
+                "header": {
+                  "en": "FunctionalFailure",
+                  "fa": "FunctionalFailure"
+                }
+              },
+              {
+                "field": "failureEffect",
+                "header": {
+                  "en": "FailureEffect",
+                  "fa": "FailureEffect"
+                }
+              },
+              {
+                "field": "requiredSkills",
+                "header": {
+                  "en": "RequiredSkills",
+                  "fa": "RequiredSkills"
+                }
+              },
+              {
+                "field": "estimatedDurationHours",
+                "header": {
+                  "en": "EstimatedDurationHours",
+                  "fa": "EstimatedDurationHours"
+                }
+              },
+              {
+                "field": "reviewDate",
+                "header": {
+                  "en": "ReviewDate",
+                  "fa": "ReviewDate"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

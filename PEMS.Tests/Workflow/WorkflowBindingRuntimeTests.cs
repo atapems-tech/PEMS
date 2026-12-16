@@ -292,7 +292,7 @@ public class WorkflowRuntimeHardeningTests : WorkflowPlatformTestBase
         var b = await BuildPublishedAsync();
         var id = await StartBoundAsync(b);
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Runtime.ExecuteActionAsync(id, "RunScript", 6, new[] { "RoleA" }, null, null, null));
-        Assert.Contains("رجیستری", ex.Message);
+        Assert.Matches("رجیستری|registry", ex.Message);   // SCRUM-1157: the message follows the UI culture
     }
 
     [Fact]

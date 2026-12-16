@@ -145,6 +145,29 @@ public class EnterpriseActorResolver : IEnterpriseActorResolver
                 break;
             }
 
+            case ActorResponsibilityKinds.RecordField:
+            {
+                // SCRUM-1019: the record's user field (fact record.{field}, given by the record facts provider) names the user; the user's employee is the one candidate
+                const string prefix = "record-field.";
+                var field = cfg.ResponsibilityKey.StartsWith(prefix, StringComparison.Ordinal) ? cfg.ResponsibilityKey[prefix.Length..] : "";
+                var userName = field.Length == 0 ? null : req.Context.GetValueOrDefault("record." + field);
+                if (string.IsNullOrWhiteSpace(userName))
+                {
+                    result.State = ActorResolutionStates.NoEligibleActor;
+                    result.Detail = field.Length == 0 ? "The record-field responsibility key does not name a field." : $"The record field '{field}' names no user.";
+                    return result;
+                }
+                var employeeId = await _ctx.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
+                if (employeeId is not int emp)
+                {
+                    result.State = ActorResolutionStates.NoEligibleActor;
+                    result.Detail = $"The user named in the record field '{field}' has no employee.";
+                    return result;
+                }
+                Add(emp, "RecordField:" + field);
+                break;
+            }
+
             default:
                 result.State = ActorResolutionStates.NoConfiguration;
                 result.Detail = "Unknown responsibility kind.";

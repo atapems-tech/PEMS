@@ -68,6 +68,12 @@
               "string",
               "null"
             ]
+          },
+          "flags": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -351,6 +357,12 @@
         ],
         "pattern": "^-?(?:0|[1-9]\\d*)$"
       },
+      "span": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "itemUrl": {
         "type": [
           "string",
@@ -383,17 +395,76 @@
           "null"
         ]
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
+      "flags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "tone": {
+              "type": "string"
+            },
+            "dayCount": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "lanes": {
+        "type": "boolean"
       },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -502,5 +573,31 @@
         "fa": "{0}+ مورد دیگر"
       }
     }
-  }
+  },
+  "settings": [
+    "view",
+    "calendar",
+    "weekStart",
+    "span",
+    "pageSize",
+    "height",
+    "css",
+    "lanes",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "url",
+    "fields",
+    "texts",
+    "groups",
+    "groupsUrl",
+    "allowedField",
+    "moveFields",
+    "itemUrl",
+    "moveUrl",
+    "flags",
+    "attributes"
+  ]
 }

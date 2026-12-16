@@ -1,0 +1,420 @@
+{
+  "kind": "screen",
+  "key": "core.workflow-management",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow management",
+    "fa": "مدیریت گردش‌کار"
+  },
+  "description": {
+    "en": "Workflow management (page definition)",
+    "fa": "مدیریت گردش‌کار (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "workflow-management",
+      "origin": {
+        "kind": "page",
+        "key": "workflow-management"
+      }
+    },
+    "pages": {
+      "workflow-management": {
+        "version": 1,
+        "title": {
+          "en": "Workflow management",
+          "fa": "مدیریت گردش‌کار"
+        },
+        "description": {
+          "en": "Workflow management (page definition)",
+          "fa": "مدیریت گردش‌کار (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "workflow-management",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/workflow-definitions-rows",
+            "idField": "definitionId",
+            "columns": [
+              {
+                "key": "name",
+                "width": 260,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "module",
+                "header": {
+                  "en": "Module",
+                  "fa": "ماژول"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "category",
+                "header": {
+                  "en": "Category",
+                  "fa": "دسته"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "publishedVersion",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "openDraftStatus",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 120,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "activeBindings",
+                "header": {
+                  "en": "Bindings",
+                  "fa": "اتصال‌ها"
+                },
+                "width": 100,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "editable",
+                "header": {
+                  "en": "Editable",
+                  "fa": "قابل ویرایش"
+                },
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "openDraftVersion",
+                "header": {
+                  "en": "Draft version",
+                  "fa": "نسخه پیش‌نویس"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "bindingSummary",
+                "header": {
+                  "en": "Binding",
+                  "fa": "اتصال"
+                },
+                "width": 200
+              },
+              {
+                "key": "lastModified",
+                "header": {
+                  "en": "Last modified",
+                  "fa": "آخرین تغییر"
+                },
+                "width": 150,
+                "type": "datetime"
+              },
+              {
+                "key": "lastPublished",
+                "header": {
+                  "en": "Last published",
+                  "fa": "آخرین انتشار"
+                },
+                "width": 150,
+                "type": "datetime"
+              },
+              {
+                "key": "createdBy",
+                "header": {
+                  "en": "Created by",
+                  "fa": "ایجادکننده"
+                },
+                "width": 130
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 520,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "details",
+                    "url": "/p/workflow-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/workflow-definition-edit/{id}",
+                    "method": "get",
+                    "showWhen": "row.editable == true"
+                  },
+                  {
+                    "key": "archive",
+                    "label": {
+                      "en": "Archive",
+                      "fa": "بایگانی"
+                    },
+                    "url": "/a/workflow-archive",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Archive this definition?",
+                      "fa": "این تعریف بایگانی شود؟"
+                    },
+                    "showWhen": "row.isActive == true"
+                  }
+                ]
+              }
+            ],
+            "texts": {
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "No workflow definitions.",
+                "fa": "تعریف گردش کاری وجود ندارد."
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "workflow-definition-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a workflow definition",
+          "fa": "ویرایش تعریف گردش‌کار"
+        },
+        "description": {
+          "en": "Edit a workflow definition",
+          "fa": "ویرایش تعریف گردش‌کار"
+        },
+        "payload": {
+          "id": "workflow-definition-edit",
+          "title": {
+            "en": "Edit a workflow definition",
+            "fa": "ویرایش تعریف گردش‌کار"
+          },
+          "actionKey": "workflow-definition-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 1000,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "workflow-definitions-rows": {
+        "version": 1,
+        "title": {
+          "en": "Workflow definitions",
+          "fa": "Workflow definitions"
+        },
+        "description": {
+          "en": "Workflow definitions rows",
+          "fa": "Workflow definitions rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "Definitions"
+          }
+        }
+      }
+    },
+    "actions": {
+      "workflow-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive a definition",
+          "fa": "بایگانی تعریف"
+        },
+        "description": {
+          "en": "Archive a definition",
+          "fa": "بایگانی تعریف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "Archive",
+            "args": {
+              "definitionId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Definition archived.",
+            "fa": "تعریف بایگانی شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-definition-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save the definition",
+          "fa": "ذخیره‌ی تعریف"
+        },
+        "description": {
+          "en": "Save the definition",
+          "fa": "ذخیره‌ی تعریف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "UpdateDefinition",
+            "args": {
+              "definitionId": "field:id",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "description": "field:description"
+            },
+            "load": {
+              "operation": {
+                "model": "WorkflowManagement",
+                "action": "DefinitionRecord",
+                "args": {
+                  "definitionId": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Definition saved.",
+            "fa": "تعریف ذخیره شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      }
+    }
+  }
+}

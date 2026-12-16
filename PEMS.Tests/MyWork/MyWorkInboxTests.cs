@@ -286,14 +286,74 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [Fact]
     public void Sidebar_HasMyWorkLink_RightAfterDashboard_AndNotInsideAnyVisibilityGate()
     {
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
-        var dash = text.IndexOf("asp-controller=\"Home\" asp-action=\"Index\"", StringComparison.Ordinal);
-        var mine = text.IndexOf("href=\"/p/my-work\"", StringComparison.Ordinal);   // and so is My Work (SCRUM-730)
+        // B12 (SCRUM-1142): the sidebar is the menu definition (the former sidebar view is gone)
+        var top = PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ParentKey == null).OrderBy(i => i.SortOrder).ToList();
+        var dash = top.FindIndex(i => i.Key == "home");
+        var mine = top.FindIndex(i => i.ExternalPath == "/p/my-work");   // My Work is a definition page (SCRUM-730)
 
         Assert.True(dash >= 0 && mine > dash, "My Work link must follow the Dashboard link");
-        var between = text.Substring(dash, mine - dash);
-        Assert.DoesNotContain("@if", between);                       // همان‌طور که Dashboard بدون شرط است؛ صفحه فقط کارهای خودِ کاربر را نشان می‌دهد
-        Assert.True(mine - dash < 600, "My Work link must sit directly under Dashboard");
+        Assert.Equal("Always", top[dash].VisibilityRule);
+        Assert.Equal("Always", top[mine].VisibilityRule);           // همان‌طور که Dashboard بدون شرط است؛ صفحه فقط کارهای خودِ کاربر را نشان می‌دهد
+        Assert.True(mine - dash <= 2, "My Work link must sit directly under the dashboards");
+    }
+
+    // ---------------------------------------------------------------- SCRUM-1303 (C3): other sources (model flows) join before the filters, summary, sort and paging
+
+    private sealed class ModelSource(params MyApprovalItemDto[] items) : IMyWorkSource
+    {
+        public Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(int employeeId, IReadOnlyList<string> roles, CancellationToken ct) => Task.FromResult<IReadOnlyList<MyApprovalItemDto>>(items);
+    }
+
+    private static MyApprovalItemDto ModelItem(int task, string module, DateTime assigned, DateTime? due = null, bool overdue = false, bool personal = false) => new()
+    {
+        WorkflowInstanceStageId = -task, Module = module, ModuleTitle = "Desk", ModuleTitleFa = "میز", BusinessObjectType = module + ".request", BusinessObjectId = task,
+        StageName = "Draft", StageNameFa = "پیش‌نویس", AssignedDate = assigned, DueDate = due, IsOverdue = overdue, IsPersonal = personal,
+    };
+
+    [Fact]
+    public async Task Items_of_every_source_are_merged_then_filtered_sorted_and_paged_as_before()
+    {
+        await StartSingleStageAsync("SlaOk", "Approver", 48, 52);
+        var source = new ModelSource(Enumerable.Range(1, 22).Select(i => ModelItem(i, "desk", DateTime.Now.AddHours(-i)))
+            .Append(ModelItem(99, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true)).ToArray());
+        var svc = new MyWorkService(Runtime, [source]);
+
+        var p1 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 1, 20);
+        var p2 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 2, 20);
+
+        Assert.Equal(24, p1.Page.TotalCount);
+        Assert.Equal(-99, p1.Page.Items[0].WorkflowInstanceStageId);   // overdue first, whichever source it comes from
+        Assert.Equal("SlaOk", p1.Page.Items[1].Module);                // then by due date: the platform task with an SLA before the model items without one
+        Assert.Equal(20, p1.Page.Items.Count);
+        Assert.Equal(4, p2.Page.Items.Count);
+        Assert.Empty(p1.Page.Items.Select(x => x.WorkflowInstanceStageId).Intersect(p2.Page.Items.Select(x => x.WorkflowInstanceStageId)));
+    }
+
+    [Fact]
+    public async Task The_overdue_and_module_filters_apply_to_model_items()
+    {
+        await StartSingleStageAsync("SlaNone", "Approver", null, 61);
+        var svc = new MyWorkService(Runtime, [new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "shop", DateTime.Now))]);
+
+        var overdue = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, true, false, 1, 50);
+        Assert.Equal(-1, Assert.Single(overdue.Page.Items).WorkflowInstanceStageId);
+
+        var shop = await svc.GetApprovalsAsync(5, new[] { "Approver" }, "SHOP", false, false, 1, 50);
+        Assert.Equal(-2, Assert.Single(shop.Page.Items).WorkflowInstanceStageId);
+        Assert.Equal(3, shop.Summary.Total);
+    }
+
+    [Fact]
+    public async Task The_summary_counts_model_items()
+    {
+        await StartSingleStageAsync("SlaOk", "Approver", 48, 71);
+        var svc = new MyWorkService(Runtime, [new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "desk", DateTime.Now, personal: true))]);
+
+        var summary = await svc.GetSummaryAsync(5, new[] { "Approver" });
+
+        Assert.Equal((3, 1, 1, 2), (summary.Total, summary.Overdue, summary.Personal, summary.WithSla));
+        Assert.Equal(2, summary.ByModule["desk"]);
+        Assert.Equal(1, summary.ByModule["SlaOk"]);
     }
 
     // ---------------------------------------------------------------- record links

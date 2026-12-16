@@ -1,0 +1,352 @@
+{
+  "kind": "screen",
+  "key": "core.qc",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "QC / QA",
+    "fa": "QC / QA"
+  },
+  "description": {
+    "en": "QC / QA",
+    "fa": "QC / QA"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "qc",
+      "origin": {
+        "kind": "page",
+        "key": "qc"
+      }
+    },
+    "pages": {
+      "qc": {
+        "version": 1,
+        "title": {
+          "en": "QC / QA",
+          "fa": "QC / QA"
+        },
+        "description": {
+          "en": "QC / QA",
+          "fa": "QC / QA"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "qc",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/qc-kpi",
+                      "text": {
+                        "en": "KPI report",
+                        "fa": "گزارش KPI"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-itp-create",
+                      "text": {
+                        "en": "New ITP",
+                        "fa": "ITP جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-create",
+                      "text": {
+                        "en": "Raise an NCR",
+                        "fa": "ثبت NCR"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/qc-itps",
+                      "text": {
+                        "en": "All ITPs",
+                        "fa": "همه ITP ها"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/qc-ncrs",
+                      "text": {
+                        "en": "All NCRs",
+                        "fa": "همه NCR ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "counts",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 120,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "counts",
+                  "url": "/d/qc-summary",
+                  "idField": "openNcrCount",
+                  "columns": [
+                    {
+                      "key": "openNcrCount",
+                      "header": {
+                        "en": "Open NCRs",
+                        "fa": "NCR باز"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
+                      "key": "activeItpCount",
+                      "header": {
+                        "en": "Active ITPs",
+                        "fa": "ITP فعال"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recent-itps",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "recent-itps",
+                  "url": "/d/qc-recent-itps",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "itpNumber",
+                      "header": {
+                        "en": "ITP",
+                        "fa": "ITP"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "title",
+                      "width": 280
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 160
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 150
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "revision",
+                      "header": {
+                        "en": "Rev",
+                        "fa": "ویرایش"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "createdDate",
+                      "header": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/qc-itp-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recent-ncrs",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "recent-ncrs",
+                  "url": "/d/qc-recent-ncrs",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "ncrNumber",
+                      "header": {
+                        "en": "NCR",
+                        "fa": "NCR"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 160
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 150
+                    },
+                    {
+                      "key": "severity",
+                      "header": {
+                        "en": "Severity",
+                        "fa": "شدت"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "status",
+                      "width": 130
+                    },
+                    {
+                      "key": "disposition",
+                      "header": {
+                        "en": "Disposition",
+                        "fa": "Disposition"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "raisedDate",
+                      "header": {
+                        "en": "Raised",
+                        "fa": "ثبت"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "closedDate",
+                      "header": {
+                        "en": "Closed",
+                        "fa": "بسته‌شدن"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/qc-ncr-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "qc-recent-itps": {
+        "version": 1,
+        "title": {
+          "en": "QC RecentItps",
+          "fa": "QC RecentItps"
+        },
+        "description": {
+          "en": "QC RecentItps",
+          "fa": "QC RecentItps"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-recent-itps",
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "qc-recent-ncrs": {
+        "version": 1,
+        "title": {
+          "en": "QC RecentNcrs",
+          "fa": "QC RecentNcrs"
+        },
+        "description": {
+          "en": "QC RecentNcrs",
+          "fa": "QC RecentNcrs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-recent-ncrs",
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "qc-summary": {
+        "version": 1,
+        "title": {
+          "en": "QC Summary",
+          "fa": "QC Summary"
+        },
+        "description": {
+          "en": "QC Summary",
+          "fa": "QC Summary"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-summary",
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

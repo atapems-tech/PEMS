@@ -1,0 +1,279 @@
+{
+  "kind": "screen",
+  "key": "core.designer-actions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Action designer: operations",
+    "fa": "طراح کنش: عملیات‌ها"
+  },
+  "description": {
+    "en": "Every operation an action can run, with its permission and arguments",
+    "fa": "همه عملیات‌ها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "designer-actions",
+      "origin": {
+        "kind": "page",
+        "key": "designer-actions"
+      }
+    },
+    "pages": {
+      "designer-actions": {
+        "version": 1,
+        "title": {
+          "en": "Action designer: operations",
+          "fa": "طراح کنش: عملیات‌ها"
+        },
+        "description": {
+          "en": "Every operation an action can run, with its permission and arguments",
+          "fa": "همه عملیات‌ها"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "designer-actions",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/operation-catalog-grid",
+            "idField": "ref",
+            "newUrl": "/f/designer-action-create",
+            "newLabel": {
+              "en": "Create an action",
+              "fa": "ایجاد کنش"
+            },
+            "columns": [
+              {
+                "key": "ref",
+                "header": {
+                  "en": "Operation",
+                  "fa": "عملیات"
+                },
+                "width": 300
+              },
+              {
+                "key": "permission",
+                "header": {
+                  "en": "Permission",
+                  "fa": "مجوز"
+                },
+                "width": 220
+              },
+              {
+                "key": "arguments",
+                "header": {
+                  "en": "Arguments",
+                  "fa": "آرگومان‌ها"
+                },
+                "width": 480
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "designer-action-create": {
+        "version": 1,
+        "title": {
+          "en": "Create an action from an operation",
+          "fa": "ایجاد کنش از یک عملیات"
+        },
+        "description": {
+          "en": "Create an action from an operation",
+          "fa": "ایجاد کنش از یک عملیات"
+        },
+        "payload": {
+          "id": "designer-action-create",
+          "title": {
+            "en": "Create an action from an operation",
+            "fa": "ایجاد کنش از یک عملیات"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "designer-create-action",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "key",
+              "label": {
+                "en": "Action key",
+                "fa": "کلید کنش"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Action key is required.",
+                  "fa": "کلید کنش الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "appKey",
+              "label": {
+                "en": "App",
+                "fa": "برنامه"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Operation model",
+                "fa": "مدل عملیات"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Operation model is required.",
+                  "fa": "مدل عملیات الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "see the operation list",
+                "fa": "فهرست عملیات را ببینید"
+              }
+            },
+            {
+              "name": "action",
+              "label": {
+                "en": "Operation action",
+                "fa": "کنش عملیات"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Operation action is required.",
+                  "fa": "کنش عملیات الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "args",
+              "label": {
+                "en": "Arguments (JSON: name to field:x, literal:x or context:x)",
+                "fa": "آرگومان‌ها (JSON)"
+              },
+              "kind": "textArea",
+              "maxLength": 100000,
+              "span": 2
+            },
+            {
+              "name": "successEn",
+              "label": {
+                "en": "Success message (English)",
+                "fa": "پیام موفقیت (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Success message (English) is required.",
+                  "fa": "پیام موفقیت (انگلیسی) الزامی است."
+                }
+              },
+              "maxLength": 300
+            },
+            {
+              "name": "successFa",
+              "label": {
+                "en": "Success message (Persian)",
+                "fa": "پیام موفقیت (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Success message (Persian) is required.",
+                  "fa": "پیام موفقیت (فارسی) الزامی است."
+                }
+              },
+              "maxLength": 300
+            },
+            {
+              "name": "redirect",
+              "label": {
+                "en": "Redirect after success",
+                "fa": "مسیر پس از موفقیت"
+              },
+              "kind": "text",
+              "maxLength": 300
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "operation-catalog-grid": {
+        "version": 1,
+        "title": {
+          "en": "Operations",
+          "fa": "عملیات‌ها"
+        },
+        "description": {
+          "en": "Operations",
+          "fa": "عملیات‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation-catalog",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      }
+    },
+    "actions": {
+      "designer-create-action": {
+        "version": 1,
+        "title": {
+          "en": "Create an action",
+          "fa": "ایجاد کنش"
+        },
+        "description": {
+          "en": "Create an action",
+          "fa": "ایجاد کنش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The action was created; publish it from the workbench.",
+            "fa": "کنش ایجاد شد؛ از میز کار منتشرش کنید."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "CreateAction",
+            "args": {
+              "key": "field:key",
+              "appKey": "field:appKey",
+              "model": "field:model",
+              "action": "field:action",
+              "argsJson": "field:args",
+              "successEn": "field:successEn",
+              "successFa": "field:successFa",
+              "redirect": "field:redirect",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,5 +4,5 @@
 @code {
     [Parameter, EditorRequired] public CardOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string Css => string.IsNullOrWhiteSpace(Options.CssClass) ? "card" : "card " + Options.CssClass.Trim();
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "card" : "card " + Options.Css.Trim();
 }

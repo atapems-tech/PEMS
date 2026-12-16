@@ -1,0 +1,451 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.action-component",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزء اقدام",
+    "en": "Action component"
+  },
+  "description": {
+    "fa": "جدول جزء اقدام",
+    "en": "Table of action component records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "action-component",
+      "titleField": "actionId",
+      "legacy": {
+        "recordType": "corp-strategy-action-component"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-action-component",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "actionId",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "target": "corp-strategy-action",
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "componentType",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع جزء",
+          "en": "Component type"
+        },
+        "target": "corp-strategy-component-type",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)",
+          "en": "Description (name and role, training or execution risk) (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)",
+          "en": "Description (name and role, training or execution risk) (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "detail",
+        "type": "text",
+        "title": {
+          "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)",
+          "en": "Detail (training hours or mitigation) (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "detailFa",
+        "type": "text",
+        "title": {
+          "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)",
+          "en": "Detail (training hours or mitigation) (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.UnitEdit",
+        "edit": "CorpStrategy.UnitEdit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-action-component": {
+        "version": 1,
+        "title": {
+          "fa": "جزء اقدام",
+          "en": "Action component"
+        },
+        "description": {
+          "fa": "فهرست جزء اقدام (تعریف صفحه)",
+          "en": "Action component list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-action-component",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-action-component-grid",
+            "viewsKey": "corp-strategy-action-component",
+            "columns": [
+              {
+                "key": "actionName",
+                "header": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                },
+                "width": 160
+              },
+              {
+                "key": "componentTypeName",
+                "header": {
+                  "fa": "نوع جزء",
+                  "en": "Component type"
+                },
+                "width": 160
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-action-component-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-action-component/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-action-component-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-action-component",
+            "newLabel": {
+              "fa": "جزء اقدام جدید",
+              "en": "New action component"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات جزء اقدام",
+              "en": "Action component: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-action-component-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-action-component-record",
+                      "fields": [
+                        {
+                          "key": "actionName",
+                          "label": {
+                            "fa": "اقدام",
+                            "en": "Action"
+                          }
+                        },
+                        {
+                          "key": "componentTypeName",
+                          "label": {
+                            "fa": "نوع جزء",
+                            "en": "Component type"
+                          }
+                        },
+                        {
+                          "key": "description",
+                          "label": {
+                            "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)",
+                            "en": "Description (name and role, training or execution risk) (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "descriptionFa",
+                          "label": {
+                            "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)",
+                            "en": "Description (name and role, training or execution risk) (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "detail",
+                          "label": {
+                            "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)",
+                            "en": "Detail (training hours or mitigation) (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "detailFa",
+                          "label": {
+                            "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)",
+                            "en": "Detail (training hours or mitigation) (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-action-component-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-action-component/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-action-component",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-action-component": {
+        "version": 1,
+        "title": {
+          "fa": "جزء اقدام جدید",
+          "en": "New action component"
+        },
+        "description": {
+          "en": "New action component / Edit: Action component (one form, create and edit modes)",
+          "fa": "جزء اقدام جدید / ویرایش: جزء اقدام (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-action-component",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "actionId",
+              "label": {
+                "fa": "اقدام",
+                "en": "Action"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-action-options",
+              "required": true
+            },
+            {
+              "name": "componentType",
+              "label": {
+                "fa": "نوع جزء",
+                "en": "Component type"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-component-type-options",
+              "required": true
+            },
+            {
+              "name": "description",
+              "label": {
+                "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)",
+                "en": "Description (name and role, training or execution risk) (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "required": true,
+              "maxLength": 2000
+            },
+            {
+              "name": "descriptionFa",
+              "label": {
+                "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)",
+                "en": "Description (name and role, training or execution risk) (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "required": true,
+              "maxLength": 2000
+            },
+            {
+              "name": "detail",
+              "label": {
+                "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)",
+                "en": "Detail (training hours or mitigation) (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "detailFa",
+              "label": {
+                "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)",
+                "en": "Detail (training hours or mitigation) (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جزء اقدام جدید",
+                "en": "New action component"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-action-component-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: جزء اقدام",
+                "en": "Edit: Action component"
+              },
+              "actionKey": "corp-strategy-action-component-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-action-component-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های جزء اقدام",
+          "en": "Action component rows"
+        },
+        "description": {
+          "fa": "خواندن جدول جزء اقدام",
+          "en": "Reads the action component table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-action-component",
+            "fields": [
+              "actionId",
+              "componentType",
+              "description",
+              "descriptionFa",
+              "detail",
+              "detailFa",
+              "isActive"
+            ],
+            "search": [
+              "actionId"
+            ],
+            "sort": [
+              "actionId"
+            ],
+            "lookups": [
+              {
+                "name": "actionName",
+                "field": "actionId",
+                "label": "title"
+              },
+              {
+                "name": "componentTypeName",
+                "field": "componentType",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

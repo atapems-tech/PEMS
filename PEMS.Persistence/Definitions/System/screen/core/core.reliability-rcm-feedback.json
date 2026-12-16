@@ -1,0 +1,455 @@
+{
+  "kind": "screen",
+  "key": "core.reliability-rcm-feedback",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM feedback",
+    "fa": "بازخورد RCM"
+  },
+  "description": {
+    "en": "RCM feedback",
+    "fa": "بازخورد RCM"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "reliability-rcm-feedback",
+      "origin": {
+        "kind": "page",
+        "key": "reliability-rcm-feedback"
+      }
+    },
+    "pages": {
+      "reliability-rcm-feedback": {
+        "version": 1,
+        "title": {
+          "en": "RCM feedback",
+          "fa": "بازخورد RCM"
+        },
+        "description": {
+          "en": "RCM feedback",
+          "fa": "بازخورد RCM"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "reliability-rcm-feedback",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "rcm-filters",
+                  "resetUrl": "/p/reliability-rcm-feedback",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "PENDING",
+                          "label": {
+                            "en": "Pending",
+                            "fa": "در انتظار"
+                          }
+                        },
+                        {
+                          "value": "ACCEPTED",
+                          "label": {
+                            "en": "Accepted",
+                            "fa": "پذیرفته‌شده"
+                          }
+                        },
+                        {
+                          "value": "REJECTED",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "generate",
+                "component": "action-button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "action": "reliability-rcm-evidence-generate",
+                  "label": {
+                    "en": "Generate evidence",
+                    "fa": "تولید شواهد"
+                  },
+                  "icon": "bi-search"
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-dashboard",
+                      "text": {
+                        "en": "Dashboard",
+                        "fa": "داشبورد"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability",
+                      "text": {
+                        "en": "Reliability analysis",
+                        "fa": "تحلیل قابلیت اطمینان"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-intelligence",
+                      "text": {
+                        "en": "Maintenance intelligence",
+                        "fa": "هوشمندی نگهداری"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-data-quality",
+                      "text": {
+                        "en": "Data quality",
+                        "fa": "کیفیت داده"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-rcm-feedback",
+                      "text": {
+                        "en": "RCM feedback",
+                        "fa": "بازخورد RCM"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-cbm-dashboard",
+                      "text": {
+                        "en": "CBM dashboard",
+                        "fa": "داشبورد CBM"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-condition-monitoring",
+                      "text": {
+                        "en": "Condition monitoring",
+                        "fa": "پایش وضعیت"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-predictive",
+                      "text": {
+                        "en": "Predictive maintenance",
+                        "fa": "نگهداری پیش‌بینانه"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/reliability-ai-insights",
+                      "text": {
+                        "en": "AI insights",
+                        "fa": "بینش هوشمند"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recommendations",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "recommendations",
+                  "url": "/d/rel-recommendations?f.status={{params.status|url}}",
+                  "idField": "rcmReviewRecommendationId",
+                  "columns": [
+                    {
+                      "key": "equipmentTagNumber",
+                      "header": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "maintenanceStrategyType",
+                      "header": {
+                        "en": "Strategy type",
+                        "fa": "نوع استراتژی"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "failureModeCode",
+                      "header": {
+                        "en": "Failure mode",
+                        "fa": "حالت خرابی"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "triggerReason",
+                      "header": {
+                        "en": "Trigger",
+                        "fa": "علت"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "evidence",
+                      "header": {
+                        "en": "Evidence",
+                        "fa": "شواهد"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "repeatFailureCount",
+                      "header": {
+                        "en": "Repeat failures",
+                        "fa": "تکرار"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureCountInWindow",
+                      "header": {
+                        "en": "Failures in the window",
+                        "fa": "خرابی در پنجره"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalDowntimeHoursInWindow",
+                      "header": {
+                        "en": "Downtime (h)",
+                        "fa": "توقف"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "windowDays",
+                      "header": {
+                        "en": "Window (days)",
+                        "fa": "پنجره"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "generatedDate",
+                      "header": {
+                        "en": "Generated",
+                        "fa": "تولید"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "reviewedBy",
+                      "header": {
+                        "en": "Reviewed by",
+                        "fa": "بازبین"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "reviewedAt",
+                      "header": {
+                        "en": "Reviewed",
+                        "fa": "بازبینی"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "reviewNotes",
+                      "header": {
+                        "en": "Notes",
+                        "fa": "یادداشت"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "accept",
+                          "label": {
+                            "en": "Accept",
+                            "fa": "پذیرش"
+                          },
+                          "url": "/a/reliability-rcm-recommendation-accept",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Accept this recommendation?",
+                            "fa": "این توصیه پذیرفته شود؟"
+                          },
+                          "showWhen": "row.status == 'PENDING'"
+                        },
+                        {
+                          "key": "reject",
+                          "url": "/a/reliability-rcm-recommendation-reject",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Reject this recommendation?",
+                            "fa": "این توصیه رد شود؟"
+                          },
+                          "showWhen": "row.status == 'PENDING'"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Reliability.View"
+        }
+      }
+    },
+    "sources": {
+      "rel-recommendations": {
+        "version": 1,
+        "title": {
+          "en": "rel recommendations",
+          "fa": "rel recommendations"
+        },
+        "description": {
+          "en": "rel recommendations",
+          "fa": "rel recommendations"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Recommendations",
+            "args": {
+              "status": "param:status"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "reliability-rcm-evidence-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate RCM evidence",
+          "fa": "تولید شواهد RCM"
+        },
+        "description": {
+          "en": "Generate RCM evidence",
+          "fa": "تولید شواهد RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Reliability",
+            "action": "GenerateRcmEvidence",
+            "args": {}
+          },
+          "success": {
+            "en": "RCM evidence generated.",
+            "fa": "شواهد RCM تولید شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      },
+      "reliability-rcm-recommendation-accept": {
+        "version": 1,
+        "title": {
+          "en": "The recommendation was accepted.",
+          "fa": "توصیه پذیرفته شد."
+        },
+        "description": {
+          "en": "The recommendation was accepted.",
+          "fa": "توصیه پذیرفته شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Reliability",
+            "action": "ReviewRcmRecommendation",
+            "args": {
+              "recommendationId": "field:id",
+              "accept": "literal:true"
+            }
+          },
+          "success": {
+            "en": "The recommendation was accepted.",
+            "fa": "توصیه پذیرفته شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      },
+      "reliability-rcm-recommendation-reject": {
+        "version": 1,
+        "title": {
+          "en": "The recommendation was rejected.",
+          "fa": "توصیه رد شد."
+        },
+        "description": {
+          "en": "The recommendation was rejected.",
+          "fa": "توصیه رد شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Reliability",
+            "action": "ReviewRcmRecommendation",
+            "args": {
+              "recommendationId": "field:id",
+              "accept": "literal:false"
+            }
+          },
+          "success": {
+            "en": "The recommendation was rejected.",
+            "fa": "توصیه رد شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      }
+    }
+  }
+}

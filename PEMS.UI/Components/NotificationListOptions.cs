@@ -24,4 +24,6 @@ public sealed record NotificationListOptions : FrameOptions
     public string Source { get; init; } = "/x/notification-dropdown";
     public string ViewAllUrl { get; init; } = "/p/notifications";
     public NotificationListTexts Texts { get; init; } = new();
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

@@ -36,8 +36,6 @@ public interface IOrganizationValidationService
     Task<string?> ValidateParentChangeAsync(int positionId, int? newParentPositionId, CancellationToken ct = default);
 }
 
-public sealed record OrganizationImportRowResult(int Row, string Status, string? Message);
-
 public sealed class OrganizationImportResult
 {
     public bool Committed { get; set; }

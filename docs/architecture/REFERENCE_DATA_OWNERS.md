@@ -10,12 +10,12 @@ Owners:
 
 | Seeder | Seeds | Proposed owner | Why | Status | Confirmation |
 |---|---|---|---|---|---|
-| `AccessControlSeeder` | Role permissions, SoD policies, permission grants (RBAC baseline) | application | Grants are adjusted in the permission matrix; seed once, additive, never remove a customer change | not moved | confirmed 2026-11-25 |
+| `AccessControlSeeder` | Role permissions, SoD policies, permission grants (RBAC baseline) | application | Grants are adjusted in the permission matrix; seed once, additive, never remove a customer change | partly moved: phase 3 grants and phase 5 SoD policies to permission-set/core/*-governance.json, engineering-documents-discipline-access.json, document-client-response-access.json (1150); the legacy-table sync (SeedFromLegacyAsync) stays code | confirmed 2026-11-25 |
 | `ConditionPriorityMappingSeeder` | Condition to priority mapping (CBM) | application | The own policy of the customer; the shipped values are a starting point | not moved | confirmed 2026-11-25 |
 | `ContractWorkflowSeeder` | Contract finalization workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | slice: two stages with their own roles; needs its document and a parity test | confirmed 2026-11-25 |
 | `DepartmentSeeder` | Departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
 | `DisciplineSeeder` | Engineering disciplines | extensible | Standard codes ship, customers add their own | not moved | confirmed 2026-11-25 |
-| `EngineeringDocumentWorkflowBackfillService` | Backfill of workflow instances (not a list) | platform | One-time data repair, stays code | not a list | confirmed 2026-11-25 |
+| `EngineeringDocumentWorkflowBackfillService` | Backfill of workflow instances (not a list) | platform | One-time data repair, stays code | moved: PEMS.Web/Functions/Documents/EngineeringDocumentWorkflowBackfillService.cs, still code and not a list (1330) | confirmed 2026-11-25 |
 | `EngineeringDocumentWorkflowSeeder` | Engineering document workflow, 8 stages, versions 1 and 2 | platform | Shipped workflow document (SCRUM-517) | slice: two versions and a backfill service of running instances; the version history must be kept as it is, so it needs its own design | confirmed 2026-11-25 |
 | `EquipmentClassSeeder` | Equipment classes | extensible | Standard classes ship, customers add classes | not moved | confirmed 2026-11-25 |
 | `ExecutionGateSeeder` | Permit execution requirements per permit type | application | Safety policy the customer tunes; common industry defaults only | not moved | confirmed 2026-11-25 |
@@ -26,12 +26,12 @@ Owners:
 | `FailureMechanismSeeder` | Failure mechanisms | extensible | ISO 14224 baseline plus customer codes | moved: reference-data/core/failure-mechanism.json (803) | confirmed 2026-11-25 |
 | `FailureModeSeeder` | Failure modes per equipment class, mode to cause links | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
 | `GasTestSeeder` | Gas parameter limits, gas test validity rule | application | Safety limits the customer sets; common industry defaults only | not moved | confirmed 2026-11-25 |
-| `HelpContentSeeder` | Help articles and categories | platform | Product documentation, updated with every release | not moved | confirmed 2026-11-25 |
-| `HelpKnowledgeSeeder` | Help knowledge layer (concepts, standard references) | platform | Product documentation | not moved | confirmed 2026-11-25 |
-| `HelpVisualSeeder` | Help visuals | platform | Product documentation | not moved | confirmed 2026-11-25 |
+| `HelpContentSeeder` | Help articles and categories | platform | Product documentation, updated with every release | moved: help-article/core/help-*.json, 61 articles (1138) | confirmed 2026-11-25 |
+| `HelpKnowledgeSeeder` | Help knowledge layer (concepts, standard references) | platform | Product documentation | moved: help-article/core/help-concept-*, help-discipline-*, help-standard-*, 29 articles (1139); the 8 standard records stay in the seeder (official addresses, decision 1141) | confirmed 2026-11-25 |
+| `HelpVisualSeeder` | Help visuals | platform | Product documentation | moved: the "visuals" of help-article/core/help-*.json, 12 visuals (1137, 1138) | confirmed 2026-11-25 |
 | `IrnDispositionWorkflowSeeder` | Workflow: irn-disposition | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-disposition.workflow.json (804) | confirmed 2026-11-25 |
 | `IrnHoldResolutionWorkflowSeeder` | Workflow: irn-hold-resolution | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-hold-resolution.workflow.json (804) | confirmed 2026-11-25 |
-| `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | not moved | confirmed 2026-11-25 |
+| `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | moved: reference-data/core/letter-template.json (1147) | confirmed 2026-11-25 |
 | `MOCWorkflowSeeder` | Management of change workflow, 4 stages | platform | Shipped workflow document (SCRUM-517) | slice: four stages, needs its document and a parity test | confirmed 2026-11-25 |
 | `MaintenanceActivitySeeder` | Maintenance activities | extensible | Standards-based baseline plus customer activities | not moved | confirmed 2026-11-25 |
 | `MaintenanceGroupSeeder` | Maintenance groups | application | Organizational grouping of the customer | not moved | confirmed 2026-11-25 |
@@ -43,7 +43,7 @@ Owners:
 | `MaterialUOMSeeder` | Units of measure | extensible | Baseline plus customer units | moved: reference-data/core/material-uom.json (803) | confirmed 2026-11-25 |
 | `NcrApprovalWorkflowSeeder` | Workflow: ncr-critical-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/ncr-critical-approval.workflow.json (804) | confirmed 2026-11-25 |
 | `NumberingBackfillSeeder` | Numbering sequences from existing work order numbers | application | Counter state of the customer, not a list; one-time backfill stays code | stays code | confirmed 2026-11-25 |
-| `NumberingSchemeSeeder` | Numbering scheme per procurement document type | application | The customer edits patterns; seed once when missing | not moved | confirmed 2026-11-25 |
+| `NumberingSchemeSeeder` | Numbering scheme per procurement document type | application | The customer edits patterns; seed once when missing | moved: reference-data/core/numbering-scheme.json (1136) | confirmed 2026-11-25 |
 | `OperationsOrganizationSeeder` | Operations departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
 | `PMTemplateSeeder` | PM templates | application | Small example set; the customer owns its templates | not moved | confirmed 2026-11-25 |
 | `PartCatalogueSeeder` | Part catalogue commodity groups, sections, workflow steps (Excel) | extensible | Reference classification plus customer additions; Excel import | not moved | confirmed 2026-11-25 |
@@ -54,10 +54,10 @@ Owners:
 | `PurchaseOrderApprovalWorkflowSeeder` | Workflow: purchase-order-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/purchase-order-approval.workflow.json (804) | confirmed 2026-11-25 |
 | `QCDisciplineSeeder` | QC disciplines | extensible | Industry baseline plus customer disciplines | moved: reference-data/core/qc-discipline.json (803) | confirmed 2026-11-25 |
 | `QualificationCertificationSeeder` | Qualifications and certifications | extensible | Industry baseline plus customer entries | not moved | confirmed 2026-11-25 |
-| `RoleCatalogSeeder` | Roles, role permissions, navigation visibility | extensible | Product roles ship; customers add roles and edit grants | not moved | confirmed 2026-11-25 |
+| `RoleCatalogSeeder` | Roles, role permissions, navigation visibility | extensible | Product roles ship; customers add roles and edit grants | not moved: needs a role-catalog kind, backlog 1151 | confirmed 2026-11-25 |
 | `SimopsSeeder` | SIMOPS interaction rules per permit type pair | application | Safety policy the customer sets | not moved | confirmed 2026-11-25 |
 | `SkillSeeder` | Skills | application | Example list of a blueprint; the customer owns its skills | not moved | confirmed 2026-11-25 |
-| `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | not moved | confirmed 2026-11-25 |
+| `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | moved: reference-data/core/standard-reference.json (1183) | confirmed 2026-11-25 |
 | `SystemDefinitionSeeder` | Definitions of the product (not a list) | platform | Shipped definitions with their own owner rule (SCRUM-448) | not a list | confirmed 2026-11-25 |
 | `TechnicalQueryWorkflowSeeder` | Technical query workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | slice: two stages, needs its document and a parity test | confirmed 2026-11-25 |
 | `VdrWorkflowSeeder` | VDR submission workflow, 3 stages | platform | Shipped workflow document (SCRUM-517) | slice: three stages, needs its document and a parity test | confirmed 2026-11-25 |
@@ -70,6 +70,6 @@ Owners:
 | `WorkOrderReviewWorkflowSeeder` | Work order review workflow, 1 stage | platform | Shipped workflow document (SCRUM-517) | slice: one stage, next family to convert (the same shape as the converted ones) | confirmed 2026-11-25 |
 | `WorkRequestWorkflowSeeder` | Work request workflow, definition and binding | platform | Shipped workflow document (SCRUM-517) | slice: also writes permissions and a binding, not part of the shipped document yet | confirmed 2026-11-25 |
 | `WorkflowBindingBackfillSeeder` | Explicit binding of every module workflow (not a list) | platform | Shipped workflow document (SCRUM-517) | stays code: a backfill over the bindings, not workflow content | confirmed 2026-11-25 |
-| `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | not moved | confirmed 2026-11-25 |
+| `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | moved: permission-set/core/workflow-management-access.json (1110) | confirmed 2026-11-25 |
 
 Count: 61 seeder classes (application 18, extensible 18, platform 25).

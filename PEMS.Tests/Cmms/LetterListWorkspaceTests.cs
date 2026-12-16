@@ -11,14 +11,14 @@ public class LetterListWorkspaceTests
 {
     private const int Reader = 102;   // employee 2
 
-    private static async Task<(PEMS.Persistence.Services.LetterService Letters, PEMS.Persistence.Services.LetterComposeService Compose, PEMS.Persistence.Context.PEMSDbContext Ctx)> WorldAsync(string name)
+    private static async Task<(PEMS.Web.Functions.Correspondence.LetterService Letters, PEMS.Persistence.Services.LetterComposeService Compose, PEMS.Persistence.Context.PEMSDbContext Ctx)> WorldAsync(string name)
     {
         var s = LetterTestWorld.Services(name);
         return (s.Letters, s.Compose, s.Ctx);
     }
 
     // author (user 101) sends a letter to employee 2
-    private static async Task<int> SendAsync(PEMS.Persistence.Services.LetterComposeService compose, PEMS.Persistence.Services.LetterService letters,
+    private static async Task<int> SendAsync(PEMS.Persistence.Services.LetterComposeService compose, PEMS.Web.Functions.Correspondence.LetterService letters,
         string subject, string body = "<p>Hello</p>", string confidentiality = "Internal")
     {
         var input = LetterTestWorld.ValidInput();
@@ -32,7 +32,7 @@ public class LetterListWorkspaceTests
         return saved.LetterId;
     }
 
-    private static Task<PagedResult<LetterDto>> ListAsync(PEMS.Persistence.Services.LetterService letters, int userId, LetterAdvancedFilter? advanced = null, bool canSeeAll = false)
+    private static Task<PagedResult<LetterDto>> ListAsync(PEMS.Web.Functions.Correspondence.LetterService letters, int userId, LetterAdvancedFilter? advanced = null, bool canSeeAll = false)
         => letters.SearchAsync(null, null, null, null, null, null, null, null, null, null, 1, 50, canSeeAll, userId, false, advanced);
 
     // ------------------------------------------------------------------ unread

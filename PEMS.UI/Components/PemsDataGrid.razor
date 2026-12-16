@@ -2,11 +2,36 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("data-grid", Category = "data", Icon = "bi-grid-3x3-gap")]
 @using System.Text.Json
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css, Options.PageClass)" id="@Options.Id" data-pems-grid="" data-config="@Config()"></div>
+<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-size="@Options.Size" data-config="@Config()"></div>
 @code {
     [Parameter, EditorRequired] public DataGridOptions Options { get; set; } = default!;
 
+    private static readonly JsonSerializerOptions ConfigJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    };
+
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+
+    private static bool LocalPath(string? href) => href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
+
+    /// <summary>SCRUM-845: the personal settings of the list; the preview address only as a path of this site, the pane only off or side, page sizes only positive.</summary>
+    private object Settings(GridSettings s)
+    {
+        var x = s.Texts ?? new GridSettingsTexts();
+        string T(PEMS.UI.Abstractions.TranslatableText t) => Locale.Text(t);
+        return new
+        {
+            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, paneActions = s.PaneActions, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
+            confirmAction = s.ConfirmAction, confirm = s.Confirm, pageSizes = s.PageSizes.Where(n => n > 0).Distinct().Order().ToList(),
+            texts = new
+            {
+                settings = T(x.Settings), readingPane = T(x.ReadingPane), paneOff = T(x.PaneOff), paneSide = T(x.PaneSide), markRead = T(x.MarkRead), confirm = T(x.Confirm),
+                shortcuts = T(x.Shortcuts), openPage = T(x.OpenPage), close = T(x.Close)
+            }
+        };
+    }
 
     /// <summary>The configuration the script reads: every text already in the language of the request, nothing else the script has to look up.</summary>
     private string Config()
@@ -15,18 +40,28 @@
         string T(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x);
         var config = new
         {
-            url = Options.Url, idField = Options.IdField, pageSize = Options.PageSize, rowHeight = Options.RowHeight, height = Options.Height, density = Options.Density,
-            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey,
-            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon }) }),
-            bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone }),
+            url = Options.Url, idField = Options.IdField, pageSize = Options.PageSize, rowHeight = Options.RowHeight, height = Options.Height, density = Options.Density, variant = PEMS.UI.Rendering.ComponentLook.Named(Options.Variant),
+            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey, emphasisField = Options.EmphasisField, rowToneField = Options.RowToneField, bulkPosition = Options.BulkPosition,
+            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff, subtitleKey = c.SubtitleKey, tones = c.Tones is { Count: > 0 } ? c.Tones : null, icons = c.Icons is { Count: > 0 } ? c.Icons : null, labels = c.Labels is { Count: > 0 } ? c.Labels.ToDictionary(kv => kv.Key, kv => T(kv.Value)) : null, showAvatar = c.ShowAvatar ? true : (bool?)null, action = c.Action, hideZero = c.HideZero ? true : (bool?)null, inlineActions = c.InlineActions > 1 ? c.InlineActions : (int?)null, revealOnHover = c.RevealOnHover ? true : (bool?)null, overdueField = c.OverdueField, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon, values = a.Values.Count == 0 ? null : a.Values }) }),
+            bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, icon = a.Icon, overflow = a.Overflow ? true : (bool?)null, whenParam = a.WhenParam }),
+            keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action, href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
+            fit = Options.Fit,
+            facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
+            dockLinks = Options.DockLinks is { } dl ? new { from = dl.From, to = dl.To, nav = dl.Nav, icons = dl.Icons } : null,
+            // SCRUM-845 (R2 F-e): written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
+            settings = Options.Settings is { } st ? Settings(st) : null,
+            // SCRUM-947 (R4): written only when the list has row details, so a grid without them keeps its configuration byte for byte
+            rowDetail = Options.RowDetail is { Columns.Count: > 0 } rd && !string.IsNullOrWhiteSpace(rd.Key)
+                ? new { key = rd.Key, column = string.IsNullOrWhiteSpace(rd.Column) ? rd.Key : rd.Column, columns = rd.Columns.Select(c => new { key = c.Key, header = T(c.Header) }), toggle = T(rd.ToggleLabel) }
+                : null,
             texts = new
             {
                 search = T(t.Search), columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), export = T(t.Export), views = T(t.Views),
-                saveView = T(t.SaveView), viewName = T(t.ViewName), loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), rows = T(t.Rows), selected = T(t.Selected),
+                saveView = T(t.SaveView), viewName = T(t.ViewName), loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), rows = T(t.Rows), selected = T(t.Selected), selectRows = T(t.SelectRows),
                 selectAllMatching = T(t.SelectAllMatching), clearSelection = T(t.ClearSelection), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More), viewScopeMe = T(t.ViewScopeMe),
-                previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize)
+                summary = T(t.Summary), previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns), first = T(t.First), last = T(t.Last), showing = T(t.Showing)
             }
         };
-        return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+        return JsonSerializer.Serialize(config, ConfigJsonOptions);
     }
 }

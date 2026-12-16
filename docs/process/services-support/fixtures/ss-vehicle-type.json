@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-vehicle-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Vehicle types",
+    "fa": "انواع خودرو"
+  },
+  "description": {
+    "en": "Vehicle types",
+    "fa": "انواع خودرو"
+  },
+  "payload": {
+    "list": "ss-vehicle-type",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "CAR",
+        "values": {
+          "name": "Car",
+          "nameFa": "سواری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "VAN",
+        "values": {
+          "name": "Van",
+          "nameFa": "ون",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "BUS",
+        "values": {
+          "name": "Bus",
+          "nameFa": "اتوبوس",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PICKUP",
+        "values": {
+          "name": "Pickup",
+          "nameFa": "وانت",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

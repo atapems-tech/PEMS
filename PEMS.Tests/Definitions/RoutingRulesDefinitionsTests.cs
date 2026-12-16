@@ -11,6 +11,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
+using PEMS.Web.Functions.Ai;
 
 namespace PEMS.Tests.Definitions;
 
@@ -35,7 +36,7 @@ public sealed class RoutingRulesDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), db);
     }
 
-    private static JsonObject Params(string action) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     private static ActionInvocation Run(string action, string[] roles, params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", Params(action));
 
@@ -81,10 +82,6 @@ public sealed class RoutingRulesDefinitionsTests
     [InlineData("Admin/RoutingRules/SetRule")]
     public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
     {
-        var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "route", "core", "admin-routing-rules.json")))!["payload"]!;
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new Microsoft.AspNetCore.Routing.Template.TemplateMatcher(Microsoft.AspNetCore.Routing.Template.TemplateParser.Parse((string)payload["pattern"]!), new Microsoft.AspNetCore.Routing.RouteValueDictionary())
-            .TryMatch("/" + oldAddress, new Microsoft.AspNetCore.Routing.RouteValueDictionary()));
-        Assert.Equal("/p/routing-rules", (string)payload["target"]!);
+        Assert.Equal("/p/routing-rules", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 }

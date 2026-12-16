@@ -33,7 +33,7 @@ public class EngineeringDocumentSelfApprovalTests
         var provider = services.BuildServiceProvider();
 
         // همان سیاست واقعی تولید - نه یک نسخه‌ی دستی ساخته‌شده برای تست
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         return (ctx, new AccessControlService(ctx));
     }

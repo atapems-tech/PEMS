@@ -1,0 +1,228 @@
+{
+  "kind": "module",
+  "key": "definition-studio",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition studio",
+    "fa": "استودیوی تعریف‌ها"
+  },
+  "description": {
+    "en": "Whether the Definition studio (the administrators' sidebar group and landing page for changing definitions without a build) is switched on. With enabled false every definition whose key starts with \"definition-studio\" is hidden; the definition tools themselves stay.",
+    "fa": "روشن یا خاموش بودن استودیوی تعریف‌ها (گروه منو و صفحه‌ی آغاز مدیران برای تغییر تعریف‌ها بدون ساخت دوباره). با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «definition-studio» شروع می‌شود پنهان می‌شوند؛ خود ابزارهای تعریف می‌مانند."
+  },
+  "payload": {
+    "module": {
+      "slug": "definition-studio",
+      "enabled": true,
+      "origin": {
+        "kind": "module",
+        "key": "definition-studio",
+        "props": [
+          "enabled"
+        ]
+      }
+    },
+    "menu": {
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "order": 1010,
+      "title": {
+        "en": "Definition studio",
+        "fa": "استودیوی تعریف‌ها"
+      },
+      "icon": "bi-sliders2",
+      "menuTitle": {
+        "en": "Definition studio menu",
+        "fa": "منوی استودیوی تعریف‌ها"
+      },
+      "hidden": false,
+      "linkSuffix": "",
+      "items": [
+        {
+          "order": 10,
+          "page": "definition-studio",
+          "key": "definition-studio.home",
+          "icon": "bi-signpost-2",
+          "title": {
+            "en": "How to change without a build",
+            "fa": "تغییر بدون ساخت دوباره"
+          }
+        },
+        {
+          "order": 20,
+          "page": "definition-workbench",
+          "key": "definition-studio.workbench",
+          "icon": "bi-tools"
+        },
+        {
+          "order": 30,
+          "page": "definition-kinds",
+          "key": "definition-studio.kinds",
+          "icon": "bi-collection",
+          "title": {
+            "en": "Definition kinds",
+            "fa": "انواع تعریف"
+          }
+        },
+        {
+          "order": 40,
+          "key": "definition-studio.sidebar",
+          "icon": "bi-menu-button-wide",
+          "url": "/p/designer-menu?ref=core:menu:sidebar-menu",
+          "title": {
+            "en": "Sidebar menu designer",
+            "fa": "طراح منوی کناری"
+          }
+        },
+        {
+          "order": 50,
+          "page": "component-catalog",
+          "key": "definition-studio.components",
+          "icon": "bi-grid-3x3-gap"
+        },
+        {
+          "order": 60,
+          "key": "definition-studio.import",
+          "icon": "bi-upload",
+          "rule": "Module:Administration&Perm:Definitions.Create",
+          "form": "definition-import",
+          "title": {
+            "en": "Import a definition",
+            "fa": "ورود یک تعریف"
+          }
+        },
+        {
+          "order": 70,
+          "page": "migrator-history",
+          "key": "definition-studio.migrator",
+          "icon": "bi-box-seam",
+          "rule": "Module:Administration&Perm:Definitions.Create",
+          "title": {
+            "en": "Migrator center",
+            "fa": "مرکز مهاجرت"
+          }
+        },
+        {
+          "order": 72,
+          "page": "change-sets",
+          "key": "definition-studio.change-sets",
+          "icon": "bi-stack",
+          "title": {
+            "en": "Change sets",
+            "fa": "بسته‌های تغییر"
+          }
+        },
+        {
+          "order": 74,
+          "page": "change-set-queue",
+          "key": "definition-studio.publish-queue",
+          "icon": "bi-inboxes",
+          "rule": "Module:Administration&Perm:Definitions.Approve",
+          "title": {
+            "en": "Publish queue",
+            "fa": "صف انتشار"
+          }
+        },
+        {
+          "order": 80,
+          "page": "designer-modules",
+          "key": "definition-studio.modules",
+          "icon": "bi-boxes",
+          "title": {
+            "en": "Modules and models",
+            "fa": "ماژول‌ها و مدل‌ها"
+          }
+        }
+      ]
+    },
+    "permissions": {
+      "definition-studio-access": {
+        "version": 1,
+        "title": {
+          "fa": "دسترسی‌های استودیوی تعریف‌ها",
+          "en": "Definition studio access"
+        },
+        "description": {
+          "fa": "مجوزهای تعریف‌ها و واگذاری پیش‌فرض آن‌ها: انتشار، برگرداندن و خروجی بستهٔ تغییر (Definitions.Approve) فقط برای مدیر سامانه؛ نقش ویرایشگر تعریف‌ها ویرایش و بررسی می‌کند و بسته را برای انتشار می‌فرستد.",
+          "en": "The definition permissions and their default grants: publishing, undoing and exporting a change set (Definitions.Approve) belong to the system administrator only; the definition editor role edits and checks, then sends the set to be published."
+        },
+        "payload": {
+          "module": "Definitions",
+          "permissions": [
+            {
+              "name": "Definitions.View",
+              "title": {
+                "fa": "مشاهدهٔ تعریف‌ها و بسته‌های تغییر",
+                "en": "View definitions and change sets"
+              }
+            },
+            {
+              "name": "Definitions.Create",
+              "title": {
+                "fa": "ایجاد و ورود تعریف‌ها",
+                "en": "Create and import definitions"
+              }
+            },
+            {
+              "name": "Definitions.Edit",
+              "title": {
+                "fa": "ویرایش پیش‌نویس‌ها، بررسی بسته و فرستادن برای انتشار",
+                "en": "Edit drafts, check a change set and send it to be published"
+              }
+            },
+            {
+              "name": "Definitions.Approve",
+              "title": {
+                "fa": "انتشار، برگرداندن و خروجی بستهٔ تغییر",
+                "en": "Publish, undo and export a change set"
+              },
+              "destructive": true
+            }
+          ],
+          "roles": [
+            {
+              "name": "Definitions.Editor",
+              "title": {
+                "fa": "ویرایشگر تعریف‌ها",
+                "en": "Definition editor"
+              },
+              "description": {
+                "fa": "تعریف‌ها را ویرایش و بررسی می‌کند و بستهٔ تغییر را برای انتشار به مدیران می‌فرستد؛ خودش منتشر نمی‌کند.",
+                "en": "Edits and checks definitions and sends the change set to the administrators to be published; does not publish."
+              }
+            }
+          ],
+          "grants": [
+            {
+              "permission": "Definitions.View",
+              "roles": [
+                "SystemAdmin",
+                "Definitions.Editor"
+              ]
+            },
+            {
+              "permission": "Definitions.Create",
+              "roles": [
+                "SystemAdmin",
+                "Definitions.Editor"
+              ]
+            },
+            {
+              "permission": "Definitions.Edit",
+              "roles": [
+                "SystemAdmin",
+                "Definitions.Editor"
+              ]
+            },
+            {
+              "permission": "Definitions.Approve",
+              "roles": [
+                "SystemAdmin"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@
     var variant = Options.Variants.FirstOrDefault(v => v.Codes.Contains(status)) ?? Options.Fallback;
     var trace = http is null ? null : (System.Diagnostics.Activity.Current?.TraceId.ToString() is { } id && id != "00000000000000000000000000000000" ? id : http.TraceIdentifier);
 }
-<section @attributes="Options.Attributes" class="@Join("card", "text-center", "py-5", "pems-status-page", Options.PageClass)" aria-labelledby="statusTitle" data-status-code="@status">
+<section @attributes="Options.Attributes" class="@Join("card", "text-center", "py-5", "pems-status-page", Options.Css)" aria-labelledby="statusTitle" data-status-code="@status">
     <div class="card-body">
         <div class="mb-3"><i class="@("bi " + variant.Icon + " pems-fs-26rem")" aria-hidden="true"></i></div>
         <h1 id="statusTitle" class="h4 mb-2">@Locale.Text(variant.Title)</h1>

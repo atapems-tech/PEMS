@@ -1,0 +1,207 @@
+{
+  "kind": "screen",
+  "key": "core.classification-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment classification dashboard",
+    "fa": "داشبورد طبقه‌بندی تجهیز"
+  },
+  "description": {
+    "en": "Equipment classification dashboard",
+    "fa": "داشبورد طبقه‌بندی تجهیز"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "classification-dashboard",
+      "origin": {
+        "kind": "page",
+        "key": "classification-dashboard"
+      }
+    },
+    "pages": {
+      "classification-dashboard": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classification dashboard",
+          "fa": "داشبورد طبقه‌بندی تجهیز"
+        },
+        "description": {
+          "en": "Equipment classification dashboard",
+          "fa": "داشبورد طبقه‌بندی تجهیز"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "classification-dashboard",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/classification-review-queue",
+                      "text": {
+                        "en": "Review queue",
+                        "fa": "صف بازبینی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/classification-coverage",
+                      "text": {
+                        "en": "Maintenance intelligence coverage",
+                        "fa": "پوشش هوشمندی نگهداری"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "summary",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 120,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "summary",
+                  "url": "/d/classification-summary",
+                  "idField": "totalActiveEquipment",
+                  "columns": [
+                    {
+                      "key": "totalActiveEquipment",
+                      "header": {
+                        "en": "Active equipment",
+                        "fa": "تجهیز فعال"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
+                      "key": "classifiedCount",
+                      "header": {
+                        "en": "Classified",
+                        "fa": "طبقه‌بندی‌شده"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "unclassifiedCount",
+                      "header": {
+                        "en": "Unclassified",
+                        "fa": "طبقه‌بندی‌نشده"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
+                      "key": "coveragePercent",
+                      "header": {
+                        "en": "Coverage (%)",
+                        "fa": "پوشش (٪)"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "pendingReviewCount",
+                      "header": {
+                        "en": "Pending review",
+                        "fa": "در انتظار بازبینی"
+                      },
+                      "width": 150,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "breakdown",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "breakdown",
+                  "url": "/d/classification-breakdown",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "group",
+                      "header": {
+                        "en": "Group",
+                        "fa": "گروه"
+                      },
+                      "width": 280
+                    },
+                    {
+                      "key": "key",
+                      "width": 260
+                    },
+                    {
+                      "key": "count",
+                      "width": 100,
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "MaintenanceMasterData.View"
+        }
+      }
+    },
+    "sources": {
+      "classification-breakdown": {
+        "version": 1,
+        "title": {
+          "en": "classification breakdown",
+          "fa": "classification breakdown"
+        },
+        "description": {
+          "en": "classification breakdown",
+          "fa": "classification breakdown"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "EquipmentClassification",
+            "action": "Breakdown"
+          }
+        }
+      },
+      "classification-summary": {
+        "version": 1,
+        "title": {
+          "en": "classification summary",
+          "fa": "classification summary"
+        },
+        "description": {
+          "en": "classification summary",
+          "fa": "classification summary"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "EquipmentClassification",
+            "action": "Summary"
+          }
+        }
+      }
+    }
+  }
+}

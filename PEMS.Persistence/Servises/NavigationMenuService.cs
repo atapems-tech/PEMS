@@ -70,7 +70,7 @@ public class NavigationMenuService : INavigationMenuService
                     OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
                     ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
                     TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // SCRUM-590: the titles a menu definition ships; an administrator's later change is never overwritten
-                    IsActive = true, IsSystem = true, CreatedDate = DateTime.Now
+                    IsActive = !d.HiddenByDefault, IsSystem = true, CreatedDate = DateTime.Now
                 });
                 changed++;
                 continue;

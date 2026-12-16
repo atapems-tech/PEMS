@@ -1,0 +1,609 @@
+{
+  "kind": "screen",
+  "key": "core.meeting-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Meeting",
+    "fa": "جلسه"
+  },
+  "description": {
+    "en": "One meeting: agenda, minutes, attendees and action items (page definition)",
+    "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "meeting-details",
+      "origin": {
+        "kind": "page",
+        "key": "meeting-details"
+      }
+    },
+    "pages": {
+      "meeting-details": {
+        "version": 1,
+        "title": {
+          "en": "Meeting",
+          "fa": "جلسه"
+        },
+        "description": {
+          "en": "One meeting: agenda, minutes, attendees and action items (page definition)",
+          "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "meeting-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "meeting-record",
+                  "fields": [
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "meetingDate",
+                      "label": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "location",
+                      "label": {
+                        "en": "Location",
+                        "fa": "محل"
+                      }
+                    },
+                    {
+                      "key": "organizerName",
+                      "label": {
+                        "en": "Organizer",
+                        "fa": "برگزارکننده"
+                      }
+                    },
+                    {
+                      "key": "projectName",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
+                    },
+                    {
+                      "key": "agenda",
+                      "label": {
+                        "en": "Agenda",
+                        "fa": "دستور جلسه"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "minutesNotes",
+                      "label": {
+                        "en": "Minutes",
+                        "fa": "صورتجلسه"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/meeting-head",
+                    "idField": "meetingId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
+                      "text": {
+                        "en": "Minutes and status",
+                        "fa": "صورتجلسه و وضعیت"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/meeting-add-action-item?meetingId={{params.id}}",
+                      "text": {
+                        "en": "Add an action item",
+                        "fa": "افزودن اقدام"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/meetings",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "attendees",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "attendees",
+                  "title": {
+                    "en": "Attendees",
+                    "fa": "حاضران"
+                  },
+                  "url": "/d/meeting-attendees?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 240
+                    },
+                    {
+                      "key": "isRequired",
+                      "header": {
+                        "en": "Required",
+                        "fa": "الزامی"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "attended",
+                      "header": {
+                        "en": "Attended",
+                        "fa": "حاضر"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "mark",
+                          "label": {
+                            "en": "Mark attendance",
+                            "fa": "ثبت حضور"
+                          },
+                          "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "items",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "items",
+                  "title": {
+                    "en": "Action items",
+                    "fa": "اقدام‌ها"
+                  },
+                  "url": "/d/meeting-action-items?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "title",
+                      "width": 300
+                    },
+                    {
+                      "key": "assignedTo",
+                      "header": {
+                        "en": "Assigned to",
+                        "fa": "مسئول"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "dueDate",
+                      "header": {
+                        "en": "Due",
+                        "fa": "سررسید"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "status",
+                      "width": 100
+                    },
+                    {
+                      "key": "isOverdue",
+                      "header": {
+                        "en": "Overdue",
+                        "fa": "دیرکرد"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "meeting-add-action-item": {
+        "version": 1,
+        "title": {
+          "en": "Add an action item",
+          "fa": "افزودن اقدام"
+        },
+        "description": {
+          "en": "Add an action item",
+          "fa": "افزودن اقدام"
+        },
+        "payload": {
+          "id": "meeting-add-action-item",
+          "title": {
+            "en": "Add an action item",
+            "fa": "افزودن اقدام"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "meeting-add-action-item",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "meetingId",
+              "label": {
+                "en": "Meeting id",
+                "fa": "شناسه‌ی جلسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "assignedToEmployeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه‌ی کارمند"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "dueDate",
+              "label": {
+                "en": "Due date",
+                "fa": "سررسید"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "meeting-mark-attended": {
+        "version": 1,
+        "title": {
+          "en": "Mark attendance",
+          "fa": "ثبت حضور"
+        },
+        "description": {
+          "en": "Mark attendance",
+          "fa": "ثبت حضور"
+        },
+        "payload": {
+          "id": "meeting-mark-attended",
+          "title": {
+            "en": "Mark attendance",
+            "fa": "ثبت حضور"
+          },
+          "actionKey": "meeting-mark-attended",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "meetingId",
+              "label": {
+                "en": "Meeting id",
+                "fa": "شناسه‌ی جلسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "attended",
+              "label": {
+                "en": "Attended",
+                "fa": "حاضر"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "meeting-update-minutes": {
+        "version": 1,
+        "title": {
+          "en": "Meeting minutes and status",
+          "fa": "صورتجلسه و وضعیت"
+        },
+        "description": {
+          "en": "Meeting minutes and status",
+          "fa": "صورتجلسه و وضعیت"
+        },
+        "payload": {
+          "id": "meeting-update-minutes",
+          "title": {
+            "en": "Meeting minutes and status",
+            "fa": "صورتجلسه و وضعیت"
+          },
+          "actionKey": "meeting-update-minutes",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "meetingId",
+              "label": {
+                "en": "Meeting id",
+                "fa": "شناسه‌ی جلسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Scheduled",
+                  "label": {
+                    "en": "Scheduled",
+                    "fa": "برنامه‌ریزی‌شده"
+                  }
+                },
+                {
+                  "value": "Completed",
+                  "label": {
+                    "en": "Completed",
+                    "fa": "انجام‌شده"
+                  }
+                },
+                {
+                  "value": "Cancelled",
+                  "label": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "minutesNotes",
+              "label": {
+                "en": "Minutes",
+                "fa": "صورت‌جلسه"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 8000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "meeting-action-items": {
+        "version": 1,
+        "title": {
+          "en": "Meeting: Action items",
+          "fa": "جلسه: Action items"
+        },
+        "description": {
+          "en": "Meeting: Action items",
+          "fa": "جلسه: Action items"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Meeting",
+            "action": "ActionItems",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "meeting-attendees": {
+        "version": 1,
+        "title": {
+          "en": "Meeting: Attendees",
+          "fa": "جلسه: Attendees"
+        },
+        "description": {
+          "en": "Meeting: Attendees",
+          "fa": "جلسه: Attendees"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Meeting",
+            "action": "Attendees",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "meeting-head": {
+        "version": 1,
+        "title": {
+          "en": "Meeting: Meeting",
+          "fa": "جلسه: Meeting"
+        },
+        "description": {
+          "en": "Meeting: Meeting",
+          "fa": "جلسه: Meeting"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Meeting",
+            "fields": [
+              "Title",
+              "MeetingDate",
+              "Location",
+              "OrganizerName",
+              "ProjectId",
+              "Status",
+              "Agenda",
+              "MinutesNotes"
+            ],
+            "lookups": [
+              {
+                "name": "projectName",
+                "entity": "Project",
+                "foreignKey": "ProjectId",
+                "label": "ProjectName"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "meeting-add-action-item": {
+        "version": 1,
+        "title": {
+          "en": "Add an action item",
+          "fa": "افزودن اقدام"
+        },
+        "description": {
+          "en": "Add an action item",
+          "fa": "افزودن اقدام"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Meeting",
+            "action": "AddActionItem",
+            "args": {
+              "meetingId": "field:meetingId",
+              "title": "field:title",
+              "assignedToEmployeeId": "field:assignedToEmployeeId",
+              "dueDate": "field:dueDate"
+            }
+          },
+          "success": {
+            "en": "Action item added.",
+            "fa": "اقدام افزوده شد."
+          },
+          "redirect": "/Meeting/Details/{meetingId}"
+        }
+      },
+      "meeting-mark-attended": {
+        "version": 1,
+        "title": {
+          "en": "Mark attendance",
+          "fa": "ثبت حضور"
+        },
+        "description": {
+          "en": "Mark attendance",
+          "fa": "ثبت حضور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MeetingAttendee",
+            "map": {
+              "attended": "Attended"
+            }
+          },
+          "success": {
+            "en": "Attendance was recorded.",
+            "fa": "حضور ثبت شد."
+          },
+          "redirect": "/Meeting/Details/{meetingId}"
+        }
+      },
+      "meeting-update-minutes": {
+        "version": 1,
+        "title": {
+          "en": "Update meeting minutes",
+          "fa": "به‌روزرسانی صورت‌جلسه"
+        },
+        "description": {
+          "en": "Update meeting minutes",
+          "fa": "به‌روزرسانی صورت‌جلسه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Meeting",
+            "map": {
+              "minutesNotes": "MinutesNotes",
+              "status": "Status"
+            },
+            "required": [
+              "MinutesNotes",
+              "Status"
+            ]
+          },
+          "success": {
+            "en": "The minutes were updated.",
+            "fa": "صورت‌جلسه به‌روزرسانی شد."
+          },
+          "redirect": "/Meeting/Details/{meetingId}"
+        }
+      }
+    }
+  }
+}

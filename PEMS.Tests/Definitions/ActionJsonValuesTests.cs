@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Primitives;
 using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Definitions;
@@ -33,5 +35,24 @@ public sealed class ActionJsonValuesTests
     {
         var json = "{" + string.Join(",", Enumerable.Range(0, 150).Select(i => $"\"k{i}\":{i}")) + "}";
         Assert.Equal(100, ActionValues.FromJson(Parse(json)).Count);
+    }
+
+    [Fact]
+    public void A_field_the_form_carries_but_the_browser_did_not_post_is_posted_empty()   // SCRUM-1270
+    {
+        var form = new FormCollection(new Dictionary<string, StringValues>
+        {
+            ["id"] = "7", ["note"] = "x", ["is-open"] = "true", ["__fields"] = new StringValues(["is-open", "is-urgent", "tags,flags"]),
+            ["__RequestVerificationToken"] = "t", ["returnUrl"] = "/back",
+        });
+        var values = ActionHostController.FormValues(form);
+        Assert.Equal("true", values["is-open"]);       // checked: as posted
+        Assert.True(values.ContainsKey("is-urgent"));   // unchecked: carried, empty, so a model change clears it
+        Assert.Null(values["is-urgent"]);
+        Assert.True(values.ContainsKey("tags") && values.ContainsKey("flags"));
+        Assert.DoesNotContain("__fields", values.Keys);
+        Assert.DoesNotContain("__RequestVerificationToken", values.Keys);
+        Assert.DoesNotContain("returnUrl", values.Keys);
+        Assert.Equal("x", values["note"]);
     }
 }

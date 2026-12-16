@@ -1,0 +1,49 @@
+{
+  "kind": "screen",
+  "key": "productivity.evidence-question.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست شواهد",
+    "en": "Evidence checklist"
+  },
+  "description": {
+    "en": "List of evidence checklist (page definition)",
+    "fa": "فهرست چک‌لیست شواهد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "productivity",
+      "slug": "evidence-question.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "export",
+        "edit",
+        "toggle"
+      ],
+      "fields": [
+        "code",
+        "criterion",
+        "question",
+        "evidence-state"
+      ],
+      "sort": "-code",
+      "newLabel": {
+        "fa": "پرسش چک‌لیست شواهد جدید",
+        "en": "New evidence checklist question"
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "productivity.evidence-question.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "fields",
+          "sort",
+          "newLabel"
+        ]
+      }
+    }
+  }
+}

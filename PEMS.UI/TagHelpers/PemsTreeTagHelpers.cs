@@ -40,7 +40,7 @@ public sealed class PemsTreeTagHelper(IPemsComponentRenderer renderer) : TagHelp
     {
         context.Items[typeof(PemsTreeContext)] = new PemsTreeContext { ToggleLabel = ToggleLabel };
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTree>(renderer, output, new TreeOptions { Label = Label, RememberKey = RememberKey, CssClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTree>(renderer, output, new TreeOptions { Label = Label, RememberKey = RememberKey, Css = css, Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -76,7 +76,7 @@ public sealed class PemsTreeItemTagHelper(IPemsComponentRenderer renderer) : Tag
         {
             Label = Label, Key = Key, Href = Href, Current = Current, CountText = Count?.ToString(System.Globalization.CultureInfo.CurrentCulture), Expanded = Expanded,
             HasChildren = mine.HasChildren, LinkClass = LinkClass, ToggleName = string.IsNullOrEmpty(tree?.ToggleLabel) ? Label : tree!.ToggleLabel + ": " + Label,
-            CssClass = css, Attributes = attrs
+            Css = css, Attributes = attrs
         };
         var parameters = new Dictionary<string, object?> { ["Options"] = options };
         if (mine.HasChildren) parameters["ChildContent"] = BlockTagHelper.Markup(children);

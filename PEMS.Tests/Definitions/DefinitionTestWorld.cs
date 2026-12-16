@@ -37,7 +37,11 @@ public sealed class DefinitionTestWorld
     {
         var list = new JsonArray();
         foreach (var (id, component, options) in instances)
-            list.Add(new JsonObject { ["id"] = id, ["component"] = component, ["options"] = JsonNode.Parse(options) });
+        {
+            var instance = new JsonObject { ["id"] = id, ["component"] = component, ["options"] = JsonNode.Parse(options) };
+            PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: name + settings + inputs
+            list.Add(instance);
+        }
         return new JsonObject { ["layout"] = "list-page", ["regions"] = new JsonObject { ["main"] = list } }.ToJsonString();
     }
 }

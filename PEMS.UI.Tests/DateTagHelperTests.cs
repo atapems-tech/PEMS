@@ -35,7 +35,7 @@ public sealed class DateTagHelperTests
     [Fact]
     public void The_gregorian_field_is_the_native_date_input_the_pages_wrote()
         => Assert.Equal("<input class=\"form-control form-control-sm\" required=\"required\" type=\"date\" name=\"due\" value=\"2025-03-20\" min=\"2024-03-20\" max=\"2026-03-19\" />",
-            Run(new PemsDateTagHelper(null!, UiTestRenderer.Instance) { Calendar = "gregorian", Scale = "small", Name = "due", Value = "2025-03-20", Min = "2024-03-20", Max = "2026-03-19" }, new TagHelperAttribute("required", "required")));
+            Run(new PemsDateTagHelper(null!, UiTestRenderer.Instance) { Calendar = "gregorian", Size = "sm", Name = "due", Value = "2025-03-20", Min = "2024-03-20", Max = "2026-03-19" }, new TagHelperAttribute("required", "required")));
 
     [Fact]
     public void A_time_part_or_an_empty_value_is_handled_and_nothing_else_is_written()
@@ -135,7 +135,7 @@ public sealed class DateTagHelperTests
     [Fact]
     public void Time_on_a_gregorian_page_is_the_native_datetime_local_input_the_pages_wrote()
         => Assert.Equal("<input class=\"form-control form-control-sm\" required=\"required\" type=\"datetime-local\" name=\"plannedStart\" value=\"2025-03-20T14:30\" />",
-            Run(new PemsDateTagHelper(null!, UiTestRenderer.Instance) { Calendar = "gregorian", Time = true, Scale = "small", Name = "plannedStart", Value = "2025-03-20T14:30:45" }, new TagHelperAttribute("required", "required")));
+            Run(new PemsDateTagHelper(null!, UiTestRenderer.Instance) { Calendar = "gregorian", Time = true, Size = "sm", Name = "plannedStart", Value = "2025-03-20T14:30:45" }, new TagHelperAttribute("required", "required")));
 
     [Fact]
     public void Time_on_a_jalali_page_shows_the_jalali_date_and_time_and_posts_the_iso_date_time()

@@ -1,0 +1,37 @@
+# Module guard (SCRUM-998, ADR-0017, guideline chapter 10): a module is data, code grows only in the engines and the component library.
+# Runs on pull_request only: no secrets, no deploy, read-only token, nothing is uploaded. Logic and self-test: tools/module-guard (standard library only).
+
+name: PEMS module guard
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  module-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the added files of the PR are read with git diff base..head
+
+      - name: Self-test of the guard
+        run: python3 tools/module-guard/guard.py --self-test
+
+      - name: No module code, engine changes declared, every definition valid
+        env:
+          # passed through env, never interpolated into the script (the description is user input)
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/module-guard/guard.py --base "$PR_BASE_SHA"
+
+      # G3 ratchet (SCRUM-1099): no new Persian-only string literal in C#; the per-file counts in g3-baseline.json only go down
+      - name: Self-test of the G3 literal check
+        run: python3 tools/module-guard/g3_literals.py --self-test
+
+      - name: No new Persian-only C# literals (G3)
+        run: python3 tools/module-guard/g3_literals.py

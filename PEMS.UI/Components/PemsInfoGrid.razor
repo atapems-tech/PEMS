@@ -4,5 +4,5 @@
 @code {
     [Parameter, EditorRequired] public InfoGridOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string Css => (Options.Layout == "rows" ? "pems-info pems-info--rows" : "pems-info") + (string.IsNullOrWhiteSpace(Options.CssClass) ? "" : " " + Options.CssClass.Trim());
+    private string Css => (Options.Layout == "rows" ? "pems-info pems-info--rows" : "pems-info") + (string.IsNullOrWhiteSpace(Options.Css) ? "" : " " + Options.Css.Trim());
 }

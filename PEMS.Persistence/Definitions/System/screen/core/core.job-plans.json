@@ -1,0 +1,225 @@
+{
+  "kind": "screen",
+  "key": "core.job-plans",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Job Plans",
+    "fa": "طرح‌های کار"
+  },
+  "description": {
+    "en": "Job plans with their tasks, skills and materials (page definition)",
+    "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "job-plans",
+      "origin": {
+        "kind": "page",
+        "key": "job-plans"
+      }
+    },
+    "pages": {
+      "job-plans": {
+        "version": 1,
+        "title": {
+          "en": "Job Plans",
+          "fa": "طرح‌های کار"
+        },
+        "description": {
+          "en": "Job plans with their tasks, skills and materials (page definition)",
+          "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "job-plans",
+          "regions": {
+            "content": [
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/job-plan",
+                      "text": {
+                        "en": "New job plan",
+                        "fa": "طرح کار جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plans",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "plans",
+                  "url": "/d/job-plan-list",
+                  "idField": "jobPlanId",
+                  "columns": [
+                    {
+                      "key": "jobPlanNumber",
+                      "header": {
+                        "en": "Number",
+                        "fa": "شماره"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "title",
+                      "width": 300
+                    },
+                    {
+                      "key": "equipmentClass",
+                      "header": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "estimatedDurationHours",
+                      "header": {
+                        "en": "Hours",
+                        "fa": "ساعت"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "taskCount",
+                      "header": {
+                        "en": "Tasks",
+                        "fa": "مراحل"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "planUsageCount",
+                      "header": {
+                        "en": "Used by plans",
+                        "fa": "استفاده"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "permitRequired",
+                      "header": {
+                        "en": "Permit",
+                        "fa": "مجوز"
+                      },
+                      "width": 80,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "lOTORequired",
+                      "header": {
+                        "en": "LOTO",
+                        "fa": "LOTO"
+                      },
+                      "width": 80,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 80,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/job-plan-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "JobPlan.View"
+        }
+      }
+    },
+    "sources": {
+      "job-plan-list": {
+        "version": 1,
+        "title": {
+          "en": "Job plans",
+          "fa": "طرح‌های کار"
+        },
+        "description": {
+          "en": "Job plans",
+          "fa": "طرح‌های کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "JobPlan",
+            "fields": [
+              "JobPlanNumber",
+              "Title",
+              "EquipmentClassId",
+              "EstimatedDurationHours",
+              "PermitRequired",
+              "LOTORequired",
+              "IsActive"
+            ],
+            "sort": [
+              "JobPlanNumber"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "lookups": [
+              {
+                "name": "equipmentClass",
+                "entity": "EquipmentClass",
+                "foreignKey": "EquipmentClassId",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "taskCount",
+                "entity": "MaintenanceTask",
+                "foreignKey": "JobPlanId",
+                "where": {
+                  "IsActive": true
+                }
+              },
+              {
+                "name": "planUsageCount",
+                "entity": "MaintenancePlan",
+                "foreignKey": "JobPlanId",
+                "where": {
+                  "IsActive": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

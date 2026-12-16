@@ -47,6 +47,37 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Assert.Null(await store.GetPublishedAsync("layout", "missing"));
     }
 
+    [Fact]
+    public void A_layout_map_of_numbers_under_language_like_keys_is_not_a_text()
+    {
+        // SCRUM-1002: page instances carry "col": { "lg": 4 }; "lg" looks like a language code, but a text has string values only
+        Write("page", "kpi", PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "kpi"));   // SCRUM-1313: its own file or its container
+        using var store = Store(failOnInvalid: false);
+        Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
+    }
+
+    [Theory]   // SCRUM-1026: a one-key name map ({ "id": "itemId" }) of the record engine looked like a text without "en" and stopped the start
+    [InlineData("map")]
+    [InlineData("match")]
+    [InlineData("values")]
+    [InlineData("defaults")]
+    [InlineData("where")]
+    [InlineData("tones")]
+    public void A_one_key_name_map_is_not_a_text(string name)
+    {
+        Write("layout", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"" + name + "\":{\"id\":\"itemId\"}}]}"));
+        using var store = Store(failOnInvalid: false);
+        Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_one_language_text_beside_a_name_map_is_still_refused()   // SCRUM-1026: only the named maps are skipped
+    {
+        Write("layout", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"map\":{\"id\":\"itemId\"},\"label\":{\"fa\":\"ب\"}}]}"));
+        using var store = Store(failOnInvalid: false);
+        Assert.Contains(store.Problems, p => p.Message.Contains("\"en\" translation", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("", "Demo")]
     [InlineData("نمونه", "")]
@@ -121,9 +152,13 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Assert.True(Directory.Exists(shipped), "the definitions folder was not copied next to the application: " + shipped);
         using var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = shipped, Watch = false }, FilesOwnership.For(Kinds()));
         Assert.True(store.Problems.Count == 0, "invalid shipped definitions: " + string.Join(" || ", store.Problems.Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
-        Assert.Equal(new[] { "dashboard-page", "detail-page", "form-page", "list-page", "mailbox-page", "print-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key));
+        // SCRUM-1245: the layouts and component templates are registered in code; each is valid by its kind like a shipped file
+        Assert.Equal(new[] { "dashboard-page", "detail-page", "form-page", "list-page", "mailbox-page", "print-page" }, PEMS.Application.Definitions.RegisteredDefinitions.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order());
+        var kinds = Kinds().ToDictionary(k => k.Key);
+        foreach (var e in PEMS.Application.Definitions.RegisteredDefinitions.All)
+            Assert.True(kinds[e.Kind].Validate(e.PayloadJson, new DefinitionLimits()).Count == 0, $"registered {e.Kind} {e.Key} is not valid");
         // SCRUM-437/578 pilot: the department create form, its data source and its action
-        Assert.Contains(store.All, d => d.Kind == "form" && d.Key == "departments-create");
+        Assert.Contains(store.All, d => d.Kind == "form" && d.Key == "departments");   // SCRUM-1225: one form with a create and an edit mode
         Assert.Contains(store.All, d => d.Kind == "data-source" && d.Key == "departments-grid");
         Assert.Contains(store.All, d => d.Kind == "action" && d.Key == "departments-create");
     }

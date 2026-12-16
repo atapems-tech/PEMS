@@ -14,6 +14,9 @@ public class NavigationMenuRowDto
     public bool IsActive { get; set; }
     public bool IsSystem { get; set; }
     public bool NoPermissionSignal { get; set; }
+    /// <summary>The visibility rule (Always, Perm:...) and the badge title of the item, as the baseline list showed them.</summary>
+    public string? VisibilityRule { get; set; }
+    public string? Badge { get; set; }
     public bool IsFirst { get; set; }
     public bool IsLast { get; set; }
 }

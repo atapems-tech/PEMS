@@ -1,0 +1,331 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.macro-strategy-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند استراتژی و هدف کلان",
+    "en": "Macro strategy and goal link"
+  },
+  "description": {
+    "fa": "جدول پیوند استراتژی و هدف کلان",
+    "en": "Table of macro strategy and goal link records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "macro-strategy-goal",
+      "titleField": "macroStrategyId",
+      "legacy": {
+        "recordType": "corp-strategy-macro-strategy-goal"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-macro-strategy-goal",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "macroStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "target": "corp-strategy-macro-strategy",
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "macroGoalId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "target": "corp-strategy-macro-goal",
+        "required": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-macro-strategy-goal": {
+        "version": 1,
+        "title": {
+          "fa": "پیوند استراتژی و هدف کلان",
+          "en": "Macro strategy and goal link"
+        },
+        "description": {
+          "fa": "فهرست پیوند استراتژی و هدف کلان (تعریف صفحه)",
+          "en": "Macro strategy and goal link list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-macro-strategy-goal",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-macro-strategy-goal-grid",
+            "viewsKey": "corp-strategy-macro-strategy-goal",
+            "columns": [
+              {
+                "key": "macroStrategyName",
+                "header": {
+                  "fa": "استراتژی کلان",
+                  "en": "Macro strategy"
+                },
+                "width": 160
+              },
+              {
+                "key": "macroGoalName",
+                "header": {
+                  "fa": "هدف کلان",
+                  "en": "Macro goal"
+                },
+                "width": 160
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-macro-strategy-goal-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-macro-strategy-goal/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-macro-strategy-goal-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-macro-strategy-goal",
+            "newLabel": {
+              "fa": "پیوند استراتژی و هدف کلان جدید",
+              "en": "New macro strategy and goal link"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات پیوند استراتژی و هدف کلان",
+              "en": "Macro strategy and goal link: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-macro-strategy-goal-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-macro-strategy-goal-record",
+                      "fields": [
+                        {
+                          "key": "macroStrategyName",
+                          "label": {
+                            "fa": "استراتژی کلان",
+                            "en": "Macro strategy"
+                          }
+                        },
+                        {
+                          "key": "macroGoalName",
+                          "label": {
+                            "fa": "هدف کلان",
+                            "en": "Macro goal"
+                          }
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-macro-strategy-goal-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-macro-strategy-goal/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-macro-strategy-goal",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-macro-strategy-goal": {
+        "version": 1,
+        "title": {
+          "fa": "پیوند استراتژی و هدف کلان جدید",
+          "en": "New macro strategy and goal link"
+        },
+        "description": {
+          "en": "New macro strategy and goal link / Edit: Macro strategy and goal link (one form, create and edit modes)",
+          "fa": "پیوند استراتژی و هدف کلان جدید / ویرایش: پیوند استراتژی و هدف کلان (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-macro-strategy-goal",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "macroStrategyId",
+              "label": {
+                "fa": "استراتژی کلان",
+                "en": "Macro strategy"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-macro-strategy-options",
+              "required": true
+            },
+            {
+              "name": "macroGoalId",
+              "label": {
+                "fa": "هدف کلان",
+                "en": "Macro goal"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-macro-goal-options",
+              "required": true
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "پیوند استراتژی و هدف کلان جدید",
+                "en": "New macro strategy and goal link"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-macro-strategy-goal-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: پیوند استراتژی و هدف کلان",
+                "en": "Edit: Macro strategy and goal link"
+              },
+              "actionKey": "corp-strategy-macro-strategy-goal-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-macro-strategy-goal-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های پیوند استراتژی و هدف کلان",
+          "en": "Macro strategy and goal link rows"
+        },
+        "description": {
+          "fa": "خواندن جدول پیوند استراتژی و هدف کلان",
+          "en": "Reads the macro strategy and goal link table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-macro-strategy-goal",
+            "fields": [
+              "macroStrategyId",
+              "macroGoalId",
+              "isActive"
+            ],
+            "search": [
+              "macroStrategyId"
+            ],
+            "sort": [
+              "macroStrategyId"
+            ],
+            "lookups": [
+              {
+                "name": "macroStrategyName",
+                "field": "macroStrategyId",
+                "label": "title"
+              },
+              {
+                "name": "macroGoalName",
+                "field": "macroGoalId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1146 @@
+{
+  "kind": "screen",
+  "key": "core.production-order-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production order",
+    "fa": "سفارش تولید"
+  },
+  "description": {
+    "en": "One order with its runs and the lifecycle commands (page definition)",
+    "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "production-order-details",
+      "origin": {
+        "kind": "page",
+        "key": "production-order-details"
+      }
+    },
+    "pages": {
+      "production-order-details": {
+        "version": 1,
+        "title": {
+          "en": "Production order",
+          "fa": "سفارش تولید"
+        },
+        "description": {
+          "en": "One order with its runs and the lifecycle commands (page definition)",
+          "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "production-order-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "production-order-record",
+                  "fields": [
+                    {
+                      "key": "orderNumber",
+                      "label": {
+                        "en": "Order",
+                        "fa": "سفارش"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "material",
+                      "label": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      }
+                    },
+                    {
+                      "key": "catalogProduct",
+                      "label": {
+                        "en": "Product (Operations catalog)",
+                        "fa": "محصول تولیدی (بهره‌برداری)"
+                      }
+                    },
+                    {
+                      "key": "plannedQuantity",
+                      "label": {
+                        "en": "Planned quantity",
+                        "fa": "مقدار برنامه"
+                      }
+                    },
+                    {
+                      "key": "uom",
+                      "label": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      }
+                    },
+                    {
+                      "key": "workCenter",
+                      "label": {
+                        "en": "Work center",
+                        "fa": "مرکز کار"
+                      }
+                    },
+                    {
+                      "key": "equipment",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      }
+                    },
+                    {
+                      "key": "responsible",
+                      "label": {
+                        "en": "Responsible",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "plannedStartDate",
+                      "label": {
+                        "en": "Planned start",
+                        "fa": "شروع برنامه"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "plannedFinishDate",
+                      "label": {
+                        "en": "Planned finish",
+                        "fa": "پایان برنامه"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "actualStartDate",
+                      "label": {
+                        "en": "Actual start",
+                        "fa": "شروع واقعی"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "actualFinishDate",
+                      "label": {
+                        "en": "Actual finish",
+                        "fa": "پایان واقعی"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "holdReason",
+                      "label": {
+                        "en": "Hold reason",
+                        "fa": "دلیل تعلیق"
+                      }
+                    },
+                    {
+                      "key": "cancellationReason",
+                      "label": {
+                        "en": "Cancellation reason",
+                        "fa": "دلیل لغو"
+                      }
+                    },
+                    {
+                      "key": "notes",
+                      "label": {
+                        "en": "Notes",
+                        "fa": "یادداشت"
+                      }
+                    },
+                    {
+                      "key": "createdBy",
+                      "label": {
+                        "en": "Created by",
+                        "fa": "ایجاد توسط"
+                      }
+                    },
+                    {
+                      "key": "createdDate",
+                      "label": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "type": "date"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/production-order-head",
+                    "idField": "productionOrderId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-plan?id={{params.id}}",
+                      "text": {
+                        "en": "Plan",
+                        "fa": "برنامه‌ریزی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-release?id={{params.id}}",
+                      "text": {
+                        "en": "Release",
+                        "fa": "Release"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-hold?id={{params.id}}",
+                      "text": {
+                        "en": "Hold",
+                        "fa": "تعلیق"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-resume?id={{params.id}}",
+                      "text": {
+                        "en": "Resume",
+                        "fa": "ازسرگیری"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-complete?id={{params.id}}",
+                      "text": {
+                        "en": "Complete",
+                        "fa": "تکمیل"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-close?id={{params.id}}",
+                      "text": {
+                        "en": "Close",
+                        "fa": "بستن"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-order-cancel?id={{params.id}}",
+                      "text": {
+                        "en": "Cancel",
+                        "fa": "لغو"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-run-create?productionOrderId={{params.id}}",
+                      "text": {
+                        "en": "New run",
+                        "fa": "اجرای جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-orders",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "runs",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "runs",
+                  "title": {
+                    "en": "Runs",
+                    "fa": "اجراها"
+                  },
+                  "url": "/d/production-order-runs?f.id={{params.id|url}}",
+                  "idField": "productionRunId",
+                  "columns": [
+                    {
+                      "key": "runNumber",
+                      "header": {
+                        "en": "Run",
+                        "fa": "اجرا"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "startDate",
+                      "header": {
+                        "en": "Start",
+                        "fa": "شروع"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "endDate",
+                      "header": {
+                        "en": "End",
+                        "fa": "پایان"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "totalOutputQuantity",
+                      "header": {
+                        "en": "Output",
+                        "fa": "خروجی"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalLossQuantity",
+                      "header": {
+                        "en": "Loss",
+                        "fa": "افت"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/production-run-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-shortage",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-shortage",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Material availability & shortage check (ATP)",
+                        "fa": "کنترل موجودی و کمبود مواد (ATP)"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "shortage",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "order-shortage",
+                  "url": "/d/production-order-shortage?f.id={{params.id|url}}",
+                  "idField": "materialCode",
+                  "columns": [
+                    {
+                      "key": "materialCode",
+                      "header": {
+                        "en": "Material",
+                        "fa": "کد ماده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "materialName",
+                      "header": {
+                        "en": "Name",
+                        "fa": "نام ماده"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "unit",
+                      "width": 70
+                    },
+                    {
+                      "key": "requiredQuantity",
+                      "header": {
+                        "en": "Required",
+                        "fa": "مورد نیاز"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "availableQuantity",
+                      "header": {
+                        "en": "Available",
+                        "fa": "موجود آزاد"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "shortageQuantity",
+                      "header": {
+                        "en": "Shortage",
+                        "fa": "کسری"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "isCritical",
+                      "header": {
+                        "en": "Critical",
+                        "fa": "بحرانی"
+                      },
+                      "width": 80,
+                      "type": "boolean"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "Production.View"
+        }
+      }
+    },
+    "forms": {
+      "production-order-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the order",
+          "fa": "لغو سفارش"
+        },
+        "description": {
+          "en": "Cancel the order",
+          "fa": "لغو سفارش"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-order-cancel",
+          "title": {
+            "en": "Cancel the order",
+            "fa": "لغو سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-cancel",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "production-order-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the order",
+          "fa": "بستن سفارش"
+        },
+        "description": {
+          "en": "Close the order",
+          "fa": "بستن سفارش"
+        },
+        "payload": {
+          "id": "production-order-close",
+          "title": {
+            "en": "Close the order",
+            "fa": "بستن سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-close",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-order-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete the order",
+          "fa": "تکمیل سفارش"
+        },
+        "description": {
+          "en": "Complete the order",
+          "fa": "تکمیل سفارش"
+        },
+        "payload": {
+          "id": "production-order-complete",
+          "title": {
+            "en": "Complete the order",
+            "fa": "تکمیل سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-complete",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-order-hold": {
+        "version": 1,
+        "title": {
+          "en": "Hold the order",
+          "fa": "تعلیق سفارش"
+        },
+        "description": {
+          "en": "Hold the order",
+          "fa": "تعلیق سفارش"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-order-hold",
+          "title": {
+            "en": "Hold the order",
+            "fa": "تعلیق سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-hold",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "production-order-plan": {
+        "version": 1,
+        "title": {
+          "en": "Plan the order",
+          "fa": "برنامه‌ریزی سفارش"
+        },
+        "description": {
+          "en": "Plan the order",
+          "fa": "برنامه‌ریزی سفارش"
+        },
+        "payload": {
+          "id": "production-order-plan",
+          "title": {
+            "en": "Plan the order",
+            "fa": "برنامه‌ریزی سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-plan",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-order-release": {
+        "version": 1,
+        "title": {
+          "en": "Release the order",
+          "fa": "Release سفارش"
+        },
+        "description": {
+          "en": "Release the order",
+          "fa": "Release سفارش"
+        },
+        "payload": {
+          "id": "production-order-release",
+          "title": {
+            "en": "Release the order",
+            "fa": "Release سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-release",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-order-resume": {
+        "version": 1,
+        "title": {
+          "en": "Resume the order",
+          "fa": "ازسرگیری سفارش"
+        },
+        "description": {
+          "en": "Resume the order",
+          "fa": "ازسرگیری سفارش"
+        },
+        "payload": {
+          "id": "production-order-resume",
+          "title": {
+            "en": "Resume the order",
+            "fa": "ازسرگیری سفارش"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-order-resume",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-run-create": {
+        "version": 1,
+        "title": {
+          "en": "New production run",
+          "fa": "اجرای تولید جدید"
+        },
+        "description": {
+          "en": "New production run",
+          "fa": "اجرای تولید جدید"
+        },
+        "payload": {
+          "id": "production-run-create",
+          "title": {
+            "en": "New production run",
+            "fa": "اجرای تولید جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "production-run-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "productionOrderId",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "optionsFrom": "production-equipment"
+            },
+            {
+              "name": "operatorEmployeeId",
+              "label": {
+                "en": "Operator",
+                "fa": "اپراتور"
+              },
+              "kind": "select",
+              "optionsFrom": "production-employees"
+            },
+            {
+              "name": "shiftDefinitionId",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "kind": "select",
+              "optionsFrom": "production-shifts"
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "production-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "description": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Equipment",
+            "value": "EquipmentId",
+            "label": "{TagNumber} {Name}",
+            "active": "IsActive",
+            "orderBy": "TagNumber"
+          }
+        }
+      },
+      "production-order-head": {
+        "version": 1,
+        "title": {
+          "en": "Production: Order",
+          "fa": "تولید: Order"
+        },
+        "description": {
+          "en": "Production: Order",
+          "fa": "تولید: Order"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "OrderHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "production-order-runs": {
+        "version": 1,
+        "title": {
+          "en": "Production: Order runs",
+          "fa": "تولید: Order runs"
+        },
+        "description": {
+          "en": "Production: Order runs",
+          "fa": "تولید: Order runs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "OrderRuns",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "production-order-shortage": {
+        "version": 1,
+        "title": {
+          "en": "Pre-release material shortage check",
+          "fa": "کنترل کمبود مواد پیش از Release"
+        },
+        "description": {
+          "en": "Soft ATP/MRP shortage check comparing recipe BOM gross requirements with available inventory",
+          "fa": "کنترل نرم کمبود مواد (ATP/MRP) با مقایسه نیازمندی BOM و موجودی آزاد انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "OrderShortageCheck",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "production-shifts": {
+        "version": 1,
+        "title": {
+          "en": "Shifts",
+          "fa": "شیفت‌ها"
+        },
+        "description": {
+          "en": "Shifts",
+          "fa": "شیفت‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "ShiftDefinition",
+            "value": "ShiftDefinitionId",
+            "label": "{Code} {Name}",
+            "active": "IsActive",
+            "orderBy": "Code"
+          }
+        }
+      }
+    },
+    "actions": {
+      "production-order-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel production order",
+          "fa": "لغو سفارش تولید"
+        },
+        "description": {
+          "en": "Cancel production order",
+          "fa": "لغو سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Cancel",
+            "args": {
+              "productionOrderId": "field:id",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was cancelled.",
+            "fa": "سفارش لغو شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-close": {
+        "version": 1,
+        "title": {
+          "en": "Close production order",
+          "fa": "بستن سفارش تولید"
+        },
+        "description": {
+          "en": "Close production order",
+          "fa": "بستن سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Close",
+            "guard": {
+              "resource": "Production",
+              "action": "Approve",
+              "resourceId": "field:id",
+              "mode": "sod"
+            },
+            "args": {
+              "productionOrderId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was closed.",
+            "fa": "سفارش بسته شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete production order",
+          "fa": "تکمیل سفارش تولید"
+        },
+        "description": {
+          "en": "Complete production order",
+          "fa": "تکمیل سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Complete",
+            "guard": {
+              "resource": "Production",
+              "action": "Approve",
+              "resourceId": "field:id",
+              "mode": "sod"
+            },
+            "args": {
+              "productionOrderId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was completed.",
+            "fa": "سفارش تکمیل شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-hold": {
+        "version": 1,
+        "title": {
+          "en": "Put production order on hold",
+          "fa": "معلق کردن سفارش تولید"
+        },
+        "description": {
+          "en": "Put production order on hold",
+          "fa": "معلق کردن سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Hold",
+            "args": {
+              "productionOrderId": "field:id",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was put on hold.",
+            "fa": "سفارش معلق شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-plan": {
+        "version": 1,
+        "title": {
+          "en": "Plan production order",
+          "fa": "برنامه‌ریزی سفارش تولید"
+        },
+        "description": {
+          "en": "Plan production order",
+          "fa": "برنامه‌ریزی سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Plan",
+            "args": {
+              "productionOrderId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was planned.",
+            "fa": "سفارش برنامه‌ریزی شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-release": {
+        "version": 1,
+        "title": {
+          "en": "Release production order",
+          "fa": "آزادسازی سفارش تولید"
+        },
+        "description": {
+          "en": "Release production order",
+          "fa": "آزادسازی سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Release",
+            "guard": {
+              "resource": "Production",
+              "action": "Approve",
+              "resourceId": "field:id",
+              "mode": "sod"
+            },
+            "args": {
+              "productionOrderId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was released.",
+            "fa": "سفارش Release شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-order-resume": {
+        "version": 1,
+        "title": {
+          "en": "Resume production order",
+          "fa": "ازسرگیری سفارش تولید"
+        },
+        "description": {
+          "en": "Resume production order",
+          "fa": "ازسرگیری سفارش تولید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionOrder",
+            "action": "Resume",
+            "args": {
+              "productionOrderId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The order was resumed.",
+            "fa": "سفارش ازسرگیری شد."
+          },
+          "redirect": "/ProductionOrder/Details/{id}"
+        }
+      },
+      "production-run-create": {
+        "version": 1,
+        "title": {
+          "en": "New run",
+          "fa": "اجرای جدید"
+        },
+        "description": {
+          "en": "New run",
+          "fa": "اجرای جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "Create",
+            "args": {
+              "productionOrderId": "field:productionOrderId",
+              "equipmentId": "field:equipmentId",
+              "operatorEmployeeId": "field:operatorEmployeeId",
+              "shiftDefinitionId": "field:shiftDefinitionId",
+              "notes": "field:notes",
+              "createdByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The run was created.",
+            "fa": "اجرای تولید ایجاد شد."
+          },
+          "redirect": "/ProductionOrder/Details/{productionOrderId}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,800 @@
+{
+  "kind": "screen",
+  "key": "core.task-all-work",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "All work",
+    "fa": "همه‌ی کارها"
+  },
+  "description": {
+    "en": "All work",
+    "fa": "همه‌ی کارها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "task-all-work",
+      "origin": {
+        "kind": "page",
+        "key": "task-all-work"
+      }
+    },
+    "pages": {
+      "task-all-work": {
+        "version": 1,
+        "title": {
+          "en": "All work",
+          "fa": "همه‌ی کارها"
+        },
+        "description": {
+          "en": "All work",
+          "fa": "همه‌ی کارها"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "task-all-work",
+          "permission": "Task.View",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "task-all-work-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/task-manager",
+                      "text": {
+                        "en": "Task manager",
+                        "fa": "مدیریت وظایف"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "task-all-work-filters",
+                  "resetUrl": "/p/task-all-work",
+                  "fields": [
+                    {
+                      "name": "text",
+                      "label": {
+                        "en": "Search",
+                        "fa": "جستجو"
+                      },
+                      "kind": "text",
+                      "value": "{{params.text}}"
+                    },
+                    {
+                      "name": "spaceKey",
+                      "label": {
+                        "en": "Space",
+                        "fa": "فضا"
+                      },
+                      "kind": "select",
+                      "value": "{{params.spaceKey}}"
+                    },
+                    {
+                      "name": "assignee",
+                      "label": {
+                        "en": "Assignee",
+                        "fa": "مسئول"
+                      },
+                      "kind": "select",
+                      "value": "{{params.assignee}}"
+                    },
+                    {
+                      "name": "statusCategory",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.statusCategory}}",
+                      "options": [
+                        {
+                          "value": "",
+                          "label": {
+                            "en": "Any",
+                            "fa": "همه"
+                          }
+                        },
+                        {
+                          "value": "NotDone",
+                          "label": {
+                            "en": "Not done",
+                            "fa": "انجام‌نشده"
+                          }
+                        },
+                        {
+                          "value": "ToDo",
+                          "label": {
+                            "en": "To do",
+                            "fa": "برای انجام"
+                          }
+                        },
+                        {
+                          "value": "InProgress",
+                          "label": {
+                            "en": "In progress",
+                            "fa": "در حال انجام"
+                          }
+                        },
+                        {
+                          "value": "Done",
+                          "label": {
+                            "en": "Done",
+                            "fa": "انجام‌شده"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "priority",
+                      "label": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.priority}}",
+                      "options": [
+                        {
+                          "value": "Low",
+                          "label": {
+                            "en": "Low",
+                            "fa": "کم"
+                          }
+                        },
+                        {
+                          "value": "Normal",
+                          "label": {
+                            "en": "Normal",
+                            "fa": "عادی"
+                          }
+                        },
+                        {
+                          "value": "High",
+                          "label": {
+                            "en": "High",
+                            "fa": "زیاد"
+                          }
+                        },
+                        {
+                          "value": "Urgent",
+                          "label": {
+                            "en": "Urgent",
+                            "fa": "فوری"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "typeId",
+                      "label": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "kind": "select",
+                      "value": "{{params.typeId}}"
+                    },
+                    {
+                      "name": "includeArchived",
+                      "label": {
+                        "en": "Include archived",
+                        "fa": "شامل بایگانی‌شده"
+                      },
+                      "kind": "select",
+                      "value": "{{params.includeArchived}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "spaceKey",
+                      "source": "/d/tm-space-options",
+                      "valueField": "value"
+                    },
+                    {
+                      "field": "assignee",
+                      "source": "/d/tm-all-assignee-options",
+                      "valueField": "value"
+                    },
+                    {
+                      "field": "typeId",
+                      "source": "/d/tm-all-type-options",
+                      "valueField": "value"
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "minimal"
+                }
+              },
+              {
+                "id": "items",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": true,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "task-all-work",
+                  "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}",
+                  "idField": "id",
+                  "viewsKey": "task-all-work",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 110
+                    },
+                    {
+                      "key": "space",
+                      "width": 100,
+                      "header": {
+                        "en": "Space",
+                        "fa": "فضا"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "width": 320
+                    },
+                    {
+                      "key": "type",
+                      "width": 110
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "assignee",
+                      "width": 160,
+                      "header": {
+                        "en": "Assignee",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "dueDate",
+                      "width": 110,
+                      "type": "date",
+                      "header": {
+                        "en": "Due date",
+                        "fa": "مهلت"
+                      }
+                    },
+                    {
+                      "key": "overdue",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Overdue",
+                        "fa": "عقب‌افتاده"
+                      }
+                    },
+                    {
+                      "key": "points",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Points",
+                        "fa": "امتیاز"
+                      }
+                    },
+                    {
+                      "key": "archived",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Archived",
+                        "fa": "بایگانی‌شده"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/task-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "bulkActions": [
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Change status",
+                        "fa": "تغییر وضعیت"
+                      },
+                      "formUrl": "/f/tm-all-bulk-status?spaceKey={{params.spaceKey|url}}"
+                    },
+                    {
+                      "key": "assign",
+                      "label": {
+                        "en": "Assign",
+                        "fa": "تخصیص"
+                      },
+                      "formUrl": "/f/tm-all-bulk-assign?spaceKey={{params.spaceKey|url}}"
+                    },
+                    {
+                      "key": "sprint",
+                      "label": {
+                        "en": "Move to sprint",
+                        "fa": "انتقال به اسپرینت"
+                      },
+                      "formUrl": "/f/tm-all-bulk-sprint?spaceKey={{params.spaceKey|url}}"
+                    },
+                    {
+                      "key": "archive",
+                      "label": {
+                        "en": "Archive",
+                        "fa": "بایگانی"
+                      },
+                      "formUrl": "/f/tm-all-bulk-archive?spaceKey={{params.spaceKey|url}}"
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "No tasks here.",
+                      "fa": "وظیفه‌ای وجود ندارد."
+                    }
+                  },
+                  "bulkPosition": "bottom"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "tm-all-bulk-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive the selected tasks",
+          "fa": "بایگانی وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Archive the selected tasks",
+          "fa": "بایگانی وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-all-bulk-archive",
+          "title": {
+            "en": "Archive the selected tasks",
+            "fa": "بایگانی وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Archive the selected tasks",
+            "fa": "بایگانی وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-all-bulk-archive",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "spaceKey",
+              "label": {
+                "en": "Space key (needed for status, assignee and sprint)",
+                "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Archive (true) or restore (false)",
+                "fa": "بایگانی (true) یا بازگردانی (false)"
+              },
+              "kind": "text",
+              "default": "true"
+            }
+          ]
+        }
+      },
+      "tm-all-bulk-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign the selected tasks",
+          "fa": "تخصیص وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Assign the selected tasks",
+          "fa": "تخصیص وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-all-bulk-assign",
+          "title": {
+            "en": "Assign the selected tasks",
+            "fa": "تخصیص وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Assign the selected tasks",
+            "fa": "تخصیص وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-all-bulk-assign",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "spaceKey",
+              "label": {
+                "en": "Space key (needed for status, assignee and sprint)",
+                "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Assignee",
+                "fa": "مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-assignee-key-options-opts",
+              "optionsArgs": {
+                "key": "spaceKey"
+              }
+            }
+          ]
+        }
+      },
+      "tm-all-bulk-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Move the selected tasks to a sprint",
+          "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+        },
+        "description": {
+          "en": "Move the selected tasks to a sprint",
+          "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+        },
+        "payload": {
+          "id": "tm-all-bulk-sprint",
+          "title": {
+            "en": "Move the selected tasks to a sprint",
+            "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Move the selected tasks to a sprint",
+            "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+          },
+          "actionKey": "tm-all-bulk-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "spaceKey",
+              "label": {
+                "en": "Space key (needed for status, assignee and sprint)",
+                "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Sprint",
+                "fa": "اسپرینت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-sprint-key-options-opts",
+              "optionsArgs": {
+                "key": "spaceKey"
+              }
+            }
+          ]
+        }
+      },
+      "tm-all-bulk-status": {
+        "version": 1,
+        "title": {
+          "en": "Change the status of the selected tasks",
+          "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Change the status of the selected tasks",
+          "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-all-bulk-status",
+          "title": {
+            "en": "Change the status of the selected tasks",
+            "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Change the status of the selected tasks",
+            "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-all-bulk-status",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "spaceKey",
+              "label": {
+                "en": "Space key (needed for status, assignee and sprint)",
+                "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-status-options-opts",
+              "optionsArgs": {
+                "key": "spaceKey"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "task-all-work": {
+        "version": 1,
+        "title": {
+          "en": "All work",
+          "fa": "همه‌ی کارها"
+        },
+        "description": {
+          "en": "All work",
+          "fa": "همه‌ی کارها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AllWork",
+            "args": {
+              "spaceKey": "param:spaceKey",
+              "text": "param:text",
+              "assignee": "param:assignee",
+              "statusCategory": "param:statusCategory",
+              "priority": "param:priority",
+              "includeArchived": "param:includeArchived",
+              "typeId": "param:typeId"
+            }
+          }
+        }
+      },
+      "tm-all-assignee-options": {
+        "version": 1,
+        "title": {
+          "en": "Assignees",
+          "fa": "مسئول‌ها"
+        },
+        "description": {
+          "en": "Assignees",
+          "fa": "مسئول‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AllWorkAssigneeOptions"
+          }
+        }
+      },
+      "tm-all-type-options": {
+        "version": 1,
+        "title": {
+          "en": "Item types of all spaces",
+          "fa": "انواع کار در همه‌ی فضاها"
+        },
+        "description": {
+          "en": "Item types of all spaces",
+          "fa": "انواع کار در همه‌ی فضاها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AllWorkTypeOptions"
+          }
+        }
+      },
+      "tm-space-options": {
+        "version": 1,
+        "title": {
+          "en": "Spaces",
+          "fa": "فضاها"
+        },
+        "description": {
+          "en": "Spaces",
+          "fa": "فضاها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "SpaceOptions"
+          }
+        }
+      }
+    },
+    "actions": {
+      "tm-all-bulk-archive": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:archive",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        }
+      },
+      "tm-all-bulk-assign": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:assign",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        }
+      },
+      "tm-all-bulk-sprint": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:sprint",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        }
+      },
+      "tm-all-bulk-status": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:status",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        }
+      }
+    }
+  }
+}

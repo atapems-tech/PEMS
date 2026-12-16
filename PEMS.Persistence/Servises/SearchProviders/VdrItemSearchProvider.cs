@@ -12,10 +12,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class VdrItemSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "VDRItem";
-    public string DisplayName => "مدارک وندور (VDR)";
+    public string DisplayName => T("مدارک وندور (VDR)", "Vendor documents (VDR)");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser();
 

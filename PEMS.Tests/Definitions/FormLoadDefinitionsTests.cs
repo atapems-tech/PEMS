@@ -8,17 +8,19 @@ public class FormLoadDefinitionsTests
 {
     private static JsonObject Form(string key)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions"))) dir = dir.Parent;
-        var path = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "form", "core", key + ".json");
-        return JsonNode.Parse(File.ReadAllText(path))!["payload"]!.AsObject();
+        // SCRUM-1225: an old {base}-create / {base}-edit key is now one form with modes; read that form in the mode the old key named (SCRUM-1313: its own file or its container)
+        if (!PEMS.Tests.TestSupport.ShippedDefinitions.Exists("form", key) && PEMS.Application.Definitions.FormModes.TryOldKey(key, out var merged, out var mode))
+            return PEMS.Application.Definitions.FormModes.Apply(PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", merged), mode).AsObject();
+        return PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", key);
     }
 
     [Theory]
     [InlineData("job-plan-edit", "JobPlan", "One")]
-    [InlineData("meeting-update-minutes", "Meeting", "Head")]
     [InlineData("organization-import-confirm", "OrganizationImport", "Pending")]
-    [InlineData("letter-template-edit", "LetterTemplatePage", "One")]
+    [InlineData("definition-edit-json", "Definition", "Draft")]        // SCRUM-1202: the forms of the generic definition editor
+    [InlineData("designer-set-text", "Designer", "Value")]
+    [InlineData("designer-set-scalar", "Designer", "Value")]
+    [InlineData("designer-set-value", "Designer", "Value")]
     public void An_edit_form_names_a_read_operation_that_exists_and_returns_its_fields(string form, string model, string action)
     {
         var load = Form(form)["load"]!.AsObject();

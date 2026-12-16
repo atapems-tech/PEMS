@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-sport-activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sport activities",
+    "fa": "فعالیت‌های ورزشی"
+  },
+  "description": {
+    "en": "Sport activities",
+    "fa": "فعالیت‌های ورزشی"
+  },
+  "payload": {
+    "list": "ss-sport-activity",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "MORNING",
+        "values": {
+          "name": "Morning exercise",
+          "nameFa": "ورزش صبحگاهی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CONTEST",
+        "values": {
+          "name": "Contest",
+          "nameFa": "مسابقه",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CLASS",
+        "values": {
+          "name": "Class",
+          "nameFa": "کلاس",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "VENUE",
+        "values": {
+          "name": "Venue session",
+          "nameFa": "سانس اماکن",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

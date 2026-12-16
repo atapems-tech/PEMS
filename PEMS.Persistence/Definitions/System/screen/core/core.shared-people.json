@@ -1,0 +1,41 @@
+{
+  "kind": "screen",
+  "key": "core.shared-people",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: people and organization",
+    "fa": "مشترک: کارکنان و سازمان"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (people and organization), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (کارکنان و سازمان)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-people"
+    },
+    "sources": {
+      "users-grid": {
+        "version": 1,
+        "title": {
+          "en": "Users",
+          "fa": "کاربران"
+        },
+        "description": {
+          "en": "Users",
+          "fa": "کاربران"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Users",
+            "action": "Rows"
+          }
+        }
+      }
+    }
+  }
+}

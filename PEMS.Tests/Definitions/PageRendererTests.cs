@@ -34,7 +34,7 @@ public sealed class PageRendererTests : IDisposable
 
     private static string Alert(string id, string en, string fa, string? visible = null, string extra = "")
         => "{\"id\":\"" + id + "\"," + (visible is null ? "" : "\"visible\":" + System.Text.Json.JsonSerializer.Serialize(visible) + ",")
-           + "\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"},\"tone\":\"info\"" + extra + "}}";
+           + "\"component\":\"alert\",\"settings\":{\"tone\":\"info\"" + extra + "},\"inputs\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"}}}";
 
     private static ResolvedDefinition Page(string regions, string layout = "list-page", string? titleJson = "{\"fa\":\"فهرست\",\"en\":\"List\"}")
         => new(new PublishedDefinition("page", "demo", "core", 1, "", "h", titleJson), JsonNode.Parse("{\"layout\":\"" + layout + "\",\"regions\":" + regions + "}")!);
@@ -121,12 +121,55 @@ public sealed class PageRendererTests : IDisposable
     }
 
     [Fact]
+    public async Task A_tab_marked_default_opens_first_and_without_one_the_first_tab_opens()
+    {
+        string Tabs(string extra) => "{\"content\":["
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"overview\",\"label\":{\"en\":\"Overview\",\"fa\":\"o\"}},\"inputs\":{\"message\":{\"en\":\"A\",\"fa\":\"A\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"workflow\",\"label\":{\"en\":\"Workflow\",\"fa\":\"w\"}" + extra + "},\"inputs\":{\"message\":{\"en\":\"B\",\"fa\":\"B\"}}}"
+            + "]}";
+        var marked = await _renderer.RenderAsync(Page(Tabs(",\"default\":true")), Request(), En);
+        Assert.Empty(marked.Problems);
+        Assert.Matches("data-tab-key=\"workflow\" aria-controls=\"[^\"]+\" aria-selected=\"true\"", marked.Html);
+        Assert.Matches("data-tab-key=\"overview\" aria-controls=\"[^\"]+\" aria-selected=\"false\"", marked.Html);
+        var plain = await _renderer.RenderAsync(Page(Tabs("")), Request(), En);
+        Assert.Matches("data-tab-key=\"overview\" aria-controls=\"[^\"]+\" aria-selected=\"true\"", plain.Html);
+    }
+
+    [Fact]
+    public async Task Parts_with_col_share_a_registered_row_a_new_row_starts_on_request_and_a_card_frames_a_part_with_its_heading()
+    {
+        // SCRUM-944 (R6): the baseline reports laid KPI tiles and charts out in rows of columns, each chart in a card with a small heading
+        string Col(string id, string col, string extra = "") => Alert(id, id + "-en", id + "-fa")[..^1] + ",\"col\":" + col + extra + "}";   // only the instance's closing brace (TrimEnd took the options' one too)
+        var page = Page("{\"content\":["
+            + Alert("top", "Top", "بالا") + ","
+            + Col("a", "{\"sm\":6,\"md\":2}") + ","
+            + Col("b", "{\"lg\":8}") + ","
+            + Col("c", "{\"lg\":4}", ",\"row\":\"new\",\"card\":{\"title\":{\"en\":\"By Priority\",\"fa\":\"بر اساس اولویت\"}}") + ","
+            + Col("gone", "{\"lg\":4}", ",\"visible\":\"false\"")
+            + "]}");
+        var en = await _renderer.RenderAsync(page, Request(), En);
+        Assert.Empty(en.Problems);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(en.Html, "class=\"row g-3 mb-3\"").Count);   // a, b in one row; c starts the second
+        Assert.Contains("class=\"col-sm-6 col-md-2\"", en.Html);
+        Assert.Contains("class=\"col-lg-8\"", en.Html);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(en.Html, "class=\"col-lg-4\"").Count);       // the hidden part leaves no empty column
+        Assert.True(en.Html.IndexOf("Top", StringComparison.Ordinal) < en.Html.IndexOf("class=\"row g-3", StringComparison.Ordinal));
+        Assert.Contains("<h6 class=\"mb-3\">By Priority</h6>", en.Html);
+        Assert.Contains("class=\"content-card\"", en.Html);
+        Assert.Contains("<h6 class=\"mb-3\">بر اساس اولویت</h6>", (await _renderer.RenderAsync(page, Request(), Fa)).Html);
+
+        var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("x", "X", "ایکس") + "]}"), Request(), En);
+        Assert.DoesNotContain("class=\"row", plain.Html);                                                             // without col nothing changes
+        Assert.DoesNotContain("content-card", plain.Html);
+    }
+
+    [Fact]
     public async Task Tabbed_instances_in_a_region_render_as_a_pems_tabs_group()
     {
         var page = Page("{\"content\":["
             + Alert("head", "Header", "top") + ","
-            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":{\"en\":\"Files\",\"fa\":\"فایل‌ها\"}},\"options\":{\"title\":{\"en\":\"F\",\"fa\":\"ف\"},\"message\":{\"en\":\"FileBody\",\"fa\":\"متن فایل\"}}},"
-            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":{\"en\":\"Revisions\",\"fa\":\"ویرایش‌ها\"}},\"options\":{\"title\":{\"en\":\"R\",\"fa\":\"و\"},\"message\":{\"en\":\"RevBody\",\"fa\":\"متن ویرایش\"}}}"
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":{\"en\":\"Files\",\"fa\":\"فایل‌ها\"}},\"inputs\":{\"title\":{\"en\":\"F\",\"fa\":\"ف\"},\"message\":{\"en\":\"FileBody\",\"fa\":\"متن فایل\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":{\"en\":\"Revisions\",\"fa\":\"ویرایش‌ها\"}},\"inputs\":{\"title\":{\"en\":\"R\",\"fa\":\"و\"},\"message\":{\"en\":\"RevBody\",\"fa\":\"متن ویرایش\"}}}"
             + "]}");
         var en = await _renderer.RenderAsync(page, Request(), En);
         Assert.Empty(en.Problems);
@@ -141,6 +184,36 @@ public sealed class PageRendererTests : IDisposable
         var fa = await _renderer.RenderAsync(page, Request(), Fa);
         Assert.Contains(">فایل‌ها</button>", fa.Html);
         Assert.Contains(">ویرایش‌ها</button>", fa.Html);
+    }
+
+    [Fact]
+    public async Task A_tab_group_has_the_baseline_look_and_no_counters_unless_a_tab_asks_for_them()
+    {
+        // SCRUM-938, Typed Baseline: the SCRUM-846 tab restyle is tab.variant "minimal" (SCRUM-1024) and the live counter badge is tab.showCount true (F-03)
+        string Tabs(string first, string second) => "{\"content\":["
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":\"Files\"" + first + "},\"inputs\":{\"message\":\"A\"}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":\"Revisions\"" + second + "},\"inputs\":{\"message\":\"B\"}}"
+            + "]}";
+        var plain = await _renderer.RenderAsync(Page(Tabs("", "")), Request(), En);
+        Assert.Empty(plain.Problems);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", plain.Html);
+        Assert.DoesNotContain("data-show-count", plain.Html);
+        Assert.DoesNotContain("data-hide-count", plain.Html);
+
+        var typed = await _renderer.RenderAsync(Page(Tabs(",\"showCount\":true", ",\"variant\":\"minimal\",\"showCount\":false")), Request(), En);
+        Assert.Empty(typed.Problems);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", typed.Html);
+        Assert.Matches("data-tab-key=\"files\"[^>]* data-show-count=\"1\"", typed.Html);
+        Assert.DoesNotMatch("data-tab-key=\"revs\"[^>]* data-show-count", typed.Html);
+
+        var screenName = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"Eng Doc Details\"", "")), Request(), En);
+        Assert.DoesNotContain("data-pems-variant", screenName.Html);
+
+        // SCRUM-1024: the base variant default is the baseline group; a tab written before the rename (type) keeps its look
+        var baseVariant = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"default\"", "")), Request(), En);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", baseVariant.Html);
+        var legacy = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"minimal\"", "")), Request(), En);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", legacy.Html);
     }
 
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
@@ -185,5 +258,143 @@ public sealed class PageRendererTests : IDisposable
         var anonymous = Host(allowed: true);
         anonymous.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
         Assert.IsType<Microsoft.AspNetCore.Mvc.ChallengeResult>(await anonymous.Index("demo", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task An_instance_without_a_variant_renders_as_before_and_a_variant_only_adds_data_pems_variant_on_its_root()   // SCRUM-936, SCRUM-1024
+    {
+        var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
+        var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"outline\"") + "]}"), Request(), En);
+        var baseVariant = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"default\"") + "]}"), Request(), En);
+        var legacy = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
+        Assert.Empty(plain.Problems);
+        Assert.Empty(moded.Problems);
+        Assert.Empty(baseVariant.Problems);
+        Assert.Empty(legacy.Problems);
+        Assert.DoesNotContain("data-pems-variant", plain.Html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-variant=\"outline\""));
+        Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-variant=\"outline\"", ""));
+        Assert.Equal(plain.Html, baseVariant.Html);   // the base variant is the baseline, byte for byte
+        Assert.Equal(moded.Html, legacy.Html);   // a definition written before the rename keeps its look
+    }
+
+    /// <summary>SCRUM-1270: grants a permission to the roles named for it.</summary>
+    private sealed class Grants(Dictionary<string, string[]> byPermission) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || byPermission.TryGetValue(permission, out var allowed) && allowed.Any(roles.Contains));
+    }
+
+    [Fact]
+    public async Task A_part_and_a_row_action_that_name_a_permission_are_shown_only_to_who_has_it()   // SCRUM-1270
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files,
+            access: new Grants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }));
+        var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"NewButton\",\"fa\":\"x\"}}}";
+        var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
+            + "{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":[{\"key\":\"look-at-it\",\"url\":\"/m/x/{id}\"},{\"key\":\"remove-it\",\"url\":\"/a/m.x.delete\",\"method\":\"post\",\"permission\":\"m.x.delete\"}]}]}}";
+        var page = Page("{\"content\":[" + gated + "," + grid + "]}");
+        var manager = await renderer.RenderAsync(page, Request("Manager"), En);
+        var analyst = await renderer.RenderAsync(page, Request("Analyst"), En);
+        Assert.Empty(manager.Problems);
+        Assert.Empty(analyst.Problems);
+        Assert.Contains("NewButton", manager.Html);
+        Assert.Contains("remove-it", manager.Html);
+        Assert.DoesNotContain("NewButton", analyst.Html);
+        Assert.DoesNotContain("remove-it", analyst.Html);
+        Assert.Contains("look-at-it", analyst.Html);   // an action without a permission is shown to everyone who sees the page
+        Assert.DoesNotContain("NewButton", (await _renderer.RenderAsync(page, Request("Manager"), En)).Html);   // no access service: a gated part is left out
+    }
+
+    /// <summary>SCRUM-1270: grants a permission to the roles named for it, and denies the definitions named (the per-definition grants).</summary>
+    private sealed class DefinitionGrants(Dictionary<string, string[]> byPermission, params (string Kind, string Key)[] denied) : IDefinitionAccess
+    {
+        public List<(string Kind, string Key)> Asked { get; } = [];
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || byPermission.TryGetValue(permission, out var allowed) && allowed.Any(roles.Contains));
+        public async Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+        {
+            Asked.Add((kind, key));
+            return !denied.Contains((kind, key)) && await CanOpenAsync(permission, roles, ct);
+        }
+    }
+
+    [Fact]
+    public async Task A_button_asks_with_the_kind_and_key_of_what_it_leads_to_so_the_definition_grants_count()   // SCRUM-1270
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var access = new DefinitionGrants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }, ("action", "m.x.delete"), ("form", "m.x"));
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access);
+        var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"button\",\"inputs\":{\"label\":{\"en\":\"NewButton\",\"fa\":\"x\"},\"href\":\"/f/m.x\"}}";
+        var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
+            + "{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":[{\"key\":\"remove-it\",\"url\":\"/a/m.x.delete\",\"method\":\"post\",\"permission\":\"m.x.delete\"},"
+            + "{\"key\":\"archive-it\",\"url\":\"/a/m.x.archive?id={id}\",\"method\":\"post\",\"permission\":\"m.x.delete\"}]}]}}";
+        var manager = await renderer.RenderAsync(Page("{\"content\":[" + gated + "," + grid + "]}"), Request("Manager"), En);
+        Assert.Empty(manager.Problems);
+        Assert.DoesNotContain("NewButton", manager.Html);   // the form m.x is denied to the role: so is its button, as the form host would refuse it
+        Assert.DoesNotContain("remove-it", manager.Html);   // the action m.x.delete is denied: so is its row button, as the action would refuse it
+        Assert.Contains("archive-it", manager.Html);
+        Assert.Contains(("form", "m.x"), access.Asked);
+        Assert.Contains(("action", "m.x.delete"), access.Asked);
+        Assert.Contains(("action", "m.x.archive"), access.Asked);
+    }
+
+    /// <summary>SCRUM-1294: a handler whose own gate lets only the Editor role run it.</summary>
+    private sealed class EditorOnlyGate : IActionHandler, IAccessGate<ActionInvocation>
+    {
+        public string Key => "test.pin-save";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Task.FromResult(invocation.Roles.Contains("Editor"));
+        public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => Task.FromResult(ActionOutcome.Done());
+    }
+
+    /// <summary>SCRUM-1294: the stored actions the executor resolves (the page itself comes from the files).</summary>
+    private sealed class ActionsOnly(params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(items.FirstOrDefault(i => i.Kind == kind && i.Key == key));
+    }
+
+    /// <summary>SCRUM-1294: what the renderer gave each part it rendered.</summary>
+    private sealed class Rendered : IPagePartObserver
+    {
+        public List<(string Component, JsonObject Options)> Parts { get; } = [];
+        public void Part(string id, string component, JsonObject instance, JsonObject options, string? hiddenBy) { if (hiddenBy is null) Parts.Add((component, options)); }
+    }
+
+    [Fact]
+    public async Task A_preview_offers_its_pin_save_and_delete_only_to_a_user_who_may_run_those_actions()   // SCRUM-1294 IB6b
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var access = new DefinitionGrants(new() { ["m.x.edit"] = ["Editor"] });
+        var actions = new ActionExecutor(new ActionsOnly(
+            new PublishedDefinition("action", "pin-save", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\"}", "h1"),
+            new PublishedDefinition("action", "pin-delete", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\",\"permission\":\"m.x.edit\"}", "h2")), access, [new EditorOnlyGate()]);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access, actionExecutor: actions);
+        var direct = "{\"id\":\"pv\",\"component\":\"file-preview\",\"inputs\":{\"id\":\"pv\",\"src\":\"/Files/Preview/1\",\"fileId\":\"1\",\"annotationsUrl\":\"/d/file-pins?f.fileId=1\","
+            + "\"saveUrl\":\"/a/pin-save\",\"deleteUrl\":\"/a/pin-delete\"}}";
+        var derived = "{\"id\":\"screen-view\",\"component\":\"def:entity-file-preview\",\"inputs\":{\"id\":\"m-x-files-preview\",\"url\":\"/d/m.x.files?f.id={{params.id|url}}&f.part=file\","
+            + "\"idField\":\"id\",\"srcField\":\"src\",\"titleField\":\"title\",\"annotationsUrl\":\"/d/m.x.files?f.id={{params.id|url}}&f.part=pins\",\"saveUrl\":\"/a/pin-save\"}}";
+        var page = Page("{\"content\":[" + direct + "," + derived + "]}");
+
+        var editorParts = new Rendered();
+        var editor = await renderer.RenderAsync(page, Request("Editor"), En, editorParts);
+        var readerParts = new Rendered();
+        var reader = await renderer.RenderAsync(page, Request("Reader"), En, readerParts);
+
+        var editorPreviews = editorParts.Parts.Where(p => p.Component == "file-preview").Select(p => p.Options).ToList();
+        var readerPreviews = readerParts.Parts.Where(p => p.Component == "file-preview").Select(p => p.Options).ToList();
+        Assert.Equal(2, editorPreviews.Count);
+        Assert.Equal(2, readerPreviews.Count);
+        Assert.All(editorPreviews, o => Assert.Equal("/a/pin-save", (string?)o["saveUrl"]));   // the editor may save a pin, so the preview offers it
+        Assert.Equal("/a/pin-delete", (string?)editorPreviews[0]["deleteUrl"]);
+        Assert.All(readerPreviews, o => Assert.Null(o["saveUrl"]));   // the handler's gate refuses the reader: read-only pins
+        Assert.Null(readerPreviews[0]["deleteUrl"]);   // the action's permission refuses the reader
+        Assert.All(readerPreviews, o => Assert.NotNull(o["annotationsUrl"]));   // a data address is not an action: the reader still sees the pins
+        Assert.Contains("pin-save", System.Net.WebUtility.HtmlDecode(editor.Html));
+        Assert.DoesNotContain("pin-save", System.Net.WebUtility.HtmlDecode(reader.Html));
+        Assert.DoesNotContain("pin-delete", System.Net.WebUtility.HtmlDecode(reader.Html));
+        Assert.Contains("file-pins", System.Net.WebUtility.HtmlDecode(reader.Html));
     }
 }

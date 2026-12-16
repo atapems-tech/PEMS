@@ -46,6 +46,12 @@ public sealed class MenuDefinitionsTests
     [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "page": "p" } ] }""", "/items/0/page", "target")]
     [InlineData("""{ "items": [ { "key": "a", "parent": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ] }""", "/items/0/parent", "invalid-key")]
     [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "color": "red" } ] }""", "/items/0/color", "unknown-property")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "activeControllers": "Work Order" } ] }""", "/items/0/activeControllers", "wrong-type")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "activeArea": "a/b" } ] }""", "/items/0/activeArea", "wrong-type")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "modules": [ { "key": "M", "titleKey": "M" } ], "items": [ { "module": "X", "key": "I", "titleKey": "I" } ] } }""", "/visibility/items/0/module", "invalid-key")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "modules": [ { "key": "M" } ] } }""", "/visibility/modules/0/titleKey", "required")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "groups": [] } }""", "/visibility/groups", "unknown-property")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "hidden": "yes" } ] }""", "/items/0/hidden", "wrong-type")]
     public void A_bad_feed_is_refused_with_the_item_and_the_reason(string payload, string pointer, string code)
         => Assert.Contains(Validate(payload), e => e.Pointer == pointer && e.Code == code);
 
@@ -77,5 +83,115 @@ public sealed class MenuDefinitionsTests
         var b = new PublishedDefinition("menu", "a-first", "core", 1, """{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "A", "rule": "Always" } ] }""", "h1");
         Assert.Equal(["a", "b"], MenuDefinitions.From([a, b]).Select(i => i.Key));
         Assert.Equal(["a", "b"], MenuDefinitions.From([b, a]).Select(i => i.Key));
+    }
+
+    // B12 (SCRUM-1114, audit G10): the sidebar's active matching and the visibility catalogue are data
+    [Fact]
+    public void A_menu_item_carries_the_route_names_and_the_area_that_mark_it_active()
+    {
+        const string payload = """{ "items": [ { "key": "sec", "kind": "section", "order": 1, "titleKey": "S", "rule": "Always", "activeControllers": "WorkOrder,Permit", "activeArea": "Admin" } ] }""";
+        Assert.Empty(Validate(payload));
+        var item = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, payload, "h")]).Single();
+        Assert.Equal(("WorkOrder,Permit", "Admin"), (item.ExtraActiveControllers, item.ActiveArea));
+    }
+
+    [Fact]
+    public void The_visibility_block_is_read_in_order_and_does_not_become_sidebar_items()
+    {
+        const string payload = """{ "items": [ { "key": "sec", "kind": "section", "order": 1, "titleKey": "S", "rule": "Always" } ], "visibility": { "modules": [ { "key": "Cmms", "titleKey": "CmmsIntegration" }, { "key": "Ops", "titleKey": "Operations" } ], "items": [ { "module": "Cmms", "key": "Equipment", "resource": null, "titleKey": "Equipment" }, { "module": "Cmms", "key": "WorkOrder", "resource": "WorkOrder", "titleKey": "Work Order", "subgroup": "Planning" } ] } }""";
+        Assert.Empty(Validate(payload));
+        var catalog = MenuVisibilityCatalog.From(payload);
+        Assert.Equal(["Cmms", "Ops"], catalog.Modules.Select(m => m.Key));
+        Assert.Equal([("Equipment", (string?)null, (string?)null), ("WorkOrder", "WorkOrder", "Planning")], catalog.Items.Select(i => (i.Key, i.Resource, i.Subgroup)));
+        Assert.Single(MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, payload, "h")]));
+    }
+
+    [Fact]
+    public void The_shipped_sidebar_is_the_menu_definition_and_the_visibility_catalogue_reads_it()
+    {
+        var all = NavigationMenuDefaults.All;
+        Assert.Equal(126, all.Count);   // SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports)
+        Assert.Contains(all, i => i.Key == "proc.avl.entries");
+        Assert.Contains(all, i => i.Key == "sec.admin" && i.ActiveArea == "Admin");
+        Assert.Contains(all, i => i.Key == "cmms.workorder" && i.ExtraActiveControllers == "WorkOrder" && i.BadgeKey == NavigationBadges.WorkOrdersOpen && i.ExternalPath == "/p/work-orders");
+        Assert.Contains(all, i => i.Key == "admin.hangfire" && i.OpenInNewTab && i.ExternalPath == "/hangfire");
+        Assert.Equal(12, PEMS.Web.Security.NavigationCatalog.ModuleKeys.Length);
+        Assert.Equal(26, PEMS.Web.Security.NavigationCatalog.CmmsIntegrationItemOrder.Length);
+        Assert.Equal(["MaintenanceStrategy", "MaintenancePlan", "CmmsOperations", "MaintenanceCalendar"], PEMS.Web.Security.NavigationCatalog.CmmsMaintenancePlanningSubgroupItemKeys);
+        Assert.Equal("Warehouse", PEMS.Web.Security.NavigationCatalog.ModuleDisplayLocalizationKey["Inventory"]);
+    }
+
+    [Fact]
+    public async Task An_item_shipped_hidden_is_inserted_switched_off_and_then_belongs_to_the_administrator()
+    {
+        // B12 (SCRUM-1142): "hidden" puts the row in switched off on its first sync; the sidebar skips it (and its children) until an administrator shows it
+        const string payload = """
+            { "items": [
+                { "key": "mod", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "hidden": true },
+                { "key": "mod.list", "parent": "mod", "kind": "link", "order": 1, "titleKey": "L", "rule": "Always", "page": "mod-list" },
+                { "key": "other", "kind": "section", "order": 2, "titleKey": "O", "rule": "Always", "hidden": false },
+                { "key": "shown", "kind": "section", "order": 3, "titleKey": "S", "rule": "Always", "hidden": true }
+            ] }
+            """;
+        Assert.Empty(Validate(payload));
+        var items = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, payload, "h")]);
+        Assert.True(items.Single(i => i.Key == "mod").HiddenByDefault);
+        Assert.False(items.Single(i => i.Key == "mod.list").HiddenByDefault);
+        Assert.False(items.Single(i => i.Key == "other").HiddenByDefault);
+
+        var ctx = PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("MenuHidden_" + Guid.NewGuid());
+        // a row that already exists active (synced before "hidden" was shipped) is never switched off
+        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "shown", Kind = "section", SortOrder = 3, TitleKey = "S", VisibilityRule = "Always", IsActive = true, IsSystem = true, CreatedDate = DateTime.Now });
+        await ctx.SaveChangesAsync();
+        var menu = new PEMS.Persistence.Services.NavigationMenuService(ctx, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        await menu.SyncDefaultsAsync(items);
+        Assert.False(ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive);
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "mod.list").IsActive);
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "other").IsActive);
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "shown").IsActive);
+        var shownMenu = await menu.GetMenuAsync();
+        Assert.DoesNotContain(shownMenu, i => i.Key == "mod");
+        Assert.Contains(shownMenu, i => i.Key == "shown");
+
+        // the administrator shows it; a later sync does not switch it off again
+        ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive = true;
+        await ctx.SaveChangesAsync();
+        await menu.SyncDefaultsAsync(items);
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive);
+    }
+
+    [Fact]
+    public async Task A_menu_without_hidden_maps_and_syncs_exactly_as_before()
+    {
+        // B12 (SCRUM-1142): "hidden" is additive; a feed that does not name it gives the same records, and the sync inserts every row switched on
+        var items = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, Feed, "h")]);
+        Assert.Equal(4, items.Count);
+        Assert.All(items, i => Assert.False(i.HiddenByDefault));
+        Assert.DoesNotContain(NavigationMenuDefaults.All, i => i.HiddenByDefault);   // the product sidebar ships nothing hidden
+        var ctx = PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("MenuNoHidden_" + Guid.NewGuid());
+        var menu = new PEMS.Persistence.Services.NavigationMenuService(ctx, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        await menu.SyncDefaultsAsync(items);
+        Assert.All(ctx.NavigationMenuItems.ToList(), r => Assert.True(r.IsActive, r.Key));
+        Assert.Equal(items.Select(i => i.Key).OrderBy(k => k), (await menu.GetMenuAsync()).Select(i => i.Key).OrderBy(k => k));
+    }
+
+    [Theory]
+    [InlineData("corp-strategy")]
+    [InlineData("erm")]
+    [InlineData("indicators")]
+    [InlineData("km")]
+    [InlineData("maturity")]
+    [InlineData("productivity")]
+    [InlineData("services")]
+    [InlineData("supply")]
+    public void The_module_menus_ship_with_their_root_section_hidden_until_the_owner_decides(string module)
+    {
+        // B12 (SCRUM-1142): the sidebar is the only sidebar now; the eight module menus keep today's look (not shown) until SCRUM-1143 is decided
+        // SCRUM-1246: the module menus are generated (ModuleMenus); every link gets a title so none is left out here
+        var generated = ModuleMenus.GenerateAsync(new HashSet<string>(), _ => Task.FromResult<string?>("{\"en\":\"Page\",\"fa\":\"صفحه\"}")).GetAwaiter().GetResult();
+        var items = MenuDefinitions.From(generated.Where(d => d.Key == module + "-menu"));
+        Assert.NotEmpty(items);
+        Assert.All(items.Where(i => i.ParentKey == null), i => Assert.True(i.HiddenByDefault, i.Key));
+        Assert.All(items.Where(i => i.ParentKey != null), i => Assert.False(i.HiddenByDefault, i.Key));
     }
 }

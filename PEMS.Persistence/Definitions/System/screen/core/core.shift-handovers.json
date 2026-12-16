@@ -1,0 +1,365 @@
+{
+  "kind": "screen",
+  "key": "core.shift-handovers",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shift Handovers",
+    "fa": "تحویل شیفت"
+  },
+  "description": {
+    "en": "Shift handovers with their status (page definition)",
+    "fa": "تحویل‌های شیفت با وضعیت (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shift-handovers",
+      "origin": {
+        "kind": "page",
+        "key": "shift-handovers"
+      }
+    },
+    "pages": {
+      "shift-handovers": {
+        "version": 1,
+        "title": {
+          "en": "Shift Handovers",
+          "fa": "تحویل شیفت"
+        },
+        "description": {
+          "en": "Shift handovers with their status (page definition)",
+          "fa": "تحویل‌های شیفت با وضعیت (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "shift-handovers",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "shift-handover-filters",
+                  "resetUrl": "/p/shift-handovers",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "Prepared",
+                          "label": {
+                            "en": "Prepared",
+                            "fa": "آماده"
+                          }
+                        },
+                        {
+                          "value": "Acknowledged",
+                          "label": {
+                            "en": "Acknowledged",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "Completed",
+                          "label": {
+                            "en": "Completed",
+                            "fa": "نهایی"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/shift-handover-create",
+                      "text": {
+                        "en": "New shift handover",
+                        "fa": "تحویل شیفت جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "handovers",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "handovers",
+                  "url": "/d/shift-handover-list?f.status={{params.status|url}}",
+                  "idField": "shiftHandoverId",
+                  "columns": [
+                    {
+                      "key": "handoverDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "shiftLabel",
+                      "header": {
+                        "en": "Shift",
+                        "fa": "شیفت"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "outgoing",
+                      "header": {
+                        "en": "Outgoing",
+                        "fa": "تحویل‌دهنده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "incoming",
+                      "header": {
+                        "en": "Incoming",
+                        "fa": "تحویل‌گیرنده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "itemCount",
+                      "header": {
+                        "en": "Items",
+                        "fa": "اقلام"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/shift-handover-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "ShiftHandover.View"
+        }
+      }
+    },
+    "forms": {
+      "shift-handover-create": {
+        "version": 1,
+        "title": {
+          "en": "New shift handover",
+          "fa": "تحویل شیفت جدید"
+        },
+        "description": {
+          "en": "New shift handover",
+          "fa": "تحویل شیفت جدید"
+        },
+        "payload": {
+          "id": "shift-handover-create",
+          "title": {
+            "en": "New shift handover",
+            "fa": "تحویل شیفت جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "shift-handover-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "outgoingEmployeeId",
+              "label": {
+                "en": "Outgoing",
+                "fa": "تحویل‌دهنده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "production-employees"
+            },
+            {
+              "name": "incomingEmployeeId",
+              "label": {
+                "en": "Incoming",
+                "fa": "تحویل‌گیرنده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "production-employees"
+            },
+            {
+              "name": "shiftLabel",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "handoverDate",
+              "label": {
+                "en": "Handover date",
+                "fa": "تاریخ تحویل"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "pattern": {
+                  "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+                  "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+                }
+              },
+              "placeholder": {
+                "en": "YYYY-MM-DD HH:mm",
+                "fa": "YYYY-MM-DD HH:mm"
+              },
+              "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "shift-handover-list": {
+        "version": 1,
+        "title": {
+          "en": "Shift handovers",
+          "fa": "تحویل شیفت"
+        },
+        "description": {
+          "en": "Shift handovers",
+          "fa": "تحویل شیفت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "ShiftHandover",
+            "fields": [
+              "OutgoingEmployeeId",
+              "IncomingEmployeeId",
+              "ShiftLabel",
+              "HandoverDate",
+              "Status",
+              "PreparedDate",
+              "AcknowledgedDate",
+              "CompletedDate"
+            ],
+            "sort": [
+              "-HandoverDate"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "lookups": [
+              {
+                "name": "outgoing",
+                "entity": "Employee",
+                "foreignKey": "OutgoingEmployeeId",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "incoming",
+                "entity": "Employee",
+                "foreignKey": "IncomingEmployeeId",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "itemCount",
+                "entity": "ShiftHandoverItem",
+                "foreignKey": "ShiftHandoverId"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "shift-handover-create": {
+        "version": 1,
+        "title": {
+          "en": "New shift handover",
+          "fa": "تحویل شیفت جدید"
+        },
+        "description": {
+          "en": "New shift handover",
+          "fa": "تحویل شیفت جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ShiftHandover",
+            "action": "Create",
+            "args": {
+              "outgoingEmployeeId": "field:outgoingEmployeeId",
+              "incomingEmployeeId": "field:incomingEmployeeId",
+              "shiftLabel": "field:shiftLabel",
+              "handoverDate": "field:handoverDate",
+              "notes": "field:notes"
+            }
+          },
+          "success": {
+            "en": "The shift handover was created.",
+            "fa": "تحویل شیفت ساخته شد."
+          },
+          "redirect": "/p/shift-handovers"
+        }
+      }
+    }
+  }
+}

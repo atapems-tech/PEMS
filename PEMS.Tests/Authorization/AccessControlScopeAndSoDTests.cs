@@ -373,13 +373,12 @@ public class AccessControlScopeAndSoDTests
     }
 
     [Fact]
-    public async Task SeedPhase5GovernanceAsync_CreatesDefaultSoDPolicies()
+    public async Task ShippedGovernanceSets_CreateDefaultSoDPolicies()
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedPhase5GovernanceAsync_CreatesDefaultSoDPolicies));
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
+        // SCRUM-1150: the default policies of AccessControlSeeder phase 5 are permission-set definitions now
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(ShippedGovernanceSets_CreateDefaultSoDPolicies));
 
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(services.BuildServiceProvider());
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);
 
         var policies = await ctx.SoDPolicies
             .Include(x => x.PermissionA)
@@ -388,5 +387,7 @@ public class AccessControlScopeAndSoDTests
 
         Assert.Contains(policies, x => x.PermissionA!.ResourceName == "EngineeringDocuments" && x.PermissionA.ActionName == "Create" && x.PermissionB!.ResourceName == "EngineeringDocuments" && x.PermissionB.ActionName == "Approve");
         Assert.Contains(policies, x => x.PermissionA!.ResourceName == "WorkOrder" && x.PermissionA.ActionName == "Create" && x.PermissionB!.ResourceName == "WorkOrder" && x.PermissionB.ActionName == "Close");
+        Assert.Equal(11, policies.Count);
+        Assert.All(policies, x => Assert.True(x.IsActive));
     }
 }

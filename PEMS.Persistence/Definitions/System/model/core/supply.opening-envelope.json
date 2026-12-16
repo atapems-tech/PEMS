@@ -1,0 +1,371 @@
+{
+  "kind": "model",
+  "key": "supply.opening-envelope",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهاد بازگشایی‌شده",
+    "en": "Opened offer"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "opening-envelope",
+      "titleField": "note",
+      "legacy": {
+        "recordType": "supply-opening-envelope"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-opening-envelope",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "minutesId",
+        "type": "lookup",
+        "title": {
+          "fa": "صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes"
+        },
+        "target": "supply-opening-minutes",
+        "required": true
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "پیشنهاددهنده",
+          "en": "Bidder"
+        },
+        "required": true
+      },
+      {
+        "name": "receivedDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ دریافت",
+          "en": "Received"
+        }
+      },
+      {
+        "name": "sealIntact",
+        "type": "bool",
+        "title": {
+          "fa": "پاکت سالم و لاک‌شده",
+          "en": "Seal intact"
+        },
+        "default": true
+      },
+      {
+        "name": "offerAmount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ پیشنهاد",
+          "en": "Offer amount"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "guaranteeId",
+        "type": "lookup",
+        "title": {
+          "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+          "en": "Bid guarantee"
+        },
+        "target": "supply-guarantee"
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 400,
+        "searchable": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Tender",
+        "edit": "Supply.Tender",
+        "delete": "Supply.Approve"
+      }
+    },
+    "list": {
+      "page": "/p/supply-opened-offers"
+    },
+    "pages": {
+      "supply-opened-offers": {
+        "version": 1,
+        "title": {
+          "fa": "پیشنهادهای بازگشایی‌شده",
+          "en": "Opened offers"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-opened-offers",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-opening-envelope-grid",
+            "viewsKey": "supply-opened-offers",
+            "columns": [
+              {
+                "key": "minutesIdName",
+                "header": {
+                  "fa": "صورتجلسه‌ی بازگشایی",
+                  "en": "Opening minutes"
+                },
+                "width": 200
+              },
+              {
+                "key": "vendorId",
+                "header": {
+                  "fa": "پیشنهاددهنده",
+                  "en": "Bidder"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "receivedDate",
+                "header": {
+                  "fa": "تاریخ دریافت",
+                  "en": "Received"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "sealIntact",
+                "header": {
+                  "fa": "پاکت سالم و لاک‌شده",
+                  "en": "Seal intact"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "offerAmount",
+                "header": {
+                  "fa": "مبلغ پیشنهاد",
+                  "en": "Offer amount"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "guaranteeIdName",
+                "header": {
+                  "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+                  "en": "Bid guarantee"
+                },
+                "width": 200
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "یادداشت",
+                  "en": "Note"
+                },
+                "width": 200
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-opening-envelope/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-opening-envelope-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-opening-envelope",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-opening-envelope": {
+        "version": 1,
+        "title": {
+          "fa": "پیشنهاد بازگشایی‌شده جدید",
+          "en": "New opened offer"
+        },
+        "description": {
+          "en": "New opened offer / Edit opened offer (one form, create and edit modes)",
+          "fa": "پیشنهاد بازگشایی‌شده جدید / ویرایش پیشنهاد بازگشایی‌شده (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-opening-envelope",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "minutesId",
+              "label": {
+                "fa": "صورتجلسه‌ی بازگشایی",
+                "en": "Opening minutes"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-opening-minutes-options",
+              "required": true
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "fa": "پیشنهاددهنده",
+                "en": "Bidder"
+              },
+              "kind": "select",
+              "optionsFrom": "po-vendors",
+              "required": true
+            },
+            {
+              "name": "receivedDate",
+              "label": {
+                "fa": "تاریخ دریافت",
+                "en": "Received"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "sealIntact",
+              "label": {
+                "fa": "پاکت سالم و لاک‌شده",
+                "en": "Seal intact"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "offerAmount",
+              "label": {
+                "fa": "مبلغ پیشنهاد",
+                "en": "Offer amount"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "guaranteeId",
+              "label": {
+                "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+                "en": "Bid guarantee"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-guarantee-options"
+            },
+            {
+              "name": "note",
+              "label": {
+                "fa": "یادداشت",
+                "en": "Note"
+              },
+              "kind": "text",
+              "maxLength": 400
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "پیشنهاد بازگشایی‌شده جدید",
+                "en": "New opened offer"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-opening-envelope-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش پیشنهاد بازگشایی‌شده",
+                "en": "Edit opened offer"
+              },
+              "actionKey": "supply-opening-envelope-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-opening-envelope-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست پیشنهاد بازگشایی‌شده",
+          "en": "Opened offer list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-opening-envelope",
+            "fields": [
+              "minutesId",
+              "vendorId",
+              "receivedDate",
+              "sealIntact",
+              "offerAmount",
+              "guaranteeId",
+              "note",
+              "isActive"
+            ],
+            "search": [
+              "note"
+            ],
+            "lookups": [
+              {
+                "name": "minutesIdName",
+                "field": "minutesId",
+                "label": "code"
+              },
+              {
+                "name": "guaranteeIdName",
+                "field": "guaranteeId",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

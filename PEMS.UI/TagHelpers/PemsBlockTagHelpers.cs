@@ -58,7 +58,7 @@ public sealed class PemsCardTagHelper(IPemsComponentRenderer renderer) : TagHelp
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsCard>(new Dictionary<string, object?>
         {
-            [nameof(PemsCard.Options)] = new CardOptions { CssClass = Css },
+            [nameof(PemsCard.Options)] = new CardOptions { Css = Css },
             [nameof(PemsCard.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
@@ -80,7 +80,6 @@ public sealed class PemsProgressTagHelper(IPemsComponentRenderer renderer) : Tag
     [HtmlAttributeName("tone")] public string? Tone { get; set; }
     [HtmlAttributeName("height")] public string? Height { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
-    [HtmlAttributeName("style")] public string? Style { get; set; }
     [HtmlAttributeName("label")] public string? Label { get; set; }
     [HtmlAttributeName("title")] public string? Title { get; set; }
 
@@ -93,7 +92,7 @@ public sealed class PemsProgressTagHelper(IPemsComponentRenderer renderer) : Tag
         {
             [nameof(PemsProgress.Options)] = new ProgressOptions
             {
-                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, CssClass = Css, Style = Style,
+                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, Css = Css,
                 Label = string.IsNullOrEmpty(Label) ? default(Abstractions.TranslatableText?) : Label, Title = Title,
                 Segments = segments.Items.Count == 0 ? null : segments.Items
             },
@@ -131,7 +130,7 @@ public sealed class PemsAccordionTagHelper(IPemsComponentRenderer renderer) : Ta
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsAccordion>(new Dictionary<string, object?>
         {
-            [nameof(PemsAccordion.Options)] = new AccordionOptions { Id = Id, CssClass = Css },
+            [nameof(PemsAccordion.Options)] = new AccordionOptions { Id = Id, Css = Css },
             [nameof(PemsAccordion.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
@@ -191,20 +190,20 @@ public sealed class PemsListGroupTagHelper(IPemsComponentRenderer renderer) : Ta
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsListGroup>(new Dictionary<string, object?>
         {
-            [nameof(PemsListGroup.Options)] = new ListGroupOptions { Flush = Flush, CssClass = Css },
+            [nameof(PemsListGroup.Options)] = new ListGroupOptions { Flush = Flush, Css = Css },
             [nameof(PemsListGroup.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
 }
 
-/// <summary>MVC facade for <see cref="PemsSpinner"/>: <c>&lt;pems-spinner size="small" tone="neutral"&gt;&lt;/pems-spinner&gt;</c>.</summary>
+/// <summary>MVC facade for <see cref="PemsSpinner"/>: <c>&lt;pems-spinner size="sm" tone="neutral"&gt;&lt;/pems-spinner&gt;</c>.</summary>
 [HtmlTargetElement("pems-spinner")]
 [PemsFacade(UiKeys.Spinner)]
 public sealed class PemsSpinnerTagHelper(IPemsComponentRenderer renderer) : TagHelper
 {
     [HtmlAttributeName("grow")] public bool Grow { get; set; }
     /// <summary>small, medium or large.</summary>
-    [HtmlAttributeName("size")] public string Size { get; set; } = "medium";
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("tone")] public string? Tone { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
 
@@ -214,7 +213,7 @@ public sealed class PemsSpinnerTagHelper(IPemsComponentRenderer renderer) : TagH
         {
             [nameof(PemsSpinner.Options)] = new SpinnerOptions
             {
-                Grow = Grow, Size = Enum.Parse<Size>(Size, ignoreCase: true), Tone = BlockTagHelper.ParseTone(Tone), CssClass = Css,
+                Grow = Grow, Size = ComponentSize.Parse(Size), Tone = BlockTagHelper.ParseTone(Tone), Css = Css,
                 Attributes = OverlayTagHelper.All(output)
             }
         }));

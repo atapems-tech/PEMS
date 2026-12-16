@@ -18,6 +18,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class HelpStandardReferenceService : IHelpStandardReferenceService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private const string ArticleTypeStandardReference = "StandardReference";
 
     private static readonly string[] ValidApplicabilityStatuses =
@@ -162,7 +164,7 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
         var normalizedIdentifier = NormalizeIdentifier(dto.Identifier);
 
         if (await _context.HelpStandardReferences.AnyAsync(x => x.Identifier == normalizedIdentifier))
-            throw new InvalidOperationException($"استانداردی با شناسه‌ی «{normalizedIdentifier}» از قبل ثبت شده.");
+            throw new InvalidOperationException(T($"استانداردی با شناسه‌ی «{normalizedIdentifier}» از قبل ثبت شده.", $"A standard with the identifier «{normalizedIdentifier}» is already registered."));
 
         var articleId = await _helpService.CreateArticleAsync(ToArticleDto(dto), actorEmployeeId);
 
@@ -191,12 +193,12 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
         Validate(dto);
 
         var standard = await _context.HelpStandardReferences.FirstOrDefaultAsync(x => x.HelpStandardReferenceId == helpStandardReferenceId);
-        if (standard == null) throw new InvalidOperationException("Standard Reference یافت نشد.");
+        if (standard == null) throw new InvalidOperationException(T("Standard Reference یافت نشد.", "Standard reference not found."));
 
         var normalizedIdentifier = NormalizeIdentifier(dto.Identifier);
 
         if (await _context.HelpStandardReferences.AnyAsync(x => x.Identifier == normalizedIdentifier && x.HelpStandardReferenceId != helpStandardReferenceId))
-            throw new InvalidOperationException($"استانداردی با شناسه‌ی «{normalizedIdentifier}» از قبل ثبت شده.");
+            throw new InvalidOperationException(T($"استانداردی با شناسه‌ی «{normalizedIdentifier}» از قبل ثبت شده.", $"A standard with the identifier «{normalizedIdentifier}» is already registered."));
 
         await _helpService.UpdateArticleAsync(standard.HelpArticleId, ToArticleDto(dto));
 
@@ -218,7 +220,7 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
     public async Task SetPublishedAsync(int helpStandardReferenceId, bool isPublished)
     {
         var standard = await _context.HelpStandardReferences.FirstOrDefaultAsync(x => x.HelpStandardReferenceId == helpStandardReferenceId);
-        if (standard == null) throw new InvalidOperationException("Standard Reference یافت نشد.");
+        if (standard == null) throw new InvalidOperationException(T("Standard Reference یافت نشد.", "Standard reference not found."));
 
         await _helpService.SetPublishedAsync(standard.HelpArticleId, isPublished);
     }
@@ -239,24 +241,24 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
     private static void Validate(HelpStandardReferenceAdminEditDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Identifier))
-            throw new InvalidOperationException("شناسه‌ی استاندارد (Identifier) الزامی است.");
+            throw new InvalidOperationException(T("شناسه‌ی استاندارد (Identifier) الزامی است.", "The standard identifier is required."));
 
         if (string.IsNullOrWhiteSpace(dto.IssuingOrganization))
-            throw new InvalidOperationException("سازمان صادرکننده (Issuing Organization) الزامی است.");
+            throw new InvalidOperationException(T("سازمان صادرکننده (Issuing Organization) الزامی است.", "The issuing organization is required."));
 
         if (!ValidApplicabilityStatuses.Contains(dto.ApplicabilityStatus))
-            throw new InvalidOperationException($"ApplicabilityStatus نامعتبر است: {dto.ApplicabilityStatus}");
+            throw new InvalidOperationException(T($"ApplicabilityStatus نامعتبر است: {dto.ApplicabilityStatus}", $"Invalid ApplicabilityStatus: {dto.ApplicabilityStatus}"));
 
         if (!ValidVerificationStatuses.Contains(dto.VerificationStatus))
-            throw new InvalidOperationException($"VerificationStatus نامعتبر است: {dto.VerificationStatus}");
+            throw new InvalidOperationException(T($"VerificationStatus نامعتبر است: {dto.VerificationStatus}", $"Invalid VerificationStatus: {dto.VerificationStatus}"));
 
         if (!ValidImplementationStatuses.Contains(dto.PEMSImplementationStatus))
-            throw new InvalidOperationException($"PEMSImplementationStatus نامعتبر است: {dto.PEMSImplementationStatus}");
+            throw new InvalidOperationException(T($"PEMSImplementationStatus نامعتبر است: {dto.PEMSImplementationStatus}", $"Invalid PEMSImplementationStatus: {dto.PEMSImplementationStatus}"));
 
         // طبق بخش ۱۱ سند: "ComplianceEvidenceAvailable" فقط وقتی مجاز است که یک مسیر شاهدِ
         // واقعی در مخزن هم ثبت شده باشد - نه صرفاً یک ادعا بدون مرجع
         if (dto.PEMSImplementationStatus == "ComplianceEvidenceAvailable" && string.IsNullOrWhiteSpace(dto.EvidencePath))
-            throw new InvalidOperationException("برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.");
+            throw new InvalidOperationException(T("برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.", "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository)."));
 
         // طبق «PEMS Help Phase 4 — Increment 3A.1» بخش ۱۰ (URL and Security Audit): این تنها
         // URL در کل مدل Help است که در یک ویژگی <a href> واقعی (نه صرفاً متن رمزگذاری‌شده)
@@ -269,7 +271,7 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
                 && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
             if (!isValidUrl)
-                throw new InvalidOperationException("آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http:// یا https:// معتبر باشد.");
+                throw new InvalidOperationException(T("آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http:// یا https:// معتبر باشد.", "The official reference URL must be a valid absolute http:// or https:// URL."));
         }
     }
 

@@ -36,7 +36,7 @@ public sealed class DatabaseViewEntityTests
     }
 
     private static JsonObject Shipped()
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "data-source", "core", "definition-grant-summary-grid.json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", "definition-grant-summary-grid")!["payload"]!;
 
     private static GridDataRequest Ask(string[] roles, params (string, string)[] query)
     {

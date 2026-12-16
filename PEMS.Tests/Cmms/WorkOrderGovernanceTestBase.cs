@@ -14,6 +14,8 @@ using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Organization;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 
@@ -195,10 +197,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             Ctx.Users.Add(new ApplicationUser { UserName = userName, NormalizedUserName = userName.ToUpperInvariant(), EmployeeId = who.EmployeeId });
             await Ctx.SaveChangesAsync();
         }
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System", "action", "core", key + ".json"))) dir = dir.Parent;
-        var file = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "action", "core", key + ".json");
-        var parameters = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["payload"]!["parameters"]!.AsObject();
+        var parameters = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key)["parameters"]!.AsObject();   // SCRUM-1313: its own file or its container
 
         var services = new ServiceCollection()
             .AddSingleton(Ctx)
@@ -208,7 +207,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
-            .AddSingleton<IWorkOrderTaskOperations>(new PEMS.Web.Services.WorkOrderTaskOperations(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
+            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
             .BuildServiceProvider();
         var handler = new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
             PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));

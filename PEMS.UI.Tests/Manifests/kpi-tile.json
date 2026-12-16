@@ -65,7 +65,13 @@
           "null"
         ]
       },
-      "cssClass": {
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "css": {
         "type": [
           "string",
           "null"
@@ -76,6 +82,84 @@
           "object",
           "null"
         ]
+      },
+      "format": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "emptyText": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "items": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "href": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "count": {
+              "type": [
+                "string",
+                "integer",
+                "null"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -108,5 +192,25 @@
     "icon": "bi-tools",
     "iconClass": "bg-icon-green",
     "value": "12"
-  }
+  },
+  "settings": [
+    "iconClass",
+    "compact",
+    "tone",
+    "variant",
+    "css",
+    "format",
+    "size"
+  ],
+  "inputs": [
+    "label",
+    "icon",
+    "sub",
+    "href",
+    "hint",
+    "value",
+    "attributes",
+    "emptyText",
+    "items"
+  ]
 }

@@ -15,6 +15,8 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class SftpStorageProviderClient : IStorageProviderClient
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly string _host;
     private readonly int _port;
     private readonly string _username;
@@ -39,7 +41,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
     {
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
         if (normalized.Contains(".."))
-            throw new StorageException(StorageErrorCodes.StoragePathInvalid, "مسیر فایل درخواستی نامعتبر است.");
+            throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی نامعتبر است.", "The requested file path is invalid."));
 
         return $"{_rootPath.TrimEnd('/')}/{normalized}";
     }
@@ -70,12 +72,12 @@ public class SftpStorageProviderClient : IStorageProviderClient
         }
         catch (SshAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, "احراز هویت SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت SFTP ناموفق بود.", "SFTP authentication failed."), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageWriteFailed, "آپلود فایل روی SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageWriteFailed, T("آپلود فایل روی SFTP ناموفق بود.", "Uploading the file to SFTP failed."), ex);
         }
         finally
         {
@@ -95,7 +97,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
             var remotePath = ResolveRemotePath(relativePath);
 
             if (!client.Exists(remotePath))
-                throw new StorageException(StorageErrorCodes.StorageReadFailed, "فایل درخواستی روی SFTP یافت نشد.");
+                throw new StorageException(StorageErrorCodes.StorageReadFailed, T("فایل درخواستی روی SFTP یافت نشد.", "The requested file was not found on SFTP."));
 
             await using (var tempStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
                 await client.DownloadFileAsync(remotePath, tempStream, cancellationToken);
@@ -104,13 +106,13 @@ public class SftpStorageProviderClient : IStorageProviderClient
         }
         catch (SshAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, "احراز هویت SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت SFTP ناموفق بود.", "SFTP authentication failed."), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
             if (File.Exists(tempPath)) File.Delete(tempPath);
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, "اتصال به سرور SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور SFTP ناموفق بود.", "Connecting to the SFTP server failed."), ex);
         }
         finally
         {
@@ -128,7 +130,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
         }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, "اتصال به سرور SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور SFTP ناموفق بود.", "Connecting to the SFTP server failed."), ex);
         }
         finally
         {
@@ -147,7 +149,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
         }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, "حذف فایل از SFTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, T("حذف فایل از SFTP ناموفق بود.", "Deleting the file from SFTP failed."), ex);
         }
         finally
         {
@@ -169,16 +171,16 @@ public class SftpStorageProviderClient : IStorageProviderClient
         catch (SshAuthenticationException)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = "نام کاربری/رمز عبور نادرست است." });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
             result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
-            result.Message = "احراز هویت ناموفق بود.";
+            result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
             return result;
         }
         catch (Exception)
         {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = "سرور در دسترس نیست یا زمان اتصال به پایان رسید." });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
             result.OverallStatus = StorageHealthStatuses.Offline;
-            result.Message = "اتصال به سرور SFTP ناموفق بود.";
+            result.Message = T("اتصال به سرور SFTP ناموفق بود.", "Connecting to the SFTP server failed.");
             return result;
         }
 
@@ -189,7 +191,7 @@ public class SftpStorageProviderClient : IStorageProviderClient
             if (!rootExists)
             {
                 result.OverallStatus = StorageHealthStatuses.PermissionDenied;
-                result.Message = "مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.";
+                result.Message = T("مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.", "The configured root path was not found on the server.");
                 client.Disconnect();
                 return result;
             }

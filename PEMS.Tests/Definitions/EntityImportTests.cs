@@ -36,7 +36,7 @@ public sealed class EntityImportTests
     }
 
     private static JsonObject Shipped(string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", key + ".json")))!["payload"]!["parameters"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", key)!["payload"]!["parameters"]!;
 
     private static byte[] Sheet(params string[][] rows)
     {

@@ -1,0 +1,598 @@
+{
+  "kind": "model",
+  "key": "km.session",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه‌های تسهیم دانش",
+    "en": "Knowledge-sharing sessions"
+  },
+  "description": {
+    "fa": "جلسه‌ی تسهیم دانش روی یک جلسه‌ی موجود: برنامه، ارائه‌دهنده، شرکت‌کنندگان، گزارش و اقدام‌ها. جدول جلسه‌ی دوم ساخته نمی‌شود.",
+    "en": "A knowledge-sharing session over an existing meeting: programme, presenter, attendees, report and actions. No second meeting table."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "session",
+      "titleField": "topic",
+      "legacy": {
+        "recordType": "km-session"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-session",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "meetingId",
+        "type": "lookup",
+        "title": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        },
+        "target": "entity:Meeting",
+        "required": true
+      },
+      {
+        "name": "topic",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Topic"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "topicFa",
+        "type": "text",
+        "title": {
+          "fa": "موضوع (فارسی)",
+          "en": "Topic (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "presenter",
+        "type": "user",
+        "title": {
+          "fa": "ارائه‌دهنده",
+          "en": "Presenter"
+        },
+        "required": true
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "target": "km-category"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "searchable": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120
+      },
+      {
+        "name": "program",
+        "type": "text",
+        "title": {
+          "fa": "برنامه‌ی جلسه",
+          "en": "Session programme"
+        },
+        "multiline": true
+      },
+      {
+        "name": "programFa",
+        "type": "text",
+        "title": {
+          "fa": "برنامه‌ی جلسه (فارسی)",
+          "en": "Session programme (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "attendeeCount",
+        "type": "number",
+        "title": {
+          "fa": "تعداد شرکت‌کنندگان",
+          "en": "Attendees"
+        },
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "summary",
+        "type": "text",
+        "title": {
+          "fa": "گزارش و خلاصه",
+          "en": "Report and summary"
+        },
+        "multiline": true
+      },
+      {
+        "name": "summaryFa",
+        "type": "text",
+        "title": {
+          "fa": "گزارش و خلاصه (فارسی)",
+          "en": "Report and summary (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "feedbackScore",
+        "type": "number",
+        "title": {
+          "fa": "رضایت شرکت‌کنندگان (۱ تا ۵)",
+          "en": "Attendee feedback (1-5)"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "actions",
+        "type": "text",
+        "title": {
+          "fa": "اقدام‌های پیگیری",
+          "en": "Follow-up actions"
+        },
+        "multiline": true
+      },
+      {
+        "name": "actionsFa",
+        "type": "text",
+        "title": {
+          "fa": "اقدام‌های پیگیری (فارسی)",
+          "en": "Follow-up actions (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "followUpOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول پیگیری",
+          "en": "Follow-up owner"
+        }
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Create",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-sessions"
+    },
+    "pages": {
+      "km-sessions": {
+        "version": 1,
+        "title": {
+          "fa": "جلسه‌های تسهیم دانش",
+          "en": "Knowledge-sharing sessions"
+        },
+        "description": {
+          "fa": "جلسه‌های تسهیم دانش (مدیریت دانش)، هر یک روی یک جلسه‌ی موجود.",
+          "en": "Knowledge-sharing sessions (knowledge management), each over an existing meeting."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-sessions",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-session-grid",
+            "viewsKey": "km-sessions",
+            "columns": [
+              {
+                "key": "code",
+                "width": 130
+              },
+              {
+                "key": "meetingTitle",
+                "header": {
+                  "fa": "جلسه",
+                  "en": "Meeting"
+                },
+                "width": 220
+              },
+              {
+                "key": "topic",
+                "header": {
+                  "fa": "موضوع",
+                  "en": "Topic"
+                },
+                "width": 240
+              },
+              {
+                "key": "presenter",
+                "header": {
+                  "fa": "ارائه‌دهنده",
+                  "en": "Presenter"
+                },
+                "width": 150
+              },
+              {
+                "key": "categoryLabel",
+                "header": {
+                  "fa": "دسته‌ی دانش",
+                  "en": "Knowledge category"
+                },
+                "width": 180
+              },
+              {
+                "key": "unit",
+                "width": 140
+              },
+              {
+                "key": "attendeeCount",
+                "header": {
+                  "fa": "تعداد شرکت‌کنندگان",
+                  "en": "Attendees"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "feedbackScore",
+                "header": {
+                  "fa": "رضایت (۱ تا ۵)",
+                  "en": "Feedback (1-5)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "followUpOwner",
+                "header": {
+                  "fa": "مسئول پیگیری",
+                  "en": "Follow-up owner"
+                },
+                "width": 150
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/km-session/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-session-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-session",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-session": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت جلسه‌ی تسهیم دانش",
+          "en": "New knowledge-sharing session"
+        },
+        "description": {
+          "en": "New knowledge-sharing session / Edit knowledge-sharing session (one form, create and edit modes)",
+          "fa": "ثبت جلسه‌ی تسهیم دانش / ویرایش جلسه‌ی تسهیم دانش (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-session",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "meetingId",
+              "label": {
+                "fa": "جلسه",
+                "en": "Meeting"
+              },
+              "kind": "select",
+              "optionsFrom": "km-meeting-options",
+              "required": true
+            },
+            {
+              "name": "topic",
+              "label": {
+                "fa": "موضوع",
+                "en": "Topic"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "topicFa",
+              "label": {
+                "fa": "موضوع (فارسی)",
+                "en": "Topic (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "presenter",
+              "label": {
+                "fa": "ارائه‌دهنده",
+                "en": "Presenter"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options",
+              "required": true
+            },
+            {
+              "name": "categoryId",
+              "label": {
+                "fa": "دسته‌ی دانش",
+                "en": "Knowledge category"
+              },
+              "kind": "select",
+              "optionsFrom": "km-category-options"
+            },
+            {
+              "name": "unit",
+              "label": {
+                "fa": "واحد",
+                "en": "Unit"
+              },
+              "kind": "text",
+              "maxLength": 120
+            },
+            {
+              "name": "unitFa",
+              "label": {
+                "fa": "واحد (فارسی)",
+                "en": "Unit (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 120
+            },
+            {
+              "name": "program",
+              "label": {
+                "fa": "برنامه‌ی جلسه",
+                "en": "Session programme"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "programFa",
+              "label": {
+                "fa": "برنامه‌ی جلسه (فارسی)",
+                "en": "Session programme (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "attendeeCount",
+              "label": {
+                "fa": "تعداد شرکت‌کنندگان",
+                "en": "Attendees"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 1000
+            },
+            {
+              "name": "summary",
+              "label": {
+                "fa": "گزارش و خلاصه",
+                "en": "Report and summary"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "summaryFa",
+              "label": {
+                "fa": "گزارش و خلاصه (فارسی)",
+                "en": "Report and summary (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "feedbackScore",
+              "label": {
+                "fa": "رضایت شرکت‌کنندگان (۱ تا ۵)",
+                "en": "Attendee feedback (1-5)"
+              },
+              "kind": "number",
+              "min": 1,
+              "max": 5
+            },
+            {
+              "name": "actions",
+              "label": {
+                "fa": "اقدام‌های پیگیری",
+                "en": "Follow-up actions"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "actionsFa",
+              "label": {
+                "fa": "اقدام‌های پیگیری (فارسی)",
+                "en": "Follow-up actions (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "followUpOwner",
+              "label": {
+                "fa": "مسئول پیگیری",
+                "en": "Follow-up owner"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت جلسه‌ی تسهیم دانش",
+                "en": "New knowledge-sharing session"
+              },
+              "actionKey": "km-session-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش جلسه‌ی تسهیم دانش",
+                "en": "Edit knowledge-sharing session"
+              },
+              "actionKey": "km-session-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-session-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های جلسه‌های تسهیم دانش",
+          "en": "Knowledge-sharing session rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول جلسه‌های تسهیم دانش با عنوان جلسه.",
+          "en": "Grid rows of knowledge-sharing sessions with the meeting title."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-session",
+            "fields": [
+              "code",
+              "meetingId",
+              "topic",
+              "presenter",
+              "categoryId",
+              "unit",
+              "attendeeCount",
+              "feedbackScore",
+              "followUpOwner",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "topic",
+              "unit"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "meetingTitle",
+                "field": "meetingId",
+                "label": "Title"
+              },
+              {
+                "name": "categoryLabel",
+                "field": "categoryId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

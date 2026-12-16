@@ -9,7 +9,7 @@ namespace PEMS.Persistence.Services;
 /// پیدا می‌شود؛ شمارش و فهرست اعضا فقط نامه‌هایی را می‌شمارد که بیننده اجازه‌ی دیدنشان را دارد (هیچ نشتی از نامه‌ی محرمانه).
 /// عمق پیمایش محدود و دورها بی‌اثر است.
 /// </summary>
-internal static class LetterThreadQuery
+public static class LetterThreadQuery
 {
     private const int MaxLevels = 12;
 

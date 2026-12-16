@@ -7,6 +7,34 @@ public class ProcurementOptions
     public bool CatalogueOnlyLines { get; set; }
 }
 
+/// <summary>
+/// SCRUM-1325 (W2-S): the purchase-order approval authority, one code path (pitfall 7). The approver of a submitted order is the role its authority rule routed it to (the responsibility,
+/// PurchaseOrder.ApproverRole); this check decides whether an actor may approve it. PurchaseOrderApprovalService.ApproveAsync refuses with it, and the details page offers Approve (or shows the
+/// separation-of-duties note) from the same answer, so the gate and the run cannot drift apart.
+/// </summary>
+public static class PoAuthority
+{
+    /// <summary>The refusal key (<c>Po_*</c>) when <paramref name="roles"/>/<paramref name="userName"/> may not approve the order, or null when they may.</summary>
+    /// <remarks>
+    /// In the old order of the checks: the order is Submitted, its approver role is set, the actor holds it (case ignored), and the actor neither created nor submitted it (separation of duties,
+    /// user names trimmed and compared with the case ignored).
+    /// </remarks>
+    public static string? ApproveRefusal(string? status, string? approverRole, string? createdBy, string? submittedBy, IEnumerable<string> roles, string? userName)
+    {
+        if (status != PEMS.Domain.Entities.PurchaseOrderStatuses.Submitted) return "Po_Err_NotSubmitted";
+        if (string.IsNullOrEmpty(approverRole)) return "Po_ResponsibleNotSet";
+        if (!roles.Contains(approverRole, StringComparer.OrdinalIgnoreCase)) return "Po_Err_NotApprover";
+        if (IsSamePerson(userName, createdBy) || IsSamePerson(userName, submittedBy)) return SeparationOfDuties;
+        return null;
+    }
+
+    /// <summary>The refusal key of the separation of duties: the creator or the submitter holds the approver role.</summary>
+    public const string SeparationOfDuties = "Po_Err_SoD";
+
+    private static bool IsSamePerson(string? a, string? b) =>
+        !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b) && string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+}
+
 /// <summary>Who acts on a purchase order (identity from the server-side principal).</summary>
 public sealed record PoActor(int? EmployeeId, IReadOnlyList<string> Roles, string? UserName);
 

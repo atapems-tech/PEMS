@@ -40,7 +40,7 @@
       "applyFiltersText": {
         "type": "string"
       },
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"
@@ -51,6 +51,21 @@
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -77,5 +92,21 @@
     "activeFiltersText": "active",
     "resetFiltersText": "Reset",
     "applyFiltersText": "Apply"
-  }
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "formId",
+    "action",
+    "count",
+    "resetHref",
+    "filtersText",
+    "activeFiltersText",
+    "resetFiltersText",
+    "applyFiltersText",
+    "attributes"
+  ]
 }

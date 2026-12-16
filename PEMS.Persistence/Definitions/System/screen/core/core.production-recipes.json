@@ -1,0 +1,538 @@
+{
+  "kind": "screen",
+  "key": "core.production-recipes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production Recipes & BOM",
+    "fa": "فرمول‌ها و BOM تولید"
+  },
+  "description": {
+    "en": "Production recipes and bill of materials (page definition)",
+    "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "production-recipes",
+      "origin": {
+        "kind": "page",
+        "key": "production-recipes"
+      }
+    },
+    "pages": {
+      "production-recipes": {
+        "version": 1,
+        "title": {
+          "en": "Production Recipes & BOM",
+          "fa": "فرمول‌ها و BOM تولید"
+        },
+        "description": {
+          "en": "Production recipes and bill of materials (page definition)",
+          "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "production-recipes",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "production-recipe-filters",
+                  "resetUrl": "/p/production-recipes",
+                  "fields": [
+                    {
+                      "name": "mode",
+                      "label": {
+                        "en": "Mode",
+                        "fa": "حالت تولید"
+                      },
+                      "kind": "select",
+                      "value": "{{params.mode}}",
+                      "options": [
+                        {
+                          "value": "Hybrid",
+                          "label": {
+                            "en": "Hybrid",
+                            "fa": "ترکیبی"
+                          }
+                        },
+                        {
+                          "value": "Process",
+                          "label": {
+                            "en": "Process",
+                            "fa": "فرآیندی"
+                          }
+                        },
+                        {
+                          "value": "Discrete",
+                          "label": {
+                            "en": "Discrete",
+                            "fa": "گسسته"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "search",
+                      "label": {
+                        "en": "Search",
+                        "fa": "جستجو"
+                      },
+                      "kind": "text",
+                      "value": "{{params.search}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/production-recipe-create",
+                      "text": {
+                        "en": "New recipe",
+                        "fa": "فرمول جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-orders",
+                      "text": {
+                        "en": "Production orders",
+                        "fa": "سفارش‌های تولید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-dashboard",
+                      "text": {
+                        "en": "Dashboard",
+                        "fa": "داشبورد"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recipes",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "recipes",
+                  "url": "/d/production-recipes?f.mode={{params.mode|url}}&q={{params.search|url}}",
+                  "idField": "productionRecipeId",
+                  "columns": [
+                    {
+                      "key": "code",
+                      "width": 130
+                    },
+                    {
+                      "key": "name",
+                      "width": 220
+                    },
+                    {
+                      "key": "productCode",
+                      "header": {
+                        "en": "Product",
+                        "fa": "محصول"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "versionNumber",
+                      "header": {
+                        "en": "Ver.",
+                        "fa": "نسخه"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "manufacturingMode",
+                      "header": {
+                        "en": "Mode",
+                        "fa": "حالت"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "baseOutputQuantity",
+                      "header": {
+                        "en": "Base qty",
+                        "fa": "مقدار پایه"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "baseOutputUnit",
+                      "header": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      },
+                      "width": 70
+                    },
+                    {
+                      "key": "itemCount",
+                      "header": {
+                        "en": "Items",
+                        "fa": "اقلام"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 100
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/production-recipe-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Production.View"
+        }
+      }
+    },
+    "forms": {
+      "production-recipe-create": {
+        "version": 1,
+        "title": {
+          "en": "New production recipe",
+          "fa": "فرمول تولید جدید"
+        },
+        "description": {
+          "en": "Create a new production recipe or bill of materials",
+          "fa": "ایجاد فرمول تولید یا لیست مواد (BOM) جدید"
+        },
+        "payload": {
+          "id": "production-recipe-create",
+          "title": {
+            "en": "New production recipe",
+            "fa": "فرمول تولید جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "production-recipe-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "en": "Recipe code",
+                "fa": "کد فرمول"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 64
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Recipe name",
+                "fa": "نام فرمول"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "productionProductId",
+              "label": {
+                "en": "Product (Operations catalog)",
+                "fa": "محصول تولیدی (بهره‌برداری)"
+              },
+              "kind": "select",
+              "optionsFrom": "production-product-choices"
+            },
+            {
+              "name": "productCode",
+              "label": {
+                "en": "Product code",
+                "fa": "کد محصول"
+              },
+              "kind": "text",
+              "maxLength": 64
+            },
+            {
+              "name": "productName",
+              "label": {
+                "en": "Product name",
+                "fa": "نام محصول"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "versionNumber",
+              "label": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "manufacturingMode",
+              "label": {
+                "en": "Manufacturing mode",
+                "fa": "حالت تولید"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Hybrid",
+                  "label": {
+                    "en": "Hybrid",
+                    "fa": "ترکیبی (Hybrid)"
+                  }
+                },
+                {
+                  "value": "Process",
+                  "label": {
+                    "en": "Process / Batch",
+                    "fa": "فرآیندی / بچ (Process)"
+                  }
+                },
+                {
+                  "value": "Discrete",
+                  "label": {
+                    "en": "Discrete",
+                    "fa": "گسسته (Discrete)"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "baseOutputQuantity",
+              "label": {
+                "en": "Base output quantity",
+                "fa": "مقدار پایه خروجی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "baseOutputUnit",
+              "label": {
+                "en": "Base unit",
+                "fa": "واحد پایه"
+              },
+              "kind": "text",
+              "maxLength": 24
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "production-product-choices": {
+        "version": 1,
+        "title": {
+          "en": "Production product choices",
+          "fa": "انتخاب محصول تولیدی"
+        },
+        "description": {
+          "en": "Dropdown choices of active operations-owned production products",
+          "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "ProductionProduct",
+            "value": "ProductionProductId",
+            "label": "{Code} - {Name}",
+            "active": "IsActive",
+            "orderBy": "Code"
+          }
+        }
+      },
+      "production-recipes": {
+        "version": 1,
+        "title": {
+          "en": "Production recipes",
+          "fa": "فرمول‌ها و BOM تولید"
+        },
+        "description": {
+          "en": "Production recipes and BOMs",
+          "fa": "فرمول‌ها و لیست مواد تولید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "ProductionRecipe",
+            "fields": [
+              "Code",
+              "Name",
+              "ProductCode",
+              "ProductName",
+              "VersionNumber",
+              "ManufacturingMode",
+              "BaseOutputQuantity",
+              "BaseOutputUnit",
+              "IsActive"
+            ],
+            "search": [
+              "Code",
+              "Name",
+              "ProductCode",
+              "ProductName"
+            ],
+            "sort": [
+              "Code",
+              "-VersionNumber"
+            ],
+            "where": {
+              "ManufacturingMode": "param:mode?"
+            },
+            "counts": [
+              {
+                "name": "itemCount",
+                "entity": "ProductionRecipeItem",
+                "foreignKey": "ProductionRecipeId"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "production-recipe-create": {
+        "version": 1,
+        "title": {
+          "en": "New production recipe",
+          "fa": "فرمول تولید جدید"
+        },
+        "description": {
+          "en": "Create a new production recipe / BOM",
+          "fa": "ایجاد فرمول تولید / BOM جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "ProductionRecipe",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "productionProductId": "ProductionProductId",
+              "productCode": "ProductCode",
+              "productName": "ProductName",
+              "versionNumber": "VersionNumber",
+              "manufacturingMode": "ManufacturingMode",
+              "baseOutputQuantity": "BaseOutputQuantity",
+              "baseOutputUnit": "BaseOutputUnit",
+              "notes": "Notes"
+            },
+            "required": [
+              "Code",
+              "Name",
+              "BaseOutputQuantity"
+            ],
+            "transform": {
+              "VersionNumber": [
+                {
+                  "kind": "default",
+                  "value": 1,
+                  "blankBelow": 1
+                }
+              ],
+              "ManufacturingMode": [
+                {
+                  "kind": "default",
+                  "value": "Hybrid"
+                }
+              ],
+              "BaseOutputUnit": [
+                {
+                  "kind": "default",
+                  "value": "EA"
+                }
+              ]
+            },
+            "defaults": {
+              "IsActive": true
+            },
+            "deny": [
+              {
+                "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
+                "message": {
+                  "en": "Base output quantity must be greater than zero.",
+                  "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد."
+                }
+              }
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Code",
+                  "VersionNumber"
+                ],
+                "message": {
+                  "en": "A production recipe with this code and version already exists.",
+                  "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد."
+                }
+              }
+            ],
+            "validate": {
+              "model": "ProductionRecipe",
+              "action": "ValidateCreate",
+              "args": {
+                "productionProductId": "field:productionProductId"
+              }
+            }
+          },
+          "success": {
+            "en": "The production recipe was created.",
+            "fa": "فرمول تولید ایجاد شد."
+          },
+          "redirect": "/p/production-recipes"
+        }
+      }
+    }
+  }
+}

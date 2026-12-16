@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.governance-body",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نهاد حاکمیتی",
+    "en": "Governance body"
+  },
+  "description": {
+    "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک",
+    "en": "Value list table of the strategic management module"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "governance-body",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "corp-strategy-governance-body"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-governance-body",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب نمایش",
+          "en": "Display order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "sources": {
+      "corp-strategy-governance-body-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های نهاد حاکمیتی",
+          "en": "Governance body options"
+        },
+        "description": {
+          "fa": "گزینه‌های فهرست مقادیر",
+          "en": "Choices of a value list"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "corp-strategy-governance-body",
+            "label": "title",
+            "order": "displayOrder"
+          }
+        }
+      }
+    }
+  }
+}

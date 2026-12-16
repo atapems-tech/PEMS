@@ -1,0 +1,122 @@
+home | link | /p/home | bi-speedometer2 | Dashboard | Always
+exec.dashboard | link | /p/executive-dashboard | bi-graph-up-arrow | Exec_NavTitle | Perm:EngineeringDocuments.View
+mywork | link | /p/my-work | bi-list-check | My Work | Always
+quicksetup | link | /p/quick-setup | bi-rocket-takeoff | Quick Setup | Module:QuickSetup
+importcenter | link | /p/import-center | bi-cloud-arrow-up | IC_Title | Module:ImportCenter
+sec.eng | section |  | bi-building | EngineeringManagement | Module:EngineeringManagement
+  eng.dashboard | link | /p/engineering-dashboard | bi-speedometer2 | EngineeringDashboard | Always
+  eng.projects | link | /p/projects | bi-kanban | Projects | Always
+  eng.documents | link | /p/eng-docs | bi-file-earmark-text | EngineeringDocuments | Always
+  eng.register | link | /p/document-register | bi-journal-bookmark | DocumentRegister | Always
+  eng.revisions | link | /p/document-revisions | bi-clock-history | Document Revision | Always
+  eng.docworkflow | link | /p/document-workflow | bi-diagram-2 | Document Workflow | Always
+  eng.vdr | link | /p/vdr | bi-journal-check | VDR | Always
+  eng.transmittal | link | /p/transmittals | bi-send | Transmittal | Always
+  eng.mdb | link | /p/mdb | bi-collection | MDB | Always
+  eng.disciplines | link | /p/discipline-workspaces | bi-diagram-3 | Disciplines | Perm:DisciplineWorkspace.View
+sec.ai | section |  | bi-robot | AI & Knowledge | Module:AIIntelligence
+  ai.docintel | link | /p/eng-intel | bi-diagram-3-fill | DocumentIntelligence | Perm:EngineeringDocuments.View
+  ai.kb | link | /p/knowledge-base | bi-stars | KnowledgeBaseSearch | Always
+  ai.search | link | /p/ai-search | bi-search-heart | AI Search | Always
+  ai.chat | link | /p/chat-assistant | bi-chat-dots | Engineering Chat Assistant | Always
+  ai.copilot | link | /p/ai-insights | bi-stars | Engineering Copilot | Always
+sec.correspondence | section |  | bi-envelope-paper | CorrespondenceDocControl | Module:CorrespondenceDocControl
+  corr.letters | link | /p/letters | bi-envelope-paper | Correspondence | Always
+  corr.referrals | link | /p/letter-my-referrals | bi-person-check | MyReferrals | Always
+  corr.dcc | link | /p/dcc | bi-building-gear | DCC | Always
+  corr.tq | link | /p/technical-queries | bi-question-circle | TQ / TSR / RFI | Always
+sec.quality | section |  | bi-patch-check | QualityControl | Module:QualityControl
+  quality.qc | link | /p/qc | bi-patch-check | QC / QA | Always
+  quality.moc | link | /p/mocs | bi-arrow-repeat | MOC | Always
+sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports
+  proc.vendors | link | /p/vendors | bi-building | Vendors | Module:ContractManagement&Perm:Vendors.View
+  proc.sub.purchasing | subheading |  |  | Nav_Proc_Purchasing | Always
+    proc.preprocurement | link | /p/pre-procurement | bi-inbox | Ppr_Title | Perm:PreProcurement.View
+    proc.mr | link | /p/material-requisitions | bi-cart-check | Material Requisition | Module:EngineeringManagement&Perm:MaterialRequisition.View
+    proc.package | link | /p/procurement-packages | bi-folder2-open | ProcurementPackage | Module:EngineeringManagement&Perm:ProcurementPackage.View
+    proc.tender | link | /p/tenders | bi-clipboard-check | Tender | Module:EngineeringManagement&Perm:Tender.View
+    proc.po | link | /p/purchase-orders | bi-receipt | Purchase Orders | Module:ContractManagement&Perm:PurchaseOrder.View
+  proc.sub.contracts | subheading |  |  | Contracts | Always
+    proc.contracts | link | /p/contracts | bi-file-earmark-ruled | Contracts | Module:ContractManagement&Perm:Contracts.View
+    proc.milestones | link | /ComingSoon?title=Contract%20Milestones&section=Contract%20Management | bi-flag | Contract Milestones | Module:ContractManagement
+    proc.claims | link | /ComingSoon?title=Claims&section=Contract%20Management | bi-exclamation-diamond | Claims | Module:ContractManagement
+  proc.sub.warehouse | subheading |  |  | Warehouse | Always
+    proc.wh.dashboard | link | /p/inventory | bi-speedometer2 | Dashboard | Module:Inventory&Perm:MaterialItem.View
+    proc.wh.material | link | /p/material-items | bi-box-seam | Material Master | Module:Inventory&Perm:MaterialItem.View
+    proc.wh.irn | link | /p/irn-receipts | bi-truck | Incoming Receipts (IRN) | Module:Inventory&Perm:IRN.View
+    proc.wh.ledger | link | /p/inventory-ledger | bi-list-ul | Transaction Ledger | Module:Inventory&Perm:MaterialItem.View
+    proc.wh.sr | link | /p/store-requisitions | bi-clipboard-check | Store Requisitions | Module:Inventory&Perm:StoreRequisition.View
+    proc.wh.replenishment | link | /p/replenishment | bi-cart-plus | Repl_Menu | Module:Inventory&Flag:Replenishment
+    proc.wh.masterdata | link | /p/inventory-master-data | bi-collection | Master Data | Module:Inventory&Perm:InventoryMasterData.View
+    proc.wh.partcatalogue | link | /p/pc-requests | bi-journal-plus | Pc_Menu | Flag:PartCatalogue
+    proc.wh.partcatalogue.reports | link | /p/pc-report | bi-bar-chart-line | PcRpt_Menu | Flag:PartCatalogueReports
+    proc.wh.partcatalogue.admin | link | /p/pc-admin | bi-sliders | Pc_Title_Admin | Flag:PartCatalogueAdmin
+sec.projctrl | section |  | bi-sliders | ProjectControls | Module:ProjectControls
+  proj.tasks | link | /p/task-actions | bi-check2-square | Tasks | Perm:Task.View
+  proj.taskmanager | link | /p/task-manager | bi-kanban | Nav_TaskManager | Perm:Task.View
+  proj.meetings | link | /p/meetings | bi-people | Meetings | Always
+  proj.reports | link | /p/report-correspondence | bi-graph-up | Reports | Always
+sec.cmms | section |  | bi-tools | CmmsIntegration | Module:CmmsIntegration
+  cmms.equipment | link | /p/equipments | bi-gear | Equipment | CmmsItem:Equipment
+  cmms.instrument | link | /p/instruments | bi-cpu | Instrument Passport | CmmsItem:Instrument
+  cmms.asset | link | /p/assets | bi-diagram-2 | Assets | CmmsItem:Asset
+  cmms.sub.planning | subheading |  |  | Maintenance Planning | Always
+    cmms.strategy | link | /p/strategy-list | bi-diagram-2 | Maintenance Strategy | CmmsItem:MaintenanceStrategy
+    cmms.plan | link | /p/maintenance-plans | bi-calendar-check | Maintenance Plan | CmmsItem:MaintenancePlan
+    cmms.backlog | link | /p/maintenance-backlog | bi-hourglass-split | Maintenance Backlog | CmmsItem:CmmsOperations
+    cmms.calendar | link | /p/maintenance-calendar | bi-calendar3-week | Maintenance Calendar | CmmsItem:MaintenanceCalendar
+  cmms.jobplan | link | /p/job-plans | bi-list-check | Job Plans | CmmsItem:JobPlan
+  cmms.workrequest | link | /p/work-requests | bi-clipboard-plus | Work Requests | CmmsItem:WorkRequest
+  cmms.workorder | link | /p/work-orders | bi-clipboard-check | Work Order | CmmsItem:WorkOrder
+  cmms.sparepart | link | /p/spare-parts | bi-tools | Spare Parts | CmmsItem:SparePart
+  cmms.team | link | /p/teams | bi-people | Teams | CmmsItem:Team
+  cmms.crew | link | /p/crews | bi-people-fill | Crews | CmmsItem:Crew
+  cmms.shifthandover | link | /p/shift-handovers | bi-arrow-left-right | Shift Handovers | CmmsItem:ShiftHandover
+  cmms.masterdata | link | /p/maintenance-master-data | bi-collection | Maintenance Master Data | CmmsItem:MaintenanceMasterData
+  cmms.classification | link | /p/classification-dashboard | bi-diagram-3-fill | Equipment Classification | CmmsItem:EquipmentClassification
+  cmms.readiness | link | /p/cmms-readiness | bi-clipboard-check | CMMS Readiness | CmmsItem:CmmsReadiness
+  cmms.operations | link | /p/cmms-operations | bi-speedometer2 | CMMS Operations | CmmsItem:CmmsOperations
+  cmms.rcm | link | /p/rcm-fmea | bi-clipboard2-pulse | RCM / FMEA | CmmsItem:RcmFmea
+  cmms.criticality | link | /p/equipment-criticalities | bi-shield-exclamation | Criticality Analysis | CmmsItem:EquipmentCriticality
+  cmms.assessment | link | /p/criticality-assessment-dashboard | bi-clipboard2-check | Criticality Assessment | CmmsItem:CriticalityAssessment
+  cmms.reliability | link | /p/reliability-dashboard | bi-graph-up-arrow | Reliability | CmmsItem:Reliability
+  cmms.inspection | link | /p/inspections | bi-clipboard-pulse | Inspections | CmmsItem:Inspection
+  cmms.kpi | link | /p/kpi | bi-speedometer2 | KPI Dashboard | CmmsItem:Kpi
+  cmms.permit | link | /p/permits | bi-shield-check | Permits | CmmsItem:Permit
+  cmms.fl | link | /p/functional-locations | bi-diagram-3 | Functional Locations | CmmsItem:FunctionalLocation
+  cmms.barcode | link | /p/barcodes | bi-upc-scan | Barcode | CmmsItem:Barcode
+sec.operations | section |  | bi-diagram-3-fill | Operations & Production | Module:Operations
+  ops.dashboard | link | /p/production-dashboard | bi-speedometer2 | Dashboard | Perm:Production.View
+  ops.orders | link | /p/production-orders | bi-clipboard-data | Production Orders | Perm:Production.View
+sec.admin | section |  | bi-gear | Administration | Module:Administration|Flag:DisciplineMaster
+  admin.settings | link | /p/settings | bi-gear | Settings | Module:Administration
+  admin.numbering | link | /p/numbering | bi-123 | Num_Title | Module:Administration&Role:SystemAdmin
+  admin.sub.access | subheading |  |  | User & Access | Always
+    admin.users | link | /p/users | bi-people | Users | Module:Administration
+    admin.roles | link | /p/roles | bi-shield-check | Roles | Module:Administration
+    admin.workflow | link | /p/workflow-management | bi-diagram-3 | Workflow Management | Module:Administration
+    admin.navmenu | link | /p/navigation-menu | bi-menu-button-wide | Nav_Admin_Title | Module:Administration&Role:SystemAdmin
+    admin.help | link | /p/help-admin | bi-life-preserver | Help Administration | Module:Administration
+  admin.sub.org | subheading |  |  | Organization | Always
+    admin.departments | link | /p/departments | bi-building | Departments | Module:Administration
+    admin.employees | link | /p/employees | bi-people | Employees | Module:Administration
+    admin.disciplines | link | /p/disciplines | bi-sliders | Disc_Master_Nav | Module:Administration|Flag:DisciplineMaster
+    admin.positions | link | /p/organization-positions | bi-person-badge | Org_Positions_Nav | Module:Administration
+    admin.org | link | /p/organization-chart | bi-diagram-3 | Org_Title | Module:Administration
+  admin.sub.ai | subheading |  |  | AI Administration | Always
+    admin.intake | link | /p/intake | bi-inboxes | AIIntakeQueue | Module:Administration
+    admin.ocr | link | /p/ocr-processing | bi-badge-ad | OCR Processing | Module:Administration&Perm:OCRProcessing.View
+    admin.aiextraction | link | /p/ai-extraction | bi-cpu | AI Extraction | Module:Administration&Perm:AIExtraction.View
+    admin.tables | link | /p/table-extraction | bi-table | Table Extraction | Module:Administration&Perm:TableExtraction.View
+    admin.relationship | link | /p/relationship-explorer | bi-diagram-3 | RelationshipExplorer | Module:Administration&Perm:Relationship.View
+    admin.routing | link | /p/routing-rules | bi-signpost-split | AI Routing Rules | Module:Administration
+    admin.routingconfidence | link | /p/routing-confidence | bi-speedometer2 | Confidence Gates | Module:Administration
+    admin.contractauthority | link | /p/contract-approval-authority | bi-shield-check | Contract Approval Authority | Module:Administration
+    admin.poauthority | link | /p/po-authority | bi-receipt-cutoff | Po_AuthorityTitle | Module:Administration
+  admin.sub.monitoring | subheading |  |  | System Monitoring | Always
+    admin.auditlog | link | /p/audit-log | bi-clock-history | AuditLog | Module:Administration
+    admin.authaudit | link | /p/authorization-audit | bi-journal-check | Authorization Audit | Module:Administration
+    admin.dbupdate | link | /p/database-update | bi-database-up | Database Update | Module:Administration
+    admin.license | link | /p/license | bi-key | Licence | Module:Administration
+    admin.performance | link | /p/performance | bi-speedometer2 | Performance Testing | Module:Administration
+    admin.hangfire | link | /hangfire | bi-hdd-stack | Background Jobs Dashboard | Module:Administration

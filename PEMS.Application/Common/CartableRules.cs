@@ -84,7 +84,8 @@ public static class TagTreeRules
         if (!newParentId.HasValue) return null;
         if (tagId.HasValue && newParentId.Value == tagId.Value) return ErrSelfParent;
         if (!nodes.TryGetValue(newParentId.Value, out var parent) || !parent.IsActive) return ErrParentMissing;
-        if (tagId.HasValue && DescendantsAndSelf(tagId.Value, nodes.Values).Contains(newParentId.Value)) return ErrCycle;
+        // SCRUM-1302 (A11): the shared tree check (TreeRules); only its cycle answer here, the depth below keeps the tag's own order of checks
+        if (tagId.HasValue && TreeRules.WouldCycle(tagId, newParentId, id => nodes.TryGetValue(id, out var n) ? n.ParentTagId : null, int.MaxValue) == TreeProblem.Cycle) return ErrCycle;
 
         // سازمانی زیر شخصی ممنوع؛ شخصیِ کاربر دیگر ممنوع
         if (!ownerUserId.HasValue && parent.OwnerUserId.HasValue) return ErrScopeMismatch;

@@ -1,0 +1,609 @@
+{
+  "kind": "screen",
+  "key": "core.projects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Projects",
+    "fa": "پروژه‌ها"
+  },
+  "description": {
+    "en": "Projects list (page definition)",
+    "fa": "فهرست پروژه‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "projects",
+      "origin": {
+        "kind": "page",
+        "key": "projects"
+      }
+    },
+    "pages": {
+      "projects": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects list (page definition)",
+          "fa": "فهرست پروژه‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "projects",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/projects-grid",
+            "idField": "projectId",
+            "viewsKey": "projects",
+            "columns": [
+              {
+                "key": "projectCode",
+                "header": {
+                  "en": "Project code",
+                  "fa": "کد پروژه"
+                },
+                "width": 140
+              },
+              {
+                "key": "projectName",
+                "header": {
+                  "en": "Project name",
+                  "fa": "نام پروژه"
+                },
+                "width": 260
+              },
+              {
+                "key": "clientName",
+                "header": {
+                  "en": "Client",
+                  "fa": "کارفرما"
+                },
+                "width": 200
+              },
+              {
+                "key": "location",
+                "header": {
+                  "en": "Location",
+                  "fa": "محل"
+                },
+                "width": 180
+              },
+              {
+                "key": "startDate",
+                "header": {
+                  "en": "Start date",
+                  "fa": "تاریخ شروع"
+                },
+                "width": 130,
+                "type": "date"
+              },
+              {
+                "key": "endDate",
+                "header": {
+                  "en": "End date",
+                  "fa": "تاریخ پایان"
+                },
+                "width": 130,
+                "type": "date"
+              },
+              {
+                "key": "status",
+                "width": 120
+              },
+              {
+                "key": "isActive",
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "documentsCount",
+                "header": {
+                  "en": "Documents",
+                  "fa": "اسناد"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/projects/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/projects-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/projects",
+            "newLabel": {
+              "en": "New project",
+              "fa": "پروژه جدید"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "en": "Projects details",
+              "fa": "جزئیات پروژه‌ها"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "projects-record",
+                "url": "/d/projects-grid",
+                "idField": "projectId",
+                "fields": [
+                  {
+                    "key": "projectCode",
+                    "label": {
+                      "en": "Project code",
+                      "fa": "کد پروژه"
+                    }
+                  },
+                  {
+                    "key": "projectName",
+                    "label": {
+                      "en": "Project name",
+                      "fa": "نام پروژه"
+                    }
+                  },
+                  {
+                    "key": "clientName",
+                    "label": {
+                      "en": "Client",
+                      "fa": "کارفرما"
+                    }
+                  },
+                  {
+                    "key": "location",
+                    "label": {
+                      "en": "Location",
+                      "fa": "محل"
+                    }
+                  },
+                  {
+                    "key": "startDate",
+                    "label": {
+                      "en": "Start date",
+                      "fa": "تاریخ شروع"
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "key": "endDate",
+                    "label": {
+                      "en": "End date",
+                      "fa": "تاریخ پایان"
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "key": "status",
+                    "label": {
+                      "en": "Status",
+                      "fa": "وضعیت"
+                    }
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/projects",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "editUrl": "/f/projects",
+                "editLabel": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "projects": {
+        "version": 1,
+        "title": {
+          "en": "Create project",
+          "fa": "ایجاد پروژه"
+        },
+        "description": {
+          "en": "Create project / Edit project (one form, create and edit modes)",
+          "fa": "ایجاد پروژه / ویرایش پروژه (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "projects",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "projectCode",
+              "label": {
+                "en": "Project code",
+                "fa": "کد پروژه"
+              },
+              "kind": "text",
+              "maxLength": 50,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Project code is required.",
+                  "fa": "کد پروژه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "projectName",
+              "label": {
+                "en": "Project name",
+                "fa": "نام پروژه"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Project name is required.",
+                  "fa": "نام پروژه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "clientName",
+              "label": {
+                "en": "Client",
+                "fa": "کارفرما"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "محل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Planning",
+                  "label": {
+                    "en": "Planning",
+                    "fa": "برنامه‌ریزی"
+                  }
+                },
+                {
+                  "value": "Active",
+                  "label": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  }
+                },
+                {
+                  "value": "Completed",
+                  "label": {
+                    "en": "Completed",
+                    "fa": "تکمیل‌شده"
+                  }
+                },
+                {
+                  "value": "Cancelled",
+                  "label": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  }
+                }
+              ],
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Status is required.",
+                  "fa": "وضعیت الزامی است."
+                }
+              }
+            },
+            {
+              "name": "plantCode",
+              "label": {
+                "en": "Plant Code",
+                "fa": "کد پلنت"
+              },
+              "kind": "text",
+              "maxLength": 10,
+              "helpText": {
+                "en": "e.g. J - VDR document numbering",
+                "fa": "مثلاً J - شماره‌گذاری مدارک VDR"
+              }
+            },
+            {
+              "name": "unitCode",
+              "label": {
+                "en": "Unit Code",
+                "fa": "کد واحد"
+              },
+              "kind": "text",
+              "maxLength": 10,
+              "helpText": {
+                "en": "e.g. 85 - transmittal/VDR numbering",
+                "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR"
+              }
+            },
+            {
+              "name": "jobNumber",
+              "label": {
+                "en": "Job Number",
+                "fa": "شماره کار"
+              },
+              "kind": "text",
+              "maxLength": 20,
+              "helpText": {
+                "en": "e.g. 3863 - Vendor-format VDR numbering",
+                "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده"
+              }
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New project",
+                "fa": "پروژه جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "projects-create",
+              "fields": {
+                "plantCode": null,
+                "unitCode": null,
+                "jobNumber": null
+              },
+              "pageTitle": {
+                "en": "Create project",
+                "fa": "ایجاد پروژه"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit project",
+                "fa": "ویرایش پروژه"
+              },
+              "actionKey": "projects-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "projects-grid": {
+        "version": 1,
+        "title": {
+          "en": "Projects rows",
+          "fa": "ردیف‌های پروژه‌ها"
+        },
+        "description": {
+          "en": "The rows of the projects grid",
+          "fa": "ردیف‌های جدول پروژه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Project",
+            "fields": [
+              "ProjectCode",
+              "ProjectName",
+              "ClientName",
+              "Location",
+              "StartDate",
+              "EndDate",
+              "Status",
+              "IsActive"
+            ],
+            "search": [
+              "ProjectCode",
+              "ProjectName",
+              "ClientName",
+              "Location"
+            ],
+            "counts": [
+              {
+                "name": "documentsCount",
+                "entity": "EngineeringDocument",
+                "foreignKey": "ProjectId"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "projects-create": {
+        "version": 1,
+        "title": {
+          "en": "Create project",
+          "fa": "ایجاد پروژه"
+        },
+        "description": {
+          "en": "Create project",
+          "fa": "ایجاد پروژه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Project",
+            "map": {
+              "projectCode": "ProjectCode",
+              "projectName": "ProjectName",
+              "clientName": "ClientName",
+              "location": "Location",
+              "startDate": "StartDate",
+              "endDate": "EndDate",
+              "status": "Status"
+            },
+            "required": [
+              "ProjectCode",
+              "ProjectName",
+              "Status"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "ProjectCode"
+                ],
+                "message": {
+                  "en": "A project with this code already exists.",
+                  "fa": "پروژه‌ای با این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Project created.",
+            "fa": "پروژه ایجاد شد."
+          },
+          "redirect": "/p/projects"
+        }
+      },
+      "projects-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit project",
+          "fa": "ویرایش پروژه"
+        },
+        "description": {
+          "en": "Edit project",
+          "fa": "ویرایش پروژه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Project",
+            "map": {
+              "projectCode": "ProjectCode",
+              "projectName": "ProjectName",
+              "clientName": "ClientName",
+              "location": "Location",
+              "startDate": "StartDate",
+              "endDate": "EndDate",
+              "status": "Status",
+              "plantCode": "PlantCode",
+              "unitCode": "UnitCode",
+              "jobNumber": "JobNumber"
+            },
+            "required": [
+              "ProjectCode",
+              "ProjectName",
+              "Status"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "ProjectCode"
+                ],
+                "message": {
+                  "en": "A project with this code already exists.",
+                  "fa": "پروژه‌ای با این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Project saved.",
+            "fa": "پروژه ذخیره شد."
+          },
+          "redirect": "/p/projects"
+        }
+      },
+      "projects-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "Project",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/projects"
+        }
+      }
+    }
+  }
+}

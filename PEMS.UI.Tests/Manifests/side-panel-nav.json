@@ -55,6 +55,46 @@
             },
             "active": {
               "type": "boolean"
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hideWhenZero": {
+              "type": "boolean"
+            },
+            "countTone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dotColor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "flagIcon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "depth": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
             }
           },
           "required": [
@@ -63,6 +103,70 @@
           ],
           "additionalProperties": false
         }
+      },
+      "hideZero": {
+        "type": "boolean"
+      },
+      "current": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "defaultKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "showHeading": {
+        "type": "boolean"
+      },
+      "headingHref": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "headingIcon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "emptyText": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -95,5 +199,21 @@
         "active": true
       }
     ]
-  }
+  },
+  "settings": [
+    "hideZero",
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "label",
+    "items",
+    "current",
+    "defaultKey",
+    "showHeading",
+    "headingHref",
+    "headingIcon",
+    "emptyText"
+  ]
 }

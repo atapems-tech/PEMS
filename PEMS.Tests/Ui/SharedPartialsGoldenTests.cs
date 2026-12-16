@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Models;
-using PEMS.Web.ViewModels;
 using System.Globalization;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
@@ -52,7 +51,8 @@ public class SharedPartialsGoldenTests
     public async Task LoadingOverlay_RendersTheSameMarkup() =>
         AssertGolden("loading-overlay", await RenderAsync("~/Views/Shared/_PemsLoadingOverlay.cshtml", null));
 
-    // ---- _Pagination (SCRUM-418): the markup the 54 list pages receive must not change when the partial moves into PEMS.UI
+    // B12 (SCRUM-1165): the _Pagination and _PageHeader adapters and the PEMS.UI partials behind them had no caller left (lists use the
+    // pager component, pages the page hero); they and their golden files are gone.
     private static async Task<string> InCultureAsync(string culture, Func<Task<string>> render)
     {
         var (c, ui) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
@@ -60,23 +60,6 @@ public class SharedPartialsGoldenTests
         try { return await render(); }
         finally { CultureInfo.CurrentCulture = c; CultureInfo.CurrentUICulture = ui; }
     }
-
-    private static PaginationViewModel Pager(int page, int pages, int total, string? gridKey = null, int pageSize = 25, string query = "") => new()
-    {
-        Page = page, TotalPages = pages, TotalCount = total, BaseUrl = "/WorkOrders", ExistingQueryString = query, GridKey = gridKey, PageSize = pageSize
-    };
-
-    [Theory]
-    [InlineData("en", 1, 5, 120, null, "q=pump&status=open", "pagination-en-first")]
-    [InlineData("en", 3, 10, 250, "wo", "", "pagination-en-middle-gridkey")]
-    [InlineData("en", 10, 10, 250, "wo", "q=a", "pagination-en-last-gridkey")]
-    [InlineData("en", 0, 0, 0, null, "", "pagination-en-empty")]
-    [InlineData("en", 1, 1, 7, "wo", "", "pagination-en-single-gridkey")]
-    [InlineData("fa", 3, 10, 250, "wo", "", "pagination-fa-middle-gridkey")]
-    [InlineData("fa", 1, 5, 120, null, "q=pump", "pagination-fa-first")]
-    [InlineData("fa", 0, 0, 0, "wo", "", "pagination-fa-empty-gridkey")]
-    public async Task Pagination_RendersTheSameMarkup(string culture, int page, int pages, int total, string? gridKey, string query, string golden) =>
-        AssertGolden(golden, await InCultureAsync(culture, () => RenderAsync("~/Views/Shared/_Pagination.cshtml", Pager(page, pages, total, gridKey, 25, query))));
 
     // ---- _PemsState (SCRUM-424): the facade page authors call for loading, empty and error states
     private static TranslatableText Tx(string fa, string en) => TranslatableText.Of(("fa", fa), ("en", en));
@@ -96,36 +79,4 @@ public class SharedPartialsGoldenTests
     [MemberData(nameof(StateCases))]
     public async Task State_facade_renders_the_same_markup(string culture, object options, string golden) =>
         AssertGolden(golden, await InCultureAsync(culture, () => RenderAsync("~/Views/Shared/_PemsState.cshtml", options)));
-
-    // ---- _PageHeader (SCRUM-425): the title row must not change when its markup moves into PEMS.UI
-    [Theory]
-    [InlineData("en", "Equipment", null, false, "page-header-en-title-only")]
-    [InlineData("en", "Equipment", "Contracts", false, "page-header-en-with-section")]
-    [InlineData("en", "Dashboard", "dashboard", false, "page-header-en-section-same-as-title")]
-    [InlineData("fa", "Equipment", "Contracts", false, "page-header-fa-with-section")]
-    [InlineData("en", "Not In The Resource File", null, false, "page-header-en-untranslated-title")]
-    [InlineData("en", "", "Contracts", false, "page-header-en-empty-title")]
-    [InlineData("en", "Equipment", "Contracts", true, "page-header-en-hidden")]
-    public async Task PageHeader_RendersTheSameMarkup(string culture, string title, string? section, bool hide, string golden) =>
-        AssertGolden(golden, await InCultureAsync(culture, () => RenderAsync("~/Views/Shared/_PageHeader.cshtml", null, vd =>
-        {
-            vd["Title"] = title;
-            if (section is not null) vd["Section"] = section;
-            if (hide) vd["HidePageTitle"] = true;
-        })));
-
-    [Fact]
-    public async Task Pagination_PersianShowsPersianDigitsInTextButLinksStayLatin()
-    {
-        var html = System.Net.WebUtility.HtmlDecode(await InCultureAsync("fa", () => RenderAsync("~/Views/Shared/_Pagination.cshtml", Pager(3, 10, 250, "wo"))));
-        Assert.Contains("۵۱ تا ۷۵ از ۲۵۰", html, StringComparison.Ordinal);                       // range text
-        Assert.Contains(">۳</a>", html, StringComparison.Ordinal);                               // page number
-        Assert.Contains(">۵۰</a>", html, StringComparison.Ordinal);                              // page size button
-        Assert.Contains("href=\"/WorkOrders?page=4\"", html, StringComparison.Ordinal);          // links: Latin, so the page parameter still binds
-        Assert.Contains("href=\"/WorkOrders?pageSize=50&page=1\"", html, StringComparison.Ordinal);
-        Assert.Contains("aria-label=\"50\"", html, StringComparison.Ordinal);
-        Assert.DoesNotMatch("href=\"[^\"]*[۰-۹]", html);
-        var en = await InCultureAsync("en", () => RenderAsync("~/Views/Shared/_Pagination.cshtml", Pager(3, 10, 250, "wo")));
-        Assert.DoesNotMatch("[۰-۹]", en);                                                        // English: no Persian digit anywhere
-    }
 }

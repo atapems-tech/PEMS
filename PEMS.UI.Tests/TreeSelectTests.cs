@@ -1,55 +1,75 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using PEMS.UI.TagHelpers;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-513: the tree select writes a hidden input, a button, a closed panel with a search box and an empty tree; the script reads the tree one level at a time from the page's endpoint.</summary>
+/// <summary>
+/// SCRUM-513, SCRUM-1222: a select field with a tree (<see cref="FieldDescriptor.Tree"/>) writes a hidden input, a button, a closed panel with a search box and an empty tree;
+/// the script reads the tree one level at a time from the field's source. The standalone pems-tree-select is no longer registered.
+/// </summary>
 public sealed class TreeSelectTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Root() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root() }.Concat(parts).ToArray()));
 
-    private static string Render(PemsTreeSelectTagHelper helper)
+    private static string Render(FieldDescriptor field, string? value = null, string culture = "en")
+        => UiTestRenderer.Instance.RenderAsync<PemsField>(new Dictionary<string, object?> { [nameof(PemsField.Descriptor)] = field, [nameof(PemsField.Value)] = value }, new CultureInfo(culture)).GetAwaiter().GetResult();
+
+    private static FieldDescriptor Location() => new()
     {
-        var context = new TagHelperContext("pems-tree-select", new TagHelperAttributeList(), new Dictionary<object, object>(), "c");
-        var output = new TagHelperOutput("pems-tree-select", [], (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        helper.ProcessAsync(context, output).GetAwaiter().GetResult();
-        using var writer = new StringWriter();
-        output.WriteTo(writer, HtmlEncoder.Default);
-        return writer.ToString();
-    }
+        Name = "FunctionalLocationId", Label = TranslatableText.Of(("en", "Location"), ("fa", "مکان")), Kind = FieldKind.Select,
+        Tree = new() { Source = "/x/functional-location-tree-nodes" },
+        Options = [new() { Value = "2", Label = TranslatableText.Of(("en", "U100-CW - Cooling water"), ("fa", "U100-CW - آب خنک‌کننده")) }]
+    };
 
     [Fact]
     public void The_field_posts_the_id_shows_the_selected_text_and_starts_with_a_closed_panel()
     {
-        var html = Render(new PemsTreeSelectTagHelper(UiTestRenderer.Instance)
-        {
-            Name = "FunctionalLocationId", Url = "/FunctionalLocation/TreeNodes", Value = "2", SelectedText = "U100-CW - Cooling water", Placeholder = "Select", SearchLabel = "Search", Css = "mb-2"
-        });
-        Assert.Contains("pems-tree-select mb-2", html);
-        Assert.Contains("data-url=\"/FunctionalLocation/TreeNodes\"", html);
-        Assert.Contains("id=\"ts_FunctionalLocationId\"", html);
-        Assert.Contains("name=\"FunctionalLocationId\"", html);
-        Assert.Contains("value=\"2\"", html);
+        var html = System.Net.WebUtility.HtmlDecode(Render(Location(), "2"));
+        Assert.Contains("data-pems-tree-select", html);
+        Assert.Contains("data-url=\"/x/functional-location-tree-nodes\"", html);
+        Assert.Matches("<input type=\"hidden\" id=\"[^\"]+\" name=\"FunctionalLocationId\" value=\"2\"", html);
         Assert.Contains(">U100-CW - Cooling water</button>", html);
         Assert.Contains("aria-haspopup=\"tree\"", html);
         Assert.Contains("aria-expanded=\"false\"", html);
-        Assert.Contains("id=\"ts_FunctionalLocationId_panel\" hidden", html);
+        Assert.Matches("_panel\" hidden", html);
         Assert.Contains("role=\"tree\"", html);
         Assert.Contains("aria-label=\"Search\"", html);
+        Assert.Matches("<label[^>]*id=\"([^\"]+)-label\"", html);   // the label names the button (a hidden input has no label)
+        Assert.Contains("-label ", html);
+        Assert.DoesNotContain("<select", html);
     }
 
     [Fact]
-    public void Nothing_selected_shows_the_placeholder_and_a_disabled_field_disables_the_button()
+    public void The_texts_are_in_the_language_of_the_request_and_a_definition_text_wins()
     {
-        var html = Render(new PemsTreeSelectTagHelper(UiTestRenderer.Instance) { Name = "A.B", Url = "/x", Placeholder = "Select a location", Disabled = true, Required = true });
-        Assert.Contains(">Select a location</button>", html);
-        Assert.Contains("id=\"ts_A_B\"", html);
+        var fa = Render(Location(), culture: "fa");
+        Assert.Contains("data-loading=\"در حال بارگذاری…\"", System.Net.WebUtility.HtmlDecode(fa));
+        Assert.Contains(">انتخاب کنید</button>", System.Net.WebUtility.HtmlDecode(fa));
+        var own = Render(Location() with { Tree = new() { Source = "/x/t", More = TranslatableText.Of(("en", "Next 20"), ("fa", "۲۰ مورد بعد")) } });
+        Assert.Contains("data-more=\"Next 20\"", own);
+    }
+
+    [Fact]
+    public void A_read_only_field_disables_the_button_and_a_select_without_a_tree_is_unchanged()
+    {
+        var html = Render(Location() with { ReadOnly = true, Required = true });
         Assert.Contains("disabled", html);
         Assert.Contains("aria-required=\"true\"", html);
+        var plain = Render(Location() with { Tree = null }, "2");
+        Assert.Contains("<select", plain);
+        Assert.DoesNotContain("data-pems-tree-select", plain);
+        Assert.DoesNotContain("-label\"", plain);
+    }
+
+    [Fact]
+    public void The_standalone_control_is_gone()
+    {
+        Assert.DoesNotContain("tree-select", new PEMS.UI.Rendering.PemsComponentRegistry().Keys);
+        Assert.DoesNotContain("pems-tree-select\")]", Read("PEMS.UI", "TagHelpers", "PemsGridTagHelpers.cs"));
     }
 
     [Fact]

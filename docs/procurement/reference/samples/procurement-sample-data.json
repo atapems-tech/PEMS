@@ -1,0 +1,113 @@
+{
+  "_about": {
+    "en": "Synthetic sample data for the procurement reference procedures (SCRUM-993). Every value here is invented for demos and future seeds. Nothing is taken from a real organisation, supplier, record or indicator. Each customer sets its own thresholds, weights, bands and lead times.",
+    "fa": "داده‌ی نمونه‌ی ساختگی برای روش‌های مرجع تدارکات (SCRUM-993). همه‌ی مقدارها برای نمایش و seed آینده ساخته شده و از هیچ سازمان، تأمین‌کننده، سابقه یا شاخص واقعی گرفته نشده است. هر مشتری نصاب‌ها، وزن‌ها، بازه‌ها و مدت‌های خود را تعیین می‌کند."
+  },
+  "dealLevels": [
+    { "key": "MINOR", "name": { "en": "Minor", "fa": "جزئی" }, "upToAmount": 50000, "currency": "XTS", "amountBasis": "quotation", "minQuotations": 3, "sealedOpening": false, "route": "direct-purchase", "decidingRoles": ["procurement-manager", "requesting-unit-manager"] },
+    { "key": "MEDIUM", "name": { "en": "Medium", "fa": "متوسط" }, "upToAmount": 500000, "currency": "XTS", "amountBasis": "quotation", "minQuotations": 3, "sealedOpening": true, "route": "sealed-rfq", "decidingRoles": ["procurement-manager", "requesting-unit-manager", "top-management"] },
+    { "key": "MAJOR", "name": { "en": "Major", "fa": "عمده" }, "upToAmount": null, "currency": "XTS", "amountBasis": "requester-estimate", "minQuotations": 3, "sealedOpening": true, "route": "tender", "decidingRoles": ["tender-committee", "top-management"] }
+  ],
+  "purchaseModels": [
+    { "key": "PROJECT_MR", "name": { "en": "Project material requisition", "fa": "درخواست مواد پروژه" }, "documents": ["MR", "data sheet", "inspection and test plan"] },
+    { "key": "STOCK_INDENT", "name": { "en": "Stock indent", "fa": "ایندنت انبار" }, "documents": ["indent", "stock check"] },
+    { "key": "SERVICE", "name": { "en": "Service", "fa": "خدمت" }, "documents": ["scope of work"] },
+    { "key": "SPECIAL", "name": { "en": "Special or exempt", "fa": "ویژه یا استثنا" }, "documents": ["justification", "approval"] },
+    { "key": "PETTY_CASH", "name": { "en": "Petty cash", "fa": "تنخواه" }, "documents": ["petty-cash form", "three quotations", "receipt"] }
+  ],
+  "supplierEvaluation": {
+    "qualificationCriteria": [
+      { "key": "TECH_QUALITY", "name": { "en": "Technical and quality fit", "fa": "تطابق فنی و کیفی" }, "weight": 25 },
+      { "key": "PRICE", "name": { "en": "Price", "fa": "قیمت" }, "weight": 20 },
+      { "key": "DELIVERY", "name": { "en": "Delivery time", "fa": "زمان تحویل" }, "weight": 15 },
+      { "key": "SERVICE", "name": { "en": "After-sales service", "fa": "خدمات پس از فروش" }, "weight": 10 },
+      { "key": "CERTIFICATES", "name": { "en": "Certificates", "fa": "گواهی‌نامه‌ها" }, "weight": 10 },
+      { "key": "FINANCE", "name": { "en": "Financial standing", "fa": "توان مالی" }, "weight": 10 },
+      { "key": "LOGISTICS", "name": { "en": "Distance and logistics", "fa": "مسافت و لجستیک" }, "weight": 5 },
+      { "key": "REFERENCES", "name": { "en": "Reputation and references", "fa": "سابقه و معرف" }, "weight": 5 }
+    ],
+    "qualificationDecision": { "acceptFrom": 75, "rejectBelow": 45, "between": "reference-check-or-site-visit" },
+    "levelBands": [
+      { "level": "A", "from": 85, "meaning": { "en": "Preferred", "fa": "در اولویت" } },
+      { "level": "B", "from": 70, "meaning": { "en": "Acceptable, improvement needed", "fa": "قابل قبول، نیازمند بهبود" } },
+      { "level": "C", "from": 45, "meaning": { "en": "Special cases only", "fa": "فقط موارد ویژه" } },
+      { "level": "D", "from": 0, "meaning": { "en": "Not used", "fa": "همکاری نمی‌شود" } }
+    ],
+    "interimEvaluationMonths": 6,
+    "requalificationYears": 2,
+    "surveyScale": [1, 5]
+  },
+  "weightedProgressModel": {
+    "workPackages": [
+      { "key": "BEFORE_ORDER", "name": { "en": "Before order", "fa": "پیش از سفارش" }, "weight": 0.2, "steps": [
+        { "key": "SOURCES", "name": { "en": "Supplier sources", "fa": "شناسایی منابع" }, "weight": 0.1 },
+        { "key": "RFQ", "name": { "en": "Request for quotation", "fa": "استعلام" }, "weight": 0.2 },
+        { "key": "TECH_EVAL", "name": { "en": "Technical evaluation", "fa": "ارزیابی فنی" }, "weight": 0.2 },
+        { "key": "COMMERCIAL", "name": { "en": "Commercial offer and decision", "fa": "پیشنهاد مالی و تصمیم" }, "weight": 0.2 },
+        { "key": "CONTRACT", "name": { "en": "Contract or order", "fa": "قرارداد یا سفارش" }, "weight": 0.2 },
+        { "key": "GUARANTEE", "name": { "en": "Guarantees received", "fa": "دریافت تضامین" }, "weight": 0.1 }
+      ] },
+      { "key": "AFTER_ORDER", "name": { "en": "After order", "fa": "پس از سفارش" }, "weight": 0.7, "steps": [
+        { "key": "VENDOR_DOCS", "name": { "en": "Vendor documents approved", "fa": "تأیید مدارک فروشنده" }, "weight": 0.15 },
+        { "key": "SUB_ORDERS", "name": { "en": "Materials and sub-orders placed", "fa": "سفارش مواد و زیرسفارش‌ها" }, "weight": 0.15 },
+        { "key": "MANUFACTURE", "name": { "en": "Manufacturing", "fa": "ساخت" }, "weight": 0.4 },
+        { "key": "INSPECTION", "name": { "en": "Inspection and release", "fa": "بازرسی و ترخیص" }, "weight": 0.1 },
+        { "key": "DELIVERY", "name": { "en": "Delivered to site", "fa": "تحویل در سایت" }, "weight": 0.2 }
+      ] },
+      { "key": "COMPLETION", "name": { "en": "Completion", "fa": "تکمیلی" }, "weight": 0.1, "steps": [
+        { "key": "SPARES", "name": { "en": "Spare parts", "fa": "قطعات یدکی" }, "weight": 0.5 },
+        { "key": "FINAL_DOCS", "name": { "en": "Final documentation", "fa": "مدارک نهایی" }, "weight": 0.5 }
+      ] }
+    ],
+    "rounding": { "mode": "up", "decimals": 4, "cap": 1 }
+  },
+  "overallStatuses": [
+    { "key": "SOURCING", "name": { "en": "Sourcing", "fa": "شناسایی منابع" } },
+    { "key": "RFQ", "name": { "en": "Quotation", "fa": "استعلام" } },
+    { "key": "TECH_REVIEW", "name": { "en": "Technical review", "fa": "بررسی فنی" } },
+    { "key": "DECISION", "name": { "en": "Awaiting decision", "fa": "در انتظار تصمیم" } },
+    { "key": "ORDERED", "name": { "en": "Ordered", "fa": "سفارش‌شده" } },
+    { "key": "MANUFACTURING", "name": { "en": "Manufacturing", "fa": "در حال ساخت" } },
+    { "key": "INSPECTION", "name": { "en": "Inspection", "fa": "بازرسی" } },
+    { "key": "SHIPPING", "name": { "en": "Shipping", "fa": "حمل" } },
+    { "key": "DELIVERED", "name": { "en": "Delivered", "fa": "تحویل‌شده" } },
+    { "key": "CLOSED", "name": { "en": "Closed", "fa": "بسته‌شده" } },
+    { "key": "CANCELLED", "name": { "en": "Cancelled", "fa": "لغوشده" } }
+  ],
+  "bottlenecks": [
+    { "key": "BUDGET", "name": { "en": "Budget not confirmed", "fa": "تأیید نشدن اعتبار" } },
+    { "key": "SPEC", "name": { "en": "Specification unclear", "fa": "ابهام مشخصات" } },
+    { "key": "FEW_OFFERS", "name": { "en": "Too few offers", "fa": "پیشنهاد ناکافی" } },
+    { "key": "APPROVAL", "name": { "en": "Waiting for approval", "fa": "در انتظار تصویب" } },
+    { "key": "PAYMENT", "name": { "en": "Payment pending", "fa": "پرداخت در انتظار" } },
+    { "key": "VENDOR_DOCS", "name": { "en": "Vendor documents late", "fa": "تأخیر مدارک فروشنده" } },
+    { "key": "MANUFACTURE", "name": { "en": "Manufacturing delay", "fa": "تأخیر ساخت" } },
+    { "key": "INSPECTION", "name": { "en": "Inspection issue", "fa": "مشکل بازرسی" } },
+    { "key": "TRANSPORT", "name": { "en": "Transport or customs", "fa": "حمل یا گمرک" } },
+    { "key": "OTHER", "name": { "en": "Other", "fa": "سایر" } }
+  ],
+  "guaranteeTypes": [
+    { "key": "BID", "name": { "en": "Bid guarantee", "fa": "ضمانت‌نامه‌ی شرکت در مناقصه" } },
+    { "key": "ADVANCE", "name": { "en": "Advance payment guarantee", "fa": "ضمانت‌نامه‌ی پیش‌پرداخت" } },
+    { "key": "PERFORMANCE", "name": { "en": "Performance guarantee", "fa": "ضمانت‌نامه‌ی انجام تعهدات" } },
+    { "key": "WARRANTY", "name": { "en": "Warranty / good execution", "fa": "ضمانت‌نامه‌ی حسن انجام کار" } }
+  ],
+  "guaranteeExpiryAlertDays": 30,
+  "planningLeadTimesDays": [
+    { "dealLevel": "MINOR", "requestToOrder": 20 },
+    { "dealLevel": "MEDIUM", "requestToOrder": 45 },
+    { "dealLevel": "MAJOR", "requestToOrder": 90 }
+  ],
+  "planningSafetyMarginDays": 14,
+  "sampleSuppliers": [
+    { "code": "SUP-0001", "name": { "en": "Sample Supplier A", "fa": "تأمین‌کننده‌ی نمونه الف" }, "category": "process equipment", "level": "A", "status": "approved" },
+    { "code": "SUP-0002", "name": { "en": "Sample Supplier B", "fa": "تأمین‌کننده‌ی نمونه ب" }, "category": "chemicals and consumables", "level": "B", "status": "approved" },
+    { "code": "SUP-0003", "name": { "en": "Sample Supplier C", "fa": "تأمین‌کننده‌ی نمونه ج" }, "category": "maintenance services", "level": "C", "status": "approved" },
+    { "code": "SUP-0004", "name": { "en": "Sample Supplier D", "fa": "تأمین‌کننده‌ی نمونه د" }, "category": "IT equipment", "level": "D", "status": "blocked" }
+  ],
+  "samplePackages": [
+    { "request": "REQ-0001", "model": "STOCK_INDENT", "dealLevel": "MINOR", "estimate": 12000, "supplier": "SUP-0002", "status": "DELIVERED", "bottleneck": null },
+    { "request": "REQ-0002", "model": "PROJECT_MR", "dealLevel": "MAJOR", "estimate": 850000, "supplier": "SUP-0001", "status": "MANUFACTURING", "bottleneck": "VENDOR_DOCS" },
+    { "request": "REQ-0003", "model": "SERVICE", "dealLevel": "MEDIUM", "estimate": 140000, "supplier": "SUP-0003", "status": "DECISION", "bottleneck": "APPROVAL" }
+  ]
+}

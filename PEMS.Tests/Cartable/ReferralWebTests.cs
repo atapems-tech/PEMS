@@ -11,6 +11,7 @@ using PEMS.Tests.Web;
 using PEMS.Web.Controllers;
 using PEMS.Web.Navigation;
 using PEMS.Web.Security;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cartable;
 
@@ -56,11 +57,11 @@ public class ReferralWebTests
 
     // ------------------------------------------------------------------ designated approver authority
     // SCRUM-716: the review steps are operations (the definitions run them); a refusal is an UnauthorizedAccessException (the 403 page)
-    private static (PEMS.Web.Services.LetterOperations Ops, PEMSDbContext Ctx) Operations(string name, int userId, bool allowAll = false)
+    private static (PEMS.Web.Functions.Correspondence.LetterFunctions Ops, PEMSDbContext Ctx) Operations(string name, int userId, bool allowAll = false)
     {
         var ctx = LetterTestWorld.NewContext("RefWeb_" + name);
         var letters = new LetterService(ctx, sanitizer: null!, knowledgeBaseService: null!);
-        return (new PEMS.Web.Services.LetterOperations(ctx, letters, null!, null!, null!, new User { UserId = userId }, new FakePermissionService { AllowAll = allowAll }, null!), ctx);
+        return (new PEMS.Web.Functions.Correspondence.LetterFunctions(ctx, letters, null!, null!, null!, new User { UserId = userId }, new FakePermissionService { AllowAll = allowAll }, null!), ctx);
     }
 
     private static Letter PendingLetter(PEMSDbContext ctx, params int[] approvers)
@@ -118,7 +119,7 @@ public class ReferralWebTests
     {
         Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Key == "proj.tags");
         Assert.Contains("proj.tags", NavigationMenuDefaults.RetiredKeys);
-        Assert.DoesNotContain("asp-controller=\"Tag\"", Web("Views", "Shared", "_SidebarMenu.cshtml"));
+        Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Controller == "Tag");   // B12 (SCRUM-1142): the former sidebar view is gone; the definition is the only sidebar
     }
 
     [Fact]

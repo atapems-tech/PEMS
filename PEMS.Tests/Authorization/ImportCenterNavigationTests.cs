@@ -188,14 +188,15 @@ public class ImportCenterNavigationTests
     [Fact]
     public void Sidebar_HasNoScatteredImportLinks_AndExactlyOneImportCenterEntry()
     {
-        var sidebar = SourceTree.Text(RepoFile("PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
+        // B12 (SCRUM-1142): the sidebar is the menu definition (the former sidebar view is gone)
+        var sidebar = PEMS.Web.Navigation.NavigationMenuDefaults.All;
 
         foreach (var e in ImportCatalog.All.Where(x => x.Mode == ImportCatalog.LaunchMode.Page))
-            Assert.DoesNotContain($"asp-controller=\"{e.Controller}\"", sidebar);
+            Assert.DoesNotContain(sidebar, d => string.Equals(d.Controller, e.Controller, StringComparison.OrdinalIgnoreCase));
 
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(sidebar, "href=\"/p/import-center\""));   // the Import Center is a definition page
+        Assert.Single(sidebar, d => d.ExternalPath == "/p/import-center");   // the Import Center is a definition page
         // Barcode is not an import and must keep its original (ImportCenter-role) gate
-        Assert.Contains("href=\"/p/barcodes\"", sidebar);   // the barcode pages are definitions (SCRUM-660)
+        Assert.Contains(sidebar, d => d.ExternalPath == "/p/barcodes");   // the barcode pages are definitions (SCRUM-660)
     }
 
     // ---------- (7) Import Center is the ONLY place an import is initiated ----------
@@ -203,7 +204,7 @@ public class ImportCenterNavigationTests
     [Fact]
     public void NoModulePage_ContainsAnImportInitiationControl()
     {
-        var viewsRoot = Path.GetDirectoryName(RepoFile("PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"))!;
+        var viewsRoot = Path.GetDirectoryName(RepoFile("PEMS.Web", "Views", "Shared", "_Layout.cshtml"))!;
         viewsRoot = Directory.GetParent(viewsRoot)!.FullName; // .../PEMS.Web/Views
 
         var importPageFolders = ImportCatalog.All.Where(e => e.Mode == ImportCatalog.LaunchMode.Page)

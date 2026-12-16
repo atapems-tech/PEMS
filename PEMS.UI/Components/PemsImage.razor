@@ -3,7 +3,7 @@
 @inject IPemsLocale Locale
 @if (HasSrc)
 {
-    <img @attributes="Options.Attributes" src="@Options.Src" alt="@(Options.Alt is null ? "" : Locale.Text(Options.Alt))" class="@Join(Options.Css, Options.PageClass)" width="@Options.Size" height="@Options.Size" />
+    <img @attributes="Options.Attributes" src="@Options.Src" alt="@(Options.Alt is null ? "" : Locale.Text(Options.Alt))" class="@Join(Options.Css)" width="@Options.Size" height="@Options.Size" />
 }
 else if (Options.Empty is not null)
 {

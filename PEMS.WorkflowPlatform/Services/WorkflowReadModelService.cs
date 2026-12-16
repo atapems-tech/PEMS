@@ -12,6 +12,8 @@ namespace PEMS.WorkflowPlatform.Services;
 /// </summary>
 public class WorkflowReadModelService : IWorkflowReadModelService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IWorkflowDbContext _db;
     private readonly IWorkflowConditionEvaluator _conditions;
     private readonly IWorkflowAuthorizationHook? _authHook;
@@ -116,13 +118,13 @@ public class WorkflowReadModelService : IWorkflowReadModelService
         }).ToList();
 
         if (instance.Status == "Running" && vm.Stages.Any(s => s.Status == "Current" && s.PendingCount == 0))
-            vm.Warnings.Add("مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد.");
+            vm.Warnings.Add(T("مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد.", "The current stage has no pending participant."));
         if (vm.Stages.Any(s => s.Sla.IsOverdue))
-            vm.Warnings.Add("SLA مرحله‌ی جاری از مهلت گذشته است (Escalation خودکار اجرا نمی‌شود).");
+            vm.Warnings.Add(T("SLA مرحله‌ی جاری از مهلت گذشته است (Escalation خودکار اجرا نمی‌شود).", "The SLA of the current stage is overdue (no automatic escalation runs)."));
         if (WorkflowVersionStatus.IsImmutable(version.Status) == false)
-            vm.Warnings.Add($"Instance به نسخه‌ای با وضعیت {version.Status} پین شده است.");
+            vm.Warnings.Add(T($"Instance به نسخه‌ای با وضعیت {version.Status} پین شده است.", $"The instance is pinned to a version with status {version.Status}."));
         if (instance.WorkflowBindingId == null)
-            vm.Warnings.Add("این Instance از مسیر Legacy (بدون Binding صریح) شروع شده است.");
+            vm.Warnings.Add(T("این Instance از مسیر Legacy (بدون Binding صریح) شروع شده است.", "This instance was started on the Legacy path (no explicit binding)."));
 
         vm.AvailableActions = (await GetAvailableActionsAsync(instance, version, stages, instStages, user, ct)).ToList();
         return vm;

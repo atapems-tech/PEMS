@@ -1,0 +1,183 @@
+# 10. Robust Flexible DEC - the development pattern of PEMS (a module is data)
+
+Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02 and 2026-12-03; [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
+
+## 0. Robust Flexible DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
+
+**Robust Flexible DEC is our Developing Pattern** (owner 2026-12-09): the name of the way PEMS is developed. Every task, agent and session follows it; when an engine or a component cannot yet express a need, the need is not left blocked: it climbs the ladder (Extend, then Create) in the engine or the library, and the module stays data.
+
+**In development, the components and engines are meant to change (owner 2026-12-09, SCRUM-1212).** PEMS is in development, so the desired UI/UX **should** be reached by using, extending and modifying the registered components and engines: add a `variant` (and a `size`) for a look, add a controlling input for layout or behaviour, or modify an existing input (its values, its default or its behaviour). A screen is never left short of the desired look or behaviour because a component "does not support it yet", and it never gets a page-local workaround. Modifying an existing input is allowed while PEMS is in development when every consumer found in the definitions and the code (grep) is updated in the same PR and the Typed Baseline side-effect check runs (chapter 2 section 1, rule 6); the manifest, sample, tests and registry row change with it, and the PR line says `ladder = extend (input: <name>, modified)`.
+
+**Robust Flexible DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust and flexible** by the robust-flexibility ladder **Use -> Extend -> Create**. Until 2026-12-08 it was called **Robust DEC** (owner renamed it); older code comments, CHANGELOG entries, plan rows and the SCRUM-1038 audit snapshot keep that name. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
+
+### 0.1 The flow
+
+```
+Database (definitions + records)  ->  Engines (page, form, data, action, workflow, file/PDF, access)  ->  Registered components (PEMS.UI)  ->  the screen
+```
+
+### 0.2 The seven rules
+
+1. **The database holds everything**: page, form, dashboard, workflow, menu, route, data-source, action, permission and reference-data definitions, record types and their fields, access rules, and the records. JSON files are only the **install package**: `SystemDefinitionSeeder` writes `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` into the definition tables at every start, the migrator package does the same for a customer (section 5).
+2. **The engines read only the database and know no module.** No module key, screen key, route or entity name in engine code; a module differs from another only by its definitions.
+3. **The engines build the page, form, dashboard or flow by choosing a registered component** from the library and passing it the inputs the definition gives.
+4. **Nothing is hard-coded.** A list, menu item, label, threshold, role, status, workflow stage or layout that a user or a customer could want different is data. A change is a change of data, not of code.
+5. **The ladder, in this order, for every need** (robust flexibility):
+   - a. **Use** an existing engine capability or registered component as it is (inventory first: absence is proved, not assumed);
+   - b. **Extend** the closest one with a named, optional, backwards-compatible input: a `variant` or `size` for a look (Typed Baseline, chapter 2 section 1), a controlling input named for what it controls (`columns`, `orientation`, `facets`, ...) for layout or behaviour; the default stays what every existing caller gets (in development an existing input may also be modified, with every consumer updated in the same PR; see the paragraph at the top of this section); then select it in the definition;
+   - c. **Create** a new registered generic engine capability or component only as the last option, after recording in Jira which candidates were considered and why extending them would distort them.
+6. **Code grows only in the engines and the component library**, generically, with tests, registry row and documentation (`engine-change: SCRUM-n` in the PR). A module, a screen or a customer never gets its own code.
+7. **Every text is in fa and en**: definition texts `{ "fa", "en" }`, record texts `x`/`xFa`, engine messages `TranslatableText` (section 7a). A text with one language stops the start and fails the module guard.
+
+### 0.3 Where a need goes
+
+| The need | The layer | How |
+|---|---|---|
+| A new screen, form, dashboard, list, report or menu entry | data | `page`, `form`, `layout`, `menu`, `route` definitions over existing components |
+| A new read or write | data | `data-source` (`record`, `record-options`, `record-aggregate`, `entity`, ...) and `action` (`record.*`, `action.steps`, `workflow.*`, `file.*`) definitions |
+| A table of records, a value list, demo rows | data | `record-type`, `reference-data` (section 2) |
+| A process, an approval, a state | data | `workflow` definition and `workflow.start` / `workflow.execute` steps |
+| Who sees or does what | data | `permission-set`, `DefinitionGrants`, record-type `rowAccess`, menu `rule` |
+| A rule over values, thresholds, counts | data | record-type `rules`; thresholds in a settings record type the customer edits |
+| A screen that must look different | component, Extend | `variant` / `size` on the instance (Typed Baseline); a new general-named variant if none fits |
+| A component lacks a layout or behaviour | component, Extend or Create | a named input with a baseline default; a new registered component last |
+| An engine cannot express the need | engine, Extend or Create | a generic input, kind, provider or handler, asked as a generic Jira issue (section 4) |
+| A text | data | in the definition, fa and en |
+| An installation setting (connection, limits, keys) | setting | `env/*.env`, secrets in `*.secrets.env`; never a product rule |
+
+### 0.4 The parts and where they are written
+
+| Part (earlier name) | Written in | What it covers |
+|---|---|---|
+| Data: the **definition-only model** (2026-11-19) | chapter 4 section 7 | hosts, kinds, ownership of fields, publish, packages, the definition catalogue |
+| The ladder: **robust flexibility** (2026-11-28/29) | this section 0.2 rule 5; for UI chapter 2 section 1; for a bug chapter 0 section 3a step 2a | use, extend, create; no fallback |
+| The Extend step for a look: **Typed Baseline** (2026-12-02/03) | chapter 2 section 1 | `variant` and `size` on every component, the default is the baseline |
+| Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | record types, lists, workflows, permissions, help, switch |
+| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust Flexible DEC applied to bring back every baseline capability |
+
+### 0.4a Component and rendered component: name + settings + inputs (owner 2026-12-09, SCRUM-1215)
+
+- **A component** is a piece of code in `PEMS.UI`, registered under its name (its registry key: `button`, `data-grid`, `field`, ...). It declares two lists in its manifest: the **settings** it accepts and the **inputs** it accepts.
+- **A rendered component** is one use of a component on a screen: **name + settings + inputs**. A definition never holds a component, only rendered components that name one. With the name, the settings and the inputs, the engine renders every HTML tag a screen needs; nothing else (no screen key, route or page-local markup) takes part.
+- **Settings** say how the rendered component looks and behaves. They have fixed values and are the same for every record shown that way; they never hold text, so they never need fa+en. Every component has the three shared settings **`variant`** (default `default`), **`size`** (`sm`, `md`, `lg`) and **`css`** (extra classes after the component's own); its other settings are layout and behaviour switches named for what they control (`orientation`, `columns` as a count, `density`, `collapsed`, `searchable`, ...).
+- **Inputs** are what the rendered component shows. They change from one use or record to the next: texts (fa+en), values, items, links, a grid's list of columns, data bindings, and the state that comes from data or permissions (`disabled`, `readOnly`, `required`, `error`). A component that holds other components takes them as an input: a list of rendered components.
+- **The test:** two rendered components that should look the same but show different things differ only in inputs; the same content shown differently differs only in settings.
+- **A definition writes them apart:** `{ "component": "button", "settings": { "variant": "outline", "size": "sm" }, "inputs": { "title": { "fa": "...", "en": "Save" } } }`. The manifest validates each list on its own. The MVC tag-helper facades keep their attributes and sort them into settings and inputs themselves.
+- **Field inputs share one contract.** Every form-field component takes the same shared field state (name, label, placeholder, help, value, error, disabled, read-only, required) as one object from the engine (`FieldDescriptor`) and reports a change the same way (the new value, never a raw event). The engine computes that state once, including permission and status checks; a component never computes permissions and never repeats the shared state as its own inputs.
+- **No escape hatches.** No per-instance inline style input (the look comes only from settings); a field kind names the type of a value (`text`, `date`, `select`, ...), never a screen, a designer panel or an administration tool, which are components of their own.
+
+### 0.5 Never (there is no fallback)
+
+A controller, Razor view, script, style or handler written for one screen; `if (key == "...")` or a route, controller or screen check inside an engine or component; a definition workaround for a missing engine feature; a copy or fork of a near-fit component; a module entity, DbSet, migration, seeder, service or provider; a list, menu item, label, threshold or role written in code; a text in one language. Each of these is a Bug of the layer that should have carried it (chapter 0 section 3a step 2a).
+
+### 0.6 The development loop (improvement for development)
+
+- **Production, test, demo and customer installations: the database is the only source.** Every kind is owned by `database` (`DefinitionOwnership.Defaults`, `PEMS.Application/Definitions/DefinitionPipeline.cs`); an administrator changes a definition in the workbench and designers (draft, impact, publish, roll back), never in a file.
+- **Development only: hot reload from the files.** To edit a definition without a build or a restart, set in your own `env/local.secrets.env` (never committed) `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Ownership__{kind}=files` for the kinds you are editing (`page`, `form`, `data-source`, ...). `FileDefinitionStore` watches the folder: save the JSON, reload the browser. A file that becomes invalid keeps its last good version and is listed with its pointer. One owner per kind: a kind set to `files` is not read from the database at all.
+- **Before the pull request, prove the database path:** remove the overrides and start once with the defaults, so the seeder ships your file into the tables and the start check (envelope, kind validation, fa and en) runs on it.
+- **Checks that need no build:** `python tools/module-guard/guard.py --base origin/main` (module code, engine-change declaration, envelopes, bilingual texts), `python tools/module-guard/g3_literals.py` (no new Persian-only C# string literal; the per-file baseline only goes down, `--update` after removing some, SCRUM-1099), `python tools/definition-audit/audit.py` (inventory) and `python tools/definition-audit/service_inventory.py --family <name>` (the operations, services and seeders of a legacy family, SCRUM-1097). Inventory for the ladder: the `PEMS.UI` registry (`UiKeys`, `grep -rn "HtmlTargetElement" PEMS.UI/TagHelpers`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), `graphify query`.
+- **Never** set `files` ownership in a committed `env/*.env`, a deployment or a customer installation: outside the Development environment the start refuses it and names the kinds (`DefinitionOwnership.EnsureAllowedIn`, SCRUM-1040).
+
+### 0.7 One line in every pull request
+
+`Robust Flexible DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
+
+### 0.8 Measuring it
+
+The state of `main` against Robust Flexible DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
+
+## 1. The rule in one paragraph
+
+A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and record types that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
+
+## 2. What a module is made of
+
+| You need | Write this definition | Notes |
+|---|---|---|
+| A table of records | `record-type` | real table `mod.{Module}_{Key}`, additive schema, field types in ADR-0017 point 4 |
+| A value list (status, category, type) | `reference-data` with `recordType` (a record type, or a model `m.x` keyed by its unique field or `keyField`, SCRUM-1303) or a platform list | rows with stable `key`; customer rows are never touched |
+| Demo rows | `reference-data` with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
+| A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
+| A form | `form` | fields, validation, messages, conditions, steps |
+| A read (grid, options, aggregate) | `data-source` (`record`, `record-options`, `record-aggregate`) | rights of the user, paging, search, sort |
+| A write | `action` (`record.create`, `record.update`, `record.delete`, `record.createFrom`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes; child rows from a template list with `record.createFrom` |
+| An address | `route` | `/p/{page}`, `/f/{form}`, `/a/{action}`, `/d/{data-source}` |
+| A menu entry | `menu` | visibility by the permission rule language |
+| A process (states, approvals) | `workflow` + steps `workflow.start` / `workflow.execute` | stages with keys, transitions, roles; the record's `status` field follows the stage |
+| Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
+| Save rules over thresholds the customer keeps and counts of other records | record-type `rules` (`when`, `message`, `field`, `settings`, `counts`) | checked by the engine on every create and update after the computed fields; thresholds live in a settings record type the customer edits |
+| Which rows a role may see (confidentiality level, own rows, own unit) | record-type `rowAccess`: `[ { "roles": [...], "where": { field: value, "$user", "$userDepartment" or { "in": [...] } } } ]`, or `{ "default": "none" \| "all", "rules": [ ... ] }` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
+| Rows found by the global search | record-type `search` (`fields`, `label`, `subLabel`, `where`, `url`, `title`) | read live with the read permission, `rowAccess`, active rows and `where`; no index to keep in step |
+| Help and reference procedures | `help-article` | neutral text in fa and en, category, related articles, standard reference |
+| Reports and KPIs | `data-source` `record-aggregate` + dashboard `page`, `file.export`, `pdf` | no report code |
+| Attachments | `file.upload` step writing a `file` field | upload guard and storage provider are the engine's |
+
+The how-to with a worked example: [docs/how-to/build-a-module-as-data.md](../how-to/build-a-module-as-data.md).
+
+## 3. What a module must never contain
+
+A controller, a Razor view or page, a static script or style, a domain entity class or DbSet, an EF migration for a module table, a C# seeder, a module service, handler or provider, a resx key for a definition text, a hard-coded menu item, a key-based branch inside an engine (`if (key == "my-module")`), or a copy of a component. The CI guard (section 6) refuses these files.
+
+## 4. When the engines or the library cannot express what you need
+
+1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
+2. Climb the Robust Flexible DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
+3. **Record** the gap as a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
+4. **Close the gap yourself** (owner decision 2026-12-09, SCRUM-1205): a limitation is not a stopping point and not a reason to leave the module poorer. The module builder climbs the ladder itself: extend the engine or component with a generic, optional, backwards-compatible input (or create the generic capability), in its own engine slice (point 5), then use it in the module the same day. Hand it to the engine owner only when it collides with engine work in flight (an engine lock) or needs a domain decision; then continue with everything that can already be expressed. Never wait idle, never leave a known gap without its Jira issue, and never work around the gap with module code or a module-specific branch in an engine (chapter 0, dependency rule).
+5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
+
+## 4a. Named functions: the one home of module code (SCRUM-1318)
+
+What a model rule, a formula or a flow effect cannot say is a named function (`INamedFunction`, `{ "kind": "call", "function": "<module>.<slug>" }`), written in `PEMS.Web/Functions/<Module>/` (the module key in PascalCase, namespace `PEMS.Web.Functions.<Module>`), named with its module first; the engines register every function there by one scan (`EngineRegistrations.Functions.cs`, no Program.cs line), the module guard classifies the folder as "module function" (module names allowed there only; the folder is a module, the names start with it) and the pull request declares `engine-change: SCRUM-n`.
+
+SCRUM-1319 (G-NF, fast wave W1): the home holds the other module code of a converted area as well. A public class there whose methods carry `[PemsOperation(model, action, permission)]` is run by the operation engine (`operation.invoke`, `operation`, `operation-options`, `operation-file`) exactly as an operation of a service interface was, so the definitions keep their model, action and permission; a public class that implements a contract of `PEMS.Application` (a module service, an import preview kind) is registered by the same scan as itself and as each such contract (`EngineRegistrations.ModuleClassTypes`). The area deletes its `XOperations.cs` + `IXOperations.cs` and moves its services into the folder of its module; no Program.cs line is added.
+
+SCRUM-1320/1321 (W1-D and W1-S, joined in train 7): the home also holds the module's **named queries** (`INamedQuery`, read by a data source `{ "provider": "computed", "parameters": { "query": "<module>.<slug>", "args": { "id": "param:id" }, "filterable": ["*"] } }`, as choices by `computed-options`, or as a form's values by `load.query`) and the **named functions an action calls** (`INamedFunction`, run by `{ "kind": "handler", "handler": "function.call", "parameters": { "function": "<module>.<slug>", "args": { "id": "field:id" } } }`; the one action handler of the home). An argument `param:x` takes the grid filter or query value x (`param:x?` may be missing; a required one with no value gives no rows); `"filterRows": true` lets the provider filter the rows the query returns by the other filters and the quick search. An action argument is `field:`, `literal:`, `context:` or `file:field` (an upload checked with the action's `upload` profile); an action may carry the access `guard` of operation.invoke. A read or write operation of an area that no model, rule or flow can say yet moves there with its code unchanged and keeps its floor: the query or function declares in code the permission the operation had (`ICodePermission`, null = any signed-in user; a query without it reads with `{name}.read`; a function without it cannot be called by an action); a definition cannot widen it. Base classes `NamedListQuery` and `NamedCommand` (NamedCode.cs) and the typed arguments `NamedArgs` (NamedArgs.cs) are the shared pieces. Each keeps no state and reads its services from its call.
+
+SCRUM-1324 (W2-D, G-DL and G-RA): a function that only reads and answers a file implements `INamedDownload` and returns `NamedFunctionResult.Download(new NamedFunctionDownload(name, contentType, bytes, inline))`; an action `function.call` with `"get": true` lets a link run it by `GET /a/{key}` (any other function stays POST only), and a `pdf` layout dataset may read a named query (`{ "query": "<module>.<slug>", "args": { "id": "param:id" } }`, the query's own permission). Rows confidential to their author, approvers, recipients or referral targets are a model `rowAccess` with rules for a `permission` or for `everyone`, the values `$userId` and `$userEmployee`, `{ "notIn": [...] }` and an `exists` on a platform `entity` (`user`, `userId` or `employee` column); permission rules and entity memberships hold only on a read path that binds the type (`RecordRowAccess.BindAsync`), every other path refuses them. A moved module service keeps shared Persistence helpers it needs (made public), never a copy of their rule.
+
+## 5. How a definition reaches the database
+
+- **Product release**: the file under `PEMS.Persistence/Definitions/System` is copied as `definitions-system`; at start the `SystemDefinitionSeeder` ships it (create new, upgrade unchanged, keep customised); the appliers then create tables and columns, permissions, lists and samples, workflows and help (ADR-0017 point 2). A broken file stops the start, so the startup check is the first test.
+- **Customer without a new release**: the same files go into a signed migrator package (`feed`), applied by the migrator (chapter 4 section 7, "The migration package").
+- **Administrator change**: through the definition workbench and designers (draft, impact, publish, roll back); a customised definition is never overwritten by a later ship.
+- Pull request description: `definitions:` lists the shipped files, `migration: none` for a module, `feed:` the package if any (change manifest, SCRUM-585).
+
+## 5a. Switching a module off (SCRUM-1023)
+
+- Every module can be switched off per installation; all others stay on. The switch is data of the module, never a setting in env (SCRUM-1030): the definition `module/core/{module}.json` (key = the module key, payload `{ "enabled": true | false }`, title and description in fa and en). A new module ships one with `enabled: true`. Switched off, every definition whose key is the module key or starts with `{module}-` is hidden (pages, forms, actions, data sources answer 404; menu, help, reference data, permissions, workflows and record types are not applied); nothing is deleted. An administrator publishes `enabled: true` to switch it on again; it takes effect within 30 seconds.
+- A switched-off module is hidden by its key prefix: every definition whose key is the module key or starts with `{module}-` is "not found" for the runtime (pages, forms, actions and data sources answer 404) and is not shipped by the menu, help, reference-data, permission-set, workflow and record-type appliers. The sidebar also hides an item whose key, or whose `/p/`, `/f/`, `/a/` or `/d/` link, belongs to the module, so items synced before the switch disappear too.
+- Nothing is deleted. Remove the key and restart to switch the module on again; its definitions ship as before.
+- Limits: rows a module added to another module's list (for example indicators in the indicator bank), tables and permissions created before the switch stay in the database; they are not shown by the module's pages, because those pages are gone. A module whose data must not survive is retired by a migration, not by the switch.
+- Do not switch a module off by deleting or renaming its files: the switch is the only supported way.
+
+## 6. Guardrails (SCRUM-998)
+
+- `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text and the bilingual rule of section 7a, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.
+- The ratchet test (SCRUM-611) still fails a new view or controller action when the build runs.
+- Reviewers refuse a module pull request that changes anything outside `PEMS.Persistence/Definitions/System/*/core/{module}-*.json`, the plan, docs and tests.
+
+## 7. Data and content rules
+
+- Sample data is synthetic: invented names, codes and numbers; never data of a customer, partner or real person; no logo or organisation identity. Mark it `sample: true`.
+- Reference procedures are neutral and bilingual (fa and en); a source document is read only, never copied with its identity.
+- Texts live in the definition as `{ "fa": ..., "en": ... }`; never a resx key for a definition text.
+
+## 7a. Bilingual rule (owner 2026-12-03, SCRUM-1003)
+
+**Every text a module produces or accepts exists in Persian and English**: definition titles and labels, messages, validation and error texts, menus, process states and button labels, permission and role names, help and reference procedures, seed and sample data. A definition with a missing language **stops the application start** (with the pointer of the text) and is **refused by the module guard** in CI.
+
+- A text in a definition is `{ "fa": "...", "en": "..." }`, both filled; the envelope `title` is always such a text, never a plain string.
+- A text kept in a **record** (a value list's name, a record's title) is a **Persian twin**: an English text field `x` and a Persian text field `xFa` (as the platform lists already use `name`/`nameFa`). A `xFa` without `x` is refused; a shipped row (value list or sample) that fills one fills both. The record engines (`record`, `record-options`, grid lookups) show `xFa` to a Persian reader when it is not empty, so a list or a select shows `x` only and each reader sees their language.
+- A workflow stage has `name` and `nameFa`; a transition `label` comes with `labelFa`.
+- A permission set's permission and role titles, and a help article's title, summary and body, are fa/en texts.
+- Engine messages (refusals, errors) are written with both languages in the code (`TranslatableText.Of(("en", ...), ("fa", ...))`), never one.
+- A text is an object whose keys are language codes and whose values are strings, and it must hold both fa and en. Name maps are never texts even when a key looks like a language code (`"map": { "id": "itemId" }`): the objects under `args`, `optionsArgs`, `options`, `map`, `match`, `values`, `defaults`, `where` and `tones` are skipped by the start check and by `tools/module-guard/guard.py` (SCRUM-1026). Any other name map with two-letter keys needs its property added to both lists.
+
+## 8. Roles
+
+- **Module builder** (developer or agent): writes the module as definitions only, runs the guard, opens the module pull request; when a gap is generic, records it and extends the engine or library itself in a separate engine slice (section 4).
+- **Definition engineer / engine owner**: extends engines and the library generically, keeps kinds, schemas, samples and tests, answers engine requests.
+- **Product manager**: words module stories as definitions and engine requests as generic capabilities.
+- **QA**: checks a module in the browser from its definitions (chapter 7), and that no module code was added.
+- **Owner**: approves exceptions (none expected) and architecture changes.

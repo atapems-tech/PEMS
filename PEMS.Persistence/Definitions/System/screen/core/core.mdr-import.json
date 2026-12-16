@@ -1,0 +1,436 @@
+{
+  "kind": "screen",
+  "key": "core.mdr-import",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MDR import",
+    "fa": "ورود MDR"
+  },
+  "description": {
+    "en": "MDR import",
+    "fa": "ورود MDR"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mdr-import",
+      "origin": {
+        "kind": "page",
+        "key": "mdr-import"
+      }
+    },
+    "pages": {
+      "mdr-import": {
+        "version": 1,
+        "title": {
+          "en": "MDR import",
+          "fa": "ورود MDR"
+        },
+        "description": {
+          "en": "MDR import",
+          "fa": "ورود MDR"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "mdr-import",
+          "permission": "MDRImport.View",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "mdr-import-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/mdr-import-upload",
+                      "text": {
+                        "en": "Upload a workbook",
+                        "fa": "بارگذاری فایل"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mdr-import-rematch",
+                      "text": {
+                        "en": "Fix discipline matching",
+                        "fa": "اصلاح تطبیق دیسیپلین"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mdr-import-fix-statuses",
+                      "text": {
+                        "en": "Fix status values",
+                        "fa": "اصلاح مقادیر وضعیت"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/import-center",
+                      "text": {
+                        "en": "Import center",
+                        "fa": "مرکز ورود داده"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batches",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "mdr-import-batches",
+                  "url": "/d/mdr-import-batches",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "file",
+                      "width": 240,
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "project",
+                      "width": 180
+                    },
+                    {
+                      "key": "importDate",
+                      "width": 140,
+                      "type": "date",
+                      "header": {
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
+                    },
+                    {
+                      "key": "total",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Total",
+                        "fa": "جمع"
+                      }
+                    },
+                    {
+                      "key": "valid",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
+                    },
+                    {
+                      "key": "warning",
+                      "width": 90,
+                      "type": "number",
+                      "header": {
+                        "en": "Warning",
+                        "fa": "هشدار"
+                      }
+                    },
+                    {
+                      "key": "error",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "duplicate",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "url": "/p/mdr-import-review?batchId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "mdr-import-fix-statuses": {
+        "version": 1,
+        "title": {
+          "en": "Fix status values",
+          "fa": "اصلاح مقادیر وضعیت"
+        },
+        "description": {
+          "en": "Fix status values",
+          "fa": "اصلاح مقادیر وضعیت"
+        },
+        "payload": {
+          "id": "mdr-import-fix-statuses",
+          "title": {
+            "en": "Fix status values",
+            "fa": "اصلاح مقادیر وضعیت"
+          },
+          "submitLabel": {
+            "en": "Fix status values",
+            "fa": "اصلاح مقادیر وضعیت"
+          },
+          "actionKey": "mdr-import-fix-statuses",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project (optional, empty = all)",
+                "fa": "پروژه (اختیاری، خالی = همه)"
+              },
+              "kind": "select",
+              "optionsFrom": "mdr-import-project-options-opts"
+            }
+          ]
+        }
+      },
+      "mdr-import-rematch": {
+        "version": 1,
+        "title": {
+          "en": "Fix discipline matching",
+          "fa": "اصلاح تطبیق دیسیپلین"
+        },
+        "description": {
+          "en": "Fix discipline matching",
+          "fa": "اصلاح تطبیق دیسیپلین"
+        },
+        "payload": {
+          "id": "mdr-import-rematch",
+          "title": {
+            "en": "Fix discipline matching",
+            "fa": "اصلاح تطبیق دیسیپلین"
+          },
+          "submitLabel": {
+            "en": "Fix discipline matching",
+            "fa": "اصلاح تطبیق دیسیپلین"
+          },
+          "actionKey": "mdr-import-rematch",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project (optional, empty = all)",
+                "fa": "پروژه (اختیاری، خالی = همه)"
+              },
+              "kind": "select",
+              "optionsFrom": "mdr-import-project-options-opts"
+            }
+          ]
+        }
+      },
+      "mdr-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload a MDR workbook",
+          "fa": "بارگذاری فایل MDR"
+        },
+        "description": {
+          "en": "Upload a MDR workbook",
+          "fa": "بارگذاری فایل MDR"
+        },
+        "payload": {
+          "id": "mdr-import-upload",
+          "title": {
+            "en": "Upload a MDR workbook",
+            "fa": "بارگذاری فایل MDR"
+          },
+          "submitLabel": {
+            "en": "Upload a MDR workbook",
+            "fa": "بارگذاری فایل MDR"
+          },
+          "actionKey": "mdr-import-upload",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "mdr-import-project-options-opts"
+            },
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx)",
+                "fa": "فایل Excel (.xlsx)"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mdr-import-batches": {
+        "version": 1,
+        "title": {
+          "en": "MDR import batches",
+          "fa": "بسته‌های ورود MDR"
+        },
+        "description": {
+          "en": "MDR import batches",
+          "fa": "بسته‌های ورود MDR"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocImportPage",
+            "action": "MdrBatches"
+          }
+        }
+      },
+      "mdr-import-project-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          },
+          "permission": "MDRImport.View"
+        }
+      }
+    },
+    "actions": {
+      "mdr-import-fix-statuses": {
+        "version": 1,
+        "title": {
+          "en": "Fix the legacy status values",
+          "fa": "اصلاح مقادیر وضعیت قدیمی"
+        },
+        "description": {
+          "en": "Fix the legacy status values",
+          "fa": "اصلاح مقادیر وضعیت قدیمی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "FixLegacyStatuses",
+            "args": {
+              "projectId": "field:projectId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/MDRImport"
+        }
+      },
+      "mdr-import-rematch": {
+        "version": 1,
+        "title": {
+          "en": "Fix the discipline matching",
+          "fa": "اصلاح تطبیق دیسیپلین"
+        },
+        "description": {
+          "en": "Fix the discipline matching",
+          "fa": "اصلاح تطبیق دیسیپلین"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "RematchDisciplines",
+            "args": {
+              "projectId": "field:projectId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/MDRImport"
+        }
+      },
+      "mdr-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload an MDR workbook",
+          "fa": "بارگذاری فایل MDR"
+        },
+        "description": {
+          "en": "Upload an MDR workbook",
+          "fa": "بارگذاری فایل MDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "Upload",
+            "args": {
+              "file": "file:file",
+              "projectId": "field:projectId",
+              "employeeId": "context:employeeId"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "The workbook was staged for review.",
+            "fa": "فایل برای بازبینی مرحله‌بندی شد."
+          },
+          "redirect": "/MDRImport/Review?batchId={result}"
+        }
+      }
+    }
+  }
+}

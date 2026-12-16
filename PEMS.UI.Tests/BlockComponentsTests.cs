@@ -34,9 +34,9 @@ public sealed class BlockComponentsTests
             await Run(r => new PemsProgressTagHelper(r) { Value = 3, Max = 4, Tone = "success", Height = "8px", Css = "mb-3" }, "pems-progress", ""));
 
     [Fact]
-    public async Task Progress_keeps_the_text_inside_the_bar_and_the_extra_style()
-        => Assert.Equal("<div class=\"progress flex-grow-1\" style=\"height:22px; min-width: 70px;\" role=\"progressbar\" aria-valuenow=\"40\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Setup\"><div class=\"progress-bar\" style=\"width:40%\">40%</div></div>",
-            await Run(r => new PemsProgressTagHelper(r) { Value = 40, Height = "22px", Style = "min-width: 70px;", Css = "flex-grow-1", Label = "Setup" }, "pems-progress", " 40% "));
+    public async Task Progress_keeps_the_text_inside_the_bar()
+        => Assert.Equal("<div class=\"progress flex-grow-1\" style=\"height:22px;\" role=\"progressbar\" aria-valuenow=\"40\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Setup\"><div class=\"progress-bar\" style=\"width:40%\">40%</div></div>",
+            await Run(r => new PemsProgressTagHelper(r) { Value = 40, Height = "22px", Css = "flex-grow-1", Label = "Setup" }, "pems-progress", " 40% "));
 
     [Theory]
     [InlineData(-5, "0")]
@@ -82,9 +82,9 @@ public sealed class BlockComponentsTests
         => Assert.Equal($"<div class=\"{expected}\">x</div>", await Run(r => new PemsListGroupTagHelper(r) { Flush = flush, Css = css }, "pems-list-group", "x"));
 
     [Theory]
-    [InlineData("small", "neutral", false, "spinner-border spinner-border-sm text-secondary")]
-    [InlineData("medium", null, false, "spinner-border")]
-    [InlineData("small", "primary", true, "spinner-grow spinner-grow-sm text-primary")]
+    [InlineData("sm", "neutral", false, "spinner-border spinner-border-sm text-secondary")]
+    [InlineData("md", null, false, "spinner-border")]
+    [InlineData("sm", "primary", true, "spinner-grow spinner-grow-sm text-primary")]
     public async Task Spinner_writes_the_spinner_classes(string size, string? tone, bool grow, string expected)
         => Assert.Equal($"<div class=\"{expected}\" role=\"status\" aria-hidden=\"true\"></div>",
             await Run(r => new PemsSpinnerTagHelper(r) { Size = size, Tone = tone, Grow = grow }, "pems-spinner", ""));
@@ -92,7 +92,7 @@ public sealed class BlockComponentsTests
     [Fact]
     public async Task Modal_frame_wraps_the_page_markup_and_keeps_its_attributes()
         => Assert.Equal("<div id=\"m1\" class=\"modal fade\" tabindex=\"-1\" aria-hidden=\"true\"><div class=\"modal-dialog modal-lg modal-dialog-scrollable\"><div class=\"modal-content\"><form>x</form></div></div></div>",
-            await Run(r => new PemsModalTagHelper(r) { Size = "large", DialogCss = "modal-dialog-scrollable" }, "pems-modal", "<form>x</form>",
+            await Run(r => new PemsModalTagHelper(r) { Size = "lg", DialogCss = "modal-dialog-scrollable" }, "pems-modal", "<form>x</form>",
                 attributes: [new("id", "m1"), new("tabindex", "-1"), new("aria-hidden", "true")]));
 
     [Fact]
@@ -101,8 +101,8 @@ public sealed class BlockComponentsTests
             await Run(r => new PemsModalTagHelper(r) { Css = "ct-settings" }, "pems-modal", "x", attributes: [new("id", "m2")]));
 
     [Theory]
-    [InlineData("small", "modal-dialog modal-sm")]
-    [InlineData("extralarge", "modal-dialog modal-xl")]
+    [InlineData("sm", "modal-dialog modal-sm")]
+    [InlineData("xl", "modal-dialog modal-xl")]
     public async Task Modal_frame_sizes(string size, string dialog)
         => Assert.Contains($"<div class=\"{dialog}\">", await Run(r => new PemsModalTagHelper(r) { Size = size }, "pems-modal", "x", attributes: [new("id", "m")]));
 
@@ -115,7 +115,7 @@ public sealed class BlockComponentsTests
     [Fact]
     public async Task Spinner_keeps_its_id_label_and_extra_classes()
         => Assert.Equal("<div class=\"spinner-border spinner-border-sm text-secondary d-none\" role=\"status\" aria-hidden=\"true\" id=\"permBusy\" aria-label=\"Saving\"></div>",
-            await Run(r => new PemsSpinnerTagHelper(r) { Size = "small", Tone = "neutral", Css = "d-none" }, "pems-spinner", "", attributes: [new("id", "permBusy"), new("aria-label", "Saving")]));
+            await Run(r => new PemsSpinnerTagHelper(r) { Size = "sm", Tone = "neutral", Css = "d-none" }, "pems-spinner", "", attributes: [new("id", "permBusy"), new("aria-label", "Saving")]));
 
     [Fact]
     public async Task A_stacked_progress_writes_the_extra_bars_after_the_main_one()

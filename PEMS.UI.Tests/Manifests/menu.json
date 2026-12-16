@@ -44,6 +44,12 @@
             },
             "href": {
               "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -52,6 +58,32 @@
           ],
           "additionalProperties": false
         }
+      },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -82,5 +114,15 @@
         "href": "/x/edit"
       }
     ]
-  }
+  },
+  "settings": [
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "label",
+    "items",
+    "icon"
+  ]
 }

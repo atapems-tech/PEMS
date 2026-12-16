@@ -1,0 +1,104 @@
+{
+  "note": "SCRUM-1251: the slug made from a name (design 3.4d). Run by PEMS.UI.Tests SlugInputTests (SlugRule.Make) and tools/js-tests/pems-slug.test.js (PemsSlug.make), so the page and the server make the same slug.",
+  "cases": [
+    {
+      "name": "Work Orders",
+      "slug": "work-orders"
+    },
+    {
+      "name": "  Due Date  ",
+      "slug": "due-date"
+    },
+    {
+      "name": "Due_Date",
+      "slug": "due-date"
+    },
+    {
+      "name": "due--date",
+      "slug": "due-date"
+    },
+    {
+      "name": "Created At (UTC)",
+      "slug": "created-at-utc"
+    },
+    {
+      "name": "HTTP2 Server",
+      "slug": "http2-server"
+    },
+    {
+      "name": "a.b/c\\d",
+      "slug": "a-b-c-d"
+    },
+    {
+      "name": "Tab\tand\nnew line",
+      "slug": "tab-and-new-line"
+    },
+    {
+      "name": "x-2",
+      "slug": "x-2"
+    },
+    {
+      "name": "2026 Plan",
+      "slug": "x2026-plan"
+    },
+    {
+      "name": "123",
+      "slug": "x123"
+    },
+    {
+      "name": "-- 7 wonders --",
+      "slug": "x7-wonders"
+    },
+    {
+      "name": "",
+      "slug": ""
+    },
+    {
+      "name": "دستور کار",
+      "slug": ""
+    },
+    {
+      "name": "Pump پمپ 2",
+      "slug": "pump-2"
+    },
+    {
+      "name": "Café Menu",
+      "slug": "caf-menu"
+    },
+    {
+      "name": "Rocket 🚀 Launch",
+      "slug": "rocket-launch"
+    },
+    {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bcd",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "slug": "x1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "valid": [
+    "a",
+    "work-orders",
+    "x2026-plan",
+    "a1-b2",
+    "x-2",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "invalid": [
+    "",
+    "-a",
+    "a-",
+    "a--b",
+    "1a",
+    "A",
+    "a_b",
+    "a b",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

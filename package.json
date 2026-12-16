@@ -1,0 +1,10 @@
+{
+  "name": "pems-developer-commands",
+  "private": true,
+  "scripts": {
+    "rebaseline:start": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/rebaseline/start-audit.ps1",
+    "rebaseline:local": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/rebaseline/start-audit.ps1 -Local -Seed",
+    "rebaseline:seed": "python tools/rebaseline/seed-fixture.py --database PEMS_AUDIT_OLD && python tools/rebaseline/seed-fixture.py --database PEMS_AUDIT_REBASE",
+    "rebaseline:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/rebaseline/stop-audit.ps1"
+  }
+}

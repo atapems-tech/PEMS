@@ -12,6 +12,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -23,7 +24,7 @@ namespace PEMS.Tests.Procurement;
 public class ManualContractCreationTests
 {
     private sealed record Rig(PEMSDbContext Ctx, ContractService Service, AccessControlService AccessControl, PermissionService Permissions,
-        ContractOperations Operations, FakeCurrentUserService CurrentUser, int ManagerId, int ViewerId, int NoRoleUserId, int ProjectId, int VendorId);
+        ContractPages Operations, FakeCurrentUserService CurrentUser, int ManagerId, int ViewerId, int NoRoleUserId, int ProjectId, int VendorId);
 
     private static async Task<Rig> BuildAsync(string name, IAccessControlService? serviceAccessControlOverride = null, bool passAccessControlToService = true)
     {
@@ -39,7 +40,7 @@ public class ManualContractCreationTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         async Task<int> AddUser(string userName, string? role)
         {
@@ -68,7 +69,7 @@ public class ManualContractCreationTests
         var currentUser = new FakeCurrentUserService { UserId = manager, Roles = new[] { SystemRoles.ContractManager } };
         var runtime = new FakeWorkflowRuntime();
         var workflow = new ContractWorkflowService(ctx, runtime, accessControl, new FakeNumberingService());
-        var operations = new ContractOperations(service, workflow, ctx, currentUser, accessControl);
+        var operations = new ContractPages(service, workflow, ctx, currentUser, accessControl);
         ctx.CurrentUserName = "manager.m";
         return new Rig(ctx, service, accessControl, permissions, operations, currentUser, manager, viewer, noRole, project.ProjectId, vendor.VendorId);
     }
@@ -309,13 +310,13 @@ public class ManualContractCreationTests
         public Task<ContractCreatorEventStatus> EnsureCreatorEventAsync(int contractId, string? ipAddress = null) => throw new NotSupportedException();
     }
 
-    private static async Task<(ContractOperations Operations, FakeContractService Fake)> OperationsWithFakeServiceAsync(string name)
+    private static async Task<(ContractPages Operations, FakeContractService Fake)> OperationsWithFakeServiceAsync(string name)
     {
         var r = await BuildAsync(name);
         var fake = new FakeContractService();
         var runtime = new FakeWorkflowRuntime();
         var workflow = new ContractWorkflowService(r.Ctx, runtime, r.AccessControl, new FakeNumberingService());
-        return (new ContractOperations(fake, workflow, r.Ctx, r.CurrentUser, r.AccessControl), fake);
+        return (new ContractPages(fake, workflow, r.Ctx, r.CurrentUser, r.AccessControl), fake);
     }
 
     [Fact]

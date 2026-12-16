@@ -15,6 +15,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class StorageRouteResolver : IStorageRouteResolver
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public StorageRouteResolver(PEMSDbContext context)
@@ -51,6 +53,6 @@ public class StorageRouteResolver : IStorageRouteResolver
         if (globalDefault != null) return globalDefault;
 
         throw new StorageException(StorageErrorCodes.StorageConfigurationInvalid,
-            $"هیچ StorageProvider ای برای ماژول «{module}» پیکربندی نشده و هیچ Provider سراسری پیش‌فرضی هم فعال نیست.");
+            T($"هیچ StorageProvider ای برای ماژول «{module}» پیکربندی نشده و هیچ Provider سراسری پیش‌فرضی هم فعال نیست.", $"No storage provider is configured for the module «{module}», and no global default provider is active."));
     }
 }

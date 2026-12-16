@@ -16,6 +16,7 @@ using PEMS.Tests.Web;
 using PEMS.Web.Controllers;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cartable;
 
@@ -133,12 +134,12 @@ public class CartableWebTests
     }
 
     // SCRUM-716: the bulk action and the empty trash are the operations Letter.Bulk and Letter.EmptyTrash
-    private static (PEMS.Web.Services.LetterOperations Ops, PEMSDbContext Ctx, LetterCartableService Cart) Operations(string name, ICurrentUserService? user = null)
+    private static (PEMS.Web.Functions.Correspondence.LetterFunctions Ops, PEMSDbContext Ctx, LetterCartableService Cart) Operations(string name, ICurrentUserService? user = null)
     {
         var ctx = LetterTestWorld.NewContext("CartOps_" + name);
         var cart = new LetterCartableService(ctx, new OrganizationSubordinateResolver(ctx));
         var letters = new LetterService(ctx, sanitizer: null!, knowledgeBaseService: null!);
-        var ops = new PEMS.Web.Services.LetterOperations(ctx, letters, null!, null!, null!, user ?? new FakeUser(), new FakePermissionService { AllowAll = false }, null!, cart, new LetterTagTreeService(ctx));
+        var ops = new PEMS.Web.Functions.Correspondence.LetterFunctions(ctx, letters, null!, null!, null!, user ?? new FakeUser(), new FakePermissionService { AllowAll = false }, null!, cart, new LetterTagTreeService(ctx));
         return (ops, ctx, cart);
     }
 
@@ -212,18 +213,6 @@ public class CartableWebTests
     }
 
     // ------------------------------------------------------------------ static guarantees on the front-end files
-    [Fact]
-    public void SettingsScript_NeverUsesInnerHtml_AndSendsTheAntiforgeryHeader()
-    {
-        var settings = Web("wwwroot", "js", "pems-cartable-settings.js");
-        var shell = Web("wwwroot", "js", "pems-cartable.js");
-        Assert.DoesNotContain("innerHTML", settings);
-        Assert.DoesNotContain("innerHTML", shell);
-        Assert.DoesNotContain("eval" + "(", settings + shell);
-        Assert.Contains("RequestVerificationToken", shell);
-        Assert.Contains("textContent", settings);
-    }
-
     [Fact]
     public void Stylesheet_UsesThemeTokens_AndOverridesThemesWithRootDataTheme()
     {

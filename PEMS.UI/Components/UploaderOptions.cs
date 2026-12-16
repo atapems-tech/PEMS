@@ -26,7 +26,7 @@ public sealed record UploaderTexts
     };
 }
 
-/// <summary>Inputs of <see cref="PemsUploader"/>.</summary>
+/// <summary>Inputs of <see cref="PemsUploader"/> (since SCRUM-1222 rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
 public sealed record UploaderOptions : FrameOptions
 {
     public required string Name { get; init; }
@@ -35,8 +35,8 @@ public sealed record UploaderOptions : FrameOptions
     public string? Accept { get; init; }
     public bool Multiple { get; init; }
     public bool Required { get; init; }
-    /// <summary>small for the compact inputs of tables and modals.</summary>
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm for the compact inputs of tables and modals, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     /// <summary>The largest single file in MB; the page leaves it out and the tag helper fills it from the upload setting.</summary>
     public int? MaxMb { get; init; }
     public UploaderTexts? Texts { get; init; }

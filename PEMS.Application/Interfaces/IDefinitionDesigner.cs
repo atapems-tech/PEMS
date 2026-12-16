@@ -89,4 +89,22 @@ public interface IDefinitionDesigner
     /// <summary>Moves the component instance <paramref name="instanceId"/> of a page draft into <paramref name="region"/> at <paramref name="position"/> (0 = first; beyond the end = last): the same move a drag and drop on a canvas makes.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "MoveInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveInstanceAsync(string reference, string instanceId, string region, int position, string actor);
+
+    // ---- SCRUM-1201: the generic definition editor edits a value by its type, a fa/en text side by side, and reads the value it edits
+
+    /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms: ref, pointer, back (the pointer one level up), type, value (JSON),
+    /// text (a single value as text), textEn and textFa (a fa/en text). A pointer that holds nothing answers the row with type <c>empty</c>.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "Value", "Definitions.View")]
+    Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer);
+
+    /// <summary>Sets a single value without writing JSON: <paramref name="type"/> <c>text</c>, <c>number</c> (invariant culture), <c>yes-no</c> (true/false, yes/no, 1/0) or <c>empty</c> (removes the property).</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SetScalar", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SetScalarAsync(string reference, string pointer, string? value, string type, string actor);
+
+    /// <summary>Sets a fa/en text in one step, both languages required; other languages already in the text are kept.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SetText", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SetTextAsync(string reference, string pointer, string textEn, string textFa, string actor);
 }
+
+/// <summary>A value of a definition for the editor's forms (SCRUM-1201); the field names of the forms are these names in camel case.</summary>
+public sealed record DefinitionValueRow(string Ref, string Pointer, string Back, string Type, string Value, string Text, string TextEn, string TextFa);

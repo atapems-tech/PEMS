@@ -9,10 +9,9 @@
 }
 else
 {
-    <div class="@Join("pems-content-blocks", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
-        @for (var bi = 0; bi < Options.Blocks.Count; bi++)
+    <div class="@Join("pems-content-blocks", Options.Css)" id="@Options.Id" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
+        @foreach (var (block, bi) in Indexed())
         {
-            var block = Options.Blocks[bi];
             @switch (block.Type)
             {
                 case "heading":
@@ -44,15 +43,24 @@ else
                 case "code":
                     <pre class="@Join("pems-content-blocks__code", "mb-3", block.Css)"><code>@Locale.Text(block.Text)</code></pre>
                     break;
+                case "link" when IsTabRun(bi) && Options.Variant == "buttons":
+                    @if (IsRunStart(bi))
+                    {
+                        @* Typed Baseline: the run as a row of buttons; the one of this page is primary (the baseline report switch), the first one when none is this page (quick actions) *@
+                        <div class="@Join("d-flex", "flex-wrap", "gap-2", "mb-3", "pems-content-blocks__buttons")" role="group" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
+                            @foreach (var (run, primary) in ButtonRun(bi))
+                            {
+                                <a class="@Join("btn", "btn-sm", primary ? "btn-primary" : "btn-outline-secondary", run.Tab.Css)" href="@run.Href" aria-current="@(run.Active ? "page" : null)">@Locale.Text(run.Tab.Text)</a>
+                            }
+                        </div>
+                    }
+                    break;
                 case "link" when IsTabRun(bi):
                     @if (IsRunStart(bi))
                     {
                         <nav class="nav nav-tabs mb-3 pems-content-blocks__tabs" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
-                            @foreach (var tab in RunFrom(bi))
+                            @foreach (var (tab, tabHref, active) in TabsFrom(bi))
                             {
-                                var tabHref = SafeHref(tab.Href);
-                                if (tabHref is null) continue;
-                                var active = string.Equals(tabHref.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase);
                                 <a class="@Join("nav-link", active ? "active" : null, tab.Css)" href="@tabHref" aria-current="@(active ? "page" : null)">@Locale.Text(tab.Text)</a>
                             }
                         </nav>
@@ -63,6 +71,9 @@ else
                     {
                         <p class="mb-3"><a class="@Join("link-primary", block.Css)" href="@href">@Locale.Text(block.Text)</a></p>
                     }
+                    break;
+                case "command" when block.Command is "print" or "back":
+                    <p class="mb-3"><button type="button" class="@Join("btn btn-outline-secondary btn-sm d-print-none", block.Css)" data-pems-click="@block.Command">@Locale.Text(block.Text)</button></p>
                     break;
                 case "cards":
                     <div class="@Join("row", "g-3", "mb-3", block.Css)">
@@ -82,7 +93,12 @@ else
                                     <div class="d-flex gap-2 flex-wrap">
                                         @foreach (var link in card.Links)
                                         {
-                                            @if (SafeHref(link.Href) is { } cardHref)
+                                            @if (SafeTab(link.Tab) is { } tabKey)
+                                            {
+                                                @* R2 of the Typed Baseline: "View all" selects a tab of this page (the page-wide data-goto-tab handler) *@
+                                                <a class="btn btn-sm btn-outline-primary" href="@(SafeHref(link.Href) ?? "#")" data-goto-tab="@tabKey">@Locale.Text(link.Label)</a>
+                                            }
+                                            else if (SafeHref(link.Href) is { } cardHref)
                                             {
                                                 <a class="btn btn-sm btn-outline-primary" href="@cardHref">@Locale.Text(link.Label)</a>
                                             }
@@ -101,6 +117,13 @@ else
     </div>
 }
 @code {
+    // Typed Baseline: the link of this page is the primary button, the first one when none is this page
+    private List<((ContentBlock Tab, string Href, bool Active) Run, bool Primary)> ButtonRun(int i)
+    {
+        var run = TabsFrom(i).ToList();
+        var primaryAt = Math.Max(0, run.FindIndex(t => t.Active));
+        return run.Select((t, n) => (t, n == primaryAt)).ToList();
+    }
     [Parameter, EditorRequired] public ContentBlocksOptions Options { get; set; } = default!;
 
     private string CurrentPath => ((Services.GetService(typeof(Microsoft.AspNetCore.Http.IHttpContextAccessor)) as Microsoft.AspNetCore.Http.IHttpContextAccessor)?.HttpContext?.Request.Path.Value ?? "").TrimEnd('/');
@@ -110,6 +133,11 @@ else
     private bool IsTabRun(int i) => IsLink(i) && (IsLink(i - 1) || IsLink(i + 1));
     private bool IsRunStart(int i) => IsTabRun(i) && !IsLink(i - 1);
     private IEnumerable<ContentBlock> RunFrom(int i) { for (var j = i; IsLink(j); j++) yield return Options.Blocks[j]; }
+    private IEnumerable<(ContentBlock Block, int Index)> Indexed() => Options.Blocks.Select((x, i) => (x, i));
+    /// <summary>The links of a run as tabs: the block, its safe path and whether it is the current page; a link without a safe path is left out.</summary>
+    private IEnumerable<(ContentBlock Tab, string Href, bool Active)> TabsFrom(int i)
+        => RunFrom(i).Select(t => (Tab: t, Href: SafeHref(t.Href))).Where(t => t.Href is not null)
+            .Select(t => (t.Tab, t.Href!, string.Equals(t.Href!.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase)));
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
@@ -118,6 +146,10 @@ else
     /// <summary>A link goes to a path of this site only: it starts with one "/" and has no scheme, no second "/" and no backslash.</summary>
     internal static string? SafeHref(string? href)
         => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
+
+    /// <summary>A tab key only (letters, digits, "-" and "_"): it goes into a selector of the page script.</summary>
+    internal static string? SafeTab(string? tab)
+        => !string.IsNullOrWhiteSpace(tab) && System.Text.RegularExpressions.Regex.IsMatch(tab, "^[A-Za-z0-9_-]{1,60}$") ? tab : null;
 
     /// <summary>A Bootstrap icon name only (bi-...): anything else draws no icon.</summary>
     internal static string? SafeIcon(string? icon)

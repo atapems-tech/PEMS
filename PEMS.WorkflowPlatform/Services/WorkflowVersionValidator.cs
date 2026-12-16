@@ -10,6 +10,8 @@ namespace PEMS.WorkflowPlatform.Services;
 /// </summary>
 public class WorkflowVersionValidator : IWorkflowVersionValidator
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IWorkflowDbContext _db;
     private readonly IWorkflowActionRegistry _registry;
     private readonly IWorkflowConditionEvaluator _conditions;
@@ -209,28 +211,28 @@ public class WorkflowVersionValidator : IWorkflowVersionValidator
         foreach (var action in contract.RequiredActions)
             if (!transitions.Any(t => t.ActionType == action))
                 r.Issues.Add(Err("CONTRACT_ACTION_MISSING",
-                    $"ماژول «{def.Module}» اکشن «{action}» را اجرا می‌کند؛ دست‌کم یک گذار با این اکشن لازم است."));
+                    T($"ماژول «{def.Module}» اکشن «{action}» را اجرا می‌کند؛ دست‌کم یک گذار با این اکشن لازم است.", $"The module «{def.Module}» runs the action «{action}»; at least one transition with this action is needed.")));
 
         foreach (var req in contract.RequiredStages)
         {
             var stage = stages.FirstOrDefault(s => s.Name == req.Name);
             if (stage == null)
                 r.Issues.Add(Err("CONTRACT_STAGE_MISSING",
-                    $"ماژول «{def.Module}» به مرحله‌ای با نام «{req.Name}» وابسته است؛ نام آن را تغییر ندهید و حذفش نکنید (برچسب نمایشی آزاد است)."));
+                    T($"ماژول «{def.Module}» به مرحله‌ای با نام «{req.Name}» وابسته است؛ نام آن را تغییر ندهید و حذفش نکنید (برچسب نمایشی آزاد است).", $"The module «{def.Module}» depends on a stage named «{req.Name}»; do not rename or delete it (the display label is free).")));
             else if (req.StageType != null && stage.StageType != req.StageType)
                 r.Issues.Add(Err("CONTRACT_STAGE_TYPE",
-                    $"مرحله‌ی «{req.Name}» باید از نوع {req.StageType} باشد (ماژول «{def.Module}» شرکت‌کننده‌های آن را پویا تعیین می‌کند).", stage.WorkflowStageId));
+                    T($"مرحله‌ی «{req.Name}» باید از نوع {req.StageType} باشد (ماژول «{def.Module}» شرکت‌کننده‌های آن را پویا تعیین می‌کند).", $"The stage «{req.Name}» must be of type {req.StageType} (the module «{def.Module}» sets its participants at run time)."), stage.WorkflowStageId));
         }
 
         foreach (var req in contract.RequiredTransitions)
             if (!transitions.Any(t => t.ActionType == req.ActionType && NameOf(t.FromStageId) == req.FromStage && NameOf(t.ToStageId) == req.ToStage))
                 r.Issues.Add(Err("CONTRACT_TRANSITION_MISSING",
-                    $"ماژول «{def.Module}» به گذار «{req.FromStage ?? "شروع"}» --{req.ActionType}--> «{req.ToStage ?? "پایان"}» وابسته است."));
+                    T($"ماژول «{def.Module}» به گذار «{req.FromStage ?? "شروع"}» --{req.ActionType}--> «{req.ToStage ?? "پایان"}» وابسته است.", $"The module «{def.Module}» depends on the transition «{req.FromStage ?? "start"}» --{req.ActionType}--> «{req.ToStage ?? "end"}».")));
 
         if (contract.RequiresBusinessStatus)
             foreach (var s in stages.Where(s => string.IsNullOrWhiteSpace(s.BusinessStatus)))
                 r.Issues.Add(Err("CONTRACT_BUSINESS_STATUS_MISSING",
-                    $"وضعیت رکورد «{def.Module}» از BusinessStatus مرحله خوانده می‌شود؛ مرحله‌ی «{s.Name}» BusinessStatus ندارد.", s.WorkflowStageId));
+                    T($"وضعیت رکورد «{def.Module}» از BusinessStatus مرحله خوانده می‌شود؛ مرحله‌ی «{s.Name}» BusinessStatus ندارد.", $"The record status of «{def.Module}» is read from the stage BusinessStatus; the stage «{s.Name}» has no BusinessStatus."), s.WorkflowStageId));
     }
 
     private async Task BindingAsync(WorkflowValidationResult r, WorkflowDefinition def, CancellationToken ct)

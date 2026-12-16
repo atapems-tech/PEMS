@@ -203,6 +203,9 @@ public class LetterComposeService : ILetterComposeService
         letter.ProjectId = input.ProjectId;
         letter.DisciplineId = input.DisciplineId;
         letter.RelatedDepartmentId = input.RelatedDepartmentId;
+        letter.RelatedDocumentId = input.RelatedDocumentId;
+        letter.RelatedMRId = input.RelatedMRId;
+        letter.ContractId = input.ContractId;
         letter.ResponseRequired = input.ResponseRequired;
         letter.ResponseDueDate = input.ResponseRequired ? input.ResponseDueDate!.Value.Date : null;
         // نامه‌ی خارجی (Outgoing) همیشه تایید می‌خواهد؛ داخلی انتخابی است
@@ -300,6 +303,9 @@ public class LetterComposeService : ILetterComposeService
             DisciplineId = letter.DisciplineId,
             RelatedDepartmentId = letter.RelatedDepartmentId,
             SenderDepartmentId = letter.SenderDepartmentId,
+            RelatedDocumentId = letter.RelatedDocumentId,
+            RelatedMRId = letter.RelatedMRId,
+            ContractId = letter.ContractId,
             ToEmployeeIds = recipients.Where(r => r.RecipientType == "To").Select(r => r.EmployeeId!.Value).ToList(),
             CcEmployeeIds = recipients.Where(r => r.RecipientType == "Cc").Select(r => r.EmployeeId!.Value).ToList(),
             BccEmployeeIds = recipients.Where(r => r.RecipientType == "Bcc").Select(r => r.EmployeeId!.Value).ToList(),
@@ -351,6 +357,9 @@ public class LetterComposeService : ILetterComposeService
             ProjectId = parent.ProjectId,
             DisciplineId = parent.DisciplineId,
             RelatedDepartmentId = parent.RelatedDepartmentId,
+            RelatedDocumentId = parent.RelatedDocumentId,
+            RelatedMRId = parent.RelatedMRId,
+            ContractId = parent.ContractId,
             ApprovalRequired = !internalReply
         };
 
@@ -403,6 +412,9 @@ public class LetterComposeService : ILetterComposeService
             ProjectId = parent.ProjectId,
             DisciplineId = parent.DisciplineId,
             RelatedDepartmentId = parent.RelatedDepartmentId,
+            RelatedDocumentId = parent.RelatedDocumentId,
+            RelatedMRId = parent.RelatedMRId,
+            ContractId = parent.ContractId,
             ApprovalRequired = false,
             // دستورالعمل ارجاع بالا، نقل نامه‌ی اصلی پایین (نقل با ReferralInstructionText از دستورالعمل جدا می‌شود)
             Body = "<p></p><blockquote><p><strong>" + number + "</strong> &middot; " + parent.LetterDate.ToString("yyyy-MM-dd") + (from.Length > 0 ? " &middot; " + from : "") + "</p>" + (parent.Body ?? "") + "</blockquote>"
@@ -588,7 +600,7 @@ public class LetterComposeService : ILetterComposeService
 }
 
 /// <summary>پرس‌وجوهای مشترک سرویس‌های نامه.</summary>
-internal static class LetterDirectoryQueries
+public static class LetterDirectoryQueries
 {
     /// <summary>کاربران فعال نقش‌هایی که در ماتریس مجوز، Approve ماژول Correspondence را دارند.</summary>
     public static async Task<List<int>> ApproverUserIdsAsync(PEMSDbContext context)
@@ -607,7 +619,7 @@ internal static class LetterDirectoryQueries
 /// تاریخچه‌ی نسخه‌ی نامه. ذخیره‌ی خودکار/پیش‌نویس پشت‌سرهم از همان کاربر در پنجره‌ی ۵ دقیقه همان ردیف را به‌روز می‌کند؛ محتوای بدون تغییر نسخه‌ی
 /// تازه نمی‌سازد. ارسال برای تایید/ارسال مجدد/ارسال همیشه یک ردیف مستقل ثبت می‌کند (رویداد رسمی). تغییرات SaveChanges را فراخواننده می‌زند.
 /// </summary>
-internal static class LetterVersioning
+public static class LetterVersioning
 {
     private static readonly TimeSpan AutoSaveMergeWindow = TimeSpan.FromMinutes(5);
 

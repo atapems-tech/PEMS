@@ -5,7 +5,9 @@ using PEMS.Application.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Warehouse;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Inventory;
 

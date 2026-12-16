@@ -31,6 +31,7 @@ Rules: wrap third-party libraries behind an interface in `PEMS.Application`/`PEM
 | Linux/VM probes | `tools/PemsLinuxProbe` |
 | Licence issuing, ledger, vendor keys (owner computers only) | `tools/PemsVendorTool` (see chapter 05); libraries BouncyCastle.Cryptography (Ed25519) and Microsoft.Data.Sqlite, licences to be recorded in plan row L_OSS |
 | Deployment | `deploy/` kit and `deploy/deploy.ps1` |
+| Private side-by-side rebaselining audit | `npm run rebaseline:start` / `npm run rebaseline:stop`; `tools/rebaseline` (Tailscale developer transport, BSD-3-Clause; separate non-migrating audit databases) |
 | Editing the plan | plain text editor or `plan_sync.py set/report/new` (no spreadsheet tools needed) |
 
 Reuse these before writing a new script. A new reusable tool/helper goes into `tools/` with a README line, and is added to this table (chapter 06).

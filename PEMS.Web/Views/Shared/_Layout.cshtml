@@ -7,7 +7,8 @@
 @inject IStringLocalizer<SharedResource> Localizer
 @inject INotificationService NotificationService
 @inject ICurrentUserService CurrentUser
-@inject PEMS.Web.Navigation.IDynamicSidebarAvailability DynamicSidebar
+@inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
+@inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
 @{
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     string LocalizedPageTitle(string? s) { if (string.IsNullOrWhiteSpace(s)) return s ?? ""; var l = Localizer[s]; return l.ResourceNotFound ? s : l.Value; }
@@ -20,6 +21,16 @@
     var unreadCount = CurrentUser.IsAuthenticated && CurrentUser.UserId.HasValue
         ? await NotificationService.GetUnreadCountAsync(CurrentUser.UserId.Value)
         : 0;
+
+    // B12 (SCRUM-1142): the sidebar nodes the current user may see, with the current page marked (the former _DynamicSidebarMenu.cshtml)
+    var sidebarRoute = new PEMS.Web.Navigation.SidebarRouteContext(
+        ViewContext.RouteData.Values["area"]?.ToString(),
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "",
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "",
+        Context.Request.Path.Value);
+    var sidebarItems = (await SidebarBuilder.BuildAsync(User, CurrentUser.Roles, sidebarRoute,
+        item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
+        key => Localizer[key])).Select(n => n.ToOptions()).ToList();
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme" data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
@@ -88,7 +99,7 @@
 </head>
 <body class="@(isAdminArea ? "admin-area" : "")" data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
       data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]" data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]" data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]" data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]" data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]" data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]" data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]" data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
-      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]" data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]"
+      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]" data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]" data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
       data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]" data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
       data-pems-rte-texts="@PEMS.Web.Helpers.RichTextEditorTexts.Json(Localizer)" data-pems-rte-lib="@Url.Content("~/lib/quill/")">
     <pems-link class="pems-skip-link" href="#pemsMainContent">@Localizer["Shell_SkipToContent"]</pems-link>
@@ -150,7 +161,8 @@
                 </pems-dropdown-menu>
             </div>
 
-            @await Html.PartialAsync("_ContextualHelpButton")
+            @* B12 (SCRUM-1172): the contextual help button is the registered help-button component; it shows only when the page sets ViewData["HelpKey"] *@
+            <pems-help-button help-key="@(ViewData["HelpKey"] as string)" />
 
             <pems-link href="/p/help" class="text-secondary" title="@(isRtl ? "مرکز راهنما" : "Help Center")">
                 <pems-icon name="bi-question-circle" css="fs-5" />
@@ -195,11 +207,14 @@
     </header>
 
     @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
-    @await Html.PartialAsync("_ContextualHelpDrawer")
+    <pems-help-drawer index-url="@Url.Action("Index", "Help", new { area = "" })" />
+    <script src="~/js/views/shared-contextualhelpdrawer.js" asp-append-version="true"></script>
 
     <div class="pems-shell">
-        @* سایدبار داده‌محور پشت پرچم Features:DynamicSidebar:Enabled (پیش‌فرض: سایدبار قدیمی) *@
-        <partial name="@(DynamicSidebar.IsEnabled ? "_DynamicSidebarMenu" : "_SidebarMenu")" />
+        @* B12 (SCRUM-1142): the sidebar is the registered sidebar component; its items are the menu definitions the current user may see *@
+        <pems-sidebar items="@sidebarItems" />
+        <script src="~/_content/PEMS.UI/pems-sidebar.js" asp-append-version="true"></script>
+        <script src="~/js/sidebar-badges.js" asp-append-version="true"></script>
         <main class="pems-content" id="pemsMainContent" tabindex="-1">
             @* هدر عمومی صفحه (عنوان + برچسب ماژول) حذف شده است: عنوان صفحه در تب مرورگر و منوی کناری می‌آید و صفحه‌ها فضای بیشتری برای کار دارند. *@
             @if (isAdminArea)
@@ -262,6 +277,9 @@
     <script src="~/_content/PEMS.UI/pems-rte.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/pems-template.js" asp-append-version="true"></script>
+    <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
+    <script src="~/lib/d3-org-chart/d3-flextree.min.js" asp-append-version="true"></script>
+    <script src="~/lib/d3-org-chart/d3-org-chart.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-grid.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-views.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-annotate.js" asp-append-version="true"></script>
@@ -272,6 +290,10 @@
     <script src="~/_content/PEMS.UI/pems-mask.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-matrix.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form-depends.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-form-panels.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-item-rows.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-field-watch.js" asp-append-version="true"></script>
+    <script src="~/_content/PEMS.UI/pems-slug.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-definition-client.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-upload.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-signature.js" asp-append-version="true"></script>

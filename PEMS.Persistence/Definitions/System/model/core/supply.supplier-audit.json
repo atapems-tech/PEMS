@@ -1,0 +1,349 @@
+{
+  "kind": "model",
+  "key": "supply.supplier-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده",
+    "en": "Supplier audit"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "supplier-audit",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-supplier-audit"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-supplier-audit",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "defaults"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "SA-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "auditDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "required": true
+      },
+      {
+        "name": "leadAuditor",
+        "type": "user",
+        "title": {
+          "fa": "سرممیز",
+          "en": "Lead auditor"
+        }
+      },
+      {
+        "name": "scope",
+        "type": "text",
+        "title": {
+          "fa": "دامنه",
+          "en": "Scope"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "resultScore",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز نتیجه",
+          "en": "Result score"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "conclusion",
+        "type": "text",
+        "title": {
+          "fa": "جمع‌بندی",
+          "en": "Conclusion"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Suppliers",
+        "edit": "Supply.Suppliers",
+        "delete": "Supply.Suppliers"
+      }
+    },
+    "list": {
+      "page": "/p/supply-audits"
+    },
+    "defaults": {
+      "leadAuditor": "$user"
+    },
+    "pages": {
+      "supply-audits": {
+        "version": 1,
+        "title": {
+          "fa": "ممیزی تأمین‌کنندگان",
+          "en": "Supplier audits"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-audits",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-supplier-audit-grid",
+            "viewsKey": "supply-audits",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "شماره",
+                  "en": "Number"
+                },
+                "width": 200
+              },
+              {
+                "key": "vendorId",
+                "header": {
+                  "fa": "تأمین‌کننده",
+                  "en": "Supplier"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "auditDate",
+                "header": {
+                  "fa": "تاریخ ممیزی",
+                  "en": "Audit date"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "leadAuditor",
+                "header": {
+                  "fa": "سرممیز",
+                  "en": "Lead auditor"
+                },
+                "width": 200
+              },
+              {
+                "key": "resultScore",
+                "header": {
+                  "fa": "امتیاز نتیجه",
+                  "en": "Result score"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/supply-audit?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-supplier-audit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-supplier-audit-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-supplier-audit",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-supplier-audit": {
+        "version": 1,
+        "title": {
+          "fa": "ممیزی تأمین‌کننده جدید",
+          "en": "New supplier audit"
+        },
+        "description": {
+          "en": "New supplier audit / Edit supplier audit (one form, create and edit modes)",
+          "fa": "ممیزی تأمین‌کننده جدید / ویرایش ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-supplier-audit",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "vendorId",
+              "label": {
+                "fa": "تأمین‌کننده",
+                "en": "Supplier"
+              },
+              "kind": "select",
+              "optionsFrom": "po-vendors",
+              "required": true
+            },
+            {
+              "name": "auditDate",
+              "label": {
+                "fa": "تاریخ ممیزی",
+                "en": "Audit date"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "leadAuditor",
+              "label": {
+                "fa": "سرممیز",
+                "en": "Lead auditor"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "scope",
+              "label": {
+                "fa": "دامنه",
+                "en": "Scope"
+              },
+              "kind": "textArea",
+              "span": 2,
+              "required": true
+            },
+            {
+              "name": "resultScore",
+              "label": {
+                "fa": "امتیاز نتیجه",
+                "en": "Result score"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "conclusion",
+              "label": {
+                "fa": "جمع‌بندی",
+                "en": "Conclusion"
+              },
+              "kind": "textArea",
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ممیزی تأمین‌کننده جدید",
+                "en": "New supplier audit"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-supplier-audit-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش ممیزی تأمین‌کننده",
+                "en": "Edit supplier audit"
+              },
+              "actionKey": "supply-supplier-audit-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-supplier-audit-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست ممیزی تأمین‌کننده",
+          "en": "Supplier audit list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-supplier-audit",
+            "fields": [
+              "code",
+              "vendorId",
+              "auditDate",
+              "leadAuditor",
+              "resultScore",
+              "isActive"
+            ],
+            "search": [
+              "code"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

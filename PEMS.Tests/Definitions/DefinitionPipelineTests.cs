@@ -29,11 +29,34 @@ public sealed class DefinitionPipelineTests
     }
 
     [Fact]
+    public void Every_kind_of_the_shipped_package_is_served_by_the_database()
+    {
+        // SCRUM-1029: a kind the system seeder ships must have an owner, or the runtime store answers nothing for it
+        var kinds = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds().ToList();   // SCRUM-1313: the kinds shipped as their own files or held in containers
+        Assert.Contains("record-type", kinds);
+        var o = new DefinitionOwnership();
+        Assert.All(kinds, k => Assert.Equal(DefinitionOwner.Database, o.OwnerOf(k!)));
+        foreach (var kind in new[] { "record-type", "reference-data", "permission-set", "workflow", "help-article", "theme" }) Assert.Equal(DefinitionOwner.Database, o.OwnerOf(kind));
+    }
+
+    [Fact]
     public void The_cutover_of_one_kind_is_one_setting_and_a_bad_value_stops_the_start()
     {
         var o = new DefinitionOwnership(new Dictionary<string, string> { ["form"] = "files" });   // SCRUM-579: the database owns the UI kinds by default; one kind can be set to files for development
         Assert.Equal((DefinitionOwner.Files, DefinitionOwner.Database), (o.OwnerOf("form"), o.OwnerOf("page")));
         Assert.Throws<InvalidOperationException>(() => new DefinitionOwnership(new Dictionary<string, string> { ["form"] = "both" }));
+    }
+
+    [Fact]
+    public void Files_ownership_is_allowed_in_Development_only()
+    {
+        var files = new DefinitionOwnership(new Dictionary<string, string> { ["page"] = "files", ["form"] = "files" });   // SCRUM-1040
+        files.EnsureAllowedIn(isDevelopment: true);
+        var ex = Assert.Throws<InvalidOperationException>(() => files.EnsureAllowedIn(isDevelopment: false));
+        Assert.Contains("form, page", ex.Message);
+        Assert.Contains("Development only", ex.Message);
+        Assert.Contains("فقط در محیط توسعه", ex.Message);
+        new DefinitionOwnership().EnsureAllowedIn(isDevelopment: false);   // the defaults (database) start everywhere
     }
 
     [Fact]

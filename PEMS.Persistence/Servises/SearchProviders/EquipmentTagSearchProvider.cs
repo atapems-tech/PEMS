@@ -12,10 +12,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class EquipmentTagSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "EquipmentTag";
-    public string DisplayName => "تگ‌های مهندسی";
+    public string DisplayName => T("تگ‌های مهندسی", "Engineering tags");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser();
 

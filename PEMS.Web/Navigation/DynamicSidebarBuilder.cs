@@ -24,6 +24,13 @@ public sealed class SidebarNode
     public bool IsSection => Kind == NavigationMenuItemKinds.Section;
     public bool IsSubheading => Kind == NavigationMenuItemKinds.Subheading;
     public IEnumerable<SidebarNode> Descendants() => Children.SelectMany(c => new[] { c }.Concat(c.Descendants()));
+
+    /// <summary>B12 (SCRUM-1142): the inputs of the registered sidebar component (<c>&lt;pems-sidebar&gt;</c>) for this node and its children.</summary>
+    public PEMS.UI.Components.SidebarNodeOptions ToOptions() => new()
+    {
+        Key = Key, Kind = Kind, Title = Title, Icon = Icon, Href = Href, NewTab = OpenInNewTab, Active = IsActive,
+        Badge = BadgeKey, BadgeTone = BadgeTone, Children = Children.Select(c => c.ToOptions()).ToList()
+    };
 }
 
 /// <summary>درخواست جاری برای تعیین آیتم فعال.</summary>
@@ -42,14 +49,17 @@ public class DynamicSidebarBuilder
     private readonly IRoleModuleActionService _roleActions;
     private readonly IReplenishmentAvailability _replenishment;
     private readonly PEMS.Application.Definitions.HydrationCache? _cache;
+    private readonly PEMS.Application.Definitions.ModuleSwitch? _modules;
 
     /// <summary>SCRUM-575: how long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator override shows within this delay.</summary>
     public const int MenuCacheSeconds = 60;
 
     public DynamicSidebarBuilder(INavigationMenuService menu, NavigationVisibilityResolver visibility, IPermissionService permissions,
-        IRoleModuleActionService roleActions, IReplenishmentAvailability replenishment, PEMS.Application.Definitions.HydrationCache? cache = null)
+        IRoleModuleActionService roleActions, IReplenishmentAvailability replenishment, PEMS.Application.Definitions.HydrationCache? cache = null,
+        PEMS.Application.Definitions.ModuleSwitch? modules = null)
     {
         _cache = cache;
+        _modules = modules;
         _menu = menu;
         _visibility = visibility;
         _permissions = permissions;
@@ -75,6 +85,8 @@ public class DynamicSidebarBuilder
             foreach (var item in byParent[parentKey])
             {
                 if (!visible.Contains(item.Key)) continue;
+                // SCRUM-1023: an item of a switched-off module (by its key, or by a link to one of its definitions) is not shown, even when it was synced before the module was switched off
+                if (_modules is { Any: true } && (_modules.IsDisabled(item.Key) || (item.Kind == NavigationMenuItemKinds.Link && _modules.IsDisabledPath(href(item))))) continue;
 
                 var badge = NavigationBadges.Find(item.BadgeKey);
                 var node = new SidebarNode
@@ -259,12 +271,23 @@ public class NavigationRuleEvaluator
             {
                 "Always" => arg == null,
                 "Module" or "CmmsItem" or "Flag" or "Role" => !string.IsNullOrWhiteSpace(arg),
-                "Perm" or "RoleAction" => arg != null && arg.Split('.') is { Length: 2 } p && p.All(x => x.Length > 0),
+                "Perm" => PermParts(arg) is not null,
+                "RoleAction" => arg != null && arg.Split('.') is { Length: 2 } p && p.All(x => x.Length > 0),
                 _ => false
             };
             if (!ok) errors.Add($"invalid atom '{atom}'");
         }
         return errors;
+    }
+
+    /// <summary>The resource and action of a <c>Perm:</c> argument: <c>Module.Action</c>, or (SCRUM-1258) a slug permission <c>m.x.read</c> split at its last dot (resource <c>m.x</c>, action <c>read</c>).</summary>
+    public static (string Resource, string Action)? PermParts(string? arg)
+    {
+        if (arg is null) return null;
+        var parts = arg.Split('.');
+        if (parts.Length < 2 || parts.Any(x => x.Length == 0)) return null;
+        var at = arg.LastIndexOf('.');
+        return (arg[..at], arg[(at + 1)..]);
     }
 
     private static (string Kind, string? Arg) SplitAtom(string atom)
@@ -285,8 +308,8 @@ public class NavigationRuleEvaluator
             case "CmmsItem": value = arg != null && _snapshot.IsCmmsItemVisible(arg); break;
             case "Flag": value = arg != null && _flags.TryGetValue(arg, out var f) && f; break;
             case "Role": value = arg != null && _roles.Contains(arg); break;
-            case "Perm" when arg?.Split('.') is { Length: 2 } p:
-                value = await _permissions.HasPermissionAsync(_roles, p[0], p[1]); break;
+            case "Perm" when PermParts(arg) is { } p:
+                value = await _permissions.HasPermissionAsync(_roles, p.Resource, p.Action); break;
             case "RoleAction" when arg?.Split('.') is { Length: 2 } r:
                 value = await _roleActions.HasActionAsync(_roles, r[0], r[1]); break;
             default: value = false; break;   // اتم ناشناخته/نادرست: پنهان (Fail-closed)

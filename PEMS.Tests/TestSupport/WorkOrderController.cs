@@ -52,9 +52,9 @@ public class WorkOrderController : Controller
         _materialStockService = materialStockService;
     }
 
-    // SCRUM-831: the list (/p/work-orders, /p/work-orders-mine) and the new work order (/f/work-order-create) are definitions over IWorkOrderPagesOperations; the details page stays here.
+    // SCRUM-831: the list (/p/work-orders, /p/work-orders-mine) and the new work order (/f/work-order-create) are definitions over WorkOrderPagesFunctions (the work home); the details page stays here.
 
-    // SCRUM-831: the details page is the definition /p/work-order-details (IWorkOrderDetailsOperations and the work-order-* forms and actions); the legacy step is the work-order-advance action, the review request work-order-request-review.
+    // SCRUM-831: the details page is the definition /p/work-order-details (WorkOrderDetailsFunctions and the work-order-* forms and actions); the legacy step is the work-order-advance action, the review request work-order-request-review.
 
     private async Task<int?> GetCurrentEmployeeIdAsync()
     {

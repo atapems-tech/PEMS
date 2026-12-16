@@ -13,6 +13,24 @@ public sealed class ChatPanelTests
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..")) }.Concat(parts).ToArray()));
 
+    /// <summary>
+    /// SCRUM-1313: a shipped definition's text by kind and key: its own file ({kind}/core/{key}.json), or its entry in the keyed section of a sectioned container (model, flow, screen,
+    /// module; spec unify-structure.md, read by DefinitionSections, which this test project does not reference); null when it is not shipped.
+    /// </summary>
+    private static string? Shipped(string kind, string key)
+    {
+        var package = Path.Combine(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..")), "PEMS.Persistence", "Definitions", "System");
+        var own = Path.Combine(package, kind, "core", key + ".json");
+        if (File.Exists(own)) return File.ReadAllText(own);
+        var section = kind switch { "page" => "pages", "form" => "forms", "data-source" => "sources", "action" => "actions", _ => null };
+        if (section is null) return null;
+        foreach (var container in new[] { "model", "flow", "screen", "module" }.Select(k => Path.Combine(package, k)).Where(Directory.Exists))
+            foreach (var file in Directory.EnumerateFiles(container, "*.json", SearchOption.AllDirectories))
+                if (System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))?["payload"]?[section] is System.Text.Json.Nodes.JsonObject held && held[key] is System.Text.Json.Nodes.JsonObject entry)
+                    return entry.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        return null;
+    }
+
     private static string Render(string culture = "en", string? json = null)
     {
         var options = JsonSerializer.Deserialize<ChatPanelOptions>(json ?? ComponentSamples.Get("chat-panel")!.ToJsonString(), PemsJson.Options);
@@ -62,12 +80,12 @@ public sealed class ChatPanelTests
     [Fact]
     public void The_chat_assistant_page_is_this_component_and_names_shipped_definitions()
     {
-        var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "chat-assistant.json");
+        var page = Shipped("page", "chat-assistant") ?? throw new FileNotFoundException("The page chat-assistant is not shipped.");
         Assert.Contains("\"component\": \"chat-panel\"", page);
         foreach (var (kind, key) in new[] { ("data-source", "chat-history-grid"), ("action", "chat-ask"), ("action", "chat-clear") })
         {
             Assert.Contains($"\"{key}\"", page);
-            Assert.True(File.Exists(Path.Combine(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..")), "PEMS.Persistence", "Definitions", "System", kind, "core", key + ".json")));
+            Assert.NotNull(Shipped(kind, key));
         }
     }
 }

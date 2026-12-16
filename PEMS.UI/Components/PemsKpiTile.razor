@@ -1,13 +1,39 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("kpi-tile", Category = "display", Icon = "bi-speedometer2")]
 @inject IPemsLocale Locale
-@if (!string.IsNullOrEmpty(Options.Href))
+@if (Options.Items is { Count: > 0 } items)
 {
-    <a class="@Css" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
+    @* R2 of the Typed Baseline: the tile is the summary of a disclosure; its rows open under it (no script) *@
+    <details class="@Join(Css, "kpi-popover")" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
+        <summary class="kpi-popover__summary" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)">@Body</summary>
+        <ul class="kpi-popover__list list-unstyled mb-0">
+            @foreach (var item in items)
+            {
+                <li class="kpi-popover__item">
+                    @if (SafeHref(item.Href) is { } itemHref)
+                    {
+                        <a href="@itemHref">@Locale.Text(item.Label)</a>
+                    }
+                    else
+                    {
+                        <span>@Locale.Text(item.Label)</span>
+                    }
+                    @if (item.Count is { } count)
+                    {
+                        <span class="badge text-bg-light ms-1">@count</span>
+                    }
+                </li>
+            }
+        </ul>
+    </details>
+}
+else if (!string.IsNullOrEmpty(Options.Href))
+{
+    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
 }
 else
 {
-    <div class="@Css" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</div>
+    <div class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</div>
 }
 @code {
     [Parameter, EditorRequired] public KpiTileOptions Options { get; set; } = default!;
@@ -21,13 +47,31 @@ else
         {
             var css = string.IsNullOrEmpty(Options.Href) ? "kpi-card" : "kpi-card kpi-link text-decoration-none";
             if (Options.Compact) css += " kpi-card--compact";
-            return string.IsNullOrWhiteSpace(Options.CssClass) ? css : css + " " + Options.CssClass.Trim();
+            if (Options.Tone is "danger" or "success" or "warning") css += " kpi-card--" + Options.Tone;
+            return string.IsNullOrWhiteSpace(Options.Css) ? css : css + " " + Options.Css.Trim();
         }
     }
     private string LabelText => Locale.Text(Options.Label);
+    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+    /// <summary>A row links to a path of this site only.</summary>
+    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
-    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value text-" + Options.Tone : "kpi-value";
+    /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>
+    private string ValueText
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Options.Value))
+                return Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText);
+            var raw = Options.Value.Trim();
+            var formatted = decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var num)
+                ? num.ToString("#,0.##", System.Globalization.CultureInfo.CurrentCulture)
+                : raw;
+            return Options.Format == "percent" && !formatted.EndsWith('%') ? formatted + "%" : formatted;
+        }
+    }
+    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value kpi-value--" + Options.Tone : "kpi-value";
     private RenderFragment Body => b =>
     {
         if (!string.IsNullOrEmpty(Options.Icon))
@@ -43,7 +87,7 @@ else
         b.OpenElement(5, "div");
         b.OpenElement(6, "div");
         b.AddAttribute(7, "class", ValueCss);
-        if (Empty || ChildContent is null) b.AddContent(8, string.IsNullOrEmpty(Options.Value) ? "-" : Options.Value); else b.AddContent(9, ChildContent);
+        if (Empty || ChildContent is null) b.AddContent(8, ValueText); else b.AddContent(9, ChildContent);
         b.CloseElement();
         b.OpenElement(10, "div");
         b.AddAttribute(11, "class", "kpi-label");

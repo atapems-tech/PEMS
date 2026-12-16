@@ -137,7 +137,7 @@
           parents of added nodes are rescanned; nodes created by this file (data-pems-auto) and transient Bootstrap UI are ignored,
           so the observer never reacts to its own changes. */
     var pending = [], timer = null;
-    var SKIP = '.tooltip, .popover, .modal-backdrop, .offcanvas-backdrop, .toast, .dropdown-menu, .pc-lookup-list, script, style, link';
+    var SKIP = '.tooltip, .popover, .modal-backdrop, .offcanvas-backdrop, .toast, .dropdown-menu, script, style, link';
     function flush() {
         timer = null;
         var roots = pending; pending = [];

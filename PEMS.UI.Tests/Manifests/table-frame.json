@@ -15,19 +15,14 @@
           "null"
         ]
       },
-      "scale": {
-        "type": [
-          "string",
-          "null"
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "css": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "pageClass": {
         "type": [
           "string",
           "null"
@@ -38,6 +33,12 @@
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -58,6 +59,15 @@
   ],
   "sample": {
     "kind": "enterprise",
-    "scale": "small"
-  }
+    "size": "sm"
+  },
+  "settings": [
+    "kind",
+    "size",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "attributes"
+  ]
 }

@@ -257,13 +257,13 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
     background: var(--pems-star-outline) center / contain no-repeat;
 }
 
-[data-theme="turquoise"] .kpi-card:hover {
+[data-theme="turquoise"] .kpi-card:is(.kpi-link, .kpi-popover):hover {
     border-color: var(--pems-glass-border-accent);
-    box-shadow: var(--pems-accent-glow), 0 12px 28px rgba(0, 0, 0, .38);
-    transform: translateY(-2px);
+    box-shadow: var(--pems-accent-glow), 0 10px 22px rgba(0, 0, 0, .34);
+    transform: translateY(-1px);
 }
 
-[data-theme="turquoise"] .kpi-value {
+[data-theme="turquoise"] .kpi-value:not(.kpi-value--danger):not(.kpi-value--warning):not(.kpi-value--success) {
     color: var(--pems-turquoise-bright);
     font-variant-numeric: tabular-nums;
 }

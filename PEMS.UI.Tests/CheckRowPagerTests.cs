@@ -33,22 +33,12 @@ public sealed class CheckRowPagerTests
     }
 
     [Fact]
-    public void A_switch_row_is_form_check_form_switch_with_the_page_css()
-        => Assert.Equal("<div class=\"form-check form-switch mb-0\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance) { Switch = true, Css = "mb-0" }, "pems-check-row", [], "x"));
-
-    [Fact]
-    public void A_plain_check_row_is_form_check_and_inline_adds_form_check_inline()
-    {
-        Assert.Equal("<div class=\"form-check\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance), "pems-check-row", [], "x"));
-        Assert.Equal("<div class=\"form-check form-check-inline\">x</div>", Run(new PemsCheckRowTagHelper(UiTestRenderer.Instance) { Inline = true }, "pems-check-row", [], "x"));
-    }
-
-    [Fact]
     public void A_pager_writes_a_link_per_page_and_marks_the_current_one()
     {
-        var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Scale = "small", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);
-        Assert.Contains("<nav class=\"mt-2\">", html);
-        Assert.Contains("<ul class=\"pagination pagination-sm mb-0\">", html);
+        var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Size = "sm", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);
+        // SCRUM-1217: the class the page wrote is folded into the one css setting, after css; the pager writes it on its list.
+        Assert.Contains("<nav>", html);
+        Assert.Contains("<ul class=\"pagination pagination-sm mb-0 mt-2\">", html);
         Assert.Contains("<li class=\"page-item\"><a class=\"page-link\" href=\"/r?page=1\">1</a></li>", html);
         Assert.Contains("<li class=\"page-item active\"><a class=\"page-link\" href=\"/r?page=2\">2</a></li>", html);
         Assert.Contains("href=\"/r?page=3\"", html);
@@ -66,7 +56,7 @@ public sealed class CheckRowPagerTests
     public void A_plain_table_writes_only_the_page_class()
     {
         Assert.Equal("<table class=\"ct-table\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "plain", Css = "ct-table" }, "pems-table", [], "r"));
-        Assert.Equal("<table class=\"table table-sm\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Scale = "small" }, "pems-table", [], "r"));
+        Assert.Equal("<table class=\"table table-sm\">r</table>", Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Size = "sm" }, "pems-table", [], "r"));
     }
 
     [Fact]
@@ -163,7 +153,7 @@ public sealed class CheckRowPagerTests
     {
         var withClass = await UiTestRenderer.Instance.RenderAsync<PemsFormFrame>(new Dictionary<string, object?>
         {
-            [nameof(PemsFormFrame.Options)] = new FormFrameOptions { PageClass = "row g-2", Attributes = new Dictionary<string, object> { ["action"] = "/x/save", ["method"] = "post", ["id"] = "f1" } },
+            [nameof(PemsFormFrame.Options)] = new FormFrameOptions { Css = "row g-2", Attributes = new Dictionary<string, object> { ["action"] = "/x/save", ["method"] = "post", ["id"] = "f1" } },
             [nameof(PemsFormFrame.ChildContent)] = (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddMarkupContent(0, "<input name=\"a\" />"))
         });
         Assert.Contains("<form", withClass);

@@ -1,0 +1,328 @@
+{
+  "kind": "screen",
+  "key": "core.work-orders-mine",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "My work orders",
+    "fa": "دستورکارهای من"
+  },
+  "description": {
+    "en": "My work orders",
+    "fa": "دستورکارهای من"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "work-orders-mine",
+      "origin": {
+        "kind": "page",
+        "key": "work-orders-mine"
+      }
+    },
+    "pages": {
+      "work-orders-mine": {
+        "version": 1,
+        "title": {
+          "en": "My work orders",
+          "fa": "دستورکارهای من"
+        },
+        "description": {
+          "en": "My work orders",
+          "fa": "دستورکارهای من"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "work-orders-mine",
+          "permission": "WorkOrder.View",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "work-orders-mine-filters",
+                  "resetUrl": "/p/work-orders-mine",
+                  "fields": [
+                    {
+                      "name": "equipmentId",
+                      "kind": "select",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "value": "{{params.equipmentId}}"
+                    },
+                    {
+                      "name": "status",
+                      "kind": "select",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Open",
+                          "label": {
+                            "en": "Open",
+                            "fa": "باز"
+                          }
+                        },
+                        {
+                          "value": "Assigned",
+                          "label": {
+                            "en": "Assigned",
+                            "fa": "تخصیص‌یافته"
+                          }
+                        },
+                        {
+                          "value": "InProgress",
+                          "label": {
+                            "en": "In progress",
+                            "fa": "در حال انجام"
+                          }
+                        },
+                        {
+                          "value": "Completed",
+                          "label": {
+                            "en": "Completed",
+                            "fa": "تکمیل‌شده"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "بسته‌شده"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "equipmentId",
+                      "source": "/d/equipment-options",
+                      "valueField": "value",
+                      "labelField": "label"
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "minimal"
+                }
+              },
+              {
+                "id": "counts",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90,
+                  "variant": "collapsible"
+                },
+                "inputs": {
+                  "id": "work-orders-mine-counts",
+                  "url": "/d/work-order-counts",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "open",
+                      "width": 110,
+                      "type": "number",
+                      "href": "/p/work-orders-mine?status=Open",
+                      "header": {
+                        "en": "Open",
+                        "fa": "باز"
+                      }
+                    },
+                    {
+                      "key": "inProgress",
+                      "width": 130,
+                      "type": "number",
+                      "href": "/p/work-orders-mine?status=InProgress",
+                      "header": {
+                        "en": "In progress",
+                        "fa": "در حال انجام"
+                      }
+                    },
+                    {
+                      "key": "completed",
+                      "width": 130,
+                      "type": "number",
+                      "href": "/p/work-orders-mine?status=Completed",
+                      "header": {
+                        "en": "Completed",
+                        "fa": "تکمیل‌شده"
+                      }
+                    },
+                    {
+                      "key": "criticalOpen",
+                      "width": 140,
+                      "type": "number",
+                      "header": {
+                        "en": "Critical open",
+                        "fa": "بحرانی باز"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "work-orders-mine-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/work-orders",
+                      "text": {
+                        "en": "All work orders",
+                        "fa": "همه‌ی دستورکارها"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/maintenance-calendar",
+                      "text": {
+                        "en": "Maintenance calendar",
+                        "fa": "تقویم نگهداری"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "work-orders-mine",
+                  "url": "/d/work-order-mine?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}",
+                  "idField": "id",
+                  "viewsKey": "work-orders-mine",
+                  "columns": [
+                    {
+                      "key": "workOrderNumber",
+                      "width": 150,
+                      "header": {
+                        "en": "Work order number",
+                        "fa": "شماره دستور کار"
+                      }
+                    },
+                    {
+                      "key": "equipmentTag",
+                      "width": 150,
+                      "header": {
+                        "en": "Equipment Tag",
+                        "fa": "تگ تجهیز"
+                      }
+                    },
+                    {
+                      "key": "workOrderType",
+                      "width": 120,
+                      "header": {
+                        "en": "Work order type",
+                        "fa": "نوع دستور کار"
+                      }
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "team",
+                      "width": 150,
+                      "header": {
+                        "en": "Team",
+                        "fa": "تیم"
+                      }
+                    },
+                    {
+                      "key": "employee",
+                      "width": 160,
+                      "header": {
+                        "en": "Employee",
+                        "fa": "کارمند"
+                      }
+                    },
+                    {
+                      "key": "assignedTo",
+                      "width": 140,
+                      "header": {
+                        "en": "Assigned To",
+                        "fa": "تخصیص‌یافته به"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "createdDate",
+                      "width": 140,
+                      "type": "date",
+                      "header": {
+                        "en": "Created Date",
+                        "fa": "تاریخ ایجاد"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/WorkOrder/Details/{id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "newUrl": "/f/work-order-create",
+                  "newLabel": {
+                    "en": "New work order",
+                    "fa": "دستورکار جدید"
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "work-order-mine": {
+        "version": 1,
+        "title": {
+          "en": "My work orders",
+          "fa": "دستورکارهای من"
+        },
+        "description": {
+          "en": "My work orders",
+          "fa": "دستورکارهای من"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkOrderPage",
+            "action": "Mine",
+            "args": {
+              "status": "param:status",
+              "equipmentId": "param:equipmentId"
+            }
+          }
+        }
+      }
+    }
+  }
+}

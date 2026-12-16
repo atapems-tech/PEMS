@@ -24,7 +24,7 @@ public sealed class PemsAlertTagHelper(IPemsComponentRenderer renderer) : TagHel
         var inner = (await output.GetChildContentAsync()).GetContent();
         var html = await renderer.RenderAsync<PemsAlert>(new Dictionary<string, object?>
         {
-            [nameof(PemsAlert.Options)] = new AlertOptions { Tone = Enum.Parse<AlertTone>(Tone, ignoreCase: true), CssClass = Css, TraceId = TraceId, Attributes = OverlayTagHelper.All(output) },
+            [nameof(PemsAlert.Options)] = new AlertOptions { Tone = Enum.Parse<AlertTone>(Tone, ignoreCase: true), Css = Css, TraceId = TraceId, Attributes = OverlayTagHelper.All(output) },
             [nameof(PemsAlert.ChildContent)] = (RenderFragment)(b => b.AddMarkupContent(0, inner))
         });
         output.Attributes.Clear();

@@ -7,6 +7,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Engineering;
 

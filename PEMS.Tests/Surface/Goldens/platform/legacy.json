@@ -1,0 +1,25 @@
+{
+  "addresses": {
+    "redirect /EngineeringDocuments/DownloadAttachment/{id}": {
+      "declared": "/Files/Download/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Files/Download/1",
+      "kind": "redirect",
+      "sample": "/EngineeringDocuments/DownloadAttachment/1"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "route": [
+      "legacy-redirects"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/legacy",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

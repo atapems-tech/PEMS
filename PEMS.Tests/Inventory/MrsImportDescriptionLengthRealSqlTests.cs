@@ -2,7 +2,9 @@ using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Warehouse;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Inventory;
 

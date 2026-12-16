@@ -24,13 +24,15 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class LetterSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
     private readonly IPermissionService _permissionService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "Letter";
-    public string DisplayName => "نامه‌نگاری (Correspondence)";
+    public string DisplayName => T("نامه‌نگاری (Correspondence)", "Correspondence letters");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "confidential letters: Correspondence/Approve, registrar or referral recipient");
 

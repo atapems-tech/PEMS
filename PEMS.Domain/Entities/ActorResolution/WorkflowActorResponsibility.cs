@@ -91,8 +91,10 @@ public static class ActorResponsibilityKinds
     public const string PositionScope = "PositionScope";
     public const string RequesterManager = "RequesterManager";
     public const string CommodityPosition = "CommodityPosition";
+    /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact record.{field}).</summary>
+    public const string RecordField = "RecordField";
 
-    public static readonly string[] All = { AssignmentPool, PositionScope, RequesterManager, CommodityPosition };
+    public static readonly string[] All = { AssignmentPool, PositionScope, RequesterManager, CommodityPosition, RecordField };
 }
 
 public static class ActorResponsibilityScopes

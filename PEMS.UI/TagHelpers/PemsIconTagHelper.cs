@@ -19,6 +19,6 @@ public sealed class PemsIconTagHelper(IPemsComponentRenderer renderer) : TagHelp
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        return ListRender.Replace<PemsIcon>(renderer, output, new IconOptions { Name = Name, Css = Css, PageClass = pageClass, Attributes = attrs });
+        return ListRender.Replace<PemsIcon>(renderer, output, new IconOptions { Name = Name, Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
     }
 }

@@ -102,6 +102,25 @@ public sealed record FieldDescriptor
     public string? DependsArg { get; init; }
     /// <summary>SCRUM-840: a richText field only: the address of the action that stores a picture chosen in the editor (<c>POST /a/{key}</c>, the file in <c>file</c>, answered as JSON with the address of the picture in <c>result</c>); without it the editor has no picture button.</summary>
     public string? UploadUrl { get; init; }
+    /// <summary>SCRUM-845: a <see cref="FieldKind.MultiSelect"/> whose order counts (an approval chain): shown as the searchable list instead of checkboxes; the chosen values are posted in the order they were chosen.</summary>
+    public bool Ordered { get; init; }
+    /// <summary>
+    /// SCRUM-939 (F-01, Typed Baseline): a Select shown as the searchable dropdown whatever its number of choices. Without it a select becomes searchable only from
+    /// 8 choices, as at the baseline (a short list stays the plain browser select).
+    /// </summary>
+    public bool Searchable { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a toggle at the start of each row that ticks or clears the whole row (the baseline permission matrix had it). Off by default.</summary>
+    public bool RowToggles { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a toggle in each column header that ticks or clears the column for the rows shown. Off by default.</summary>
+    public bool ColumnToggles { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a text box above it that shows only the rows whose label contains the text. Off by default.</summary>
+    public bool RowFilter { get; init; }
+    /// <summary>
+    /// SCRUM-845 (R2 F-g, the baseline compose "template" picker): choosing a value opens the form again with the value in its address (<c>?{name}={value}</c>), so
+    /// the form's load and the pre-fill read it (a template fills the letter). The field is a choice of the screen, not a value of the record: it is not handed to the action.
+    /// A select field only; off by default.
+    /// </summary>
+    public bool Reload { get; init; }
     /// <summary>SCRUM-830: a File field that takes several files (the action reads them as a list).</summary>
     public bool Multiple { get; init; }
     /// <summary>SCRUM-830: a File field offers only these extensions in the file dialog (<c>.pdf,.xlsx</c>); the upload profile of the action still decides what is accepted.</summary>
@@ -122,6 +141,166 @@ public sealed record FieldDescriptor
     /// choosing one inserts <c>{{value}}</c> at the cursor. The tokens are plain text: a record-view template (<c>RecordViewField.Template</c>) replaces them by the values of the record.
     /// </summary>
     public IReadOnlyList<FieldOption>? MergeFields { get; init; }
+    /// <summary>
+    /// SCRUM-996 (baseline MR item rows): a <see cref="FieldKind.TextArea"/> whose lines are rows of columns (<c>description | part | qty | unit</c>) is edited as a table
+    /// of rows with Add and Remove (pems-item-rows.js). The post is unchanged: one line per row, the column values joined by <c>" | "</c> in the order of the columns,
+    /// so the action reads it as before and the textarea stays the fallback without script. Null keeps the textarea.
+    /// </summary>
+    public FieldItemRows? ItemRows { get; init; }
+    /// <summary>
+    /// SCRUM-947 (R4, the baseline technical-class suggestion): a text field that, once the user stops typing, asks a data source for its text and fills other fields
+    /// with the one item found, or shows the items found as candidates to pick when there are several. Null: no suggestion.
+    /// </summary>
+    public FieldSuggest? Suggest { get; init; }
+    /// <summary>
+    /// SCRUM-947 (R4, the baseline duplicate / part-number / manufacturer checks and the part-number format preview): a read-only result under the field, read from a data source
+    /// with the field's value and other values of the form, refreshed when they change. It never writes a value. Null: no check.
+    /// </summary>
+    public FieldCheck? Check { get; init; }
+    /// <summary>SCRUM-1218: the browser's autofill hint (<c>username</c>, <c>current-password</c>, <c>new-password</c>, <c>one-time-code</c>, <c>email</c>, <c>off</c>); null keeps the default (a password field: <c>new-password</c>).</summary>
+    public string? AutoComplete { get; init; }
+    /// <summary>SCRUM-1218: the field takes the focus when the page opens (one per page).</summary>
+    public bool AutoFocus { get; init; }
+    /// <summary>SCRUM-1218: the writing direction of the value (<c>ltr</c> for codes, tokens and e-mail addresses on a Persian page); null follows the page.</summary>
+    public string? Dir { get; init; }
+    /// <summary>SCRUM-1218: false turns the browser spelling check off (codes, tokens); null keeps the browser default.</summary>
+    public bool? SpellCheck { get; init; }
+    /// <summary>SCRUM-1218: the visible lines of a text area.</summary>
+    public int? Rows { get; init; }
+    /// <summary>SCRUM-1013: a Bootstrap icon shown inside the input at its end (<c>bi-person</c>, <c>bi-lock</c>); null shows none and the output is unchanged.</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1013: a password field gets a show/hide button inside the input (pems-form.js switches the input type).</summary>
+    public bool Reveal { get; init; }
+    /// <summary>SCRUM-1013: the label is read by screen readers only (a compact form that shows the placeholder instead).</summary>
+    public bool LabelHidden { get; init; }
+    /// <summary>
+    /// SCRUM-1222 (was the standalone pems-tree-select, SCRUM-513): a <see cref="FieldKind.Select"/> field that picks one node of a large tree (functional location,
+    /// organization unit, PBS) one level at a time from <see cref="FieldTree.Source"/> (pems-tree-select.js). The value is posted as a hidden input with the field's name.
+    /// Null keeps the select and the output is unchanged.
+    /// </summary>
+    public FieldTree? Tree { get; init; }
+    /// <summary>
+    /// SCRUM-1222 (was the standalone pems-uploader, SCRUM-580): a <see cref="FieldKind.File"/> field gets drag and drop, the list of the chosen files and the size and
+    /// type check before the post (pems-upload.js); <see cref="Multiple"/> and <see cref="Accept"/> apply as before. Null keeps the plain file input and the output is unchanged.
+    /// </summary>
+    public FieldUpload? Upload { get; init; }
+    /// <summary>
+    /// SCRUM-1251 (redesign §3.4d, the slug field): the name of the field the slug is made from (the English name). A <see cref="FieldKind.Text"/> field with it is read-only
+    /// and, while the item is a draft, follows that field as it is typed (pems-slug.js; the rule is <c>SlugRule.Make</c>: lowercase, every run of other characters one
+    /// <c>-</c>, no dash at either end, a letter first, at most 60). Null: no slug and the output is unchanged.
+    /// </summary>
+    public string? SlugFrom { get; init; }
+    /// <summary>SCRUM-1251: the slug is checked on the server while the name is typed (debounced); a taken slug is replaced by the free one the server suggests, with a note. Null: no check.</summary>
+    public FieldSlugCheck? SlugCheck { get; init; }
+    /// <summary>SCRUM-1251: the item is published, so the slug is fixed: it no longer follows the name and is not checked, and a fa+en hint under the field says so.</summary>
+    public bool SlugFrozen { get; init; }
+    /// <summary>
+    /// SCRUM-1265: the slug is frozen while this condition (an expression over values, user and request, like <see cref="ReadOnlyWhen"/>) is true, in addition to <see cref="SlugFrozen"/>; for an
+    /// edit form that serves draft and published items (<c>values.published == 'true'</c>), so an unpublished item's slug keeps following its English name. The form engine evaluates it.
+    /// </summary>
+    public string? SlugFrozenWhen { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1251: the uniqueness check of a slug field. <see cref="Url"/> is a local data source with its fixed filters (<c>/d/slug-available?f.kind=eq:field</c>,
+/// SCRUM-1252); the page adds the filters <c>f.slug=eq:&lt;slug&gt;</c>, <c>f.self=eq:&lt;the slug the form opened with&gt;</c> (an edited item is not its own sibling) and
+/// one <c>f.&lt;argument&gt;=eq:&lt;value&gt;</c> for each entry of <see cref="Scope"/> (argument name to the name of a field of the form: the module, model or parent
+/// the slug is unique within). The first item of the answer says <c>{ available, suggestion, problem, message }</c>: when <c>available</c> is false the field takes
+/// <c>suggestion</c> (the free slug with <c>-2</c>, <c>-3</c>, ...) and shows <see cref="Taken"/> (<c>{0}</c> the taken slug, <c>{1}</c> the free one; left out: the
+/// built-in fa and en text), or the server's <c>message</c> for another problem (a reserved slug).
+/// </summary>
+public sealed record FieldSlugCheck
+{
+    public required string Url { get; init; }
+    public IReadOnlyDictionary<string, string>? Scope { get; init; }
+    public TranslatableText? Taken { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1222: the tree of a tree-picker field. <see cref="Source"/> is a local address that answers <c>?parentId=&amp;q=&amp;page=</c> with
+/// <c>{ items: [{ value, text, sub?, hasChildren }], hasMore }</c> (no parentId: the roots; a search of two characters or more is a flat list over the whole tree).
+/// The button shows the label of the chosen value from the field's options when it has them, else the value; the placeholder of the field shows when nothing is chosen.
+/// A text left out is the built-in one, in fa and en.
+/// </summary>
+public sealed record FieldTree
+{
+    public required string Source { get; init; }
+    public TranslatableText? Search { get; init; }
+    public TranslatableText? Loading { get; init; }
+    public TranslatableText? NoResults { get; init; }
+    public TranslatableText? More { get; init; }
+    public TranslatableText? Clear { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1222: the uploader of a File field. <see cref="MaxMb"/> is the largest single file in MB (left out: the host's upload setting). The texts left out are the
+/// built-in ones in fa and en; in <see cref="TooBig"/> and <see cref="WrongType"/> <c>{0}</c> is the file name and <c>{1}</c> the limit or the allowed types.
+/// </summary>
+public sealed record FieldUpload
+{
+    public int? MaxMb { get; init; }
+    public TranslatableText? Drop { get; init; }
+    public TranslatableText? Choose { get; init; }
+    public TranslatableText? TooBig { get; init; }
+    public TranslatableText? WrongType { get; init; }
+    public TranslatableText? Remove { get; init; }
+}
+
+/// <summary>
+/// SCRUM-947: <see cref="Source"/> is a data source of this host (<c>/d/{key}</c> with its query; <c>{value}</c> is the typed text, <c>{name}</c> another field of the form). One item
+/// fills the fields named in <see cref="Fill"/> (field name to a value of the item); several are listed by <see cref="LabelField"/> (else the first fill value) under
+/// <see cref="Ambiguous"/> (<c>{0}</c> is the count) and the one the user picks fills them. A late answer for older text is dropped.
+/// </summary>
+public sealed record FieldSuggest
+{
+    public required string Source { get; init; }
+    public required IReadOnlyDictionary<string, string> Fill { get; init; }
+    public string? LabelField { get; init; }
+    public TranslatableText? Ambiguous { get; init; }
+    /// <summary>R4 (the baseline part request: the free text is the first line of the attributes text area): on a text area, only its first line is the typed text
+    /// (<c>{value}</c>) and only a change of that line asks again. False: the whole value, on a text field.</summary>
+    public bool FirstLine { get; init; }
+}
+
+/// <summary>
+/// SCRUM-947: <see cref="Source"/> as in <see cref="FieldSuggest"/>. Each item is one line of the values named in <see cref="Columns"/> (e.g. code, match kind, description), in the tone
+/// that <see cref="Tones"/> gives the item's <see cref="ToneField"/> value (success, danger, warning, info); <see cref="Found"/> (<c>{0}</c> the count) heads the lines and
+/// <see cref="Empty"/> shows when nothing is found (nothing shown when null).
+/// </summary>
+public sealed record FieldCheck
+{
+    public required string Source { get; init; }
+    public IReadOnlyList<string>? Columns { get; init; }
+    public string? ToneField { get; init; }
+    public IReadOnlyDictionary<string, string>? Tones { get; init; }
+    public TranslatableText? Found { get; init; }
+    public TranslatableText? Empty { get; init; }
+}
+
+/// <summary>SCRUM-996: the columns and texts of an item-rows field (<see cref="FieldDescriptor.ItemRows"/>). Null texts use the library's (Add item, Remove, "{0} (not catalogued)").</summary>
+public sealed record FieldItemRows
+{
+    public required IReadOnlyList<FieldItemColumn> Columns { get; init; }
+    public TranslatableText? Add { get; init; }
+    public TranslatableText? Remove { get; init; }
+    /// <summary>Shown under a lookup value that is not one of the source's items (the baseline "Use {0} (not catalogued)"); <c>{0}</c> is the value.</summary>
+    public TranslatableText? NotCatalogued { get; init; }
+}
+
+/// <summary>
+/// SCRUM-996: one column of an item-rows field. <see cref="Kind"/> <c>text</c>, <c>number</c> or <c>lookup</c>: a text box that suggests the items of the local data
+/// source <see cref="Source"/> (<c>/d/{key}</c> with its query; <c>{q}</c> takes the typed text) by <see cref="ValueField"/> and <see cref="LabelField"/>. A typed value
+/// that is not an item is kept and marked not catalogued; choosing an item fills the empty columns named in <see cref="Fill"/> (column key to a value of the item).
+/// </summary>
+public sealed record FieldItemColumn
+{
+    public required string Key { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string Kind { get; init; } = "text";
+    public string? Source { get; init; }
+    public string? ValueField { get; init; }
+    public string? LabelField { get; init; }
+    public IReadOnlyDictionary<string, string>? Fill { get; init; }
 }
 
 /// <summary>A rule of a field or of the whole form: <see cref="Expression"/> must be true, otherwise <see cref="Message"/> is shown (on <see cref="Field"/> of a form rule, else on the form).</summary>

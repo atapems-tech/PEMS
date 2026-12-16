@@ -87,7 +87,8 @@ public class SiteWideUiSystemTests
     [Fact]
     public void PageTitles_AreLocalizedAtTheSharedHeader_AndEveryLiteralControllerTitleHasAPersianTranslation()
     {
-        var header = Web("Views", "Shared", "_PageHeader.cshtml");
+        // B12 (SCRUM-1165): the _PageHeader partial is gone; the layout localizes the page title (the browser tab) at this one shared point
+        var header = Web("Views", "Shared", "_Layout.cshtml");
         Assert.Contains("Localizer[s]", header);
         Assert.Contains("ResourceNotFound", header);
         var fa = XDocument.Load(Path.Combine(Root(), "PEMS.Web", "Resources", "SharedResource.fa.resx")).Root!.Elements("data").Select(e => (string)e.Attribute("name")!).ToHashSet(StringComparer.Ordinal);

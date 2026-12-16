@@ -1,0 +1,574 @@
+{
+  "kind": "module",
+  "key": "warehouse",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Warehouse",
+    "fa": "انبار"
+  },
+  "description": {
+    "en": "The definitions of warehouse, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های انبار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "warehouse"
+    },
+    "forms": {
+      "warehouses": {
+        "version": 1,
+        "title": {
+          "en": "Create warehouse",
+          "fa": "ایجاد انبار"
+        },
+        "description": {
+          "en": "Create warehouse / Edit warehouse (one form, create and edit modes)",
+          "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "warehouses",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "owner": "platform",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Code is required.",
+                  "fa": "کد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New warehouse",
+                "fa": "انبار جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "warehouses-create",
+              "pageTitle": {
+                "en": "Create warehouse",
+                "fa": "ایجاد انبار"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit warehouse",
+                "fa": "ویرایش انبار"
+              },
+              "actionKey": "warehouses-edit",
+              "fields": {
+                "code": {
+                  "readOnly": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "warehouses-create-with-location": {
+        "version": 1,
+        "title": {
+          "en": "Create warehouse with its first location",
+          "fa": "ایجاد انبار با نخستین محل نگهداری"
+        },
+        "description": {
+          "en": "A new warehouse and its first storage location in one step",
+          "fa": "انبار جدید و نخستین محل نگهداری آن در یک مرحله"
+        },
+        "payload": {
+          "id": "warehouses-create-with-location",
+          "title": {
+            "en": "New warehouse with a location",
+            "fa": "انبار جدید با محل نگهداری"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "warehouses-create-with-location",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "owner": "platform",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Code is required.",
+                  "fa": "کد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "locationCode",
+              "label": {
+                "en": "Location code",
+                "fa": "کد محل نگهداری"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Location code is required.",
+                  "fa": "کد محل نگهداری الزامی است."
+                }
+              }
+            },
+            {
+              "name": "locationName",
+              "label": {
+                "en": "Location name",
+                "fa": "نام محل نگهداری"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Location name is required.",
+                  "fa": "نام محل نگهداری الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "irn-detail": {
+        "version": 1,
+        "title": {
+          "en": "IRN",
+          "fa": "IRN"
+        },
+        "description": {
+          "en": "IRN",
+          "fa": "IRN"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Irn",
+            "action": "Detail",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "irn-purchase-orders": {
+        "version": 1,
+        "title": {
+          "en": "Issued purchase orders",
+          "fa": "سفارش‌های صادرشده"
+        },
+        "description": {
+          "en": "Issued purchase orders",
+          "fa": "سفارش‌های صادرشده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Irn",
+            "action": "PurchaseOrders",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "irn-vendors": {
+        "version": 2,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "IRN.Create",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "mrs-import-batch": {
+        "version": 1,
+        "title": {
+          "en": "MRS import batch",
+          "fa": "دسته‌ی ورود MRS"
+        },
+        "description": {
+          "en": "MRS import batch",
+          "fa": "دسته‌ی ورود MRS"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MrsImportBatch",
+            "fields": [
+              "SourceFileName",
+              "SourceSheet",
+              "Status",
+              "TotalRows",
+              "ImportDate"
+            ],
+            "sort": [
+              "-ImportDate"
+            ],
+            "counts": [
+              {
+                "name": "newCount",
+                "entity": "MrsImportRow",
+                "foreignKey": "MrsImportBatchId",
+                "where": {
+                  "MatchStatus": "New"
+                }
+              },
+              {
+                "name": "matchedCount",
+                "entity": "MrsImportRow",
+                "foreignKey": "MrsImportBatchId",
+                "where": {
+                  "MatchStatus": "MatchedExisting"
+                }
+              },
+              {
+                "name": "duplicateCount",
+                "entity": "MrsImportRow",
+                "foreignKey": "MrsImportBatchId",
+                "where": {
+                  "MatchStatus": "DuplicateInBatch"
+                }
+              },
+              {
+                "name": "invalidCount",
+                "entity": "MrsImportRow",
+                "foreignKey": "MrsImportBatchId",
+                "where": {
+                  "MatchStatus": "Invalid"
+                }
+              },
+              {
+                "name": "approvedCount",
+                "entity": "MrsImportRow",
+                "foreignKey": "MrsImportBatchId",
+                "where": {
+                  "ReviewStatus": "Approved"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "warehouses-grid": {
+        "version": 1,
+        "title": {
+          "en": "Warehouses rows",
+          "fa": "ردیف‌های انبارها"
+        },
+        "description": {
+          "en": "The rows of the warehouses grid",
+          "fa": "ردیف‌های جدول انبارها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Warehouse",
+            "fields": [
+              "Code",
+              "Name",
+              "Description",
+              "IsActive"
+            ],
+            "search": [
+              "Code",
+              "Name",
+              "Description"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "warehouses-create": {
+        "version": 1,
+        "title": {
+          "en": "Create warehouse",
+          "fa": "ایجاد انبار"
+        },
+        "description": {
+          "en": "Create warehouse",
+          "fa": "ایجاد انبار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Warehouse",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "description": "Description"
+            },
+            "required": [
+              "Code",
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Warehouse created.",
+            "fa": "انبار ایجاد شد."
+          },
+          "redirect": "/p/warehouses"
+        }
+      },
+      "warehouses-create-with-location": {
+        "version": 1,
+        "title": {
+          "en": "Create warehouse with its first location",
+          "fa": "ایجاد انبار با نخستین محل نگهداری"
+        },
+        "description": {
+          "en": "Two writes in one transaction (action.steps): the warehouse, then its first storage location with the id of the new warehouse. A refusal of the second leaves the first unwritten (SCRUM-799).",
+          "fa": "دو نوشتن در یک تراکنش: انبار و سپس نخستین محل نگهداری آن. رد شدن مرحله دوم مرحله اول را نمی‌نویسد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "transaction": true,
+            "steps": [
+              {
+                "as": "warehouse",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "Warehouse",
+                  "map": {
+                    "code": "Code",
+                    "name": "Name",
+                    "description": "Description"
+                  },
+                  "required": [
+                    "Code",
+                    "Name"
+                  ],
+                  "defaults": {
+                    "IsActive": true,
+                    "CreatedDate": "$now"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "Code"
+                      ],
+                      "message": {
+                        "en": "This code already exists.",
+                        "fa": "این کد از قبل وجود دارد."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "location",
+                "handler": "entity.create",
+                "values": {
+                  "warehouseId": "step:warehouse.WarehouseId"
+                },
+                "parameters": {
+                  "entity": "StorageLocation",
+                  "map": {
+                    "locationCode": "Code",
+                    "locationName": "Name",
+                    "warehouseId": "WarehouseId"
+                  },
+                  "required": [
+                    "Code",
+                    "Name",
+                    "WarehouseId"
+                  ],
+                  "defaults": {
+                    "IsActive": true,
+                    "CreatedDate": "$now"
+                  }
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Warehouse and its first location created.",
+            "fa": "انبار و نخستین محل نگهداری ایجاد شد."
+          },
+          "redirect": "/p/warehouses"
+        }
+      },
+      "warehouses-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit warehouse",
+          "fa": "ویرایش انبار"
+        },
+        "description": {
+          "en": "Edit warehouse",
+          "fa": "ویرایش انبار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Warehouse",
+            "map": {
+              "name": "Name",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Warehouse saved.",
+            "fa": "انبار ذخیره شد."
+          },
+          "redirect": "/p/warehouses"
+        }
+      },
+      "warehouses-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "Warehouse",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/warehouses"
+        }
+      }
+    }
+  }
+}

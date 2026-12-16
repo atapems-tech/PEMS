@@ -16,3 +16,4 @@ area,controller,module,wave,owner,decision,status,notes
 ,WebAuthn,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,proposed,"files, imports, integrations, machine endpoints or shell behaviour"
 ,FileHost,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,the generic host of the definition engines (code by design)
 ,DefinitionPreviewHost,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,the generic host of the definition engines (code by design)
+,ModelApi,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,"owner confirmed 2026-12-11: the generic slug REST API of every model (design 3.4d, /api/{module}/{model}): an engine endpoint (code by design)"

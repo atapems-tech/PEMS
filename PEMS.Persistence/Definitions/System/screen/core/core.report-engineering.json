@@ -1,0 +1,649 @@
+{
+  "kind": "screen",
+  "key": "core.report-engineering",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Engineering documents report",
+    "fa": "گزارش مدارک مهندسی"
+  },
+  "description": {
+    "en": "Documents, approvals and revisions (page definition)",
+    "fa": "مدارک، تأییدها و بازنگری‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "report-engineering",
+      "origin": {
+        "kind": "page",
+        "key": "report-engineering"
+      }
+    },
+    "pages": {
+      "report-engineering": {
+        "version": 1,
+        "title": {
+          "en": "Engineering documents report",
+          "fa": "گزارش مدارک مهندسی"
+        },
+        "description": {
+          "en": "Documents, approvals and revisions (page definition)",
+          "fa": "مدارک، تأییدها و بازنگری‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "report-engineering",
+          "regions": {
+            "content": [
+              {
+                "id": "report-nav",
+                "component": "content-blocks",
+                "settings": {
+                  "variant": "buttons"
+                },
+                "inputs": {
+                  "id": "report-nav",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/report-correspondence",
+                      "text": {
+                        "en": "Correspondence",
+                        "fa": "مکاتبات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-engineering",
+                      "text": {
+                        "en": "Engineering Documents",
+                        "fa": "مدارک مهندسی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-vdr",
+                      "text": {
+                        "en": "VDR",
+                        "fa": "VDR"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-procurement",
+                      "text": {
+                        "en": "Procurement",
+                        "fa": "تدارکات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-cmms",
+                      "text": {
+                        "en": "CMMS",
+                        "fa": "CMMS"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-operations",
+                      "text": {
+                        "en": "Operations",
+                        "fa": "عملیات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/pc-report",
+                      "text": {
+                        "en": "Part Catalogue",
+                        "fa": "کاتالوگ قطعات"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "report-engineering-filters",
+                  "resetUrl": "/p/report-engineering",
+                  "fields": [
+                    {
+                      "name": "projectId",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      },
+                      "kind": "select",
+                      "value": "{{params.projectId}}"
+                    },
+                    {
+                      "name": "disciplineId",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      },
+                      "kind": "select",
+                      "value": "{{params.disciplineId}}"
+                    },
+                    {
+                      "name": "fromDate",
+                      "label": {
+                        "en": "From",
+                        "fa": "از تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.fromDate}}"
+                    },
+                    {
+                      "name": "toDate",
+                      "label": {
+                        "en": "To",
+                        "fa": "تا تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.toDate}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "projectId",
+                      "source": "/d/report-projects",
+                      "valueField": "value",
+                      "labelField": "label"
+                    },
+                    {
+                      "field": "disciplineId",
+                      "source": "/d/report-disciplines",
+                      "valueField": "value",
+                      "labelField": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "kpi-TotalDocuments",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-slate"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Total",
+                    "fa": "کل"
+                  },
+                  "icon": "bi-file-earmark-text"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "TotalDocuments",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                },
+                "row": "new"
+              },
+              {
+                "id": "kpi-ApprovedCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-green"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Approved/Issued",
+                    "fa": "تأییدشده/صادرشده"
+                  },
+                  "icon": "bi-check-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "ApprovedCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-PendingCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-amber"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Pending",
+                    "fa": "در انتظار"
+                  },
+                  "icon": "bi-hourglass-split"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "PendingCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-RejectedCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-red"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "icon": "bi-x-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "RejectedCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-OverdueCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-purple"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Overdue",
+                    "fa": "معوق"
+                  },
+                  "icon": "bi-exclamation-triangle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "OverdueCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-AvgDaysToApprove",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-teal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Avg. Approval Time (days)",
+                    "fa": "میانگین زمان تأیید (روز)"
+                  },
+                  "icon": "bi-stopwatch"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-engineering-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "AvgDaysToApprove",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "chart-volume-by-month",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-engineering-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Created",
+                        "fa": "ایجاد شده"
+                      }
+                    },
+                    {
+                      "field": "number2",
+                      "name": {
+                        "en": "Issued",
+                        "fa": "صادر شده"
+                      }
+                    }
+                  ],
+                  "kind": "bar",
+                  "ariaLabel": {
+                    "en": "Volume by month",
+                    "fa": "حجم به تفکیک ماه"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "monthly": true
+                },
+                "col": {
+                  "lg": 8
+                },
+                "row": "new",
+                "card": {
+                  "title": {
+                    "en": "Document Volume (last 12 months)",
+                    "fa": "حجم مدارک (۱۲ ماه اخیر)"
+                  }
+                }
+              },
+              {
+                "id": "chart-by-status",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-engineering-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      }
+                    }
+                  ],
+                  "kind": "donut",
+                  "ariaLabel": {
+                    "en": "By status",
+                    "fa": "بر اساس وضعیت"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "centerLabel": {
+                    "en": "Total",
+                    "fa": "مجموع"
+                  }
+                },
+                "col": {
+                  "lg": 4
+                },
+                "card": {
+                  "title": {
+                    "en": "By Status",
+                    "fa": "بر اساس وضعیت"
+                  }
+                }
+              },
+              {
+                "id": "chart-by-discipline",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-engineering-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      }
+                    }
+                  ],
+                  "kind": "hbar",
+                  "ariaLabel": {
+                    "en": "By discipline",
+                    "fa": "بر اساس دیسیپلین"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "othersLabel": {
+                    "en": "Other",
+                    "fa": "سایر"
+                  },
+                  "top": 10
+                },
+                "col": {
+                  "lg": 6
+                },
+                "card": {
+                  "title": {
+                    "en": "By Discipline",
+                    "fa": "بر اساس رشته"
+                  }
+                }
+              },
+              {
+                "id": "list-top-projects",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "list-top-projects",
+                  "url": "/d/report-engineering-top-projects?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "idField": "name",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "number",
+                      "header": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      },
+                      "type": "number",
+                      "width": 120
+                    }
+                  ]
+                },
+                "col": {
+                  "lg": 6
+                },
+                "card": {
+                  "title": {
+                    "en": "Top Projects",
+                    "fa": "پروژه‌های برتر"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "report-engineering-chart-by-discipline": {
+        "version": 1,
+        "title": {
+          "en": "Engineering chart: By discipline",
+          "fa": "نمودار engineering: بر اساس دیسیپلین"
+        },
+        "description": {
+          "en": "Engineering chart: By discipline",
+          "fa": "نمودار engineering: بر اساس دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Engineering",
+            "args": {
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "ByDiscipline"
+            }
+          }
+        }
+      },
+      "report-engineering-chart-by-status": {
+        "version": 1,
+        "title": {
+          "en": "Engineering chart: By status",
+          "fa": "نمودار engineering: بر اساس وضعیت"
+        },
+        "description": {
+          "en": "Engineering chart: By status",
+          "fa": "نمودار engineering: بر اساس وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Engineering",
+            "args": {
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "ByStatus"
+            }
+          }
+        }
+      },
+      "report-engineering-chart-volume-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Engineering chart: Volume by month",
+          "fa": "نمودار engineering: حجم به تفکیک ماه"
+        },
+        "description": {
+          "en": "Engineering chart: Volume by month",
+          "fa": "نمودار engineering: حجم به تفکیک ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Engineering",
+            "args": {
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "VolumeByMonth"
+            }
+          }
+        }
+      },
+      "report-engineering-grid": {
+        "version": 1,
+        "title": {
+          "en": "Engineering report rows",
+          "fa": "ردیف‌های گزارش مهندسی"
+        },
+        "description": {
+          "en": "Engineering report rows",
+          "fa": "ردیف‌های گزارش مهندسی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Engineering",
+            "args": {
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            }
+          }
+        }
+      },
+      "report-engineering-top-projects": {
+        "version": 1,
+        "title": {
+          "en": "Top Projects",
+          "fa": "پروژه‌های برتر"
+        },
+        "description": {
+          "en": "Top Projects",
+          "fa": "پروژه‌های برتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Engineering",
+            "args": {
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "ByProject"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ namespace PEMS.Tests.Cmms;
 public class LetterReplyComposeTests
 {
     private static async Task<int> SendInternalAsync(string name, Func<LetterComposeInput, LetterComposeInput>? tweak = null, (
-        PEMS.Persistence.Services.LetterComposeService Compose, PEMS.Persistence.Services.LetterService Letters, PEMS.Persistence.Context.PEMSDbContext Ctx, LetterTestNotifications Notes)? existing = null)
+        PEMS.Persistence.Services.LetterComposeService Compose, PEMS.Web.Functions.Correspondence.LetterService Letters, PEMS.Persistence.Context.PEMSDbContext Ctx, LetterTestNotifications Notes)? existing = null)
     {
         var s = existing ?? LetterTestWorld.Services(name);
         var input = LetterTestWorld.ValidInput();

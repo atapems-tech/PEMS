@@ -1,0 +1,254 @@
+{
+  "$comment": "SCRUM-1316: the areas of the module core. A form, data source or action that rule 4 puts in the module core because no module names it goes to the container of its area instead, by its key prefix (the key itself, or the prefix followed by - or .; the longest prefix wins). SCRUM-1318 (W0-2): an area is a module (module/<key>: the module containers of the fast waves; supply has a module file and takes the members in its shared sections, the others are made without a head, with this title) or a headless screen of the module core (screen/core.shared-<area>: what no module takes). A module area with no prefix is made empty, as the home of a later wave. The module core keeps its permissions, routes and seed. See docs/guidelines/14-four-kinds-structure.md section 7.",
+  "areas": {
+    "screen/core.shared-people": {
+      "title": {
+        "en": "Shared: people and organization",
+        "fa": "مشترک: کارکنان و سازمان"
+      },
+      "prefixes": [
+        "users"
+      ]
+    },
+    "screen/core.shared-platform": {
+      "title": {
+        "en": "Shared: platform administration",
+        "fa": "مشترک: مدیریت سامانه"
+      },
+      "prefixes": [
+        "authorization",
+        "change",
+        "definition",
+        "definitions",
+        "designer",
+        "grid",
+        "migrator",
+        "navigation",
+        "packager",
+        "permission",
+        "saved",
+        "slug",
+        "workflow"
+      ]
+    },
+    "module/assets": {
+      "title": {
+        "en": "Assets",
+        "fa": "دارایی‌ها"
+      },
+      "prefixes": [
+        "asset",
+        "classification",
+        "equipment",
+        "functional",
+        "instrument",
+        "mechanical"
+      ]
+    },
+    "module/maintenance": {
+      "title": {
+        "en": "Maintenance",
+        "fa": "نگهداری و تعمیرات"
+      },
+      "prefixes": [
+        "failure",
+        "spare",
+        "strategy"
+      ]
+    },
+    "module/reliability": {
+      "title": {
+        "en": "Reliability",
+        "fa": "قابلیت اطمینان"
+      },
+      "prefixes": [
+        "criticality",
+        "finding",
+        "inspection",
+        "meeting",
+        "rel",
+        "relationship"
+      ]
+    },
+    "module/work": {
+      "title": {
+        "en": "Work management",
+        "fa": "مدیریت کار"
+      },
+      "prefixes": [
+        "job",
+        "maintenance",
+        "work"
+      ]
+    },
+    "module/permits": {
+      "title": {
+        "en": "Permits to work",
+        "fa": "مجوزهای کار"
+      },
+      "prefixes": []
+    },
+    "module/moc": {
+      "title": {
+        "en": "Management of change",
+        "fa": "مدیریت تغییر"
+      },
+      "prefixes": []
+    },
+    "module/organization": {
+      "title": {
+        "en": "Organization and people",
+        "fa": "سازمان و کارکنان"
+      },
+      "prefixes": [
+        "employee",
+        "organization",
+        "skills",
+        "team"
+      ]
+    },
+    "module/production": {
+      "title": {
+        "en": "Production",
+        "fa": "تولید"
+      },
+      "prefixes": [
+        "production"
+      ]
+    },
+    "module/correspondence": {
+      "title": {
+        "en": "Correspondence",
+        "fa": "مکاتبات"
+      },
+      "prefixes": [
+        "cartable",
+        "letter"
+      ]
+    },
+    "module/documents": {
+      "title": {
+        "en": "Engineering documents",
+        "fa": "مدارک مهندسی"
+      },
+      "prefixes": [
+        "document",
+        "dw",
+        "eng",
+        "mdb",
+        "ocr",
+        "tq"
+      ]
+    },
+    "module/vdr": {
+      "title": {
+        "en": "Vendor documents (VDR)",
+        "fa": "مدارک سازندگان (VDR)"
+      },
+      "prefixes": [
+        "numbering-vdr",
+        "vdr"
+      ]
+    },
+    "module/imports": {
+      "title": {
+        "en": "Imports",
+        "fa": "ورود اطلاعات"
+      },
+      "prefixes": [
+        "mdr",
+        "vdr-import"
+      ]
+    },
+    "module/tasks": {
+      "title": {
+        "en": "Tasks",
+        "fa": "کارها"
+      },
+      "prefixes": [
+        "task",
+        "tm"
+      ]
+    },
+    "module/help": {
+      "title": {
+        "en": "Help",
+        "fa": "راهنما"
+      },
+      "prefixes": [
+        "help"
+      ]
+    },
+    "module/ai": {
+      "title": {
+        "en": "Artificial intelligence",
+        "fa": "هوش مصنوعی"
+      },
+      "prefixes": [
+        "chat"
+      ]
+    },
+    "module/workspace": {
+      "title": {
+        "en": "Workspace",
+        "fa": "میز کار"
+      },
+      "prefixes": [
+        "executive",
+        "notification",
+        "report"
+      ]
+    },
+    "module/part-catalogue": {
+      "title": {
+        "en": "Part catalogue",
+        "fa": "کاتالوگ قطعه"
+      },
+      "prefixes": [
+        "pc"
+      ]
+    },
+    "module/warehouse": {
+      "title": {
+        "en": "Warehouse",
+        "fa": "انبار"
+      },
+      "prefixes": [
+        "irn",
+        "mrs",
+        "warehouses"
+      ]
+    },
+    "module/barcode": {
+      "title": {
+        "en": "Barcode",
+        "fa": "بارکد"
+      },
+      "prefixes": [
+        "barcode"
+      ]
+    },
+    "module/quality": {
+      "title": {
+        "en": "Quality control",
+        "fa": "کنترل کیفیت"
+      },
+      "prefixes": [
+        "qc"
+      ]
+    },
+    "module/supply": {
+      "title": {
+        "en": "Supply",
+        "fa": "تأمین"
+      },
+      "prefixes": [
+        "material",
+        "po",
+        "tender",
+        "uoms",
+        "vendor"
+      ]
+    }
+  }
+}

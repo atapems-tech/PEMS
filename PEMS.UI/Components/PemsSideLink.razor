@@ -25,7 +25,7 @@
         }
     };
 }
-@FrameMarkup.Element("a", css, Options.PageClass, attrs, body)
+@FrameMarkup.Element("a", FrameMarkup.Join(css, Options.Css), attrs, body)
 @code {
     [Parameter, EditorRequired] public SideLinkOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

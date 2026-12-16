@@ -1,0 +1,31 @@
+{
+  "kind": "menu",
+  "key": "rehearsal-767-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Release rehearsal menu",
+    "fa": "منوی تمرین انتشار"
+  },
+  "description": {
+    "en": "Synthetic menu entry of the SCRUM-767 release rehearsal.",
+    "fa": "مورد منوی آزمایشی تمرین انتشار SCRUM-767."
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "rehearsal-767",
+        "parent": "sec.admin",
+        "kind": "link",
+        "order": 990,
+        "title": {
+          "en": "Release rehearsal",
+          "fa": "تمرین انتشار"
+        },
+        "icon": "bi-clipboard-check",
+        "rule": "Flag:Rehearsal767RolledBack",
+        "page": "rehearsal-767"
+      }
+    ]
+  }
+}

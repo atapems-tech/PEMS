@@ -18,13 +18,15 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class EngineeringDocumentSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
     private readonly IAccessControlService _accessControlService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "EngineeringDocument";
-    public string DisplayName => "مدارک مهندسی (MDR)";
+    public string DisplayName => T("مدارک مهندسی (MDR)", "Engineering documents (MDR)");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "own discipline unless EngineeringDocuments/ViewAllDisciplines");
 

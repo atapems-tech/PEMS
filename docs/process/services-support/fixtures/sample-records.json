@@ -1,0 +1,95 @@
+{
+  "synthetic": true,
+  "note": {
+    "en": "Invented sample records for demos and acceptance tests. No real person, unit, vehicle or date.",
+    "fa": "رکوردهای نمونه‌ی ساختگی برای نمایش و آزمون پذیرش. هیچ شخص، واحد، خودرو یا تاریخ واقعی در آن نیست."
+  },
+  "vehicleRequests": [
+    {
+      "number": "VR-0001", "date": "2030-01-05", "vehicleType": "CAR",
+      "unit": {"en": "Unit A", "fa": "واحد الف"},
+      "requester": {"en": "Sample Person 1", "fa": "شخص نمونه ۱"},
+      "useFrom": "2030-01-06T08:00", "returnBy": "2030-01-06T14:00",
+      "origin": {"en": "Site", "fa": "سایت"},
+      "destination": {"en": "City office", "fa": "دفتر شهر"},
+      "result": "FEASIBLE", "plate": "TEST-101",
+      "driver": {"en": "Sample Driver 1", "fa": "راننده‌ی نمونه ۱"}
+    },
+    {
+      "number": "VR-0002", "date": "2030-01-05", "vehicleType": "PICKUP",
+      "unit": {"en": "Unit B", "fa": "واحد ب"},
+      "requester": {"en": "Sample Person 2", "fa": "شخص نمونه ۲"},
+      "useFrom": "2030-01-07T09:00", "returnBy": "2030-01-07T12:00",
+      "origin": {"en": "Warehouse", "fa": "انبار"},
+      "destination": {"en": "Site", "fa": "سایت"},
+      "result": "NOT_FEASIBLE"
+    }
+  ],
+  "flightRegister": [
+    {
+      "date": "2030-01-03",
+      "person": {"en": "Sample Person 3", "fa": "شخص نمونه ۳"},
+      "personGroup": "ROTATING", "traveller": "SELF",
+      "route": {"en": "Site airport - Capital", "fa": "فرودگاه سایت - پایتخت"},
+      "flightDate": "2030-01-10", "result": "APPROVED", "quotaPeriod": "2030-01"
+    },
+    {
+      "date": "2030-01-04",
+      "person": {"en": "Sample Person 4", "fa": "شخص نمونه ۴"},
+      "personGroup": "DAY_LOCAL", "traveller": "SPOUSE",
+      "route": {"en": "Capital - Site airport", "fa": "پایتخت - فرودگاه سایت"},
+      "flightDate": "2030-01-12", "result": "QUOTA_USED", "quotaPeriod": "2030"
+    }
+  ],
+  "dailyMealCounts": [
+    {"date": "2030-01-05", "unit": {"en": "Unit A", "fa": "واحد الف"}, "headcount": 40, "site": {"BREAKFAST": 12, "LUNCH": 35, "DINNER": 8, "NIGHT": 4}, "accommodation": {"BREAKFAST": 10, "LUNCH": 0, "DINNER": 9}},
+    {"date": "2030-01-05", "unit": {"en": "Unit B", "fa": "واحد ب"}, "headcount": 25, "site": {"BREAKFAST": 6, "LUNCH": 22, "DINNER": 3, "NIGHT": 2}, "accommodation": {"BREAKFAST": 5, "LUNCH": 0, "DINNER": 5}},
+    {"date": "2030-01-05", "unit": {"en": "Unit C", "fa": "واحد ج"}, "headcount": 15, "site": {"BREAKFAST": 4, "LUNCH": 13, "DINNER": 2, "NIGHT": 0}, "accommodation": {"BREAKFAST": 2, "LUNCH": 0, "DINNER": 2}},
+    {"date": "2030-01-06", "unit": {"en": "Unit A", "fa": "واحد الف"}, "headcount": 40, "site": {"BREAKFAST": 12, "LUNCH": 35, "DINNER": 8, "NIGHT": 4}, "accommodation": {"BREAKFAST": 10, "LUNCH": 0, "DINNER": 9}},
+    {"date": "2030-01-06", "unit": {"en": "Unit B", "fa": "واحد ب"}, "headcount": 25, "site": {"BREAKFAST": 6, "LUNCH": 22, "DINNER": 3, "NIGHT": 2}, "accommodation": {"BREAKFAST": 5, "LUNCH": 0, "DINNER": 5}},
+    {"date": "2030-01-06", "unit": {"en": "Unit C", "fa": "واحد ج"}, "headcount": 15, "site": {"BREAKFAST": 4, "LUNCH": 13, "DINNER": 2, "NIGHT": 0}, "accommodation": {"BREAKFAST": 2, "LUNCH": 0, "DINNER": 2}}
+  ],
+  "kitchenInspection": {
+    "date": "2030-01-05", "meal": "LUNCH",
+    "inspector": {"en": "Sample Inspector", "fa": "بازرس نمونه"},
+    "rows": [
+      {"item": {"en": "Staff personal hygiene", "fa": "بهداشت فردی کارکنان"}, "result": "CONFORM"},
+      {"item": {"en": "Serving temperature", "fa": "دمای سرو غذا"}, "result": "NONCONFORM", "note": {"en": "Below set value, reheated", "fa": "کمتر از مقدار تعیین‌شده، دوباره گرم شد"}},
+      {"item": {"en": "Waste disposal", "fa": "دفع پسماند"}, "result": "CONFORM"}
+    ]
+  },
+  "quotaDelivery": {
+    "month": "2030-01",
+    "location": {"en": "Accommodation block 1", "fa": "بلوک اسکان ۱"},
+    "receiver": {"en": "Sample Resident 1", "fa": "ساکن نمونه ۱"},
+    "rows": [
+      {"item": "SHAMPOO", "quantity": 1, "confirmed": true},
+      {"item": "TEA", "quantity": 1, "confirmed": true},
+      {"item": "TISSUE", "quantity": 2, "confirmed": true}
+    ]
+  },
+  "staffEvaluation": {
+    "month": "2030-01",
+    "person": {"en": "Sample Staff 1", "fa": "نیروی نمونه ۱"},
+    "position": "CLEANER",
+    "scores": {"discipline": 18, "checklistWork": 34, "qualityHygiene": 17, "behaviourDress": 9, "cooperation": 8},
+    "total": 86
+  },
+  "groundsLog": [
+    {
+      "date": "2030-01-05",
+      "area": {"en": "Area North", "fa": "محوطه‌ی شمالی"},
+      "activity": {"en": "Irrigation", "fa": "آبیاری"},
+      "quantityDone": {"en": "2 zones", "fa": "۲ ناحیه"},
+      "workers": 2, "supervisorCheck": "CONFORM"
+    }
+  ],
+  "sportActivities": [
+    {
+      "date": "2030-01-08", "activity": "CONTEST",
+      "venue": {"en": "Sample hall", "fa": "سالن نمونه"},
+      "occasion": {"en": "Sample occasion", "fa": "مناسبت نمونه"},
+      "participants": 24, "cost": 1000, "status": "DONE"
+    }
+  ]
+}

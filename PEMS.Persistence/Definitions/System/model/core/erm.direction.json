@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "erm.direction",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جهت شاخص",
+    "en": "Indicator direction"
+  },
+  "description": {
+    "fa": "فهرست مقادیر: جهت شاخص.",
+    "en": "Value list: Indicator direction."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "direction",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-direction"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-direction",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 40,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "sources": {
+      "erm-direction-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های جهت شاخص",
+          "en": "Indicator direction options"
+        },
+        "description": {
+          "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+          "en": "Options for choice fields."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "erm-direction",
+            "value": "code",
+            "label": "title"
+          }
+        }
+      }
+    }
+  }
+}

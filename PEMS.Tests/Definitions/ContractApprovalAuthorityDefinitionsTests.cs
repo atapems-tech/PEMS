@@ -12,6 +12,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Definitions;
 
@@ -35,7 +36,7 @@ public sealed class ContractApprovalAuthorityDefinitionsTests
     }
 
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static ActionInvocation Invoke(string action, string[] roles, params (string, string?)[] values)
         => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", Shipped("action", action)["parameters"]!.AsObject());
@@ -50,11 +51,7 @@ public sealed class ContractApprovalAuthorityDefinitionsTests
     [InlineData("Admin/ContractApprovalAuthority/Index")]
     public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
     {
-        var payload = Shipped("route", "admin-contract-approval-authority");
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new Microsoft.AspNetCore.Routing.Template.TemplateMatcher(Microsoft.AspNetCore.Routing.Template.TemplateParser.Parse((string)payload["pattern"]!), new Microsoft.AspNetCore.Routing.RouteValueDictionary())
-            .TryMatch("/" + oldAddress, new Microsoft.AspNetCore.Routing.RouteValueDictionary()));
-        Assert.Equal("/p/contract-approval-authority", (string)payload["target"]!);
+        Assert.Equal("/p/contract-approval-authority", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 
     [Fact]

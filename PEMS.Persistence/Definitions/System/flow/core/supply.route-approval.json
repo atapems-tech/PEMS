@@ -1,0 +1,67 @@
+{
+  "kind": "flow",
+  "key": "supply.route-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی مسیر خرید",
+    "en": "Purchase route review"
+  },
+  "payload": {
+    "flow": {
+      "module": "Supply",
+      "context": "PurchaseRoute",
+      "name": "Purchase route review",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply-route-approval",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "review",
+        "name": "Route review",
+        "nameFa": "بررسی مسیر",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "review",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-route-approval",
+      "recordType": "supply-purchase-route",
+      "stages": {
+        "review": "review"
+      }
+    }
+  }
+}

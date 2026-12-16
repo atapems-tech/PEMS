@@ -45,6 +45,81 @@
                 "string",
                 "null"
               ]
+            },
+            "hrefTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "modal": {
+              "type": "boolean"
+            },
+            "itemLabelKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "itemHrefTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "section": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "sectionIcon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "emptyText": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "emptyHref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "emptyLabel": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
             }
           },
           "required": [
@@ -137,17 +212,290 @@
           "null"
         ]
       },
-      "pageClass": {
+      "hero": {
         "type": [
-          "string",
+          "object",
           "null"
-        ]
+        ],
+        "properties": {
+          "titleKey": {
+            "type": "string"
+          },
+          "subtitleKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metaTemplate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "badges": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prefix": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "tones": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "key"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "href": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "primary": {
+                  "type": "boolean"
+                },
+                "modal": {
+                  "type": "boolean"
+                },
+                "when": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "href"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "chips": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tab": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notices": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "when": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prefix": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/properties/hero/properties/actions/items"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "collapsible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "titleKey"
+        ],
+        "additionalProperties": false
+      },
+      "notices": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/properties/hero/properties/notices/items"
+        }
+      },
+      "chips": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/properties/hero/properties/chips/items"
+        }
       },
       "attributes": {
         "type": [
           "object",
           "null"
         ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -204,5 +552,20 @@
       "isActive": "true",
       "created": "2026-11-10"
     }
-  }
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "fields",
+    "values",
+    "texts",
+    "id",
+    "hero",
+    "notices",
+    "chips",
+    "attributes"
+  ]
 }

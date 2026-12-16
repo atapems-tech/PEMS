@@ -1,0 +1,324 @@
+{
+  "kind": "screen",
+  "key": "core.security-events",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Security events",
+    "fa": "رویدادهای امنیتی"
+  },
+  "description": {
+    "en": "Security events list (page definition)",
+    "fa": "فهرست رویدادهای امنیتی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "security-events",
+      "origin": {
+        "kind": "page",
+        "key": "security-events"
+      }
+    },
+    "pages": {
+      "security-events": {
+        "version": 1,
+        "title": {
+          "en": "Security events",
+          "fa": "رویدادهای امنیتی"
+        },
+        "description": {
+          "en": "Security events list (page definition)",
+          "fa": "فهرست رویدادهای امنیتی (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "security-events",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/security-events-grid",
+            "idField": "securityEventId",
+            "viewsKey": "security-events",
+            "columns": [
+              {
+                "key": "occurredAtUtc",
+                "header": {
+                  "en": "When (UTC)",
+                  "fa": "زمان (UTC)"
+                },
+                "width": 170,
+                "type": "datetime"
+              },
+              {
+                "key": "eventType",
+                "header": {
+                  "en": "Event",
+                  "fa": "رویداد"
+                },
+                "width": 170
+              },
+              {
+                "key": "method",
+                "header": {
+                  "en": "Method",
+                  "fa": "روش"
+                },
+                "width": 150
+              },
+              {
+                "key": "result",
+                "header": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                },
+                "width": 100
+              },
+              {
+                "key": "failureReason",
+                "header": {
+                  "en": "Failure reason",
+                  "fa": "دلیل شکست"
+                },
+                "width": 180
+              },
+              {
+                "key": "actorUserName",
+                "header": {
+                  "en": "Actor",
+                  "fa": "انجام‌دهنده"
+                },
+                "width": 150
+              },
+              {
+                "key": "targetUserName",
+                "header": {
+                  "en": "Target account",
+                  "fa": "حساب هدف"
+                },
+                "width": 150
+              },
+              {
+                "key": "ipAddress",
+                "header": {
+                  "en": "IP address",
+                  "fa": "نشانی IP"
+                },
+                "width": 130
+              },
+              {
+                "key": "forwardedToSiemAt",
+                "header": {
+                  "en": "Forwarded",
+                  "fa": "ارسال‌شده"
+                },
+                "width": 170,
+                "type": "datetime"
+              }
+            ],
+            "texts": {
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "No admin recovery has been attempted, or the filters match nothing.",
+                "fa": "هیچ بازیابی حساب مدیری انجام نشده یا فیلترها نتیجه‌ای ندارند."
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "en": "Security events details",
+              "fa": "جزئیات رویدادهای امنیتی"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "security-events-record",
+                "url": "/d/security-events-grid",
+                "idField": "securityEventId",
+                "fields": [
+                  {
+                    "key": "occurredAtUtc",
+                    "label": {
+                      "en": "When (UTC)",
+                      "fa": "زمان (UTC)"
+                    },
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "eventType",
+                    "label": {
+                      "en": "Event",
+                      "fa": "رویداد"
+                    }
+                  },
+                  {
+                    "key": "method",
+                    "label": {
+                      "en": "Method",
+                      "fa": "روش"
+                    }
+                  },
+                  {
+                    "key": "result",
+                    "label": {
+                      "en": "Result",
+                      "fa": "نتیجه"
+                    }
+                  },
+                  {
+                    "key": "failureReason",
+                    "label": {
+                      "en": "Failure reason",
+                      "fa": "دلیل شکست"
+                    }
+                  },
+                  {
+                    "key": "actorUserName",
+                    "label": {
+                      "en": "Actor",
+                      "fa": "انجام‌دهنده"
+                    }
+                  },
+                  {
+                    "key": "targetUserName",
+                    "label": {
+                      "en": "Target account",
+                      "fa": "حساب هدف"
+                    }
+                  },
+                  {
+                    "key": "ipAddress",
+                    "label": {
+                      "en": "IP address",
+                      "fa": "نشانی IP"
+                    }
+                  }
+                ],
+                "backUrl": "/p/security-events",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "security-events-grid": {
+        "version": 1,
+        "title": {
+          "en": "Security events rows",
+          "fa": "ردیف‌های رویدادهای امنیتی"
+        },
+        "description": {
+          "en": "The rows of the security events grid",
+          "fa": "ردیف‌های جدول رویدادهای امنیتی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "SecurityEvent",
+            "fields": [
+              "OccurredAtUtc",
+              "EventType",
+              "Method",
+              "Result",
+              "FailureReason",
+              "ActorUserName",
+              "TargetUserName",
+              "IpAddress",
+              "ForwardedToSiemAt"
+            ],
+            "search": [
+              "EventType",
+              "Method",
+              "FailureReason",
+              "ActorUserName",
+              "TargetUserName"
+            ],
+            "sort": [
+              "-OccurredAtUtc"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

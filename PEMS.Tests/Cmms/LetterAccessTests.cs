@@ -5,6 +5,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cmms;
 

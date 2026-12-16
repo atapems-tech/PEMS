@@ -142,25 +142,28 @@ public class WarehouseIntakeService : IWarehouseIntakeService
 
         var requested = quantityByWorkOrderMaterialId.Where(kv => kv.Value != 0).ToList();
         if (requested.Count == 0) return WarehouseIntakeResult.Fail("Whi_Err_NothingSelected");
-        foreach (var (lineId, qty) in requested)
-        {
-            var line = intake.Lines.FirstOrDefault(l => l.WorkOrderMaterialId == lineId);
-            if (line == null) return WarehouseIntakeResult.Fail("Whi_Err_NotFound");
-            if (line.SupplyCode != WorkOrderMaterialSupplyCodes.Stock) return WarehouseIntakeResult.Fail("Whi_Err_NotStockLine");
-            if (qty < 0 || qty > line.UnsourcedQuantity) return WarehouseIntakeResult.Fail("Whi_Err_Quantity");
-        }
+        if (Check(intake, requested) is { } early) return WarehouseIntakeResult.Fail(early);       // a quick answer; the decision is taken again under the lock
 
         var units = await _context.WorkOrderMaterials.AsNoTracking()
             .Where(m => m.WorkOrderId == workOrderId).ToDictionaryAsync(m => m.WorkOrderMaterialId, m => m.UomId);
-        var leftAfter = intake.Lines.Where(l => l.SupplyCode == WorkOrderMaterialSupplyCodes.Stock)
-            .Sum(l => l.UnsourcedQuantity - requested.Where(r => r.Key == l.WorkOrderMaterialId).Sum(r => r.Value));
-        var completes = leftAfter <= 0 && intake.IsOpen;
 
+        // SCRUM-588 (audit WH-01): the coverage is read again and checked inside one lock per work order (sp_getapplock in the transaction on SQL Server), so two storekeepers
+        // sourcing at the same time, or a repeated submit, can never cover more than the demand. A refusal under the lock rolls the transaction back and writes nothing.
         StoreRequisition? requisition = null;
-        await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        var completes = false;
+        string? refused = null;
+        var (ok, _) = await PostingScope.RunAsync(_context, $"WarehouseIntake:WorkOrder:{workOrderId}", async () =>
         {
             _context.ChangeTracker.Clear();
-            await using var tx = await _context.Database.BeginTransactionAsync();
+            requisition = null;
+            var fresh = await GetAsync(workOrderId);
+            refused = fresh == null ? "Whi_Err_NotFound" : Check(fresh, requested);
+            if (refused != null) return (false, refused, false);
+
+            var leftAfter = fresh!.Lines.Where(l => l.SupplyCode == WorkOrderMaterialSupplyCodes.Stock)
+                .Sum(l => l.UnsourcedQuantity - requested.Where(r => r.Key == l.WorkOrderMaterialId).Sum(r => r.Value));
+            completes = leftAfter <= 0 && fresh.IsOpen;
+
             requisition = new StoreRequisition
             {
                 RequisitionNumber = await _numbering.GetNextNumberAsync("StoreRequisition"),
@@ -169,13 +172,13 @@ public class WarehouseIntakeService : IWarehouseIntakeService
                 WorkOrderId = workOrderId,
                 RequestedById = actor.EmployeeId.Value,
                 RequestedDate = DateTime.Now,
-                Purpose = $"Warehouse intake of work order {intake.WorkOrderNumber}",
+                Purpose = $"Warehouse intake of work order {fresh.WorkOrderNumber}",
                 IsActive = true,
                 CreatedDate = DateTime.Now
             };
             foreach (var (lineId, qty) in requested)
             {
-                var line = intake.Lines.First(l => l.WorkOrderMaterialId == lineId);
+                var line = fresh.Lines.First(l => l.WorkOrderMaterialId == lineId);
                 requisition.Lines.Add(new StoreRequisitionLine
                 {
                     MaterialItemId = line.MaterialItemId,
@@ -190,7 +193,7 @@ public class WarehouseIntakeService : IWarehouseIntakeService
             await _context.SaveChangesAsync();
 
             Audit(nameof(StoreRequisition), requisition.StoreRequisitionId, "WarehouseIntakeSource",
-                $"WorkOrder: {intake.WorkOrderNumber}\nWarehouse: {warehouse.Code}\nLines: {string.Join(", ", requested.Select(r => $"{intake.Lines.First(l => l.WorkOrderMaterialId == r.Key).MaterialCode} x {Qty(r.Value)}"))}",
+                $"WorkOrder: {fresh.WorkOrderNumber}\nWarehouse: {warehouse.Code}\nLines: {string.Join(", ", requested.Select(r => $"{fresh.Lines.First(l => l.WorkOrderMaterialId == r.Key).MaterialCode} x {Qty(r.Value)}"))}",
                 actor);
             await _context.SaveChangesAsync();
 
@@ -201,10 +204,26 @@ public class WarehouseIntakeService : IWarehouseIntakeService
                     await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles,
                         $"All stock lines sourced ({requisition.RequisitionNumber})", null, null);
             }
-            await tx.CommitAsync();
+            return (true, null, true);
         });
 
-        return new WarehouseIntakeResult(true, null, requisition!.StoreRequisitionId, completes);
+        if (!ok || requisition == null) return WarehouseIntakeResult.Fail(refused ?? "Whi_Err_Busy");      // the lock was not granted in time: another sourcing of this work order runs
+        return new WarehouseIntakeResult(true, null, requisition.StoreRequisitionId, completes);
+    }
+
+    /// <summary>Why a sourcing request is refused against the current coverage; null when it may be written. Every line must be a stock line of the work order and no quantity may be negative
+    /// or more than what is still unsourced.</summary>
+    private static string? Check(WarehouseIntakeDto intake, IReadOnlyList<KeyValuePair<int, decimal>> requested)
+    {
+        if (!ReleasedWorkOrderStatuses.Contains(intake.WorkOrderStatus)) return "Whi_Err_NotReleased";
+        foreach (var (lineId, qty) in requested)
+        {
+            var line = intake.Lines.FirstOrDefault(l => l.WorkOrderMaterialId == lineId);
+            if (line == null) return "Whi_Err_NotFound";
+            if (line.SupplyCode != WorkOrderMaterialSupplyCodes.Stock) return "Whi_Err_NotStockLine";
+            if (qty < 0 || qty > line.UnsourcedQuantity) return "Whi_Err_Quantity";
+        }
+        return null;
     }
 
     public async Task<bool> CanRemoveMaterialAsync(int workOrderMaterialId) => !await LiveLinkedQuery(workOrderMaterialId).AnyAsync();

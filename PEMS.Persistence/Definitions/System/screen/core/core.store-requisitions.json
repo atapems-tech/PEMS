@@ -1,0 +1,381 @@
+{
+  "kind": "screen",
+  "key": "core.store-requisitions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Store Requisitions",
+    "fa": "درخواست‌های انبار"
+  },
+  "description": {
+    "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed (page definition)",
+    "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "store-requisitions",
+      "origin": {
+        "kind": "page",
+        "key": "store-requisitions"
+      }
+    },
+    "pages": {
+      "store-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Store Requisitions",
+          "fa": "درخواست‌های انبار"
+        },
+        "description": {
+          "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed (page definition)",
+          "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "store-requisitions",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "sr-filters",
+                  "resetUrl": "/p/store-requisitions",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "Submitted",
+                          "label": {
+                            "en": "Submitted",
+                            "fa": "ارسال‌شده"
+                          }
+                        },
+                        {
+                          "value": "Approved",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "Reserved",
+                          "label": {
+                            "en": "Reserved",
+                            "fa": "رزروشده"
+                          }
+                        },
+                        {
+                          "value": "PartiallyIssued",
+                          "label": {
+                            "en": "PartiallyIssued",
+                            "fa": "تحویل بخشی"
+                          }
+                        },
+                        {
+                          "value": "Issued",
+                          "label": {
+                            "en": "Issued",
+                            "fa": "تحویل‌شده"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "بسته"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        },
+                        {
+                          "value": "Cancelled",
+                          "label": {
+                            "en": "Cancelled",
+                            "fa": "لغوشده"
+                          }
+                        }
+                      ],
+                      "allText": {
+                        "en": "All statuses",
+                        "fa": "همه‌ی وضعیت‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-create",
+                      "text": {
+                        "en": "New store requisition",
+                        "fa": "درخواست انبار جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/inventory",
+                      "text": {
+                        "en": "Inventory dashboard",
+                        "fa": "داشبورد موجودی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "requisitions",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "requisitions",
+                  "url": "/d/store-requisitions-grid?f.status={{params.status|url}}",
+                  "idField": "storeRequisitionId",
+                  "columns": [
+                    {
+                      "key": "requisitionNumber",
+                      "header": {
+                        "en": "Number",
+                        "fa": "شماره"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "status",
+                      "width": 140,
+                      "type": "badge",
+                      "tones": {
+                        "Closed": "success",
+                        "Issued": "success",
+                        "Rejected": "danger",
+                        "Cancelled": "danger",
+                        "Draft": "neutral",
+                        "Submitted": "warning",
+                        "Approved": "warning",
+                        "Reserved": "warning",
+                        "PartiallyIssued": "warning"
+                      }
+                    },
+                    {
+                      "key": "warehouse",
+                      "header": {
+                        "en": "Warehouse",
+                        "fa": "انبار"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "requestedBy",
+                      "header": {
+                        "en": "Requested by",
+                        "fa": "درخواست‌کننده"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "requestedDate",
+                      "header": {
+                        "en": "Requested",
+                        "fa": "تاریخ"
+                      },
+                      "width": 150,
+                      "type": "date"
+                    },
+                    {
+                      "key": "purpose",
+                      "header": {
+                        "en": "Purpose",
+                        "fa": "هدف"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/store-requisition-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "StoreRequisition.View"
+        }
+      }
+    },
+    "forms": {
+      "store-requisition-create": {
+        "version": 1,
+        "title": {
+          "en": "New store requisition",
+          "fa": "درخواست انبار جدید"
+        },
+        "description": {
+          "en": "New store requisition",
+          "fa": "درخواست انبار جدید"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "store-requisition-create",
+          "title": {
+            "en": "New store requisition",
+            "fa": "درخواست انبار جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "store-requisition-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "warehouseId",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "store-requisition-warehouses"
+            },
+            {
+              "name": "workOrderId",
+              "label": {
+                "en": "Work order id (optional)",
+                "fa": "شناسه‌ی دستور کار (اختیاری)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "purpose",
+              "label": {
+                "en": "Purpose",
+                "fa": "هدف"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "store-requisition-warehouses": {
+        "version": 1,
+        "title": {
+          "en": "Warehouses",
+          "fa": "انبارها"
+        },
+        "description": {
+          "en": "Warehouses",
+          "fa": "انبارها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Warehouse",
+            "value": "WarehouseId",
+            "label": "Code",
+            "active": "IsActive"
+          },
+          "permission": "StoreRequisition.View"
+        }
+      },
+      "store-requisitions-grid": {
+        "version": 1,
+        "title": {
+          "en": "Store requisitions",
+          "fa": "درخواست‌های انبار"
+        },
+        "description": {
+          "en": "Store requisitions",
+          "fa": "درخواست‌های انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "List",
+            "args": {
+              "status": "param:status"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "store-requisition-create": {
+        "version": 1,
+        "title": {
+          "en": "New store requisition",
+          "fa": "درخواست انبار جدید"
+        },
+        "description": {
+          "en": "New store requisition",
+          "fa": "درخواست انبار جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Create",
+            "args": {
+              "warehouseId": "field:warehouseId",
+              "purpose": "field:purpose",
+              "workOrderId": "field:workOrderId"
+            }
+          },
+          "success": {
+            "en": "The store requisition was created.",
+            "fa": "درخواست انبار ساخته شد."
+          },
+          "redirect": "/p/store-requisitions"
+        }
+      }
+    }
+  }
+}

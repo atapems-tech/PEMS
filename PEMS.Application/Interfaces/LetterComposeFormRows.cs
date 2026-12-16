@@ -1,0 +1,27 @@
+namespace PEMS.Application.Interfaces;
+
+/// <summary>SCRUM-840: the starting values of the compose form: one flat row (the lists of employees and approvers are comma separated ids), read for a new letter, a draft (id), a reply (replyTo), a referral (referTo) or a template (templateId).</summary>
+public sealed record LetterComposeFormRow(int? LetterId, string RowVersion, int? ParentLetterId, string IsReferral, string LetterType, string Category, string Subject, string Body, string Priority, string ConfidentialityLevel,
+    DateTime LetterDate, string ReferenceNumber, int? ProjectId, int? DisciplineId, int? RelatedDepartmentId, int? SenderDepartmentId, string ToEmployeeIds, string CcEmployeeIds, string BccEmployeeIds,
+    string ExternalReceiver, int? CorrespondentPartyId, string ResponseRequired, DateTime? ResponseDueDate, string ApprovalRequired, string ApproverUserIds, string ManualNumber,
+    string SenderName, string SenderTitle, string SenderDepartment,
+    // SCRUM-845: the baseline composer also showed the sender's e-mail and phone, the letter a reply or referral answers, and the manual number only to who may set it
+    string SenderEmail = "", string SenderPhone = "", string ParentReference = "", string CanManualNumber = "false",
+    // SCRUM-845 slice 2: the header of the baseline composer showed the number and the status of a saved draft
+    string LetterNumber = "", string Status = "",
+    // SCRUM-1249: collapsible previous-message thread when replying or referring + related entity links
+    string ParentThread = "", int? RelatedDocumentId = null, int? RelatedMRId = null, int? ContractId = null);
+
+/// <summary>The answer of a compose command: NewId is the letter id (for the redirect); Error is the translated refusal (all the errors of the check, one per line).</summary>
+public sealed record LetterComposeCommandResult(bool Success, string? Error, int NewId);
+
+/// <summary>The starting values of the register-an-incoming-letter form (a template fills the subject, the body, the priority and the confidentiality).</summary>
+public sealed record LetterIncomingFormRow(DateTime LetterDate, string Subject, string Body, string Priority, string ConfidentialityLevel);
+
+/// <summary>The answer of the editor image upload: NewId is the address of the stored picture (the script reads it as the result).</summary>
+public sealed record LetterEditorImageResult(bool Success, string? Error, string NewId);
+
+public sealed record LetterVersionRow(int Id, int VersionNo, string Reason, string SavedBy, DateTime Saved, string Subject);
+public sealed record LetterViewedRow(int Id, string UserName, DateTime FirstViewed, DateTime LastViewed, int ViewCount);
+public sealed record LetterAuditRow(int Id, DateTime When, string Actor, string Category, string Event, string Detail);
+public sealed record LetterHistoryHeadRow(int Id, string Number, string Subject, string Status, string Confidentiality);

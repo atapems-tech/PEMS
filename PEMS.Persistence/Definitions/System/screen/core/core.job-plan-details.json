@@ -1,0 +1,932 @@
+{
+  "kind": "screen",
+  "key": "core.job-plan-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Job plan",
+    "fa": "طرح کار"
+  },
+  "description": {
+    "en": "One job plan with its tasks, required skills and materials and their commands (page definition)",
+    "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "job-plan-details",
+      "origin": {
+        "kind": "page",
+        "key": "job-plan-details"
+      }
+    },
+    "pages": {
+      "job-plan-details": {
+        "version": 1,
+        "title": {
+          "en": "Job plan",
+          "fa": "طرح کار"
+        },
+        "description": {
+          "en": "One job plan with its tasks, required skills and materials and their commands (page definition)",
+          "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "job-plan-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "job-plan-record",
+                  "fields": [
+                    {
+                      "key": "jobPlanNumber",
+                      "label": {
+                        "en": "Number",
+                        "fa": "شماره"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "scope",
+                      "label": {
+                        "en": "Scope",
+                        "fa": "محدوده"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "estimatedDurationHours",
+                      "label": {
+                        "en": "Estimated hours",
+                        "fa": "ساعت تخمینی"
+                      }
+                    },
+                    {
+                      "key": "safetyRequirements",
+                      "label": {
+                        "en": "Safety requirements",
+                        "fa": "الزامات ایمنی"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "equipmentClass",
+                      "label": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      }
+                    },
+                    {
+                      "key": "permitRequired",
+                      "label": {
+                        "en": "Permit required",
+                        "fa": "نیازمند مجوز"
+                      }
+                    },
+                    {
+                      "key": "lOTORequired",
+                      "label": {
+                        "en": "LOTO required",
+                        "fa": "نیازمند LOTO"
+                      }
+                    },
+                    {
+                      "key": "isActive",
+                      "label": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/job-plan-head",
+                    "idField": "jobPlanId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}",
+                      "text": {
+                        "en": "Edit",
+                        "fa": "ویرایش"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/job-plan-add-task?jobPlanId={{params.id}}",
+                      "text": {
+                        "en": "Add a task",
+                        "fa": "افزودن مرحله"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/job-plan-add-skill?jobPlanId={{params.id}}",
+                      "text": {
+                        "en": "Add a required skill",
+                        "fa": "افزودن مهارت"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/job-plan-add-material?jobPlanId={{params.id}}",
+                      "text": {
+                        "en": "Add a required material",
+                        "fa": "افزودن ماده"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/job-plans",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "tasks",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "tasks",
+                  "title": {
+                    "en": "Tasks",
+                    "fa": "مراحل"
+                  },
+                  "url": "/d/job-plan-tasks?f.jobPlanId=eq:{{params.id|url}}",
+                  "idField": "maintenanceTaskId",
+                  "columns": [
+                    {
+                      "key": "taskNumber",
+                      "header": {
+                        "en": "No",
+                        "fa": "شماره"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "title",
+                      "width": 260
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "estimatedDurationMinutes",
+                      "header": {
+                        "en": "Minutes",
+                        "fa": "دقیقه"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/job-plan-remove-task",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Remove this task?",
+                            "fa": "این مرحله حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "skills",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "skills",
+                  "title": {
+                    "en": "Required skills",
+                    "fa": "مهارت‌های لازم"
+                  },
+                  "url": "/d/job-plan-required-skills?f.jobPlanId=eq:{{params.id|url}}",
+                  "idField": "jobPlanRequiredSkillId",
+                  "columns": [
+                    {
+                      "key": "skill",
+                      "header": {
+                        "en": "Skill",
+                        "fa": "مهارت"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "minimumProficiencyLevel",
+                      "header": {
+                        "en": "Minimum proficiency",
+                        "fa": "حداقل تسلط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "plannedHours",
+                      "header": {
+                        "en": "Planned hours",
+                        "fa": "ساعت"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/job-plan-remove-skill",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Remove this skill?",
+                            "fa": "این مهارت حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "materials",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "materials",
+                  "title": {
+                    "en": "Required materials",
+                    "fa": "مواد لازم"
+                  },
+                  "url": "/d/job-plan-required-materials?f.jobPlanId=eq:{{params.id|url}}",
+                  "idField": "jobPlanRequiredMaterialId",
+                  "columns": [
+                    {
+                      "key": "materialCode",
+                      "header": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "requiredQuantity",
+                      "header": {
+                        "en": "Quantity",
+                        "fa": "مقدار"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/job-plan-remove-material",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Remove this material?",
+                            "fa": "این متریال حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "JobPlan.View"
+        }
+      }
+    },
+    "forms": {
+      "job-plan-add-material": {
+        "version": 1,
+        "title": {
+          "en": "Add a required material",
+          "fa": "افزودن ماده‌ی لازم"
+        },
+        "description": {
+          "en": "Add a required material",
+          "fa": "افزودن ماده‌ی لازم"
+        },
+        "payload": {
+          "id": "job-plan-add-material",
+          "title": {
+            "en": "Add a required material",
+            "fa": "افزودن ماده‌ی لازم"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "job-plan-add-material",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan id",
+                "fa": "شناسه‌ی طرح کار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "materialItemId",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "job-plan-materials"
+            },
+            {
+              "name": "requiredQuantity",
+              "label": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "job-plan-add-skill": {
+        "version": 1,
+        "title": {
+          "en": "Add a required skill",
+          "fa": "افزودن مهارت لازم"
+        },
+        "description": {
+          "en": "Add a required skill",
+          "fa": "افزودن مهارت لازم"
+        },
+        "payload": {
+          "id": "job-plan-add-skill",
+          "title": {
+            "en": "Add a required skill",
+            "fa": "افزودن مهارت لازم"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "job-plan-add-skill",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan id",
+                "fa": "شناسه‌ی طرح کار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "skillId",
+              "label": {
+                "en": "Skill",
+                "fa": "مهارت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "job-plan-skills"
+            },
+            {
+              "name": "minimumProficiencyLevel",
+              "label": {
+                "en": "Minimum proficiency",
+                "fa": "حداقل تسلط"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "plannedHours",
+              "label": {
+                "en": "Planned hours",
+                "fa": "ساعت برنامه‌ریزی‌شده"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      },
+      "job-plan-add-task": {
+        "version": 1,
+        "title": {
+          "en": "Add a task",
+          "fa": "افزودن مرحله"
+        },
+        "description": {
+          "en": "Add a task",
+          "fa": "افزودن مرحله"
+        },
+        "payload": {
+          "id": "job-plan-add-task",
+          "title": {
+            "en": "Add a task",
+            "fa": "افزودن مرحله"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "job-plan-add-task",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan id",
+                "fa": "شناسه‌ی طرح کار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "taskNumber",
+              "label": {
+                "en": "Task number",
+                "fa": "شماره‌ی مرحله"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "estimatedDurationMinutes",
+              "label": {
+                "en": "Minutes",
+                "fa": "دقیقه"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "job-plan-head": {
+        "version": 1,
+        "title": {
+          "en": "Job plan: Job plan",
+          "fa": "طرح کار: Job plan"
+        },
+        "description": {
+          "en": "Job plan: Job plan",
+          "fa": "طرح کار: Job plan"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "JobPlan",
+            "fields": [
+              "JobPlanNumber",
+              "Title",
+              "Scope",
+              "EstimatedDurationHours",
+              "SafetyRequirements",
+              "EquipmentClassId",
+              "PermitRequired",
+              "LOTORequired",
+              "IsActive"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentClass",
+                "entity": "EquipmentClass",
+                "foreignKey": "EquipmentClassId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "job-plan-materials": {
+        "version": 1,
+        "title": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "description": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialItem",
+            "value": "MaterialItemId",
+            "label": "{MaterialCode} {Description}",
+            "active": "IsActive",
+            "where": {
+              "IsStockItem": true
+            },
+            "orderBy": "MaterialCode"
+          }
+        }
+      },
+      "job-plan-required-materials": {
+        "version": 1,
+        "title": {
+          "en": "Job plan: required materials",
+          "fa": "طرح کار: مواد لازم"
+        },
+        "description": {
+          "en": "The materials a job plan requires, with the material code, description and required quantity",
+          "fa": "مواد لازم یک طرح کار، با کد کالا، شرح و مقدار لازم"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "JobPlanRequiredMaterial",
+            "fields": [
+              "JobPlanId",
+              "MaterialItemId",
+              "RequiredQuantity"
+            ],
+            "lookups": [
+              {
+                "name": "materialCode",
+                "entity": "MaterialItem",
+                "foreignKey": "MaterialItemId",
+                "label": "MaterialCode"
+              },
+              {
+                "name": "description",
+                "entity": "MaterialItem",
+                "foreignKey": "MaterialItemId",
+                "label": "Description"
+              }
+            ]
+          }
+        }
+      },
+      "job-plan-required-skills": {
+        "version": 1,
+        "title": {
+          "en": "Job plan: required skills",
+          "fa": "طرح کار: مهارت‌های لازم"
+        },
+        "description": {
+          "en": "The skills a job plan requires, with the minimum proficiency and the planned hours",
+          "fa": "مهارت‌های لازم یک طرح کار، با حداقل تسلط و ساعت برنامه‌ریزی‌شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "JobPlanRequiredSkill",
+            "fields": [
+              "JobPlanId",
+              "SkillId",
+              "MinimumProficiencyLevel",
+              "PlannedHours"
+            ],
+            "lookups": [
+              {
+                "name": "skill",
+                "entity": "Skill",
+                "foreignKey": "SkillId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "job-plan-tasks": {
+        "version": 1,
+        "title": {
+          "en": "Job plan: Tasks",
+          "fa": "طرح کار: Tasks"
+        },
+        "description": {
+          "en": "Job plan: Tasks",
+          "fa": "طرح کار: Tasks"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaintenanceTask",
+            "fields": [
+              "JobPlanId",
+              "TaskNumber",
+              "Title",
+              "Description",
+              "EstimatedDurationMinutes"
+            ],
+            "sort": [
+              "TaskNumber"
+            ],
+            "where": {
+              "IsActive": true
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "job-plan-add-material": {
+        "version": 1,
+        "title": {
+          "en": "Add a required material",
+          "fa": "افزودن ماده‌ی لازم"
+        },
+        "description": {
+          "en": "Add a required material",
+          "fa": "افزودن ماده‌ی لازم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "JobPlanRequiredMaterial",
+            "map": {
+              "jobPlanId": "JobPlanId",
+              "materialItemId": "MaterialItemId",
+              "requiredQuantity": "RequiredQuantity"
+            },
+            "required": [
+              "JobPlanId",
+              "MaterialItemId",
+              "RequiredQuantity"
+            ],
+            "deny": [
+              {
+                "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0",
+                "message": {
+                  "en": "The quantity must be greater than zero.",
+                  "fa": "مقدار باید بزرگ‌تر از صفر باشد."
+                }
+              }
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "JobPlanId",
+                  "MaterialItemId"
+                ],
+                "message": {
+                  "en": "This material is already added.",
+                  "fa": "این متریال قبلاً اضافه شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The material was added.",
+            "fa": "ماده افزوده شد."
+          },
+          "redirect": "/JobPlan/Details/{jobPlanId}"
+        }
+      },
+      "job-plan-add-skill": {
+        "version": 1,
+        "title": {
+          "en": "Add a required skill",
+          "fa": "افزودن مهارت لازم"
+        },
+        "description": {
+          "en": "Add a required skill",
+          "fa": "افزودن مهارت لازم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "JobPlanRequiredSkill",
+            "map": {
+              "jobPlanId": "JobPlanId",
+              "skillId": "SkillId",
+              "minimumProficiencyLevel": "MinimumProficiencyLevel",
+              "plannedHours": "PlannedHours"
+            },
+            "required": [
+              "JobPlanId",
+              "SkillId"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "JobPlanId",
+                  "SkillId"
+                ],
+                "message": {
+                  "en": "This skill is already added.",
+                  "fa": "این مهارت قبلاً اضافه شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The skill was added.",
+            "fa": "مهارت افزوده شد."
+          },
+          "redirect": "/JobPlan/Details/{jobPlanId}"
+        }
+      },
+      "job-plan-add-task": {
+        "version": 1,
+        "title": {
+          "en": "Add a task",
+          "fa": "افزودن مرحله"
+        },
+        "description": {
+          "en": "Add a task",
+          "fa": "افزودن مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MaintenanceTask",
+            "map": {
+              "jobPlanId": "JobPlanId",
+              "taskNumber": "TaskNumber",
+              "title": "Title",
+              "description": "Description",
+              "estimatedDurationMinutes": "EstimatedDurationMinutes"
+            },
+            "required": [
+              "JobPlanId",
+              "TaskNumber",
+              "Title"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "JobPlanId",
+                  "TaskNumber"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This task number is already used in this job plan.",
+                  "fa": "این شماره‌ی مرحله در این طرح کار قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The task was added.",
+            "fa": "مرحله افزوده شد."
+          },
+          "redirect": "/JobPlan/Details/{jobPlanId}"
+        }
+      },
+      "job-plan-remove-material": {
+        "version": 1,
+        "title": {
+          "en": "Remove a required material",
+          "fa": "حذف ماده‌ی لازم"
+        },
+        "description": {
+          "en": "Remove a required material",
+          "fa": "حذف ماده‌ی لازم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "JobPlanRequiredMaterial"
+          },
+          "success": {
+            "en": "The material was removed.",
+            "fa": "ماده حذف شد."
+          }
+        }
+      },
+      "job-plan-remove-skill": {
+        "version": 1,
+        "title": {
+          "en": "Remove a required skill",
+          "fa": "حذف مهارت لازم"
+        },
+        "description": {
+          "en": "Remove a required skill",
+          "fa": "حذف مهارت لازم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "JobPlanRequiredSkill"
+          },
+          "success": {
+            "en": "The skill was removed.",
+            "fa": "مهارت حذف شد."
+          }
+        }
+      },
+      "job-plan-remove-task": {
+        "version": 1,
+        "title": {
+          "en": "Remove a task",
+          "fa": "حذف مرحله"
+        },
+        "description": {
+          "en": "Remove a task",
+          "fa": "حذف مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "MaintenanceTask",
+            "deactivate": "IsActive"
+          },
+          "success": {
+            "en": "The task was removed.",
+            "fa": "مرحله حذف شد."
+          }
+        }
+      }
+    }
+  }
+}

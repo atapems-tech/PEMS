@@ -1,0 +1,344 @@
+{
+  "kind": "screen",
+  "key": "core.contracts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contracts",
+    "fa": "قراردادها"
+  },
+  "description": {
+    "en": "Contracts with their status and value (page definition)",
+    "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "contracts",
+      "origin": {
+        "kind": "page",
+        "key": "contracts"
+      }
+    },
+    "pages": {
+      "contracts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts",
+          "fa": "قراردادها"
+        },
+        "description": {
+          "en": "Contracts with their status and value (page definition)",
+          "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "contracts",
+          "regions": {
+            "content": [
+              {
+                "id": "contracts",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "contracts",
+                  "url": "/d/contract-list",
+                  "idField": "contractId",
+                  "columns": [
+                    {
+                      "key": "contractNo",
+                      "header": {
+                        "en": "Contract no",
+                        "fa": "شماره قرارداد"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "project",
+                      "width": 180
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 200
+                    },
+                    {
+                      "key": "contractValue",
+                      "header": {
+                        "en": "Value",
+                        "fa": "مبلغ"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "currency",
+                      "header": {
+                        "en": "Currency",
+                        "fa": "ارز"
+                      },
+                      "width": 70
+                    },
+                    {
+                      "key": "startDate",
+                      "header": {
+                        "en": "Start",
+                        "fa": "شروع"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "endDate",
+                      "header": {
+                        "en": "End",
+                        "fa": "پایان"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "status",
+                      "width": 120,
+                      "type": "badge",
+                      "tones": {
+                        "Signed": "success",
+                        "Effective": "success",
+                        "Completed": "info",
+                        "Closed": "info",
+                        "UnderReview": "warning",
+                        "Terminated": "danger",
+                        "Cancelled": "danger",
+                        "Draft": "neutral",
+                        "Approved": "neutral",
+                        "Rejected": "neutral",
+                        "Pending": "neutral"
+                      }
+                    },
+                    {
+                      "key": "purchaseOrdersCount",
+                      "header": {
+                        "en": "POs",
+                        "fa": "سفارش"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "requiresInspection",
+                      "header": {
+                        "en": "Inspection",
+                        "fa": "بازرسی"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/contract-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "pageSize": 25,
+                  "height": 520,
+                  "viewsKey": "contracts",
+                  "newUrl": "/f/contract-create",
+                  "newLabel": {
+                    "en": "New contract",
+                    "fa": "قرارداد جدید"
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "Contracts.View"
+        }
+      }
+    },
+    "forms": {
+      "contract-create": {
+        "version": 1,
+        "title": {
+          "en": "New contract",
+          "fa": "قرارداد جدید"
+        },
+        "description": {
+          "en": "Create a contract",
+          "fa": "ایجاد قرارداد"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "contract-create",
+          "title": {
+            "en": "New contract",
+            "fa": "قرارداد جدید"
+          },
+          "actionKey": "contract-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "permission": "Contracts.Create",
+          "fields": [
+            {
+              "name": "contractNo",
+              "label": {
+                "en": "Contract number",
+                "fa": "شماره قرارداد"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The contract number is required.",
+                  "fa": "شماره قرارداد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "optionsFrom": "report-projects",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The project is required.",
+                  "fa": "پروژه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "irn-vendors",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The vendor is required.",
+                  "fa": "فروشنده الزامی است."
+                }
+              }
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "scope",
+              "label": {
+                "en": "Scope of work",
+                "fa": "محدوده‌ی کار"
+              },
+              "kind": "textArea",
+              "maxLength": 4000
+            },
+            {
+              "name": "requiresInspection",
+              "label": {
+                "en": "Requires inspection",
+                "fa": "نیازمند بازرسی"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "contract-list": {
+        "version": 1,
+        "title": {
+          "en": "Contracts",
+          "fa": "قراردادها"
+        },
+        "description": {
+          "en": "Contracts",
+          "fa": "قراردادها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ContractPage",
+            "action": "List"
+          }
+        }
+      }
+    },
+    "actions": {
+      "contract-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a contract",
+          "fa": "ایجاد قرارداد"
+        },
+        "description": {
+          "en": "Create a contract with its creator event",
+          "fa": "ایجاد قرارداد همراه با رویداد ایجادکننده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ContractPage",
+            "action": "Create",
+            "args": {
+              "contractNo": "field:contractNo",
+              "projectId": "field:projectId",
+              "vendorId": "field:vendorId",
+              "scope": "field:scope",
+              "value": "field:value",
+              "startDate": "field:startDate",
+              "endDate": "field:endDate",
+              "requiresInspection": "field:requiresInspection",
+              "userId": "context:userId",
+              "ip": "context:ip"
+            }
+          },
+          "success": {
+            "en": "Contract created successfully.",
+            "fa": "قرارداد با موفقیت ایجاد شد."
+          },
+          "redirect": "/p/contract-details?id={result}"
+        }
+      }
+    }
+  }
+}

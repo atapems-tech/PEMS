@@ -1,0 +1,564 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات استراتژی",
+    "en": "Strategy settings"
+  },
+  "description": {
+    "fa": "جدول تنظیمات استراتژی",
+    "en": "Table of strategy settings records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "settings",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "corp-strategy-settings"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-settings",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "mandatoryTotal",
+        "type": "number",
+        "title": {
+          "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+          "en": "Total score for a mandatory notice"
+        },
+        "required": true,
+        "min": 7,
+        "max": 21
+      },
+      {
+        "name": "mandatoryShare",
+        "type": "decimal",
+        "title": {
+          "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+          "en": "Scorecard share for a mandatory notice (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "watchTotal",
+        "type": "number",
+        "title": {
+          "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+          "en": "Total score for watch"
+        },
+        "required": true,
+        "min": 7,
+        "max": 21
+      },
+      {
+        "name": "achievedThreshold",
+        "type": "decimal",
+        "title": {
+          "fa": "آستانه‌ی تحقق (درصد)",
+          "en": "Achieved from (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "required": true,
+        "min": 0,
+        "max": 120
+      },
+      {
+        "name": "nearThreshold",
+        "type": "decimal",
+        "title": {
+          "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+          "en": "Near target from (%); under it a corrective action"
+        },
+        "precision": 5,
+        "scale": 2,
+        "required": true,
+        "min": 0,
+        "max": 120
+      },
+      {
+        "name": "swotAlpha",
+        "type": "decimal",
+        "title": {
+          "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
+          "en": "Share of SWOT importance in the computed weight (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "default": 50
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-settings": {
+        "version": 1,
+        "title": {
+          "fa": "تنظیمات استراتژی",
+          "en": "Strategy settings"
+        },
+        "description": {
+          "fa": "فهرست تنظیمات استراتژی (تعریف صفحه)",
+          "en": "Strategy settings list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-settings",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-settings-grid",
+            "viewsKey": "corp-strategy-settings",
+            "columns": [
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "width": 160
+              },
+              {
+                "key": "mandatoryTotal",
+                "header": {
+                  "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+                  "en": "Total score for a mandatory notice"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "mandatoryShare",
+                "header": {
+                  "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+                  "en": "Scorecard share for a mandatory notice (%)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "watchTotal",
+                "header": {
+                  "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+                  "en": "Total score for watch"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "achievedThreshold",
+                "header": {
+                  "fa": "آستانه‌ی تحقق (درصد)",
+                  "en": "Achieved from (%)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "nearThreshold",
+                "header": {
+                  "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+                  "en": "Near target from (%); under it a corrective action"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "swotAlpha",
+                "header": {
+                  "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
+                  "en": "Share of SWOT importance in the computed weight (%)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-settings-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-settings/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-settings-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-settings",
+            "newLabel": {
+              "fa": "تنظیمات استراتژی جدید",
+              "en": "New strategy settings"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات تنظیمات استراتژی",
+              "en": "Strategy settings: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-settings-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-settings-record",
+                      "fields": [
+                        {
+                          "key": "title",
+                          "label": {
+                            "fa": "عنوان (انگلیسی)",
+                            "en": "Title (English)"
+                          }
+                        },
+                        {
+                          "key": "titleFa",
+                          "label": {
+                            "fa": "عنوان (فارسی)",
+                            "en": "Title (Persian)"
+                          }
+                        },
+                        {
+                          "key": "mandatoryTotal",
+                          "label": {
+                            "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+                            "en": "Total score for a mandatory notice"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "mandatoryShare",
+                          "label": {
+                            "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+                            "en": "Scorecard share for a mandatory notice (%)"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "watchTotal",
+                          "label": {
+                            "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+                            "en": "Total score for watch"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "achievedThreshold",
+                          "label": {
+                            "fa": "آستانه‌ی تحقق (درصد)",
+                            "en": "Achieved from (%)"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "nearThreshold",
+                          "label": {
+                            "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+                            "en": "Near target from (%); under it a corrective action"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "swotAlpha",
+                          "label": {
+                            "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
+                            "en": "Share of SWOT importance in the computed weight (%)"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-settings-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-settings/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-settings",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-settings": {
+        "version": 1,
+        "title": {
+          "fa": "تنظیمات استراتژی جدید",
+          "en": "New strategy settings"
+        },
+        "description": {
+          "en": "New strategy settings / Edit: Strategy settings (one form, create and edit modes)",
+          "fa": "تنظیمات استراتژی جدید / ویرایش: تنظیمات استراتژی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-settings",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "mandatoryTotal",
+              "label": {
+                "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+                "en": "Total score for a mandatory notice"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 7,
+              "max": 21
+            },
+            {
+              "name": "mandatoryShare",
+              "label": {
+                "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+                "en": "Scorecard share for a mandatory notice (%)"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "watchTotal",
+              "label": {
+                "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+                "en": "Total score for watch"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 7,
+              "max": 21
+            },
+            {
+              "name": "achievedThreshold",
+              "label": {
+                "fa": "آستانه‌ی تحقق (درصد)",
+                "en": "Achieved from (%)"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 120
+            },
+            {
+              "name": "nearThreshold",
+              "label": {
+                "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+                "en": "Near target from (%); under it a corrective action"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 120
+            },
+            {
+              "name": "swotAlpha",
+              "label": {
+                "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
+                "en": "Share of SWOT importance in the computed weight (%)"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 100
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "تنظیمات استراتژی جدید",
+                "en": "New strategy settings"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-settings-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: تنظیمات استراتژی",
+                "en": "Edit: Strategy settings"
+              },
+              "actionKey": "corp-strategy-settings-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-settings-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های تنظیمات استراتژی",
+          "en": "Strategy settings rows"
+        },
+        "description": {
+          "fa": "خواندن جدول تنظیمات استراتژی",
+          "en": "Reads the strategy settings table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-settings",
+            "fields": [
+              "title",
+              "titleFa",
+              "mandatoryTotal",
+              "mandatoryShare",
+              "watchTotal",
+              "achievedThreshold",
+              "nearThreshold",
+              "swotAlpha",
+              "isActive"
+            ],
+            "search": [
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "title"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

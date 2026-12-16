@@ -48,7 +48,7 @@ internal static class OverlayTagHelper
 }
 
 /// <summary>
-/// MVC facade for the modal frame: <c>&lt;pems-modal id="x" size="large" tabindex="-1"&gt;&lt;form&gt;header, body, footer&lt;/form&gt;&lt;/pems-modal&gt;</c> writes
+/// MVC facade for the modal frame: <c>&lt;pems-modal id="x" size="lg" tabindex="-1"&gt;&lt;form&gt;header, body, footer&lt;/form&gt;&lt;/pems-modal&gt;</c> writes
 /// <c>modal fade</c>, the dialog (<c>modal-dialog modal-lg</c>) and <c>modal-content</c> around the page's own markup; id, tabindex, aria-* and data-* stay on the modal.
 /// </summary>
 [HtmlTargetElement("pems-modal")]
@@ -56,7 +56,7 @@ internal static class OverlayTagHelper
 public sealed class PemsModalTagHelper(IPemsComponentRenderer renderer) : TagHelper
 {
     /// <summary>small, medium (default), large or extralarge.</summary>
-    [HtmlAttributeName("size")] public string Size { get; set; } = "medium";
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     /// <summary>Extra classes on the dialog (modal-dialog-scrollable, modal-dialog-centered).</summary>
     [HtmlAttributeName("dialog-css")] public string? DialogCss { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
@@ -69,8 +69,8 @@ public sealed class PemsModalTagHelper(IPemsComponentRenderer renderer) : TagHel
         {
             [nameof(PemsModal.Options)] = new ModalOptions
             {
-                Id = id, Title = "", CloseLabel = "", Frame = true, Size = Enum.Parse<OverlaySize>(Size, ignoreCase: true),
-                DialogCssClass = DialogCss, CssClass = Css, Attributes = rest
+                Id = id, Title = "", CloseLabel = "", Frame = true, Size = ComponentSize.ParseOverlay(Size),
+                DialogCssClass = DialogCss, Css = Css, Attributes = rest
             },
             [nameof(PemsModal.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
@@ -94,7 +94,7 @@ public sealed class PemsOffcanvasTagHelper(IPemsComponentRenderer renderer) : Ta
         {
             [nameof(PemsDrawer.Options)] = new DrawerOptions
             {
-                Id = id, Title = "", CloseLabel = "", Frame = true, Side = Enum.Parse<DrawerSide>(Side, ignoreCase: true), CssClass = Css, Attributes = rest
+                Id = id, Title = "", CloseLabel = "", Frame = true, Side = Enum.Parse<DrawerSide>(Side, ignoreCase: true), Css = Css, Attributes = rest
             },
             [nameof(PemsDrawer.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
@@ -120,7 +120,7 @@ public sealed class PemsModalHeaderTagHelper(IPemsComponentRenderer renderer) : 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsModalHeader>(renderer, output, new ModalHeaderOptions { Level = Level, TitleCss = TitleCss, TitleId = TitleId, Close = Close, CloseLabel = CloseLabel, CloseCss = CloseCss, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsModalHeader>(renderer, output, new ModalHeaderOptions { Level = Level, TitleCss = TitleCss, TitleId = TitleId, Close = Close, CloseLabel = CloseLabel, CloseCss = CloseCss, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -134,7 +134,7 @@ public sealed class PemsModalBodyTagHelper(IPemsComponentRenderer renderer) : Ta
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsModalBody>(renderer, output, new ModalBodyOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsModalBody>(renderer, output, new ModalBodyOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -148,6 +148,6 @@ public sealed class PemsModalFooterTagHelper(IPemsComponentRenderer renderer) : 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsModalFooter>(renderer, output, new ModalFooterOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsModalFooter>(renderer, output, new ModalFooterOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }

@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("tab", Category = "navigation", Icon = "bi-segmented-nav")]
-<li class="nav-item" role="presentation">@FrameMarkup.Element("button", Css, Options.PageClass, Attrs, ChildContent, Options.Disabled)</li>
+<li class="nav-item" role="presentation">@FrameMarkup.Element("button", Css, Attrs, ChildContent, Options.Disabled)</li>
 @code {
     [Parameter, EditorRequired] public TabOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

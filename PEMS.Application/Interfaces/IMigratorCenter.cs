@@ -1,11 +1,15 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>What the migrator center answers: <c>Succeeded</c> and a <c>Message</c> in plain words (shown by the action that ran the operation).</summary>
-public sealed record MigratorResult(bool Succeeded, string Message);
+/// <summary>
+/// What the migrator center answers: <c>Succeeded</c> and a <c>Message</c> in plain words (shown by the action that ran the operation); <c>MessageFa</c>, when given, is the Persian text of the
+/// same message (SCRUM-1272), and the English one is shown in Persian otherwise.
+/// </summary>
+public sealed record MigratorResult(bool Succeeded, string Message, string? MessageFa = null);
 
 /// <summary>
 /// The migrator center (SCRUM-582, 814) as operations of stored pages: upload a signed package and see what the migrator would do with it (inspect, read only), then run it with a confirmation (an install on an empty
-/// database, an update with the migrations and shipped definitions, or a feed through the entity write actions); every run is recorded with the package hash, the backup point and the result. The package format and the detector are <c>MigrationPackage</c> (SCRUM-581); the trusted vendor keys are the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the repository.
+/// database, an update with the migrations, a feed through the entity write actions, or a definitions package); every run is recorded with the package hash, the backup point and the result. SCRUM-1272: the
+/// definitions of any package are imported as drafts into the runner's open change set (through IDefinitionPackages), so they are checked and published there; nothing here publishes a definition. The package format and the detector are <c>MigrationPackage</c> (SCRUM-581); the trusted vendor keys are the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the repository.
 /// </summary>
 public interface IMigratorCenter
 {

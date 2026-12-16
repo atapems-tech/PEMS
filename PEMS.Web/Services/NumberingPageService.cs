@@ -7,6 +7,8 @@ namespace PEMS.Web.Services;
 
 public sealed class NumberingPageService(INumberingSchemeService schemes, IVDRService vdr, IVdrDocumentNumberingService vdrNumbers, PEMSDbContext context) : INumberingPageService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     public async Task<List<NumberingSchemeView>> SchemesAsync() => (await schemes.GetAllAsync()).ToList();
 
     public async Task<List<NumberingSchemeFormRowDto>> SchemeOfAsync(string documentType)
@@ -50,7 +52,7 @@ public sealed class NumberingPageService(INumberingSchemeService schemes, IVDRSe
             item.DocumentNumber = number;
             item.DocumentNo = number;
             await context.SaveChangesAsync();
-            return new NumberingActionResult(true, $"شماره‌ی رسمی مدرک ساخته شد: {number}");
+            return new NumberingActionResult(true, T($"شماره‌ی رسمی مدرک ساخته شد: {number}", $"The official document number was created: {number}"));
         }
         catch (InvalidOperationException ex) { return new NumberingActionResult(false, ex.Message); }
     }
@@ -68,7 +70,7 @@ public sealed class NumberingPageService(INumberingSchemeService schemes, IVDRSe
             var number = await vdrNumbers.GenerateVendorNumberAsync(vdrItemId);
             item.VendorFormatDocumentNumber = number;
             await context.SaveChangesAsync();
-            return new NumberingActionResult(true, $"شماره‌ی فرمت Vendor ساخته شد: {number}");
+            return new NumberingActionResult(true, T($"شماره‌ی فرمت Vendor ساخته شد: {number}", $"The vendor-format number was created: {number}"));
         }
         catch (InvalidOperationException ex) { return new NumberingActionResult(false, ex.Message); }
     }

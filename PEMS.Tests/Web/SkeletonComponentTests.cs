@@ -107,16 +107,9 @@ public class SkeletonComponentTests
         Assert.DoesNotContain("textContent = T.loading", text);
     }
 
-    [Fact]
-    public void WaveS1_HelpDrawer_StartsWithTheSkeleton() =>
-        Assert.Contains("<pems-skeleton kind=\"card\"", File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_ContextualHelpDrawer.cshtml")));
+    // B12 (SCRUM-1172): the help drawer starting with the card skeleton is tested on the help-drawer component (PEMS.UI.Tests/HelpComponentTests).
 
-    [Theory]
-    [InlineData("wwwroot/js/pems-cartable.js", "PemsSkeleton.show(waitTd, \"table\", { rows: 2, cols: 3 })")]
-    [InlineData("wwwroot/js/pems-part-catalogue-dedup.js", "PemsSkeleton.show(out, 'text'")]
-    [InlineData("wwwroot/js/pems-part-catalogue.js", "PemsSkeleton.show(tcLong, 'text'")]
-    public void WaveS2_PanelsThatLoadContent_ShowTheSkeleton(string file, string call) =>
-        Assert.Contains(call, File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", file)));
+    // B12 (SCRUM-1178): the wave S2 panels (cartable, part catalogue and its duplicate check) were per-screen scripts no page loaded; they are deleted.
 
     private static string RepoRoot()
     {

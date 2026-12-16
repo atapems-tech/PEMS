@@ -14,6 +14,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class NumberingService : INumberingService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     private sealed record Config(string Prefix, int PadWidth, bool IncludeScope, Func<string> DefaultScope);
@@ -94,7 +96,7 @@ public class NumberingService : INumberingService
             return await NextFromSchemeAsync(scheme, NumberingContext.Empty);
 
         if (!Defaults.TryGetValue(documentType, out var config))
-            throw new InvalidOperationException($"نوع سند '{documentType}' برای NumberingService تعریف نشده است.");
+            throw new InvalidOperationException(T($"نوع سند '{documentType}' برای NumberingService تعریف نشده است.", $"The document type '{documentType}' is not defined for the numbering service."));
 
         var scope = string.IsNullOrWhiteSpace(scopeKey) ? config.DefaultScope() : scopeKey;
 
@@ -152,7 +154,7 @@ public class NumberingService : INumberingService
             if (!await NumberExistsAsync(scheme.DocumentType, number))
                 return number;
         }
-        throw new InvalidOperationException($"شماره‌گذاری {scheme.DocumentType}: پس از {MaxSkips} تلاش شماره‌ی آزاد پیدا نشد؛ الگو را بررسی کنید.");
+        throw new InvalidOperationException(T($"شماره‌گذاری {scheme.DocumentType}: پس از {MaxSkips} تلاش شماره‌ی آزاد پیدا نشد؛ الگو را بررسی کنید.", $"Numbering {scheme.DocumentType}: no free number was found after {MaxSkips} attempts; check the pattern."));
     }
 
     private const int MaxSkips = 500;
@@ -241,7 +243,7 @@ public class NumberingService : INumberingService
             }
         }
 
-        throw new InvalidOperationException($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.");
+        throw new InvalidOperationException(T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.", $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

@@ -12,7 +12,9 @@ public sealed record ProductionRecipeDto(
     string BaseOutputUnit,
     bool IsActive,
     string? Notes,
-    int ItemCount);
+    int ItemCount,
+    int? ProductionProductId = null,
+    string? CatalogProduct = null);
 
 public sealed record ProductionRecipeItemDto(
     int ProductionRecipeItemId,
@@ -45,7 +47,8 @@ public sealed record CreateProductionRecipeInput(
     string ManufacturingMode,
     decimal BaseOutputQuantity,
     string BaseOutputUnit,
-    string? Notes);
+    string? Notes,
+    int? ProductionProductId = null);
 
 public sealed record AddProductionRecipeItemInput(
     int ProductionRecipeId,
@@ -63,7 +66,6 @@ public interface IProductionRecipeService
 {
     Task<List<ProductionRecipeDto>> ListAsync(CancellationToken ct = default);
     Task<ProductionRecipeDto?> GetByIdAsync(int id, CancellationToken ct = default);
-    Task<List<ProductionRecipeItemDto>> GetItemsAsync(int recipeId, CancellationToken ct = default);
     Task<ProductionRecipeDto> CreateAsync(CreateProductionRecipeInput input, CancellationToken ct = default);
     Task<ProductionRecipeItemDto> AddItemAsync(AddProductionRecipeItemInput input, CancellationToken ct = default);
     Task<List<ProductionRequirementRowDto>> CalculateRequirementsAsync(int recipeId, decimal targetOutputQuantity, CancellationToken ct = default);

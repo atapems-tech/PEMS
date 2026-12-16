@@ -10,7 +10,7 @@ public sealed class NavigationVisibilityDefinitionsTests
 {
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
 
-    private static JsonNode Shipped(string kind, string key) => JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+    private static JsonNode Shipped(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     [Fact]
     public void The_operations_are_for_administrators_and_the_shipped_sources_validate()

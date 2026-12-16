@@ -1,0 +1,259 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.macro-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف کلان",
+    "en": "Macro goal"
+  },
+  "description": {
+    "fa": "جدول هدف کلان",
+    "en": "Table of macro goal records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "macro-goal",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "corp-strategy-macro-goal"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-macro-goal",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "perspective",
+        "type": "lookup",
+        "title": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "target": "corp-strategy-perspective",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "startYear",
+        "type": "number",
+        "title": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        }
+      },
+      {
+        "name": "endYear",
+        "type": "number",
+        "title": {
+          "fa": "سال پایان",
+          "en": "End year"
+        }
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "forms": {
+      "corp-strategy-macro-goal": {
+        "version": 1,
+        "title": {
+          "fa": "هدف کلان جدید",
+          "en": "New macro goal"
+        },
+        "description": {
+          "en": "New macro goal / Edit: Macro goal (one form, create and edit modes)",
+          "fa": "هدف کلان جدید / ویرایش: هدف کلان (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-macro-goal",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 10
+            },
+            {
+              "name": "perspective",
+              "label": {
+                "fa": "منظر",
+                "en": "Perspective"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-perspective-options",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "startYear",
+              "label": {
+                "fa": "سال شروع",
+                "en": "Start year"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "endYear",
+              "label": {
+                "fa": "سال پایان",
+                "en": "End year"
+              },
+              "kind": "number"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "هدف کلان جدید",
+                "en": "New macro goal"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-macro-goal-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: هدف کلان",
+                "en": "Edit: Macro goal"
+              },
+              "actionKey": "corp-strategy-macro-goal-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-macro-goal-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های هدف کلان",
+          "en": "Macro goal rows"
+        },
+        "description": {
+          "fa": "خواندن جدول هدف کلان",
+          "en": "Reads the macro goal table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-macro-goal",
+            "fields": [
+              "code",
+              "perspective",
+              "title",
+              "titleFa",
+              "startYear",
+              "endYear",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "code"
+            ],
+            "lookups": [
+              {
+                "name": "perspectiveName",
+                "field": "perspective",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

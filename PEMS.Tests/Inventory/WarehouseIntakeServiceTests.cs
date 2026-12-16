@@ -205,6 +205,24 @@ public class WarehouseIntakeServiceTests
     }
 
     [Fact]
+    public async Task A_repeated_submit_after_the_demand_is_covered_is_refused_and_writes_no_second_requisition()
+    {
+        // SCRUM-588 (WH-01): the coverage is read again under the lock, so a replayed or double-clicked submit never covers more than the demand
+        var e = await NewAsync();
+        var (wo, line1, _) = await WoAsync(e);
+        var q = new Dictionary<int, decimal> { [line1] = 8 };
+
+        var first = await e.Service.SourceAsync(wo.WorkOrderId, e.Wh, q, Storekeeper);
+        var again = await e.Service.SourceAsync(wo.WorkOrderId, e.Wh2, q, Storekeeper);
+
+        Assert.True(first.Success, first.Error);
+        Assert.False(again.Success);
+        Assert.Equal("Whi_Err_Quantity", again.Error);
+        Assert.Single(e.Db.StoreRequisitions);
+        Assert.Equal(8m, e.Db.StoreRequisitionLines.Where(l => l.WorkOrderMaterialId == line1).Sum(l => l.RequestedQuantity));
+    }
+
+    [Fact]
     public async Task A_direct_purchase_line_cannot_be_sourced_from_a_warehouse()
     {
         var e = await NewAsync();

@@ -1,0 +1,46 @@
+{
+  "kind": "page",
+  "key": "rehearsal-767",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Release rehearsal",
+    "fa": "تمرین انتشار"
+  },
+  "description": {
+    "en": "Synthetic page of the SCRUM-767 release rehearsal.",
+    "fa": "صفحه آزمایشی تمرین انتشار SCRUM-767."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "rehearsal-767",
+    "regions": {
+      "content": [
+        {
+          "id": "text",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "text",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Release rehearsal",
+                  "fa": "تمرین انتشار"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Synthetic page. Step 1 of the SCRUM-767 rehearsal shipped it. The form is at /f/rehearsal-767-note.",
+                  "fa": "صفحه آزمایشی. گام ۱ تمرین SCRUM-767 آن را فرستاد. فرم در نشانی /f/rehearsal-767-note است."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

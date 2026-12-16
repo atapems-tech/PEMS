@@ -7,11 +7,10 @@ public sealed class EngineeringDocumentsDefinitionTests
     [Fact]
     public void Engineering_documents_page_has_a_real_grid_contract()
     {
-        var path = FindRepoFile(Path.Combine("PEMS.Persistence", "Definitions", "System", "page", "core", "eng-docs.json"));
-        var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var root = PEMS.Tests.TestSupport.ShippedDefinitions.Load("page", "eng-docs");   // SCRUM-1313: its own file or its container
         var content = root["payload"]!["regions"]!["content"]!.AsArray();
         var list = content.First(x => (string?)x!["id"] == "list")!.AsObject();
-        var options = list["options"]!.AsObject();
+        var options = list.Opts().AsObject();
         var columns = options["columns"]!.AsArray().Select(x => x!.AsObject()).ToList();
 
         Assert.Equal("def:entity-list", (string?)list["component"]);
@@ -28,9 +27,9 @@ public sealed class EngineeringDocumentsDefinitionTests
         Assert.Contains(columns, c => (string?)c["key"] == "delayDays");
         Assert.Contains(columns, c => (string?)c["key"] == "created");
         Assert.Contains(columns, c => (string?)c["key"] == "_actions");
-        Assert.DoesNotContain(columns, c => c["header"] is null);
+        Assert.DoesNotContain(columns, c => c["header"] is null && PEMS.UI.Abstractions.DefaultTexts.ColumnHeader((string?)c["key"], (string?)c["type"]) is null);   // SCRUM-1247: a standard header may be left out
 
-        var nav = content.First(x => (string?)x!["id"] == "nav")!["options"]!["blocks"]!.AsArray();
+        var nav = content.First(x => (string?)x!["id"] == "nav")!.Opts()["blocks"]!.AsArray();
         Assert.Contains(nav, x => (string?)x!["href"] == "/p/eng-docs");
     }
 

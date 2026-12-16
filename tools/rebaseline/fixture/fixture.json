@@ -1,0 +1,142 @@
+{
+  "version": "rb-fixture-4",
+  "note": "One shared fixture for the reference (PEMS_AUDIT_OLD) and current (PEMS_AUDIT_REBASE) audit databases, so both sides show the same records. Ids from 9001 stay clear of seeded rows. Only columns that exist in the target database are written; a required column the row does not name gets a neutral default. Re-running is safe: a row whose key exists is skipped.",
+  "steps": [
+    { "table": "Employees", "key": "EmployeeId", "rows": [
+      { "EmployeeId": 9001, "FirstName": "Sara", "LastName": "Ahmadi", "PersonnelCode": "RB-9001", "DepartmentId": 1, "DisciplineId": 2, "IsActive": true },
+      { "EmployeeId": 9002, "FirstName": "Reza", "LastName": "Karimi", "PersonnelCode": "RB-9002", "DepartmentId": 1, "DisciplineId": 3, "IsActive": true },
+      { "EmployeeId": 9003, "FirstName": "Mina", "LastName": "Rahimi", "PersonnelCode": "RB-9003", "DepartmentId": 1, "DisciplineId": 4, "IsActive": true },
+      { "EmployeeId": 9004, "FirstName": "Ali", "LastName": "Moradi", "PersonnelCode": "RB-9004", "DepartmentId": 2, "DisciplineId": 2, "IsActive": true },
+      { "EmployeeId": 9005, "FirstName": "Neda", "LastName": "Hosseini", "PersonnelCode": "RB-9005", "DepartmentId": 3, "DisciplineId": 3, "IsActive": true },
+      { "EmployeeId": 9006, "FirstName": "Kian", "LastName": "Jafari", "PersonnelCode": "RB-9006", "DepartmentId": 1, "DisciplineId": 1, "IsActive": true }
+    ] },
+    { "update": "AspNetUsers", "set": { "EmployeeId": 9001 }, "where": "UserName = 'admin' AND EmployeeId IS NULL" },
+    { "update": "AspNetUsers", "set": { "MustChangePassword": false }, "where": "UserName = 'admin'" },
+    { "table": "Vendors", "key": "VendorId", "rows": [
+      { "VendorId": 9001, "Name": "Pars Pump Co", "RiskLevel": "Low", "IsActive": true },
+      { "VendorId": 9002, "Name": "Kavir Valves", "RiskLevel": "Medium", "IsActive": true },
+      { "VendorId": 9003, "Name": "Sepahan Electric", "RiskLevel": "High", "IsActive": true }
+    ] },
+    { "table": "FunctionalLocations", "key": "FunctionalLocationId", "rows": [
+      { "FunctionalLocationId": 9001, "Code": "RB-PLANT", "Name": "Fixture plant", "IsActive": true },
+      { "FunctionalLocationId": 9002, "Code": "RB-PLANT-U100", "Name": "Unit 100", "ParentId": 9001, "IsActive": true },
+      { "FunctionalLocationId": 9003, "Code": "RB-PLANT-U200", "Name": "Unit 200", "ParentId": 9001, "IsActive": true }
+    ] },
+    { "table": "Equipments", "key": "EquipmentId", "rows": [
+      { "EquipmentId": 9001, "TagNumber": "RB-P-101A", "Name": "Feed pump A", "EquipmentType": "Pump", "ProjectId": 1, "DisciplineId": 2, "Status": "Active", "FunctionalLocationId": 9002, "IsActive": true },
+      { "EquipmentId": 9002, "TagNumber": "RB-P-101B", "Name": "Feed pump B", "EquipmentType": "Pump", "ProjectId": 1, "DisciplineId": 2, "Status": "Active", "FunctionalLocationId": 9002, "IsActive": true },
+      { "EquipmentId": 9003, "TagNumber": "RB-V-201", "Name": "Control valve", "EquipmentType": "Valve", "ProjectId": 1, "DisciplineId": 4, "Status": "Active", "FunctionalLocationId": 9003, "IsActive": true },
+      { "EquipmentId": 9004, "TagNumber": "RB-M-301", "Name": "Main motor", "EquipmentType": "Motor", "ProjectId": 1, "DisciplineId": 3, "Status": "Active", "FunctionalLocationId": 9003, "IsActive": true },
+      { "EquipmentId": 9005, "TagNumber": "RB-E-401", "Name": "Heat exchanger", "EquipmentType": "Exchanger", "ProjectId": 1, "DisciplineId": 2, "Status": "Maintenance", "FunctionalLocationId": 9002, "IsActive": true },
+      { "EquipmentId": 9006, "TagNumber": "RB-C-501", "Name": "Air compressor", "EquipmentType": "Compressor", "ProjectId": 1, "DisciplineId": 2, "Status": "Inactive", "FunctionalLocationId": 9003, "IsActive": true }
+    ] },
+    { "table": "Instruments", "key": "InstrumentId", "rows": [
+      { "InstrumentId": 9001, "EquipmentId": 9001, "InstrumentType": "Pressure transmitter", "IsActive": true },
+      { "InstrumentId": 9002, "EquipmentId": 9003, "InstrumentType": "Positioner", "IsActive": true }
+    ] },
+    { "table": "PurchaseOrders", "key": "PoId", "rows": [
+      { "PoId": 9001, "PoNumber": "RB-PO-001", "ProjectId": 1, "VendorId": 9001, "Status": "Issued", "IsActive": true },
+      { "PoId": 9002, "PoNumber": "RB-PO-002", "ProjectId": 1, "VendorId": 9002, "Status": "Draft", "IsActive": true }
+    ] },
+    { "table": "Contracts", "key": "ContractId", "rows": [
+      { "ContractId": 9001, "ContractNo": "RB-CT-001", "ScopeOfWork": "Fixture maintenance contract", "ProjectId": 1, "VendorId": 9003, "Status": "Active", "IsActive": true }
+    ] },
+    { "table": "MaterialRequisitions", "key": "MRId", "rows": [
+      { "MRId": 9001, "MRNumber": "RB-MR-001", "ProjectId": 1, "DisciplineId": 2, "Description": "Feed pumps", "Status": "Approved", "IsActive": true }
+    ] },
+    { "table": "Documents", "key": "DocumentId", "rows": [
+      { "DocumentId": 9001, "DocumentKind": "Engineering", "DocumentNo": "RB-ME-DWG-001", "Title": "Feed pump general arrangement", "DocumentType": "Drawing", "ProjectId": 1, "DisciplineId": 2, "Status": "Draft", "RevisionNo": "00", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9002, "DocumentKind": "Engineering", "DocumentNo": "RB-ME-DSH-002", "Title": "Feed pump datasheet", "DocumentType": "Datasheet", "ProjectId": 1, "DisciplineId": 2, "Status": "Review", "RevisionNo": "01", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9003, "DocumentKind": "Engineering", "DocumentNo": "RB-EL-CAL-003", "Title": "Motor load calculation", "DocumentType": "Calculation", "ProjectId": 1, "DisciplineId": 3, "Status": "Approved", "RevisionNo": "02", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9004, "DocumentKind": "Engineering", "DocumentNo": "RB-IN-SPC-004", "Title": "Control valve specification", "DocumentType": "Specification", "ProjectId": 1, "DisciplineId": 4, "Status": "Rejected", "RevisionNo": "00", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9005, "DocumentKind": "Engineering", "DocumentNo": "RB-PR-DWG-005", "Title": "Process flow diagram", "DocumentType": "Drawing", "ProjectId": 1, "DisciplineId": 1, "Status": "Approved", "RevisionNo": "03", "IsFrozen": true, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9101, "DocumentKind": "Vendor", "DocumentNo": "RB-VDR-001", "Title": "Pump vendor outline drawing", "DocumentType": "DWG", "ProjectId": 1, "DisciplineId": 2, "Status": "Draft", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9102, "DocumentKind": "Vendor", "DocumentNo": "RB-VDR-002", "Title": "Valve vendor datasheet", "DocumentType": "DSH", "ProjectId": 1, "DisciplineId": 4, "Status": "Draft", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true },
+      { "DocumentId": 9103, "DocumentKind": "Vendor", "DocumentNo": "RB-VDR-003", "Title": "Motor test procedure", "DocumentType": "PRC", "ProjectId": 1, "DisciplineId": 3, "Status": "Draft", "IsFrozen": false, "AIWorkflowStage": "NotStarted", "IsActive": true }
+    ] },
+    { "table": "EngineeringDocuments", "key": "DocumentId", "rows": [
+      { "DocumentId": 9001, "EquipmentId": 9001 },
+      { "DocumentId": 9002, "EquipmentId": 9001 },
+      { "DocumentId": 9003, "EquipmentId": 9004 },
+      { "DocumentId": 9004, "EquipmentId": 9003 },
+      { "DocumentId": 9005 }
+    ] },
+    { "table": "DocumentRevisions", "key": "RevisionId", "rows": [
+      { "RevisionId": 9001, "DocumentId": 9001, "RevisionNo": "00", "Status": "Draft", "Comment": "Initial Revision", "IsActive": true },
+      { "RevisionId": 9002, "DocumentId": 9002, "RevisionNo": "00", "Status": "Superseded", "Comment": "Initial Revision", "IsActive": true },
+      { "RevisionId": 9003, "DocumentId": 9002, "RevisionNo": "01", "Status": "Draft", "Comment": "Client comments", "IsActive": true },
+      { "RevisionId": 9004, "DocumentId": 9003, "RevisionNo": "02", "Status": "Approved", "Comment": "Approved", "IsActive": true },
+      { "RevisionId": 9005, "DocumentId": 9004, "RevisionNo": "00", "Status": "Rejected", "Comment": "Rejected", "IsActive": true },
+      { "RevisionId": 9006, "DocumentId": 9005, "RevisionNo": "03", "Status": "Approved", "Comment": "Frozen for construction", "IsActive": true }
+    ] },
+    { "table": "DocumentComments", "key": "DocumentCommentId", "rows": [
+      { "DocumentCommentId": 9001, "DocumentId": 9002, "CommentNo": "C-001", "CommentText": "Update the nozzle schedule.", "RaisedByName": "Reza Karimi", "ActionStatus": "Open" },
+      { "DocumentCommentId": 9002, "DocumentId": 9002, "CommentNo": "C-002", "CommentText": "Confirm the motor rating.", "RaisedByName": "Mina Rahimi", "ActionStatus": "Closed" }
+    ] },
+    { "table": "VDRItems", "key": "DocumentId", "rows": [
+      { "DocumentId": 9101, "SequenceNo": 1, "IsMultiDiscipline": false, "VendorId": 9001, "EquipmentId": 9001, "DocumentTypeCode": "DWG", "DocumentNumber": "RB-VDR-001", "DocumentDescription": "Outline drawing", "WorkflowStatus": "Pending", "DisciplineCodeRaw": "ME" },
+      { "DocumentId": 9102, "SequenceNo": 2, "IsMultiDiscipline": false, "VendorId": 9002, "EquipmentId": 9003, "DocumentTypeCode": "DSH", "DocumentNumber": "RB-VDR-002", "DocumentDescription": "Valve datasheet", "WorkflowStatus": "UnderReview", "DisciplineCodeRaw": "IN" },
+      { "DocumentId": 9103, "SequenceNo": 3, "IsMultiDiscipline": false, "VendorId": 9003, "EquipmentId": 9004, "DocumentTypeCode": "PRC", "DocumentNumber": "RB-VDR-003", "DocumentDescription": "Test procedure", "WorkflowStatus": "Returned", "DisciplineCodeRaw": "EL" }
+    ] },
+    { "table": "VDRSubmissions", "key": "VDRSubmissionId", "rows": [
+      { "VDRSubmissionId": 9001, "VDRItemId": 9102, "RevisionNo": 0, "VendorTransmittalNo": "RB-VT-001" },
+      { "VDRSubmissionId": 9002, "VDRItemId": 9103, "RevisionNo": 0, "VendorTransmittalNo": "RB-VT-002" },
+      { "VDRSubmissionId": 9003, "VDRItemId": 9103, "RevisionNo": 1, "VendorTransmittalNo": "RB-VT-003" }
+    ] },
+    { "table": "Transmittals", "key": "TransmittalId", "rows": [
+      { "TransmittalId": 9001, "TransmittalNo": "RB-TR-001", "ProjectId": 1, "From": "Engineering", "To": "Client", "Purpose": "For Review", "Status": "Draft", "IsActive": true },
+      { "TransmittalId": 9002, "TransmittalNo": "RB-TR-002", "ProjectId": 1, "From": "Engineering", "To": "Contractor", "Purpose": "For Construction", "Status": "Sent", "IsActive": true }
+    ] },
+    { "table": "TransmittalRecipients", "key": "TransmittalRecipientId", "rows": [
+      { "TransmittalRecipientId": 9001, "TransmittalId": 9002, "Name": "Client document control", "RecipientType": "To", "ResponseRequired": true, "IsActive": true },
+      { "TransmittalRecipientId": 9002, "TransmittalId": 9002, "Name": "Site manager", "RecipientType": "Cc", "ResponseRequired": false, "IsActive": true }
+    ] },
+    { "table": "ManufacturerDataBooks", "key": "MDBId", "rows": [
+      { "MDBId": 9001, "EquipmentId": 9001, "VendorId": 9001, "PoId": 9001, "ProjectId": 1, "Status": "InProgress", "IsActive": true }
+    ] },
+    { "table": "CorrespondentParties", "key": "CorrespondentPartyId", "rows": [
+      { "CorrespondentPartyId": 9001, "Name": "Client Co", "PartyType": "Client", "IsProvisional": false, "IsActive": true },
+      { "CorrespondentPartyId": 9002, "Name": "Contractor Co", "PartyType": "Contractor", "IsProvisional": false, "IsActive": true }
+    ] },
+    { "table": "Letters", "key": "LetterId", "rows": [
+      { "LetterId": 9001, "LetterType": "Internal", "LetterNumber": "RB-INT-001", "Subject": "Fixture internal draft", "Body": "<p>Draft body</p>", "Priority": "Normal", "ConfidentialityLevel": "Internal", "Status": "Draft", "RegisteredById": 1, "IsActive": true },
+      { "LetterId": 9002, "LetterType": "Internal", "LetterNumber": "RB-INT-002", "Subject": "Fixture internal sent", "Body": "<p>Please review the pump datasheet.</p>", "Priority": "High", "ConfidentialityLevel": "Internal", "Status": "Sent", "RegisteredById": 1, "IsActive": true },
+      { "LetterId": 9003, "LetterType": "Outgoing", "LetterNumber": "RB-OUT-003", "Subject": "Fixture outgoing to client", "Body": "<p>Transmittal of documents.</p>", "Priority": "Normal", "ConfidentialityLevel": "Internal", "Status": "Issued", "CorrespondentPartyId": 9001, "RegisteredById": 1, "ResponseRequired": true, "IsActive": true },
+      { "LetterId": 9004, "LetterType": "Incoming", "LetterNumber": "RB-IN-004", "Subject": "Fixture incoming from client", "Body": "<p>Client comments attached.</p>", "Priority": "Urgent", "ConfidentialityLevel": "Internal", "Status": "Registered", "CorrespondentPartyId": 9001, "RegisteredById": 1, "IsActive": true },
+      { "LetterId": 9005, "LetterType": "Incoming", "LetterNumber": "RB-IN-005", "Subject": "Fixture public letter", "Body": "<p>Public.</p>", "Priority": "Normal", "ConfidentialityLevel": "Public", "Status": "Registered", "CorrespondentPartyId": 9002, "RegisteredById": 1, "IsActive": true },
+      { "LetterId": 9006, "LetterType": "Internal", "LetterNumber": "RB-INT-006", "Subject": "Fixture returned for revision", "Body": "<p>Returned.</p>", "Priority": "Low", "ConfidentialityLevel": "Internal", "Status": "ReturnedForRevision", "RegisteredById": 1, "IsActive": true }
+    ] },
+    { "update": "Letters", "set": { "Subject": "Fixture public letter", "Body": "<p>Public.</p>", "ConfidentialityLevel": "Public" }, "where": "LetterId = 9005" },
+    { "update": "Letters", "set": { "Status": "ReturnedForRevision" }, "where": "LetterId = 9006" },
+    { "table": "LetterRecipients", "key": "LetterRecipientId", "rows": [
+      { "LetterRecipientId": 9001, "LetterId": 9002, "RecipientType": "To", "EmployeeId": 9002, "IsRead": false },
+      { "LetterRecipientId": 9002, "LetterId": 9002, "RecipientType": "Cc", "EmployeeId": 9003, "IsRead": true },
+      { "LetterRecipientId": 9003, "LetterId": 9004, "RecipientType": "To", "EmployeeId": 9001, "IsRead": false },
+      { "LetterRecipientId": 9004, "LetterId": 9005, "RecipientType": "To", "EmployeeId": 9002, "IsRead": false }
+    ] },
+    { "table": "LetterReferrals", "key": "LetterReferralId", "rows": [
+      { "LetterReferralId": 9001, "LetterId": 9004, "ReferredToEmployeeId": 9001, "Instructions": "Prepare a reply.", "Status": "Pending", "IsRead": false },
+      { "LetterReferralId": 9002, "LetterId": 9004, "ReferredToEmployeeId": 9002, "Instructions": "For information.", "Status": "Completed", "IsRead": true }
+    ] },
+    { "table": "MaintenanceStrategies", "key": "MaintenanceStrategyId", "rows": [
+      { "MaintenanceStrategyId": 9001, "EquipmentId": 9001, "Description": "Pump preventive strategy", "StrategyType": "Preventive", "ConsequenceCategory": "Production", "RecommendedTriggerType": "Calendar", "IsActive": true }
+    ] },
+    { "table": "MaintenancePlans", "key": "MaintenancePlanId", "rows": [
+      { "MaintenancePlanId": 9001, "EquipmentId": 9001, "MaintenanceStrategyId": 9001, "PlanNumber": "RB-MP-001", "Title": "Feed pump monthly inspection", "TriggerType": "Calendar", "IsActive": true }
+    ] },
+    { "table": "WorkRequests", "key": "WorkRequestId", "rows": [
+      { "WorkRequestId": 9001, "RequestNumber": "RB-WR-001", "Title": "Pump vibration high", "RequestedById": 9002, "EquipmentId": 9001, "Priority": "High", "Status": "Submitted", "IsActive": true },
+      { "WorkRequestId": 9002, "RequestNumber": "RB-WR-002", "Title": "Valve leaking", "RequestedById": 9003, "EquipmentId": 9003, "Priority": "Medium", "Status": "Approved", "IsActive": true }
+    ] },
+    { "table": "WorkOrders", "key": "WorkOrderId", "rows": [
+      { "WorkOrderId": 9001, "EquipmentId": 9001, "WorkOrderNumber": "RB-WO-001", "Description": "Replace pump bearings", "WorkOrderType": "Corrective", "Priority": "High", "Status": "Open", "IsActive": true },
+      { "WorkOrderId": 9002, "EquipmentId": 9004, "WorkOrderNumber": "RB-WO-002", "Description": "Motor insulation test", "WorkOrderType": "Preventive", "Priority": "Medium", "Status": "InProgress", "IsActive": true },
+      { "WorkOrderId": 9003, "EquipmentId": 9003, "WorkOrderNumber": "RB-WO-003", "Description": "Valve overhaul", "WorkOrderType": "Corrective", "Priority": "Low", "Status": "Completed", "IsActive": true }
+    ] },
+    { "table": "TaskItems", "key": "TaskItemId", "rows": [
+      { "TaskItemId": 9001, "Title": "Review pump datasheet", "Priority": "High", "Status": "Open" },
+      { "TaskItemId": 9002, "Title": "Prepare transmittal", "Priority": "Normal", "Status": "InProgress" },
+      { "TaskItemId": 9003, "Title": "Close valve work order", "Priority": "Low", "Status": "Done" }
+    ] }
+  ]
+}

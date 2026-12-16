@@ -12,6 +12,8 @@ namespace PEMS.WorkflowPlatform.Services;
 /// </summary>
 public class WorkflowBindingService : IWorkflowBindingService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IWorkflowDbContext _db;
     public WorkflowBindingService(IWorkflowDbContext db) { _db = db; }
 
@@ -20,19 +22,19 @@ public class WorkflowBindingService : IWorkflowBindingService
 
     private async Task ValidateTargetAsync(int definitionId, int? pinnedVersionId, DateTime? from, DateTime? to, CancellationToken ct)
     {
-        if (from.HasValue && to.HasValue && from > to) throw new ArgumentException("EffectiveFrom باید قبل از EffectiveTo باشد.");
+        if (from.HasValue && to.HasValue && from > to) throw new ArgumentException(T("EffectiveFrom باید قبل از EffectiveTo باشد.", "EffectiveFrom must be before EffectiveTo."));
         var def = await _db.WorkflowDefinitions.AsNoTracking().FirstOrDefaultAsync(d => d.WorkflowDefinitionId == definitionId, ct)
-                  ?? throw new InvalidOperationException("تعریف یافت نشد.");
-        if (!def.IsActive) throw new InvalidOperationException("تعریف بایگانی/غیرفعال است.");
+                  ?? throw new InvalidOperationException(T("تعریف یافت نشد.", "Definition not found."));
+        if (!def.IsActive) throw new InvalidOperationException(T("تعریف بایگانی/غیرفعال است.", "The definition is archived or inactive."));
         if (pinnedVersionId.HasValue)
         {
             var v = await _db.WorkflowVersions.AsNoTracking().FirstOrDefaultAsync(x => x.WorkflowVersionId == pinnedVersionId, ct)
-                    ?? throw new InvalidOperationException("نسخه‌ی پین‌شده یافت نشد.");
-            if (v.WorkflowDefinitionId != definitionId) throw new InvalidOperationException("نسخه‌ی پین‌شده متعلق به این تعریف نیست.");
-            if (v.Status != WorkflowVersionStatus.Published) throw new InvalidOperationException("فقط نسخه‌ی Published قابل پین شدن است.");
+                    ?? throw new InvalidOperationException(T("نسخه‌ی پین‌شده یافت نشد.", "The pinned version was not found."));
+            if (v.WorkflowDefinitionId != definitionId) throw new InvalidOperationException(T("نسخه‌ی پین‌شده متعلق به این تعریف نیست.", "The pinned version does not belong to this definition."));
+            if (v.Status != WorkflowVersionStatus.Published) throw new InvalidOperationException(T("فقط نسخه‌ی Published قابل پین شدن است.", "Only a Published version can be pinned."));
         }
         else if (!await _db.WorkflowVersions.AnyAsync(v => v.WorkflowDefinitionId == definitionId && v.Status == WorkflowVersionStatus.Published, ct))
-            throw new InvalidOperationException("تعریف هیچ نسخه‌ی Published ندارد.");
+            throw new InvalidOperationException(T("تعریف هیچ نسخه‌ی Published ندارد.", "The definition has no Published version."));
     }
 
     private async Task EnsureNoOverlapAsync(WorkflowBinding b, CancellationToken ct)
@@ -42,13 +44,13 @@ public class WorkflowBindingService : IWorkflowBindingService
                         && x.WorkflowBindingId != b.WorkflowBindingId).ToListAsync(ct);
         if (others.Any(o => Overlaps(o.EffectiveFrom, o.EffectiveTo, b.EffectiveFrom, b.EffectiveTo)))
             throw new WorkflowBindingAmbiguousException(
-                $"Binding فعال هم‌پوشانی برای ({b.Module}, {b.EntityType}, {b.Context}) وجود دارد؛ ابتدا آن را غیرفعال یا بازه را اصلاح کنید.");
+                T($"Binding فعال هم‌پوشانی برای ({b.Module}, {b.EntityType}, {b.Context}) وجود دارد؛ ابتدا آن را غیرفعال یا بازه را اصلاح کنید.", $"An overlapping active binding exists for ({b.Module}, {b.EntityType}, {b.Context}); deactivate it or correct the date range first."));
     }
 
     public async Task<WorkflowBinding> CreateAsync(string module, string entityType, string context, int definitionId, int? pinnedVersionId,
         DateTime? effectiveFrom, DateTime? effectiveTo, WorkflowActor actor, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(module) || string.IsNullOrWhiteSpace(entityType)) throw new ArgumentException("Module و EntityType الزامی‌اند.");
+        if (string.IsNullOrWhiteSpace(module) || string.IsNullOrWhiteSpace(entityType)) throw new ArgumentException(T("Module و EntityType الزامی‌اند.", "Module and EntityType are required."));
         await ValidateTargetAsync(definitionId, pinnedVersionId, effectiveFrom, effectiveTo, ct);
 
         var b = new WorkflowBinding
@@ -68,7 +70,7 @@ public class WorkflowBindingService : IWorkflowBindingService
 
     public async Task<WorkflowBinding> ChangeAsync(int bindingId, int? pinnedVersionId, DateTime? effectiveFrom, DateTime? effectiveTo, WorkflowActor actor, CancellationToken ct = default)
     {
-        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException("Binding یافت نشد.");
+        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException(T("Binding یافت نشد.", "Binding not found."));
         var before = Describe(b);
         await ValidateTargetAsync(b.WorkflowDefinitionId, pinnedVersionId, effectiveFrom, effectiveTo, ct);
         b.PinnedVersionId = pinnedVersionId; b.EffectiveFrom = effectiveFrom; b.EffectiveTo = effectiveTo;
@@ -80,7 +82,7 @@ public class WorkflowBindingService : IWorkflowBindingService
 
     public async Task DeactivateAsync(int bindingId, WorkflowActor actor, CancellationToken ct = default)
     {
-        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException("Binding یافت نشد.");
+        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException(T("Binding یافت نشد.", "Binding not found."));
         if (!b.IsActive) return;
         b.IsActive = false; b.DeactivatedDate = DateTime.Now;
         WorkflowConfigAuditWriter.Add(_db, WorkflowConfigAuditActions.Deactivated, actor, b.WorkflowDefinitionId, b.PinnedVersionId, b.WorkflowBindingId, "Active", "Inactive");
@@ -89,7 +91,7 @@ public class WorkflowBindingService : IWorkflowBindingService
 
     public async Task ActivateAsync(int bindingId, WorkflowActor actor, CancellationToken ct = default)
     {
-        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException("Binding یافت نشد.");
+        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException(T("Binding یافت نشد.", "Binding not found."));
         if (b.IsActive) return;
         await ValidateTargetAsync(b.WorkflowDefinitionId, b.PinnedVersionId, b.EffectiveFrom, b.EffectiveTo, ct);
         b.IsActive = true; b.DeactivatedDate = null;
@@ -113,21 +115,21 @@ public class WorkflowBindingService : IWorkflowBindingService
 
         var binding = matches[0];
         var def = await _db.WorkflowDefinitions.AsNoTracking().FirstAsync(d => d.WorkflowDefinitionId == binding.WorkflowDefinitionId, ct);
-        if (!def.IsActive) throw new InvalidOperationException($"تعریف «{def.Name}» غیرفعال است.");
+        if (!def.IsActive) throw new InvalidOperationException(T($"تعریف «{def.Name}» غیرفعال است.", $"The definition «{def.Name}» is inactive."));
 
         WorkflowVersion? version;
         if (binding.PinnedVersionId.HasValue)
         {
             version = await _db.WorkflowVersions.AsNoTracking().FirstOrDefaultAsync(v => v.WorkflowVersionId == binding.PinnedVersionId, ct);
             if (version == null || version.Status != WorkflowVersionStatus.Published)
-                throw new InvalidOperationException($"نسخه‌ی پین‌شده‌ی Binding {binding.WorkflowBindingId} دیگر Published نیست.");
+                throw new InvalidOperationException(T($"نسخه‌ی پین‌شده‌ی Binding {binding.WorkflowBindingId} دیگر Published نیست.", $"The pinned version of binding {binding.WorkflowBindingId} is no longer Published."));
         }
         else
         {
             version = await _db.WorkflowVersions.AsNoTracking()
                 .Where(v => v.WorkflowDefinitionId == def.WorkflowDefinitionId && v.Status == WorkflowVersionStatus.Published)
                 .OrderByDescending(v => v.VersionNumber).FirstOrDefaultAsync(ct);
-            if (version == null) throw new InvalidOperationException($"هیچ نسخه‌ی منتشرشده‌ای برای گردش‌کار «{def.Name}» یافت نشد.");
+            if (version == null) throw new InvalidOperationException(T($"هیچ نسخه‌ی منتشرشده‌ای برای گردش‌کار «{def.Name}» یافت نشد.", $"No published version was found for the workflow «{def.Name}»."));
         }
         return new WorkflowBindingResolution(binding, def, version);
     }

@@ -82,13 +82,13 @@ public class LoginPageLocalizationTests
         var login = Read(LoginView);
         var layout = Read(AuthLayout);
         var css = Read("wwwroot/css/auth.css");
-        var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-256.png");
+        var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
         Assert.Contains("ViewData[\"AuthPage\"] = \"login\"", login);
         Assert.Contains("auth-wrapper-login", layout);
         Assert.Contains("Auth_HeroTitle", layout);
-        Assert.Contains("<pems-card css=\"auth-feature\">", layout);
-        Assert.Contains("../images/pems-icon-256.png", css);
+        Assert.Contains("<pems-card css=\"auth-feature-card\">", layout);   // SCRUM-1013: the redesigned feature cards are library cards
+        Assert.Contains("<pems-image src=\"~/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture in the view, not a CSS background
         Assert.Contains("@media (max-width: 1100px)", css);
         Assert.Contains("culture = \"fa\"", login);
         Assert.Contains("culture = \"en\"", login);

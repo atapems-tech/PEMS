@@ -1,35 +1,214 @@
 /* PEMS.UI rich-text editor (SCRUM-59): theme tokens on top of the vendored Quill snow styles (loaded on demand by pems-rte.js).
    Logical properties only (one sheet for RTL and LTR). The textarea keeps its own class .pems-rte; the editor is the .pems-rte-box next to it. */
-.pems-rte-box { display: flex; flex-direction: column; }
+.pems-rte-box { display: flex; flex-direction: column; border-radius: .5rem; overflow: visible; }
 .pems-rte-box .ql-toolbar.ql-snow,
 .pems-rte-box .ql-container.ql-snow { border-color: var(--pems-surface-border); }
-.pems-rte-box .ql-toolbar.ql-snow { border-start-start-radius: .375rem; border-start-end-radius: .375rem; background: var(--pems-surface); }
-.pems-rte-box .ql-container.ql-snow { border-end-start-radius: .375rem; border-end-end-radius: .375rem; }
+.pems-rte-box .ql-toolbar.ql-snow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .35rem;
+    padding: .45rem .6rem;
+    border-start-start-radius: .5rem;
+    border-start-end-radius: .5rem;
+    background: var(--pems-surface-subtle, var(--pems-surface));
+    font-family: inherit;
+}
+.pems-rte-box .ql-toolbar.ql-snow .ql-formats {
+    display: inline-flex;
+    align-items: center;
+    gap: .1rem;
+    margin: 0;
+    padding-inline-end: .4rem;
+    border-inline-end: 1px solid var(--pems-surface-border);
+}
+.pems-rte-box .ql-toolbar.ql-snow .ql-formats:last-child {
+    border-inline-end: 0;
+    padding-inline-end: 0;
+}
+.pems-rte-box .ql-toolbar.ql-snow button {
+    border-radius: .3rem;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.pems-rte-box .ql-toolbar.ql-snow button:hover,
+.pems-rte-box .ql-toolbar.ql-snow button.ql-active {
+    background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
+}
+.pems-rte-box .ql-container.ql-snow {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    font-family: inherit;
+}
 /* explicit height: Quill's default height:100% resolved against a stretched flex column and overflowed onto the controls below */
-.pems-rte-box__area { block-size: 240px; min-block-size: 180px; background: var(--pems-input-bg, var(--pems-surface)); color: var(--pems-text); }
-.pems-rte-box__area .ql-editor { font-size: 14px; text-align: start; }
-.pems-rte-box__area .ql-editor.ql-blank::before { color: var(--pems-text-muted); inset-inline: 15px; }
+.pems-rte-box__area {
+    block-size: 300px;
+    min-block-size: 220px;
+    resize: vertical;
+    overflow: auto;
+    background: var(--pems-input-bg, var(--pems-surface));
+    color: var(--pems-text);
+}
+.pems-rte-box__area .ql-editor {
+    font-size: 14px;
+    line-height: 1.85;
+    padding: 14px 16px;
+    text-align: start;
+}
+.pems-rte-box__area .ql-editor.ql-blank::before { color: var(--pems-text-muted); inset-inline: 16px; font-style: normal; }
+.pems-rte-box__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: .3rem .75rem;
+    border: 1px solid var(--pems-surface-border);
+    border-block-start: 0;
+    border-end-start-radius: .5rem;
+    border-end-end-radius: .5rem;
+    background: var(--pems-surface-subtle, var(--pems-surface));
+    font-size: .75rem;
+    color: var(--pems-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.pems-rte-box__footer[hidden] { display: none; }
 .pems-rte-box .ql-snow .ql-stroke { stroke: var(--pems-text); }
 .pems-rte-box .ql-snow .ql-fill { fill: var(--pems-text); }
 .pems-rte-box .ql-snow .ql-picker { color: var(--pems-text); }
-.pems-rte-box .ql-snow .ql-picker-options { background: var(--pems-surface); }
-.pems-rte-box:focus-within .ql-container.ql-snow { border-color: var(--pems-primary); }
+.pems-rte-box .ql-snow .ql-picker.ql-font { inline-size: 8.5rem; }
+.pems-rte-box .ql-snow .ql-picker.ql-header { inline-size: 6.5rem; }
+.pems-rte-box .ql-snow .ql-picker.ql-size { inline-size: 4.5rem; }
+.pems-rte-box .ql-snow .ql-picker-label {
+    display: inline-flex;
+    align-items: center;
+    padding-inline-start: 8px;
+    padding-inline-end: 22px;
+    border-radius: .3rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pems-rte-box .ql-snow .ql-picker-label:hover {
+    background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
+}
+html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker .ql-picker-label {
+    padding-right: 8px;
+    padding-left: 24px;
+}
+html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
+    right: auto;
+    left: 4px;
+}
+.pems-rte-box .ql-snow .ql-picker-options {
+    background: var(--pems-surface);
+    border-color: var(--pems-surface-border);
+    border-radius: .45rem;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .14);
+    max-block-size: 240px;
+    overflow-y: auto;
+    padding: .3rem;
+    z-index: 30;
+}
+.pems-rte-box .ql-snow .ql-picker-item {
+    border-radius: .25rem;
+    padding: .25rem .45rem;
+}
+.pems-rte-box .ql-snow .ql-picker-item:hover {
+    background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
+}
+.pems-rte-box:focus-within .ql-container.ql-snow,
+.pems-rte-box:focus-within .pems-rte-box__footer { border-color: var(--pems-primary); }
 .pems-rte-box--invalid .ql-container.ql-snow,
-.pems-rte-box--invalid .ql-toolbar.ql-snow { border-color: var(--pems-chart-negative-text, var(--pems-surface-border)); }
+.pems-rte-box--invalid .ql-toolbar.ql-snow,
+.pems-rte-box--invalid .pems-rte-box__footer { border-color: var(--pems-chart-negative-text, var(--pems-surface-border)); }
 
-/* Font names in the picker and the fonts themselves, in the editor and wherever the stored HTML is shown */
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tahoma"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tahoma"]::before { content: 'Tahoma'; font-family: Tahoma; }
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before { content: 'Arial'; font-family: Arial; }
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times-new-roman"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="times-new-roman"]::before { content: 'Times New Roman'; font-family: 'Times New Roman'; }
+/* Localized RTL labels for built-in Quill pickers */
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'متن عادی'; }
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before { content: 'تیتر ۱'; }
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: 'تیتر ۲'; }
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'تیتر ۳'; }
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-font .ql-picker-label::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-font .ql-picker-item::before { content: 'فونت پیش‌فرض'; }
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-size .ql-picker-item::before { content: 'اندازه'; }
+
+/* Font names in the picker (LTR + Persian RTL) and the fonts themselves, in the editor and wherever the stored HTML is shown */
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="vazirmatn"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="vazirmatn"]::before { content: 'Vazirmatn'; font-family: 'Vazirmatn', 'Vazir', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="vazirmatn"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="vazirmatn"]::before { content: 'وزیرمتن'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iransans"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iransans"]::before { content: 'IRANSans'; font-family: 'IRANSansX', 'IRANSans', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iransans"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iransans"]::before { content: 'ایران‌سنس'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iran-yekan"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iran-yekan"]::before { content: 'IRANYekan'; font-family: 'IRANYekanX', 'IRANYekan', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iran-yekan"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iran-yekan"]::before { content: 'ایران‌یکان'; }
+
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-nazanin"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-nazanin"]::before { content: 'B Nazanin'; font-family: 'B Nazanin', Tahoma; }
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-nazanin"]::before { content: 'B Nazanin'; font-family: 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-nazanin"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-nazanin"]::before { content: 'بی نازنین'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-mitra"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-mitra"]::before { content: 'B Mitra'; font-family: 'B Mitra', 'BMitra', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-mitra"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-mitra"]::before { content: 'بی میترا'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-titr"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-titr"]::before { content: 'B Titr'; font-family: 'B Titr', 'BTitr', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-titr"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-titr"]::before { content: 'بی تیتر'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-zar"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-zar"]::before { content: 'B Zar'; font-family: 'B Zar', 'BZar', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-zar"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-zar"]::before { content: 'بی زر'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-roya"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-roya"]::before { content: 'B Roya'; font-family: 'B Roya', 'BRoya', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-roya"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-roya"]::before { content: 'بی رویا'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-yekan"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-yekan"]::before { content: 'B Yekan'; font-family: 'B Yekan', 'BYekan', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-yekan"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-yekan"]::before { content: 'بی یکان'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="sahel"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="sahel"]::before { content: 'Sahel'; font-family: 'Sahel', Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="sahel"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="sahel"]::before { content: 'ساحل'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tahoma"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tahoma"]::before { content: 'Tahoma'; font-family: Tahoma, sans-serif; }
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tahoma"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tahoma"]::before { content: 'تاهوما'; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before { content: 'Arial'; font-family: Arial, sans-serif; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times-new-roman"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="times-new-roman"]::before { content: 'Times New Roman'; font-family: 'Times New Roman', serif; }
+
+.ql-font-vazirmatn { font-family: 'Vazirmatn', 'Vazir', Tahoma, sans-serif; }
+.ql-font-iransans { font-family: 'IRANSansX', 'IRANSans', Tahoma, sans-serif; }
+.ql-font-iran-yekan { font-family: 'IRANYekanX', 'IRANYekan', Tahoma, sans-serif; }
+.ql-font-b-nazanin { font-family: 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
+.ql-font-b-mitra { font-family: 'B Mitra', 'BMitra', Tahoma, sans-serif; }
+.ql-font-b-titr { font-family: 'B Titr', 'BTitr', Tahoma, sans-serif; }
+.ql-font-b-zar { font-family: 'B Zar', 'BZar', Tahoma, sans-serif; }
+.ql-font-b-roya { font-family: 'B Roya', 'BRoya', Tahoma, sans-serif; }
+.ql-font-b-yekan { font-family: 'B Yekan', 'BYekan', Tahoma, sans-serif; }
+.ql-font-sahel { font-family: 'Sahel', Tahoma, sans-serif; }
 .ql-font-tahoma { font-family: Tahoma, sans-serif; }
 .ql-font-arial { font-family: Arial, sans-serif; }
 .ql-font-times-new-roman { font-family: 'Times New Roman', serif; }
-.ql-font-b-nazanin { font-family: 'B Nazanin', Tahoma, sans-serif; }
 
 /* SCRUM-776: the merge-field picker in the toolbar (a native select, so the keyboard and screen readers work as they are). */
 .pems-rte-merge__select { max-inline-size: 11rem; padding-block: .1rem; padding-inline: .35rem; border: 1px solid var(--pems-surface-border); border-radius: .25rem; background: var(--pems-surface); color: inherit; font: inherit; }

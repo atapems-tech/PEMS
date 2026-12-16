@@ -1,0 +1,48 @@
+{
+  "kind": "permission-set",
+  "key": "rehearsal-767",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Release rehearsal: access",
+    "fa": "تمرین انتشار: دسترسی"
+  },
+  "description": {
+    "en": "Synthetic permission set of the SCRUM-767 release rehearsal.",
+    "fa": "مجموعه مجوز آزمایشی تمرین انتشار SCRUM-767."
+  },
+  "payload": {
+    "module": "Rehearsal",
+    "permissions": [
+      {
+        "name": "Rehearsal.View",
+        "title": {
+          "en": "View the release rehearsal",
+          "fa": "مشاهده تمرین انتشار"
+        },
+        "destructive": false
+      }
+    ],
+    "roles": [
+      {
+        "name": "Rehearsal.Viewer",
+        "title": {
+          "en": "Release rehearsal viewer",
+          "fa": "بیننده تمرین انتشار"
+        },
+        "description": {
+          "en": "Synthetic role of the SCRUM-767 rehearsal.",
+          "fa": "نقش آزمایشی تمرین SCRUM-767."
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Rehearsal.View",
+        "roles": [
+          "Rehearsal.Viewer"
+        ]
+      }
+    ]
+  }
+}

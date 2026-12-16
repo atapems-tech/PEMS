@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("row", Category = "layout", Icon = "bi-layout-three-columns")]
-@FrameMarkup.Element("div", Css, Options.PageClass, Options.Attributes, ChildContent)
+@FrameMarkup.Element("div", Css, Options.Attributes, ChildContent)
 @code {
     [Parameter, EditorRequired] public RowOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

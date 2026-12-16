@@ -525,14 +525,8 @@
     margin-bottom: 22px;
 }
 
-/* Form Inputs with Icons */
-.auth-field-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.auth-input-styled {
+/* Form Inputs with Icons - SCRUM-1013: the library field (pems-field icon / reveal) in the login card's look */
+.auth-card-login .pems-field__control .pems-input {
     width: 100%;
     min-height: 48px;
     background: rgba(12, 34, 58, 0.72) !important;
@@ -540,68 +534,49 @@
     border-radius: 12px !important;
     color: #ffffff !important;
     font-size: 14px;
-    padding: 10px 44px 10px 14px;
+    padding-block: 10px;
+    padding-inline: 14px 44px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-html[dir="rtl"] .auth-input-styled {
-    padding: 10px 14px 10px 44px;
+/* the show/hide button sits beside the icon, so the text stops before both */
+.auth-card-login .pems-field__control--icon.pems-field__control--reveal .pems-input {
+    padding-inline-end: 68px;
 }
 
-.auth-input-styled::placeholder {
+.auth-card-login .pems-field__control .pems-input::placeholder {
     color: #8da9c4 !important;
     opacity: 0.9;
 }
 
-.auth-input-styled:focus {
+.auth-card-login .pems-field__control .pems-input:focus {
     border-color: #38bdf8 !important;
     box-shadow: 0 0 16px rgba(56, 189, 248, 0.4) !important;
     outline: none;
 }
 
-.auth-field-icon {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+.auth-card-login .pems-field__icon {
+    inset-inline-end: 14px;
     font-size: 19px;
     color: #8da9c4;
-    pointer-events: none;
 }
 
-html[dir="ltr"] .auth-field-icon {
-    right: 14px;
-}
-
-html[dir="rtl"] .auth-field-icon {
-    left: 14px;
-}
-
-.auth-eye-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: transparent;
-    border: none;
+.auth-card-login .pems-field__reveal {
+    inset-inline-end: 38px;
     color: #8da9c4;
     font-size: 18px;
-    cursor: pointer;
     padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     transition: color 0.2s ease;
 }
 
-html[dir="ltr"] .auth-eye-btn {
-    right: 38px;
-}
-
-html[dir="rtl"] .auth-eye-btn {
-    left: 38px;
-}
-
-.auth-eye-btn:hover {
+.auth-card-login .pems-field__reveal:hover {
     color: #38bdf8;
+}
+
+.auth-card-login .pems-field__error {
+    margin-top: 4px;
+    color: var(--bs-danger, #dc3545);
+    font-size: 0.875em;
 }
 
 /* Options Row (Remember Me & Forgot Password) */
@@ -612,13 +587,19 @@ html[dir="rtl"] .auth-eye-btn {
     font-size: 13.5px;
 }
 
-.auth-remember-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.auth-options-row .pems-field {
+    margin: 0;
 }
 
-.auth-custom-check {
+.auth-options-row .pems-field__check {
+    gap: 8px;
+    color: #c2dcf2;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.auth-options-row .pems-field__check input {
     width: 17px;
     height: 17px;
     border-radius: 4px;
@@ -626,13 +607,6 @@ html[dir="rtl"] .auth-eye-btn {
     background: rgba(12, 34, 58, 0.8);
     accent-color: #00b4d8;
     cursor: pointer;
-}
-
-.auth-check-label {
-    color: #c2dcf2;
-    font-size: 13px;
-    cursor: pointer;
-    user-select: none;
 }
 
 .auth-forgot-link {

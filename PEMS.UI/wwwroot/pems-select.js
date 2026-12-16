@@ -2,7 +2,7 @@
 //
 // Every single <select class="form-select"> with MIN_OPTIONS or more options becomes a searchable dropdown; the markup stays a
 // plain <select>, so the form posts and validates as before and the page's own "change" handlers keep working.
-//   data-pems-select           enhance whatever the size
+//   data-pems-select           enhance whatever the size (a form field with "searchable": true)
 //   data-pems-select="off"     never enhance (a page that drives the select itself)
 //   data-pems-select-source="Vendor"   large list: options come from the server search (/SearchApi?type=Vendor), with the
 //                              same permission rules; the selected option of the markup stays as the initial value
@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var MIN_OPTIONS = 8;
+    var MIN_OPTIONS = 2;   // SCRUM-1249: every form/page dropdown is searchable by default (opt out via data-pems-select="off")
     var PAGE_SIZE = 20;
     var body = document.body;
 
@@ -21,10 +21,11 @@
 
     function wanted(select) {
         if (select.tomselect || typeof window.TomSelect !== 'function') return false;
+        if (select.classList.contains('pems-grid__pg-size')) return false;
         var flag = select.getAttribute('data-pems-select');
         if (flag === 'off') return false;
         if (flag !== null || isRemote(select)) return true;
-        return select.classList.contains('form-select') && select.options.length >= MIN_OPTIONS;
+        return (select.classList.contains('form-select') || select.classList.contains('pems-input')) && select.options.length >= MIN_OPTIONS;
     }
 
     // inside a modal or a dropdown panel the list opens in place: Bootstrap's focus trap would take the focus back from a list
@@ -97,6 +98,7 @@
             // "-- None --" / "All" stay real, selectable choices; a select without one never offers an empty choice
             // (Tom Select adds a blank <option> for its placeholder, which must not become selectable on a required field)
             allowEmptyOption: hasBlank,
+            plugins: select.multiple ? ['remove_button'] : [],
             maxOptions: null,
             create: false,
             copyClassesToDropdown: false,
@@ -115,7 +117,9 @@
             }
         };
         if (remote) {
-            Object.assign(settings, remoteOptions(select));
+            var ro = remoteOptions(select);
+            if (select.multiple && Array.isArray(ro.plugins) && ro.plugins.indexOf('remove_button') < 0) ro.plugins = ro.plugins.concat(['remove_button']);
+            Object.assign(settings, ro);
             settings.render.option = function (item, escape) {
                 return '<div>' + escape(item.text) + (item.sub ? '<small class="d-block text-muted">' + escape(item.sub) + '</small>' : '') + '</div>';
             };

@@ -12,8 +12,8 @@ One small React bundle (`PEMS.Web/wwwroot/dist/dashboards/dashboards.{js,css}`) 
 ```cshtml
 @{ var spec = BkChartSpec.MonthlyBars("Letters by month", Localizer["Chart_NoData"].Value, months, BkSeries.Of("Incoming", counts)); }
 <partial name="_BkChart" model="@spec" />
-@section Styles  { <partial name="_BkChartStyles" /> }
-@section Scripts { <partial name="_BkChartScripts" /> }
+@* the page loads the bundle once with the script-island component (module /dist/dashboards/dashboards.js,
+   styles /dist/dashboards/dashboards.css); the former _BkChartStyles / _BkChartScripts partials are gone (SCRUM-1165) *@
 ```
 
 Long category lists should go through `BkChartSpec.TopWithOthers(...)` (largest N + one "Other" row, totals preserved).

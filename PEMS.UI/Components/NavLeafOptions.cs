@@ -7,11 +7,9 @@ namespace PEMS.UI.Components;
 // host and the date field as registered components. The classes come from FrameState / ButtonState / ControlState (plain C#, unit
 // tested); the page's own class is kept after the component's, every other attribute the page wrote follows in its order.
 
-/// <summary>What every frame component shares: the page's own class and the other attributes it wrote on the tag.</summary>
+/// <summary>What every frame component shares: the other attributes the page wrote on the tag. The class the page wrote is folded into the shared <c>css</c> setting by the tag helper (SCRUM-1217).</summary>
 public abstract record FrameOptions
 {
-    /// <summary>The class the page wrote on the tag, kept after the component's classes.</summary>
-    public string? PageClass { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -43,8 +41,8 @@ public sealed record TableFrameOptions : FrameOptions
 {
     /// <summary>enterprise adds table-enterprise.</summary>
     public string? Kind { get; init; }
-    /// <summary>small adds table-sm.</summary>
-    public string? Scale { get; init; }
+    /// <summary>sm adds table-sm (the shared size setting; md and lg write nothing).</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
@@ -70,7 +68,7 @@ public sealed record ButtonFrameOptions : FrameOptions
 {
     /// <summary>neutral, primary, danger, success, warning, info, light or dark; "none" when the page passes the colour class in <see cref="Css"/>.</summary>
     public string Tone { get; init; } = "primary";
-    public string Size { get; init; } = "medium";
+    public Size Size { get; init; } = Size.Medium;
     public bool Outline { get; init; }
     public string? Css { get; init; }
     public bool Disabled { get; init; }
@@ -106,12 +104,14 @@ public sealed record DateOptions
 /// <summary>Small helpers the frame components share.</summary>
 internal static class FrameMarkup
 {
-    /// <summary>The frame element: class first (the component's classes, then the page's), then the page's other attributes in their order, then the content.</summary>
-    public static RenderFragment Element(string tag, string css, string? pageClass, IReadOnlyDictionary<string, object>? attributes, RenderFragment? content, bool disabled = false) => b =>
+    /// <summary>Class parts joined by one space, each trimmed, empty parts left out.</summary>
+    public static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+
+    /// <summary>The frame element: class first (the component's classes, then the css setting), then the page's other attributes in their order, then the content.</summary>
+    public static RenderFragment Element(string tag, string css, IReadOnlyDictionary<string, object>? attributes, RenderFragment? content, bool disabled = false) => b =>
     {
         b.OpenElement(0, tag);
-        var all = string.IsNullOrWhiteSpace(pageClass) ? css : string.IsNullOrWhiteSpace(css) ? pageClass.Trim() : css + " " + pageClass.Trim();
-        if (!string.IsNullOrWhiteSpace(all)) b.AddAttribute(1, "class", all);   // a bare element with no class writes none
+        if (!string.IsNullOrWhiteSpace(css)) b.AddAttribute(1, "class", css);   // a bare element with no class writes none
         if (attributes is not null) b.AddMultipleAttributes(2, attributes);
         if (disabled) b.AddAttribute(3, "disabled", "disabled");
         if (content is not null) b.AddContent(4, content);
@@ -127,24 +127,12 @@ public sealed record InputOptions : FrameOptions
 {
     /// <summary>text (default) or check.</summary>
     public string Kind { get; init; } = "text";
-    /// <summary>small or large; empty for the default size.</summary>
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsSelect"/>: the select element; the option list (from the page or from asp-items) is the child content.</summary>
-public sealed record SelectOptions : FrameOptions
-{
-    public string? Scale { get; init; }
-    public string? Css { get; init; }
-}
 
-/// <summary>Inputs of <see cref="PemsTextarea"/>: the textarea element; its text is the child content.</summary>
-public sealed record TextareaOptions : FrameOptions
-{
-    public string? Scale { get; init; }
-    public string? Css { get; init; }
-}
 
 /// <summary>Inputs of <see cref="PemsFormLabel"/>: the form label; its text is the child content (from the page or from the model metadata).</summary>
 public sealed record FormLabelOptions : FrameOptions
@@ -207,15 +195,6 @@ public sealed record FormGroupOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsCheckRow"/>: the wrapper of a check box, radio or switch and its label (<c>form-check</c>, <c>form-switch</c>); the input and label are the child content.</summary>
-public sealed record CheckRowOptions : FrameOptions
-{
-    /// <summary>A switch (<c>form-check form-switch</c>) instead of a plain check box.</summary>
-    public bool Switch { get; init; }
-    /// <summary>Checks side by side (<c>form-check-inline</c>).</summary>
-    public bool Inline { get; init; }
-    public string? Css { get; init; }
-}
 
 /// <summary>Inputs of <see cref="PemsPager"/>: page-number links (<c>pagination</c>); <c>Href</c> holds <c>{page}</c> where the page number goes.</summary>
 public sealed record PagerOptions : FrameOptions
@@ -223,8 +202,8 @@ public sealed record PagerOptions : FrameOptions
     public int Current { get; init; } = 1;
     public int Total { get; init; } = 1;
     public string Href { get; init; } = "?page={page}";
-    /// <summary>small or large; empty for the default size.</summary>
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 

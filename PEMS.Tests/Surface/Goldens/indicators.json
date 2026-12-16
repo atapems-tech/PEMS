@@ -1,0 +1,5087 @@
+{
+  "addresses": {
+    "/a/indicators.indicator.save": {
+      "handler": "record.save",
+      "key": "indicators.indicator.save",
+      "kind": "action",
+      "parameters": {
+        "create": {
+          "map": {
+            "approval-choice": "approval-choice",
+            "code": "code",
+            "direction-choice": "direction-choice",
+            "formula": "formula",
+            "name": "name",
+            "name-fa": "name-fa",
+            "owner": "owner",
+            "period-choice": "period-choice",
+            "process": "process",
+            "source-choice": "source-choice",
+            "target": "target",
+            "uom": "uom"
+          }
+        },
+        "map": {
+          "approval-choice": "approval-choice",
+          "code": "code",
+          "direction-choice": "direction-choice",
+          "formula": "formula",
+          "name": "name",
+          "name-fa": "name-fa",
+          "owner": "owner",
+          "period-choice": "period-choice",
+          "process": "process",
+          "source-choice": "source-choice",
+          "target": "target",
+          "uom": "uom"
+        },
+        "recordType": "indicators.indicator",
+        "update": {
+          "map": {
+            "approval-choice": "approval-choice",
+            "code": "code",
+            "direction-choice": "direction-choice",
+            "formula": "formula",
+            "name": "name",
+            "name-fa": "name-fa",
+            "owner": "owner",
+            "period-choice": "period-choice",
+            "process": "process",
+            "source-choice": "source-choice",
+            "target": "target",
+            "uom": "uom"
+          }
+        }
+      },
+      "permission": "indicators.indicator.write",
+      "redirect": "/indicators/indicator",
+      "success": {
+        "en": "Indicator saved.",
+        "fa": "شاخص ذخیره شد."
+      }
+    },
+    "/a/indicators.indicator.toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "indicators.indicator.toggle",
+      "kind": "action",
+      "parameters": {
+        "recordType": "indicators.indicator"
+      },
+      "permission": "indicators.indicator.write",
+      "redirect": "/indicators/indicator",
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/indicators.value.save": {
+      "handler": "record.save",
+      "key": "indicators.value.save",
+      "kind": "action",
+      "parameters": {
+        "create": {
+          "map": {
+            "entered-by": "entered-by",
+            "indicator": "indicator",
+            "note": "note",
+            "period": "period",
+            "value": "value"
+          }
+        },
+        "map": {
+          "entered-by": "entered-by",
+          "indicator": "indicator",
+          "note": "note",
+          "period": "period",
+          "value": "value"
+        },
+        "recordType": "indicators.value",
+        "update": {
+          "map": {
+            "entered-by": "entered-by",
+            "indicator": "indicator",
+            "note": "note",
+            "period": "period",
+            "value": "value"
+          }
+        }
+      },
+      "permission": "indicators.value.write",
+      "redirect": "/indicators/value",
+      "success": {
+        "en": "Indicator value saved.",
+        "fa": "مقدار شاخص ذخیره شد."
+      }
+    },
+    "/a/indicators.value.toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "indicators.value.toggle",
+      "kind": "action",
+      "parameters": {
+        "recordType": "indicators.value"
+      },
+      "permission": "indicators.value.write",
+      "redirect": "/indicators/value",
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/d/indicators.indicator": {
+      "key": "indicators.indicator",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "process",
+          "name",
+          "name-fa",
+          "formula",
+          "uom",
+          "direction-choice",
+          "owner",
+          "period-choice",
+          "target",
+          "source-choice",
+          "approval-choice",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "direction-choice",
+            "name": "direction-choice_label"
+          },
+          {
+            "field": "period-choice",
+            "name": "period-choice_label"
+          },
+          {
+            "field": "source-choice",
+            "name": "source-choice_label"
+          },
+          {
+            "field": "approval-choice",
+            "name": "approval-choice_label"
+          }
+        ],
+        "recordType": "indicators.indicator",
+        "search": [
+          "code",
+          "process",
+          "name",
+          "name-fa",
+          "formula",
+          "uom"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "indicators.indicator.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.indicator.by-process": {
+      "key": "indicators.indicator.by-process",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "process",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "indicators"
+          }
+        ],
+        "recordType": "indicators.indicator",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.indicator.options": {
+      "key": "indicators.indicator.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "recordType": "indicators.indicator"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/indicators.indicator.total": {
+      "key": "indicators.indicator.total",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "is-active",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "value"
+          }
+        ],
+        "recordType": "indicators.indicator",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.value": {
+      "key": "indicators.value",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "indicator",
+          "period",
+          "value",
+          "entered-by",
+          "note",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "indicator",
+            "label": "name",
+            "name": "indicator_label"
+          }
+        ],
+        "recordType": "indicators.value",
+        "search": [
+          "period",
+          "note"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "indicators.value.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.value.by-period": {
+      "key": "indicators.value.by-period",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "period",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "values"
+          }
+        ],
+        "recordType": "indicators.value",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "indicators.value.read",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.value.options": {
+      "key": "indicators.value.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "period",
+        "recordType": "indicators.value"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/indicators.value.total": {
+      "key": "indicators.value.total",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "is-active",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "value"
+          }
+        ],
+        "recordType": "indicators.value",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "indicators.value.read",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/indicators.value.trend": {
+      "key": "indicators.value.trend",
+      "kind": "data-source",
+      "parameters": {
+        "filterable": [
+          "indicator"
+        ],
+        "groupBy": "period",
+        "measures": [
+          {
+            "field": "value",
+            "fn": "avg",
+            "name": "value"
+          },
+          {
+            "fn": "count",
+            "name": "entries"
+          }
+        ],
+        "recordType": "indicators.value",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "indicators.value.read",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/indicators.indicator": {
+      "fieldOrder": [
+        "code",
+        "process",
+        "name",
+        "name-fa",
+        "formula",
+        "uom",
+        "direction-choice",
+        "owner",
+        "period-choice",
+        "target",
+        "source-choice",
+        "approval-choice"
+      ],
+      "fields": {
+        "approval-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval",
+            "fa": "تصویب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "draft"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تصویب‌شده"
+              },
+              "value": "approved"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "کنارگذاشته"
+              },
+              "value": "retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "direction-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Direction",
+            "fa": "جهت مطلوب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Higher is better",
+                "fa": "بیشتر بهتر"
+              },
+              "value": "up"
+            },
+            {
+              "label": {
+                "en": "Lower is better",
+                "fa": "کمتر بهتر"
+              },
+              "value": "down"
+            },
+            {
+              "label": {
+                "en": "Within a range",
+                "fa": "در بازه"
+              },
+              "value": "range"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Formula",
+            "fa": "فرمول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator (Persian)",
+            "fa": "شاخص (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name-fa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Monthly",
+                "fa": "ماهانه"
+              },
+              "value": "month"
+            },
+            {
+              "label": {
+                "en": "Quarterly",
+                "fa": "فصلی"
+              },
+              "value": "quarter"
+            },
+            {
+              "label": {
+                "en": "Half-yearly",
+                "fa": "شش‌ماهه"
+              },
+              "value": "half"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "سالانه"
+              },
+              "value": "year"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "source-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Indicator bank",
+                "fa": "بانک شاخص"
+              },
+              "value": "bank"
+            },
+            {
+              "label": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "value": "proposed"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.indicator",
+      "kind": "form",
+      "mode": "create",
+      "permission": "indicators.indicator.write",
+      "submits": "/a/indicators.indicator.save",
+      "title": {
+        "en": "New indicator",
+        "fa": "شاخص جدید"
+      }
+    },
+    "/f/indicators.indicator.form": {
+      "fieldOrder": [
+        "code",
+        "process",
+        "name",
+        "name-fa",
+        "formula",
+        "uom",
+        "direction-choice",
+        "owner",
+        "period-choice",
+        "target",
+        "source-choice",
+        "approval-choice"
+      ],
+      "fields": {
+        "approval-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval",
+            "fa": "تصویب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "draft"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تصویب‌شده"
+              },
+              "value": "approved"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "کنارگذاشته"
+              },
+              "value": "retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "direction-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Direction",
+            "fa": "جهت مطلوب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Higher is better",
+                "fa": "بیشتر بهتر"
+              },
+              "value": "up"
+            },
+            {
+              "label": {
+                "en": "Lower is better",
+                "fa": "کمتر بهتر"
+              },
+              "value": "down"
+            },
+            {
+              "label": {
+                "en": "Within a range",
+                "fa": "در بازه"
+              },
+              "value": "range"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Formula",
+            "fa": "فرمول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator (Persian)",
+            "fa": "شاخص (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name-fa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Monthly",
+                "fa": "ماهانه"
+              },
+              "value": "month"
+            },
+            {
+              "label": {
+                "en": "Quarterly",
+                "fa": "فصلی"
+              },
+              "value": "quarter"
+            },
+            {
+              "label": {
+                "en": "Half-yearly",
+                "fa": "شش‌ماهه"
+              },
+              "value": "half"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "سالانه"
+              },
+              "value": "year"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "source-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Indicator bank",
+                "fa": "بانک شاخص"
+              },
+              "value": "bank"
+            },
+            {
+              "label": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "value": "proposed"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.indicator.form",
+      "kind": "form",
+      "mode": "create",
+      "permission": "indicators.indicator.write",
+      "submits": "/a/indicators.indicator.save",
+      "title": {
+        "en": "New indicator",
+        "fa": "شاخص جدید"
+      }
+    },
+    "/f/indicators.indicator.form/{id}": {
+      "fieldOrder": [
+        "code",
+        "process",
+        "name",
+        "name-fa",
+        "formula",
+        "uom",
+        "direction-choice",
+        "owner",
+        "period-choice",
+        "target",
+        "source-choice",
+        "approval-choice"
+      ],
+      "fields": {
+        "approval-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval",
+            "fa": "تصویب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "draft"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تصویب‌شده"
+              },
+              "value": "approved"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "کنارگذاشته"
+              },
+              "value": "retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "direction-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Direction",
+            "fa": "جهت مطلوب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Higher is better",
+                "fa": "بیشتر بهتر"
+              },
+              "value": "up"
+            },
+            {
+              "label": {
+                "en": "Lower is better",
+                "fa": "کمتر بهتر"
+              },
+              "value": "down"
+            },
+            {
+              "label": {
+                "en": "Within a range",
+                "fa": "در بازه"
+              },
+              "value": "range"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Formula",
+            "fa": "فرمول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator (Persian)",
+            "fa": "شاخص (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name-fa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Monthly",
+                "fa": "ماهانه"
+              },
+              "value": "month"
+            },
+            {
+              "label": {
+                "en": "Quarterly",
+                "fa": "فصلی"
+              },
+              "value": "quarter"
+            },
+            {
+              "label": {
+                "en": "Half-yearly",
+                "fa": "شش‌ماهه"
+              },
+              "value": "half"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "سالانه"
+              },
+              "value": "year"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "source-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Indicator bank",
+                "fa": "بانک شاخص"
+              },
+              "value": "bank"
+            },
+            {
+              "label": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "value": "proposed"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.indicator.form",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "indicators.indicator.write",
+      "submits": "/a/indicators.indicator.save",
+      "title": {
+        "en": "Edit indicator",
+        "fa": "ویرایش شاخص"
+      }
+    },
+    "/f/indicators.indicator/{id}": {
+      "fieldOrder": [
+        "code",
+        "process",
+        "name",
+        "name-fa",
+        "formula",
+        "uom",
+        "direction-choice",
+        "owner",
+        "period-choice",
+        "target",
+        "source-choice",
+        "approval-choice"
+      ],
+      "fields": {
+        "approval-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval",
+            "fa": "تصویب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "draft"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تصویب‌شده"
+              },
+              "value": "approved"
+            },
+            {
+              "label": {
+                "en": "Retired",
+                "fa": "کنارگذاشته"
+              },
+              "value": "retired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "direction-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Direction",
+            "fa": "جهت مطلوب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "direction-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Higher is better",
+                "fa": "بیشتر بهتر"
+              },
+              "value": "up"
+            },
+            {
+              "label": {
+                "en": "Lower is better",
+                "fa": "کمتر بهتر"
+              },
+              "value": "down"
+            },
+            {
+              "label": {
+                "en": "Within a range",
+                "fa": "در بازه"
+              },
+              "value": "range"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "formula": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Formula",
+            "fa": "فرمول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "formula",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name-fa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Indicator (Persian)",
+            "fa": "شاخص (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "name-fa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "owner": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Owner",
+            "fa": "مالک"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "owner",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "period-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Monthly",
+                "fa": "ماهانه"
+              },
+              "value": "month"
+            },
+            {
+              "label": {
+                "en": "Quarterly",
+                "fa": "فصلی"
+              },
+              "value": "quarter"
+            },
+            {
+              "label": {
+                "en": "Half-yearly",
+                "fa": "شش‌ماهه"
+              },
+              "value": "half"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "سالانه"
+              },
+              "value": "year"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "source-choice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "source-choice",
+          "options": [
+            {
+              "label": {
+                "en": "Indicator bank",
+                "fa": "بانک شاخص"
+              },
+              "value": "bank"
+            },
+            {
+              "label": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "value": "proposed"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "target": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "target",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "uom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "uom",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.indicator",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "indicators.indicator.write",
+      "submits": "/a/indicators.indicator.save",
+      "title": {
+        "en": "Edit indicator",
+        "fa": "ویرایش شاخص"
+      }
+    },
+    "/f/indicators.value": {
+      "fieldOrder": [
+        "indicator",
+        "period",
+        "value",
+        "entered-by",
+        "note"
+      ],
+      "fields": {
+        "entered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "entered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "indicator": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicator",
+          "optionsFrom": "indicators.indicator.options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.value",
+      "kind": "form",
+      "mode": "create",
+      "permission": "indicators.value.write",
+      "submits": "/a/indicators.value.save",
+      "title": {
+        "en": "New indicator value",
+        "fa": "مقدار شاخص جدید"
+      }
+    },
+    "/f/indicators.value.form": {
+      "fieldOrder": [
+        "indicator",
+        "period",
+        "value",
+        "entered-by",
+        "note"
+      ],
+      "fields": {
+        "entered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "entered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "indicator": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicator",
+          "optionsFrom": "indicators.indicator.options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.value.form",
+      "kind": "form",
+      "mode": "create",
+      "permission": "indicators.value.write",
+      "submits": "/a/indicators.value.save",
+      "title": {
+        "en": "New indicator value",
+        "fa": "مقدار شاخص جدید"
+      }
+    },
+    "/f/indicators.value.form/{id}": {
+      "fieldOrder": [
+        "indicator",
+        "period",
+        "value",
+        "entered-by",
+        "note"
+      ],
+      "fields": {
+        "entered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "entered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "indicator": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicator",
+          "optionsFrom": "indicators.indicator.options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.value.form",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "indicators.value.write",
+      "submits": "/a/indicators.value.save",
+      "title": {
+        "en": "Edit indicator value",
+        "fa": "ویرایش مقدار شاخص"
+      }
+    },
+    "/f/indicators.value/{id}": {
+      "fieldOrder": [
+        "indicator",
+        "period",
+        "value",
+        "entered-by",
+        "note"
+      ],
+      "fields": {
+        "entered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "entered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "indicator": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Indicator",
+            "fa": "شاخص"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "indicator",
+          "optionsFrom": "indicators.indicator.options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "indicators.value",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "indicators.value.write",
+      "submits": "/a/indicators.value.save",
+      "title": {
+        "en": "Edit indicator value",
+        "fa": "ویرایش مقدار شاخص"
+      }
+    },
+    "/indicators/dashboard": {
+      "kind": "slug",
+      "target": "/p/indicators.dashboard"
+    },
+    "/indicators/indicator": {
+      "kind": "slug",
+      "target": "/p/indicators.indicator"
+    },
+    "/indicators/indicator/detail": {
+      "kind": "slug",
+      "target": "/p/indicators.indicator.detail"
+    },
+    "/indicators/indicator/form": {
+      "kind": "slug",
+      "target": "/f/indicators.indicator.form"
+    },
+    "/indicators/indicator/list": {
+      "kind": "slug",
+      "target": "/p/indicators.indicator.list"
+    },
+    "/indicators/indicator/new": {
+      "kind": "slug",
+      "target": "/f/indicators.indicator"
+    },
+    "/indicators/indicator/{id}": {
+      "kind": "slug",
+      "target": "/p/indicators.indicator._detail?id={id}"
+    },
+    "/indicators/indicator/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/indicators.indicator/{id}"
+    },
+    "/indicators/value": {
+      "kind": "slug",
+      "target": "/p/indicators.value"
+    },
+    "/indicators/value/form": {
+      "kind": "slug",
+      "target": "/f/indicators.value.form"
+    },
+    "/indicators/value/list": {
+      "kind": "slug",
+      "target": "/p/indicators.value.list"
+    },
+    "/indicators/value/new": {
+      "kind": "slug",
+      "target": "/f/indicators.value"
+    },
+    "/indicators/value/{id}": {
+      "kind": "slug",
+      "target": "/p/indicators.value._detail?id={id}"
+    },
+    "/indicators/value/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/indicators.value/{id}"
+    },
+    "/p/indicators.dashboard": {
+      "key": "indicators.dashboard",
+      "kind": "page",
+      "layout": "dashboard-page",
+      "partOrder": [
+        "indicators",
+        "values",
+        "by-period",
+        "by-period.chart",
+        "indicator-table",
+        "indicator-table.title",
+        "indicator-table.grid",
+        "by-process",
+        "by-process.chart"
+      ],
+      "parts": {
+        "by-period": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/indicators.value.by-period"
+          }
+        },
+        "by-period.chart": {
+          "component": "chart"
+        },
+        "by-process": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/indicators.indicator.by-process"
+          }
+        },
+        "by-process.chart": {
+          "component": "chart"
+        },
+        "indicator-table": {
+          "columnOrder": [
+            "code",
+            "process",
+            "name",
+            "uom",
+            "period-choice_label",
+            "target"
+          ],
+          "columns": {
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/indicators/indicator/{id}",
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "period-choice_label": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "target": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "uom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Indicators",
+            "fa": "شاخص‌ها"
+          },
+          "links": {
+            "url": "/d/indicators.indicator"
+          }
+        },
+        "indicator-table.grid": {
+          "columnOrder": [
+            "code",
+            "process",
+            "name",
+            "uom",
+            "period-choice_label",
+            "target"
+          ],
+          "columns": {
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/indicators/indicator/{id}",
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "period-choice_label": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "target": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "uom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.indicator"
+          }
+        },
+        "indicator-table.title": {
+          "component": "content-blocks"
+        },
+        "indicators": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Indicators",
+            "fa": "شاخص‌ها"
+          }
+        },
+        "values": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Values entered",
+            "fa": "مقادیر ثبت‌شده"
+          }
+        }
+      },
+      "permission": "indicators.dashboard.read",
+      "problems": {
+        "Instance \"by-period.chart\": the chart cannot be read here.": true,
+        "Instance \"by-process.chart\": the chart cannot be read here.": true,
+        "Instance \"indicators\": the record cannot be read here.": true,
+        "Instance \"values\": the record cannot be read here.": true
+      },
+      "title": {
+        "en": "Indicator dashboard",
+        "fa": "داشبورد شاخص‌ها"
+      }
+    },
+    "/p/indicators.indicator": {
+      "key": "indicators.indicator",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "process",
+            "name",
+            "period-choice_label",
+            "target",
+            "approval-choice_label",
+            "is-active",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "indicators.indicator.read",
+                  "tone": "secondary",
+                  "url": "/indicators/indicator/{id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "indicators.indicator.write",
+                  "tone": "secondary",
+                  "url": "/indicators/indicator/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "permission": "indicators.indicator.write",
+                  "tone": "secondary",
+                  "url": "/a/indicators.indicator.toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "approval-choice_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Approval",
+                "fa": "تصویب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "is-active": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "is-active"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-active",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "period-choice_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "target": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.indicator"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New indicator",
+            "fa": "شاخص جدید"
+          },
+          "links": {
+            "href": "/indicators/indicator/new"
+          },
+          "permission": "indicators.indicator.write"
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Indicator bank",
+        "fa": "بانک شاخص"
+      }
+    },
+    "/p/indicators.indicator._detail": {
+      "key": "indicators.indicator._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "trend",
+        "trend.chart",
+        "indicators-value",
+        "indicators-value.title",
+        "indicators-value.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/indicators/indicator/{{params.id}}/edit",
+            "blocks[1].href": "/indicators/indicator"
+          }
+        },
+        "indicators-value": {
+          "columnOrder": [
+            "period",
+            "value",
+            "entered-by",
+            "note"
+          ],
+          "columns": {
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Values",
+            "fa": "مقادیر"
+          },
+          "links": {
+            "url": "/d/indicators.value?f.indicator={{params.id|url}}"
+          }
+        },
+        "indicators-value.grid": {
+          "columnOrder": [
+            "period",
+            "value",
+            "entered-by",
+            "note"
+          ],
+          "columns": {
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.value?f.indicator={{params.id|url}}"
+          }
+        },
+        "indicators-value.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "process",
+            "name",
+            "name-fa",
+            "formula",
+            "uom",
+            "direction-choice_label",
+            "owner",
+            "period-choice_label",
+            "target",
+            "source-choice_label",
+            "approval-choice_label"
+          ],
+          "fields": {
+            "approval-choice_label": {
+              "key": "approval-choice_label",
+              "label": {
+                "en": "Approval",
+                "fa": "تصویب"
+              }
+            },
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "direction-choice_label": {
+              "key": "direction-choice_label",
+              "label": {
+                "en": "Direction",
+                "fa": "جهت مطلوب"
+              }
+            },
+            "formula": {
+              "key": "formula",
+              "label": {
+                "en": "Formula",
+                "fa": "فرمول"
+              }
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              }
+            },
+            "name-fa": {
+              "key": "name-fa",
+              "label": {
+                "en": "Indicator (Persian)",
+                "fa": "شاخص (فارسی)"
+              }
+            },
+            "owner": {
+              "key": "owner",
+              "label": {
+                "en": "Owner",
+                "fa": "مالک"
+              }
+            },
+            "period-choice_label": {
+              "key": "period-choice_label",
+              "label": {
+                "en": "Period",
+                "fa": "دوره"
+              }
+            },
+            "process": {
+              "key": "process",
+              "label": {
+                "en": "Process",
+                "fa": "فرآیند"
+              }
+            },
+            "source-choice_label": {
+              "key": "source-choice_label",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              }
+            },
+            "target": {
+              "key": "target",
+              "label": {
+                "en": "Target",
+                "fa": "هدف"
+              }
+            },
+            "uom": {
+              "key": "uom",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              }
+            }
+          }
+        },
+        "trend": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/indicators.value.trend?f.indicator={{params.id|url}}"
+          }
+        },
+        "trend.chart": {
+          "component": "chart"
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"trend.chart\": the chart cannot be read here.": true
+      },
+      "title": {
+        "en": "Indicator",
+        "fa": "شاخص"
+      }
+    },
+    "/p/indicators.indicator.detail": {
+      "key": "indicators.indicator.detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "trend",
+        "trend.chart",
+        "indicators-value",
+        "indicators-value.title",
+        "indicators-value.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/indicators/indicator/{{params.id}}/edit",
+            "blocks[1].href": "/indicators/indicator"
+          }
+        },
+        "indicators-value": {
+          "columnOrder": [
+            "period",
+            "value",
+            "entered-by",
+            "note"
+          ],
+          "columns": {
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Values",
+            "fa": "مقادیر"
+          },
+          "links": {
+            "url": "/d/indicators.value?f.indicator={{params.id|url}}"
+          }
+        },
+        "indicators-value.grid": {
+          "columnOrder": [
+            "period",
+            "value",
+            "entered-by",
+            "note"
+          ],
+          "columns": {
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.value?f.indicator={{params.id|url}}"
+          }
+        },
+        "indicators-value.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "process",
+            "name",
+            "name-fa",
+            "formula",
+            "uom",
+            "direction-choice_label",
+            "owner",
+            "period-choice_label",
+            "target",
+            "source-choice_label",
+            "approval-choice_label"
+          ],
+          "fields": {
+            "approval-choice_label": {
+              "key": "approval-choice_label",
+              "label": {
+                "en": "Approval",
+                "fa": "تصویب"
+              }
+            },
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "direction-choice_label": {
+              "key": "direction-choice_label",
+              "label": {
+                "en": "Direction",
+                "fa": "جهت مطلوب"
+              }
+            },
+            "formula": {
+              "key": "formula",
+              "label": {
+                "en": "Formula",
+                "fa": "فرمول"
+              }
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              }
+            },
+            "name-fa": {
+              "key": "name-fa",
+              "label": {
+                "en": "Indicator (Persian)",
+                "fa": "شاخص (فارسی)"
+              }
+            },
+            "owner": {
+              "key": "owner",
+              "label": {
+                "en": "Owner",
+                "fa": "مالک"
+              }
+            },
+            "period-choice_label": {
+              "key": "period-choice_label",
+              "label": {
+                "en": "Period",
+                "fa": "دوره"
+              }
+            },
+            "process": {
+              "key": "process",
+              "label": {
+                "en": "Process",
+                "fa": "فرآیند"
+              }
+            },
+            "source-choice_label": {
+              "key": "source-choice_label",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              }
+            },
+            "target": {
+              "key": "target",
+              "label": {
+                "en": "Target",
+                "fa": "هدف"
+              }
+            },
+            "uom": {
+              "key": "uom",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              }
+            }
+          }
+        },
+        "trend": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/indicators.value.trend?f.indicator={{params.id|url}}"
+          }
+        },
+        "trend.chart": {
+          "component": "chart"
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"trend.chart\": the chart cannot be read here.": true
+      },
+      "title": {
+        "en": "Indicator",
+        "fa": "شاخص"
+      }
+    },
+    "/p/indicators.indicator.list": {
+      "key": "indicators.indicator.list",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "process",
+            "name",
+            "period-choice_label",
+            "target",
+            "approval-choice_label",
+            "is-active",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "indicators.indicator.read",
+                  "tone": "secondary",
+                  "url": "/indicators/indicator/{id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "indicators.indicator.write",
+                  "tone": "secondary",
+                  "url": "/indicators/indicator/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "permission": "indicators.indicator.write",
+                  "tone": "secondary",
+                  "url": "/a/indicators.indicator.toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "approval-choice_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Approval",
+                "fa": "تصویب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "is-active": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "is-active"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-active",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "period-choice_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period-choice_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "target": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "target",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.indicator"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New indicator",
+            "fa": "شاخص جدید"
+          },
+          "links": {
+            "href": "/indicators/indicator/new"
+          },
+          "permission": "indicators.indicator.write"
+        }
+      },
+      "permission": "indicators.indicator.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Indicator bank",
+        "fa": "بانک شاخص"
+      }
+    },
+    "/p/indicators.value": {
+      "key": "indicators.value",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "indicator_label",
+            "period",
+            "value",
+            "entered-by",
+            "is-active",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "indicators.value.write",
+                  "tone": "secondary",
+                  "url": "/indicators/value/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "permission": "indicators.value.write",
+                  "tone": "secondary",
+                  "url": "/a/indicators.value.toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "indicator_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indicator_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "is-active": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "is-active"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-active",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.value"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New indicator value",
+            "fa": "مقدار شاخص جدید"
+          },
+          "links": {
+            "href": "/indicators/value/new"
+          },
+          "permission": "indicators.value.write"
+        }
+      },
+      "permission": "indicators.value.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Indicator values",
+        "fa": "مقادیر شاخص"
+      }
+    },
+    "/p/indicators.value._detail": {
+      "key": "indicators.value._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/indicators/value"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/indicators/value/{{params.id|url}}/edit"
+          },
+          "permission": "indicators.value.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "indicator_label",
+            "period",
+            "value",
+            "entered-by",
+            "note"
+          ],
+          "fields": {
+            "entered-by": {
+              "key": "entered-by",
+              "label": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "type": "text"
+            },
+            "indicator_label": {
+              "key": "indicator_label",
+              "label": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "type": "text"
+            },
+            "note": {
+              "key": "note",
+              "label": {
+                "en": "Note",
+                "fa": "توضیح"
+              },
+              "type": "text"
+            },
+            "period": {
+              "key": "period",
+              "label": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "type": "text"
+            },
+            "value": {
+              "key": "value",
+              "label": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "indicators.value.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Indicator value",
+        "fa": "مقدار شاخص"
+      }
+    },
+    "/p/indicators.value.list": {
+      "key": "indicators.value.list",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "indicator_label",
+            "period",
+            "value",
+            "entered-by",
+            "is-active",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "indicators.value.write",
+                  "tone": "secondary",
+                  "url": "/indicators/value/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "permission": "indicators.value.write",
+                  "tone": "secondary",
+                  "url": "/a/indicators.value.toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "entered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "indicator_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Indicator",
+                "fa": "شاخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indicator_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 180
+            },
+            "is-active": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "is-active"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-active",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/indicators.value"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New indicator value",
+            "fa": "مقدار شاخص جدید"
+          },
+          "links": {
+            "href": "/indicators/value/new"
+          },
+          "permission": "indicators.value.write"
+        }
+      },
+      "permission": "indicators.value.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Indicator values",
+        "fa": "مقادیر شاخص"
+      }
+    },
+    "GET /api/indicators/indicator": {
+      "kind": "api",
+      "runs": "/d/indicators.indicator"
+    },
+    "GET /api/indicators/indicator/{id}": {
+      "kind": "api",
+      "runs": "/d/indicators.indicator"
+    },
+    "GET /api/indicators/value": {
+      "kind": "api",
+      "runs": "/d/indicators.value"
+    },
+    "GET /api/indicators/value/{id}": {
+      "kind": "api",
+      "runs": "/d/indicators.value"
+    },
+    "POST /api/indicators/indicator": {
+      "kind": "api",
+      "runs": "/a/indicators.indicator.save"
+    },
+    "POST /api/indicators/value": {
+      "kind": "api",
+      "runs": "/a/indicators.value.save"
+    },
+    "PUT /api/indicators/indicator/{id}": {
+      "kind": "api",
+      "runs": "/a/indicators.indicator.save"
+    },
+    "PUT /api/indicators/value/{id}": {
+      "kind": "api",
+      "runs": "/a/indicators.value.save"
+    },
+    "redirect /f/indicators-indicator": {
+      "declared": "/indicators/indicator/new",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator/new",
+      "kind": "redirect",
+      "sample": "/f/indicators-indicator"
+    },
+    "redirect /f/indicators-indicator/{id}": {
+      "declared": "/indicators/indicator/{id}/edit",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator/1/edit",
+      "kind": "redirect",
+      "sample": "/f/indicators-indicator/1"
+    },
+    "redirect /f/indicators-value": {
+      "declared": "/indicators/value/new",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/value/new",
+      "kind": "redirect",
+      "sample": "/f/indicators-value"
+    },
+    "redirect /f/indicators-value/{id}": {
+      "declared": "/indicators/value/{id}/edit",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/value/1/edit",
+      "kind": "redirect",
+      "sample": "/f/indicators-value/1"
+    },
+    "redirect /indicators-dashboard": {
+      "declared": "/indicators/dashboard",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/dashboard",
+      "kind": "redirect",
+      "sample": "/indicators-dashboard"
+    },
+    "redirect /indicators-indicator-details?id={id}": {
+      "declared": "/indicators/indicator/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator/1",
+      "kind": "redirect",
+      "sample": "/indicators-indicator-details?id=1"
+    },
+    "redirect /indicators-indicators": {
+      "declared": "/indicators/indicator",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator",
+      "kind": "redirect",
+      "sample": "/indicators-indicators"
+    },
+    "redirect /indicators-values": {
+      "declared": "/indicators/value",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/value",
+      "kind": "redirect",
+      "sample": "/indicators-values"
+    },
+    "redirect /p/indicators-dashboard": {
+      "declared": "/indicators/dashboard",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/dashboard",
+      "kind": "redirect",
+      "sample": "/p/indicators-dashboard"
+    },
+    "redirect /p/indicators-indicator-details?id={id}": {
+      "declared": "/indicators/indicator/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator/1",
+      "kind": "redirect",
+      "sample": "/p/indicators-indicator-details?id=1"
+    },
+    "redirect /p/indicators-indicators": {
+      "declared": "/indicators/indicator",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/indicator",
+      "kind": "redirect",
+      "sample": "/p/indicators-indicators"
+    },
+    "redirect /p/indicators-values": {
+      "declared": "/indicators/value",
+      "definition": "legacy-redirects",
+      "goesTo": "/indicators/value",
+      "kind": "redirect",
+      "sample": "/p/indicators-values"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "indicators.indicator.by-process",
+      "indicators.indicator.total",
+      "indicators.value.by-period",
+      "indicators.value.total",
+      "indicators.value.trend"
+    ],
+    "model": [
+      "indicators.indicator",
+      "indicators.value"
+    ],
+    "module": [
+      "indicators"
+    ],
+    "permission-set": [
+      "indicators-access"
+    ],
+    "reference-data": [
+      "indicators-reference-data"
+    ],
+    "screen": [
+      "indicators.dashboard",
+      "indicators.indicator.detail",
+      "indicators.indicator.form",
+      "indicators.indicator.list",
+      "indicators.value.form",
+      "indicators.value.list"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "indicators-indicator": {
+        "afterSave": "list",
+        "fields": {
+          "approval": {
+            "choices": [
+              "approved",
+              "draft",
+              "retired"
+            ]
+          },
+          "code": {
+            "unique": true
+          },
+          "direction": {
+            "choices": [
+              "down",
+              "range",
+              "up"
+            ]
+          },
+          "formula": {},
+          "name": {},
+          "nameFa": {},
+          "owner": {},
+          "period": {
+            "choices": [
+              "half",
+              "month",
+              "quarter",
+              "year"
+            ]
+          },
+          "process": {},
+          "source": {
+            "choices": [
+              "bank",
+              "proposed"
+            ]
+          },
+          "target": {},
+          "uom": {}
+        },
+        "read": {
+          "permission": "indicators.indicator.read"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "indicators.indicator.write",
+          "delete": "indicators.indicator.delete",
+          "edit": "indicators.indicator.write"
+        }
+      },
+      "indicators-value": {
+        "afterSave": "list",
+        "fields": {
+          "enteredBy": {
+            "default": "$user"
+          },
+          "indicatorId": {
+            "choices": [
+              "erm-01",
+              "erm-02",
+              "erm-03",
+              "erm-04",
+              "erm-05",
+              "erm-06",
+              "erm-07"
+            ]
+          },
+          "note": {},
+          "period": {},
+          "value": {}
+        },
+        "read": {
+          "permission": "indicators.value.read"
+        },
+        "write": {
+          "create": "indicators.value.write",
+          "delete": "indicators.value.delete",
+          "edit": "indicators.value.write"
+        }
+      }
+    }
+  },
+  "group": "indicators",
+  "menus": {
+    "erm-indicators-link": {
+      "kind": "Link",
+      "order": 52,
+      "parent": "erm",
+      "rule": "Perm:indicators.indicator.read",
+      "title": {
+        "en": "Indicators",
+        "fa": "شاخص‌ها"
+      },
+      "titleKey": "Indicators",
+      "url": "/indicators/indicator"
+    },
+    "indicators": {
+      "active": false,
+      "kind": "Section",
+      "order": 660,
+      "rule": "Perm:indicators.dashboard.read",
+      "title": {
+        "en": "Indicator bank",
+        "fa": "بانک شاخص"
+      },
+      "titleKey": "Indicator bank"
+    },
+    "indicators-bank": {
+      "kind": "Link",
+      "order": 1,
+      "parent": "indicators",
+      "rule": "Perm:indicators.indicator.read",
+      "title": {
+        "en": "Indicators",
+        "fa": "شاخص‌ها"
+      },
+      "titleKey": "Indicators",
+      "url": "/indicators/indicator"
+    },
+    "indicators-dashboard": {
+      "kind": "Link",
+      "order": 0,
+      "parent": "indicators",
+      "rule": "Perm:indicators.dashboard.read",
+      "title": {
+        "en": "Dashboard",
+        "fa": "داشبورد"
+      },
+      "titleKey": "Dashboard",
+      "url": "/indicators/dashboard"
+    },
+    "indicators-values": {
+      "kind": "Link",
+      "order": 2,
+      "parent": "indicators",
+      "rule": "Perm:indicators.value.read",
+      "title": {
+        "en": "Values",
+        "fa": "مقادیر"
+      },
+      "titleKey": "Values",
+      "url": "/indicators/value"
+    },
+    "km-indicators": {
+      "kind": "Link",
+      "order": 190,
+      "parent": "km",
+      "rule": "Perm:indicators.indicator.read",
+      "title": {
+        "en": "Indicators",
+        "fa": "شاخص‌ها"
+      },
+      "titleKey": "Indicators",
+      "url": "/indicators/indicator"
+    }
+  },
+  "roles": {
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/indicators.indicator.save": true,
+        "/a/indicators.indicator.toggle": true,
+        "/a/indicators.value.save": true,
+        "/a/indicators.value.toggle": true,
+        "/d/indicators.indicator": true,
+        "/d/indicators.indicator.by-process": true,
+        "/d/indicators.indicator.options": true,
+        "/d/indicators.indicator.total": true,
+        "/d/indicators.value": true,
+        "/d/indicators.value.by-period": true,
+        "/d/indicators.value.options": true,
+        "/d/indicators.value.total": true,
+        "/d/indicators.value.trend": true,
+        "/f/indicators.indicator": true,
+        "/f/indicators.indicator.form": true,
+        "/f/indicators.indicator.form/{id}": true,
+        "/f/indicators.indicator/{id}": true,
+        "/f/indicators.value": true,
+        "/f/indicators.value.form": true,
+        "/f/indicators.value.form/{id}": true,
+        "/f/indicators.value/{id}": true,
+        "/indicators/dashboard": true,
+        "/indicators/indicator": true,
+        "/indicators/indicator/detail": true,
+        "/indicators/indicator/form": true,
+        "/indicators/indicator/list": true,
+        "/indicators/indicator/new": true,
+        "/indicators/indicator/{id}": true,
+        "/indicators/indicator/{id}/edit": true,
+        "/indicators/value": true,
+        "/indicators/value/form": true,
+        "/indicators/value/list": true,
+        "/indicators/value/new": true,
+        "/indicators/value/{id}": true,
+        "/indicators/value/{id}/edit": true,
+        "/p/indicators.dashboard": true,
+        "/p/indicators.indicator": true,
+        "/p/indicators.indicator._detail": true,
+        "/p/indicators.indicator.detail": true,
+        "/p/indicators.indicator.list": true,
+        "/p/indicators.value": true,
+        "/p/indicators.value._detail": true,
+        "/p/indicators.value.list": true,
+        "GET /api/indicators/indicator": true,
+        "GET /api/indicators/indicator/{id}": true,
+        "GET /api/indicators/value": true,
+        "GET /api/indicators/value/{id}": true,
+        "POST /api/indicators/indicator": true,
+        "POST /api/indicators/value": true,
+        "PUT /api/indicators/indicator/{id}": true,
+        "PUT /api/indicators/value/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators.dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators.indicator": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.indicator._detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.list": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        },
+        "/p/indicators.value.list": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/indicators.indicator.save": true,
+        "/a/indicators.indicator.toggle": true,
+        "/a/indicators.value.save": true,
+        "/a/indicators.value.toggle": true,
+        "/d/indicators.indicator": true,
+        "/d/indicators.indicator.by-process": true,
+        "/d/indicators.indicator.options": true,
+        "/d/indicators.indicator.total": true,
+        "/d/indicators.value": true,
+        "/d/indicators.value.by-period": true,
+        "/d/indicators.value.options": true,
+        "/d/indicators.value.total": true,
+        "/d/indicators.value.trend": true,
+        "/f/indicators.indicator": true,
+        "/f/indicators.indicator.form": true,
+        "/f/indicators.indicator.form/{id}": true,
+        "/f/indicators.indicator/{id}": true,
+        "/f/indicators.value": true,
+        "/f/indicators.value.form": true,
+        "/f/indicators.value.form/{id}": true,
+        "/f/indicators.value/{id}": true,
+        "/indicators/dashboard": true,
+        "/indicators/indicator": true,
+        "/indicators/indicator/detail": true,
+        "/indicators/indicator/form": true,
+        "/indicators/indicator/list": true,
+        "/indicators/indicator/new": true,
+        "/indicators/indicator/{id}": true,
+        "/indicators/indicator/{id}/edit": true,
+        "/indicators/value": true,
+        "/indicators/value/form": true,
+        "/indicators/value/list": true,
+        "/indicators/value/new": true,
+        "/indicators/value/{id}": true,
+        "/indicators/value/{id}/edit": true,
+        "/p/indicators.dashboard": true,
+        "/p/indicators.indicator": true,
+        "/p/indicators.indicator._detail": true,
+        "/p/indicators.indicator.detail": true,
+        "/p/indicators.indicator.list": true,
+        "/p/indicators.value": true,
+        "/p/indicators.value._detail": true,
+        "/p/indicators.value.list": true,
+        "GET /api/indicators/indicator": true,
+        "GET /api/indicators/indicator/{id}": true,
+        "GET /api/indicators/value": true,
+        "GET /api/indicators/value/{id}": true,
+        "POST /api/indicators/indicator": true,
+        "POST /api/indicators/value": true,
+        "PUT /api/indicators/indicator/{id}": true,
+        "PUT /api/indicators/value/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators.dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators.indicator": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.indicator._detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.list": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        },
+        "/p/indicators.value.list": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/indicators.indicator.save": true,
+        "/a/indicators.indicator.toggle": true,
+        "/a/indicators.value.save": true,
+        "/a/indicators.value.toggle": true,
+        "/d/indicators.indicator": true,
+        "/d/indicators.indicator.by-process": true,
+        "/d/indicators.indicator.options": true,
+        "/d/indicators.indicator.total": true,
+        "/d/indicators.value": true,
+        "/d/indicators.value.by-period": true,
+        "/d/indicators.value.options": true,
+        "/d/indicators.value.total": true,
+        "/d/indicators.value.trend": true,
+        "/f/indicators.indicator": true,
+        "/f/indicators.indicator.form": true,
+        "/f/indicators.indicator.form/{id}": true,
+        "/f/indicators.indicator/{id}": true,
+        "/f/indicators.value": true,
+        "/f/indicators.value.form": true,
+        "/f/indicators.value.form/{id}": true,
+        "/f/indicators.value/{id}": true,
+        "/indicators/dashboard": true,
+        "/indicators/indicator": true,
+        "/indicators/indicator/detail": true,
+        "/indicators/indicator/form": true,
+        "/indicators/indicator/list": true,
+        "/indicators/indicator/new": true,
+        "/indicators/indicator/{id}": true,
+        "/indicators/indicator/{id}/edit": true,
+        "/indicators/value": true,
+        "/indicators/value/form": true,
+        "/indicators/value/list": true,
+        "/indicators/value/new": true,
+        "/indicators/value/{id}": true,
+        "/indicators/value/{id}/edit": true,
+        "/p/indicators.dashboard": true,
+        "/p/indicators.indicator": true,
+        "/p/indicators.indicator._detail": true,
+        "/p/indicators.indicator.detail": true,
+        "/p/indicators.indicator.list": true,
+        "/p/indicators.value": true,
+        "/p/indicators.value._detail": true,
+        "/p/indicators.value.list": true,
+        "GET /api/indicators/indicator": true,
+        "GET /api/indicators/indicator/{id}": true,
+        "GET /api/indicators/value": true,
+        "GET /api/indicators/value/{id}": true,
+        "POST /api/indicators/indicator": true,
+        "POST /api/indicators/value": true,
+        "PUT /api/indicators/indicator/{id}": true,
+        "PUT /api/indicators/value/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/indicators.dashboard": {
+          "by-period": true,
+          "by-period.chart": true,
+          "by-process": true,
+          "by-process.chart": true,
+          "indicator-table": true,
+          "indicator-table.grid": true,
+          "indicator-table.title": true,
+          "indicators": true,
+          "values": true
+        },
+        "/p/indicators.indicator": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.indicator._detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.detail": {
+          "actions": true,
+          "indicators-value": true,
+          "indicators-value.grid": true,
+          "indicators-value.title": true,
+          "record": true,
+          "trend": true,
+          "trend.chart": true
+        },
+        "/p/indicators.indicator.list": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/indicators.value._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        },
+        "/p/indicators.value.list": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

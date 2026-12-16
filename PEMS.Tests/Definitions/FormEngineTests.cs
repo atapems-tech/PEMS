@@ -138,6 +138,19 @@ public sealed class FormEngineTests
         Assert.True(FormEngine.Validate(shown, V(("kind", "zzz"), ("x", "v")), Ctx).Errors.ContainsKey("kind"));   // a value that is not in the hydrated options is refused
     }
 
+    [Fact]
+    public void A_slug_is_frozen_while_its_condition_holds_or_always_when_it_says_so()
+    {
+        // SCRUM-1265: an edit form freezes the slug of a published item only; an unpublished item's slug keeps following its English name
+        var form = Form(F("published"), F("slug") with { SlugFrom = "titleEn", SlugFrozenWhen = "values.published == 'true'" }, F("code") with { SlugFrozen = true }, F("titleEn"));
+        var published = FormEngine.Effective(form, FormEngine.Evaluate(form, V(("published", "true")), Ctx), new Dictionary<string, IReadOnlyList<FieldOption>>());
+        var draft = FormEngine.Effective(form, FormEngine.Evaluate(form, V(("published", "")), Ctx), new Dictionary<string, IReadOnlyList<FieldOption>>());
+        Assert.True(published.Fields[1].SlugFrozen);
+        Assert.False(draft.Fields[1].SlugFrozen);
+        Assert.True(draft.Fields[2].SlugFrozen);   // a fixed slugFrozen stays
+        Assert.Contains(Codes(Form(F("slug") with { SlugFrozenWhen = "values.published ==" })), c => c.EndsWith("@/fields/0/slugFrozenWhen"));
+    }
+
     // ---- the definition is checked at load
 
     private static IReadOnlyList<string> Codes(FormDefinition f) => FormEngine.CheckDefinition(f).Select(e => e.Code + "@" + e.Pointer).ToList();
@@ -279,5 +292,15 @@ public sealed class FormEngineTests
         Assert.Equal(2, form.Sections[0].Columns);
         Assert.Equal(FormSectionPresentation.Card, form.Sections[0].Presentation);
         Assert.Equal(12, form.Layout!.Regions[0].Span);
+    }
+
+    [Fact]
+    public void A_form_type_takes_the_same_name_check_as_a_component_type()   // SCRUM-936
+    {
+        var kind = new FormDefinitionKind();
+        string With(string? type) => JsonSerializer.Serialize(Form(F("a")) with { ActionKey = "generate", Variant = type }, PemsJson.Options);
+        Assert.Empty(kind.Validate(With("compact"), new DefinitionLimits()));
+        Assert.Empty(kind.Validate(With(null), new DefinitionLimits()));
+        Assert.Contains(kind.Validate(With("Strategy Edit"), new DefinitionLimits()), e => e.Pointer == "/variant" && e.Code == "pattern");
     }
 }

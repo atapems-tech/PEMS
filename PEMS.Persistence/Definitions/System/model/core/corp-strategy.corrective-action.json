@@ -1,0 +1,376 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.corrective-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام اصلاحی",
+    "en": "Corrective action"
+  },
+  "description": {
+    "fa": "جدول اقدام اصلاحی",
+    "en": "Table of corrective action records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "corrective-action",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "corp-strategy-corrective-action"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-corrective-action",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "rowAccess",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "unique": true,
+        "numbering": "CA-{jyyyy}-{seq:3}",
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "level",
+        "type": "lookup",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "target": "corp-strategy-ca-level",
+        "required": true
+      },
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective"
+      },
+      {
+        "name": "microObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف خرد",
+          "en": "Micro objective"
+        },
+        "target": "corp-strategy-micro-objective"
+      },
+      {
+        "name": "measurementId",
+        "type": "lookup",
+        "title": {
+          "fa": "مقدار شاخص (انحراف)",
+          "en": "Indicator value (deviation)"
+        },
+        "target": "corp-strategy-measurement"
+      },
+      {
+        "name": "unitCode",
+        "type": "text",
+        "title": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "maxLength": 30,
+        "searchable": true
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "target": "entity:Department"
+      },
+      {
+        "name": "periodYear",
+        "type": "number",
+        "title": {
+          "fa": "سال",
+          "en": "Year"
+        }
+      },
+      {
+        "name": "quarter",
+        "type": "number",
+        "title": {
+          "fa": "فصل",
+          "en": "Quarter"
+        },
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "deviation",
+        "type": "text",
+        "title": {
+          "fa": "انحراف (انگلیسی)",
+          "en": "Deviation (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "deviationFa",
+        "type": "text",
+        "title": {
+          "fa": "انحراف (فارسی)",
+          "en": "Deviation (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "rootCause",
+        "type": "text",
+        "title": {
+          "fa": "علت ریشه‌ای (انگلیسی)",
+          "en": "Root cause (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "rootCauseFa",
+        "type": "text",
+        "title": {
+          "fa": "علت ریشه‌ای (فارسی)",
+          "en": "Root cause (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "remedy",
+        "type": "text",
+        "title": {
+          "fa": "اقدام (انگلیسی)",
+          "en": "Action (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "remedyFa",
+        "type": "text",
+        "title": {
+          "fa": "اقدام (فارسی)",
+          "en": "Action (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "caOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "fa": "موعد",
+          "en": "Due date"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "corp-strategy-corrective-action"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.UnitEdit",
+        "edit": "CorpStrategy.UnitEdit",
+        "delete": "CorpStrategy.Edit"
+      },
+      "rowAccess": {
+        "default": "all",
+        "rules": [
+          {
+            "roles": [
+              "CorpStrategy.Office",
+              "CorpStrategy.Council",
+              "CorpStrategy.Committee",
+              "CorpStrategy.Viewer",
+              "Admin"
+            ]
+          },
+          {
+            "roles": [
+              "CorpStrategy.UnitManager",
+              "CorpStrategy.UnitRep"
+            ],
+            "where": {
+              "unitId": "$userDepartment"
+            }
+          }
+        ]
+      }
+    },
+    "sources": {
+      "corp-strategy-corrective-action-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های اقدام اصلاحی",
+          "en": "Corrective action rows"
+        },
+        "description": {
+          "fa": "خواندن جدول اقدام اصلاحی",
+          "en": "Reads the corrective action table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-corrective-action",
+            "fields": [
+              "code",
+              "level",
+              "objectiveId",
+              "microObjectiveId",
+              "measurementId",
+              "unitCode",
+              "unitId",
+              "periodYear",
+              "quarter",
+              "deviation",
+              "deviationFa",
+              "rootCause",
+              "rootCauseFa",
+              "remedy",
+              "remedyFa",
+              "caOwner",
+              "dueDate",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "unitCode"
+            ],
+            "sort": [
+              "code"
+            ],
+            "lookups": [
+              {
+                "name": "levelName",
+                "field": "level",
+                "label": "title"
+              },
+              {
+                "name": "objectiveName",
+                "field": "objectiveId",
+                "label": "title"
+              },
+              {
+                "name": "microObjectiveName",
+                "field": "microObjectiveId",
+                "label": "code"
+              },
+              {
+                "name": "measurementName",
+                "field": "measurementId",
+                "label": "indicatorCode"
+              },
+              {
+                "name": "unitName",
+                "field": "unitId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "corp-strategy-corrective-action-workflow": {
+        "version": 1,
+        "title": {
+          "fa": "گردش کار اقدام اصلاحی",
+          "en": "Corrective action workflow"
+        },
+        "description": {
+          "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد",
+          "en": "A record's workflow stages, actions and history"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-workflow",
+          "parameters": {
+            "recordType": "corp-strategy-corrective-action",
+            "workflow": "corp-strategy-corrective-action"
+          }
+        }
+      },
+      "corp-strategy-total-corrective-actions": {
+        "version": 1,
+        "title": {
+          "fa": "تعداد اقدامات اصلاحی",
+          "en": "Corrective actions count"
+        },
+        "description": {
+          "fa": "خواندن تجمیعی برای داشبورد پایش",
+          "en": "Aggregate read for the monitoring dashboard"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "corp-strategy-corrective-action",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

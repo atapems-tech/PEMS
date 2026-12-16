@@ -25,13 +25,13 @@ public class TaskControllerAuthorizationTests
     }
 
     /// <summary>SCRUM-755: the create and status commands are operations; the permission floor is the operation catalog's, the object-level rules are the task manager's.</summary>
-    private static async Task<(PEMS.Web.Services.TaskItemOperations Ops, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateOps(string dbName, string? role = SystemRoles.EngineeringManager)
+    private static async Task<(PEMS.Web.Functions.Tasks.TaskItemCommands Ops, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateOps(string dbName, string? role = SystemRoles.EngineeringManager)
     {
         var (controller, ctx) = await CreateController(dbName, role);
         var accessControl = new AccessControlService(ctx);
-        var manager = new PEMS.Persistence.Services.TaskManager.TaskManagerService(ctx, new PermissionService(ctx, accessControl), new FakeNumberingService());
+        var manager = new PEMS.Web.Functions.Tasks.TaskManagerService(ctx, new PermissionService(ctx, accessControl), new FakeNumberingService());
         var user = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>(), UserId = 1 };
-        return (new PEMS.Web.Services.TaskItemOperations(manager, user, new KeyLocalizer()), ctx);
+        return (new PEMS.Web.Functions.Tasks.TaskItemCommands(manager, user, new KeyLocalizer()), ctx);   // SCRUM-1320: the named actions tasks.create-task / update-task-status
     }
 
     private static async Task<(TaskController Controller, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
@@ -57,7 +57,7 @@ public class TaskControllerAuthorizationTests
         };
 
         var taskService = new TaskService(ctx, null!);
-        var manager = new PEMS.Persistence.Services.TaskManager.TaskManagerService(ctx, permissionService, new FakeNumberingService());
+        var manager = new PEMS.Web.Functions.Tasks.TaskManagerService(ctx, permissionService, new FakeNumberingService());
         var controller = new TaskController(taskService, manager, currentUser, permissionService).WithTempData();
         return (controller, ctx);
     }
@@ -71,7 +71,7 @@ public class TaskControllerAuthorizationTests
 
         var result = await ops.CreateAsync("Test task", null, null, null, "Normal");
 
-        Assert.True(result.Success);
+        Assert.True(result.Ok);
         Assert.Single(ctx.TaskItems);
     }
 
@@ -85,7 +85,7 @@ public class TaskControllerAuthorizationTests
 
         var result = await ops.UpdateStatusAsync(1, "Completed");
 
-        Assert.True(result.Success);
+        Assert.True(result.Ok);
         Assert.Equal("Completed", ctx.TaskItems.Single().Status);
     }
 
@@ -98,10 +98,10 @@ public class TaskControllerAuthorizationTests
         await ctx.SaveChangesAsync();
 
         Exception? error = null;
-        (bool Success, string? Error) result = default;
+        PEMS.Application.Interfaces.NamedFunctionResult? result = null;
         try { result = await ops.UpdateStatusAsync(1, "Completed"); } catch (UnauthorizedAccessException ex) { error = ex; }
 
-        Assert.True(error != null || !result.Success);
+        Assert.True(error != null || result is { Ok: false });
         Assert.Equal("Open", ctx.TaskItems.Single().Status);
     }
 
@@ -112,8 +112,8 @@ public class TaskControllerAuthorizationTests
         ctx.TaskItems.Add(new PEMS.Domain.Entities.TaskItem { TaskItemId = 1, Title = "T", Status = "Completed", CreatedDate = DateTime.Now, AssignedByApplicationUserId = 1 });
         await ctx.SaveChangesAsync();
 
-        Assert.False((await ops.UpdateStatusAsync(1, "Whatever")).Success);
-        Assert.False((await ops.UpdateStatusAsync(1, "InProgress")).Success);
+        Assert.False((await ops.UpdateStatusAsync(1, "Whatever")).Ok);
+        Assert.False((await ops.UpdateStatusAsync(1, "InProgress")).Ok);
         Assert.Equal("Completed", ctx.TaskItems.Single().Status);
     }
 

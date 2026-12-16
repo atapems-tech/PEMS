@@ -14,6 +14,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Hubs;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Notifications;
 
@@ -192,7 +193,7 @@ public class NotificationLifecycleTests
         await svc.CreateAsync(1, "a", "m", "/Task/Index");
         var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
 
-        var result = await new PEMS.Web.Services.ShellOperations(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
+        var result = await new PEMS.Web.Functions.Workspace.ShellFunctions(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
 
         Assert.Equal("/Task/Index", result.RedirectUrl);
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
@@ -205,7 +206,7 @@ public class NotificationLifecycleTests
         await svc.CreateAsync(1, "a", "m", "https://evil.example/x");
         var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
 
-        var result = await new PEMS.Web.Services.ShellOperations(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
+        var result = await new PEMS.Web.Functions.Workspace.ShellFunctions(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
 
         Assert.Equal("/p/notifications", result.RedirectUrl);
     }

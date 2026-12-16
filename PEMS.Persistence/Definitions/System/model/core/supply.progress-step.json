@@ -1,0 +1,390 @@
+{
+  "kind": "model",
+  "key": "supply.progress-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام پیشرفت",
+    "en": "Progress step"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "progress-step",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "supply-progress-step"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-progress-step",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100,
+        "searchable": true
+      },
+      {
+        "name": "phase",
+        "type": "text",
+        "title": {
+          "fa": "بسته‌ی کاری",
+          "en": "Work package"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "phaseFa",
+        "type": "text",
+        "title": {
+          "fa": "بسته‌ی کاری (فارسی)",
+          "en": "Work package (fa)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "phaseWeight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن بسته",
+          "en": "Work package weight"
+        },
+        "precision": 5,
+        "scale": 4,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "stepWeight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن گام در بسته",
+          "en": "Step weight in its package"
+        },
+        "precision": 5,
+        "scale": 4,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Admin",
+        "edit": "Supply.Admin",
+        "delete": "Supply.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/supply-progress-steps"
+    },
+    "pages": {
+      "supply-progress-steps": {
+        "version": 1,
+        "title": {
+          "fa": "گام‌های پیشرفت",
+          "en": "Progress steps"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-progress-steps",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-progress-step-grid",
+            "viewsKey": "supply-progress-steps",
+            "columns": [
+              {
+                "key": "code",
+                "width": 200
+              },
+              {
+                "key": "title",
+                "width": 200
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان فارسی",
+                  "en": "Persian title"
+                },
+                "width": 200
+              },
+              {
+                "key": "phase",
+                "header": {
+                  "fa": "بسته‌ی کاری",
+                  "en": "Work package"
+                },
+                "width": 200
+              },
+              {
+                "key": "phaseFa",
+                "header": {
+                  "fa": "بسته‌ی کاری (فارسی)",
+                  "en": "Work package (fa)"
+                },
+                "width": 200
+              },
+              {
+                "key": "phaseWeight",
+                "header": {
+                  "fa": "وزن بسته",
+                  "en": "Work package weight"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "stepWeight",
+                "header": {
+                  "fa": "وزن گام در بسته",
+                  "en": "Step weight in its package"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "sortOrder",
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-progress-step/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-progress-step-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-progress-step",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-progress-step": {
+        "version": 1,
+        "title": {
+          "fa": "گام پیشرفت جدید",
+          "en": "New progress step"
+        },
+        "description": {
+          "en": "New progress step / Edit progress step (one form, create and edit modes)",
+          "fa": "گام پیشرفت جدید / ویرایش گام پیشرفت (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-progress-step",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان",
+                "en": "Title"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان فارسی",
+                "en": "Persian title"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "phase",
+              "label": {
+                "fa": "بسته‌ی کاری",
+                "en": "Work package"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "phaseFa",
+              "label": {
+                "fa": "بسته‌ی کاری (فارسی)",
+                "en": "Work package (fa)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "phaseWeight",
+              "label": {
+                "fa": "وزن بسته",
+                "en": "Work package weight"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "name": "stepWeight",
+              "label": {
+                "fa": "وزن گام در بسته",
+                "en": "Step weight in its package"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "fa": "ترتیب",
+                "en": "Order"
+              },
+              "kind": "number"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "گام پیشرفت جدید",
+                "en": "New progress step"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-progress-step-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش گام پیشرفت",
+                "en": "Edit progress step"
+              },
+              "actionKey": "supply-progress-step-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-progress-step-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست گام پیشرفت",
+          "en": "Progress step list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-progress-step",
+            "fields": [
+              "code",
+              "title",
+              "titleFa",
+              "phase",
+              "phaseFa",
+              "phaseWeight",
+              "stepWeight",
+              "sortOrder",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "kind": "model",
+  "key": "supply.code",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کد تأمین",
+    "en": "Procurement code"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "code",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "supply-code"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-code",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "listKey",
+        "type": "text",
+        "title": {
+          "fa": "فهرست",
+          "en": "List"
+        },
+        "maxLength": 40,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 150,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 150
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Admin",
+        "edit": "Supply.Admin",
+        "delete": "Supply.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/supply-codes"
+    },
+    "pages": {
+      "supply-codes": {
+        "version": 1,
+        "title": {
+          "fa": "کدهای تأمین",
+          "en": "Procurement codes"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-codes",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-code-grid",
+            "viewsKey": "supply-codes",
+            "columns": [
+              {
+                "key": "listKey",
+                "header": {
+                  "fa": "فهرست",
+                  "en": "List"
+                },
+                "width": 200
+              },
+              {
+                "key": "code",
+                "width": 200
+              },
+              {
+                "key": "title",
+                "width": 200
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان فارسی",
+                  "en": "Persian title"
+                },
+                "width": 200
+              },
+              {
+                "key": "sortOrder",
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-code/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-code-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-code",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-code": {
+        "version": 1,
+        "title": {
+          "fa": "کد تأمین جدید",
+          "en": "New procurement code"
+        },
+        "description": {
+          "en": "New procurement code / Edit procurement code (one form, create and edit modes)",
+          "fa": "کد تأمین جدید / ویرایش کد تأمین (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-code",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "listKey",
+              "label": {
+                "fa": "فهرست",
+                "en": "List"
+              },
+              "kind": "text",
+              "maxLength": 40,
+              "required": true
+            },
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان",
+                "en": "Title"
+              },
+              "kind": "text",
+              "maxLength": 150,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان فارسی",
+                "en": "Persian title"
+              },
+              "kind": "text",
+              "maxLength": 150
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "fa": "ترتیب",
+                "en": "Order"
+              },
+              "kind": "number"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "کد تأمین جدید",
+                "en": "New procurement code"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-code-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش کد تأمین",
+                "en": "Edit procurement code"
+              },
+              "actionKey": "supply-code-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-code-bottleneck-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های گلوگاه",
+          "en": "Bottleneck options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "bottleneck"
+            }
+          }
+        }
+      },
+      "supply-code-committee-decision-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های تصمیم کمیسیون",
+          "en": "Committee decision options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "committee-decision"
+            }
+          }
+        }
+      },
+      "supply-code-evaluation-kind-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های نوع ارزیابی",
+          "en": "Evaluation kind options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "evaluation-kind"
+            }
+          }
+        }
+      },
+      "supply-code-finding-severity-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های شدت یافته",
+          "en": "Finding severity options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "finding-severity"
+            }
+          }
+        }
+      },
+      "supply-code-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست کد تأمین",
+          "en": "Procurement code list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-code",
+            "fields": [
+              "listKey",
+              "code",
+              "title",
+              "titleFa",
+              "sortOrder",
+              "isActive"
+            ],
+            "search": [
+              "listKey",
+              "code",
+              "title"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      },
+      "supply-code-guarantee-state-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های وضعیت ضمانت‌نامه",
+          "en": "Guarantee state options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "guarantee-state"
+            }
+          }
+        }
+      },
+      "supply-code-guarantee-type-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های نوع ضمانت‌نامه",
+          "en": "Guarantee type options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "guarantee-type"
+            }
+          }
+        }
+      },
+      "supply-code-level-reason-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های دلیل تغییر سطح",
+          "en": "Level change reason options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "level-reason"
+            }
+          }
+        }
+      },
+      "supply-code-overall-status-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های وضعیت کلی",
+          "en": "Overall status options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "overall-status"
+            }
+          }
+        }
+      },
+      "supply-code-supplier-level-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های سطح تأمین‌کننده",
+          "en": "Supplier level options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "supply-code",
+            "value": "id",
+            "where": {
+              "listKey": "supplier-level"
+            }
+          }
+        }
+      }
+    }
+  }
+}

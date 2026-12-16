@@ -28,4 +28,6 @@ public sealed record SignaturePadOptions : FrameOptions
     public TranslatableText? CurrentLabel { get; init; }
     public int Width { get; init; } = 600;
     public int Height { get; init; } = 200;
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

@@ -25,13 +25,21 @@ public class EquipmentDto
     public DateTime? InstallationDate { get; set; }
     public int ChildEquipmentCount { get; set; }
     public List<ChildEquipmentSummaryDto> ChildEquipments { get; set; } = new();
+    public string? ChildEquipmentsJson { get; set; }
 
     // طبق بازنگری CMMS: کلاس بحرانی‌بودن (A/B/C) از تحلیل EquipmentCriticality، برای نمایش
     // سریع روی پاسپورت تجهیز
     public string? CriticalityClass { get; set; }
+    public int? PIDDocumentId { get; set; }
+    public string? CalibrationStatus { get; set; }
     public int DocumentsCount { get; set; }
     public int VDRItemsCount { get; set; }
+    public int MRCount { get; set; }
+    public int WorkRequestsCount { get; set; }
     public int WorkOrdersCount { get; set; }
+    public int NCRCount { get; set; }
+    public int MOCCount { get; set; }
+    public int TQCount { get; set; }
 }
 
 public class ChildEquipmentSummaryDto

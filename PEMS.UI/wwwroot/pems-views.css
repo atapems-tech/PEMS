@@ -30,12 +30,39 @@
 .pems-view__cal-wd { padding: .35rem .5rem; font-weight: 600; text-align: center; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-view__cal-day { min-block-size: 6rem; padding: .25rem; border-inline-end: 1px solid var(--pems-surface-border); border-block-end: 1px solid var(--pems-surface-border); overflow: hidden; }
 .pems-view__cal-day:nth-child(7n) { border-inline-end: 0; }
+/* SCRUM-927: the week and the day spans; their cells are taller and list every item */
+.pems-view__cal[data-span="day"] .pems-view__cal-week, .pems-view__cal[data-span="day"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }
+.pems-view__cal[data-span="day"] .pems-view__cal-day { border-inline-end: 0; }
+.pems-view__cal:is([data-span="week"], [data-span="day"]) .pems-view__cal-day { min-block-size: 18rem; overflow: auto; }
 .pems-view__cal-day.is-other { background: var(--pems-hover, rgba(127, 127, 127, .08)); color: var(--pems-text-muted); }
 .pems-view__cal-day.is-today .pems-view__cal-num { background: var(--pems-primary); color: var(--pems-surface); border-radius: 999px; padding-inline: .45rem; }
 .pems-view__cal-num { display: inline-block; font-size: .8rem; margin-block-end: .15rem; }
 .pems-view__cal-items { display: flex; flex-direction: column; gap: .15rem; }
 .pems-view__chip { display: block; padding: .05rem .35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; color: var(--pems-text); text-decoration: none; background: var(--pems-hover, rgba(127, 127, 127, .15)); border-inline-start: 3px solid var(--pems-primary); border-radius: .25rem; }
 .pems-view__chip:hover { background: var(--pems-primary); color: var(--pems-surface); }
+/* SCRUM-890 (F-h): flags of a row as marks, per-day counts, and the week of lanes x days */
+.pems-view__flag { display: inline-block; margin-inline-start: .25rem; padding: 0 .3rem; border-radius: .25rem; font-size: .7rem; font-weight: 600; line-height: 1.4; color: var(--pems-surface); background: var(--bs-secondary, var(--pems-text-muted)); }
+.pems-view__flag.is-primary { background: var(--pems-primary); }
+.pems-view__flag.is-success { background: var(--bs-success, var(--pems-primary)); }
+.pems-view__flag.is-danger { background: var(--bs-danger, var(--pems-primary)); }
+.pems-view__flag.is-warning { background: var(--bs-warning, var(--pems-primary)); color: var(--pems-text); }
+.pems-view__flag.is-info { background: var(--bs-info, var(--pems-primary)); color: var(--pems-text); }
+.pems-view__chip.is-flagged.is-danger, .pems-view__card.is-flagged.is-danger { border-inline-start-color: var(--bs-danger, var(--pems-primary)); }
+.pems-view__chip.is-flagged.is-warning, .pems-view__card.is-flagged.is-warning { border-inline-start-color: var(--bs-warning, var(--pems-primary)); }
+.pems-view__day-counts { display: flex; flex-wrap: wrap; gap: .2rem; margin-block: .15rem; }
+.pems-view__day-count { font-size: .68rem; font-weight: 600; }
+.pems-view__lanes { display: grid; overflow: auto; border: 1px solid var(--pems-surface-border); border-radius: .35rem; }
+.pems-view__lane-row { display: grid; grid-template-columns: minmax(7rem, 12rem) repeat(var(--pems-lane-days, 7), minmax(7rem, 1fr)); }
+.pems-view__lane-row + .pems-view__lane-row { border-block-start: 1px solid var(--pems-surface-border); }
+.pems-view__lane-head { position: sticky; inset-inline-start: 0; z-index: 1; padding: .35rem .5rem; font-weight: 600; font-size: .85rem; background: var(--pems-surface); border-inline-end: 1px solid var(--pems-surface-border); border-inline-start: 3px solid var(--pems-surface-border); }
+.pems-view__lane-head.is-primary { border-inline-start-color: var(--pems-primary); }
+.pems-view__lane-head.is-success { border-inline-start-color: var(--bs-success, var(--pems-primary)); }
+.pems-view__lane-head.is-warning { border-inline-start-color: var(--bs-warning, var(--pems-primary)); }
+.pems-view__lane-head.is-danger { border-inline-start-color: var(--bs-danger, var(--pems-primary)); }
+.pems-view__lane-row .pems-view__cal-day { min-block-size: 4.5rem; border-block-end: 0; }
+.pems-view__lane-row .pems-view__cal-day:nth-child(7n) { border-inline-end: 1px solid var(--pems-surface-border); }
+.pems-view__lane-row .pems-view__cal-num:empty { display: none; }
+.pems-view__lane-row .pems-view__cal-wd.is-today { color: var(--pems-primary); font-weight: 700; }
 .pems-view__more-items { padding: 0 .35rem; font-size: .75rem; color: var(--pems-text-muted); background: transparent; border: 0; text-align: start; }
 
 .pems-view__timeline { display: flex; flex-direction: column; gap: 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
@@ -81,6 +108,41 @@
 .pems-form__cell[hidden] { display: none; }
 .pems-form__errors { margin-block-end: .75rem; padding: .5rem .75rem; color: var(--bs-danger, var(--pems-text)); border: 1px solid var(--bs-danger, var(--pems-surface-border)); border-radius: .35rem; }
 @media (max-width: 40rem) { .pems-form__grid { grid-template-columns: 1fr; } }
+/* SCRUM-995: the side panel of a form (file previews, related rows), filled by pems-form-panels.js */
+.pems-form-panels { margin-block: .75rem; border: 1px solid var(--pems-surface-border); border-radius: .35rem; background: var(--pems-surface); }
+.pems-form-panels__tabs { margin: 0; padding: .25rem .5rem 0; }
+.pems-form-panels__panes { padding: .75rem; max-height: 70vh; overflow: auto; }
+.pems-form-panels__empty { margin: 0; color: var(--pems-text-muted, var(--bs-secondary-color)); font-size: .875rem; }
+/* SCRUM-1015: form sections as tabs (presentation tab) */
+.pems-form-tabs { margin-block: .75rem; }
+.pems-form-tabs__panes { padding-block: .75rem; }
+.pems-form-section--tab { margin: 0; }
+.pems-form-panels__empty:empty { display: none; }
+.pems-form-panels__file { margin: 0 0 .75rem; }
+.pems-form-panels__preview { display: block; width: 100%; min-height: 24rem; border: 1px solid var(--pems-surface-border); border-radius: .25rem; background: var(--pems-surface); }
+img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain; }
+.pems-form-panels__caption { display: flex; justify-content: space-between; gap: .5rem; margin-block-start: .25rem; font-size: .8125rem; word-break: break-all; }
+.pems-form-panels__rows { list-style: none; margin: 0; padding: 0; }
+.pems-form-panels__row { display: flex; flex-direction: column; padding: .4rem 0; border-block-end: 1px solid var(--pems-surface-border); }
+.pems-form-panels__row:last-child { border-block-end: 0; }
+.pems-form-panels__sub { color: var(--pems-text-muted, var(--bs-secondary-color)); font-size: .8125rem; }
+/* SCRUM-996: a textarea field edited as item rows (pems-item-rows.js) */
+.pems-item-rows { margin-block-start: .25rem; }
+.pems-item-rows__table { margin-block-end: .5rem; }
+.pems-item-rows__table th { font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.pems-item-rows__tools { width: 1%; white-space: nowrap; }
+.pems-item-rows__flag { display: block; margin-block-start: .15rem; color: var(--bs-warning-text-emphasis, var(--pems-text)); font-size: .75rem; }
+.pems-item-rows__flag[hidden] { display: none; }
+/* SCRUM-947: the suggestion and the check under a field (pems-field-watch.js) */
+.pems-field-watch { margin-block-start: .25rem; font-size: .8125rem; }
+.pems-field-watch[hidden] { display: none; }
+.pems-field-watch__note { margin-block-end: .15rem; }
+.pems-field-watch__candidates { display: flex; flex-wrap: wrap; gap: .25rem; }
+.pems-field-watch__lines { margin: 0; padding-inline-start: 1.1rem; }
+.pems-field-watch__line { margin-block: .1rem; }
+/* SCRUM-1251: the note under a slug field whose slug was taken (pems-slug.js) */
+.pems-field__slug-note { margin-block-start: .25rem; color: var(--bs-warning-text-emphasis, var(--pems-text)); font-size: .8125rem; }
+.pems-field__slug-note[hidden] { display: none; }
 
 /* SCRUM-339: the comments thread and the audit trail. */
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
@@ -89,6 +151,9 @@
 .pems-thread__item--reply { margin-block-start: .5rem; background: var(--pems-hover, rgba(127, 127, 127, .06)); }
 .pems-thread__replies { margin-block-start: .5rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
 .pems-thread__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+/* R2 of the Typed Baseline: a folded message opens and closes on its head line */
+.pems-thread summary.pems-thread__head { cursor: pointer; list-style: none; }
+.pems-thread summary.pems-thread__head::-webkit-details-marker { display: none; }
 .pems-thread__when { font-size: .85rem; color: var(--pems-text-muted); }
 .pems-thread__status { padding: .05rem .5rem; font-size: .8rem; border: 1px solid var(--pems-surface-border); border-radius: 999px; }
 .pems-thread__status--success { border-color: var(--bs-success, var(--pems-primary)); }
@@ -126,3 +191,197 @@
 .pems-view__bar-handle[data-edge="end"] { inset-inline-end: 0; border-start-end-radius: .25rem; border-end-end-radius: .25rem; }
 .pems-view__bar-handle:hover { opacity: .8; }
 .pems-view__tl-day.is-over { outline: 2px dashed var(--pems-primary); outline-offset: -2px; }
+
+/* Reusable Workspace Hero Header (matching reference .vs-section / .vs-doc-head) */
+.pems-workspace-head {
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: 8px;
+    background: var(--pems-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    margin-block-end: 1rem;
+}
+.pems-ws-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .85rem 1.25rem;
+    padding-block-end: .9rem;
+    margin-block-end: .9rem;
+    border-block-end: 1px solid var(--pems-surface-border);
+}
+.pems-ws-identity { min-inline-size: 0; flex: 1 1 320px; }
+.pems-ws-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.pems-ws-number {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--pems-text);
+    unicode-bidi: isolate;
+}
+.pems-ws-subtitle {
+    margin-block-start: .25rem;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--pems-text);
+}
+.pems-ws-meta {
+    margin-block-start: .2rem;
+    font-size: .82rem;
+    color: var(--pems-text-muted);
+}
+.pems-ws-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .18rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    border: 1px solid var(--pems-surface-border);
+    background: color-mix(in srgb, var(--pems-text-muted) 10%, var(--pems-surface));
+    color: var(--pems-text);
+}
+.pems-ws-pill--success {
+    border-color: color-mix(in srgb, var(--bs-success) 35%, transparent);
+    background: color-mix(in srgb, var(--bs-success) 12%, var(--pems-surface));
+    color: var(--bs-success);
+}
+.pems-ws-pill--warning {
+    border-color: color-mix(in srgb, var(--bs-warning) 45%, transparent);
+    background: color-mix(in srgb, var(--bs-warning) 16%, var(--pems-surface));
+    color: var(--bs-warning-text-emphasis, var(--pems-text));
+}
+.pems-ws-pill--danger {
+    border-color: color-mix(in srgb, var(--bs-danger) 35%, transparent);
+    background: color-mix(in srgb, var(--bs-danger) 12%, var(--pems-surface));
+    color: var(--bs-danger);
+}
+.pems-ws-pill--info {
+    border-color: color-mix(in srgb, var(--pems-primary) 35%, transparent);
+    background: color-mix(in srgb, var(--pems-primary) 12%, var(--pems-surface));
+    color: var(--pems-primary);
+}
+.pems-ws-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.pems-ws-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .9rem;
+    border-radius: 6px;
+    border: 1px solid var(--pems-surface-border);
+    background: var(--pems-surface);
+    color: var(--pems-text);
+    font-weight: 600;
+    font-size: .83rem;
+    text-decoration: none;
+    transition: border-color .15s, color .15s, background-color .15s;
+}
+.pems-ws-btn:hover {
+    border-color: var(--pems-accent, var(--pems-primary));
+    color: var(--pems-accent, var(--pems-primary));
+}
+.pems-ws-btn--primary {
+    background: var(--pems-accent-dark, var(--pems-primary));
+    border-color: transparent;
+    color: var(--pems-surface);
+}
+.pems-ws-btn--primary:hover { opacity: .92; color: var(--pems-surface); }
+.pems-ws-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-block-start: .9rem;
+    padding-block-start: .85rem;
+    border-block-start: 1px solid var(--pems-surface-border);
+}
+.pems-ws-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .32rem .75rem;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-surface-border);
+    border-radius: 999px;
+    font-size: .78rem;
+    color: var(--pems-text-muted);
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+}
+.pems-ws-chip:hover {
+    border-color: var(--pems-accent, var(--pems-primary));
+    color: var(--pems-accent, var(--pems-primary));
+    background: color-mix(in srgb, var(--pems-primary) 5%, var(--pems-surface));
+}
+.pems-ws-chip strong {
+    color: var(--pems-text);
+    font-size: .84rem;
+    font-variant-numeric: tabular-nums;
+}
+.pems-ws-link {
+    color: var(--pems-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+.pems-ws-link:hover { text-decoration: underline; }
+.pems-ws-chips--standalone {
+    margin-block-start: 0;
+    margin-block-end: 1rem;
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+.pems-ws-chips--inline {
+    margin-block-start: .2rem;
+    padding-block-start: 0;
+    border-block-start: 0;
+    gap: .4rem;
+}
+.pems-ws-chip--link {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--pems-primary);
+    text-decoration: none;
+    padding: .18rem .6rem;
+}
+.pems-ws-chip--link:hover { text-decoration: none; }
+/* Full-width detail page when the optional side/history aside region is empty */
+.vs-page > .row > aside:empty { display: none; }
+.vs-page > .row:has(> aside:empty) > main { flex: 0 0 100%; max-width: 100%; }
+.pems-ws-preview-img {
+    display: block;
+    max-inline-size: 260px;
+    max-block-size: 160px;
+    inline-size: auto;
+    block-size: auto;
+    padding: .5rem;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-surface-border);
+    border-radius: 6px;
+}
+/* SCRUM-889: a message of the record header (frozen note, next step): a tinted strip with its icon, text and actions */
+.pems-ws-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block-start: .75rem; padding: .55rem .85rem; border-radius: 6px; border: 1px solid var(--pems-surface-border); background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); font-size: .85rem; }
+.pems-ws-notice__text { flex: 1 1 14rem; }
+.pems-ws-notice__text strong { margin-inline-end: .35em; }
+.pems-ws-notice--warning { background: color-mix(in srgb, var(--bs-warning) 14%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-warning) 40%, transparent); }
+.pems-ws-notice--danger { background: color-mix(in srgb, var(--bs-danger) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-danger) 35%, transparent); }
+.pems-ws-notice--success { background: color-mix(in srgb, var(--bs-success) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-success) 35%, transparent); }
+.pems-ws-notice--neutral { background: var(--pems-surface); }
+/* SCRUM-889: a record shown as titled groups of fields (Identification, Engineering and approval) */
+.pems-info-section { margin-block-end: 1.1rem; }
+.pems-info-section__title { display: flex; align-items: center; gap: .45rem; margin: 0 0 .55rem; font-size: .95rem; font-weight: 700; color: var(--pems-text); }
+.pems-info-section__title .bi { color: var(--pems-primary); }

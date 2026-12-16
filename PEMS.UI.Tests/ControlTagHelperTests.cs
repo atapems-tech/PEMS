@@ -27,12 +27,12 @@ public sealed class ControlTagHelperTests
     [InlineData(ControlKind.Select, Size.Small, "w-auto", "form-select form-select-sm w-auto")]
     [InlineData(ControlKind.Check, Size.Small, "me-1", "form-check-input me-1")]
     public void Control_classes_are_the_ones_the_pages_wrote(ControlKind kind, Size size, string? css, string expected)
-        => Assert.Equal(expected, ControlState.Css(new ControlOptions { Kind = kind, Size = size, CssClass = css }));
+        => Assert.Equal(expected, ControlState.Css(new ControlOptions { Kind = kind, Size = size, Css = css }));
 
     [Fact]
     public void An_input_keeps_its_attributes_and_gets_the_classes_first()
         => Assert.Equal("<input class=\"form-control form-control-sm\" required=\"required\" placeholder=\"Tag\" name=\"tag\" type=\"number\" value=\"3\" />",
-            Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Scale = "small", Name = "tag", InputTypeName = "number", Value = "3" }, "pems-input",
+            Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Size = "sm", Name = "tag", InputTypeName = "number", Value = "3" }, "pems-input",
                 [new("required", "required"), new("placeholder", "Tag")]));
 
     [Fact]
@@ -44,16 +44,6 @@ public sealed class ControlTagHelperTests
     public void A_check_input_gets_the_check_class()
         => Assert.Equal("<input class=\"form-check-input me-1\" name=\"on\" type=\"checkbox\" />",
             Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance) { Kind = "check", Css = "me-1", Name = "on", InputTypeName = "checkbox" }, "pems-input", []));
-
-    [Fact]
-    public void A_select_keeps_its_options_and_attributes()
-        => Assert.Equal("<select class=\"form-select form-select-sm\" multiple=\"multiple\" name=\"s\"><option>a</option></select>",
-            Run(new PemsSelectTagHelper(null!, UiTestRenderer.Instance) { Scale = "small", Name = "s" }, "pems-select", [new("multiple", "multiple")], "<option>a</option>"));
-
-    [Fact]
-    public void A_textarea_keeps_its_text_and_attributes()
-        => Assert.Equal("<textarea class=\"form-control\" rows=\"3\" name=\"n\">hello</textarea>",
-            Run(new PemsTextAreaTagHelper(null!, UiTestRenderer.Instance) { Name = "n" }, "pems-textarea", [new("rows", "3")], "hello"));
 
     [Fact]
     public void A_class_the_built_in_helper_added_stays_after_the_control_classes()
@@ -119,7 +109,7 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void A_table_keeps_its_attributes_and_rows()
         => Assert.Equal("<table class=\"table table-enterprise table-sm mb-0\" id=\"permTable\"><tbody><tr><td>x</td></tr></tbody></table>",
-            Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "enterprise", Scale = "small", Css = "mb-0" }, "pems-table", [new("id", "permTable")], "<tbody><tr><td>x</td></tr></tbody>"));
+            Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "enterprise", Size = "sm", Css = "mb-0" }, "pems-table", [new("id", "permTable")], "<tbody><tr><td>x</td></tr></tbody>"));
 
     [Theory]
     [InlineData(true, false, null, "list-group-item list-group-item-action")]

@@ -17,7 +17,7 @@ public sealed record RelatedListOptions
     public int? Count { get; init; }
     public bool Empty { get; init; }
     public string? EmptyText { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -85,7 +85,7 @@ public sealed record TreeOptions
     public string Label { get; init; } = "";
     /// <summary>The browser storage key of the collapsed branches; none: not remembered.</summary>
     public string? RememberKey { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -103,6 +103,6 @@ public sealed record TreeItemOptions
     public string? LinkClass { get; init; }
     /// <summary>The expand / collapse button's name, already combined with the label.</summary>
     public string ToggleName { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }

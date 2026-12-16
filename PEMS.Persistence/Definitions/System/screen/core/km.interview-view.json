@@ -1,0 +1,225 @@
+{
+  "kind": "screen",
+  "key": "km.interview-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مصاحبه‌ی دانش ضمنی",
+    "en": "Tacit knowledge interview"
+  },
+  "description": {
+    "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.",
+    "en": "Details of a tacit knowledge interview with its rows."
+  },
+  "payload": {
+    "screen": {
+      "module": "km",
+      "slug": "interview-view",
+      "origin": {
+        "kind": "page",
+        "key": "km-interview-view"
+      }
+    },
+    "pages": {
+      "km-interview-view": {
+        "version": 1,
+        "title": {
+          "fa": "مصاحبه‌ی دانش ضمنی",
+          "en": "Tacit knowledge interview"
+        },
+        "description": {
+          "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.",
+          "en": "Details of a tacit knowledge interview with its rows."
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "km-interview-view",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "km-interview-record",
+                  "fields": [
+                    {
+                      "key": "code",
+                      "label": {
+                        "fa": "کد",
+                        "en": "Code"
+                      }
+                    },
+                    {
+                      "key": "keyEmployeeLabel",
+                      "label": {
+                        "fa": "مصاحبه‌شونده (کارمند کلیدی)",
+                        "en": "Interviewee (key employee)"
+                      }
+                    },
+                    {
+                      "key": "criticalItemLabel",
+                      "label": {
+                        "fa": "دانش حیاتی",
+                        "en": "Critical knowledge"
+                      }
+                    },
+                    {
+                      "key": "interviewer",
+                      "label": {
+                        "fa": "مصاحبه‌کننده (نام کاربری)",
+                        "en": "Interviewer (user name)"
+                      }
+                    },
+                    {
+                      "key": "interviewDate",
+                      "label": {
+                        "fa": "تاریخ مصاحبه",
+                        "en": "Interview date"
+                      }
+                    },
+                    {
+                      "key": "recordingConsent",
+                      "label": {
+                        "fa": "رضایت به ضبط",
+                        "en": "Consent to record"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "outputs",
+                      "label": {
+                        "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)",
+                        "en": "Outputs (lessons, bank items)"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "fa": "وضعیت",
+                        "en": "Status"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/km-interview-grid",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "workflow",
+                "component": "def:entity-workflow",
+                "inputs": {
+                  "id": "km-interview-workflow",
+                  "url": "/d/km-interview-workflow?f.id={{params.id|url}}",
+                  "action": "/a/km-interview-workflow-execute",
+                  "history": true
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/km-interview/{{params.id}}",
+                      "text": {
+                        "fa": "ویرایش",
+                        "en": "Edit"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/km-interview-answer",
+                      "text": {
+                        "fa": "افزودن پاسخ",
+                        "en": "Add an answer"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/km-interviews",
+                      "text": {
+                        "fa": "بازگشت به فهرست",
+                        "en": "Back to the list"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "km-interview-answer",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "km-interview-answer",
+                  "title": {
+                    "fa": "پرسش‌ها و پاسخ‌ها",
+                    "en": "Questions and answers"
+                  },
+                  "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "questionLabel",
+                      "header": {
+                        "fa": "پرسش",
+                        "en": "Question"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/km-interview-answer/{id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "km-interview-workflow-execute": {
+        "version": 1,
+        "title": {
+          "fa": "اقدام گردش‌کار مصاحبه",
+          "en": "Workflow action on the interview"
+        },
+        "description": {
+          "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.",
+          "en": "Runs one action (approve, return, reject) on the workflow of the record."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "workflow.execute",
+          "parameters": {
+            "objectTypes": [
+              "km-interview"
+            ]
+          },
+          "success": {
+            "fa": "اقدام ثبت شد.",
+            "en": "Action recorded."
+          }
+        }
+      }
+    }
+  }
+}

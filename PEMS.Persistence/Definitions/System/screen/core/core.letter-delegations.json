@@ -1,0 +1,600 @@
+{
+  "kind": "screen",
+  "key": "core.letter-delegations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Cartable delegation",
+    "fa": "تفویض کارتابل"
+  },
+  "description": {
+    "en": "Give my cartable to a colleague for a period, and revoke it (SCRUM-845)",
+    "fa": "سپردن کارتابل به همکار و لغو آن"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "letter-delegations",
+      "origin": {
+        "kind": "page",
+        "key": "letter-delegations"
+      }
+    },
+    "pages": {
+      "letter-delegations": {
+        "version": 1,
+        "title": {
+          "en": "Cartable delegation",
+          "fa": "تفویض کارتابل"
+        },
+        "description": {
+          "en": "Give my cartable to a colleague for a period, and revoke it (SCRUM-845)",
+          "fa": "سپردن کارتابل به همکار و لغو آن"
+        },
+        "payload": {
+          "layout": "mailbox-page",
+          "route": "letter-delegations",
+          "regions": {
+            "side": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral",
+                  "css": "w-100"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to correspondence",
+                    "fa": "بازگشت به مکاتبات"
+                  },
+                  "href": "/p/letters"
+                }
+              },
+              {
+                "id": "settings",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "rail"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Cartable settings",
+                    "fa": "تنظیمات کارتابل"
+                  },
+                  "showHeading": true,
+                  "current": "delegation",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Display & preferences",
+                        "fa": "نمایش و ترجیحات"
+                      },
+                      "href": "/p/letter-settings",
+                      "key": "display",
+                      "icon": "bi-sliders"
+                    },
+                    {
+                      "label": {
+                        "en": "Tags",
+                        "fa": "برچسب‌ها"
+                      },
+                      "href": "/p/letter-tags",
+                      "key": "tags",
+                      "icon": "bi-tags"
+                    },
+                    {
+                      "label": {
+                        "en": "Delegation",
+                        "fa": "تفویض"
+                      },
+                      "href": "/p/letter-delegations",
+                      "key": "delegation",
+                      "icon": "bi-person-badge"
+                    },
+                    {
+                      "label": {
+                        "en": "Routing rules",
+                        "fa": "قوانین مسیریابی"
+                      },
+                      "href": "/p/letter-rules",
+                      "key": "rules",
+                      "icon": "bi-signpost-split"
+                    },
+                    {
+                      "label": {
+                        "en": "Contact groups",
+                        "fa": "گروه‌های مخاطبین"
+                      },
+                      "href": "/p/letter-contact-groups",
+                      "key": "contacts",
+                      "icon": "bi-people"
+                    },
+                    {
+                      "label": {
+                        "en": "Reminders",
+                        "fa": "یادآورها"
+                      },
+                      "href": "/p/letter-reminders",
+                      "key": "reminders",
+                      "icon": "bi-bell"
+                    }
+                  ]
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/cartable-delegation-create",
+                      "text": {
+                        "en": "New delegation",
+                        "fa": "تفویض جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "given-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "given-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Delegations I gave",
+                        "fa": "تفویض‌های من"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "given",
+                "component": "data-grid",
+                "settings": {
+                  "variant": "minimal",
+                  "pageSize": 100,
+                  "height": 300
+                },
+                "inputs": {
+                  "id": "given",
+                  "url": "/d/cartable-delegations-given",
+                  "idField": "letterDelegationId",
+                  "dockLinks": {
+                    "from": "new",
+                    "to": "toolbar",
+                    "icons": [
+                      "bi-plus-lg"
+                    ]
+                  },
+                  "columns": [
+                    {
+                      "key": "delegateName",
+                      "width": 200,
+                      "header": {
+                        "en": "Delegate",
+                        "fa": "جانشین"
+                      }
+                    },
+                    {
+                      "key": "delegatePosition",
+                      "width": 160,
+                      "header": {
+                        "en": "Position",
+                        "fa": "سمت"
+                      }
+                    },
+                    {
+                      "key": "fromDate",
+                      "width": 110,
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "toDate",
+                      "width": 110,
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "note",
+                      "width": 200,
+                      "header": {
+                        "en": "Note",
+                        "fa": "یادداشت"
+                      }
+                    },
+                    {
+                      "key": "isEffectiveNow",
+                      "width": 115,
+                      "header": {
+                        "en": "In effect now",
+                        "fa": "فعال اکنون"
+                      },
+                      "type": "badge",
+                      "tones": {
+                        "true": "success",
+                        "false": "neutral"
+                      },
+                      "labels": {
+                        "true": {
+                          "en": "Effective",
+                          "fa": "فعال"
+                        },
+                        "false": {
+                          "en": "No",
+                          "fa": "خیر"
+                        }
+                      }
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 95,
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "type": "badge",
+                      "tones": {
+                        "true": "success",
+                        "false": "neutral"
+                      },
+                      "labels": {
+                        "true": {
+                          "en": "Active",
+                          "fa": "فعال"
+                        },
+                        "false": {
+                          "en": "Revoked",
+                          "fa": "لغوشده"
+                        }
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "revoke",
+                          "url": "/a/cartable-delegation-revoke",
+                          "method": "post",
+                          "icon": "bi-x-circle",
+                          "label": {
+                            "en": "Revoke",
+                            "fa": "لغو"
+                          },
+                          "tone": "danger",
+                          "showWhen": "row.isActive == true",
+                          "confirm": {
+                            "en": "Revoke this delegation?",
+                            "fa": "این تفویض لغو شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "received-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "received-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Delegations to me",
+                        "fa": "تفویض‌های دریافتی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "received",
+                "component": "data-grid",
+                "settings": {
+                  "variant": "minimal",
+                  "pageSize": 100,
+                  "height": 300
+                },
+                "inputs": {
+                  "id": "received",
+                  "url": "/d/cartable-delegations-received",
+                  "idField": "letterDelegationId",
+                  "columns": [
+                    {
+                      "key": "delegatorName",
+                      "width": 200,
+                      "header": {
+                        "en": "From colleague",
+                        "fa": "از همکار"
+                      }
+                    },
+                    {
+                      "key": "fromDate",
+                      "width": 110,
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "toDate",
+                      "width": 110,
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "note",
+                      "width": 200,
+                      "header": {
+                        "en": "Note",
+                        "fa": "یادداشت"
+                      }
+                    },
+                    {
+                      "key": "isEffectiveNow",
+                      "width": 115,
+                      "header": {
+                        "en": "In effect now",
+                        "fa": "فعال اکنون"
+                      },
+                      "type": "badge",
+                      "tones": {
+                        "true": "success",
+                        "false": "neutral"
+                      },
+                      "labels": {
+                        "true": {
+                          "en": "Effective",
+                          "fa": "فعال"
+                        },
+                        "false": {
+                          "en": "No",
+                          "fa": "خیر"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "forms": {
+      "cartable-delegation-create": {
+        "version": 1,
+        "title": {
+          "en": "Delegate my cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "description": {
+          "en": "Give my cartable to a colleague for a period (SCRUM-845)",
+          "fa": "سپردن کارتابل به همکار برای یک بازه"
+        },
+        "payload": {
+          "id": "cartable-delegation-create",
+          "title": {
+            "en": "Delegate my cartable",
+            "fa": "تفویض کارتابل"
+          },
+          "actionKey": "cartable-delegation-create",
+          "columns": 2,
+          "permission": "Correspondence.View",
+          "fields": [
+            {
+              "name": "delegateUserId",
+              "label": {
+                "en": "Delegate to",
+                "fa": "تفویض به"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "cartable-delegate-options",
+              "span": 2
+            },
+            {
+              "name": "fromDate",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "toDate",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "kind": "textArea",
+              "span": 2,
+              "maxLength": 300
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-delegate-options": {
+        "version": 1,
+        "title": {
+          "en": "Delegate candidates",
+          "fa": "گزینه‌های جانشین"
+        },
+        "description": {
+          "en": "Colleagues the cartable can be delegated to (SCRUM-845)",
+          "fa": "همکارانی که کارتابل به آنان تفویض می‌شود"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Delegations",
+            "path": "Candidates",
+            "value": "userId",
+            "label": "name"
+          }
+        }
+      },
+      "cartable-delegations-given": {
+        "version": 1,
+        "title": {
+          "en": "Delegations I gave",
+          "fa": "تفویض‌های من"
+        },
+        "description": {
+          "en": "Delegations I gave (SCRUM-845)",
+          "fa": "تفویض‌های من"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Delegations",
+            "path": "Given"
+          }
+        }
+      },
+      "cartable-delegations-received": {
+        "version": 1,
+        "title": {
+          "en": "Delegations to me",
+          "fa": "تفویض‌های دریافتی"
+        },
+        "description": {
+          "en": "Delegations to me (SCRUM-845)",
+          "fa": "تفویض‌های دریافتی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Delegations",
+            "path": "Received"
+          }
+        }
+      }
+    },
+    "actions": {
+      "cartable-delegation-create": {
+        "version": 1,
+        "title": {
+          "en": "Delegate the cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "description": {
+          "en": "Delegate the cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Cartable",
+            "action": "CreateDelegation",
+            "args": {
+              "delegateUserId": "field:delegateUserId",
+              "fromDate": "field:fromDate",
+              "toDate": "field:toDate",
+              "note": "field:note"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-delegations"
+        }
+      },
+      "cartable-delegation-revoke": {
+        "version": 1,
+        "title": {
+          "en": "Revoke a delegation",
+          "fa": "لغو تفویض"
+        },
+        "description": {
+          "en": "Revoke a delegation",
+          "fa": "لغو تفویض"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "LetterDelegation",
+            "map": {
+              "isActive": "IsActive"
+            },
+            "transform": {
+              "IsActive": [
+                {
+                  "kind": "compute",
+                  "expression": "false"
+                }
+              ],
+              "RevokedDate": [
+                {
+                  "kind": "default",
+                  "value": "$now"
+                }
+              ]
+            },
+            "deny": [
+              {
+                "when": "row.IsActive == false",
+                "message": {
+                  "en": "The delegation was not found.",
+                  "fa": "تفویض پیدا نشد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}

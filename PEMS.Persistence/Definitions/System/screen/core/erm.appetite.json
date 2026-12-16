@@ -1,0 +1,277 @@
+{
+  "kind": "screen",
+  "key": "erm.appetite",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اشتهای ریسک",
+    "en": "Risk appetite"
+  },
+  "description": {
+    "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.",
+    "en": "Appetite statement per area with level and acceptance indicator."
+  },
+  "payload": {
+    "screen": {
+      "module": "erm",
+      "slug": "appetite",
+      "origin": {
+        "kind": "page",
+        "key": "erm-appetite"
+      }
+    },
+    "pages": {
+      "erm-appetite": {
+        "version": 1,
+        "title": {
+          "fa": "اشتهای ریسک",
+          "en": "Risk appetite"
+        },
+        "description": {
+          "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.",
+          "en": "Appetite statement per area with level and acceptance indicator."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "erm-appetite",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/erm-appetite-grid",
+            "viewsKey": "erm-appetite",
+            "columns": [
+              {
+                "key": "area",
+                "header": {
+                  "fa": "حوزه (انگلیسی)",
+                  "en": "Area (English)"
+                },
+                "width": 280
+              },
+              {
+                "key": "level",
+                "header": {
+                  "fa": "سطح اشتها",
+                  "en": "Appetite level"
+                },
+                "width": 140
+              },
+              {
+                "key": "indicator",
+                "header": {
+                  "fa": "شاخص پذیرش (انگلیسی)",
+                  "en": "Acceptance indicator (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "status",
+                "width": 140
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/erm-appetite/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/erm-appetite-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/erm-appetite",
+            "newLabel": {
+              "fa": "جدید: اشتهای ریسک",
+              "en": "New: Risk appetite"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "erm-appetite": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: اشتهای ریسک",
+          "en": "New: Risk appetite"
+        },
+        "description": {
+          "en": "New: Risk appetite / Edit: Risk appetite (one form, create and edit modes)",
+          "fa": "جدید: اشتهای ریسک / ویرایش: اشتهای ریسک (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-appetite",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "area",
+              "label": {
+                "fa": "حوزه (انگلیسی)",
+                "en": "Area (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "areaFa",
+              "label": {
+                "fa": "حوزه (فارسی)",
+                "en": "Area (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "level",
+              "label": {
+                "fa": "سطح اشتها",
+                "en": "Appetite level"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "erm-appetite-level-options"
+            },
+            {
+              "name": "statement",
+              "label": {
+                "fa": "بیانیه (انگلیسی)",
+                "en": "Statement (English)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "statementFa",
+              "label": {
+                "fa": "بیانیه (فارسی)",
+                "en": "Statement (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "indicator",
+              "label": {
+                "fa": "شاخص پذیرش (انگلیسی)",
+                "en": "Acceptance indicator (English)"
+              },
+              "kind": "text",
+              "maxLength": 400
+            },
+            {
+              "name": "indicatorFa",
+              "label": {
+                "fa": "شاخص پذیرش (فارسی)",
+                "en": "Acceptance indicator (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 400
+            },
+            {
+              "name": "approvedOn",
+              "label": {
+                "fa": "تاریخ تصویب",
+                "en": "Approved on"
+              },
+              "kind": "date"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: اشتهای ریسک",
+                "en": "New: Risk appetite"
+              },
+              "actionKey": "erm-appetite-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: اشتهای ریسک",
+                "en": "Edit: Risk appetite"
+              },
+              "actionKey": "erm-appetite-update"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "erm-appetite-create": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت: اشتهای ریسک",
+          "en": "Create: Risk appetite"
+        },
+        "description": {
+          "fa": "یک ردیف ثبت می‌کند.",
+          "en": "Creates a row."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "erm-appetite",
+                  "map": {
+                    "area": "area",
+                    "areaFa": "areaFa",
+                    "level": "level",
+                    "statement": "statement",
+                    "statementFa": "statementFa",
+                    "indicator": "indicator",
+                    "indicatorFa": "indicatorFa",
+                    "approvedOn": "approvedOn"
+                  },
+                  "required": [
+                    "area",
+                    "areaFa",
+                    "level"
+                  ],
+                  "unique": []
+                }
+              },
+              {
+                "handler": "workflow.start",
+                "values": {
+                  "recordId": "step:row.id"
+                },
+                "parameters": {
+                  "workflow": "erm-approval",
+                  "recordType": "erm-appetite"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "ذخیره شد.",
+            "en": "Saved."
+          },
+          "redirect": "/p/erm-appetite"
+        }
+      }
+    }
+  }
+}

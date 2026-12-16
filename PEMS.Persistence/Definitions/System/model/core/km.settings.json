@@ -1,0 +1,515 @@
+{
+  "kind": "model",
+  "key": "km.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات مدیریت دانش",
+    "en": "Knowledge management settings"
+  },
+  "description": {
+    "fa": "آستانه‌هایی که مشتری نگه می‌دارد: پله‌های صرفه‌ی سالانه و امتیاز هر پله (SC-1) و افق صرفه‌ی پیشنهادها. ردیف فعال به‌کار می‌رود.",
+    "en": "Thresholds the customer keeps: the yearly saving bands and their points (SC-1) and the saving horizon of suggestions. The active row is used."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "settings",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "km-settings"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-settings",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "savingTier1",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی پله‌ی ۱ (از)",
+          "en": "Yearly saving, band 1 from"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "savingPoints1",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز پله‌ی ۱",
+          "en": "Points of band 1"
+        },
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "savingTier2",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی پله‌ی ۲ (از)",
+          "en": "Yearly saving, band 2 from"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "savingPoints2",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز پله‌ی ۲",
+          "en": "Points of band 2"
+        },
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "savingTier3",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی پله‌ی ۳ (از)",
+          "en": "Yearly saving, band 3 from"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "savingPoints3",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز پله‌ی ۳",
+          "en": "Points of band 3"
+        },
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "savingTier4",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی پله‌ی ۴ (از)",
+          "en": "Yearly saving, band 4 from"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "savingPoints4",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز پله‌ی ۴",
+          "en": "Points of band 4"
+        },
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "horizonYears",
+        "type": "number",
+        "title": {
+          "fa": "افق صرفه (سال)",
+          "en": "Saving horizon (years)"
+        },
+        "min": 1,
+        "max": 10,
+        "required": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Admin",
+        "edit": "Knowledge.Admin",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "pages": {
+      "km-settings": {
+        "version": 1,
+        "title": {
+          "fa": "تنظیمات مدیریت دانش",
+          "en": "Knowledge management settings"
+        },
+        "description": {
+          "fa": "پله‌های امتیاز صرفه و افق صرفه‌ی پیشنهادها.",
+          "en": "Saving score bands and the saving horizon of suggestions."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-settings",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-settings-grid",
+            "viewsKey": "km-settings",
+            "columns": [
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "width": 160
+              },
+              {
+                "key": "savingTier1",
+                "header": {
+                  "fa": "صرفه‌ی سالانه‌ی پله‌ی ۱ (از)",
+                  "en": "Yearly saving, band 1 from"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingPoints1",
+                "header": {
+                  "fa": "امتیاز پله‌ی ۱",
+                  "en": "Points of band 1"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingTier2",
+                "header": {
+                  "fa": "صرفه‌ی سالانه‌ی پله‌ی ۲ (از)",
+                  "en": "Yearly saving, band 2 from"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingPoints2",
+                "header": {
+                  "fa": "امتیاز پله‌ی ۲",
+                  "en": "Points of band 2"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingTier3",
+                "header": {
+                  "fa": "صرفه‌ی سالانه‌ی پله‌ی ۳ (از)",
+                  "en": "Yearly saving, band 3 from"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingPoints3",
+                "header": {
+                  "fa": "امتیاز پله‌ی ۳",
+                  "en": "Points of band 3"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingTier4",
+                "header": {
+                  "fa": "صرفه‌ی سالانه‌ی پله‌ی ۴ (از)",
+                  "en": "Yearly saving, band 4 from"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "savingPoints4",
+                "header": {
+                  "fa": "امتیاز پله‌ی ۴",
+                  "en": "Points of band 4"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "horizonYears",
+                "header": {
+                  "fa": "افق صرفه (سال)",
+                  "en": "Saving horizon (years)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 220,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/km-settings/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-settings-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-settings",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-settings": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت تنظیمات مدیریت دانش",
+          "en": "New knowledge management settings"
+        },
+        "description": {
+          "en": "New knowledge management settings / Edit knowledge management settings (one form, create and edit modes)",
+          "fa": "ثبت تنظیمات مدیریت دانش / ویرایش تنظیمات مدیریت دانش (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-settings",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "savingTier1",
+              "label": {
+                "fa": "صرفه‌ی سالانه‌ی پله‌ی ۱ (از)",
+                "en": "Yearly saving, band 1 from"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "savingPoints1",
+              "label": {
+                "fa": "امتیاز پله‌ی ۱",
+                "en": "Points of band 1"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "savingTier2",
+              "label": {
+                "fa": "صرفه‌ی سالانه‌ی پله‌ی ۲ (از)",
+                "en": "Yearly saving, band 2 from"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "savingPoints2",
+              "label": {
+                "fa": "امتیاز پله‌ی ۲",
+                "en": "Points of band 2"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "savingTier3",
+              "label": {
+                "fa": "صرفه‌ی سالانه‌ی پله‌ی ۳ (از)",
+                "en": "Yearly saving, band 3 from"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "savingPoints3",
+              "label": {
+                "fa": "امتیاز پله‌ی ۳",
+                "en": "Points of band 3"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "savingTier4",
+              "label": {
+                "fa": "صرفه‌ی سالانه‌ی پله‌ی ۴ (از)",
+                "en": "Yearly saving, band 4 from"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "savingPoints4",
+              "label": {
+                "fa": "امتیاز پله‌ی ۴",
+                "en": "Points of band 4"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "horizonYears",
+              "label": {
+                "fa": "افق صرفه (سال)",
+                "en": "Saving horizon (years)"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 1,
+              "max": 10
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت تنظیمات مدیریت دانش",
+                "en": "New knowledge management settings"
+              },
+              "actionKey": "km-settings-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش تنظیمات مدیریت دانش",
+                "en": "Edit knowledge management settings"
+              },
+              "actionKey": "km-settings-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-settings-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های تنظیمات مدیریت دانش",
+          "en": "Knowledge management settings rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول تنظیمات مدیریت دانش.",
+          "en": "Grid rows of the knowledge management settings."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-settings",
+            "fields": [
+              "title",
+              "titleFa",
+              "savingTier1",
+              "savingPoints1",
+              "savingTier2",
+              "savingPoints2",
+              "savingTier3",
+              "savingPoints3",
+              "savingTier4",
+              "savingPoints4",
+              "horizonYears",
+              "isActive"
+            ],
+            "search": [
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "title"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

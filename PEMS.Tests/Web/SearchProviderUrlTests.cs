@@ -21,18 +21,6 @@ public class SearchProviderUrlTests
         return dir!.FullName;
     }
 
-    private static IEnumerable<Regex> RouteDefinitionPatterns()
-    {
-        foreach (var file in Directory.GetFiles(Path.Combine(Repo(), "PEMS.Persistence", "Definitions", "System", "route", "core"), "*.json"))
-        {
-            var pattern = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)).RootElement.GetProperty("payload").GetProperty("pattern").GetString()!;
-            var regex = Regex.Escape(pattern.Trim('/')).Replace(@"\{", "{").Replace(@"\*", "*");   // Escape turns { and * of a placeholder into \{ and \*
-            regex = Regex.Replace(regex, @"\{\*[^}]+\}", ".*");                                       // {*rest}
-            regex = Regex.Replace(regex, @"\{[^}]+\}", "[^/]+");                                       // {id}
-            yield return new Regex("^" + regex + "$", RegexOptions.IgnoreCase);
-        }
-    }
-
     public static IEnumerable<object[]> ProviderUrls()
     {
         foreach (var file in Directory.GetFiles(Path.Combine(Repo(), "PEMS.Persistence", "Servises", "SearchProviders"), "*SearchProvider.cs"))
@@ -46,7 +34,7 @@ public class SearchProviderUrlTests
     {
         // SCRUM-8b: an old address can be served by a route definition (a redirect to a page or form definition) instead of a controller action
         var sample = path.Trim('/') + (hasPathValue ? "/1" : "");
-        if (RouteDefinitionPatterns().Any(r => r.IsMatch(sample))) return;
+        if (PEMS.Tests.Definitions.ShippedRouteTable.Resolve(sample) is not null) return;   // SCRUM-1231: a route row or the naming rule
 
         var segments = path.Trim('/').Split('/');
         var controllers = typeof(PEMS.Web.Controllers.HomeController).Assembly.GetTypes()

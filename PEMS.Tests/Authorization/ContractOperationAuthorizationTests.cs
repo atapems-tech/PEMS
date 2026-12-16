@@ -5,6 +5,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
@@ -16,7 +17,7 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class ContractOperationAuthorizationTests
 {
-    private static async Task<(ContractOperations Operations, PEMS.Persistence.Context.PEMSDbContext Ctx, FakeWorkflowRuntime Runtime)> CreateController(
+    private static async Task<(ContractPages Operations, PEMS.Persistence.Context.PEMSDbContext Ctx, FakeWorkflowRuntime Runtime)> CreateController(
         string dbName, string? role, int userId = 1)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"ContractOpAuth_{dbName}");
@@ -32,7 +33,7 @@ public class ContractOperationAuthorizationTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         // طبق AccessControlScopeAndSoDTests: AuthorizeAsync (SoD-آگاه) نقش را از AspNetUserRoles
         // واقعی می‌خواند، نه از FakeCurrentUserService.Roles
@@ -56,7 +57,7 @@ public class ContractOperationAuthorizationTests
             Roles = role != null ? new List<string> { role } : new List<string>()
         };
 
-        var operations = new ContractOperations(contractService, workflowService, ctx, currentUser, accessControl);
+        var operations = new ContractPages(contractService, workflowService, ctx, currentUser, accessControl);
         return (operations, ctx, runtime);
     }
 

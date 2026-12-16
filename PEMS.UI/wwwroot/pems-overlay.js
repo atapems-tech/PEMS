@@ -39,15 +39,21 @@
             });
             if (focus) tab.focus();
         }
-        tabs.forEach(function (tab, i) {
+        // SCRUM-907: a tab hidden after load (an empty dataset) or by a filter takes no arrow, Home or End
+        function shown(t) { return !t.hidden && !t.closest('[hidden]') && getComputedStyle(t).display !== 'none'; }
+        tabs.forEach(function (tab) {
             tab.addEventListener('click', function () { select(tab, false); });
             tab.addEventListener('keydown', function (e) {
+                var visible = tabs.filter(shown);
+                if (!visible.length) return;
+                var i = visible.indexOf(tab);
+                if (i < 0) i = 0;
                 var rtl = getComputedStyle(root).direction === 'rtl';
                 var next = null;
-                if (e.key === 'ArrowRight') next = tabs[(i + (rtl ? -1 : 1) + tabs.length) % tabs.length];
-                else if (e.key === 'ArrowLeft') next = tabs[(i + (rtl ? 1 : -1) + tabs.length) % tabs.length];
-                else if (e.key === 'Home') next = tabs[0];
-                else if (e.key === 'End') next = tabs[tabs.length - 1];
+                if (e.key === 'ArrowRight') next = visible[(i + (rtl ? -1 : 1) + visible.length) % visible.length];
+                else if (e.key === 'ArrowLeft') next = visible[(i + (rtl ? 1 : -1) + visible.length) % visible.length];
+                else if (e.key === 'Home') next = visible[0];
+                else if (e.key === 'End') next = visible[visible.length - 1];
                 if (next) { e.preventDefault(); select(next, true); }
             });
         });

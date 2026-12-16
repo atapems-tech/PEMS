@@ -1,0 +1,154 @@
+{
+  "kind": "screen",
+  "key": "core.quick-setup",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Quick Setup",
+    "fa": "راه‌اندازی سریع"
+  },
+  "description": {
+    "en": "How ready the system is for operational use (page definition)",
+    "fa": "آمادگی سیستم برای استفاده عملیاتی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "quick-setup",
+      "origin": {
+        "kind": "page",
+        "key": "quick-setup"
+      }
+    },
+    "pages": {
+      "quick-setup": {
+        "version": 1,
+        "title": {
+          "en": "Quick Setup",
+          "fa": "راه‌اندازی سریع"
+        },
+        "description": {
+          "en": "How ready the system is for operational use (page definition)",
+          "fa": "آمادگی سیستم برای استفاده عملیاتی (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "quick-setup",
+          "permission": "Setup.View",
+          "regions": {
+            "content": [
+              {
+                "id": "steps",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "quick-setup",
+                  "url": "/d/quick-setup-grid",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "title",
+                      "header": {
+                        "en": "Step",
+                        "fa": "مرحله"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it is",
+                        "fa": "توضیح"
+                      },
+                      "width": 420
+                    },
+                    {
+                      "key": "status",
+                      "width": 200
+                    },
+                    {
+                      "key": "missing",
+                      "header": {
+                        "en": "Missing",
+                        "fa": "کمبودها"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "actionLabel",
+                      "header": {
+                        "en": "Next",
+                        "fa": "اقدام"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.url}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "import",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "import",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/import-center",
+                      "text": {
+                        "en": "Import Center",
+                        "fa": "مرکز ایمپورت"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "quick-setup-grid": {
+        "version": 1,
+        "title": {
+          "en": "Quick setup steps",
+          "fa": "مراحل راه‌اندازی سریع"
+        },
+        "description": {
+          "en": "Quick setup steps",
+          "fa": "مراحل راه‌اندازی سریع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "QuickSetup",
+            "action": "Steps",
+            "args": {
+              "userRoles": "context:roles"
+            }
+          }
+        }
+      }
+    }
+  }
+}

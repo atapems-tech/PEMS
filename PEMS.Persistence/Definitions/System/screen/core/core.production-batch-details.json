@@ -1,0 +1,578 @@
+{
+  "kind": "screen",
+  "key": "core.production-batch-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production batch",
+    "fa": "بچ تولید"
+  },
+  "description": {
+    "en": "One batch and its quality commands (page definition)",
+    "fa": "یک بچ و دستورهای کیفیت (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "production-batch-details",
+      "origin": {
+        "kind": "page",
+        "key": "production-batch-details"
+      }
+    },
+    "pages": {
+      "production-batch-details": {
+        "version": 1,
+        "title": {
+          "en": "Production batch",
+          "fa": "بچ تولید"
+        },
+        "description": {
+          "en": "One batch and its quality commands (page definition)",
+          "fa": "یک بچ و دستورهای کیفیت (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "production-batch-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "production-batch-record",
+                  "fields": [
+                    {
+                      "key": "batchNumber",
+                      "label": {
+                        "en": "Batch",
+                        "fa": "بچ"
+                      }
+                    },
+                    {
+                      "key": "orderNumber",
+                      "label": {
+                        "en": "Order",
+                        "fa": "سفارش"
+                      },
+                      "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}"
+                    },
+                    {
+                      "key": "runNumber",
+                      "label": {
+                        "en": "Run",
+                        "fa": "اجرا"
+                      },
+                      "hrefTemplate": "/p/production-run-details?id={{productionRunId}}"
+                    },
+                    {
+                      "key": "material",
+                      "label": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      }
+                    },
+                    {
+                      "key": "quantity",
+                      "label": {
+                        "en": "Quantity",
+                        "fa": "مقدار"
+                      }
+                    },
+                    {
+                      "key": "uom",
+                      "label": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      }
+                    },
+                    {
+                      "key": "producedDate",
+                      "label": {
+                        "en": "Produced",
+                        "fa": "تولید"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "qualityStatus",
+                      "label": {
+                        "en": "Quality status",
+                        "fa": "وضعیت کیفیت"
+                      }
+                    },
+                    {
+                      "key": "qualityStatusReason",
+                      "label": {
+                        "en": "Reason",
+                        "fa": "دلیل"
+                      }
+                    },
+                    {
+                      "key": "qualityStatusChangedBy",
+                      "label": {
+                        "en": "Changed by",
+                        "fa": "تغییر توسط"
+                      }
+                    },
+                    {
+                      "key": "qualityStatusChangedDate",
+                      "label": {
+                        "en": "Changed",
+                        "fa": "تاریخ تغییر"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "notes",
+                      "label": {
+                        "en": "Notes",
+                        "fa": "یادداشت"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/production-batch-head",
+                    "idField": "productionBatchId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/production-batch-submit-qc?id={{params.id}}",
+                      "text": {
+                        "en": "Submit for QC",
+                        "fa": "ارسال برای QC"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-batch-release?id={{params.id}}",
+                      "text": {
+                        "en": "Release",
+                        "fa": "Release"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-batch-block?id={{params.id}}",
+                      "text": {
+                        "en": "Block",
+                        "fa": "توقف"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-batch-unblock?id={{params.id}}",
+                      "text": {
+                        "en": "Unblock",
+                        "fa": "رفع توقف"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/production-batch-reject?id={{params.id}}",
+                      "text": {
+                        "en": "Reject",
+                        "fa": "رد"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Production.View"
+        }
+      }
+    },
+    "forms": {
+      "production-batch-block": {
+        "version": 1,
+        "title": {
+          "en": "Block the batch",
+          "fa": "توقف بچ"
+        },
+        "description": {
+          "en": "Block the batch",
+          "fa": "توقف بچ"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-batch-block",
+          "title": {
+            "en": "Block the batch",
+            "fa": "توقف بچ"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-batch-block",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی بچ"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "production-batch-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the batch",
+          "fa": "رد بچ"
+        },
+        "description": {
+          "en": "Reject the batch",
+          "fa": "رد بچ"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-batch-reject",
+          "title": {
+            "en": "Reject the batch",
+            "fa": "رد بچ"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-batch-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی بچ"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "production-batch-release": {
+        "version": 1,
+        "title": {
+          "en": "Release the batch",
+          "fa": "Release بچ"
+        },
+        "description": {
+          "en": "Release the batch",
+          "fa": "Release بچ"
+        },
+        "payload": {
+          "id": "production-batch-release",
+          "title": {
+            "en": "Release the batch",
+            "fa": "Release بچ"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-batch-release",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی بچ"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-batch-submit-qc": {
+        "version": 1,
+        "title": {
+          "en": "Submit the batch for QC",
+          "fa": "ارسال بچ برای کنترل کیفیت"
+        },
+        "description": {
+          "en": "Submit the batch for QC",
+          "fa": "ارسال بچ برای کنترل کیفیت"
+        },
+        "payload": {
+          "id": "production-batch-submit-qc",
+          "title": {
+            "en": "Submit the batch for QC",
+            "fa": "ارسال بچ برای کنترل کیفیت"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-batch-submit-qc",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی بچ"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-batch-unblock": {
+        "version": 1,
+        "title": {
+          "en": "Unblock the batch",
+          "fa": "رفع توقف بچ"
+        },
+        "description": {
+          "en": "Unblock the batch",
+          "fa": "رفع توقف بچ"
+        },
+        "payload": {
+          "id": "production-batch-unblock",
+          "title": {
+            "en": "Unblock the batch",
+            "fa": "رفع توقف بچ"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-batch-unblock",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی بچ"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "production-batch-head": {
+        "version": 1,
+        "title": {
+          "en": "Production: Batch",
+          "fa": "تولید: Batch"
+        },
+        "description": {
+          "en": "Production: Batch",
+          "fa": "تولید: Batch"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "BatchHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "production-batch-block": {
+        "version": 1,
+        "title": {
+          "en": "Block the batch",
+          "fa": "توقف بچ"
+        },
+        "description": {
+          "en": "Block the batch",
+          "fa": "توقف بچ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "BlockBatch",
+            "args": {
+              "productionBatchId": "field:id",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The batch was blocked.",
+            "fa": "بچ متوقف شد."
+          },
+          "redirect": "/ProductionRun/BatchDetails/{id}"
+        }
+      },
+      "production-batch-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the batch",
+          "fa": "رد بچ"
+        },
+        "description": {
+          "en": "Reject the batch",
+          "fa": "رد بچ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "RejectBatch",
+            "args": {
+              "productionBatchId": "field:id",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            },
+            "guard": {
+              "resource": "Production",
+              "action": "Approve",
+              "resourceId": "field:id",
+              "mode": "sod"
+            }
+          },
+          "success": {
+            "en": "The batch was rejected.",
+            "fa": "بچ رد شد."
+          },
+          "redirect": "/ProductionRun/BatchDetails/{id}"
+        }
+      },
+      "production-batch-release": {
+        "version": 1,
+        "title": {
+          "en": "Release the batch",
+          "fa": "Release بچ"
+        },
+        "description": {
+          "en": "Release the batch",
+          "fa": "Release بچ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "ReleaseBatch",
+            "args": {
+              "productionBatchId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            },
+            "guard": {
+              "resource": "Production",
+              "action": "Approve",
+              "resourceId": "field:id",
+              "mode": "sod"
+            }
+          },
+          "success": {
+            "en": "The batch was released.",
+            "fa": "بچ Release شد."
+          },
+          "redirect": "/ProductionRun/BatchDetails/{id}"
+        }
+      },
+      "production-batch-submit-qc": {
+        "version": 1,
+        "title": {
+          "en": "Submit the batch for QC",
+          "fa": "ارسال بچ برای کنترل کیفیت"
+        },
+        "description": {
+          "en": "Submit the batch for QC",
+          "fa": "ارسال بچ برای کنترل کیفیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "SubmitBatchForQc",
+            "args": {
+              "productionBatchId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The batch was submitted for QC.",
+            "fa": "بچ برای بازرسی کیفیت ارسال شد."
+          },
+          "redirect": "/ProductionRun/BatchDetails/{id}"
+        }
+      },
+      "production-batch-unblock": {
+        "version": 1,
+        "title": {
+          "en": "Unblock the batch",
+          "fa": "رفع توقف بچ"
+        },
+        "description": {
+          "en": "Unblock the batch",
+          "fa": "رفع توقف بچ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProductionRun",
+            "action": "UnblockBatch",
+            "args": {
+              "productionBatchId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The batch was unblocked.",
+            "fa": "توقف بچ برداشته شد."
+          },
+          "redirect": "/ProductionRun/BatchDetails/{id}"
+        }
+      }
+    }
+  }
+}

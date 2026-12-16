@@ -1,0 +1,243 @@
+{
+  "kind": "model",
+  "key": "km.exit-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بند چک‌لیست خروج",
+    "en": "Exit checklist item"
+  },
+  "description": {
+    "fa": "بند چک‌لیست خروج (مدیریت دانش، SCRUM-959).",
+    "en": "Exit checklist item (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "exit-item",
+      "titleField": "confirmedBy",
+      "legacy": {
+        "recordType": "km-exit-item"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-exit-item",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "required": true,
+        "target": "km-key-employee",
+        "sortable": "asc"
+      },
+      {
+        "name": "checkId",
+        "type": "lookup",
+        "title": {
+          "fa": "بند چک‌لیست",
+          "en": "Checklist item"
+        },
+        "required": true,
+        "target": "km-exit-check"
+      },
+      {
+        "name": "done",
+        "type": "bool",
+        "title": {
+          "fa": "انجام شد",
+          "en": "Done"
+        }
+      },
+      {
+        "name": "confirmedBy",
+        "type": "user",
+        "title": {
+          "fa": "تأییدکننده (نام کاربری)",
+          "en": "Confirmed by (user name)"
+        }
+      },
+      {
+        "name": "confirmedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تأیید",
+          "en": "Confirmed on"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Edit",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-key-employees"
+    },
+    "forms": {
+      "km-exit-item": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت بند چک‌لیست خروج",
+          "en": "New exit checklist item"
+        },
+        "description": {
+          "en": "New exit checklist item / Edit exit checklist item (one form, create and edit modes)",
+          "fa": "ثبت بند چک‌لیست خروج / ویرایش بند چک‌لیست خروج (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-exit-item",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "keyEmployeeId",
+              "label": {
+                "fa": "کارمند کلیدی",
+                "en": "Key employee"
+              },
+              "kind": "select",
+              "optionsFrom": "km-key-employee-options",
+              "required": true
+            },
+            {
+              "name": "checkId",
+              "label": {
+                "fa": "بند چک‌لیست",
+                "en": "Checklist item"
+              },
+              "kind": "select",
+              "optionsFrom": "km-exit-check-options",
+              "required": true
+            },
+            {
+              "name": "done",
+              "label": {
+                "fa": "انجام شد",
+                "en": "Done"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "confirmedBy",
+              "label": {
+                "fa": "تأییدکننده",
+                "en": "Confirmed by"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "confirmedOn",
+              "label": {
+                "fa": "تاریخ تأیید",
+                "en": "Confirmed on"
+              },
+              "kind": "date"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت بند چک‌لیست خروج",
+                "en": "New exit checklist item"
+              },
+              "actionKey": "km-exit-item-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش بند چک‌لیست خروج",
+                "en": "Edit exit checklist item"
+              },
+              "actionKey": "km-exit-item-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-exit-item-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های بند چک‌لیست خروج",
+          "en": "Exit checklist item rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول بند چک‌لیست خروج.",
+          "en": "Grid rows of exit checklist item."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-exit-item",
+            "fields": [
+              "keyEmployeeId",
+              "checkId",
+              "done",
+              "confirmedBy",
+              "confirmedOn",
+              "isActive"
+            ],
+            "search": [],
+            "sort": [
+              "keyEmployeeId"
+            ],
+            "lookups": [
+              {
+                "name": "keyEmployeeLabel",
+                "field": "keyEmployeeId",
+                "label": "code"
+              },
+              {
+                "name": "checkLabel",
+                "field": "checkId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "km-exit-item-toggle": {
+        "version": 1,
+        "title": {
+          "fa": "فعال یا غیرفعال کردن بند چک‌لیست خروج",
+          "en": "Activate or deactivate exit checklist item"
+        },
+        "description": {
+          "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+          "en": "Switches the active flag of a row."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": {
+            "recordType": "km-exit-item"
+          },
+          "success": {
+            "fa": "وضعیت تغییر کرد.",
+            "en": "Status changed."
+          },
+          "redirect": "/p/km-key-employees"
+        }
+      }
+    }
+  }
+}

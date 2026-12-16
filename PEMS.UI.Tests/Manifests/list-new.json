@@ -20,6 +20,26 @@
       },
       "text": {
         "type": "string"
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
@@ -35,5 +55,15 @@
   "sample": {
     "href": "/docs/new",
     "text": "New"
-  }
+  },
+  "settings": [
+    "variant",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "href",
+    "modal",
+    "text"
+  ]
 }

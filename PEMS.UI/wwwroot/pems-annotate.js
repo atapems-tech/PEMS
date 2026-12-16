@@ -5,14 +5,22 @@
 //   deleteUrl  POST { id }                             (a stored action)
 // Without saveUrl the pins are read only. x and y are percent from the left and the top of the page, so a pin keeps its place in RTL and LTR (the layer mirrors the value, the page does not).
 // Keyboard: the annotate toggle turns the layer into a focusable area, arrow keys move the crosshair, Enter puts a pin and opens its note; pins are buttons. All markup is a registered script template (fp-*).
+// Pure helpers (clamp, mirror, pageSrc) are exported through the module.exports guard for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never runs there.
 (function () {
     'use strict';
+
+    // ---- pure helpers (no DOM) ----
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
+    function mirror(x, rtl) { return rtl ? 100 - x : x; }                       // x is stored from the left; an RTL layer draws it from the right
+    function pageSrc(base, page) { return String(base || '').split('#')[0] + '#page=' + page; }   // the PDF frame shows one page
+    var helpers = { clamp: clamp, mirror: mirror, pageSrc: pageSrc };
+    if (typeof module === 'object' && module.exports) { module.exports = helpers; return; }
+
     if (window.PemsAnnotate) return;
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
     function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
-    function clamp(v) { return Math.max(0, Math.min(100, v)); }
     function post(url, body) {
         return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(body) })
             .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
@@ -30,7 +38,7 @@
         if (!frame) return;
         root.setAttribute('data-pems-annotate-ready', '');
         var cfg = JSON.parse(root.getAttribute('data-pems-annotate')), T = cfg.texts || {};
-        var canEdit = !!cfg.saveUrl, base = frame.getAttribute('src') || '';
+        var canEdit = !!cfg.saveUrl, base = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
         var rtl = getComputedStyle(root).direction === 'rtl';
         var page = 1, items = [], annotating = false, ghost = { x: 50, y: 50 }, open = null;
 
@@ -43,11 +51,11 @@
         stage.appendChild(layer);
         if (!canEdit) toggle.hidden = true;
         function say(text) { status.textContent = text || ''; }
-        function place(el, x, y) { el.style.setProperty('--x', String(rtl ? 100 - x : x)); el.style.setProperty('--y', String(y)); }
+        function place(el, x, y) { el.style.setProperty('--x', String(mirror(x, rtl))); el.style.setProperty('--y', String(y)); }
 
         function goto(n) {
             page = Math.max(1, n); pageInput.value = String(page);
-            frame.setAttribute('src', base.split('#')[0] + '#page=' + page);
+            frame.setAttribute('src', pageSrc(base, page));
             close(); draw();
         }
         function draw() {
@@ -98,7 +106,7 @@
         toggle.addEventListener('click', function () {
             annotating = !annotating;
             toggle.setAttribute('aria-pressed', annotating ? 'true' : 'false');
-            root.classList.toggle('is-annotating', annotating);
+            (stage.closest('.pems-file-preview__modal') || root).classList.toggle('is-annotating', annotating);
             if (annotating) { layer.setAttribute('tabindex', '0'); layer.setAttribute('aria-label', T.annotate || ''); layer.focus(); }
             else { layer.removeAttribute('tabindex'); layer.removeAttribute('aria-label'); close(); }
         });
@@ -123,14 +131,66 @@
             say(T.loading);
             load(cfg.listUrl).then(function (list) { items = list; say(''); draw(); }).catch(function () { say(T.error); });
         }
-        reload();
+        if (root.getAttribute('data-pems-variant') !== 'modal') reload();
         root.pemsAnnotate = { reload: reload, page: function () { return page; } };
     }
 
-    function scan(scope) { (scope || document).querySelectorAll('[data-pems-annotate]').forEach(init); }
+    function initModal(root) {
+        if (root.getAttribute('data-pems-modal-ready') !== null) return;
+        var frame = root.querySelector('iframe');
+        if (!frame) return;
+        root.setAttribute('data-pems-modal-ready', '');
+        var origSrc = frame.getAttribute('src') || frame.getAttribute('data-pems-src') || '';
+        var title = frame.getAttribute('title') || (getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش مدرک' : 'Document preview');
+        var triggerText = getComputedStyle(root).direction === 'rtl' ? 'پیش‌نمایش و پین نظر' : 'Preview & annotate';
+        if (origSrc) {
+            frame.setAttribute('data-pems-src', origSrc);
+            frame.removeAttribute('src');
+        }
+        var triggerWrap = tpl('fp-trigger', { label: triggerText });
+        var triggerBtn = slot(triggerWrap, 'btn');
+        triggerBtn.setAttribute('title', title);
+        triggerBtn.setAttribute('aria-label', triggerText + ' — ' + title);
+
+        var modal = tpl('fp-modal', { title: title });
+        var body = slot(modal, 'body');
+        var closeBtn = slot(modal, 'close');
+        var backdrop = slot(modal, 'backdrop');
+
+        while (root.firstChild) body.appendChild(root.firstChild);
+        root.appendChild(triggerWrap);
+        document.body.appendChild(modal);
+
+        var loaded = false;
+        function openModal() {
+            if (!loaded && origSrc) {
+                loaded = true;
+                frame.setAttribute('src', origSrc);
+                if (root.pemsAnnotate && root.pemsAnnotate.reload) root.pemsAnnotate.reload();
+            }
+            modal.hidden = false;
+            if (closeBtn && closeBtn.focus) closeBtn.focus();
+        }
+        function closeModal() {
+            modal.hidden = true;
+            if (triggerBtn && triggerBtn.focus) triggerBtn.focus();
+        }
+        triggerBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+        modal.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); closeModal(); }
+        });
+    }
+
+    function scan(scope) {
+        var ctx = scope || document;
+        ctx.querySelectorAll('[data-pems-annotate]').forEach(init);
+        ctx.querySelectorAll('.pems-file-preview[data-pems-variant="modal"]').forEach(initModal);
+    }
     function boot() {
         scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); if (n.matches && n.matches('.pems-file-preview[data-pems-variant="modal"]')) initModal(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
     }
     window.PemsAnnotate = { init: init, scan: scan };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

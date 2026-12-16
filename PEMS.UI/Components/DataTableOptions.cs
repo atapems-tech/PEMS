@@ -71,7 +71,7 @@ public sealed record CellText(string Text) : CellNode;
 public sealed record CellGroup(IReadOnlyList<CellNode> Children) : CellNode;
 public sealed record CellSpan(string? Css, IReadOnlyList<CellNode> Children, string? Title = null, string? Dir = null, string Tag = "span") : CellNode;
 /// <summary>A button-styled link (<c>pems-button as="a"</c>) or a button element; <see cref="Attrs"/> are extra attributes (title, aria-label, target).</summary>
-public sealed record CellButton(string? Href, string Tone, string Size, bool Outline, string? Css, bool Plain, IReadOnlyList<CellNode> Children, IReadOnlyDictionary<string, string>? Attrs = null) : CellNode;
+public sealed record CellButton(string? Href, string Tone, Size Size, bool Outline, string? Css, bool Plain, IReadOnlyList<CellNode> Children, IReadOnlyDictionary<string, string>? Attrs = null) : CellNode;
 public sealed record CellIcon(string Name, string? Css = null) : CellNode;
 public sealed record CellBadge(string? Tone, string? Css, string Text) : CellNode;
 public sealed record CellLink(string? Href, string? Css, IReadOnlyList<CellNode> Children) : CellNode;
@@ -107,10 +107,10 @@ public static class DataCell
     public static CellSpan WithDir(this CellSpan span, string? dir) => span with { Dir = dir };
     /// <summary>Another element than span: strong, small, em, bdi, pre or div.</summary>
     public static CellSpan WithTag(this CellSpan span, string tag) => span with { Tag = tag is "strong" or "small" or "em" or "bdi" or "pre" or "div" ? tag : "span" };
-    /// <summary>A button-styled link: <c>DataCell.ButtonLink(Url.Action("Details", new { id = r.Id }), "primary", "small", true, null, Localizer["Open"])</c> (tone as on pems-button, "none" when css carries the colour).</summary>
-    public static CellButton ButtonLink(string? href, string tone, string size, bool outline, string? css, params object?[] parts) => new(href, tone, size, outline, css, false, Parts(parts));
+    /// <summary>A button-styled link: <c>DataCell.ButtonLink(Url.Action("Details", new { id = r.Id }), "primary", Size.Small, true, null, Localizer["Open"])</c> (tone as on pems-button, "none" when css carries the colour).</summary>
+    public static CellButton ButtonLink(string? href, string tone, Size size, bool outline, string? css, params object?[] parts) => new(href, tone, size, outline, css, false, Parts(parts));
     /// <summary>A link with only the page's classes (no btn classes), as <c>pems-button plain="true" as="a"</c>.</summary>
-    public static CellButton PlainLink(string? href, string? css, params object?[] parts) => new(href, "primary", "medium", false, css, true, Parts(parts));
+    public static CellButton PlainLink(string? href, string? css, params object?[] parts) => new(href, "primary", Size.Medium, false, css, true, Parts(parts));
     /// <summary>An extra attribute on a button link (title, aria-label, target, rel).</summary>
     public static CellButton WithAttr(this CellButton button, string name, string? value) => button with { Attrs = new Dictionary<string, string>(button.Attrs ?? new Dictionary<string, string>()) { [name] = value ?? "" } };
     /// <summary>An icon (<c>bi bi-name</c>) with optional extra classes.</summary>

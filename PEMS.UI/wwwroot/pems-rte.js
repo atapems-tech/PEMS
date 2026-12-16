@@ -20,7 +20,11 @@
     'use strict';
     if (window.PemsRte) return;
 
-    var FONTS = ['sans-serif', 'serif', 'monospace', 'tahoma', 'arial', 'times-new-roman', 'b-nazanin'];
+    var FONTS = [
+        'vazirmatn', 'iransans', 'iran-yekan',
+        'b-nazanin', 'b-mitra', 'b-titr', 'b-zar', 'b-roya', 'b-yekan', 'sahel',
+        'tahoma', 'sans-serif', 'serif', 'monospace', 'arial', 'times-new-roman'
+    ];
     var SIZES = ['10px', '12px', '14px', '16px', '18px', '20px', '24px', '32px', '40px'];
     var texts = null;
     var loading = null;
@@ -200,8 +204,12 @@
 
         var upload = source.getAttribute('data-pems-rte-upload');
         var readOnly = textarea.readOnly || textarea.disabled;
+        var isRtl = pageIsRtl(textarea);
         var holder = window.PemsTemplate.clone('rte-box');
-        var area = holder.firstElementChild;
+        var area = holder.querySelector('.pems-rte-box__area') || holder.firstElementChild;
+        var footer = holder.querySelector('[data-slot="footer"]');
+        var countEl = holder.querySelector('[data-slot="count"]');
+        if (footer && readOnly) footer.hidden = true;
         // the editor sits directly under its textarea, inside the field's own column
         textarea.parentNode.insertBefore(holder, textarea.nextSibling);
         textarea.hidden = true;
@@ -222,15 +230,27 @@
 
         if (textarea.value) {
             quill.clipboard.dangerouslyPasteHTML(textarea.value);   // the stored value was sanitized by the server
-        } else if (pageIsRtl(textarea)) {
+        } else if (isRtl) {
             quill.formatLine(0, 1, { direction: 'rtl', align: 'right' });
         }
         quill.history.clear();
         if (!readOnly) mergePicker(quill, textarea);
 
+        function updateCount() {
+            if (!countEl || readOnly) return;
+            var raw = quill.getText().replace(/\u00a0/g, ' ').trim();
+            var chars = raw.length;
+            var words = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
+            countEl.textContent = isRtl
+                ? (words.toLocaleString('fa-IR') + ' کلمه · ' + chars.toLocaleString('fa-IR') + ' نویسه')
+                : (words + (words === 1 ? ' word' : ' words') + ' · ' + chars + (chars === 1 ? ' char' : ' chars'));
+        }
+        updateCount();
+
         function sync() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
         quill.on('text-change', function () {
             sync();
+            updateCount();
             holder.classList.remove('pems-rte-box--invalid');
             // the value changes from code, so input/change do not fire; pages that track edits (draft autosave) listen to this
             textarea.dispatchEvent(new Event('rte-change', { bubbles: true }));

@@ -10,6 +10,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Supply;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -37,7 +38,7 @@ public sealed class PoAuthorityDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), db);
     }
 
-    private static JsonObject Params(string action) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     private static ActionInvocation Run(string action, string[] roles, params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", Params(action));
 
@@ -92,5 +93,20 @@ public sealed class PoAuthorityDefinitionsTests
         var invoke = new OperationInvokeAction(new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
         Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"model":"PoAuthority","action":"Save","args":{"input":{"colour":"field:x"}}}""")!), e => e.Pointer == "/args/input/colour");
         Assert.Empty(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"model":"PoAuthority","action":"Save","args":{"input":{"level":"field:level"}}}""")!));
+    }
+
+    [Fact]
+    public async Task SCRUM940_the_baseline_activate_toggle_flips_IsActive_for_an_administrator_only()
+    {
+        var (scopes, name) = Setup();
+        Assert.True((await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Run("po-authority-create", Admin, ("level", "1"), ("currency", "IRR"), ("minAmount", "0"), ("approverRole", "PRC.Manager"), ("isActive", "true")), CancellationToken.None)).Ok);
+        int id;
+        using (var db = PemsDbContextFactory.CreateInMemory(name)) id = (await db.Set<PurchaseOrderAuthorityRule>().SingleAsync()).PurchaseOrderAuthorityRuleId;
+
+        var toggle = new EntityToggleAction(scopes, EntityCatalog.Default());
+        Assert.Empty(toggle.ValidateParameters(Params("po-authority-toggle")));
+        Assert.False((await toggle.ExecuteAsync(Run("po-authority-toggle", ["Planner"], ("id", id.ToString())), CancellationToken.None)).Ok);
+        Assert.True((await toggle.ExecuteAsync(Run("po-authority-toggle", Admin, ("id", id.ToString())), CancellationToken.None)).Ok);
+        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.False((await db.Set<PurchaseOrderAuthorityRule>().SingleAsync()).IsActive);
     }
 }

@@ -1,0 +1,276 @@
+{
+  "kind": "screen",
+  "key": "core.pc-admin-diagnose",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Diagnose a responsibility",
+    "fa": "تشخیص مسئولیت"
+  },
+  "description": {
+    "en": "The baseline Diagnose of the part catalogue administration: who the resolver would choose for a responsibility, a requester and a commodity group, and who it leaves out and why (page definition, SCRUM-947)",
+    "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "pc-admin-diagnose",
+      "origin": {
+        "kind": "page",
+        "key": "pc-admin-diagnose"
+      }
+    },
+    "pages": {
+      "pc-admin-diagnose": {
+        "version": 1,
+        "title": {
+          "en": "Diagnose a responsibility",
+          "fa": "تشخیص مسئولیت"
+        },
+        "description": {
+          "en": "The baseline Diagnose of the part catalogue administration: who the resolver would choose for a responsibility, a requester and a commodity group, and who it leaves out and why (page definition, SCRUM-947)",
+          "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "pc-admin-diagnose",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "pc-admin-diagnose-filters",
+                  "resetUrl": "/p/pc-admin-diagnose",
+                  "submit": {
+                    "en": "Diagnose",
+                    "fa": "تشخیص"
+                  },
+                  "fields": [
+                    {
+                      "name": "key",
+                      "label": {
+                        "en": "Responsibility",
+                        "fa": "مسئولیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.key}}",
+                      "options": []
+                    },
+                    {
+                      "name": "requesterEmployeeId",
+                      "label": {
+                        "en": "Requester",
+                        "fa": "درخواست‌دهنده"
+                      },
+                      "kind": "select",
+                      "value": "{{params.requesterEmployeeId}}",
+                      "options": []
+                    },
+                    {
+                      "name": "commodityGroupId",
+                      "label": {
+                        "en": "Commodity group",
+                        "fa": "گروه کالایی"
+                      },
+                      "kind": "select",
+                      "value": "{{params.commodityGroupId}}",
+                      "options": [],
+                      "allText": {
+                        "en": "All groups (no restriction)",
+                        "fa": "همه گروه‌ها (بدون محدودیت)"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "key",
+                      "source": "/d/pc-admin-responsibilities",
+                      "valueField": "key",
+                      "labelField": "name"
+                    },
+                    {
+                      "field": "requesterEmployeeId",
+                      "source": "/d/pc-admin-employee-choices",
+                      "valueField": "value",
+                      "labelField": "label"
+                    },
+                    {
+                      "field": "commodityGroupId",
+                      "source": "/d/pc-admin-group-choices",
+                      "valueField": "commodityGroupId",
+                      "labelField": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "lines",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "pc-admin-diagnose-lines",
+                  "url": "/d/pc-admin-preview-lines?key={{params.key|url}}&requesterEmployeeId={{params.requesterEmployeeId|url}}&commodityGroupId={{params.commodityGroupId|url}}",
+                  "idField": "name",
+                  "columns": [
+                    {
+                      "key": "kind",
+                      "header": {
+                        "en": "Result",
+                        "fa": "نتیجه"
+                      },
+                      "width": 120,
+                      "type": "badge",
+                      "tones": {
+                        "State": "info",
+                        "Selected": "success",
+                        "Eligible": "neutral",
+                        "Excluded": "warning"
+                      }
+                    },
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Person or state",
+                        "fa": "فرد یا وضعیت"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "detail",
+                      "header": {
+                        "en": "Detail",
+                        "fa": "جزئیات"
+                      },
+                      "width": 480
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "Choose a responsibility and a requester, then Diagnose.",
+                      "fa": "یک مسئولیت و درخواست‌دهنده را انتخاب کنید، سپس تشخیص را بزنید."
+                    }
+                  }
+                }
+              },
+              {
+                "id": "back",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "back",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/pc-admin",
+                      "text": {
+                        "en": "Back to the administration",
+                        "fa": "بازگشت به مدیریت"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "pc-admin-employee-choices": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue: employees",
+          "fa": "کاتالوگ قطعه: کارمندان"
+        },
+        "description": {
+          "en": "Part Catalogue: employees (SCRUM-947)",
+          "fa": "کاتالوگ قطعه: کارمندان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{PersonnelCode} - {FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "LastName",
+              "FirstName"
+            ],
+            "limit": 5000
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-group-choices": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue: commodity groups",
+          "fa": "کاتالوگ قطعه: گروه‌های کالایی"
+        },
+        "description": {
+          "en": "Part Catalogue: commodity groups (SCRUM-947)",
+          "fa": "کاتالوگ قطعه: گروه‌های کالایی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PartCatalogueCommodityGroup",
+            "fields": [
+              "Code",
+              "Description"
+            ],
+            "sort": [
+              "Code"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "labels": [
+              {
+                "name": "label",
+                "template": "{Code} - {Description}"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-preview-lines": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue: resolver diagnosis",
+          "fa": "کاتالوگ قطعه: تشخیص Resolver"
+        },
+        "description": {
+          "en": "Part Catalogue: resolver diagnosis (SCRUM-947)",
+          "fa": "کاتالوگ قطعه: تشخیص Resolver"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "PreviewLines",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "key": "param:key",
+              "requesterEmployeeId": "param:requesterEmployeeId",
+              "commodityGroupId": "param:commodityGroupId"
+            }
+          }
+        }
+      }
+    }
+  }
+}

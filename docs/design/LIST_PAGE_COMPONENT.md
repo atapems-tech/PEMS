@@ -109,8 +109,7 @@ for pages whose counts are the point (RCM / FMEA coverage); a choice the viewer 
 
 Also added in wave 2b, so a page writes no Bootstrap control by hand (the SCRUM-341 adoption ratchet counts them):
 
-- `<pems-list-filter-select id="st" name="status" label="..." value="@current" all-text="..." items="@list.Select(x => new SelectListItem(text, value))" />`
-  inside `<pems-list-filters>`: label, an "all" option when `all-text` is set, the current value selected.
+- (`<pems-list-filter-select>` was removed by SCRUM-1218: list filters are the page definition's `page-filters`.)
 - `<pems-list-popover id="up" icon="bi-cloud-upload" label="..." primary="true">...</pems-list-popover>` in `<pems-list-tools>`:
   a tool (with `primary`, a labelled button like New) that opens a dropdown panel with the page's short form, for example an upload.
   Use it instead of a new modal; a page's existing modal stays until SCRUM-482 moves it to `PemsModal`.
@@ -257,8 +256,8 @@ placeholder; a skeleton label is not counted; baseline zero) (done). All Skeleto
 The page describes the chart with a `BkChartSpec` (`MonthlyBars`, `HBars`, `Donut`, `Gauge`, `Line`; colours from the
 `--pems-chart-*` tokens through `BkChartSpec.Primary` ...) and writes `<pems-chart spec="@spec" />`. The Bklit island in
 `dist/dashboards/dashboards.js` draws it; a visually hidden table (a line for a gauge) carries the same numbers for screen
-readers and without script. The page loads the bundle once with `<partial name="_BkChartStyles" />` and
-`<partial name="_BkChartScripts" />`.
+readers and without script. The page loads the bundle once with the `script-island` component (`module`
+`/dist/dashboards/dashboards.js`, `styles` `/dist/dashboards/dashboards.css`); the former `_BkChartStyles` / `_BkChartScripts` partials are gone (SCRUM-1165).
 
 Waves: C1 the tag helper, the report pages, KPI, letter cartable report and part catalogue reports (done); C2 a `line` kind
 in the Bklit island and the reliability trend page, Chart.js retired (done; a new kind is added in

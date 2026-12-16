@@ -24,7 +24,7 @@ public sealed class PemsInfoGridTagHelper(IPemsComponentRenderer renderer) : Tag
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var inner = (await output.GetChildContentAsync()).GetContent();
-        var options = new InfoGridOptions { Layout = Layout, CssClass = BlockTagHelper.PageClass(output), Attributes = BlockTagHelper.PageAttributes(output, "class") };
+        var options = new InfoGridOptions { Layout = Layout, Css = BlockTagHelper.PageClass(output), Attributes = BlockTagHelper.PageAttributes(output, "class") };
         output.Attributes.Clear();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsInfoGrid>(new Dictionary<string, object?>
         {

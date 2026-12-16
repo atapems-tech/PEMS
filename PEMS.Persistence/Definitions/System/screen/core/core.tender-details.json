@@ -1,0 +1,1902 @@
+{
+  "kind": "screen",
+  "key": "core.tender-details",
+  "appKey": "core",
+  "version": 2,
+  "title": {
+    "en": "Tender",
+    "fa": "مناقصه"
+  },
+  "description": {
+    "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
+    "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "tender-details",
+      "origin": {
+        "kind": "page",
+        "key": "tender-details"
+      }
+    },
+    "pages": {
+      "tender-details": {
+        "version": 2,
+        "title": {
+          "en": "Tender",
+          "fa": "مناقصه"
+        },
+        "description": {
+          "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
+          "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "tender-details",
+          "regions": {
+            "header": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": "Back to the list",
+                  "href": "/p/tenders"
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "head",
+                  "fields": [
+                    {
+                      "key": "tenderNumber",
+                      "label": {
+                        "en": "Tender No",
+                        "fa": "شماره مناقصه"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "package",
+                      "label": {
+                        "en": "Package",
+                        "fa": "پکیج"
+                      },
+                      "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}"
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "type": "badge"
+                    },
+                    {
+                      "key": "responseDeadline",
+                      "label": {
+                        "en": "Deadline",
+                        "fa": "مهلت"
+                      },
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "requiresVendorQualification",
+                      "label": {
+                        "en": "Requires vendor qualification",
+                        "fa": "نیازمند احراز صلاحیت فروشنده"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "awardedTo",
+                      "label": {
+                        "en": "Awarded to",
+                        "fa": "برنده"
+                      },
+                      "wide": true
+                    }
+                  ],
+                  "hero": {
+                    "titleKey": "tenderNumber",
+                    "subtitleKey": "title",
+                    "metaTemplate": "{{package}}",
+                    "badges": [
+                      {
+                        "key": "status",
+                        "tone": "info",
+                        "tones": {
+                          "Draft": "neutral",
+                          "Open": "warning",
+                          "Closed": "info",
+                          "Awarded": "success",
+                          "Cancelled": "danger"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "label": {
+                          "en": "Open for bidding",
+                          "fa": "بازکردن"
+                        },
+                        "href": "/f/tender-open-for-bidding?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canOpen",
+                        "primary": true
+                      },
+                      {
+                        "label": {
+                          "en": "Close bidding",
+                          "fa": "بستن"
+                        },
+                        "href": "/f/tender-close-bidding?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canClose",
+                        "primary": true
+                      },
+                      {
+                        "label": {
+                          "en": "Invite a vendor",
+                          "fa": "دعوت از فروشنده"
+                        },
+                        "href": "/f/tender-invite-vendor?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canInvite"
+                      },
+                      {
+                        "label": {
+                          "en": "Send invitations by email",
+                          "fa": "ارسال دعوت‌نامه با ایمیل"
+                        },
+                        "href": "/f/tender-send-invitations?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canSendInvitations"
+                      },
+                      {
+                        "label": {
+                          "en": "Submit a bid",
+                          "fa": "ثبت پیشنهاد"
+                        },
+                        "href": "/f/tender-submit-bid?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canBid"
+                      },
+                      {
+                        "label": {
+                          "en": "Raise a clarification",
+                          "fa": "طرح شفاف‌سازی"
+                        },
+                        "href": "/f/tender-raise-clarification?tenderId={{tenderId}}",
+                        "modal": true
+                      },
+                      {
+                        "label": {
+                          "en": "Create contract draft",
+                          "fa": "ایجاد پیش‌نویس قرارداد"
+                        },
+                        "href": "/f/tender-create-contract?tenderId={{tenderId}}",
+                        "modal": true,
+                        "when": "canCreateContract",
+                        "primary": true
+                      },
+                      {
+                        "label": {
+                          "en": "View contract",
+                          "fa": "مشاهده‌ی قرارداد"
+                        },
+                        "href": "/p/contract-details?id={{contractId}}",
+                        "icon": "bi-file-earmark-text",
+                        "when": "hasContract"
+                      }
+                    ],
+                    "notices": [
+                      {
+                        "text": {
+                          "en": "Email is switched off on this server (Email__Enabled in the env file) or the mail server is not set. Ask the system administrator.",
+                          "fa": "ایمیل روی این سرور خاموش است (Email__Enabled در فایل env) یا سرور ایمیل تنظیم نشده است. با مدیر سامانه هماهنگ کنید."
+                        },
+                        "when": "emailOff",
+                        "tone": "neutral",
+                        "icon": "bi-info-circle"
+                      },
+                      {
+                        "text": {
+                          "en": "Invitations can be sent while the tender is Draft or Open.",
+                          "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود."
+                        },
+                        "when": "inviteClosedHint",
+                        "tone": "info",
+                        "icon": "bi-info-circle"
+                      }
+                    ]
+                  }
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/tender-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "vendors",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "vendors",
+                  "url": "/d/tender-vendors?f.tenderId=eq:{{params.id|url}}",
+                  "idField": "tenderInvitedVendorId",
+                  "columns": [
+                    {
+                      "key": "vendor",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "qualificationConfirmed",
+                      "header": {
+                        "en": "Qualification confirmed",
+                        "fa": "صلاحیت تأییدشده"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    }
+                  ],
+                  "title": {
+                    "en": "Invited vendors",
+                    "fa": "فروشندگان دعوت‌شده"
+                  },
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "invitation-log",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "invitation-log",
+                  "url": "/d/tender-invitation-log?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "vendor",
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "toAddress",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "attempts",
+                      "header": {
+                        "en": "Attempts",
+                        "fa": "تلاش‌ها"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "queuedBy",
+                      "header": {
+                        "en": "Queued by",
+                        "fa": "ثبت‌کننده"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "queuedAt",
+                      "header": {
+                        "en": "Queued",
+                        "fa": "زمان ثبت"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "sentAt",
+                      "header": {
+                        "en": "Sent",
+                        "fa": "زمان ارسال"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "lastError",
+                      "header": {
+                        "en": "Last error",
+                        "fa": "آخرین خطا"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "resend",
+                          "label": {
+                            "en": "Resend",
+                            "fa": "ارسال مجدد"
+                          },
+                          "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={id}",
+                          "method": "get",
+                          "showWhen": "row.canResend == true"
+                        }
+                      ]
+                    }
+                  ],
+                  "title": {
+                    "en": "Invitation emails",
+                    "fa": "ایمیل‌های دعوت"
+                  },
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "bids",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "bids",
+                  "url": "/d/tender-bids?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "vendor",
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "bidNumber",
+                      "header": {
+                        "en": "Bid",
+                        "fa": "پیشنهاد"
+                      },
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "originalValue",
+                      "header": {
+                        "en": "Original",
+                        "fa": "اولیه"
+                      },
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "negotiatedValue",
+                      "header": {
+                        "en": "Negotiated",
+                        "fa": "پس از مذاکره"
+                      },
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "currency",
+                      "header": {
+                        "en": "Currency",
+                        "fa": "ارز"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "technical",
+                      "header": {
+                        "en": "Technical",
+                        "fa": "فنی"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "commercial",
+                      "header": {
+                        "en": "Commercial",
+                        "fa": "بازرگانی"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "evaluate",
+                          "label": {
+                            "en": "Record an evaluation",
+                            "fa": "ثبت ارزیابی"
+                          },
+                          "url": "/f/tender-record-evaluation?bidId={id}&tenderId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canEvaluate == true"
+                        },
+                        {
+                          "key": "negotiate",
+                          "label": {
+                            "en": "Propose a negotiation",
+                            "fa": "پیشنهاد مذاکره"
+                          },
+                          "url": "/f/tender-request-negotiation?bidId={id}&tenderId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canNegotiate == true"
+                        },
+                        {
+                          "key": "approve-negotiation",
+                          "label": {
+                            "en": "Approve the negotiation",
+                            "fa": "تأیید مذاکره"
+                          },
+                          "url": "/f/tender-approve-negotiation?bidId={id}&tenderId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canApproveNegotiation == true"
+                        },
+                        {
+                          "key": "winner",
+                          "label": {
+                            "en": "Select as winner",
+                            "fa": "انتخاب به‌عنوان برنده"
+                          },
+                          "url": "/f/tender-select-winner?bidId={id}&tenderId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canSelectWinner == true"
+                        }
+                      ]
+                    }
+                  ],
+                  "title": {
+                    "en": "Bids",
+                    "fa": "پیشنهادها"
+                  },
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "clarifications",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "clarifications",
+                  "url": "/d/tender-clarifications?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "type",
+                      "width": 190,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "subject",
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "body",
+                      "header": {
+                        "en": "Question",
+                        "fa": "پرسش"
+                      },
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "responses",
+                      "header": {
+                        "en": "Responses",
+                        "fa": "پاسخ‌ها"
+                      },
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "respond",
+                          "label": {
+                            "en": "Respond",
+                            "fa": "پاسخ"
+                          },
+                          "url": "/f/tender-respond-clarification?communicationId={id}&tenderId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canRespond == true"
+                        }
+                      ]
+                    }
+                  ],
+                  "title": {
+                    "en": "Clarifications",
+                    "fa": "شفاف‌سازی‌ها"
+                  },
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "tender-approve-negotiation": {
+        "version": 1,
+        "title": {
+          "en": "Approve the negotiation",
+          "fa": "تأیید مذاکره"
+        },
+        "description": {
+          "en": "Approve the negotiation",
+          "fa": "تأیید مذاکره"
+        },
+        "payload": {
+          "id": "tender-approve-negotiation",
+          "title": {
+            "en": "Approve the negotiation",
+            "fa": "تأیید مذاکره"
+          },
+          "submitLabel": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "actionKey": "tender-approve-negotiation",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "bidId",
+              "label": {
+                "en": "Bid id",
+                "fa": "شناسه‌ی پیشنهاد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "bidNegotiationId",
+              "label": {
+                "en": "Negotiation id",
+                "fa": "شناسه‌ی مذاکره"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ],
+          "load": {
+            "query": "supply.tender-pending-negotiation",
+            "args": {
+              "bidId": "param:bidId"
+            }
+          }
+        }
+      },
+      "tender-close-bidding": {
+        "version": 1,
+        "title": {
+          "en": "Close bidding",
+          "fa": "بستن دریافت پیشنهاد"
+        },
+        "description": {
+          "en": "Close bidding",
+          "fa": "بستن دریافت پیشنهاد"
+        },
+        "payload": {
+          "id": "tender-close-bidding",
+          "title": {
+            "en": "Close bidding",
+            "fa": "بستن دریافت پیشنهاد"
+          },
+          "submitLabel": {
+            "en": "Close bidding",
+            "fa": "بستن"
+          },
+          "actionKey": "tender-close-bidding",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tender-create-contract": {
+        "version": 1,
+        "title": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "description": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "payload": {
+          "id": "tender-create-contract",
+          "title": {
+            "en": "Create the contract draft from the winning bid",
+            "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+          },
+          "submitLabel": {
+            "en": "Create contract draft",
+            "fa": "ایجاد پیش‌نویس"
+          },
+          "actionKey": "tender-create-contract",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "contractNo",
+              "label": {
+                "en": "Contract number",
+                "fa": "شماره قرارداد"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "tender-invite-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Invite a vendor",
+          "fa": "دعوت از فروشنده"
+        },
+        "description": {
+          "en": "Invite a vendor",
+          "fa": "دعوت از فروشنده"
+        },
+        "payload": {
+          "id": "tender-invite-vendor",
+          "title": {
+            "en": "Invite a vendor",
+            "fa": "دعوت از فروشنده"
+          },
+          "submitLabel": {
+            "en": "Invite",
+            "fa": "دعوت"
+          },
+          "actionKey": "tender-invite-vendor",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "tender-vendor-options",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tender-open-for-bidding": {
+        "version": 1,
+        "title": {
+          "en": "Open the tender for bidding",
+          "fa": "بازکردن مناقصه برای پیشنهاد"
+        },
+        "description": {
+          "en": "Open the tender for bidding",
+          "fa": "بازکردن مناقصه برای پیشنهاد"
+        },
+        "payload": {
+          "id": "tender-open-for-bidding",
+          "title": {
+            "en": "Open the tender for bidding",
+            "fa": "بازکردن مناقصه برای پیشنهاد"
+          },
+          "submitLabel": {
+            "en": "Open for bidding",
+            "fa": "بازکردن"
+          },
+          "actionKey": "tender-open-for-bidding",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tender-raise-clarification": {
+        "version": 1,
+        "title": {
+          "en": "Raise a clarification",
+          "fa": "طرح شفاف‌سازی"
+        },
+        "description": {
+          "en": "Raise a clarification",
+          "fa": "طرح شفاف‌سازی"
+        },
+        "payload": {
+          "id": "tender-raise-clarification",
+          "title": {
+            "en": "Raise a clarification",
+            "fa": "طرح شفاف‌سازی"
+          },
+          "submitLabel": {
+            "en": "Raise",
+            "fa": "ثبت"
+          },
+          "actionKey": "tender-raise-clarification",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "procurementPackageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی پکیج"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "type",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "TechnicalClarification",
+                  "label": {
+                    "en": "Technical",
+                    "fa": "فنی"
+                  }
+                },
+                {
+                  "value": "CommercialClarification",
+                  "label": {
+                    "en": "Commercial",
+                    "fa": "بازرگانی"
+                  }
+                },
+                {
+                  "value": "ContractualClarification",
+                  "label": {
+                    "en": "Contractual",
+                    "fa": "قراردادی"
+                  }
+                },
+                {
+                  "value": "VendorInquiry",
+                  "label": {
+                    "en": "General",
+                    "fa": "عمومی"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor (optional)",
+                "fa": "فروشنده (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "tender-vendor-options"
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "maxLength": 300,
+              "required": true
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Question",
+                "fa": "پرسش"
+              },
+              "kind": "textArea",
+              "maxLength": 4000,
+              "required": true
+            }
+          ],
+          "load": {
+            "query": "supply.tender",
+            "args": {
+              "id": "param:tenderId"
+            }
+          }
+        }
+      },
+      "tender-record-evaluation": {
+        "version": 1,
+        "title": {
+          "en": "Record an evaluation",
+          "fa": "ثبت ارزیابی"
+        },
+        "description": {
+          "en": "Record an evaluation",
+          "fa": "ثبت ارزیابی"
+        },
+        "payload": {
+          "id": "tender-record-evaluation",
+          "title": {
+            "en": "Record an evaluation",
+            "fa": "ثبت ارزیابی"
+          },
+          "submitLabel": {
+            "en": "Record evaluation",
+            "fa": "ثبت ارزیابی"
+          },
+          "actionKey": "tender-record-evaluation",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "bidId",
+              "label": {
+                "en": "Bid id",
+                "fa": "شناسه‌ی پیشنهاد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "evaluationType",
+              "label": {
+                "en": "Evaluation",
+                "fa": "ارزیابی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Technical",
+                  "label": {
+                    "en": "Technical",
+                    "fa": "فنی"
+                  }
+                },
+                {
+                  "value": "Commercial",
+                  "label": {
+                    "en": "Commercial",
+                    "fa": "بازرگانی"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Passed",
+                  "label": {
+                    "en": "Passed",
+                    "fa": "قبول"
+                  }
+                },
+                {
+                  "value": "Failed",
+                  "label": {
+                    "en": "Failed",
+                    "fa": "رد"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "tender-request-negotiation": {
+        "version": 1,
+        "title": {
+          "en": "Propose a negotiation",
+          "fa": "پیشنهاد مذاکره"
+        },
+        "description": {
+          "en": "Propose a negotiation",
+          "fa": "پیشنهاد مذاکره"
+        },
+        "payload": {
+          "id": "tender-request-negotiation",
+          "title": {
+            "en": "Propose a negotiation",
+            "fa": "پیشنهاد مذاکره"
+          },
+          "submitLabel": {
+            "en": "Propose",
+            "fa": "پیشنهاد"
+          },
+          "actionKey": "tender-request-negotiation",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "bidId",
+              "label": {
+                "en": "Bid id",
+                "fa": "شناسه‌ی پیشنهاد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "negotiatedValue",
+              "label": {
+                "en": "New value",
+                "fa": "مبلغ جدید"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "justification",
+              "label": {
+                "en": "Justification",
+                "fa": "توجیه"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "tender-respond-clarification": {
+        "version": 1,
+        "title": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "description": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "payload": {
+          "id": "tender-respond-clarification",
+          "title": {
+            "en": "Respond to a clarification",
+            "fa": "پاسخ به شفاف‌سازی"
+          },
+          "submitLabel": {
+            "en": "Respond",
+            "fa": "پاسخ"
+          },
+          "actionKey": "tender-respond-clarification",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "procurementPackageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی پکیج"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "communicationId",
+              "label": {
+                "en": "Clarification id",
+                "fa": "شناسه‌ی شفاف‌سازی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "responseText",
+              "label": {
+                "en": "Response",
+                "fa": "پاسخ"
+              },
+              "kind": "textArea",
+              "maxLength": 4000,
+              "required": true
+            }
+          ],
+          "load": {
+            "query": "supply.tender",
+            "args": {
+              "id": "param:tenderId"
+            }
+          }
+        }
+      },
+      "tender-select-winner": {
+        "version": 1,
+        "title": {
+          "en": "Select the winner",
+          "fa": "انتخاب برنده"
+        },
+        "description": {
+          "en": "Select the winner",
+          "fa": "انتخاب برنده"
+        },
+        "payload": {
+          "id": "tender-select-winner",
+          "title": {
+            "en": "Select the winner",
+            "fa": "انتخاب برنده"
+          },
+          "submitLabel": {
+            "en": "Select as winner",
+            "fa": "انتخاب به‌عنوان برنده"
+          },
+          "actionKey": "tender-select-winner",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "bidId",
+              "label": {
+                "en": "Bid id",
+                "fa": "شناسه‌ی پیشنهاد"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tender-send-invitations": {
+        "version": 1,
+        "title": {
+          "en": "Send the invitations by email",
+          "fa": "ارسال دعوت‌نامه‌ها با ایمیل"
+        },
+        "description": {
+          "en": "Send the invitations by email",
+          "fa": "ارسال دعوت‌نامه‌ها با ایمیل"
+        },
+        "payload": {
+          "id": "tender-send-invitations",
+          "title": {
+            "en": "Send the invitations by email",
+            "fa": "ارسال دعوت‌نامه‌ها با ایمیل"
+          },
+          "submitLabel": {
+            "en": "Send",
+            "fa": "ارسال"
+          },
+          "actionKey": "tender-send-invitations",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "vendorIds",
+              "label": {
+                "en": "Vendor id (blank = every vendor not yet invited)",
+                "fa": "شناسه‌ی فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      },
+      "tender-submit-bid": {
+        "version": 1,
+        "title": {
+          "en": "Submit a bid",
+          "fa": "ثبت پیشنهاد"
+        },
+        "description": {
+          "en": "Submit a bid",
+          "fa": "ثبت پیشنهاد"
+        },
+        "payload": {
+          "id": "tender-submit-bid",
+          "title": {
+            "en": "Submit a bid",
+            "fa": "ثبت پیشنهاد"
+          },
+          "submitLabel": {
+            "en": "Submit bid",
+            "fa": "ثبت پیشنهاد"
+          },
+          "actionKey": "tender-submit-bid",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "tenderId",
+              "label": {
+                "en": "Tender id",
+                "fa": "شناسه‌ی مناقصه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "tender-invited-vendor-options",
+              "required": true
+            },
+            {
+              "name": "originalValue",
+              "label": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "kind": "text",
+              "maxLength": 10
+            },
+            {
+              "name": "technicalSubmissionReference",
+              "label": {
+                "en": "Technical reference",
+                "fa": "مرجع فنی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "commercialSubmissionReference",
+              "label": {
+                "en": "Commercial reference",
+                "fa": "مرجع بازرگانی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "tender-bids": {
+        "version": 1,
+        "title": {
+          "en": "Bids",
+          "fa": "پیشنهادها"
+        },
+        "description": {
+          "en": "Bids",
+          "fa": "پیشنهادها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.tender-bids",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "tender-clarifications": {
+        "version": 1,
+        "title": {
+          "en": "Clarifications",
+          "fa": "شفاف‌سازی‌ها"
+        },
+        "description": {
+          "en": "Clarifications",
+          "fa": "شفاف‌سازی‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.tender-clarifications",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "tender-head": {
+        "version": 1,
+        "title": {
+          "en": "The tender",
+          "fa": "مناقصه"
+        },
+        "description": {
+          "en": "The tender",
+          "fa": "مناقصه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.tender",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "tender-invitation-log": {
+        "version": 1,
+        "title": {
+          "en": "Invitation log",
+          "fa": "سابقه‌ی دعوت‌نامه‌ها"
+        },
+        "description": {
+          "en": "Invitation log",
+          "fa": "سابقه‌ی دعوت‌نامه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.tender-invitation-log",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "tender-invited-vendor-options": {
+        "version": 2,
+        "title": {
+          "en": "Invited vendors",
+          "fa": "فروشندگان دعوت‌شده"
+        },
+        "description": {
+          "en": "Invited vendors of the tender",
+          "fa": "فروشندگان دعوت‌شده‌ی مناقصه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "Tender.View",
+          "parameters": {
+            "entity": "TenderInvitedVendor",
+            "value": "VendorId",
+            "label": "{Vendor.Name}",
+            "where": {
+              "TenderId": "param:tenderId",
+              "IsActive": true
+            }
+          }
+        }
+      },
+      "tender-vendor-options": {
+        "version": 2,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Active vendors",
+          "fa": "فروشندگان فعال"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "Tender.Edit",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "tender-vendors": {
+        "version": 2,
+        "title": {
+          "en": "Invited vendors",
+          "fa": "فروشندگان دعوت‌شده"
+        },
+        "description": {
+          "en": "Invited vendors",
+          "fa": "فروشندگان دعوت‌شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "Tender.View",
+          "parameters": {
+            "entity": "TenderInvitedVendor",
+            "fields": [
+              "TenderId",
+              "VendorId",
+              "QualificationConfirmed"
+            ],
+            "search": [],
+            "where": {
+              "IsActive": true
+            },
+            "lookups": [
+              {
+                "name": "vendor",
+                "entity": "Vendor",
+                "foreignKey": "VendorId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "tender-approve-negotiation": {
+        "version": 1,
+        "title": {
+          "en": "Approve a negotiation",
+          "fa": "تأیید مذاکره"
+        },
+        "description": {
+          "en": "Approve a negotiation",
+          "fa": "تأیید مذاکره"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-approve-negotiation",
+            "args": {
+              "tenderId": "field:tenderId",
+              "bidNegotiationId": "field:bidNegotiationId",
+              "ip": "context:ip"
+            }
+          },
+          "redirect": "/p/tender-details?id={tenderId}",
+          "success": {
+            "en": "Negotiation approved.",
+            "fa": "مذاکره تأیید شد."
+          }
+        }
+      },
+      "tender-close-bidding": {
+        "version": 1,
+        "title": {
+          "en": "Close bidding",
+          "fa": "بستن دریافت پیشنهاد"
+        },
+        "description": {
+          "en": "Close bidding",
+          "fa": "بستن دریافت پیشنهاد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-close-bidding",
+            "args": {
+              "tenderId": "field:tenderId"
+            }
+          },
+          "success": {
+            "en": "Bidding was closed.",
+            "fa": "دریافت پیشنهاد بسته شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-create-contract": {
+        "version": 1,
+        "title": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "description": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-create-contract",
+            "args": {
+              "tenderId": "field:tenderId",
+              "contractNo": "field:contractNo",
+              "startDate": "field:startDate",
+              "endDate": "field:endDate",
+              "ip": "context:ip"
+            }
+          },
+          "redirect": "/p/contract-details?id={result}",
+          "success": {
+            "en": "Contract draft created from the winning bid.",
+            "fa": "پیش‌نویس قرارداد از پیشنهاد برنده ایجاد شد."
+          }
+        }
+      },
+      "tender-invite-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Invite vendor to tender",
+          "fa": "دعوت تامین‌کننده به مناقصه"
+        },
+        "description": {
+          "en": "Invite vendor to tender",
+          "fa": "دعوت تامین‌کننده به مناقصه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-invite-vendor",
+            "args": {
+              "tenderId": "field:tenderId",
+              "vendorId": "field:vendorId"
+            }
+          },
+          "success": {
+            "en": "The vendor was invited.",
+            "fa": "تامین‌کننده دعوت شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-open-for-bidding": {
+        "version": 1,
+        "title": {
+          "en": "Open tender for bidding",
+          "fa": "بازکردن مناقصه برای پیشنهاد"
+        },
+        "description": {
+          "en": "Open tender for bidding",
+          "fa": "بازکردن مناقصه برای پیشنهاد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-open-for-bidding",
+            "args": {
+              "tenderId": "field:tenderId"
+            }
+          },
+          "success": {
+            "en": "The tender was opened for bidding.",
+            "fa": "مناقصه برای پیشنهاد باز شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-raise-clarification": {
+        "version": 1,
+        "title": {
+          "en": "Raise a clarification",
+          "fa": "طرح شفاف‌سازی"
+        },
+        "description": {
+          "en": "Raise a clarification",
+          "fa": "طرح شفاف‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-raise-clarification",
+            "args": {
+              "tenderId": "field:tenderId",
+              "procurementPackageId": "field:procurementPackageId",
+              "type": "field:type",
+              "subject": "field:subject",
+              "body": "field:body",
+              "vendorId": "field:vendorId"
+            }
+          },
+          "success": {
+            "en": "The clarification was raised.",
+            "fa": "شفاف‌سازی ثبت شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-record-evaluation": {
+        "version": 1,
+        "title": {
+          "en": "Record bid evaluation",
+          "fa": "ثبت ارزیابی پیشنهاد"
+        },
+        "description": {
+          "en": "Record bid evaluation",
+          "fa": "ثبت ارزیابی پیشنهاد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-record-evaluation",
+            "args": {
+              "bidId": "field:bidId",
+              "evaluationType": "field:evaluationType",
+              "evaluatorEmployeeId": "context:employeeId",
+              "decision": "field:decision",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The evaluation was recorded.",
+            "fa": "ارزیابی ثبت شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-request-negotiation": {
+        "version": 1,
+        "title": {
+          "en": "Propose negotiation",
+          "fa": "پیشنهاد مذاکره"
+        },
+        "description": {
+          "en": "Propose negotiation",
+          "fa": "پیشنهاد مذاکره"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-request-negotiation",
+            "args": {
+              "bidId": "field:bidId",
+              "negotiatedValue": "field:negotiatedValue",
+              "participants": "field:participants",
+              "justification": "field:justification",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The negotiation was proposed.",
+            "fa": "مذاکره پیشنهاد شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-respond-clarification": {
+        "version": 1,
+        "title": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "description": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-respond-clarification",
+            "args": {
+              "procurementPackageId": "field:procurementPackageId",
+              "communicationId": "field:communicationId",
+              "responseText": "field:responseText"
+            }
+          },
+          "success": {
+            "en": "The response was recorded.",
+            "fa": "پاسخ ثبت شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-select-winner": {
+        "version": 1,
+        "title": {
+          "en": "Select the winner",
+          "fa": "انتخاب برنده"
+        },
+        "description": {
+          "en": "Select the winner",
+          "fa": "انتخاب برنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-select-winner",
+            "args": {
+              "tenderId": "field:tenderId",
+              "bidId": "field:bidId",
+              "ip": "context:ip"
+            }
+          },
+          "redirect": "/p/tender-details?id={tenderId}",
+          "success": {
+            "en": "Winner selected.",
+            "fa": "برنده انتخاب شد."
+          }
+        }
+      },
+      "tender-send-invitations": {
+        "version": 1,
+        "title": {
+          "en": "Send the invitations",
+          "fa": "ارسال دعوت‌نامه‌ها"
+        },
+        "description": {
+          "en": "Send the invitations",
+          "fa": "ارسال دعوت‌نامه‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-send-invitations",
+            "args": {
+              "userName": "context:userName",
+              "tenderId": "field:tenderId",
+              "vendorId": "field:vendorIds"
+            }
+          },
+          "success": {
+            "en": "The invitations were queued.",
+            "fa": "دعوت‌نامه‌ها در صف ارسال قرار گرفتند."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      },
+      "tender-submit-bid": {
+        "version": 1,
+        "title": {
+          "en": "Submit bid",
+          "fa": "ثبت پیشنهاد"
+        },
+        "description": {
+          "en": "Submit bid",
+          "fa": "ثبت پیشنهاد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-submit-bid",
+            "args": {
+              "tenderId": "field:tenderId",
+              "vendorId": "field:vendorId",
+              "originalValue": "field:originalValue",
+              "currency": "field:currency",
+              "technicalSubmissionReference": "field:technicalSubmissionReference",
+              "commercialSubmissionReference": "field:commercialSubmissionReference"
+            }
+          },
+          "success": {
+            "en": "The bid was submitted.",
+            "fa": "پیشنهاد ثبت شد."
+          },
+          "redirect": "/Tender/Details/{tenderId}"
+        }
+      }
+    }
+  }
+}

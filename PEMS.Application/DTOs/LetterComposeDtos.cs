@@ -26,6 +26,9 @@ public class LetterComposeInput
     public int? DisciplineId { get; set; }
     public int? RelatedDepartmentId { get; set; }
     public int? SenderDepartmentId { get; set; }
+    public int? RelatedDocumentId { get; set; }
+    public int? RelatedMRId { get; set; }
+    public int? ContractId { get; set; }
 
     public List<int> ToEmployeeIds { get; set; } = new();
     public List<int> CcEmployeeIds { get; set; } = new();

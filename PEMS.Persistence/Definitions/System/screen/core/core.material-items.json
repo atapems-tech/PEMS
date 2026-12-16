@@ -1,0 +1,359 @@
+{
+  "kind": "screen",
+  "key": "core.material-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Material Master",
+    "fa": "اقلام مواد"
+  },
+  "description": {
+    "en": "The material catalogue: search, filter, create and edit (page definition)",
+    "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "material-items",
+      "origin": {
+        "kind": "page",
+        "key": "material-items"
+      }
+    },
+    "pages": {
+      "material-items": {
+        "version": 1,
+        "title": {
+          "en": "Material Master",
+          "fa": "اقلام مواد"
+        },
+        "description": {
+          "en": "The material catalogue: search, filter, create and edit (page definition)",
+          "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "material-items",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "material-filters",
+                  "resetUrl": "/p/material-items",
+                  "fields": [
+                    {
+                      "name": "q",
+                      "label": {
+                        "en": "Search",
+                        "fa": "جستجو"
+                      },
+                      "kind": "text",
+                      "value": "{{params.q}}"
+                    },
+                    {
+                      "name": "categoryId",
+                      "label": {
+                        "en": "Category",
+                        "fa": "دسته‌بندی"
+                      },
+                      "kind": "select",
+                      "value": "{{params.categoryId}}",
+                      "options": [],
+                      "allText": {
+                        "en": "All categories",
+                        "fa": "همه‌ی گروه‌ها"
+                      }
+                    },
+                    {
+                      "name": "lowStockOnly",
+                      "label": {
+                        "en": "Low stock only",
+                        "fa": "فقط کم‌موجودی"
+                      },
+                      "kind": "select",
+                      "value": "{{params.lowStockOnly}}",
+                      "options": [
+                        {
+                          "value": "true",
+                          "label": {
+                            "en": "Yes",
+                            "fa": "بله"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "criticalOnly",
+                      "label": {
+                        "en": "Critical only",
+                        "fa": "فقط بحرانی"
+                      },
+                      "kind": "select",
+                      "value": "{{params.criticalOnly}}",
+                      "options": [
+                        {
+                          "value": "true",
+                          "label": {
+                            "en": "Yes",
+                            "fa": "بله"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "categoryId",
+                      "source": "/d/material-item-categories-filter",
+                      "valueField": "materialCategoryId",
+                      "labelField": "name"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/material-item",
+                      "text": {
+                        "en": "New material",
+                        "fa": "ماده‌ی جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/inventory",
+                      "text": {
+                        "en": "Inventory dashboard",
+                        "fa": "داشبورد موجودی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "materials",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "materials",
+                  "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}",
+                  "idField": "materialItemId",
+                  "columns": [
+                    {
+                      "key": "materialCode",
+                      "header": {
+                        "en": "Code",
+                        "fa": "کد"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "category",
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته‌بندی"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "uom",
+                      "header": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      },
+                      "width": 90
+                    },
+                    {
+                      "key": "manufacturer",
+                      "header": {
+                        "en": "Manufacturer",
+                        "fa": "سازنده"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "totalOnHand",
+                      "header": {
+                        "en": "On hand",
+                        "fa": "موجودی"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalAvailable",
+                      "header": {
+                        "en": "Available",
+                        "fa": "در دسترس"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "isCritical",
+                      "header": {
+                        "en": "Critical",
+                        "fa": "بحرانی"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isLowStock",
+                      "header": {
+                        "en": "Low",
+                        "fa": "کم"
+                      },
+                      "width": 80,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 330,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "details",
+                          "url": "/p/material-item-details?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "/f/material-item/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "toggle",
+                          "url": "/a/material-item-toggle",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Change the status of this material?",
+                            "fa": "وضعیت این ماده تغییر کند؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "MaterialItem.View"
+        }
+      }
+    },
+    "sources": {
+      "material-item-categories-filter": {
+        "version": 1,
+        "title": {
+          "en": "Material categories",
+          "fa": "دسته‌بندی مواد"
+        },
+        "description": {
+          "en": "Material categories",
+          "fa": "دسته‌بندی مواد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "fields": [
+              "Name"
+            ],
+            "sort": [
+              "Name"
+            ],
+            "where": {
+              "IsActive": true
+            }
+          },
+          "permission": "MaterialItem.View"
+        }
+      },
+      "material-items-grid": {
+        "version": 1,
+        "title": {
+          "en": "Material master",
+          "fa": "اقلام مواد"
+        },
+        "description": {
+          "en": "Material master",
+          "fa": "اقلام مواد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "warehouse.material-items",
+            "args": {
+              "q": "param:q?",
+              "categoryId": "param:categoryId?",
+              "lowStockOnly": "param:lowStockOnly?",
+              "criticalOnly": "param:criticalOnly?"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "material-item-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate a material",
+          "fa": "فعال یا غیرفعال کردن ماده"
+        },
+        "description": {
+          "en": "Activate or deactivate a material",
+          "fa": "فعال یا غیرفعال کردن ماده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "MaterialItem",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "The material status was updated.",
+            "fa": "وضعیت ماده به‌روزرسانی شد."
+          },
+          "redirect": "/p/material-items"
+        }
+      }
+    }
+  }
+}

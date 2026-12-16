@@ -56,10 +56,6 @@ public sealed class ReportReads(ICorrespondenceReportService correspondence, IEn
         return Flatten(await operations.GetSummaryAsync(normalized, anchorOrFrom, toDate, weekStartDay: null, productionWorkCenterId, materialItemId), Label);
     }
 
-    public async Task<List<ReportChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync())
             .Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
@@ -87,7 +83,7 @@ public sealed class ReportReads(ICorrespondenceReportService correspondence, IEn
                         rows.Add(new ReportRow(words, Show(tuple[0]), string.Join(" / ", Enumerable.Range(1, tuple.Length - 1).Select(i => Show(tuple[i]))), property.Name,
                             Numbers(tuple).ElementAtOrDefault(0), Numbers(tuple).ElementAtOrDefault(1)));
             }
-            else rows.Add(new ReportRow(label is null ? "Summary" : label("Summary"), words, Show(value), "Summary", Num(value)));
+            else rows.Add(new ReportRow(label is null ? "Summary" : label("Summary"), words, Show(value), "Summary", Num(value), Field: property.Name));
         }
         return rows;
     }

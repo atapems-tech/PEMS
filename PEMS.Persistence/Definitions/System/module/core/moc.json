@@ -1,0 +1,19 @@
+{
+  "kind": "module",
+  "key": "moc",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Management of change",
+    "fa": "مدیریت تغییر"
+  },
+  "description": {
+    "en": "The definitions of management of change, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های مدیریت تغییر، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "moc"
+    }
+  }
+}

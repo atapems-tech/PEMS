@@ -42,6 +42,20 @@
                 }
               ]
             },
+            "detail": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
             "state": {
               "enum": [
                 "done",
@@ -56,6 +70,35 @@
           ],
           "additionalProperties": false
         }
+      },
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "orientation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "hideWhenEmpty": {
+        "type": "boolean"
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "required": [
@@ -99,5 +142,16 @@
         }
       }
     ]
-  }
+  },
+  "settings": [
+    "variant",
+    "orientation",
+    "size",
+    "css"
+  ],
+  "inputs": [
+    "label",
+    "steps",
+    "hideWhenEmpty"
+  ]
 }

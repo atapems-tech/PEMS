@@ -1,0 +1,8133 @@
+[
+ {
+  "view": "Areas/Admin/Views/AuditLog/Index.cshtml",
+  "target": "/p/audit-log",
+  "current": "p/audit-log",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Administrative changes with user, entity, action and time.",
+   "All entities",
+   "First",
+   "Last",
+   "No audit entries found. Try changing the filters.",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Time",
+   "Username"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Authorization/EffectiveRole.cshtml",
+  "target": "/p/authorization-effective-role",
+  "current": "p/authorization-effective-role",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "AllowedCount",
+   "PermissionName",
+   "Rows",
+   "SelectedRole"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Authorization/EffectiveUser.cshtml",
+  "target": "/p/authorization-effective-user",
+  "current": "p/authorization-effective-user",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Always",
+   "Role",
+   "Scope"
+  ],
+  "missingProps": [
+   "AllowedCount",
+   "PermissionName",
+   "Rows"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Authorization/Simulate.cshtml",
+  "target": "/p/authorization-simulate",
+  "current": "p/authorization-simulate",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-authorization-simulate.js"
+  ],
+  "missingTexts": [
+   "DENY",
+   "Run"
+  ],
+  "missingProps": [
+   "MatchedScopeValue"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/AuthorizationAudit/Index.cshtml",
+  "target": "/p/authorization-audit",
+  "current": "p/authorization-audit",
+  "baselineTexts": 19,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "From",
+   "Last",
+   "No results found.",
+   "Permission",
+   "Rows per page",
+   "Scope",
+   "Showing {0}-{1} of {2} records",
+   "Time"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/ContractApprovalAuthority/Index.cshtml",
+  "target": "/p/contract-approval-authority",
+  "current": "p/contract-approval-authority",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "contract-approval-authority-create",
+   "contract-approval-authority-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/DatabaseUpdate/Index.cshtml",
+  "target": "/p/database-update",
+  "current": "p/database-update",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Failed",
+   "Result",
+   "Seconds"
+  ],
+  "missingProps": [
+   "AppliedMigrationCount",
+   "BackupFile",
+   "DurationSeconds",
+   "KnownMigrationCount",
+   "PendingMigrations",
+   "Summary"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "database-update-apply"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/Create.cshtml",
+  "target": "/p/help-admin",
+  "current": "p/help-admin",
+  "baselineTexts": 2,
+  "baselineTabs": [
+   "tab-en",
+   "tab-fa"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "help-article-create",
+   "help-article-edit",
+   "help-visual-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/Edit.cshtml",
+  "target": "/p/help-admin",
+  "current": "p/help-admin",
+  "baselineTexts": 4,
+  "baselineTabs": [
+   "tab-en",
+   "tab-fa"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "help-article-create",
+   "help-article-edit",
+   "help-visual-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/History.cshtml",
+  "target": "/p/help-history",
+  "current": "p/help-history",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Help/Index.cshtml",
+  "target": "/p/help-admin",
+  "current": "p/help-admin",
+  "baselineTexts": 15,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All categories",
+   "All statuses",
+   "Delete this help article permanently?",
+   "Draft",
+   "No help articles match this filter."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "help-article-create",
+   "help-article-edit",
+   "help-visual-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/StandardCreate.cshtml",
+  "target": "/p/help-admin",
+  "current": "p/help-admin",
+  "baselineTexts": 1,
+  "baselineTabs": [
+   "tab-en",
+   "tab-fa"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-help-standardcreate.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "ApplicabilityStatus",
+   "EditionOrYear",
+   "EvidencePath",
+   "Identifier",
+   "IssuingOrganization",
+   "Notes",
+   "OfficialReferenceUrl",
+   "PEMSImplementationStatus",
+   "RelatedModule",
+   "VerificationStatus"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "help-article-create",
+   "help-article-edit",
+   "help-visual-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/StandardMatrix.cshtml",
+  "target": "/p/help-standards",
+  "current": "p/help-standards",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "help-standard-create",
+   "help-standard-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Help/VisualCreate.cshtml",
+  "target": "/p/help-admin",
+  "current": "p/help-admin",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-help-visualcreate.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "SourceWorkflowCategory"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "help-article-create",
+   "help-article-edit",
+   "help-visual-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/License/Index.cshtml",
+  "target": "/p/license",
+  "current": "p/license",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "No expiry",
+   "Reason (optional)",
+   "Updates until (Jalali)",
+   "Upload and activate",
+   "Upload the .pemslic file (or the zip) the vendor sent back.",
+   "Valid until (Jalali)"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "license-request",
+   "license-upload"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/NavigationMenu/Create.cshtml",
+  "target": "/p/navigation-menu",
+  "current": "p/navigation-menu",
+  "baselineTexts": 16,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Add link",
+   "English title",
+   "Links can only point to an existing page of this application.",
+   "Persian title",
+   "Target page",
+   "The page must exist and accept GET requests. Leave Area empty for pages outside an area.",
+   "Users without this permission will not see the link. The target page still enforces its own permissions."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "navigation-menu-create",
+   "navigation-menu-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/NavigationMenu/Edit.cshtml",
+  "target": "/p/navigation-menu",
+  "current": "p/navigation-menu",
+  "baselineTexts": 15,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-navigationmenu-edit.js"
+  ],
+  "missingTexts": [
+   "(No badge)",
+   "(Top level)",
+   "A Bootstrap Icons class, for example bi-gear.",
+   "English title",
+   "Leave empty to use the default title.",
+   "Module counts are shown only to users who hold the related permission.",
+   "Persian title",
+   "Sections always stay at the top level.",
+   "Visible in the sidebar"
+  ],
+  "missingProps": [
+   "DefaultTitle"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "navigation-menu-create",
+   "navigation-menu-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/NavigationMenu/Index.cshtml",
+  "target": "/p/navigation-menu",
+  "current": "p/navigation-menu",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Add link",
+   "Arrange, rename, hide and badge the sidebar items. Changes apply to all users immediately; what each user sees still depends on their permissions.",
+   "Hidden",
+   "Move down",
+   "Move up",
+   "Visible"
+  ],
+  "missingProps": [
+   "Depth"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "navigation-menu-create",
+   "navigation-menu-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/NavigationVisibility/EffectiveUser.cshtml",
+  "target": "/p/navigation-visibility",
+  "current": "p/navigation-visibility",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Capability",
+   "Preview",
+   "User"
+  ],
+  "missingProps": [
+   "Capability",
+   "DisplayLocalizationKey"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "navigation-visibility-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/NavigationVisibility/Index.cshtml",
+  "target": "/p/navigation-visibility",
+  "current": "p/navigation-visibility",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Capability"
+  ],
+  "missingProps": [
+   "AnyRoleVisible",
+   "Capability",
+   "DisplayLocalizationKey",
+   "EffectiveVisible",
+   "HasOverride",
+   "ItemKey",
+   "RoleAccess",
+   "RoleId",
+   "RoleName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "navigation-visibility-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Numbering/Index.cshtml",
+  "target": "/p/numbering",
+  "current": "p/numbering",
+  "baselineTexts": 42,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-numbering.js"
+  ],
+  "missingTexts": [
+   "Counter digits",
+   "Counter restarts",
+   "Current:",
+   "Description",
+   "Doc No.",
+   "Document number, description or vendor",
+   "Find",
+   "Find a VDR item, then generate its official CONTRACTOR number or its SUB-CONTRACTOR (vendor-format) number. The reference codes you enter are saved on the vendor, the project and the item.",
+   "Format: Job-DisciplineCode-VD-TypologyCode-Unit-MRLast4-EquipmentTagLast6-Sequence.",
+   "Format: Plant-Unit-VendorCode-DisciplineCode-DocType-MaterialCode-MRLast4-Sequence-Revision. Requires this item to already be linked to a real MR (via Relationship Explorer).",
+   "Generate Official Number",
+   "Generate Vendor-format Number",
+   "Job Number",
+   "Manual number allowed",
+   "Material Code",
+   "Name",
+   "Next number",
+   "No VDR item matches this search.",
+   "Official Document Number (CONTRACTOR format)",
+   "Open VDR item",
+   "Plant Code",
+   "Selected VDR item",
+   "Tokens: year ({YYYY}, {YY}), project code, discipline code, counter ({SEQ}, required once):",
+   "Typology Code",
+   "Unit Code",
+   "VDR document numbers",
+   "VDR item",
+   "Vendor Code",
+   "Vendor-format Document Number (SUB-CONTRACTOR)",
+   "{0} of {1} matching items"
+  ],
+  "missingProps": [
+   "DocumentDescription",
+   "DocumentNumber",
+   "MaterialCode",
+   "ProjectName",
+   "Search",
+   "TypologyCode",
+   "VDRItemId",
+   "VendorFormatDocumentNumber",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "numbering-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Organization/Chart.cshtml",
+  "target": "/p/organization-chart",
+  "current": "p/organization-chart",
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-org-position-chart.js"
+  ],
+  "missingTexts": [
+   "Assignment",
+   "Collapse all",
+   "Direct reports",
+   "Expand all",
+   "Fit to screen",
+   "Manage in Organization Structure",
+   "Organization Structure",
+   "Structure issues",
+   "Vacant",
+   "Zoom in",
+   "Zoom out",
+   "hierarchy cycle",
+   "invalid parent",
+   "issue",
+   "secondary"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Organization/Diagnostics.cshtml",
+  "target": "/p/organization-issues",
+  "current": "p/organization-issues",
+  "baselineTexts": 33,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Active employees",
+   "Active employees with an effective primary position",
+   "Active employees without a personnel code (cannot be matched by Organization Import)",
+   "Active positions",
+   "Active positions without department",
+   "Active users without an effective primary position",
+   "Counts only. Reporting lines must be supplied by an authorized business source (administration screen or Organization Import); nothing is inferred from departments, teams, roles or titles.",
+   "Employee / Position consistency",
+   "Employee department",
+   "Holder",
+   "Legacy Employee.PositionId vs active primary assignment",
+   "Master data readiness",
+   "No employee has an effective primary position yet.",
+   "No request is waiting.",
+   "No structural issues found.",
+   "Organization Structure",
+   "Position",
+   "Position department",
+   "Positions with a parent position",
+   "Read-only. Compares the employee's Department with the Department of their active primary position. Conflicts are reported, never repaired automatically.",
+   "Reason",
+   "Request",
+   "Requester",
+   "Requests waiting for organization resolution",
+   "Root positions (no parent)",
+   "Structural problems that prevent the Direct Manager from being resolved, and requests currently waiting for the structure to be completed. P1 blocks resolution, P2 is a warning, P3 is informational.",
+   "Structure issues",
+   "Vacant active positions",
+   "no employee uses the legacy position link"
+  ],
+  "missingProps": [
+   "EmployeeDepartment",
+   "EmployeeName",
+   "PositionDepartment",
+   "PrimaryPositionTitle",
+   "Status"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/Organization/Index.cshtml",
+  "target": "/p/organization-positions",
+  "current": "p/organization-positions",
+  "baselineTexts": 25,
+  "baselineTabs": [
+   "orgTabPositions",
+   "orgTabTree"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "A Team Supervisor is an operational team role and is NOT the Direct Manager. Vacant positions keep the structure intact when people leave.",
+   "Effective from",
+   "Effective to",
+   "End this assignment? The position becomes vacant; history is kept.",
+   "Expand or collapse",
+   "Inactive",
+   "No positions exist yet.",
+   "Organization Chart",
+   "Organization Diagnostics",
+   "Organization Import",
+   "Vacant",
+   "— none (root position) —"
+  ],
+  "missingProps": [
+   "AssignmentId",
+   "HolderIsPrimary"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "organization-assign",
+   "organization-assignment-edit",
+   "organization-assignment-end",
+   "organization-position-create",
+   "organization-position-edit",
+   "organization-position-hierarchy"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Organization/Positions.cshtml",
+  "target": "/p/organization-positions",
+  "current": "p/organization-positions",
+  "baselineTexts": 26,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Active",
+   "Discipline Master Data",
+   "Inactive",
+   "No positions exist yet.",
+   "Organization Chart",
+   "Organization Structure",
+   "Vacant",
+   "— none (root position) —"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "organization-assign",
+   "organization-assignment-edit",
+   "organization-assignment-end",
+   "organization-position-create",
+   "organization-position-edit",
+   "organization-position-hierarchy"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/OrganizationImport/Index.cshtml",
+  "target": "/p/organization-import",
+  "current": "p/organization-import",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "organization-import",
+   "organization-import-template"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/OrganizationImport/Result.cshtml",
+  "target": "/p/organization-import",
+  "current": "p/organization-import",
+  "baselineTexts": 14,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Assignments created",
+   "Assignments updated",
+   "Confirm and save",
+   "Errors",
+   "Import saved.",
+   "Positions created",
+   "Positions updated",
+   "Save the validated organization structure?",
+   "The file is valid. Nothing has been saved yet; review the counts and confirm.",
+   "The file was rejected. Nothing was saved.",
+   "Unchanged",
+   "Warnings"
+  ],
+  "missingProps": [
+   "AssignmentsCreated",
+   "AssignmentsUpdated",
+   "Errors",
+   "PositionsCreated",
+   "PositionsUpdated",
+   "Unchanged"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "organization-import",
+   "organization-import-template"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/PermissionMatrix/Index.cshtml",
+  "target": "/p/permission-matrix",
+  "current": "p/permission-matrix",
+  "baselineTexts": 27,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-permission-matrix.js"
+  ],
+  "missingTexts": [
+   "All changes saved",
+   "All modules",
+   "Collapse all",
+   "Configure module-level permissions. Changes save automatically as you tick a box.",
+   "Configured only",
+   "Could not save.",
+   "Dismiss",
+   "Expand all",
+   "Filter modules by configuration status",
+   "No role matches the current filters.",
+   "Not configured only",
+   "Please try again.",
+   "Retry",
+   "Saving...",
+   "Search modules...",
+   "Search roles...",
+   "SystemAdmin cannot be edited here.",
+   "The role no longer exists.",
+   "Toggle all permissions for {0}",
+   "Toggle {0} for all visible modules",
+   "Unknown module.",
+   "{0} of {1} roles shown",
+   "{0} permissions saved.",
+   "{0}/{1} modules configured"
+  ],
+  "missingProps": [
+   "CanApprove",
+   "CanCreate",
+   "CanDelete",
+   "CanEdit",
+   "CanFreeze",
+   "CanHold",
+   "CanManualNumber",
+   "CanReleaseHold",
+   "CanUnfreeze",
+   "CanView",
+   "ModuleName",
+   "RoleName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "permission-matrix-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/ProjectIntelligence/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-projectintelligence-index.js"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/PurchaseOrderAuthority/Index.cshtml",
+  "target": "/p/po-authority",
+  "current": "p/po-authority",
+  "baselineTexts": 14,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "From amount",
+   "To amount"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "po-authority-create",
+   "po-authority-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Roles/Create.cshtml",
+  "target": "/p/roles",
+  "current": "p/roles",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "roles-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Roles/Index.cshtml",
+  "target": "/p/roles",
+  "current": "p/roles",
+  "baselineTexts": 19,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Authorization",
+   "Custom",
+   "No roles configured.",
+   "Possible duplicates of baseline roles (not merged — review manually):",
+   "Type",
+   "Unrestricted"
+  ],
+  "missingProps": [
+   "Baseline",
+   "Custom",
+   "PermissionCount",
+   "UserCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "roles-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/RoutingRules/Index.cshtml",
+  "target": "/p/routing-rules",
+  "current": "p/routing-rules",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Above this value an engineering review is expected. Between 0 and 1.",
+   "Above this value processing may be automatic. Between 0 and 1.",
+   "Document routing",
+   "No routing rules configured."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "routing-rules-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/SecurityEvents/Index.cshtml",
+  "target": "/p/security-events",
+  "current": "p/security-events",
+  "baselineTexts": 17,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Forwarded",
+   "Last",
+   "No results found.",
+   "Pending",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Success",
+   "Time"
+  ],
+  "missingProps": [
+   "Forwarded",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/SoDPolicy/Create.cshtml",
+  "target": "/p/sod-policies",
+  "current": "p/sod-policies",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Why"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "sod-policies-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/SoDPolicy/Index.cshtml",
+  "target": "/p/sod-policies",
+  "current": "p/sod-policies",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Disable",
+   "Disabled",
+   "Enable",
+   "New policy",
+   "Why",
+   "With"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "sod-policies-create"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageProviders/Create.cshtml",
+  "target": "/p/storage-providers",
+  "current": "p/storage-providers",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-storageproviders-form.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-providers-create",
+   "storage-providers-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageProviders/Edit.cshtml",
+  "target": "/p/storage-providers",
+  "current": "p/storage-providers",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-storageproviders-form.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-providers-create",
+   "storage-providers-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageProviders/Index.cshtml",
+  "target": "/p/storage-providers",
+  "current": "p/storage-providers",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Delete this storage provider? This cannot be undone.",
+   "Local, network share, FTP and SFTP storage destinations that the administrator configures.",
+   "New provider",
+   "Routes",
+   "Storage routes"
+  ],
+  "missingProps": [
+   "ActiveRouteCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-providers-create",
+   "storage-providers-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageRouting/Create.cshtml",
+  "target": "/p/storage-routing",
+  "current": "p/storage-routing",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-routing-create",
+   "storage-routing-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageRouting/Edit.cshtml",
+  "target": "/p/storage-routing",
+  "current": "p/storage-routing",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-routing-create",
+   "storage-routing-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/StorageRouting/Index.cshtml",
+  "target": "/p/storage-routing",
+  "current": "p/storage-routing",
+  "baselineTexts": 14,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "(any)",
+   "Delete this storage route?",
+   "Disabled",
+   "New route"
+  ],
+  "missingProps": [
+   "StorageProviderName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "storage-routing-create",
+   "storage-routing-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/Create.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-users-create.js",
+   "pems-multiselect.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/Details.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 63,
+  "baselineTabs": [
+   "access-effective",
+   "access-matrix",
+   "access-navigation",
+   "access-simulator",
+   "access-sod",
+   "tab-access",
+   "tab-audit",
+   "tab-organization",
+   "tab-overview",
+   "tab-roles"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-user-permissions.js"
+  ],
+  "missingTexts": [
+   "ALLOW",
+   "Allowed",
+   "Already in the requested state.",
+   "Approve",
+   "Audit",
+   "Change {0} permission(s)? This applies to every user in the affected role(s).",
+   "Changes save immediately to the role's permissions, so they apply to every user holding the role, not only this user. Roles:",
+   "Choose a role to grant this permission to.",
+   "DENY",
+   "Decision",
+   "Description",
+   "Deselect All",
+   "Destructive",
+   "Disable Selected",
+   "Effective",
+   "Enable Selected",
+   "Grant newly enabled permissions to role:",
+   "Linked",
+   "Module",
+   "Never",
+   "No change was needed.",
+   "Organization",
+   "Overview",
+   "Permission",
+   "Reason",
+   "Resource",
+   "Run",
+   "Saving failed. Nothing was changed.",
+   "Saving...",
+   "Select All",
+   "Select all rows in this table",
+   "Select at least one permission whose state would change.",
+   "Source",
+   "SystemAdmin has full access by design, so permissions cannot be edited here.",
+   "This permission comes from a role module action and would be restored on restart.",
+   "This permission is managed outside the Permission Matrix and cannot be edited here.",
+   "This user has no roles, so there is no role to edit.",
+   "Timestamp",
+   "Toggle permission {0}",
+   "Unknown permission.",
+   "{0} not changed.",
+   "{0} permission(s) updated.",
+   "{0} selected"
+  ],
+  "missingProps": [
+   "ActionName",
+   "Allowed",
+   "AllowedCount",
+   "Detail",
+   "DisciplineName",
+   "DisplayLocalizationKey",
+   "EffectivePermissions",
+   "IsDestructive",
+   "MatchedRoleName",
+   "MatchedScopeType",
+   "ModuleName",
+   "PermissionName",
+   "Reason",
+   "RecentAuditLogs",
+   "ResourceName",
+   "RoleName",
+   "RoleNames",
+   "Simulator",
+   "SoDExposureCount",
+   "UserId",
+   "Visible",
+   "VisibleModuleCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/Edit.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "admin-users-edit.js",
+   "pems-multiselect.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/Index.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 25,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Contact",
+   "First",
+   "Last login",
+   "Manage accounts, roles, access status and sign-in activity.",
+   "Never",
+   "No results found.",
+   "No users found. Create the first user to get started.",
+   "Rows per page",
+   "Search username, name, email or role...",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/ResetAdmin.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/Users/ResetAdminResult.cshtml",
+  "target": "/p/users",
+  "current": "p/users",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-secret-reveal.js"
+  ],
+  "missingTexts": [
+   "Copied",
+   "Copy",
+   "Expires"
+  ],
+  "missingProps": [
+   "TargetUserName",
+   "TemporaryPassword"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "users-create",
+   "users-edit",
+   "users-export",
+   "users-reset-admin"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/BindingImpact.cshtml",
+  "target": "/p/workflow-binding-impact",
+  "current": "p/workflow-binding-impact",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DefinitionId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/Bindings.cshtml",
+  "target": "/p/workflow-bindings",
+  "current": "p/workflow-bindings",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "workflow-binding-change"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/Denied.cshtml",
+  "target": "/p/workflow-management",
+  "current": "p/workflow-management",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "workflow-definition-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/Designer.cshtml",
+  "target": "/p/workflow-designer",
+  "current": "p/workflow-designer",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DefinitionEditableReason",
+   "DefinitionId",
+   "LabelX",
+   "LabelY",
+   "Path",
+   "RowVersion"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "workflow-stage-add",
+   "workflow-stage-edit",
+   "workflow-transition-add",
+   "workflow-transition-edit"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/Details.cshtml",
+  "target": "/p/workflow-details",
+  "current": "p/workflow-details",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Time"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "workflow-clone"
+  ]
+ },
+ {
+  "view": "Areas/Admin/Views/WorkflowManagement/Index.cshtml",
+  "target": "/p/workflow-management",
+  "current": "p/workflow-management",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "No workflow definitions."
+  ],
+  "missingProps": [
+   "BindingSummary",
+   "CreatedBy",
+   "EditableReason",
+   "LastModified",
+   "LastPublished",
+   "OpenDraftVersion"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "workflow-definition-edit"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/Inventory/Index.cshtml",
+  "target": "/p/inventory",
+  "current": "p/inventory",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/InventoryMasterData/Index.cshtml",
+  "target": "/p/inventory-master-data",
+  "current": "p/inventory-master-data",
+  "baselineTexts": 0,
+  "baselineTabs": [
+   "tab-categories",
+   "tab-uoms",
+   "tab-warehouses"
+  ],
+  "baselineModals": [
+   "addLocationModal",
+   "createCategoryModal",
+   "createUomModal",
+   "createWarehouseModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IsActive"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/InventoryTransaction/Index.cshtml",
+  "target": "/p/inventory-ledger",
+  "current": "p/inventory-ledger",
+  "baselineTexts": 22,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All types",
+   "Last",
+   "No results found.",
+   "No transactions match the filters.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/IrnReceipt/Details.cshtml",
+  "target": "/p/irn-details?id={id}",
+  "current": "p/irn-details",
+  "baselineTexts": 30,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Add PO lines to this receipt",
+   "Inspection release",
+   "Inspection required, not released",
+   "Not catalogued",
+   "Record this disposition and start QA approval?",
+   "Released",
+   "default",
+   "from Hold"
+  ],
+  "missingProps": [
+   "DispositionedBy",
+   "DispositionedDate",
+   "OverallResult"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "irn-add-line",
+   "irn-approve",
+   "irn-cancel",
+   "irn-decide-rejection",
+   "irn-disposition",
+   "irn-disposition-lines",
+   "irn-receive-from-po",
+   "irn-resolve-hold",
+   "irn-submit"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/IrnReceipt/Index.cshtml",
+  "target": "/p/irn-receipts",
+  "current": "p/irn-receipts",
+  "baselineTexts": 25,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createIrnModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All statuses",
+   "First",
+   "IRN no.",
+   "Last",
+   "New IRN",
+   "No incoming receipts found.",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "ReceivedByName",
+   "TotalCount",
+   "VendorName",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "irn-create"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/IrnReceipt/Osd.cshtml",
+  "target": "/p/irn-osd?id={id}",
+  "current": "p/irn-osd",
+  "baselineTexts": 16,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IrnStatus",
+   "VendorName",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/MaterialItem/Details.cshtml",
+  "target": "/p/material-item-details?id={id}",
+  "current": "p/material-item-details",
+  "baselineTexts": 9,
+  "baselineTabs": [
+   "tab-barcode",
+   "tab-source",
+   "tab-stock",
+   "tab-tx"
+  ],
+  "baselineModals": [
+   "adjustStockModal",
+   "editMaterialModal",
+   "receiveStockModal",
+   "transferStockModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "warehouse-materialitem-details.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "CategoryName",
+   "DisciplineName",
+   "SourceImports",
+   "UomCode",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "barcode-disable",
+   "barcode-generate",
+   "barcode-print",
+   "barcode-replace",
+   "barcode-revoke",
+   "material-item-edit",
+   "material-stock-adjust",
+   "material-stock-receive",
+   "material-stock-transfer"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/MaterialItem/Index.cshtml",
+  "target": "/p/material-items",
+  "current": "p/material-items",
+  "baselineTexts": 33,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createMaterialModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All categories",
+   "First",
+   "Last",
+   "Low stock (this page)",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "UOM"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "material-item-create",
+   "material-item-edit"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/MrsImport/Index.cshtml",
+  "target": "/p/mrs-import",
+  "current": "p/mrs-import",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Total"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "mrs-import-upload"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/MrsImport/Review.cshtml",
+  "target": "/p/mrs-import-review",
+  "current": "p/mrs-import-review",
+  "baselineTexts": 16,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "warehouse-mrsimport-review.js"
+  ],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Pending",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Vendor"
+  ],
+  "missingProps": [
+   "ErrorMessage",
+   "MatchedMaterialCode",
+   "MatchedMaterialDescription",
+   "Metadata",
+   "RawDescription",
+   "RawItemCode",
+   "RawMrsNo",
+   "RawPoNo",
+   "RawQtyIssued",
+   "RawQtyReceived",
+   "RawSupplier",
+   "RawUom",
+   "ResolvedWarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mrs-import-commit",
+   "mrs-import-commit-status",
+   "mrs-import-reject",
+   "mrs-import-reject-status"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/PartCatalogueAdmin/Index.cshtml",
+  "target": "/p/pc-admin",
+  "current": "p/pc-admin",
+  "baselineTexts": 73,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-part-catalogue.js"
+  ],
+  "missingTexts": [
+   "All groups (no restriction)",
+   "Always",
+   "Automatic via API",
+   "Choose how part numbers are produced for catalogue requests.",
+   "Configuration data quality",
+   "Diagnose",
+   "Direct Manager",
+   "Last changed",
+   "Legacy source",
+   "Manual - the Part Cataloguer enters the IFS number",
+   "No approver assigned",
+   "No configuration problems detected.",
+   "No results",
+   "Open workflow designer",
+   "Organization Diagnostics",
+   "Organization Structure",
+   "Part number format",
+   "Part number generation",
+   "People who may act on each step. Review/Approve permission is also required.",
+   "Requester",
+   "Required permission",
+   "Role (optional)",
+   "Scope ids",
+   "The approval workflow is not registered.",
+   "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+   "Type to search...",
+   "Upload an IFS .xlsx file. Rows are matched by code: new rows are added, existing rows updated; nothing is deleted.",
+   "YYYY = year, NNNN = sequence number (at least 3 N). Letters, digits and . _ / # - only. Required for API, optional for Manual.",
+   "comma separated ids",
+   "to confirm"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "pc-admin-add-approver",
+   "pc-admin-add-commodity-responsible",
+   "pc-admin-add-group-child",
+   "pc-admin-add-section-group",
+   "pc-admin-import",
+   "pc-admin-remove-approver",
+   "pc-admin-remove-commodity-responsible",
+   "pc-admin-remove-group-child",
+   "pc-admin-remove-section-group",
+   "pc-admin-save-responsibility",
+   "pc-admin-save-settings",
+   "pc-admin-set-section",
+   "pc-admin-update-step"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/PartCatalogueReport/Index.cshtml",
+  "target": "/p/pc-report",
+  "current": "p/pc-report",
+  "baselineTexts": 60,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "By person",
+   "Group",
+   "In approval, by step",
+   "Item",
+   "No data for this period",
+   "Nothing in this period with these filters.",
+   "Other",
+   "Specifications",
+   "Supplier",
+   "The dates apply when the period is \"Custom range\".",
+   "Throughput",
+   "Unit"
+  ],
+  "missingProps": [
+   "Attributes",
+   "EquipmentName",
+   "EquipmentOptions",
+   "SeesAll",
+   "SupplierName",
+   "SupplierPartNumber",
+   "Truncated",
+   "UnitOfMeasure",
+   "Where"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/PartCatalogueRequest/Details.cshtml",
+  "target": "/p/pc-request-details?id={id}",
+  "current": "p/pc-request-details",
+  "baselineTexts": 38,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Approval route",
+   "Inventory Planning",
+   "No notes.",
+   "Organization Resolution Required",
+   "Stage",
+   "Write a note or reply...",
+   "Your action"
+  ],
+  "missingProps": [
+   "Labels",
+   "RequesterName",
+   "TechnicalClassLongDescription"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "pc-request-add-equipment",
+   "pc-request-add-note",
+   "pc-request-edit",
+   "pc-request-execute",
+   "pc-request-generate-number",
+   "pc-request-load-part",
+   "pc-request-retry-routing",
+   "pc-request-upload-attachment"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/PartCatalogueRequest/Edit.cshtml",
+  "target": "/f/pc-request-edit?id={id}",
+  "current": "f/pc-request-edit",
+  "baselineTexts": 53,
+  "baselineTabs": [],
+  "baselineModals": [
+   "pcAttachModal",
+   "pcAttachModalLabel",
+   "pcEquipModal",
+   "pcEquipModalLabel"
+  ],
+  "charts": false,
+  "scripts": [
+   "pems-part-catalogue-dedup.js",
+   "pems-part-catalogue.js"
+  ],
+  "missingTexts": [
+   "Add attribute",
+   "Add equipment",
+   "Add note",
+   "Enter the existing part number and load its data.",
+   "FREE FORMAT TEXT is mandatory and must be a single line.",
+   "For a new equipment enter the equipment name as text.",
+   "If Pos/Item is mentioned, attach the related drawing or document.",
+   "Inventory Planning",
+   "Latin uppercase name",
+   "Load",
+   "No attachments.",
+   "No equipment lines.",
+   "No notes.",
+   "No results",
+   "Other Information",
+   "Part Classification",
+   "Person",
+   "Please fix the errors below.",
+   "Stage",
+   "The description suggests a different class than the one you selected:",
+   "Type to search...",
+   "Write a note or reply..."
+  ],
+  "missingProps": [
+   "Actions",
+   "Attachments",
+   "IsCapital",
+   "IsCritical",
+   "Labels",
+   "Notes",
+   "RequestNumber",
+   "RequesterName",
+   "Status",
+   "TechnicalClassLongDescription"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/PartCatalogueRequest/Index.cshtml",
+  "target": "/p/pc-requests",
+  "current": "p/pc-requests",
+  "baselineTexts": 41,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "From",
+   "Last",
+   "No results found.",
+   "Part Catalogue Administration",
+   "Part No",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Total"
+  ],
+  "missingProps": [
+   "CurrentStepKey",
+   "RequesterName",
+   "SectionCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "pc-request-edit",
+   "pc-request-new"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/Replenishment/Details.cshtml",
+  "target": "/p/replenishment-details?id={id}",
+  "current": "p/replenishment-details",
+  "baselineTexts": 46,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Closed because",
+   "Document",
+   "Eligible demand",
+   "Input freshness",
+   "Inputs are read one after another without snapshot isolation, so this does not establish that the figures are current. \"Unknown\" means the timestamp is not recorded for at least one input.",
+   "No demand sources.",
+   "Procurement cartable",
+   "Restricted (quantity is counted)",
+   "Store requisition",
+   "System",
+   "Usable stock",
+   "Work order",
+   "unknown"
+  ],
+  "missingProps": [
+   "BlockingIssueCodes",
+   "CoveredByReservations",
+   "DismissedShortageQuantity",
+   "GrossEligibleDemand",
+   "NoticeCodes",
+   "OnHandQuantity",
+   "ReservedQuantity"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "pre-procurement-send-recommendation",
+   "replenishment-dismiss",
+   "replenishment-reopen"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/Replenishment/Index.cshtml",
+  "target": "/p/replenishment",
+  "current": "p/replenishment",
+  "baselineTexts": 36,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All statuses",
+   "Calculated",
+   "First",
+   "Inputs are read one after another without snapshot isolation, so this does not establish that the figures are current. \"Unknown\" means the timestamp is not recorded for at least one input.",
+   "No recommendations.",
+   "No results found.",
+   "Not recommended (and why)",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Usable stock"
+  ],
+  "missingProps": [
+   "IsCurrentlyDefinitive",
+   "LastEvaluatedAt",
+   "MaterialCode",
+   "MaterialDescription",
+   "ShortageQuantity",
+   "TotalCount",
+   "UsableQuantity",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Areas/Warehouse/Views/StoreRequisition/Details.cshtml",
+  "target": "/p/store-requisition-details?id={id}",
+  "current": "p/store-requisition-details",
+  "baselineTexts": 12,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Advance to",
+   "Close short",
+   "Issue (partial or full)",
+   "Issue now",
+   "Leave all empty to issue everything that is still reserved."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "store-requisition-add-line",
+   "store-requisition-advance",
+   "store-requisition-cancel",
+   "store-requisition-close-short",
+   "store-requisition-issue-all",
+   "store-requisition-issue-line",
+   "store-requisition-reject",
+   "store-requisition-set-approved"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/StoreRequisition/Index.cshtml",
+  "target": "/p/store-requisitions",
+  "current": "p/store-requisitions",
+  "baselineTexts": 20,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createRequisitionModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All statuses",
+   "Date",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "RequestedByName",
+   "TotalCount",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "store-requisition-create"
+  ]
+ },
+ {
+  "view": "Areas/Warehouse/Views/WarehouseIntake/Details.cshtml",
+  "target": "/p/warehouse-intake?id={id}",
+  "current": "p/warehouse-intake",
+  "baselineTexts": 17,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Lines left at 0 are not included. You can source the rest later from another warehouse.",
+   "Not requested",
+   "Pick a warehouse",
+   "Waiting for the warehouse",
+   "You need the Store Requisition Create permission to source lines.",
+   "requested"
+  ],
+  "missingProps": [
+   "RequisitionNumber",
+   "StoreRequisitionId",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "warehouse-intake-source-all",
+   "warehouse-intake-source-line"
+  ]
+ },
+ {
+  "view": "Views/AIExtraction/Index.cshtml",
+  "target": "/p/ai-extraction",
+  "current": "p/ai-extraction",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "Attachment"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/AIExtraction/Review.cshtml",
+  "target": "/p/ai-extraction-review",
+  "current": "p/ai-extraction-review",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "AISummary",
+   "DocumentId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "ai-tag-approve"
+  ]
+ },
+ {
+  "view": "Views/AIInsights/Index.cshtml",
+  "target": "/p/ai-insights",
+  "current": "p/ai-insights",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/AISearch/Index.cshtml",
+  "target": "/p/ai-search",
+  "current": "p/ai-search",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "SimilarityScore"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Account/AccessDenied.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Account/ChangePassword.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Account/ForgotPassword.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Account/Login.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "account-login.js"
+  ]
+ },
+ {
+  "view": "Views/Account/ManagePasskeys.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "account-managepasskeys.js",
+   "webauthn.js"
+  ]
+ },
+ {
+  "view": "Views/AccountRecovery/Done.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/AccountRecovery/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Asset/Details.cshtml",
+  "target": "/p/asset-details?id={id}",
+  "current": "p/asset-details",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [
+   "editAssetModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "AssetId",
+   "EquipmentId",
+   "EquipmentTagNumber",
+   "WorkOrders"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "asset-edit"
+  ]
+ },
+ {
+  "view": "Views/Asset/Index.cshtml",
+  "target": "/p/assets",
+  "current": "p/assets",
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createAssetModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All statuses",
+   "Asset no.",
+   "First",
+   "Last",
+   "No assets found.",
+   "No results found.",
+   "Open WOs",
+   "Rows per page",
+   "Search asset no. / tag...",
+   "Showing {0}-{1} of {2} records",
+   "Total"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "asset-create",
+   "asset-edit"
+  ]
+ },
+ {
+  "view": "Views/Barcode/BulkGenerate.cshtml",
+  "target": "/p/barcode-bulk",
+  "current": "p/barcode-bulk",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "barcode-bulk-generate"
+  ]
+ },
+ {
+  "view": "Views/Barcode/Index.cshtml",
+  "target": "/p/barcodes",
+  "current": "p/barcodes",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "barcode-print"
+  ]
+ },
+ {
+  "view": "Views/Barcode/ResolveError.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Barcode/Verify.cshtml",
+  "target": "/p/barcode-verify",
+  "current": "p/barcode-verify",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/BreakGlass/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/BreakGlass/Result.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-secret-reveal.js"
+  ]
+ },
+ {
+  "view": "Views/ChatAssistant/Index.cshtml",
+  "target": "/p/chat-assistant",
+  "current": "p/chat-assistant",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "chatassistant-index.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/CmmsOperations/Backlog.cshtml",
+  "target": "/p/maintenance-backlog",
+  "current": "p/maintenance-backlog",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "More",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/CmmsOperations/Dashboard.cshtml",
+  "target": "/p/cmms-operations",
+  "current": "p/cmms-operations",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Rejected"
+  ],
+  "missingProps": [
+   "TypeName",
+   "WorkOrderAssigned",
+   "WorkOrderCancelled",
+   "WorkOrderClosed",
+   "WorkOrderCompleted",
+   "WorkOrderCriticalOpen",
+   "WorkOrderInProgress",
+   "WorkOrderOnHold",
+   "WorkOrderOpen",
+   "WorkOrderRejected",
+   "WorkRequestApproved",
+   "WorkRequestCancelled",
+   "WorkRequestConverted",
+   "WorkRequestDraft",
+   "WorkRequestPlanned",
+   "WorkRequestRejected",
+   "WorkRequestSubmitted",
+   "WorkRequestUnderReview"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/CmmsReadiness/ClassDetail.cshtml",
+  "target": "/p/cmms-readiness-equipment",
+  "current": "p/cmms-readiness-equipment",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/CmmsReadiness/Index.cshtml",
+  "target": "/p/cmms-readiness",
+  "current": "p/cmms-readiness",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ComingSoon/Index.cshtml",
+  "target": "/p/coming-soon",
+  "current": "p/coming-soon",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ConditionReadingImport/Index.cshtml",
+  "target": "/p/reading-import",
+  "current": "p/reading-import",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Total"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "reading-import-upload"
+  ]
+ },
+ {
+  "view": "Views/ConditionReadingImport/Review.cshtml",
+  "target": "/p/reading-import-review",
+  "current": "p/reading-import-review",
+  "baselineTexts": 12,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Approve",
+   "Approved",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "CommittedConditionReadingId",
+   "ConditionReadingImportBatchId",
+   "ConditionReadingImportRowId",
+   "SourceRowNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "reading-import-commit",
+   "reading-import-discard",
+   "reading-import-toggle-row"
+  ]
+ },
+ {
+  "view": "Views/Contract/Create.cshtml",
+  "target": "/f/contract-create",
+  "current": "f/contract-create",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Contract/Details.cshtml",
+  "target": "/p/contract-details?id={id}",
+  "current": "p/contract-details",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Relationships"
+  ],
+  "missingProps": [
+   "ProjectName",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "contract-add-document",
+   "contract-approve",
+   "contract-approve-revision",
+   "contract-complete",
+   "contract-issue-ntp",
+   "contract-mark-effective",
+   "contract-record-discipline-review",
+   "contract-reject",
+   "contract-request-revision",
+   "contract-schedule-kickoff",
+   "contract-sign",
+   "contract-submit-for-review",
+   "contract-terminate"
+  ]
+ },
+ {
+  "view": "Views/Contract/Index.cshtml",
+  "target": "/p/contracts",
+  "current": "p/contracts",
+  "baselineTexts": 24,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createContractModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "contract-create"
+  ]
+ },
+ {
+  "view": "Views/Crew/Index.cshtml",
+  "target": "/p/crews",
+  "current": "p/crews",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createCrewModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeId",
+   "FullName",
+   "MaintenanceRoleId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "crew-add-member",
+   "crew-create",
+   "crew-remove-member"
+  ]
+ },
+ {
+  "view": "Views/CriticalityAssessment/Create.cshtml",
+  "target": "/f/criticality-assessment-create",
+  "current": "f/criticality-assessment-create",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/CriticalityAssessment/Dashboard.cshtml",
+  "target": "/p/criticality-assessment-dashboard",
+  "current": "p/criticality-assessment-dashboard",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "PublishedCriticalityA",
+   "PublishedCriticalityB",
+   "PublishedCriticalityC",
+   "PublishedCriticalityOther"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "criticality-assessment-create"
+  ]
+ },
+ {
+  "view": "Views/CriticalityAssessment/Details.cshtml",
+  "target": "/p/criticality-assessment-details?id={id}",
+  "current": "p/criticality-assessment-details",
+  "baselineTexts": 10,
+  "baselineTabs": [
+   "tab-evidence",
+   "tab-history",
+   "tab-scores"
+  ],
+  "baselineModals": [
+   "evidenceModal",
+   "scoresModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "CriticalityAssessmentId",
+   "EquipmentTagNumber",
+   "PriorAssessments"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "criticality-assessment-add-evidence",
+   "criticality-assessment-approve",
+   "criticality-assessment-reject",
+   "criticality-assessment-set-scores",
+   "criticality-assessment-submit"
+  ]
+ },
+ {
+  "view": "Views/CriticalityAssessment/Index.cshtml",
+  "target": "/p/criticality-assessments",
+  "current": "p/criticality-assessments",
+  "baselineTexts": 23,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All classes (generic)",
+   "All statuses",
+   "First",
+   "Last",
+   "No assessment matches these filters.",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "EquipmentClassId",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "criticality-assessment-create"
+  ]
+ },
+ {
+  "view": "Views/DCC/Index.cshtml",
+  "target": "/p/dcc",
+  "current": "p/dcc",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DocumentId",
+   "ModifiedDate"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "dcc-register-incoming"
+  ]
+ },
+ {
+  "view": "Views/DCC/RegisterIncoming.cshtml",
+  "target": "/f/dcc-register-incoming",
+  "current": "f/dcc-register-incoming",
+  "baselineTexts": 0,
+  "baselineTabs": [
+   "dcrPaneDocs",
+   "dcrPaneThread"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "dcc-register.js",
+   "pems-jalali.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/DashboardSettings/Index.cshtml",
+  "target": "/p/dashboard-settings",
+  "current": "p/dashboard-settings",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "dashboard-widget"
+  ]
+ },
+ {
+  "view": "Views/Department/Index.cshtml",
+  "target": "/p/departments",
+  "current": "p/departments",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createDeptModal",
+   "editDeptModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "departments-create",
+   "departments-edit",
+   "departments-import"
+  ]
+ },
+ {
+  "view": "Views/Discipline/Details.cshtml",
+  "target": "/p/discipline-workspace?id={id}",
+  "current": "p/discipline-workspace",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "discipline-task"
+  ]
+ },
+ {
+  "view": "Views/Discipline/Index.cshtml",
+  "target": "/p/discipline-workspaces",
+  "current": "p/discipline-workspaces",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Discipline/Manage.cshtml",
+  "target": "/p/disciplines",
+  "current": "p/disciplines",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Search code / title / department / holder"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "disciplines-create",
+   "disciplines-edit"
+  ]
+ },
+ {
+  "view": "Views/DocumentRegister/Index.cshtml",
+  "target": "/p/document-register",
+  "current": "p/document-register",
+  "baselineTexts": 46,
+  "baselineTabs": [],
+  "baselineModals": [
+   "saveFilterModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "documentregister-index.js"
+  ],
+  "missingTexts": [
+   "Delete saved filter",
+   "Delete this saved filter?",
+   "Filter name",
+   "First",
+   "Last",
+   "No documents in the register.",
+   "No results found.",
+   "Pending review",
+   "Quick and saved filters",
+   "Quick filters",
+   "Rows per page",
+   "Save the current filter",
+   "Save this filter",
+   "Saved filters",
+   "Select all rows",
+   "Set as my default view for this page",
+   "Showing {0}-{1} of {2} records",
+   "Unassigned"
+  ],
+  "missingProps": [
+   "CreatedDate",
+   "DisciplineName",
+   "DocumentId",
+   "IsFrozen",
+   "ProjectName",
+   "RevisionNo",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/DocumentRevisions/Create.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/DocumentRevisions/Index.cshtml",
+  "target": "/p/document-revisions",
+  "current": "p/document-revisions",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/DocumentUpload/Index.cshtml",
+  "target": "/f/document-upload",
+  "current": "f/document-upload",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/DocumentWorkflow/Index.cshtml",
+  "target": "/p/document-workflow",
+  "current": "p/document-workflow",
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "No workflow history yet.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "DisciplineName",
+   "ProjectName",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Employee/Details.cshtml",
+  "target": "/p/employee-details?id={id}",
+  "current": "p/employee-details",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [
+   "addCertificationModal",
+   "addQualificationModal",
+   "addSkillModal",
+   "editProfileModal",
+   "setRateModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IsActive",
+   "PhotoPath",
+   "VendorRef"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "employee-certification-add",
+   "employee-edit",
+   "employee-labor-rate",
+   "employee-position",
+   "employee-qualification-add",
+   "employee-skill-add"
+  ]
+ },
+ {
+  "view": "Views/Employee/Index.cshtml",
+  "target": "/p/employees",
+  "current": "p/employees",
+  "baselineTexts": 39,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createEmpModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Active",
+   "Inactive",
+   "No results found.",
+   "Rows per page",
+   "Search name, code, email...",
+   "Showing {0}-{1} of {2} records",
+   "Username"
+  ],
+  "missingProps": [
+   "DepartmentName",
+   "DisciplineName",
+   "IsActive",
+   "TotalCount",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "employee-create",
+   "employee-edit",
+   "employee-import"
+  ]
+ },
+ {
+  "view": "Views/EngineeringDashboard/Index.cshtml",
+  "target": "/p/engineering-dashboard",
+  "current": "p/engineering-dashboard",
+  "baselineTexts": 33,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Active filter",
+   "Executive Summary",
+   "Quality & Review",
+   "Revision & Resubmission Pressure",
+   "View all in MDR"
+  ],
+  "missingProps": [
+   "DisciplineName",
+   "DocumentCount",
+   "EngineeringHealthScore",
+   "RejectionCount",
+   "RevisionCount",
+   "SelectedMinRevisionCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EngineeringDocumentIntelligence/Index.cshtml",
+  "target": "/p/eng-intel",
+  "current": "p/eng-intel",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "AIWorkflowStage",
+   "DocumentId",
+   "TagLinks"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EngineeringDocumentIntelligence/Review.cshtml",
+  "target": "/p/eng-intel-review?id={id}",
+  "current": "p/eng-intel-review",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "AIProcessingStatus",
+   "AIWorkflowStage"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "eng-intel-add-comment",
+   "eng-intel-advance-stage",
+   "eng-intel-approve-classification",
+   "eng-intel-approve-tag-link",
+   "eng-intel-comment-action",
+   "eng-intel-comment-response",
+   "eng-intel-reject-classification",
+   "eng-intel-reject-tag-link"
+  ]
+ },
+ {
+  "view": "Views/EngineeringDocuments/Create.cshtml",
+  "target": "/f/eng-doc-create",
+  "current": "f/eng-doc-create",
+  "baselineTexts": 30,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "engineeringdocuments-create.js"
+  ],
+  "missingTexts": [
+   "Approved",
+   "Automatic numbering is the default; manual override requires your current permission.",
+   "Draft",
+   "Engineering Management",
+   "Enter document number manually (overrides automatic numbering)",
+   "Generated automatically on save",
+   "Rejected",
+   "Revision",
+   "Select type"
+  ],
+  "missingProps": [
+   "RevisionNo",
+   "Status"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EngineeringDocuments/Details.cshtml",
+  "target": "/p/eng-doc-details?id={id}",
+  "current": "p/eng-doc-details",
+  "baselineTexts": 101,
+  "baselineTabs": [
+   "tab-attachments",
+   "tab-comments",
+   "tab-correspondence",
+   "tab-idc",
+   "tab-overview",
+   "tab-revisions",
+   "tab-transmittals",
+   "tab-workflow"
+  ],
+  "baselineModals": [
+   "addEngCommentModal",
+   "clientResponseModal",
+   "engReplyModal",
+   "freezeModal",
+   "holdModal",
+   "idcCommentModal",
+   "idcRejectModal",
+   "issueModal",
+   "newRevisionModal",
+   "reviseModal",
+   "submitWorkflowModal"
+  ],
+  "charts": true,
+  "scripts": [
+   "engineeringdocuments-details-1.js",
+   "engineeringdocuments-details-2.js",
+   "pdfjs-loader.js"
+  ],
+  "missingTexts": [
+   "Assign",
+   "Current",
+   "Letter No",
+   "No files yet. PDF, Office, image and DWG files up to 25 MB.",
+   "Not set",
+   "Not yet submitted to client",
+   "Rev. sent",
+   "Review status",
+   "User",
+   "View all",
+   "{0} file(s) attached.",
+   "{0} open · {1} closed"
+  ],
+  "missingProps": [
+   "ActionDate",
+   "ActionType",
+   "ActorName",
+   "ApprovedBySignaturePath",
+   "CheckedBySignaturePath",
+   "ClientApprovalStatus",
+   "ContractNo",
+   "DisciplineName",
+   "EquipmentTagNumber",
+   "FromStageName",
+   "ProjectName",
+   "RevisionNo",
+   "TagNumber",
+   "ToStageName",
+   "TriggeredRevisionId"
+  ],
+  "currentTabs": [
+   "comments",
+   "correspondence",
+   "files",
+   "idc",
+   "revisions",
+   "summary",
+   "transmittals",
+   "workflow"
+  ],
+  "currentForms": [
+   "eng-doc-client-response",
+   "eng-doc-comment-action",
+   "eng-doc-comment-add",
+   "eng-doc-comment-reply",
+   "eng-doc-create-revision",
+   "eng-doc-delete-attachment",
+   "eng-doc-edit",
+   "eng-doc-freeze",
+   "eng-doc-hold",
+   "eng-doc-idc-approve",
+   "eng-doc-idc-comment",
+   "eng-doc-idc-reject",
+   "eng-doc-issue",
+   "eng-doc-release-hold",
+   "eng-doc-revise-resubmit",
+   "eng-doc-submit",
+   "eng-doc-unfreeze",
+   "eng-doc-upload-attachment"
+  ]
+ },
+ {
+  "view": "Views/EngineeringDocuments/Edit.cshtml",
+  "target": "/f/eng-doc-edit?id={id}",
+  "current": "f/eng-doc-edit",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DocumentId",
+   "RevisionNo",
+   "Status"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EngineeringDocuments/Index.cshtml",
+  "target": "/p/eng-docs",
+  "current": "p/eng-docs",
+  "baselineTexts": 35,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Delayed",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "CommentStatus",
+   "CreatedDate",
+   "DisciplineName",
+   "DocumentId",
+   "IsFrozen",
+   "ProjectName",
+   "RevisionNo",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "eng-doc-create",
+   "eng-doc-delete",
+   "eng-doc-edit"
+  ]
+ },
+ {
+  "view": "Views/EngineeringDocuments/UploadAttachment.cshtml",
+  "target": "/f/eng-doc-upload-attachment?documentId={id}",
+  "current": "f/eng-doc-upload-attachment",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Equipment/Create.cshtml",
+  "target": "/f/equipment-create",
+  "current": "f/equipment-create",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Equipment/Details.cshtml",
+  "target": "/p/equipment-passport?id={id}",
+  "current": "p/equipment-passport",
+  "baselineTexts": 92,
+  "baselineTabs": [
+   "tab-asset",
+   "tab-barcode",
+   "tab-classification",
+   "tab-cm",
+   "tab-documents",
+   "tab-inspection",
+   "tab-instrument",
+   "tab-maintenance",
+   "tab-mechanical",
+   "tab-overview",
+   "tab-procurement",
+   "tab-quality"
+  ],
+  "baselineModals": [
+   "assignFoundationModal",
+   "newInspectionModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "equipment-details.js"
+  ],
+  "missingTexts": [
+   "Candidate PM Templates",
+   "Category",
+   "Doc No",
+   "Due status",
+   "Failure History",
+   "Last done",
+   "Linked",
+   "MR Number",
+   "None defined.",
+   "None recorded.",
+   "Reference",
+   "Standard References",
+   "WO Number"
+  ],
+  "missingProps": [
+   "LinkedWorkOrderId",
+   "NonConformanceReports",
+   "PIDDocument",
+   "RelatedMRs",
+   "TechnicalQueries",
+   "VDRItems",
+   "WorkOrders",
+   "WorkRequests"
+  ],
+  "currentTabs": [
+   "asset",
+   "barcode",
+   "classification",
+   "cm",
+   "documents",
+   "inspection",
+   "instrument",
+   "maintenance",
+   "mechanical",
+   "overview",
+   "procurement",
+   "quality"
+  ],
+  "currentForms": [
+   "asset-create",
+   "barcode-disable",
+   "barcode-generate",
+   "barcode-print",
+   "barcode-replace",
+   "barcode-revoke",
+   "equipment-assign-foundation",
+   "equipment-edit",
+   "inspection-create",
+   "work-request-create"
+  ]
+ },
+ {
+  "view": "Views/Equipment/Index.cshtml",
+  "target": "/p/equipments",
+  "current": "p/equipments",
+  "baselineTexts": 34,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createEquipmentModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "equipment-index.js"
+  ],
+  "missingTexts": [
+   "Active",
+   "All statuses",
+   "All types",
+   "Docs",
+   "First",
+   "Inactive",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "equipment-create"
+  ]
+ },
+ {
+  "view": "Views/EquipmentClassification/Coverage.cshtml",
+  "target": "/p/classification-coverage",
+  "current": "p/classification-coverage",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EquipmentClassification/Index.cshtml",
+  "target": "/p/classification-dashboard",
+  "current": "p/classification-dashboard",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EquipmentClassification/ReviewQueue.cshtml",
+  "target": "/p/classification-review-queue",
+  "current": "p/classification-review-queue",
+  "baselineTexts": 12,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "DisciplineName",
+   "SuggestedEquipmentClassName",
+   "SuggestionId",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/EquipmentCriticality/Index.cshtml",
+  "target": "/p/equipment-criticalities",
+  "current": "p/equipment-criticalities",
+  "baselineTexts": 19,
+  "baselineTabs": [],
+  "baselineModals": [
+   "assessModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "New analysis",
+   "No analysis recorded yet.",
+   "No results found.",
+   "Not assessed yet",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "equipment-criticality-assess"
+  ]
+ },
+ {
+  "view": "Views/EquipmentFunctionalLocationAssignment/Index.cshtml",
+  "target": "/p/efla",
+  "current": "p/efla",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Date",
+   "No assignment batches yet.",
+   "The file has Equipment Tag and Functional Location Code columns; optional Plant / Area / Unit columns are used only to cross-check the resolved functional location. Only exact tag / code matches are resolved, and nothing is written to the live equipment table until you review the proposed assignments and commit. Equipment that already has a different functional location is never overwritten silently: replacing an assignment always needs a separate confirmation on the review page.",
+   "Total",
+   "Upload assignment file"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "efla-upload"
+  ]
+ },
+ {
+  "view": "Views/EquipmentFunctionalLocationAssignment/Review.cshtml",
+  "target": "/p/efla-review",
+  "current": "p/efla-review",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "CommittedAssignment",
+   "CurrentFunctionalLocationBreadcrumb",
+   "EquipmentFunctionalLocationAssignmentBatchId",
+   "EquipmentFunctionalLocationAssignmentRowId",
+   "FunctionalLocationCode",
+   "ProposedFunctionalLocationBreadcrumb",
+   "ReplaceExistingAssignment"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "efla-commit",
+   "efla-discard",
+   "efla-replace-existing",
+   "efla-toggle-row"
+  ]
+ },
+ {
+  "view": "Views/EquipmentImport/Index.cshtml",
+  "target": "/p/equipment-import",
+  "current": "p/equipment-import",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IsUpdate"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "equipment-import-upload",
+   "equipment-scan-pdf"
+  ]
+ },
+ {
+  "view": "Views/EquipmentImport/Review.cshtml",
+  "target": "/p/equipment-import-review",
+  "current": "p/equipment-import-review",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DisciplineCodeRaw",
+   "EquipmentImportBatchId",
+   "EquipmentImportRowId",
+   "IsUpdate"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "equipment-import-commit",
+   "equipment-import-discard",
+   "equipment-import-toggle-row"
+  ]
+ },
+ {
+  "view": "Views/EquipmentImport/ScanResult.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "equipmentimport-scanresult.js"
+  ]
+ },
+ {
+  "view": "Views/ExecutiveDashboard/Index.cshtml",
+  "target": "/p/executive-dashboard",
+  "current": "p/executive-dashboard",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/FailureModeCatalog/Edit.cshtml",
+  "target": "/f/failure-mode-create",
+  "current": "f/failure-mode-create",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All classes (generic)",
+   "Equipment class (ISO 14224)",
+   "Failure mode (ISO 14224)"
+  ],
+  "missingProps": [
+   "FailureModeId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/FailureModeCatalog/Index.cshtml",
+  "target": "/p/failure-mode-catalog",
+  "current": "p/failure-mode-catalog",
+  "baselineTexts": 16,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All classes (generic)"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "failure-mode-create",
+   "failure-mode-edit"
+  ]
+ },
+ {
+  "view": "Views/Finding/Index.cshtml",
+  "target": "/p/findings",
+  "current": "p/findings",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "CM reading",
+   "Inspection"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "finding-close",
+   "finding-raise-work-request"
+  ]
+ },
+ {
+  "view": "Views/FunctionalLocation/Index.cshtml",
+  "target": "/p/functional-locations",
+  "current": "p/functional-locations",
+  "baselineTexts": 26,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createFlModal",
+   "editFlModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "functionallocation-index.js"
+  ],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "functional-location-create",
+   "functional-location-edit"
+  ]
+ },
+ {
+  "view": "Views/FunctionalLocationImport/Index.cshtml",
+  "target": "/p/fl-import",
+  "current": "p/fl-import",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "fl-import-upload"
+  ]
+ },
+ {
+  "view": "Views/FunctionalLocationImport/Review.cshtml",
+  "target": "/p/fl-import-review",
+  "current": "p/fl-import-review",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "ExpandedLocationCount",
+   "FunctionalLocationImportBatchId",
+   "FunctionalLocationImportRowId",
+   "ParentAreaName",
+   "SourceRowCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "fl-import-commit",
+   "fl-import-discard",
+   "fl-import-toggle-row"
+  ]
+ },
+ {
+  "view": "Views/GlobalSearch/Index.cshtml",
+  "target": "/p/global-search",
+  "current": "p/global-search",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Tip: press Ctrl+K on any page to open the command palette."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Help/Article.cshtml",
+  "target": "/p/help-article-view",
+  "current": "p/help-article-view",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "help-article.js"
+  ],
+  "missingTexts": [
+   "Expand or collapse"
+  ],
+  "missingProps": [
+   "AccessibilityDescription",
+   "ApplicabilityStatus",
+   "ArticleType",
+   "Caption",
+   "CategoryName",
+   "EvidencePath",
+   "FromNodeId",
+   "HelpCategoryId",
+   "Identifier",
+   "IssuingOrganization",
+   "Legend",
+   "OfficialReferenceUrl",
+   "PEMSImplementationStatus",
+   "SourceWorkflowCategory",
+   "SourceWorkflowModule",
+   "ToNodeId",
+   "VerificationStatus"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "help-ask"
+  ]
+ },
+ {
+  "view": "Views/Help/Index.cshtml",
+  "target": "/p/help",
+  "current": "p/help",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Help/Search.cshtml",
+  "target": "/p/help",
+  "current": "p/help",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Home/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": []
+ },
+ {
+  "view": "Views/Home/Privacy.cshtml",
+  "target": "/p/privacy",
+  "current": "p/privacy",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Home/StatusPage.cshtml",
+  "target": "/p/status-page",
+  "current": "p/status-page",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "RequestId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ImportCenter/Index.cshtml",
+  "target": "/p/import-center",
+  "current": "p/import-center",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [
+   "icModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Excel file",
+   "No imports are available for your role."
+  ],
+  "missingProps": [
+   "Accept",
+   "Action",
+   "Area",
+   "Controller",
+   "Icon",
+   "Mode"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Inspection/Index.cshtml",
+  "target": "/p/inspections",
+  "current": "p/inspections",
+  "baselineTexts": 26,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Alert",
+   "Due soon",
+   "Due status",
+   "First",
+   "Last",
+   "Limits",
+   "Measurement",
+   "N/A",
+   "Next due",
+   "No results found.",
+   "Normal",
+   "Overdue",
+   "Raise Work Request",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Tag number"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Instrument/Edit.cshtml",
+  "target": "/f/instrument-edit/{id}",
+  "current": "f/instrument-edit",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Passport"
+  ],
+  "missingProps": [
+   "Equipment",
+   "EquipmentId",
+   "InstrumentId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Instrument/Index.cshtml",
+  "target": "/p/instruments",
+  "current": "p/instruments",
+  "baselineTexts": 31,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createInstrumentModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "No results found.",
+   "Rows per page",
+   "Search tag / loop",
+   "Showing {0}-{1} of {2} records",
+   "Tag number",
+   "Total"
+  ],
+  "missingProps": [
+   "InstrumentId",
+   "TagNumber",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "instrument-create",
+   "instrument-edit"
+  ]
+ },
+ {
+  "view": "Views/Instrument/Passport.cshtml",
+  "target": "/p/instrument-passport?id={id}",
+  "current": "p/instrument-passport",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "instrument-add-alarm",
+   "instrument-add-calibration",
+   "instrument-add-cause-effect",
+   "instrument-assign-control-loop",
+   "instrument-edit",
+   "instrument-generate-calibration-work-order"
+  ]
+ },
+ {
+  "view": "Views/Intake/Index.cshtml",
+  "target": "/p/intake",
+  "current": "p/intake",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "AIConfidence",
+   "IntakeStage",
+   "ProjectName",
+   "SuggestedTargetModule",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Intake/Review.cshtml",
+  "target": "/p/intake-review?id={id}",
+  "current": "p/intake-review",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "Code",
+   "ConfidenceScore",
+   "PredictedArea",
+   "PredictedCategory",
+   "PredictedDocumentType",
+   "PredictedEquipmentTagNumber",
+   "PredictedIssuePurpose",
+   "PredictedMRNumber",
+   "PredictedProjectHint",
+   "PredictedRevisionNo",
+   "PredictedSubsystem",
+   "PredictedSystem",
+   "PredictedUnit",
+   "PredictedVendorName",
+   "ProjectName",
+   "SuggestedTargetModule"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "intake-reject",
+   "intake-route"
+  ]
+ },
+ {
+  "view": "Views/JobPlan/Details.cshtml",
+  "target": "/p/job-plan-details?id={id}",
+  "current": "p/job-plan-details",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [
+   "editJobPlanModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Safety controls",
+   "Tasks (execution steps)"
+  ],
+  "missingProps": [
+   "EquipmentClassName",
+   "RequiredMaterials"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "job-plan-add-material",
+   "job-plan-add-skill",
+   "job-plan-add-task",
+   "job-plan-edit",
+   "job-plan-remove-material",
+   "job-plan-remove-skill",
+   "job-plan-remove-task"
+  ]
+ },
+ {
+  "view": "Views/JobPlan/Index.cshtml",
+  "target": "/p/job-plans",
+  "current": "p/job-plans",
+  "baselineTexts": 26,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createJobPlanModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "A reusable execution procedure: written once, used by many maintenance plans.",
+   "Est. duration",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "job-plan-create"
+  ]
+ },
+ {
+  "view": "Views/KnowledgeBase/Index.cshtml",
+  "target": "/p/knowledge-base",
+  "current": "p/knowledge-base",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Kpi/Executive.cshtml",
+  "target": "/p/kpi-executive",
+  "current": "p/kpi-executive",
+  "baselineTexts": 29,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Better when",
+   "Clear the target to remove it. 'Near target' marks values that miss the target but pass this threshold.",
+   "Count",
+   "Custom",
+   "Default",
+   "Generated",
+   "Maintenance & cost KPIs",
+   "Met",
+   "Missed",
+   "No data",
+   "Not enough data to calculate.",
+   "Not tracked in PEMS yet",
+   "Only indicators that PEMS actually records are shown. Where there is not enough data a tile says so instead of showing zero; categories PEMS has no data for are listed at the bottom.",
+   "The KPI framework lists these, but PEMS has no data source for them, so they are not shown with sample values.",
+   "Total maintenance cost"
+  ],
+  "missingProps": [
+   "EquipmentByStatus",
+   "GeneratedAt",
+   "TagNumber",
+   "TopEquipmentByCost"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "kpi-target"
+  ]
+ },
+ {
+  "view": "Views/Kpi/Index.cshtml",
+  "target": "/p/kpi",
+  "current": "p/kpi",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "No data for this period",
+   "Total"
+  ],
+  "missingProps": [
+   "EquipmentId",
+   "TagNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Letter/Create.cshtml",
+  "target": "/f/letter-register-incoming",
+  "current": "f/letter-register-incoming",
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "letter-create-1.js",
+   "letter-create-2.js"
+  ],
+  "missingTexts": [
+   "Apply template",
+   "Body",
+   "Enter manually",
+   "From (sender)",
+   "Generated automatically on save",
+   "Letter body editor",
+   "More details",
+   "Recipient",
+   "Save draft",
+   "Start from a template",
+   "To (receiver)",
+   "optional"
+  ],
+  "missingProps": [
+   "DocumentId",
+   "DocumentNo"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Letter/Dashboard.cshtml",
+  "target": "/p/letter-dashboard",
+  "current": "p/letter-dashboard",
+  "baselineTexts": 15,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "By priority",
+   "Counts include only the letters you are allowed to see.",
+   "Days since the letter date; closed, rejected and issued letters are excluded.",
+   "Needs action",
+   "Send overdue reminders now",
+   "Send overdue reminders now? Reminders already sent today are not repeated.",
+   "Summary"
+  ],
+  "missingProps": [
+   "DueDate",
+   "LetterId",
+   "LetterNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Letter/Details.cshtml",
+  "target": "/p/letter-details?id={id}",
+  "current": "p/letter-details",
+  "baselineTexts": 46,
+  "baselineTabs": [],
+  "baselineModals": [
+   "rejectModal",
+   "returnModal",
+   "signModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "letter-details-1.js",
+   "letter-details-2.js",
+   "letter-details-3.js",
+   "letter-details-4.js"
+  ],
+  "missingTexts": [
+   "Collapse all",
+   "Done by",
+   "Edit in composer",
+   "Everyone",
+   "Expand all",
+   "Letter body editor",
+   "Refer to a person",
+   "Waiting"
+  ],
+  "missingProps": [
+   "DisplayName",
+   "IsOverdue",
+   "LetterReferralId",
+   "ReadDate",
+   "ReferredByName",
+   "ReferredDate",
+   "ReferredToDepartmentName",
+   "ReferredToEmployeeName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "letter-add-recipient",
+   "letter-attach-tag",
+   "letter-complete-referral",
+   "letter-compose",
+   "letter-detach-tag",
+   "letter-reassign-approver",
+   "letter-refer",
+   "letter-reject",
+   "letter-response-due",
+   "letter-return-revision",
+   "letter-sign",
+   "letter-upload-attachment"
+  ]
+ },
+ {
+  "view": "Views/Letter/Index.cshtml",
+  "target": "/p/letters",
+  "current": "p/letters",
+  "baselineTexts": 214,
+  "baselineTabs": [],
+  "baselineModals": [
+   "ctReminderModal",
+   "letterArchiveModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "letter-index.js",
+   "pems-cartable-settings.js",
+   "pems-cartable.js",
+   "pems-letter-index.js",
+   "pems-letter-workspace.js"
+  ],
+  "missingTexts": [
+   "Active filters",
+   "Active now",
+   "Add group",
+   "Add rule",
+   "Add tag",
+   "All types",
+   "Apply filters",
+   "Ask before moving letters to the trash",
+   "Auto-routing rules",
+   "Choose a date and time",
+   "Clear all",
+   "Clear selection (Esc)",
+   "Close search",
+   "Colour",
+   "Contacts and groups",
+   "Default list view",
+   "Delegate (view only)",
+   "Delegate my cartable to",
+   "Delegated to me",
+   "Delegation",
+   "Delegations I gave",
+   "Delegations given to me",
+   "Delete this item?",
+   "Done",
+   "Due today",
+   "Empty trash",
+   "Enabled",
+   "Expand or collapse",
+   "Export all matching letters",
+   "External party",
+   "From date",
+   "General",
+   "Go to",
+   "Group name",
+   "If the letter matches",
+   "Last",
+   "Last activity",
+   "Letters here are hidden only for you. Restoring brings them back; removing for good hides them from you permanently (the official letter is never deleted).",
+   "List view",
+   "Manager",
+   "Mark a letter as read when I open it",
+   "Matched",
+   "More",
+   "Next / previous row",
+   "No results found.",
+   "No tags yet",
+   "Nothing here yet",
+   "Open a letter in the side pane instead of leaving the list",
+   "Open full page",
+   "Organizational",
+   "Organizational (everyone)",
+   "Others",
+   "Parent tag",
+   "Peer",
+   "Personal display preferences. They never change what you are allowed to see.",
+   "Please enter a reason for archiving.",
+   "Reason (required)",
+   "Refer to",
+   "Reminder added",
+   "Reminders",
+   "Remove everything in your trash for good?",
+   "Remove filter",
+   "Remove for good",
+   "Reports",
+   "Revoke",
+   "Revoked",
+   "Rows per page",
+   "Rule name",
+   "Search employees and external parties",
+   "Select letters to act on them",
+   "Select row",
+   "Sender contains",
+   "Show the conversation",
+   "Showing {0}-{1} of {2} records",
+   "Sort by",
+   "Star / unstar",
+   "Star it",
+   "Subordinate",
+   "Tag name",
+   "Then",
+   "Threads",
+   "To date",
+   "Unread only",
+   "active filters",
+   "your subordinates in the org chart",
+   "{0} days left",
+   "{0} days overdue",
+   "{0} results",
+   "— Top level —"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "cartable-reminder-add",
+   "letter-bulk-archive",
+   "letter-compose",
+   "letter-refer",
+   "letter-register-incoming"
+  ]
+ },
+ {
+  "view": "Views/Letter/MyReferrals.cshtml",
+  "target": "/p/letter-my-referrals",
+  "current": "p/letter-my-referrals",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Letter/Reply.cshtml",
+  "target": "/f/letter-compose?replyTo={id}",
+  "current": "f/letter-compose",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Apply template",
+   "Letter body editor",
+   "Start from a template",
+   "overdue"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "letter-compose"
+  ]
+ },
+ {
+  "view": "Views/LetterCartable/Report.cshtml",
+  "target": "/p/letter-cartable-report",
+  "current": "p/letter-cartable-report",
+  "baselineTexts": 27,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "Employee",
+   "From date",
+   "My cartable",
+   "Open within deadline",
+   "To date",
+   "Total"
+  ],
+  "missingProps": [
+   "Item2"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/LetterCompose/Compose.cshtml",
+  "target": "/f/letter-compose",
+  "current": "f/letter-compose",
+  "baselineTexts": 94,
+  "baselineTabs": [],
+  "baselineModals": [
+   "lcPreviewModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "letter-compose.js"
+  ],
+  "missingTexts": [
+   "Add Bcc",
+   "Add a group",
+   "Add approver…",
+   "Apply template",
+   "Approvers decide in this order. You cannot approve your own letter.",
+   "Choosing a template reloads the form with its text.",
+   "Discard draft",
+   "Discard this draft? This cannot be undone from the screen.",
+   "Drop files here or click to choose",
+   "External recipient (organisation / person)",
+   "Import list (CSV)",
+   "Job title",
+   "Leave empty to use the automatic number (DEPT-YEAR-SEQ).",
+   "Letter actions",
+   "Letter body editor",
+   "Letter number",
+   "Loading…",
+   "Manual letter number",
+   "Move down",
+   "Move up",
+   "No matching people",
+   "Not saved yet",
+   "Number assigned on first save",
+   "Optional – number of a related letter or document.",
+   "Organisation (optional)",
+   "Pick a registered organisation so this letter shows in its correspondence thread in DCC.",
+   "Please fix the following",
+   "Please note",
+   "Refer instead",
+   "Reference no.",
+   "Reply instead",
+   "Saving…",
+   "Search by name, code or email…",
+   "Send this letter now?",
+   "Start from a template",
+   "The file is larger than 25 MB.",
+   "The first attachment saves the draft and assigns the letter number.",
+   "This file type is not allowed.",
+   "Unsaved changes",
+   "Up to 25 MB per file. PDF, Office, images, text/CSV, ZIP and DWG/DXF.",
+   "Upload failed",
+   "You have no contact groups yet (Settings → Contacts and groups).",
+   "Your user account is not linked to an employee record, so the sender block is incomplete and the number uses the generic prefix.",
+   "{0} line(s) could not be matched",
+   "{0} people added from the group",
+   "{0} recipient(s) added."
+  ],
+  "missingProps": [
+   "EmployeeId",
+   "ExistingErrors",
+   "FullName",
+   "IsExternal",
+   "ParentNumber",
+   "ParentSubject"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "letter-compose"
+  ]
+ },
+ {
+  "view": "Views/LetterCompose/History.cshtml",
+  "target": "/p/letter-history?id={id}",
+  "current": "p/letter-history",
+  "baselineTexts": 17,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Nobody has opened this letter yet.",
+   "Version history",
+   "Views"
+  ],
+  "missingProps": [
+   "Report",
+   "Timestamp"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/LetterTemplate/Edit.cshtml",
+  "target": "/f/letter-template-edit/{id}",
+  "current": "f/letter-template-edit",
+  "baselineTexts": 14,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All letter types",
+   "Letter body editor",
+   "Only filled on the Reply screen (left as typed when creating a new letter):",
+   "Placeholders you can use"
+  ],
+  "missingProps": [
+   "LetterTemplateId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/LetterTemplate/Index.cshtml",
+  "target": "/p/letter-templates",
+  "current": "p/letter-templates",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All letter types",
+   "Inactive",
+   "More"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "letter-compose",
+   "letter-template-edit"
+  ]
+ },
+ {
+  "view": "Views/LetterTemplate/Preview.cshtml",
+  "target": "/p/letter-template-preview?id={id}",
+  "current": "p/letter-template-preview",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All letter types",
+   "Shown with sample values; real values are filled in when the template is used."
+  ],
+  "missingProps": [
+   "LetterTemplateId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "letter-template-edit"
+  ]
+ },
+ {
+  "view": "Views/MDB/Create.cshtml",
+  "target": "/f/mdb-create",
+  "current": "f/mdb-create",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MDB/Details.cshtml",
+  "target": "/p/mdb-details?id={id}",
+  "current": "p/mdb-details",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentTagNumber",
+   "MDBDocumentId",
+   "ProjectName",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mdb-add-document",
+   "mdb-hard-copy-shipped"
+  ]
+ },
+ {
+  "view": "Views/MDB/Index.cshtml",
+  "target": "/p/mdb",
+  "current": "p/mdb",
+  "baselineTexts": 23,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Delivered",
+   "First",
+   "Last",
+   "No MDBs yet.",
+   "No results found.",
+   "Rows per page",
+   "Shipped",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mdb-create"
+  ]
+ },
+ {
+  "view": "Views/MDRImport/Index.cshtml",
+  "target": "/p/mdr-import",
+  "current": "p/mdr-import",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "mdr-import-fix-statuses",
+   "mdr-import-rematch",
+   "mdr-import-upload"
+  ]
+ },
+ {
+  "view": "Views/MDRImport/Review.cshtml",
+  "target": "/p/mdr-import-review",
+  "current": "p/mdr-import-review",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "FileName",
+   "IncludeInCommit",
+   "IsDuplicate",
+   "MDRImportBatchId",
+   "MDRImportRowId",
+   "ProjectName",
+   "RowsDuplicate",
+   "RowsTotal",
+   "SheetName",
+   "ValidationMessage",
+   "ValidationStatus"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mdr-import-commit",
+   "mdr-import-discard"
+  ]
+ },
+ {
+  "view": "Views/MOC/Details.cshtml",
+  "target": "/p/moc-details?id={id}",
+  "current": "p/moc-details",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [
+   "rejectModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IsActive",
+   "RelatedDocumentId",
+   "RelatedEquipmentId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "moc-approve",
+   "moc-assess-risk",
+   "moc-close",
+   "moc-mark-documents-updated",
+   "moc-mark-training-completed",
+   "moc-record-implementation",
+   "moc-reject",
+   "moc-upload-attachment"
+  ]
+ },
+ {
+  "view": "Views/MOC/Index.cshtml",
+  "target": "/p/mocs",
+  "current": "p/mocs",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No MOCs found.",
+   "No results found.",
+   "Open / in progress",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "moc-raise"
+  ]
+ },
+ {
+  "view": "Views/MOC/Raise.cshtml",
+  "target": "/f/moc-raise",
+  "current": "f/moc-raise",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaintenanceCalendar/Index.cshtml",
+  "target": "/p/maintenance-calendar",
+  "current": "p/maintenance-calendar",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-maintenance-calendar.js"
+  ],
+  "missingTexts": [
+   "All statuses",
+   "Conflict",
+   "Overdue",
+   "Week"
+  ],
+  "missingProps": [
+   "AssignedTeamId",
+   "AssignedTeamName",
+   "FullName",
+   "IsOverdue",
+   "Item2",
+   "PlannedStart"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaintenanceCalendar/MyWork.cshtml",
+  "target": "/p/calendar-my-work",
+  "current": "p/calendar-my-work",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaintenanceHistoryImport/Index.cshtml",
+  "target": "/p/history-import",
+  "current": "p/history-import",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Description",
+   "Total"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "history-import-upload"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceHistoryImport/Review.cshtml",
+  "target": "/p/history-import-review",
+  "current": "p/history-import-review",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Approve",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "CommittedMaintenanceHistoryId",
+   "MaintenanceHistoryImportBatchId",
+   "MaintenanceHistoryImportRowId",
+   "SourceRowNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "history-import-commit",
+   "history-import-discard",
+   "history-import-toggle-row"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceMasterData/Index.cshtml",
+  "target": "/p/maintenance-master-data",
+  "current": "p/maintenance-master-data",
+  "baselineTexts": 7,
+  "baselineTabs": [
+   "tab-activities",
+   "tab-certifications",
+   "tab-equipment-classes",
+   "tab-evaluation-profiles",
+   "tab-failure-modes",
+   "tab-groups",
+   "tab-maintenance-types",
+   "tab-pm-templates",
+   "tab-priority-mappings",
+   "tab-qualifications",
+   "tab-skills",
+   "tab-standards",
+   "tab-strategy-types"
+  ],
+  "baselineModals": [
+   "addLimitModal",
+   "createActivityModal",
+   "createCertificationModal",
+   "createEquipmentClassModal",
+   "createEvaluationProfileModal",
+   "createGroupModal",
+   "createMaintenanceTypeModal",
+   "createPriorityMappingModal",
+   "createQualificationModal",
+   "createSkillModal",
+   "createStandardModal",
+   "createStrategyTypeModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "maintenancemasterdata-index.js"
+  ],
+  "missingTexts": [
+   "System",
+   "Trigger",
+   "Version"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "mmd-add-evaluation-limit",
+   "mmd-create-certification",
+   "mmd-create-condition-priority-mapping",
+   "mmd-create-equipment-class",
+   "mmd-create-evaluation-profile",
+   "mmd-create-group",
+   "mmd-create-maintenance-activity",
+   "mmd-create-maintenance-strategy-type",
+   "mmd-create-maintenance-type",
+   "mmd-create-qualification",
+   "mmd-create-skill",
+   "mmd-create-standard-reference",
+   "mmd-create-sub-group",
+   "mmd-move-group",
+   "mmd-toggle-certification-active",
+   "mmd-toggle-condition-priority-mapping-active",
+   "mmd-toggle-equipment-class-active",
+   "mmd-toggle-evaluation-limit-active",
+   "mmd-toggle-evaluation-profile-active",
+   "mmd-toggle-failure-mode-active",
+   "mmd-toggle-group-active",
+   "mmd-toggle-maintenance-activity-active",
+   "mmd-toggle-maintenance-strategy-type-active",
+   "mmd-toggle-maintenance-type-active",
+   "mmd-toggle-p-m-template-active",
+   "mmd-toggle-qualification-active",
+   "mmd-toggle-skill-active",
+   "mmd-toggle-standard-reference-active",
+   "mmd-update-condition-priority-mapping"
+  ]
+ },
+ {
+  "view": "Views/MaintenancePlan/Create.cshtml",
+  "target": "/p/maintenance-plan-assignments",
+  "current": "p/maintenance-plan-assignments",
+  "baselineTexts": 26,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "maintenanceplan-create.js"
+  ],
+  "missingTexts": [
+   "Area / Unit",
+   "Equipment name",
+   "Mandatory for scheduled strategies: its tasks, skills and materials are copied to every generated work order.",
+   "Schedule policy",
+   "Strategies",
+   "The equipment is taken from the assignment and cannot be changed here.",
+   "Unclassified"
+  ],
+  "missingProps": [
+   "EquipmentId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "maintenance-plan-create"
+  ]
+ },
+ {
+  "view": "Views/MaintenancePlan/Index.cshtml",
+  "target": "/p/maintenance-plans",
+  "current": "p/maintenance-plans",
+  "baselineTexts": 31,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "(due at {0})",
+   "Create a work order for every due plan that has no open work order?",
+   "Every {0} days",
+   "First",
+   "No results found.",
+   "Not linked",
+   "Plan no.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Unclassified"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "maintenance-plan-deactivate",
+   "maintenance-plan-generate-due",
+   "maintenance-plan-generate-wo",
+   "maintenance-plan-record-meter"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceStrategy/BulkCreate.cshtml",
+  "target": "/p/strategy-bulk-assign",
+  "current": "p/strategy-bulk-assign",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Assign to selected tags",
+   "Assignment summary",
+   "Bulk assign to tags",
+   "The result report is shown after assignment.",
+   "approved or active",
+   "includes sub-classes",
+   "skipped automatically"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "strategy-assign"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceStrategy/Coverage.cshtml",
+  "target": "/p/strategy-coverage",
+  "current": "p/strategy-coverage",
+  "baselineTexts": 20,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Active equipment",
+   "Area / Unit",
+   "Coverage by equipment class",
+   "Critical (class A) equipment without a strategy",
+   "Not rated"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaintenanceStrategy/Details.cshtml",
+  "target": "/p/strategy-details?id={id}",
+  "current": "p/strategy-details",
+  "baselineTexts": 68,
+  "baselineTabs": [],
+  "baselineModals": [
+   "overrideModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "maintenancestrategy-details.js"
+  ],
+  "missingTexts": [
+   "Area / Unit",
+   "Assign tag",
+   "Assigned tags",
+   "Assignment result report (skipped tags)",
+   "Bulk assign to tags",
+   "Changes",
+   "Criticality",
+   "Inactive or not found",
+   "Legacy single-tag scope",
+   "Measured parameter",
+   "No maintenance plans.",
+   "Plan No.",
+   "Plans",
+   "Reason",
+   "Remove this tag assignment?",
+   "Responsible discipline",
+   "Search by tag, name or manufacturer…",
+   "Submit for review"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "strategy-activate",
+   "strategy-assign",
+   "strategy-edit",
+   "strategy-override-approve",
+   "strategy-override-reject",
+   "strategy-override-request",
+   "strategy-retire",
+   "strategy-review-approve",
+   "strategy-review-reject",
+   "strategy-unassign"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceStrategy/Edit.cshtml",
+  "target": "/f/strategy-edit?id={id}",
+  "current": "f/strategy-edit",
+  "baselineTexts": 49,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "maintenancestrategy-edit.js"
+  ],
+  "missingTexts": [
+   "Area / Unit",
+   "Criticality",
+   "Equipment name",
+   "Estimated duration (h)",
+   "Mandatory. The list is filtered by the selected class.",
+   "Measured parameter",
+   "Responsible discipline",
+   "Started from tag (read-only, from the equipment register):",
+   "Tag",
+   "Unclassified"
+  ],
+  "missingProps": [
+   "EquipmentId",
+   "MaintenanceStrategyId",
+   "Tag"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaintenanceStrategy/Index.cshtml",
+  "target": "/p/strategy-list",
+  "current": "p/strategy-list",
+  "baselineTexts": 37,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "maintenancestrategy-index.js"
+  ],
+  "missingTexts": [
+   "Bulk assign to tags",
+   "Filter by equipment",
+   "First",
+   "Last",
+   "More",
+   "No results found.",
+   "Open (excl. retired/superseded)",
+   "Rows per page",
+   "Search by tag, name or manufacturer…",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "SelectedEquipmentLabel"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "strategy-create",
+   "strategy-edit"
+  ]
+ },
+ {
+  "view": "Views/MaintenanceStrategy/Tag.cshtml",
+  "target": "/p/strategy-tag",
+  "current": "p/strategy-tag",
+  "baselineTexts": 17,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Assigned strategies",
+   "Equipment class (ISO 14224)",
+   "Equipment name",
+   "Maintenance of tag",
+   "No open work orders.",
+   "Open work orders",
+   "Plans",
+   "Tag-level override",
+   "Unclassified"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "maintenance-plan-create"
+  ]
+ },
+ {
+  "view": "Views/MaterialRequisition/Create.cshtml",
+  "target": "/f/mr-create",
+  "current": "f/mr-create",
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "mr-items.js"
+  ],
+  "missingTexts": [
+   "Add item",
+   "Not catalogued",
+   "Request a new part",
+   "This part number is not registered in the part catalogue or Material Master.",
+   "Use {0} (not catalogued)"
+  ],
+  "missingProps": [
+   "EmployeeId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MaterialRequisition/Details.cshtml",
+  "target": "/p/mr-details?id={id}",
+  "current": "p/mr-details",
+  "baselineTexts": 15,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Catalogued",
+   "Create PO",
+   "Creates a draft PO with one line per MR item not already ordered. Leave the number empty when automatic numbering is active.",
+   "Linked to a part registered in the part catalogue or Material Master.",
+   "Not catalogued",
+   "Purchase order from this MR",
+   "This part number is not registered in the part catalogue or Material Master.",
+   "Type"
+  ],
+  "missingProps": [
+   "DisciplineName",
+   "EquipmentTagNumber",
+   "IsCatalogued",
+   "ItemDescription",
+   "ProjectName",
+   "ResponsibleEngineerName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mr-add-quotation",
+   "mr-change-status",
+   "mr-update-quotation",
+   "po-create-from-mr"
+  ]
+ },
+ {
+  "view": "Views/MaterialRequisition/Index.cshtml",
+  "target": "/p/material-requisitions",
+  "current": "p/material-requisitions",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "MRQs",
+   "No material requisitions yet.",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mr-create"
+  ]
+ },
+ {
+  "view": "Views/MaterialRequisition/Quotations.cshtml",
+  "target": "/p/mr-quotations",
+  "current": "p/mr-quotations",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "materialrequisition-quotations.js"
+  ],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MechanicalEquipment/Edit.cshtml",
+  "target": "/f/mechanical-equipment-edit/{id}",
+  "current": "f/mechanical-equipment-edit",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "MechanicalEquipmentId",
+   "TagNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/MechanicalEquipment/Index.cshtml",
+  "target": "/p/mechanical-equipments",
+  "current": "p/mechanical-equipments",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createMechanicalModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All types",
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Sub-type",
+   "Total"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "mechanical-equipment-create",
+   "mechanical-equipment-edit"
+  ]
+ },
+ {
+  "view": "Views/MechanicalEquipment/Passport.cshtml",
+  "target": "/p/mechanical-equipment-passport?id={id}",
+  "current": "p/mechanical-equipment-passport",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [
+   "classifyRotatingModal",
+   "classifyStaticModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "mechanical-equipment-classify-rotating",
+   "mechanical-equipment-classify-static",
+   "mechanical-equipment-edit"
+  ]
+ },
+ {
+  "view": "Views/Meeting/Create.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Meeting/Details.cshtml",
+  "target": "/p/meeting-details?id={id}",
+  "current": "p/meeting-details",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "meeting-add-action-item",
+   "meeting-mark-attended",
+   "meeting-update-minutes"
+  ]
+ },
+ {
+  "view": "Views/Meeting/Index.cshtml",
+  "target": "/p/meetings",
+  "current": "p/meetings",
+  "baselineTexts": 12,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createMeetingModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "meeting-create"
+  ]
+ },
+ {
+  "view": "Views/MyProfile/Index.cshtml",
+  "target": "/p/my-profile",
+  "current": "p/my-profile",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [
+   "myprofile-index.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "FirstName",
+   "LastName",
+   "PhotoPath",
+   "SignaturePath"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "my-profile-photo"
+  ]
+ },
+ {
+  "view": "Views/MyWork/Index.cshtml",
+  "target": "/p/my-work",
+  "current": "p/my-work",
+  "baselineTexts": 24,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Action items",
+   "Approvals awaiting my action",
+   "First",
+   "Last",
+   "More",
+   "No results found.",
+   "Nothing is waiting for your action.",
+   "Notifications",
+   "Notifications are informational: reading or dismissing one never completes or approves anything. Open the record to act.",
+   "Open record",
+   "Role queue",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Notification/Index.cshtml",
+  "target": "/p/notifications",
+  "current": "p/notifications",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/OCRProcessing/Index.cshtml",
+  "target": "/p/ocr-processing",
+  "current": "p/ocr-processing",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/PageHost/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Performance/Index.cshtml",
+  "target": "/p/performance",
+  "current": "p/performance",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Permit/Create.cshtml",
+  "target": "/f/permit-create",
+  "current": "f/permit-create",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Permit/Details.cshtml",
+  "target": "/p/permit-details?id={id}",
+  "current": "p/permit-details",
+  "baselineTexts": 15,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "webauthn.js"
+  ],
+  "missingTexts": [
+   "Permit issuer"
+  ],
+  "missingProps": [
+   "ActorName",
+   "Anchor",
+   "BlockingReasonsSummary",
+   "EmergencyReason",
+   "EquipmentTagNumber",
+   "ExistingConflictId",
+   "FunctionalLocationBreadcrumb",
+   "IssuerName",
+   "Parameter",
+   "ReceiverName",
+   "ReceiverPersonnelType",
+   "RequestedByName",
+   "WorkOrderId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "execution-gate-emergency-override",
+   "execution-gate-start-work",
+   "gas-test-create",
+   "gas-test-invalidate",
+   "isolation-cancel",
+   "isolation-create",
+   "isolation-deisolate",
+   "isolation-mark-isolated",
+   "isolation-verify",
+   "permit-cancel",
+   "permit-close",
+   "permit-respond-approval",
+   "permit-return-for-rework",
+   "permit-revoke",
+   "permit-suspend",
+   "simops-accept-risk",
+   "simops-confirm",
+   "simops-create",
+   "simops-resolve"
+  ]
+ },
+ {
+  "view": "Views/Permit/Index.cshtml",
+  "target": "/p/permits",
+  "current": "p/permits",
+  "baselineTexts": 29,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Current stage",
+   "First",
+   "Last",
+   "No permits are waiting for your approval.",
+   "No permits yet.",
+   "No results found.",
+   "Pending my approval",
+   "Permit no.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Waiting since",
+   "waiting under 1h",
+   "waiting {0}d {1}h",
+   "waiting {0}h {1}m"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "permit-create"
+  ]
+ },
+ {
+  "view": "Views/PreProcurement/Details.cshtml",
+  "target": "/p/pre-procurement-details?id={id}",
+  "current": "p/pre-procurement-details",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Accept into procurement",
+   "Accept this engineering MR into procurement. Packages, RFQs and tenders then follow from the MR as usual.",
+   "Add to MR",
+   "Existing draft MR",
+   "Leave the number empty when an automatic numbering scheme is active for MRs.",
+   "New MR"
+  ],
+  "missingProps": [
+   "Code",
+   "MaterialCode",
+   "MaterialRequisitionId",
+   "MaterialRequisitionNumber",
+   "SourceId",
+   "SourceType",
+   "UnitName",
+   "WarehouseCode",
+   "WorkOrderId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "pre-procurement-accept",
+   "pre-procurement-convert-existing",
+   "pre-procurement-convert-new",
+   "pre-procurement-dismiss"
+  ]
+ },
+ {
+  "view": "Views/PreProcurement/Index.cshtml",
+  "target": "/p/pre-procurement",
+  "current": "p/pre-procurement",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All sources",
+   "All statuses",
+   "Nothing in the queue.",
+   "Procurement cartable",
+   "Quantity"
+  ],
+  "missingProps": [
+   "MaterialCode",
+   "MaterialRequisitionId",
+   "MaterialRequisitionNumber",
+   "SourceType",
+   "UnitName",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ProcurementPackage/Create.cshtml",
+  "target": "/f/procurement-package-create",
+  "current": "f/procurement-package-create",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ProcurementPackage/Details.cshtml",
+  "target": "/p/procurement-package-details?id={id}",
+  "current": "p/procurement-package-details",
+  "baselineTexts": 23,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Link existing MR",
+   "MR number",
+   "No MRs linked yet.",
+   "No communications yet.",
+   "No quotations yet (add them on the linked MR).",
+   "Relationships"
+  ],
+  "missingProps": [
+   "MaterialRequisitions"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "procurement-package-add-communication",
+   "procurement-package-advance",
+   "procurement-package-approve",
+   "procurement-package-closeout",
+   "procurement-package-communication-status",
+   "procurement-package-link-mr",
+   "procurement-package-respond"
+  ]
+ },
+ {
+  "view": "Views/ProcurementPackage/Index.cshtml",
+  "target": "/p/procurement-packages",
+  "current": "p/procurement-packages",
+  "baselineTexts": 30,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createPackageModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Open communications",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "procurement-package-create"
+  ]
+ },
+ {
+  "view": "Views/Production/Dashboard.cshtml",
+  "target": "/p/production-dashboard",
+  "current": "p/production-dashboard",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "production-order-create"
+  ]
+ },
+ {
+  "view": "Views/ProductionOrder/Create.cshtml",
+  "target": "/f/production-order-create",
+  "current": "f/production-order-create",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "productionorder-create.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentId",
+   "TagNumber"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ProductionOrder/Details.cshtml",
+  "target": "/p/production-order-details?id={id}",
+  "current": "p/production-order-details",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [
+   "cancelOrderModal",
+   "holdOrderModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentTagNumber",
+   "MaterialDescription",
+   "ResponsibleEmployeeName",
+   "UomCode",
+   "WorkCenterCode",
+   "WorkCenterName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "production-order-cancel",
+   "production-order-close",
+   "production-order-complete",
+   "production-order-hold",
+   "production-order-plan",
+   "production-order-release",
+   "production-order-resume",
+   "production-run-create"
+  ]
+ },
+ {
+  "view": "Views/ProductionOrder/Index.cshtml",
+  "target": "/p/production-orders",
+  "current": "p/production-orders",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "production-order-create"
+  ]
+ },
+ {
+  "view": "Views/ProductionRun/BatchDetails.cshtml",
+  "target": "/p/production-batch-details?id={id}",
+  "current": "p/production-batch-details",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [
+   "blockModal",
+   "rejectModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "MaterialCode",
+   "MaterialDescription",
+   "ProductionOrderId",
+   "ProductionRunId",
+   "UomCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "production-batch-block",
+   "production-batch-reject",
+   "production-batch-release",
+   "production-batch-submit-qc",
+   "production-batch-unblock"
+  ]
+ },
+ {
+  "view": "Views/ProductionRun/Create.cshtml",
+  "target": "/f/production-run-create",
+  "current": "f/production-run-create",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ProductionRun/Details.cshtml",
+  "target": "/p/production-run-details?id={id}",
+  "current": "p/production-run-details",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [
+   "cancelRunModal",
+   "holdRunModal",
+   "postInputModal",
+   "postOutputModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeName",
+   "EquipmentTagNumber",
+   "MaterialDescription",
+   "OperatorEmployeeName",
+   "ProductionOrderId",
+   "ShiftName",
+   "SourceBatchNumber",
+   "UomCode",
+   "WorkCenterCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "production-run-cancel",
+   "production-run-complete",
+   "production-run-hold",
+   "production-run-pause",
+   "production-run-post-input",
+   "production-run-post-output",
+   "production-run-record-input",
+   "production-run-record-loss",
+   "production-run-record-output",
+   "production-run-resume",
+   "production-run-start"
+  ]
+ },
+ {
+  "view": "Views/Projects/Create.cshtml",
+  "target": "/p/projects",
+  "current": "p/projects",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "projects-create",
+   "projects-edit"
+  ]
+ },
+ {
+  "view": "Views/Projects/Edit.cshtml",
+  "target": "/p/projects",
+  "current": "p/projects",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "CreatedDate",
+   "JobNumber",
+   "PlantCode",
+   "UnitCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "projects-create",
+   "projects-edit"
+  ]
+ },
+ {
+  "view": "Views/Projects/Index.cshtml",
+  "target": "/p/projects",
+  "current": "p/projects",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createProjectModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Documents"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "projects-create",
+   "projects-edit"
+  ]
+ },
+ {
+  "view": "Views/PurchaseOrder/Create.cshtml",
+  "target": "/f/po-create",
+  "current": "f/po-create",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/PurchaseOrder/Details.cshtml",
+  "target": "/p/purchase-order-details?id={id}",
+  "current": "p/purchase-order-details",
+  "baselineTexts": 50,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Add lines",
+   "Add lines from MR",
+   "Close short",
+   "Into stock",
+   "Item",
+   "No lines yet. Add them from an MR issued to procurement.",
+   "Reason (not catalogued)",
+   "Reason for returning",
+   "Return to draft",
+   "Returned to draft",
+   "Save line",
+   "Supply",
+   "Without ITP",
+   "awarded tender"
+  ],
+  "missingProps": [
+   "ContractNo",
+   "InspectionReleasedBy",
+   "InspectionTestPlanNumber",
+   "MaterialCode",
+   "ProjectName",
+   "RejectedClosedShort",
+   "RejectedReplaced",
+   "VendorName",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "po-add-lines",
+   "po-approve",
+   "po-issue",
+   "po-reject",
+   "po-release-inspection",
+   "po-remove-line",
+   "po-route",
+   "po-submit",
+   "po-update-line"
+  ]
+ },
+ {
+  "view": "Views/PurchaseOrder/Index.cshtml",
+  "target": "/p/purchase-orders",
+  "current": "p/purchase-orders",
+  "baselineTexts": 12,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "po-create"
+  ]
+ },
+ {
+  "view": "Views/QC/Index.cshtml",
+  "target": "/p/qc",
+  "current": "p/qc",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "InspectionTestPlanId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "qc-itp-create",
+   "qc-ncr-create"
+  ]
+ },
+ {
+  "view": "Views/QC/ItpCreate.cshtml",
+  "target": "/f/qc-itp-create",
+  "current": "f/qc-itp-create",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/QC/ItpDetails.cshtml",
+  "target": "/p/qc-itp-details?id={id}",
+  "current": "p/qc-itp-details",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [
+   "inspectModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Reject"
+  ],
+  "missingProps": [
+   "ContractId",
+   "InspectionTestPlanId",
+   "ProcurementPackage",
+   "ProcurementPackageId",
+   "QCDiscipline"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "qc-itp-add-line-item",
+   "qc-itp-approve",
+   "qc-itp-perform-inspection"
+  ]
+ },
+ {
+  "view": "Views/QC/ItpIndex.cshtml",
+  "target": "/p/qc-itps",
+  "current": "p/qc-itps",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "InspectionTestPlanId",
+   "QCDiscipline"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "qc-itp-create"
+  ]
+ },
+ {
+  "view": "Views/QC/Kpi.cshtml",
+  "target": "/p/qc-kpi",
+  "current": "p/qc-kpi",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/QC/NcrCreate.cshtml",
+  "target": "/f/qc-ncr-create",
+  "current": "f/qc-ncr-create",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/QC/NcrDetails.cshtml",
+  "target": "/p/qc-ncr-details?id={id}",
+  "current": "p/qc-ncr-details",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [
+   "rejectDispositionModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "NonConformanceReportId",
+   "QCDiscipline"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "qc-ncr-approve",
+   "qc-ncr-close",
+   "qc-ncr-disposition"
+  ]
+ },
+ {
+  "view": "Views/QC/NcrIndex.cshtml",
+  "target": "/p/qc-ncrs",
+  "current": "p/qc-ncrs",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "qc-ncr-create"
+  ]
+ },
+ {
+  "view": "Views/QuickSetup/Index.cshtml",
+  "target": "/p/quick-setup",
+  "current": "p/quick-setup",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "CompletedCount",
+   "PercentComplete",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/RcmFmea/ClassDetail.cshtml",
+  "target": "/p/rcm-fmea-class?id={id}",
+  "current": "p/rcm-fmea-class",
+  "baselineTexts": 9,
+  "baselineTabs": [
+   "tab-fmea",
+   "tab-functional",
+   "tab-rcm"
+  ],
+  "baselineModals": [
+   "applyRcmModal",
+   "createFfModal",
+   "createFrModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "MaintenanceStrategyTypeName",
+   "RecommendedPMTemplateName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "rcm-add-decision",
+   "rcm-approve",
+   "rcm-create-draft",
+   "rcm-decision-apply",
+   "rcm-decision-approve",
+   "rcm-fmea-add-item",
+   "rcm-fmea-approve",
+   "rcm-fmea-create-draft",
+   "rcm-fmea-reject",
+   "rcm-fmea-submit",
+   "rcm-functional-failure-create",
+   "rcm-functional-requirement-create",
+   "rcm-reject",
+   "rcm-submit"
+  ]
+ },
+ {
+  "view": "Views/RcmFmea/Index.cshtml",
+  "target": "/p/rcm-fmea",
+  "current": "p/rcm-fmea",
+  "baselineTexts": 22,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "FMEA partly ready",
+   "Functional requirements",
+   "RCM / FMEA coverage",
+   "RCM partly ready"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/RecoveryCodes/Codes.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-secret-reveal.js"
+  ]
+ },
+ {
+  "view": "Views/RecoveryCodes/Index.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Relationship/BulkSuggestions.cshtml",
+  "target": "/f/relationship-bulk-confirm",
+  "current": "f/relationship-bulk-confirm",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentId",
+   "EquipmentTagNumber",
+   "MatchedOnRawValue",
+   "TargetId",
+   "TargetLabel",
+   "TargetType"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Relationship/GapReport.cshtml",
+  "target": "/p/relationship-gap-report",
+  "current": "p/relationship-gap-report",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "FullyLinkedCount",
+   "PartiallyLinkedCount",
+   "TotalEquipmentCount",
+   "UnlinkedCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Relationship/Index.cshtml",
+  "target": "/p/relationship-explorer",
+  "current": "p/relationship-explorer",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "PIDDocument"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "relationship-bulk-confirm"
+  ]
+ },
+ {
+  "view": "Views/Reliability/AiInsights.cshtml",
+  "target": "/p/reliability-ai-insights",
+  "current": "p/reliability-ai-insights",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Scope"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/CBMDashboard.cshtml",
+  "target": "/p/reliability-cbm-dashboard",
+  "current": "p/reliability-cbm-dashboard",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/ClassDetail.cshtml",
+  "target": "/p/reliability-class?id={id}",
+  "current": "p/reliability-class",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/ClassIntelligence.cshtml",
+  "target": "/p/reliability-class-intelligence?id={id}",
+  "current": "p/reliability-class-intelligence",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentClassId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/ConditionMonitoring.cshtml",
+  "target": "/p/reliability-condition-monitoring",
+  "current": "p/reliability-condition-monitoring",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [
+   "raiseFindingModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "reliability-conditionmonitoring.js"
+  ],
+  "missingTexts": [
+   "Linked"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "reliability-cbm-strategy-create",
+   "reliability-cm-point-create",
+   "reliability-cm-profile-assign",
+   "reliability-cm-reading-mark-review",
+   "reliability-cm-reading-record"
+  ]
+ },
+ {
+  "view": "Views/Reliability/Dashboard.cshtml",
+  "target": "/p/reliability-dashboard",
+  "current": "p/reliability-dashboard",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/DataQuality.cshtml",
+  "target": "/p/reliability-data-quality",
+  "current": "p/reliability-data-quality",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/Details.cshtml",
+  "target": "/p/reliability-equipment?id={id}",
+  "current": "p/reliability-equipment",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/EquipmentProfile.cshtml",
+  "target": "/p/reliability-equipment-profile?id={id}",
+  "current": "p/reliability-equipment-profile",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EquipmentId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/Index.cshtml",
+  "target": "/p/reliability",
+  "current": "p/reliability",
+  "baselineTexts": 2,
+  "baselineTabs": [
+   "tab-badactors",
+   "tab-class",
+   "tab-fleet",
+   "tab-pareto",
+   "tab-trend"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/Intelligence.cshtml",
+  "target": "/p/reliability-intelligence",
+  "current": "p/reliability-intelligence",
+  "baselineTexts": 4,
+  "baselineTabs": [
+   "tab-effectiveness",
+   "tab-matrix",
+   "tab-matrix2",
+   "tab-pm",
+   "tab-repeat",
+   "tab-type"
+  ],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "Findings",
+   "StrategyTypeMix"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/PredictiveMaintenance.cshtml",
+  "target": "/p/reliability-predictive",
+  "current": "p/reliability-predictive",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/Ram.cshtml",
+  "target": "/p/reliability-ram?id={id}",
+  "current": "p/reliability-ram",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/RcmFeedback.cshtml",
+  "target": "/p/reliability-rcm-feedback",
+  "current": "p/reliability-rcm-feedback",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Reliability/Simulate.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Reliability/Trend.cshtml",
+  "target": "/p/reliability-trend",
+  "current": "p/reliability-trend",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "ConditionMonitoringPointId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Cmms.cshtml",
+  "target": "/p/report-cmms",
+  "current": "p/report-cmms",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "Correspondence",
+   "No data for this period",
+   "Other",
+   "Part Catalogue",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "CompletedCount",
+   "InProgressCount",
+   "OpenCount",
+   "TotalSpareCost",
+   "TotalWorkOrders"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Engineering.cshtml",
+  "target": "/p/report-engineering",
+  "current": "p/report-engineering",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "Correspondence",
+   "No data for this period",
+   "Other",
+   "Overdue",
+   "Part Catalogue",
+   "Pending",
+   "Rejected",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "ApprovedCount",
+   "OverdueCount",
+   "PendingCount",
+   "RejectedCount",
+   "TotalDocuments"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Index.cshtml",
+  "target": "/p/report-correspondence",
+  "current": "p/report-correspondence",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "No data for this period",
+   "Other",
+   "Part Catalogue",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "OverdueReferrals",
+   "TotalIncoming",
+   "TotalInternal",
+   "TotalLetters",
+   "TotalOutgoing"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Operations.cshtml",
+  "target": "/p/report-operations",
+  "current": "p/report-operations",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Correspondence",
+   "Part Catalogue",
+   "Rejected",
+   "Target",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "AcceptedQuantity",
+   "BlockedQuantity",
+   "PendingQcQuantity",
+   "RejectedQuantity",
+   "TotalLossQuantity",
+   "TotalOutputQuantity",
+   "TotalTargetQuantity",
+   "VarianceQuantity"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Procurement.cshtml",
+  "target": "/p/report-procurement",
+  "current": "p/report-procurement",
+  "baselineTexts": 9,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "Correspondence",
+   "No data for this period",
+   "Other",
+   "Part Catalogue",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "ClosedCount",
+   "CommercialEvaluationStatus",
+   "Month",
+   "OpenCount",
+   "TechnicalEvaluationStatus",
+   "TotalBids",
+   "TotalContracts",
+   "TotalMRQs",
+   "TotalMRs",
+   "TotalNTPsIssued",
+   "TotalPackages",
+   "TotalPurchaseOrders",
+   "TotalTenders",
+   "WinnerVendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Report/Vdr.cshtml",
+  "target": "/p/report-vdr",
+  "current": "p/report-vdr",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": true,
+  "scripts": [],
+  "missingTexts": [
+   "Correspondence",
+   "No data for this period",
+   "Other",
+   "Overdue",
+   "Part Catalogue",
+   "Total",
+   "Vendor Document Register (VDR)"
+  ],
+  "missingProps": [
+   "Category",
+   "ClosedCount",
+   "OverdueCount",
+   "PendingResubmissionCount",
+   "TotalItems",
+   "TotalSubmissions",
+   "UnderReviewCount"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Settings/Index.cshtml",
+  "target": "/p/settings",
+  "current": "p/settings",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ShiftHandover/Create.cshtml",
+  "target": "/f/shift-handover-create",
+  "current": "f/shift-handover-create",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "EmployeeId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/ShiftHandover/Details.cshtml",
+  "target": "/p/shift-handover-details?id={id}",
+  "current": "p/shift-handover-details",
+  "baselineTexts": 2,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IncomingName",
+   "OutgoingName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "shift-handover-acknowledge",
+   "shift-handover-complete",
+   "shift-handover-prepare"
+  ]
+ },
+ {
+  "view": "Views/ShiftHandover/Index.cshtml",
+  "target": "/p/shift-handovers",
+  "current": "p/shift-handovers",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "All statuses",
+   "New handover",
+   "No shift handover recorded yet."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "shift-handover-create"
+  ]
+ },
+ {
+  "view": "Views/SparePart/Index.cshtml",
+  "target": "/p/spare-parts",
+  "current": "p/spare-parts",
+  "baselineTexts": 27,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createPartModal",
+   "editPartModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "Low stock only",
+   "No results found.",
+   "Part no.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "spare-parts-create",
+   "spare-parts-edit"
+  ]
+ },
+ {
+  "view": "Views/StrategyImport/Index.cshtml",
+  "target": "/p/strategy-import",
+  "current": "p/strategy-import",
+  "baselineTexts": 20,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Accepted",
+   "Commit all valid rows? Rejected rows will be skipped.",
+   "Commit valid rows",
+   "Download template",
+   "Error report",
+   "Excel import",
+   "Import committed",
+   "Messages",
+   "Preview (nothing saved yet)",
+   "Reference",
+   "Rejected",
+   "Rows read",
+   "Strategy templates",
+   "Upload a workbook, review the row-by-row validation, then commit the valid rows. Imported strategies are created as drafts and must still pass review and approval.",
+   "accepted",
+   "rejected"
+  ],
+  "missingProps": [
+   "Accepted",
+   "Committed",
+   "Reference",
+   "RowNumber",
+   "RowsAccepted",
+   "RowsRead",
+   "RowsRejected",
+   "Token"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "strategy-import-assignments",
+   "strategy-import-strategies"
+  ]
+ },
+ {
+  "view": "Views/TableExtraction/Analyze.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/TableExtraction/Index.cshtml",
+  "target": "/p/table-extraction",
+  "current": "p/table-extraction",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "tableextraction-index.js"
+  ],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/TableExtraction/Review.cshtml",
+  "target": "/p/table-extraction-review",
+  "current": "p/table-extraction-review",
+  "baselineTexts": 6,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "tableextraction-review.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "DcsTagNo",
+   "ExtractionMethod",
+   "MatchStatus",
+   "MatchedEquipment",
+   "MatchedEquipmentId",
+   "ResultInstrumentId",
+   "SourceFileName",
+   "TableExtractionBatchId",
+   "TableExtractionRowId",
+   "TagNumber",
+   "TotalRows"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "table-extraction-bulk-confirm",
+   "table-extraction-confirm-row",
+   "table-extraction-confirm-row-manual",
+   "table-extraction-reject-row"
+  ]
+ },
+ {
+  "view": "Views/Tag/Index.cshtml",
+  "target": "/p/tags",
+  "current": "p/tags",
+  "baselineTexts": 13,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createTagModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Letter tags",
+   "No tags yet.",
+   "Tag name",
+   "Used on"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "tag-create"
+  ]
+ },
+ {
+  "view": "Views/Task/Details.cshtml",
+  "target": "/p/task-details?id={id}",
+  "current": "p/task-details",
+  "baselineTexts": 63,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-task-manager.js"
+  ],
+  "missingTexts": [
+   "Backlog",
+   "Ctrl+Enter to submit",
+   "Letter",
+   "Meeting",
+   "Move to",
+   "No linked tasks.",
+   "Note (optional)",
+   "Personal",
+   "Restore this task?",
+   "Restricted item",
+   "Target task",
+   "Task Manager",
+   "Task key, e.g. MNT-12",
+   "Unassigned",
+   "not eligible"
+  ],
+  "missingProps": [
+   "AssignedByName",
+   "AssigneeName",
+   "CreatedDate",
+   "EmployeeId",
+   "IsActive",
+   "IsOverdue",
+   "ParentKey",
+   "RelatedId",
+   "RelatedType",
+   "ReporterName",
+   "StatusCategory",
+   "TypeIcon",
+   "TypeName",
+   "TypeNameFa",
+   "WorkSpaceKey"
+  ],
+  "currentTabs": [
+   "comments",
+   "history",
+   "links",
+   "subtasks"
+  ],
+  "currentForms": [
+   "task-update-status",
+   "tm-add-link",
+   "tm-archive",
+   "tm-assign",
+   "tm-comment",
+   "tm-create-subtask",
+   "tm-delete-comment",
+   "tm-remove-link",
+   "tm-update-item",
+   "tm-watch"
+  ]
+ },
+ {
+  "view": "Views/Task/Index.cshtml",
+  "target": "/p/task-actions",
+  "current": "p/task-actions",
+  "baselineTexts": 24,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Follow-up (assigned by me)",
+   "Last",
+   "Letter",
+   "Meeting",
+   "More",
+   "Move to",
+   "No results found.",
+   "No tasks here.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "EmployeeId",
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "task-create",
+   "task-update-status"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/Admin.cshtml",
+  "target": "/p/task-admin",
+  "current": "p/task-admin",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "2–10 letters/digits, starting with a letter. Cannot be changed later.",
+   "Configure",
+   "Create space",
+   "No spaces are available to you yet.",
+   "Persian name",
+   "Spaces"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "tm-create-space"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/AdminSpace.cshtml",
+  "target": "/p/task-admin-space?id={id}",
+  "current": "p/task-admin-space",
+  "baselineTexts": 30,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "From \\ To",
+   "Icon (Bootstrap Icons class)",
+   "Persian name",
+   "Plain status changes only. Formal approvals use the workflow platform.",
+   "The key is fixed because existing task keys depend on it.",
+   "Work item types"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "tm-add-member",
+   "tm-add-status",
+   "tm-add-type",
+   "tm-edit-status",
+   "tm-set-member",
+   "tm-set-type-active",
+   "tm-update-space"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/AllWork.cshtml",
+  "target": "/p/task-all-work",
+  "current": "p/task-all-work",
+  "baselineTexts": 48,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-task-manager.js"
+  ],
+  "missingTexts": [
+   "Any",
+   "Apply this action to the selected tasks? Each task is checked individually.",
+   "Backlog",
+   "Bulk action",
+   "First",
+   "Key, title or description",
+   "Last",
+   "Move down",
+   "Move up",
+   "No results found.",
+   "No tasks here.",
+   "Personal",
+   "Pts",
+   "Rows per page",
+   "Select all",
+   "Showing {0}-{1} of {2} records",
+   "Sort by",
+   "Unassigned"
+  ],
+  "missingProps": [
+   "AssigneeName",
+   "EmployeeId",
+   "IsActive",
+   "IsOverdue",
+   "ParentKey",
+   "SprintId",
+   "StoryPoints",
+   "TypeIcon",
+   "TypeName",
+   "TypeNameFa",
+   "WorkSpaceKey"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "tm-all-bulk-archive",
+   "tm-all-bulk-assign",
+   "tm-all-bulk-sprint",
+   "tm-all-bulk-status"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/Backlog.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 55,
+  "baselineTabs": [],
+  "baselineModals": [
+   "tmCreateModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "pems-task-manager.js"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/Board.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [
+   "tmCreateModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "pems-task-manager.js"
+  ]
+ },
+ {
+  "view": "Views/TaskManager/Index.cshtml",
+  "target": "/p/task-manager",
+  "current": "p/task-manager",
+  "baselineTexts": 14,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Assigned by me",
+   "Create space",
+   "Lead",
+   "No spaces are available to you yet.",
+   "Plan, track and deliver team work in spaces. You only see spaces you belong to and tasks you are involved in."
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Team/Index.cshtml",
+  "target": "/p/teams",
+  "current": "p/teams",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createTeamModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "team-index.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "DisciplineName",
+   "EmployeeId",
+   "FullName",
+   "MaintenanceRoleId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "team-create"
+  ]
+ },
+ {
+  "view": "Views/Team/OrganizationChart.cshtml",
+  "target": "/p/team-org-chart",
+  "current": "p/team-org-chart",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "pems-org-chart-logic.js",
+   "pems-org-chart.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "DisciplineId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Team/TeamDetails.cshtml",
+  "target": "/p/team-details",
+  "current": "p/team-details",
+  "baselineTexts": 0,
+  "baselineTabs": [],
+  "baselineModals": [
+   "addChildNodeModal",
+   "addPositionModal",
+   "assignEmployeeModal",
+   "editPositionModal",
+   "moveEmployeeModal",
+   "movePositionModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "pems-team-details.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "Children",
+   "DisciplineName",
+   "FullName",
+   "MemberCount",
+   "PositionCount",
+   "SupervisorName",
+   "VacantPositionCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "team-member-add",
+   "team-member-move",
+   "team-node-move",
+   "team-position-assign",
+   "team-position-create",
+   "team-position-move",
+   "team-position-move-employee",
+   "team-position-update",
+   "team-sub-create"
+  ]
+ },
+ {
+  "view": "Views/TechnicalQuery/Details.cshtml",
+  "target": "/p/technical-query-details?id={id}",
+  "current": "p/technical-query-details",
+  "baselineTexts": 1,
+  "baselineTabs": [],
+  "baselineModals": [
+   "reopenModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "IsActive",
+   "RelatedDocumentId",
+   "RelatedEquipmentId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "technical-query-confirm",
+   "technical-query-reopen",
+   "technical-query-respond",
+   "tq-upload-attachment"
+  ]
+ },
+ {
+  "view": "Views/TechnicalQuery/Index.cshtml",
+  "target": "/p/technical-queries",
+  "current": "p/technical-queries",
+  "baselineTexts": 22,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "New query",
+   "No results found.",
+   "No technical queries found.",
+   "Open / in progress",
+   "Response due",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "tq-raise"
+  ]
+ },
+ {
+  "view": "Views/TechnicalQuery/Raise.cshtml",
+  "target": "/f/tq-raise",
+  "current": "f/tq-raise",
+  "baselineTexts": 5,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Tender/Create.cshtml",
+  "target": "/f/tender-create",
+  "current": "f/tender-create",
+  "baselineTexts": 3,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Tender/Details.cshtml",
+  "target": "/p/tender-details?id={id}",
+  "current": "p/tender-details",
+  "baselineTexts": 19,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Delivered to the mail server",
+   "Email is switched off on this server (Email__Enabled in the env file) or the mail server is not set. Ask the system administrator.",
+   "Invitations can be sent while the tender is Draft or Open.",
+   "No bids yet.",
+   "No clarifications yet.",
+   "No vendors invited yet.",
+   "Pending",
+   "Send again",
+   "Sends one email per invited vendor that has not been invited by email yet, from the organisation's mail server. Vendors without a contact email are listed as skipped.",
+   "Sent by"
+  ],
+  "missingProps": [
+   "AwardedBid",
+   "InvitedVendors",
+   "ProcurementPackage",
+   "RespondedByName",
+   "ResponseDate",
+   "VendorName"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "tender-approve-negotiation",
+   "tender-close-bidding",
+   "tender-create-contract",
+   "tender-invite-vendor",
+   "tender-open-for-bidding",
+   "tender-raise-clarification",
+   "tender-record-evaluation",
+   "tender-request-negotiation",
+   "tender-respond-clarification",
+   "tender-select-winner",
+   "tender-send-invitations",
+   "tender-submit-bid"
+  ]
+ },
+ {
+  "view": "Views/Tender/Index.cshtml",
+  "target": "/p/tenders",
+  "current": "p/tenders",
+  "baselineTexts": 11,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Tender no"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "tender-create"
+  ]
+ },
+ {
+  "view": "Views/Transmittal/Create.cshtml",
+  "target": "/f/transmittal-create",
+  "current": "f/transmittal-create",
+  "baselineTexts": 7,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "transmittal-create.js"
+  ],
+  "missingTexts": [],
+  "missingProps": [
+   "DisciplineName",
+   "DocumentId",
+   "DocumentNo",
+   "IsOnHold",
+   "RevisionNo",
+   "Status"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/Transmittal/Details.cshtml",
+  "target": "/p/transmittal-details?id={id}",
+  "current": "p/transmittal-details",
+  "baselineTexts": 44,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Cancel Reason",
+   "File at time of sending",
+   "Historical snapshot - not a live link",
+   "No official file was on record at time of sending",
+   "Note (optional)",
+   "Pending"
+  ],
+  "missingProps": [
+   "AcknowledgedAt",
+   "AcknowledgedByName",
+   "AcknowledgementNote",
+   "CancelledReason",
+   "DocumentTitle",
+   "ProjectName",
+   "RecipientType",
+   "RevisionNo",
+   "SnapshotFileHash",
+   "SnapshotFileName",
+   "SupersededByTransmittalId",
+   "SupersededByTransmittalNo",
+   "SupersedesTransmittalId",
+   "SupersedesTransmittalNo",
+   "TransmittalId",
+   "TransmittalRecipientId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "transmittal-acknowledge",
+   "transmittal-cancel",
+   "transmittal-mark-sent",
+   "transmittal-record-response"
+  ]
+ },
+ {
+  "view": "Views/Transmittal/Index.cshtml",
+  "target": "/p/transmittals",
+  "current": "p/transmittals",
+  "baselineTexts": 25,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "No transmittals have been created yet.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "transmittal-create"
+  ]
+ },
+ {
+  "view": "Views/VDR/Create.cshtml",
+  "target": "/f/vdr-create",
+  "current": "f/vdr-create",
+  "baselineTexts": 21,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "(Appendix 3, Vendor-format numbering)",
+   "(Appendix 4, official numbering)",
+   "New Document",
+   "Planned 1st Issue Date",
+   "Sequence No"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/VDR/Details.cshtml",
+  "target": "/p/vdr-details?id={id}",
+  "current": "p/vdr-details",
+  "baselineTexts": 172,
+  "baselineTabs": [
+   "tab-comments",
+   "tab-correspondence",
+   "tab-files",
+   "tab-overview",
+   "tab-submissions",
+   "tab-workflow"
+  ],
+  "baselineModals": [
+   "addCommentModal",
+   "replyModal",
+   "vdrCommentModal",
+   "vdrEditModal",
+   "vdrRejectModal"
+  ],
+  "charts": true,
+  "scripts": [
+   "pdfjs-loader.js",
+   "vdr-details.js"
+  ],
+  "missingTexts": [
+   "(optional if attaching a file)",
+   "Already recorded:",
+   "Breadcrumb",
+   "Document Controller",
+   "Document class",
+   "Eng. Supervisor / Manager",
+   "Enter the transmittal the vendor sent with this document. The review cycle starts after this step.",
+   "Formal Return to Vendor",
+   "Generate document numbers",
+   "IFR: Issued for review",
+   "Letter No",
+   "No files have been submitted for this item yet.",
+   "POI",
+   "Parallel Review",
+   "Pick from the calendar or type an ISO date (YYYY-MM-DD).",
+   "Pinned on page",
+   "RE - Rejected",
+   "Reason (required)",
+   "Recording this automatically creates an official outgoing letter to the vendor.",
+   "Reply File",
+   "Resubmit?",
+   "Return to vendor due",
+   "Review summary",
+   "Reviewers",
+   "SLA (10/15 working days, Fri off)",
+   "Save Reply",
+   "Sheet/Zone",
+   "Shown on the vendor cover letter.",
+   "Step 1 of 2 · Required",
+   "Submitted",
+   "Upload to FTP",
+   "{0} selected: {1}"
+  ],
+  "missingProps": [
+   "DisciplineId",
+   "DisciplineName",
+   "DocumentTypeCode",
+   "EquipmentTagNumber",
+   "PoNumber",
+   "ProjectName",
+   "VendorName"
+  ],
+  "currentTabs": [
+   "comments",
+   "files",
+   "letters",
+   "submissions",
+   "summary",
+   "workflow"
+  ],
+  "currentForms": [
+   "vdr-comment-action",
+   "vdr-comment-add",
+   "vdr-comment-reply",
+   "vdr-comment-sheet",
+   "vdr-deactivate",
+   "vdr-discipline-approve",
+   "vdr-discipline-comment",
+   "vdr-discipline-reject",
+   "vdr-hold",
+   "vdr-lead-review",
+   "vdr-release-hold",
+   "vdr-reply-sheet",
+   "vdr-return-to-vendor",
+   "vdr-submission-file",
+   "vdr-submit-review",
+   "vdr-update-details"
+  ]
+ },
+ {
+  "view": "Views/VDR/Index.cshtml",
+  "target": "/p/vdr",
+  "current": "p/vdr",
+  "baselineTexts": 34,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Avg. First-Submission Delay (days)",
+   "Last",
+   "No VDR items yet. Use the Import Center to bring in your existing register.",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Total VDR Items",
+   "Vendor Delay / Risk Overview"
+  ],
+  "missingProps": [
+   "DisciplineName",
+   "IsOverdue",
+   "LatestReviewCategory",
+   "LatestRevisionNo",
+   "ProjectName",
+   "TotalCount",
+   "VDRItemId",
+   "VendorName",
+   "WorkflowStatus"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "vdr-create"
+  ]
+ },
+ {
+  "view": "Views/VDRImport/Index.cshtml",
+  "target": "/p/vdr-import",
+  "current": "p/vdr-import",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Commit",
+   "No imports yet.",
+   "Recent Import Batches",
+   "Upload your existing VDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
+   "VDR Bulk Import",
+   "VDR Excel File"
+  ],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": [
+   "vdr-import-upload"
+  ]
+ },
+ {
+  "view": "Views/VDRImport/Review.cshtml",
+  "target": "/p/vdr-import-review",
+  "current": "p/vdr-import-review",
+  "baselineTexts": 8,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "VDR Bulk Import"
+  ],
+  "missingProps": [
+   "FileName",
+   "IncludeInCommit",
+   "IsDuplicate",
+   "ProjectName",
+   "RowsDuplicate",
+   "RowsTotal",
+   "VDRImportBatchId",
+   "VDRImportRowId",
+   "ValidationMessage",
+   "ValidationStatus",
+   "VendorNameRaw"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "vdr-import-commit",
+   "vdr-import-discard"
+  ]
+ },
+ {
+  "view": "Views/Vendor/Create.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Vendor/Details.cshtml",
+  "target": "/p/vendor-details?id={id}",
+  "current": "p/vendor-details",
+  "baselineTexts": 28,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Changed at",
+   "Changed by",
+   "Edit Vendor",
+   "Explore Relationships",
+   "Risk Level",
+   "Valid from / to"
+  ],
+  "missingProps": [
+   "ContractsCount",
+   "OverdueVDRItemsCount",
+   "VDRItemsCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "vendor-edit",
+   "vendor-qualification",
+   "vendor-recalculate-risk"
+  ]
+ },
+ {
+  "view": "Views/Vendor/Edit.cshtml",
+  "target": null,
+  "current": null,
+  "baselineTexts": 10,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": []
+ },
+ {
+  "view": "Views/Vendor/Index.cshtml",
+  "target": "/p/vendors",
+  "current": "p/vendors",
+  "baselineTexts": 24,
+  "baselineTabs": [],
+  "baselineModals": [
+   "createVendorModal"
+  ],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Risk Level",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "Vendor Directory"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "vendor-create",
+   "vendor-edit"
+  ]
+ },
+ {
+  "view": "Views/WorkOrder/Create.cshtml",
+  "target": "/f/work-order-create",
+  "current": "f/work-order-create",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/WorkOrder/Details.cshtml",
+  "target": "/p/work-order-details?id={id}",
+  "current": "p/work-order-details",
+  "baselineTexts": 42,
+  "baselineTabs": [],
+  "baselineModals": [
+   "completeFailureModal",
+   "requestReviewModal",
+   "respondReviewModal"
+  ],
+  "charts": false,
+  "scripts": [
+   "workorder-details.js"
+  ],
+  "missingTexts": [
+   "Contractor",
+   "Open the intake",
+   "Permission",
+   "Unclassified",
+   "Version",
+   "Waiting for the warehouse"
+  ],
+  "missingProps": [
+   "ActionDate",
+   "AssignedEmployee",
+   "AssignedTeam",
+   "AssignedTo",
+   "DisciplineId",
+   "DisciplineName",
+   "DowntimeHours",
+   "FailureEffect",
+   "FullName",
+   "MaintenancePlan",
+   "RequisitionNumber",
+   "RootCause",
+   "StoreRequisitionId",
+   "Tag",
+   "WarehouseCode"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "work-order-add-labor",
+   "work-order-add-required-material",
+   "work-order-add-required-skill",
+   "work-order-add-spare-usage",
+   "work-order-assign-executor",
+   "work-order-cancel",
+   "work-order-complete-task",
+   "work-order-create-crew",
+   "work-order-hold",
+   "work-order-reject",
+   "work-order-remove-required-material",
+   "work-order-remove-required-skill",
+   "work-order-reopen",
+   "work-order-reopen-task",
+   "work-order-request-materials",
+   "work-order-request-review",
+   "work-order-respond-discipline-review",
+   "work-order-return-spare-usage",
+   "work-order-set-planning",
+   "work-order-set-schedule",
+   "work-order-set-supply-code"
+  ]
+ },
+ {
+  "view": "Views/WorkOrder/Index.cshtml",
+  "target": "/p/work-orders",
+  "current": "p/work-orders",
+  "baselineTexts": 24,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [
+   "workorder-index.js"
+  ],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records",
+   "WO No"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "work-order-create"
+  ]
+ },
+ {
+  "view": "Views/WorkRequest/Create.cshtml",
+  "target": "/f/work-request-create",
+  "current": "f/work-request-create",
+  "baselineTexts": 4,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [],
+  "missingProps": [
+   "DisciplineId"
+  ],
+  "currentTabs": [],
+  "currentForms": []
+ },
+ {
+  "view": "Views/WorkRequest/Details.cshtml",
+  "target": "/p/work-request-details?id={id}",
+  "current": "p/work-request-details",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "Permission",
+   "Version"
+  ],
+  "missingProps": [
+   "AssetNumber",
+   "EquipmentCriticalityClass",
+   "EquipmentTagNumber",
+   "FailureModeName",
+   "FunctionalLocationBreadcrumb",
+   "LinkedWorkOrderId",
+   "LinkedWorkOrderNumber",
+   "ReportedDowntimeHours",
+   "RequestedByName",
+   "RiskLevel",
+   "RiskLikelihood",
+   "RiskScore",
+   "RiskSeverity",
+   "SuggestedDisciplineName",
+   "WorkRequestId"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "work-request-cancel",
+   "work-request-convert",
+   "work-request-reject",
+   "work-request-workflow-action"
+  ]
+ },
+ {
+  "view": "Views/WorkRequest/Index.cshtml",
+  "target": "/p/work-requests",
+  "current": "p/work-requests",
+  "baselineTexts": 18,
+  "baselineTabs": [],
+  "baselineModals": [],
+  "charts": false,
+  "scripts": [],
+  "missingTexts": [
+   "First",
+   "Last",
+   "No results found.",
+   "Rows per page",
+   "Showing {0}-{1} of {2} records"
+  ],
+  "missingProps": [
+   "TotalCount"
+  ],
+  "currentTabs": [],
+  "currentForms": [
+   "work-request-create"
+  ]
+ }
+]

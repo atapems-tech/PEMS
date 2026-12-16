@@ -16,12 +16,14 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class DocumentRevisionSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IAccessControlService _accessControlService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "DocumentRevision";
-    public string DisplayName => "رویژن مدارک";
+    public string DisplayName => T("رویژن مدارک", "Document revisions");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "parent engineering document discipline");
 

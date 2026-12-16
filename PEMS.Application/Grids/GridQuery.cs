@@ -9,7 +9,9 @@ namespace PEMS.Application.Grids;
 
 public sealed record GridSort(string Field, bool Descending);
 
-/// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value).</summary>
+/// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value).
+/// SCRUM-1177 (B9): the url form <c>opt:</c> is an optional equality, read by <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by
+/// an empty page parameter); a blank "eq", "ne" or "in" keeps its meaning (equals empty, not empty, none).</summary>
 public sealed record GridFilter(string Field, string Op, string Value);
 
 public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort> Sort, IReadOnlyList<GridFilter> Filters, string? Search)
@@ -36,7 +38,11 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
             if (!key.StartsWith("f.", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(value)) continue;
             var field = key[2..];
             var colon = value.IndexOf(':');
-            if (colon > 0 && value[..colon] is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range")
+            if (colon > 0 && value[..colon] == "opt")   // SCRUM-1177 (B9): eq when given, nothing when blank
+            {
+                if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, "eq", value[(colon + 1)..].Trim()));
+            }
+            else if (colon > 0 && value[..colon] is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range")
                 filters.Add(new GridFilter(field, value[..colon], value[(colon + 1)..]));
             else filters.Add(new GridFilter(field, "", value));
             if (filters.Count >= 20) break;

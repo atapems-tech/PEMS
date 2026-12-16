@@ -6,6 +6,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Workflow;
+using PEMS.Web.Functions.PartCatalogue;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 using Microsoft.AspNetCore.Identity;

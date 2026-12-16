@@ -1,0 +1,32 @@
+{
+  "kind": "form",
+  "key": "rehearsal-767-note",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Release rehearsal note",
+    "fa": "یادداشت تمرین انتشار"
+  },
+  "description": {
+    "en": "Synthetic form of the SCRUM-767 release rehearsal.",
+    "fa": "فرم آزمایشی تمرین انتشار SCRUM-767."
+  },
+  "payload": {
+    "id": "rehearsal-767-note",
+    "title": {
+      "en": "Release rehearsal note",
+      "fa": "یادداشت تمرین انتشار"
+    },
+    "columns": 1,
+    "fields": [
+      {
+        "name": "note",
+        "label": {
+          "en": "Rehearsal note (changed by package)",
+          "fa": "یادداشت تمرین (تغییر با بسته)"
+        },
+        "kind": "text"
+      }
+    ]
+  }
+}

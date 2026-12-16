@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("flex", Category = "layout", Icon = "bi-distribute-horizontal")]
-@FrameMarkup.Element(Options.As is "span" or "li" or "header" or "footer" or "section" or "h5" or "h6" ? Options.As : "div", Css, Options.PageClass, Options.Attributes, ChildContent)
+@FrameMarkup.Element(Options.As is "span" or "li" or "header" or "footer" or "section" or "h5" or "h6" ? Options.As : "div", Css, Options.Attributes, ChildContent)
 @code {
     [Parameter, EditorRequired] public FlexOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

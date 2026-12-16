@@ -1,0 +1,533 @@
+{
+  "kind": "screen",
+  "key": "core.qc-ncr-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "NCR details",
+    "fa": "جزئیات NCR"
+  },
+  "description": {
+    "en": "NCR details",
+    "fa": "جزئیات NCR"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "qc-ncr-details",
+      "origin": {
+        "kind": "page",
+        "key": "qc-ncr-details"
+      }
+    },
+    "pages": {
+      "qc-ncr-details": {
+        "version": 1,
+        "title": {
+          "en": "NCR details",
+          "fa": "جزئیات NCR"
+        },
+        "description": {
+          "en": "NCR details",
+          "fa": "جزئیات NCR"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "qc-ncr-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "ncr-record",
+                  "fields": [
+                    {
+                      "key": "ncrNumber",
+                      "label": {
+                        "en": "NCR",
+                        "fa": "NCR"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "severity",
+                      "label": {
+                        "en": "Severity",
+                        "fa": "شدت"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
+                    },
+                    {
+                      "key": "equipment",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      }
+                    },
+                    {
+                      "key": "lineItem",
+                      "label": {
+                        "en": "ITP line item",
+                        "fa": "ردیف ITP"
+                      }
+                    },
+                    {
+                      "key": "raisedDate",
+                      "label": {
+                        "en": "Raised",
+                        "fa": "ثبت"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "dispositionedDate",
+                      "label": {
+                        "en": "Dispositioned",
+                        "fa": "تعیین تکلیف"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "closedDate",
+                      "label": {
+                        "en": "Closed",
+                        "fa": "بسته‌شدن"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "disposition",
+                      "label": {
+                        "en": "Disposition",
+                        "fa": "Disposition"
+                      }
+                    },
+                    {
+                      "key": "rootCause",
+                      "label": {
+                        "en": "Root cause",
+                        "fa": "علت ریشه‌ای"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "correctiveAction",
+                      "label": {
+                        "en": "Corrective action",
+                        "fa": "اقدام اصلاحی"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "preventiveAction",
+                      "label": {
+                        "en": "Preventive action",
+                        "fa": "اقدام پیشگیرانه"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-ncr-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-disposition?id={{params.id}}",
+                      "text": {
+                        "en": "Record the disposition",
+                        "fa": "ثبت Disposition"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-approve?id={{params.id}}",
+                      "text": {
+                        "en": "Approve or reject the disposition (QA manager)",
+                        "fa": "تأیید یا رد Disposition (مدیر QA)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-close?id={{params.id}}",
+                      "text": {
+                        "en": "Close the NCR",
+                        "fa": "بستن NCR"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/qc-ncrs",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "qc-ncr-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve or reject the NCR disposition",
+          "fa": "تأیید یا رد Disposition"
+        },
+        "description": {
+          "en": "Approve or reject the NCR disposition",
+          "fa": "تأیید یا رد Disposition"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "qc-ncr-approve",
+          "title": {
+            "en": "Approve or reject the NCR disposition",
+            "fa": "تأیید یا رد Disposition"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "qc-ncr-approve",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  }
+                },
+                {
+                  "value": "Reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment (required to reject)",
+                "fa": "توضیح (برای رد الزامی است)"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "qc-ncr-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the NCR",
+          "fa": "بستن NCR"
+        },
+        "description": {
+          "en": "Close the NCR",
+          "fa": "بستن NCR"
+        },
+        "payload": {
+          "id": "qc-ncr-close",
+          "title": {
+            "en": "Close the NCR",
+            "fa": "بستن NCR"
+          },
+          "submitLabel": {
+            "en": "Close",
+            "fa": "بستن"
+          },
+          "actionKey": "qc-ncr-close",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "qc-ncr-disposition": {
+        "version": 1,
+        "title": {
+          "en": "Record the NCR disposition",
+          "fa": "ثبت Disposition"
+        },
+        "description": {
+          "en": "Record the NCR disposition",
+          "fa": "ثبت Disposition"
+        },
+        "payload": {
+          "id": "qc-ncr-disposition",
+          "title": {
+            "en": "Record the NCR disposition",
+            "fa": "ثبت Disposition"
+          },
+          "actionKey": "qc-ncr-disposition",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "disposition",
+              "label": {
+                "en": "Disposition",
+                "fa": "Disposition"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "UseAsIs",
+                  "label": {
+                    "en": "UseAsIs",
+                    "fa": "UseAsIs"
+                  }
+                },
+                {
+                  "value": "Rework",
+                  "label": {
+                    "en": "Rework",
+                    "fa": "Rework"
+                  }
+                },
+                {
+                  "value": "Repair",
+                  "label": {
+                    "en": "Repair",
+                    "fa": "Repair"
+                  }
+                },
+                {
+                  "value": "Reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "Reject"
+                  }
+                },
+                {
+                  "value": "Concession",
+                  "label": {
+                    "en": "Concession",
+                    "fa": "Concession"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rootCause",
+              "label": {
+                "en": "Root cause",
+                "fa": "علت ریشه‌ای"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            },
+            {
+              "name": "correctiveAction",
+              "label": {
+                "en": "Corrective action",
+                "fa": "اقدام اصلاحی"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            },
+            {
+              "name": "preventiveAction",
+              "label": {
+                "en": "Preventive action",
+                "fa": "اقدام پیشگیرانه"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "qc-ncr-head": {
+        "version": 1,
+        "title": {
+          "en": "QC NcrHead",
+          "fa": "QC NcrHead"
+        },
+        "description": {
+          "en": "QC NcrHead",
+          "fa": "QC NcrHead"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "quality.qc-ncr",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "qc-ncr-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve or reject NCR disposition",
+          "fa": "تأیید یا رد تعیین تکلیف NCR"
+        },
+        "description": {
+          "en": "Approve or reject NCR disposition",
+          "fa": "تأیید یا رد تعیین تکلیف NCR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-ncr-approve",
+            "args": {
+              "id": "field:id",
+              "decision": "field:decision",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The decision was recorded.",
+            "fa": "تصمیم ثبت شد."
+          },
+          "redirect": "/p/qc-ncr-details?id={id}"
+        }
+      },
+      "qc-ncr-close": {
+        "version": 1,
+        "title": {
+          "en": "Close NCR",
+          "fa": "بستن NCR"
+        },
+        "description": {
+          "en": "Close NCR",
+          "fa": "بستن NCR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-ncr-close",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "NCR closed.",
+            "fa": "NCR بسته شد."
+          },
+          "redirect": "/p/qc-ncr-details?id={id}"
+        }
+      },
+      "qc-ncr-disposition": {
+        "version": 1,
+        "title": {
+          "en": "Record NCR disposition",
+          "fa": "ثبت تعیین تکلیف NCR"
+        },
+        "description": {
+          "en": "Record NCR disposition",
+          "fa": "ثبت تعیین تکلیف NCR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "quality.qc-ncr-disposition",
+            "args": {
+              "id": "field:id",
+              "disposition": "field:disposition",
+              "rootCause": "field:rootCause",
+              "correctiveAction": "field:correctiveAction",
+              "preventiveAction": "field:preventiveAction"
+            }
+          },
+          "success": {
+            "en": "Disposition recorded; a critical NCR waits for the QA manager approval.",
+            "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است."
+          },
+          "redirect": "/p/qc-ncr-details?id={id}"
+        }
+      }
+    }
+  }
+}

@@ -21,8 +21,8 @@ public sealed class DefinitionPreviewTests
         var page = DefinitionPreviewHostController.SamplePage("kpi-tile", JsonNode.Parse("""{ "value": "12" }"""));
         var instance = page["regions"]!["content"]![0]!;
         Assert.Equal("kpi-tile", (string)instance["component"]!);
-        Assert.Equal("12", (string)instance["options"]!["value"]!);
-        Assert.Equal("{}", DefinitionPreviewHostController.SamplePage("x", null)["regions"]!["content"]![0]!["options"]!.ToJsonString());
+        Assert.Equal("12", (string)instance["inputs"]!["value"]!);
+        Assert.Equal("""{"id":"sample","component":"x"}""", DefinitionPreviewHostController.SamplePage("x", null)["regions"]!["content"]![0]!.ToJsonString());   // SCRUM-1217: no options, no group
     }
 
     [Fact]

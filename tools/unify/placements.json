@@ -1,0 +1,42 @@
+{
+  "help-article/help-administration": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-cmms": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-concepts": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-disciplines": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-engineering": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-general": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-operations": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-standards": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/help-troubleshooting": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  },
+  "help-article/procurement-help": {
+    "container": "screen/core.help",
+    "reason": "The core module would be 1078590 bytes, over the store limit of 1 MiB (FileDefinitionStore refuses the file). The platform help articles belong to no module of their own; the help centre page (/p/help, screen core.help) is where they are read, so they move to that screen's help section, unchanged."
+  }
+}

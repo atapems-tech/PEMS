@@ -1,0 +1,265 @@
+{
+  "kind": "screen",
+  "key": "core.designer-form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Form designer: fields (open it with ?ref=appKey:kind:key)",
+    "fa": "طراح فرم: فیلدها"
+  },
+  "description": {
+    "en": "Form designer: fields (open it with ?ref=appKey:kind:key)",
+    "fa": "طراح فرم: فیلدها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "designer-form",
+      "origin": {
+        "kind": "page",
+        "key": "designer-form"
+      }
+    },
+    "pages": {
+      "designer-form": {
+        "version": 1,
+        "title": {
+          "en": "Form designer: fields (open it with ?ref=appKey:kind:key)",
+          "fa": "طراح فرم: فیلدها"
+        },
+        "description": {
+          "en": "Form designer: fields (open it with ?ref=appKey:kind:key)",
+          "fa": "طراح فرم: فیلدها"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "designer-form",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:/fields",
+            "idField": "rowId",
+            "newUrl": "/f/designer-form-field",
+            "newLabel": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "columns": [
+              {
+                "key": "index",
+                "header": {
+                  "en": "#",
+                  "fa": "#"
+                },
+                "width": 70
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Part",
+                  "fa": "بخش"
+                },
+                "width": 260
+              },
+              {
+                "key": "json",
+                "header": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                },
+                "width": 480
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 300,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post"
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this part from the draft?",
+                      "fa": "این بخش از پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "designer-form-field": {
+        "version": 1,
+        "title": {
+          "en": "Add a form field",
+          "fa": "افزودن فیلد فرم"
+        },
+        "description": {
+          "en": "Add a form field",
+          "fa": "افزودن فیلد فرم"
+        },
+        "payload": {
+          "id": "designer-form-field",
+          "title": {
+            "en": "Add a form field",
+            "fa": "افزودن فیلد فرم"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "designer-add-form-field",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key"
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "kind",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "maxLength": 40,
+              "placeholder": {
+                "en": "text, textArea, select, date, number, checkbox",
+                "fa": "text"
+              }
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Label (English)",
+                "fa": "برچسب (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Label (English) is required.",
+                  "fa": "برچسب (انگلیسی) الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Label (Persian)",
+                "fa": "برچسب (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Label (Persian) is required.",
+                  "fa": "برچسب (فارسی) الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "required",
+              "label": {
+                "en": "Required (true or false)",
+                "fa": "اجباری (true یا false)"
+              },
+              "kind": "text",
+              "maxLength": 5
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "designer-add-form-field": {
+        "version": 1,
+        "title": {
+          "en": "Add a form field",
+          "fa": "افزودن فیلد فرم"
+        },
+        "description": {
+          "en": "Add a form field",
+          "fa": "افزودن فیلد فرم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The field was added to the draft.",
+            "fa": "فیلد به پیش‌نویس افزوده شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "AddFormField",
+            "args": {
+              "reference": "field:ref",
+              "name": "field:name",
+              "kind": "field:kind",
+              "titleEn": "field:titleEn",
+              "titleFa": "field:titleFa",
+              "required": "field:required",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

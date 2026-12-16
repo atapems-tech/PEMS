@@ -10,7 +10,7 @@ namespace PEMS.Persistence.Services;
 /// تا هر دو دقیقاً یک قانون محرمانگی را اعمال کنند. کاربر بدون مجوز بالا فقط نامه‌های خودش، نامه‌های زنجیره‌ی تاییدش و نامه‌ی منتشرشده‌ی
 /// Public/Internal یا نامه‌ای که گیرنده/ارجاع‌گیرنده‌ی آن است را می‌بیند.
 /// </summary>
-internal static class LetterVisibility
+public static class LetterVisibility
 {
     public static async Task<IQueryable<Letter>> ApplyAsync(PEMSDbContext _context, IQueryable<Letter> query,
         bool canViewConfidential, int? requestingApplicationUserId)

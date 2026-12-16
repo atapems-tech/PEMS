@@ -8,6 +8,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -52,12 +53,12 @@ public class ContractCreationScopeTests
         services.AddLogging();
         services.AddScoped(_ => new PEMSDbContext(options));
         services.AddSingleton<INumberingService, FakeNumberingService>();
-        services.AddScoped<ITenderService, TenderService>();
+        services.AddScoped<TenderLifecycle>();
 
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using var scope = provider.CreateScope();
 
-        Assert.IsType<TenderService>(scope.ServiceProvider.GetRequiredService<ITenderService>());
+        Assert.IsType<TenderLifecycle>(scope.ServiceProvider.GetRequiredService<TenderLifecycle>());
     }
 
     private sealed class FailOnNthSave : SaveChangesInterceptor
@@ -92,7 +93,7 @@ public class ContractCreationScopeTests
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var service = new TenderService(ctx, new FakeNumberingService());
+        var service = new TenderLifecycle(ctx, new FakeNumberingService());
         var tenderId = await service.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
         await service.InviteVendorAsync(tenderId, vendor.VendorId);
         await service.OpenForBiddingAsync(tenderId);

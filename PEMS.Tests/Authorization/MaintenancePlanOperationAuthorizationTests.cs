@@ -6,6 +6,8 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Maintenance;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Authorization;
 
@@ -34,7 +36,7 @@ public class MaintenancePlanOperationAuthorizationTests
         public Task<int> ReconcileFloatingSchedulesAsync() => Task.FromResult(0);
     }
 
-    private static async Task<(MaintenancePlanOperations Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
+    private static async Task<(MaintenancePlanFunctions Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
         string dbName, string? role = SystemRoles.MaintenanceEngineer)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"MaintPlanAuth_{dbName}");
@@ -52,7 +54,7 @@ public class MaintenancePlanOperationAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
 
-        var operations = new MaintenancePlanOperations(new MaintenancePlanService(ctx), new FakePMGenerationService(), null!, ctx,
+        var operations = new MaintenancePlanFunctions(new MaintenancePlanService(ctx), new FakePMGenerationService(), null!, ctx,
             new MaintenancePlanCommandService(ctx, new FakeNumberingService()), new StrategyAssignmentService(ctx));
         return (operations, ctx);
     }
@@ -78,7 +80,7 @@ public class MaintenancePlanOperationAuthorizationTests
     public void The_create_operations_require_the_permission_the_controller_checked_and_the_engine_checks_it_before_the_call()
     {
         var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var action in new[] { "Create", "FormOf", "AssignmentChoices", "JobPlanChoices" })
+        foreach (var action in new[] { "Create", "FormOf", "AssignmentChoices" })   // SCRUM-1128: the job plan choices are entity-options (JobPlan granted to MaintenancePlan.Create)
             Assert.Equal("MaintenancePlan.Create", catalog.Get("MaintenancePlanPage", action)!.Permission);
     }
 

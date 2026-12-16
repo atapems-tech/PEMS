@@ -8,10 +8,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 
 public class EmployeeSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "Employee";
-    public string DisplayName => "کارمندان";
+    public string DisplayName => T("کارمندان", "Employee records");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.Roles(PEMS.Persistence.Identity.SystemRoles.SystemAdmin, PEMS.Persistence.Identity.SystemRoles.EngineeringManager).LookupOnly();
 

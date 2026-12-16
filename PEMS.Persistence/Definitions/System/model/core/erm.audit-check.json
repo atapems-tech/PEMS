@@ -1,0 +1,415 @@
+{
+  "kind": "model",
+  "key": "erm.audit-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های چک‌لیست ممیزی",
+    "en": "Audit checklist rows"
+  },
+  "description": {
+    "fa": "چک‌لیست یک ممیزی: هنگام ثبت ممیزی از الگو کپی و سپس با شواهد از ۰ تا ۴ امتیاز داده می‌شود.",
+    "en": "The checklist of one audit: copied from the template when the audit is created, then scored 0-4 with evidence."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "audit-check",
+      "titleField": "question",
+      "legacy": {
+        "recordType": "erm-audit-check"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-audit-check",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "auditId",
+        "type": "lookup",
+        "target": "erm-audit",
+        "title": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "required": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "min": 0
+      },
+      {
+        "name": "area",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "maxLength": 100,
+        "searchable": true
+      },
+      {
+        "name": "areaFa",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "maxLength": 100,
+        "searchable": true
+      },
+      {
+        "name": "question",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "maxLength": 500,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "questionFa",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "guide",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "maxLength": 300,
+        "searchable": true
+      },
+      {
+        "name": "guideFa",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (۰ تا ۴)",
+          "en": "Score (0-4)"
+        },
+        "min": 0,
+        "max": 4
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "شواهد و یادداشت",
+          "en": "Evidence and notes"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Audit",
+        "edit": "Erm.Audit",
+        "delete": "Erm.Manage"
+      }
+    },
+    "pages": {
+      "erm-audit-check": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های چک‌لیست ممیزی",
+          "en": "Audit checklist rows"
+        },
+        "description": {
+          "fa": "چک‌لیست یک ممیزی: هنگام ثبت ممیزی از الگو کپی و سپس با شواهد از ۰ تا ۴ امتیاز داده می‌شود.",
+          "en": "The checklist of one audit: copied from the template when the audit is created, then scored 0-4 with evidence."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "erm-audit-check",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/erm-audit-check-grid",
+            "viewsKey": "erm-audit-check",
+            "columns": [
+              {
+                "key": "auditCode",
+                "header": {
+                  "fa": "ممیزی",
+                  "en": "Audit"
+                },
+                "width": 140
+              },
+              {
+                "key": "sortOrder",
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "area",
+                "header": {
+                  "fa": "حوزه (انگلیسی)",
+                  "en": "Area (English)"
+                },
+                "width": 280
+              },
+              {
+                "key": "question",
+                "header": {
+                  "fa": "پرسش (انگلیسی)",
+                  "en": "Question (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز (۰ تا ۴)",
+                  "en": "Score (0-4)"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/erm-audit-check/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/erm-audit-check-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/erm-audit-check",
+            "newLabel": {
+              "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
+              "en": "New: Audit checklist rows"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "erm-audit-check": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
+          "en": "New: Audit checklist rows"
+        },
+        "description": {
+          "en": "New: Audit checklist rows / Edit: Audit checklist rows (one form, create and edit modes)",
+          "fa": "جدید: ردیف‌های چک‌لیست ممیزی / ویرایش: ردیف‌های چک‌لیست ممیزی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-audit-check",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "auditId",
+              "label": {
+                "fa": "ممیزی",
+                "en": "Audit"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "erm-audit-options"
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "fa": "ترتیب",
+                "en": "Order"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "area",
+              "label": {
+                "fa": "حوزه (انگلیسی)",
+                "en": "Area (English)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "areaFa",
+              "label": {
+                "fa": "حوزه (فارسی)",
+                "en": "Area (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "question",
+              "label": {
+                "fa": "پرسش (انگلیسی)",
+                "en": "Question (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            },
+            {
+              "name": "questionFa",
+              "label": {
+                "fa": "پرسش (فارسی)",
+                "en": "Question (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            },
+            {
+              "name": "guide",
+              "label": {
+                "fa": "راهنمای امتیاز (انگلیسی)",
+                "en": "Scoring guide (English)"
+              },
+              "kind": "text",
+              "maxLength": 300
+            },
+            {
+              "name": "guideFa",
+              "label": {
+                "fa": "راهنمای امتیاز (فارسی)",
+                "en": "Scoring guide (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 300
+            },
+            {
+              "name": "score",
+              "label": {
+                "fa": "امتیاز (۰ تا ۴)",
+                "en": "Score (0-4)"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 4
+            },
+            {
+              "name": "evidence",
+              "label": {
+                "fa": "شواهد و یادداشت",
+                "en": "Evidence and notes"
+              },
+              "kind": "textArea",
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
+                "en": "New: Audit checklist rows"
+              },
+              "actionKey": "erm-audit-check-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی",
+                "en": "Edit: Audit checklist rows"
+              },
+              "actionKey": "erm-audit-check-update"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "erm-audit-check-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست ردیف‌های چک‌لیست ممیزی",
+          "en": "Audit checklist rows list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-audit-check",
+            "fields": [
+              "auditId",
+              "sortOrder",
+              "area",
+              "areaFa",
+              "question",
+              "questionFa",
+              "guide",
+              "guideFa",
+              "score",
+              "evidence",
+              "isActive"
+            ],
+            "search": [
+              "area",
+              "question",
+              "guide",
+              "areaFa"
+            ],
+            "sort": [
+              "auditId"
+            ],
+            "lookups": [
+              {
+                "name": "auditCode",
+                "field": "auditId",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

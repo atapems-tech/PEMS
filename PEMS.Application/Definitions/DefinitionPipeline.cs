@@ -35,6 +35,12 @@ public sealed class DefinitionOwnership
         ["layout"] = DefinitionOwner.Database, ["page"] = DefinitionOwner.Database, ["form"] = DefinitionOwner.Database, ["view"] = DefinitionOwner.Database,
         ["dashboard"] = DefinitionOwner.Database, ["action"] = DefinitionOwner.Database, ["data-source"] = DefinitionOwner.Database,
         ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database, ["route"] = DefinitionOwner.Database, ["component"] = DefinitionOwner.Database,
+        // SCRUM-1029: the kinds of module-as-data (ADR-0017) and the theme are shipped into the definition tables like the UI kinds, so the database serves them too;
+        // without an owner the runtime store gave nothing for them (no record type, workflow, permission set, reference data or help article reached the engines)
+        ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
+        ["workflow"] = DefinitionOwner.Database, ["help-article"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
+        ["module"] = DefinitionOwner.Database,   // SCRUM-1030: the switch of a module is data
+        ["model"] = DefinitionOwner.Database, ["screen"] = DefinitionOwner.Database,   // SCRUM-1252: two of the four kinds of the redesign (module and workflow are above)
         ["entity"] = DefinitionOwner.Generated, ["workflow-ref"] = DefinitionOwner.Native
     };
 
@@ -52,16 +58,42 @@ public sealed class DefinitionOwnership
 
     public DefinitionOwner OwnerOf(string kind) => _owners.TryGetValue(kind, out var o) ? o : DefinitionOwner.None;
     public IReadOnlyDictionary<string, DefinitionOwner> All => _owners;
+
+    /// <summary>
+    /// SCRUM-1040 (Robust DEC, guideline 10 section 0.6): reading a kind from the files is the development hot reload only; every other environment reads the database.
+    /// Outside Development a kind owned by <c>files</c> stops the start with the kinds and the setting named, in English and Persian.
+    /// </summary>
+    public void EnsureAllowedIn(bool isDevelopment)
+    {
+        if (isDevelopment) return;
+        var kinds = _owners.Where(p => p.Value == DefinitionOwner.Files).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        if (kinds.Count == 0) return;
+        var list = string.Join(", ", kinds);
+        throw new InvalidOperationException(
+            $"Definitions:Ownership sets {list} to files: reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Ownership__{{kind}}=files. "
+            + $"| تنظیم Definitions:Ownership نوع‌های {list} را از فایل می‌خواند: خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است و این محیط آن‌ها را از پایگاه داده می‌خواند. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
+    }
 }
 
 /// <summary>The one store the runtime reads: each kind is routed to its single owner; a kind nobody serves gives nothing.</summary>
 public sealed class RoutedDefinitionStore(DefinitionOwnership ownership, IReadOnlyDictionary<DefinitionOwner, IDefinitionStore> providers) : IDefinitionStore
 {
-    public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => providers.TryGetValue(ownership.OwnerOf(kind), out var provider) ? provider.GetPublishedAsync(kind, key, appKey, ct) : Task.FromResult<PublishedDefinition?>(null);
+    public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+    {
+        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return null;
+        var found = await provider.GetPublishedAsync(kind, key, appKey, ct);
+        // SCRUM-1241: a details page not stored is served from the details block of its list page; a stored one wins
+        if (found is null && kind == "page" && PageDetails.TryListKey(key, out var listKey) && await provider.GetPublishedAsync(kind, listKey, appKey, ct) is { } list)
+            found = PageDetails.Derive(list);
+        return found;
+    }
 
-    public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-        => providers.TryGetValue(ownership.OwnerOf(kind), out var provider) ? provider.ListPublishedAsync(kind, appKey, ct) : Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
+    public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+    {
+        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return [];
+        var all = await provider.ListPublishedAsync(kind, appKey, ct);
+        return kind == "page" ? PageDetails.WithDerived(all) : all;   // SCRUM-1241: the route rule, the menus and the designers see the held details pages too
+    }
 }
 
 public enum PipelineStatus { Ok, NotFound, Forbidden }
@@ -99,6 +131,15 @@ public interface IDefinitionAccess
     Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => CanOpenAsync(permission, roles, ct);
 }
 
+/// <summary>
+/// SCRUM-1312: a further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every caller of the pipeline (the
+/// page host, the surface) decides through it, so there is one gate. A gate answers true for a definition that names nothing it checks.
+/// </summary>
+public interface IDefinitionOpenGate
+{
+    Task<bool> MayOpenAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct = default);
+}
+
 /// <summary>Stage 3: resolves what the definition declares for this request (options, lookups, values, the parts the user may see). Runs in <see cref="Order"/>, never changes the cached definition.</summary>
 public interface IDefinitionHydrator
 {
@@ -110,9 +151,20 @@ public interface IDefinitionHydrator
 /// Resolve, authorize, hydrate (evaluate and render follow with the expression engine and the page host). The published definition comes from its single owner
 /// through <see cref="IDefinitionStore"/>; the time of every stage is returned so the engine can be measured (SCRUM-577).
 /// </summary>
-public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDefinitionHydrator> hydrators, RenderPlanCache? plans = null)
+public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDefinitionHydrator> hydrators, RenderPlanCache? plans = null,
+    IEnumerable<IDefinitionOpenGate>? gates = null)
 {
+    private readonly IReadOnlyList<IDefinitionOpenGate> _gates = (gates ?? []).ToList();
+
     private readonly IReadOnlyList<IDefinitionHydrator> _hydrators = hydrators.OrderBy(h => h.Order).ToList();
+
+    /// <summary>SCRUM-1312: every <see cref="IDefinitionOpenGate"/> allows the definition (true when none is registered).</summary>
+    private async Task<bool> GatesAllowAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        foreach (var gate in _gates)
+            if (!await gate.MayOpenAsync(kind, key, payload, roles, ct)) return false;
+        return true;
+    }
 
     public async Task<PipelineResult> RunAsync(PipelineRequest request, CancellationToken ct = default)
     {
@@ -120,18 +172,33 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         var clock = Stopwatch.StartNew();
 
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
+        string? forcedMode = null;
+        // SCRUM-1225: an old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer definitions)
+        if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
+            && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged && FormModes.HasModes(JsonNode.Parse(merged.PayloadJson)))
+        { published = merged; forcedMode = oldMode; }
         timings["resolve"] = clock.Elapsed;
         if (published is null) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 0 });
 
         var payload = plans?.Get(published)?.Instantiate() ?? JsonNode.Parse(published.PayloadJson)!;   // a private copy for this request (SCRUM-576: from the compiled plan, parsed once per content hash)
+        string? mode = null;
+        if (request.Kind == "form" && FormModes.HasModes(payload))
+        {
+            mode = FormModes.ModeOf(request.Parameters, forcedMode);
+            // SCRUM-1270: a mode the form does not offer ("create": false) is no form at that address
+            if (!FormModes.Offers(payload, mode)) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
+            payload = FormModes.Apply(payload, mode);   // SCRUM-1225: the form as it is in this mode, before authorize and hydrate
+        }
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
-        var allowed = await access.CanOpenAsync(request.Kind, request.Key, permission, request.Roles, ct);
+        var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
+        if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);   // SCRUM-1312
         timings["authorize"] = clock.Elapsed;
         if (!allowed) return new PipelineResult(PipelineStatus.Forbidden, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
 
         clock.Restart();
         var resolved = new ResolvedDefinition(published, payload);
+        if (mode is not null) resolved.Hydrated[FormModes.Property] = mode;   // SCRUM-1225: the host takes the title of the mode
         foreach (var hydrator in _hydrators) await hydrator.HydrateAsync(resolved, request, ct);
         timings["hydrate"] = clock.Elapsed;
         var counts = new Dictionary<string, int>(resolved.Counts, StringComparer.Ordinal) { ["definitions"] = 1, ["hydrators"] = _hydrators.Count, ["payloadBytes"] = published.PayloadJson.Length };

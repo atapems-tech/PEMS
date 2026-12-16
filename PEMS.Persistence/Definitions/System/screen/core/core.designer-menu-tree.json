@@ -1,0 +1,312 @@
+{
+  "kind": "screen",
+  "key": "core.designer-menu-tree",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Menu tree",
+    "fa": "درخت منو"
+  },
+  "description": {
+    "en": "The items of a menu as a tree with move, re-parent and remove",
+    "fa": "درخت آیتم‌های منو"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "designer-menu-tree",
+      "origin": {
+        "kind": "page",
+        "key": "designer-menu-tree"
+      }
+    },
+    "pages": {
+      "designer-menu-tree": {
+        "version": 1,
+        "title": {
+          "en": "Menu tree",
+          "fa": "درخت منو"
+        },
+        "description": {
+          "en": "The items of a menu as a tree with move, re-parent and remove",
+          "fa": "درخت آیتم‌های منو"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "designer-menu-tree",
+          "permission": "Definitions.View",
+          "regions": {
+            "header": [
+              {
+                "id": "move",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Move under another item",
+                    "fa": "جابه‌جایی زیر آیتم دیگر"
+                  },
+                  "href": "/f/designer-move-menu-item?ref={{params.ref|url}}"
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "menu-tree-filters",
+                  "resetUrl": "/p/designer-menu-tree",
+                  "fields": [
+                    {
+                      "name": "ref",
+                      "label": {
+                        "en": "Menu (app:menu:key)",
+                        "fa": "منو (برنامه:menu:کلید)"
+                      },
+                      "kind": "text",
+                      "value": "{{params.ref}}"
+                    },
+                    {
+                      "name": "draft",
+                      "label": {
+                        "en": "Show the draft (1)",
+                        "fa": "نمایش پیش‌نویس (۱)"
+                      },
+                      "kind": "text",
+                      "value": "{{params.draft}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "tree",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 200,
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "menu-tree",
+                  "url": "/d/menu-tree-grid?f.ref=eq:{{params.ref|url}}&f.draft=eq:{{params.draft|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "title",
+                      "header": {
+                        "en": "Item",
+                        "fa": "آیتم"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "key",
+                      "width": 200
+                    },
+                    {
+                      "key": "parent",
+                      "header": {
+                        "en": "Parent",
+                        "fa": "والد"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "order",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "target",
+                      "header": {
+                        "en": "Opens",
+                        "fa": "مقصد"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "up",
+                          "url": "/a/designer-move-up",
+                          "method": "post"
+                        },
+                        {
+                          "key": "down",
+                          "url": "/a/designer-move-down",
+                          "method": "post"
+                        },
+                        {
+                          "key": "remove",
+                          "url": "/a/designer-remove-row",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this item from the draft?",
+                            "fa": "این آیتم از پیش‌نویس حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "designer-move-menu-item": {
+        "version": 1,
+        "title": {
+          "en": "Move a menu item",
+          "fa": "جابه‌جایی آیتم منو"
+        },
+        "description": {
+          "en": "Move a menu item",
+          "fa": "جابه‌جایی آیتم منو"
+        },
+        "payload": {
+          "id": "designer-move-menu-item",
+          "title": {
+            "en": "Move a menu item",
+            "fa": "جابه‌جایی آیتم منو"
+          },
+          "submitLabel": {
+            "en": "Move",
+            "fa": "جابه‌جایی"
+          },
+          "actionKey": "designer-move-menu-item",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "itemKey",
+              "label": {
+                "en": "Item key",
+                "fa": "کلید آیتم"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Item key is required.",
+                  "fa": "کلید آیتم الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "parent",
+              "label": {
+                "en": "New parent item key (empty = top level)",
+                "fa": "آیتم والد جدید (خالی = سطح اول)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Order is required.",
+                  "fa": "ترتیب الزامی است."
+                }
+              },
+              "min": 0,
+              "max": 9999
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "menu-tree-grid": {
+        "version": 1,
+        "title": {
+          "en": "Menu tree",
+          "fa": "درخت منو"
+        },
+        "description": {
+          "en": "The items of a menu as an indented tree",
+          "fa": "آیتم‌های منو به‌صورت درخت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "menu-tree",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      }
+    },
+    "actions": {
+      "designer-move-menu-item": {
+        "version": 1,
+        "title": {
+          "en": "Move a menu item",
+          "fa": "جابه‌جایی آیتم منو"
+        },
+        "description": {
+          "en": "Move a menu item",
+          "fa": "جابه‌جایی آیتم منو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The item was moved in the draft.",
+            "fa": "آیتم در پیش‌نویس جابه‌جا شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "MoveMenuItem",
+            "args": {
+              "reference": "field:ref",
+              "itemKey": "field:itemKey",
+              "parent": "field:parent",
+              "order": "field:order",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

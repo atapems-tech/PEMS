@@ -1,21 +1,29 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
-using PEMS.UI.Manifest;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-580: the uploader is a real file input with its configuration in the language of the request; the script builds its markup from templates; the options are checked by the manifest.</summary>
+/// <summary>
+/// SCRUM-580, SCRUM-1222: a file field with an uploader (<see cref="FieldDescriptor.Upload"/>) is a real file input with its configuration in the language of the request;
+/// the script builds its markup from templates. The standalone pems-uploader is no longer registered.
+/// </summary>
 public sealed class UploaderTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Root() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root() }.Concat(parts).ToArray()));
 
-    private static UploaderOptions Sample() => System.Text.Json.JsonSerializer.Deserialize<UploaderOptions>(ComponentSamples.Get("uploader")!.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)!;
+    private static FieldDescriptor Import() => new()
+    {
+        Name = "file", Label = TranslatableText.Of(("en", "Workbook"), ("fa", "کارپوشه")), Kind = FieldKind.File, Accept = ".xlsx,.xlsm", Required = true,
+        Upload = new() { MaxMb = 25 }
+    };
 
-    private static string Render(UploaderOptions o, string culture)
-        => UiTestRenderer.Instance.RenderAsync("uploader", new Dictionary<string, object?> { ["Options"] = o }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
+    private static string Render(FieldDescriptor field, string culture)
+        => UiTestRenderer.Instance.RenderAsync<PemsField>(new Dictionary<string, object?> { [nameof(PemsField.Descriptor)] = field }, new CultureInfo(culture)).GetAwaiter().GetResult();
 
     private static JsonObject Config(string html)
     {
@@ -26,23 +34,21 @@ public sealed class UploaderTests
     [Fact]
     public void It_writes_a_real_file_input_that_posts_with_the_form()
     {
-        var html = Render(Sample(), "en");
-        Assert.StartsWith("<div class=\"pems-upload\" data-pems-upload", html);
+        var html = Render(Import(), "en");
+        Assert.Contains("<div class=\"pems-upload\" data-pems-upload", html);
         Assert.Contains("type=\"file\"", html);
         Assert.Contains("name=\"file\"", html);
-        Assert.Contains("id=\"importFile\"", html);
         Assert.Contains("accept=\".xlsx,.xlsm\"", html);
         Assert.Contains("required", html);
-        Assert.Contains("form-control form-control-sm", html);
         Assert.DoesNotContain(" multiple", html);
-        Assert.Contains(" multiple", Render(Sample() with { Multiple = true }, "en"));
+        Assert.Contains(" multiple", Render(Import() with { Multiple = true }, "en"));
     }
 
     [Fact]
     public void The_configuration_carries_the_limit_the_types_and_the_texts_of_the_request_language()
     {
-        var en = Config(Render(Sample(), "en"));
-        var fa = Config(Render(Sample(), "fa"));
+        var en = Config(Render(Import(), "en"));
+        var fa = Config(Render(Import(), "fa"));
         Assert.Equal(25L * 1024 * 1024, (long)en["maxBytes"]!);
         Assert.Equal(25, (int)en["maxMb"]!);
         Assert.Equal(".xlsx,.xlsm", (string?)en["accept"]);
@@ -52,24 +58,21 @@ public sealed class UploaderTests
     }
 
     [Fact]
-    public void Without_a_limit_the_configuration_has_none_and_the_page_texts_win_over_the_defaults()
+    public void Without_a_limit_the_configuration_has_none_and_the_definition_texts_win_over_the_defaults()
     {
-        var cfg = Config(Render(Sample() with { MaxMb = null, Texts = UploaderTexts.Default with { Choose = "Browse" } }, "en"));
+        var cfg = Config(Render(Import() with { Upload = new() { Choose = TranslatableText.Of(("en", "Browse"), ("fa", "مرور")) } }, "en"));
         Assert.Null(cfg["maxBytes"]);
         Assert.Equal("Browse", (string?)cfg["texts"]!["choose"]);
     }
 
     [Fact]
-    public void The_options_are_checked_by_the_manifest()
+    public void A_file_field_without_an_uploader_is_unchanged_and_the_standalone_control_is_gone()
     {
-        var catalog = new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry());
-        var ok = ComponentSamples.Get("uploader")!.ToJsonString();
-        Assert.True(catalog.Validate("uploader", ok).IsValid);
-        var bad = JsonNode.Parse(ok)!.AsObject();
-        bad["nonsense"] = 1;
-        Assert.False(catalog.Validate("uploader", bad.ToJsonString()).IsValid);
-        bad.Remove("nonsense"); bad.Remove("name");
-        Assert.False(catalog.Validate("uploader", bad.ToJsonString()).IsValid);   // the field name is required
+        var html = Render(Import() with { Upload = null }, "en");
+        Assert.Contains("type=\"file\"", html);
+        Assert.DoesNotContain("data-pems-upload", html);
+        Assert.DoesNotContain("uploader", new PEMS.UI.Rendering.PemsComponentRegistry().Keys);
+        Assert.DoesNotContain("pems-uploader\")]", Read("PEMS.UI", "TagHelpers", "PemsGridTagHelpers.cs"));
     }
 
     [Fact]
@@ -100,6 +103,6 @@ public sealed class UploaderTests
         var offenders = views.SelectMany(f => File.ReadLines(f).Select((l, i) => (f, l, i)))
             .Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.l, "<(pems-input|input)\\b[^>]*\\btype=\"file\"") && !x.l.Contains("hidden"))
             .Select(x => Path.GetRelativePath(Root(), x.f) + ":" + (x.i + 1)).ToList();
-        Assert.True(offenders.Count == 0, "use <pems-uploader>: " + string.Join(", ", offenders));
+        Assert.True(offenders.Count == 0, "use a pems-field of kind File with an uploader (upload): " + string.Join(", ", offenders));
     }
 }

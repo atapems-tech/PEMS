@@ -1,0 +1,410 @@
+{
+  "kind": "screen",
+  "key": "core.letter-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Letter history",
+    "fa": "تاریخچه‌ی نامه"
+  },
+  "description": {
+    "en": "Letter history",
+    "fa": "تاریخچه‌ی نامه"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "letter-history",
+      "origin": {
+        "kind": "page",
+        "key": "letter-history"
+      }
+    },
+    "pages": {
+      "letter-history": {
+        "version": 1,
+        "title": {
+          "en": "Letter history",
+          "fa": "تاریخچه‌ی نامه"
+        },
+        "description": {
+          "en": "Letter history",
+          "fa": "تاریخچه‌ی نامه"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "letter-history",
+          "regions": {
+            "content": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to the letter",
+                    "fa": "بازگشت به نامه"
+                  },
+                  "href": "/p/letter-details?id={{params.id|url}}"
+                }
+              },
+              {
+                "id": "csv",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Export CSV",
+                    "fa": "خروجی CSV"
+                  },
+                  "href": "/x/letter-compliance-csv?id={{params.id|url}}"
+                }
+              },
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "letter-history-head",
+                  "fields": [
+                    {
+                      "key": "number",
+                      "label": {
+                        "en": "Letter no.",
+                        "fa": "شماره نامه"
+                      }
+                    },
+                    {
+                      "key": "subject",
+                      "label": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "confidentiality",
+                      "label": {
+                        "en": "Confidentiality",
+                        "fa": "محرمانگی"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/letter-history-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "h-viewed",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-viewed",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Who viewed the letter",
+                        "fa": "چه کسانی نامه را دیده‌اند"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "viewed",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "viewed",
+                  "url": "/d/letter-history-viewed?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "userName",
+                      "width": 240,
+                      "header": {
+                        "en": "User Name",
+                        "fa": "نام کاربر"
+                      }
+                    },
+                    {
+                      "key": "firstViewed",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "First Viewed",
+                        "fa": "اولین مشاهده"
+                      }
+                    },
+                    {
+                      "key": "lastViewed",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "Last Viewed",
+                        "fa": "آخرین مشاهده"
+                      }
+                    },
+                    {
+                      "key": "viewCount",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "View Count",
+                        "fa": "تعداد مشاهده"
+                      }
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-versions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-versions",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Versions",
+                        "fa": "نسخه‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "versions",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "versions",
+                  "url": "/d/letter-history-versions?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "versionNo",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Version No",
+                        "fa": "شماره‌ی نسخه"
+                      }
+                    },
+                    {
+                      "key": "reason",
+                      "width": 160
+                    },
+                    {
+                      "key": "savedBy",
+                      "width": 180,
+                      "header": {
+                        "en": "Saved By",
+                        "fa": "ذخیره‌کننده"
+                      }
+                    },
+                    {
+                      "key": "saved",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "Saved",
+                        "fa": "ذخیره‌شده"
+                      }
+                    },
+                    {
+                      "key": "subject",
+                      "width": 360,
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      }
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-audit",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-audit",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Audit trail",
+                        "fa": "ردپای حسابرسی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "audit",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "audit",
+                  "url": "/d/letter-history-audit?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "when",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "When",
+                        "fa": "زمان"
+                      }
+                    },
+                    {
+                      "key": "actor",
+                      "width": 180,
+                      "header": {
+                        "en": "Actor",
+                        "fa": "عامل"
+                      }
+                    },
+                    {
+                      "key": "category",
+                      "width": 140,
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      }
+                    },
+                    {
+                      "key": "event",
+                      "width": 200,
+                      "header": {
+                        "en": "Event",
+                        "fa": "رویداد"
+                      }
+                    },
+                    {
+                      "key": "detail",
+                      "width": 360,
+                      "header": {
+                        "en": "Detail",
+                        "fa": "جزئیات"
+                      }
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "sources": {
+      "letter-history-audit": {
+        "version": 1,
+        "title": {
+          "en": "Letter audit trail",
+          "fa": "ردپای حسابرسی نامه"
+        },
+        "description": {
+          "en": "Letter audit trail",
+          "fa": "ردپای حسابرسی نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Audit",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "letter-history-head": {
+        "version": 1,
+        "title": {
+          "en": "Letter history head",
+          "fa": "سربرگ تاریخچه‌ی نامه"
+        },
+        "description": {
+          "en": "Letter history head",
+          "fa": "سربرگ تاریخچه‌ی نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "HistoryHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "letter-history-versions": {
+        "version": 1,
+        "title": {
+          "en": "Letter versions",
+          "fa": "نسخه‌های نامه"
+        },
+        "description": {
+          "en": "Letter versions",
+          "fa": "نسخه‌های نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Versions",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "letter-history-viewed": {
+        "version": 1,
+        "title": {
+          "en": "Who viewed the letter",
+          "fa": "مشاهده‌کنندگان نامه"
+        },
+        "description": {
+          "en": "Who viewed the letter",
+          "fa": "مشاهده‌کنندگان نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Viewed",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    }
+  }
+}

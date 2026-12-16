@@ -63,4 +63,19 @@ public sealed class ThreadAuditTests
         bad["nonsense"] = 1;
         Assert.False(catalog.Validate(key, bad.ToJsonString()).IsValid);
     }
+    [Fact]
+    public void A_collapsible_thread_folds_every_message_open_with_expand_and_collapse_all()
+    {
+        // R2 of the Typed Baseline (F-f): the baseline conversation had Expand all and Collapse all
+        var options = System.Text.Json.JsonSerializer.Deserialize<CommentsThreadOptions>(ComponentSamples.Get("comments-thread")!.ToJsonString(), PEMS.UI.Abstractions.PemsJson.Options)! with { Id = "conv", Collapsible = true };
+        var html = System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync("comments-thread", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("en")).GetAwaiter().GetResult());
+        Assert.Contains("data-pems-click=\"open-all\" data-pems-target=\"#conv details\" data-pems-open=\"true\">Expand all</button>", html);
+        Assert.Contains("data-pems-open=\"false\">Collapse all</button>", html);
+        Assert.Matches("<details open>\\s*<summary class=\"pems-thread__head\">", html);
+        Assert.Contains("Please attach the drawing.", html);
+        Assert.DoesNotContain("<details", Render("comments-thread", "", "en"));   // off by default
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        while (!File.Exists(Path.Combine(root, "AGENTS.md"))) root = Path.GetDirectoryName(root)!;
+        Assert.Contains("'open-all': function (el)", File.ReadAllText(Path.Combine(root, "PEMS.Web", "wwwroot", "js", "pems-actions.js")));
+    }
 }

@@ -3,6 +3,1391 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-09 - SCRUM-1238: record actions converted to conventions (hamid)
+
+### Removed
+
+- SCRUM-1238: 345 record create/edit/update/toggle/delete action files that the conventional record actions (SCRUM-1236) reproduce; 47 more keep only what differs (`"kind": "convention"`: redirectBack, confirm, deny, a permission, the `erm-report-line` unique rule). Action files 1,269 -> 924. The success text of a create now names the record type ("{title} saved." / "{title} ثبت شد."); edits say "Saved.".
+
+## 2026-12-09 - SCRUM-1236: conventional record actions (hamid)
+
+### Added
+
+- SCRUM-1236: the actions `{recordType}-create|edit|update|toggle|delete` that a form or page uses are derived from the record type and its form when no action is stored (map = the form's record fields, success text, list page); a stored action of `"kind": "convention"` keeps only what differs. The System seeder retires shipped record actions that are no longer in the package, uncustomized and covered by the convention.
+
+## 2026-12-09 - SCRUM-766: final cutover, slice 1: dead view models, helpers and DTOs removed (hamid)
+
+### Removed
+
+- SCRUM-766: types nothing references since the views were retired: the Admin area models, the part-catalogue page view models, the RCM strategy view models, DashboardViewModel, LetterStatusBadge, WorkOrderStages, IncomingRegisterRequest, seven empty stub models, ten unused Application DTO files and four unused records. No view, controller or handler is removed.
+
+## 2026-12-08 - SCRUM-1070: part catalogue diagnosis requester choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): `pc-admin-employee-choices` is `entity-options` over Employee under PartCatalogue.Admin (active, by last then first name, "{PersonnelCode} - {FirstName} {LastName}"), as PartCatalogueAdmin.EmployeeChoices listed them; the operation is removed and PartCatalogueAdminOperations no longer takes the database context. Employee FirstName, LastName, PersonnelCode and IsActive are granted to PartCatalogue.Admin.
+
+## 2026-12-04 - SCRUM-1051: Robust DEC B10, the vendor list and details on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1051: `vendors-grid` and `vendor-detail` read the Vendor registration with the generic `entity` provider (permission Vendors.View, as `Vendor.List` and `Vendor.Detail` checked) instead of the operations. The list keeps the order by name and the 2000-row cap. The counts `contracts`, `vdrItems` (every item, as before) and `overdueVdrItems` (not closed, planned before now, never submitted) are grid `counts`. Vendor makes its risk and qualification fields readable. Parity grants for Vendors.View: Contract `VendorId`, VDRItem `VendorId`, `WorkflowStatus` and `PlannedFirstIssueDate` (now readable), VDRSubmission `VDRItemId` (B11 agrees). On the vendor details page three record keys follow the row: `qualificationEffectiveDate`, `qualificationExpiryDate`, `qualificationEvidenceReference`. The qualification history and the two writes stay on their operations for now.
+
+## 2026-12-08 - SCRUM-1067: part catalogue report section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1067 (Robust DEC B9): the section filter of the part catalogue report reads the generic `entity` grid; PartCatalogueReport.Sections and the uncalled `pc-report-sections` removed.
+
+## 2026-12-08 - SCRUM-1070: part catalogue admin commands on the generic entity writes (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): set section, update step, add/remove section commodity group, add/remove group 2 map and remove approver run on `entity.update` / `entity.create` / `entity.delete` under PartCatalogue.Admin with deny, unique and copyFrom checks; seven PartCatalogueAdmin commands removed.
+
+## 2026-12-08 - SCRUM-1069: part catalogue request list section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1069 (Robust DEC B9): the section filter of the part catalogue request list reads the generic `entity` grid; PartCatalogueRequest.SectionChoices and the uncalled `pc-request-sections` removed.
+
+## 2026-12-08 - SCRUM-1189: an operator object inside a where is not a text (hamid)
+
+### Fixed
+
+- SCRUM-1189: the bilingual text check (`FileDefinitionStore.CheckTexts` at start-up and `tools/module-guard/guard.py` in CI) read an operator object of a fixed `where` such as `{ "ne": "Closed" }` or `{ "lt": "$now" }` as a one-language text, because `ne`, `lt` and `eq` look like language codes, so such a definition was refused. Nothing whose pointer contains `/where/` is a text now (entries, operator objects, the conditions of a `none` test). Guard self-test added (it fails without the fix). B7's `notIn` workaround stays as it is. Engine change.
+
+## 2026-12-08 - SCRUM-1177: dates, today() and addDays in the database form of an expression (hamid)
+
+### Changed
+
+- SCRUM-1177 (Robust DEC B9, engine turn): `CompiledExpression.ToLinq` translates date fields (their day), date comparisons and ordering, `today()` (a constant of the query) and `addDays(date, n)` with a whole number of days, so a `$expr` filter or a sortable computed column may compare dates with today (`NextDueDate <= addDays(today(), 30)`). The expression engine itself, its browser twin and the shared cases are unchanged.
+
+## 2026-12-08 - SCRUM-1038: the development pattern is renamed Robust Flexible DEC (hamid)
+
+### Changed
+
+- SCRUM-1038: the owner renamed the one development pattern (Data -> Engines -> Components with the ladder Use -> Extend -> Create) from Robust DEC to **Robust Flexible DEC**. AGENTS.md, the guidelines, the how-to, the PR template and the PEMS skills use the new name, and the PR line is now `Robust Flexible DEC: layer = ...`. Older code comments, CHANGELOG entries, plan rows and the audit snapshot keep the old name.
+
+## 2026-12-04 - SCRUM-1081, SCRUM-1079: Robust DEC B4, the last letter choice lists on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1081: three letter compose choice lists now use `entity-options`, with the same rows and order as before:
+  - contact groups: the user's own active groups and the shared ones, shared first, then by name. The LetterContactGroup row scope already reads exactly these.
+  - templates: active, ordered by name. A read grant on Correspondence.Create keeps the old check.
+  - requisitions: the newest 200 by creation date, labelled with the MR number. A read grant on Correspondence.Create keeps the old check; B9 agrees.
+- SCRUM-1079: the project and discipline filters of the letters list now use the `entity` grid: active rows, ordered by name.
+  - Project reads have no permission of their own.
+  - Discipline gets a read grant on Correspondence.View, the permission the old operation checked; B5 agrees.
+- SCRUM-1077: the `letter-departments` grid, which no page uses, now reads active departments by name from the `entity` grid. The Correspondence.View grant on Department covers it.
+
+### Removed
+
+- The operations LetterCompose.Templates, LetterCompose.Requisitions, LetterPage.Projects, LetterPage.Disciplines and LetterDetail.Departments.
+  - LetterPagesOperations no longer takes the database context.
+  - Cartable.Groups stays: the group list and the compose save use it.
+
+## 2026-12-04 - SCRUM-1130: the DCC documents waiting for issue run on the entity grid with a 10-row limit (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11 dcc): the DCC page reads its "documents waiting for issue" list (the 10 most recently modified approved documents) through the entity grid with a 10-row limit, under a DCC.View read grant on EngineeringDocument. DocumentPage.DccPendingIssue is removed.
+
+## 2026-12-04 - SCRUM-1070: part catalogue admin grids on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): the part catalogue admin sections, workflow steps and group 2 map grids and the diagnosis page's commodity group choices read the generic `entity` grid under PartCatalogue.Admin; three part catalogue tables registered read only under that permission; PartCatalogueAdmin.Sections, Steps, Group2Maps, CommodityGroupChoices and the uncalled SectionChoices (with `pc-admin-section-choices`) removed.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order review findings on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-findings` is an `entity` grid over `WorkOrderDisciplineFinding` (newest response first) with the discipline name as a lookup. The work order details page filters it by `workOrderId` and reads `cycleNumber`, `failureModeCode` and `failureCauseCode`. `WorkOrderDisciplineFinding` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Findings` checked; the discipline name is already granted to it (SCRUM-1129).
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Findings` and its `WorkOrderFindingRow`.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order labor grid on the entity provider (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-labor` is an `entity` grid over `WorkOrderLabor` (active entries, newest work date first) with the employee ("First Last") and the team as lookups. The work order details page filters it by `workOrderId`, keys it by `workOrderLaborId`, and reads the cost column as `laborCost`. `WorkOrderLabor` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Labor` checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Labor` and its `WorkOrderLaborRow`.
+
+## 2026-12-04 - SCRUM-1051: Robust DEC B10, a count's path or none test under a read grant (hamid)
+
+### Changed
+
+- SCRUM-1051: under a read grant, a grid count whose `where` has a one-step path (`Crew.IsActive`) or a `none` test (`Submissions: { none: true }`) now counts when the reader may read what it goes through: the key is in the grant and the related entity's own rights (its full read or its grant) cover the fields it reads (for `none`, its conditions and the related rows' key back), and the related entity has no row scope. This is the rule of a related label (SCRUM-1177, B9). Anything else still leaves the column empty. `EntityFilters.ListOf` is internal for this check. Tests: the Crew count cases under a grant, and `A_count_with_a_none_test_runs_under_the_related_grants_when_they_cover_it` (the vendor overdue VDR items for a Vendors.View reader). Engine change under the dec-sweep lock.
+
+## 2026-12-04 - SCRUM-1051: Robust DEC B10 engine turn, the where of a grid count in the shared filter grammar (hamid)
+
+### Changed
+
+- SCRUM-1051: the `where` of a grid `counts` entry takes the grammar of the grid `where` (`EntityFilters`): operators (`ne`, `lt`, `in`, `notIn` ...), `none` on a list navigation, `$now`, `$user.*`, a path to a parent and `$expr`. A plain value stays equality, as before. It is checked at load by `EntityFilters.Validate` (pointer `/counts/<i>/where/<name>`; no `param:`) and read under the related entity's rights: a field outside the user's read grant, a path or a `none` test under a grant leaves the column empty. Test `A_count_where_takes_operators_a_parent_path_and_the_signed_in_user`; how-to row added. Engine change under the dec-sweep lock (B5 -> B10).
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order failure cause choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-failure-cause-options-opts` (the completion forms of a work order) is an `entity-options` source over `FailureCause`: value `Code`, label "code - name", active, by display order and name. `FailureCause` makes `DisplayOrder` readable and grants `Code`, `Name`, `DisplayOrder` and `IsActive` to `WorkOrder.View` (B8 agrees), the permission `WorkOrderDetail.FailureCauseOptions` checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.FailureCauseOptions` and the unused grid source `work-order-failure-cause-options`.
+
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory ledger on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-ledger` is an `entity` grid over `InventoryTransaction`, newest first and capped at the 50 rows the operation returned, with the material, warehouse and employee lookups and the computed `reference` and `reasonShown` columns. The page filters by warehouse, by exact transaction type with the optional `opt:` filter, and by a date `range`. Employee gains `.ReadFields("MaterialItem.View", "FirstName", "LastName")` (B5 agreed).
+
+### Removed
+
+- SCRUM-1058: the `Inventory.Ledger` operation.
+
+## 2026-12-04 - SCRUM-1177: Robust DEC B9, the optional grid url filter `opt:` (hamid)
+
+### Added
+
+- SCRUM-1177: a grid url filter `f.x=opt:value` is an equality when the value is given and no filter when it is blank (a select left empty). `eq:`, `ne:` and `in:` keep their meaning for blank values, so detail pages filtered by `eq:{{params.id}}` never widen to every row.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order discipline, skill and material choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-discipline-options-opts` (Discipline, name, active, by name), `work-order-skill-options-opts` (Skill, name, active, by name) and `work-order-material-item-options-opts` (MaterialItem, "code - description", active stock items, by code) are `entity-options` sources. Discipline and Skill grant `Name` and `IsActive`, and MaterialItem grants `MaterialCode`, `Description`, `IsStockItem` and `IsActive`, to `WorkOrder.View` (B5 and B9 agree), the permission the WorkOrderDetail operations checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.DisciplineOptions`, `SkillOptions` and `MaterialItemOptions`, and the unused grid sources `work-order-discipline-options`, `work-order-skill-options` and `work-order-material-item-options`.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace MR list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-mrs` (the MR list of the discipline workspace) reads `MaterialRequisition` through the entity grid: the first 50 requisitions of the discipline (`param:disciplineId`) and, when one is chosen, of the project (`param:projectId?`), as the service took them (`limit: 50`, in key order). The page passes `f.disciplineId`.
+- Catalog: `MaterialRequisition` reads DisciplineId, ProjectId, MRNumber and Status for `DisciplineWorkspace.View` (B9 agreed), the permission the operation checked.
+- The `DisciplineWorkspace.Mrs` operation and the `DisciplineMrRow` record are removed. The workspace keeps only Summary and VdrItems on operations (gap on SCRUM-1153).
+
+## 2026-12-04 - SCRUM-1132: the table extraction attachment list runs on the entity grid with a 2000-row limit (hamid)
+
+### Changed
+
+- SCRUM-1132 (Robust DEC B11 table): the attachment list of the table extraction page reads DocumentAttachment through the entity grid. It shows the active files, newest first, up to 2000 (the old cap), with "No AI" for PDF files only as a computed column. A read grant covers TableExtraction.View, and TablePage.Attachments is removed.
+
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard grids keep their row caps (hamid)
+
+### Fixed
+
+- SCRUM-1058: `inventory-low-stock` and `inventory-recent-transactions` take the entity grid `limit` (10 and 50 rows, the caps the removed operations really applied: the ledger service turned the requested 15 into its default page of 50), so the dashboard no longer pages past them.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace documents list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-documents` (the documents list of the discipline workspace) reads `EngineeringDocument` through the entity grid: the 50 newest active documents of the discipline (`param:disciplineId`) and, when one is chosen, of the project (`param:projectId?`), as the service took them (`limit: 50`, newest first). The page passes `f.disciplineId`.
+- Catalog: `EngineeringDocument` reads DisciplineId, ProjectId, DocumentNo, Title, Status, IsActive and CreatedDate for `DisciplineWorkspace.View` (B11 agreed), the permission the operation checked.
+- The `DisciplineWorkspace.Documents` operation and the `DisciplineDocumentRow` record are removed.
+
+## 2026-12-04 - SCRUM-1125: Robust DEC B7, the permit status history on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1125: `permit-status-history` is an `entity` grid over `PermitStatusHistory` (newest first) with who changed it as an `Employee` lookup ("First Last"). The permit details page filters it by `permitId` and keys the rows by `permitStatusHistoryId`. `PermitStatusHistory` is registered read only under `Permit.View`, and `Employee` grants `FirstName` and `LastName` to `Permit.View` (B5 agrees), the permission `PermitDetails.StatusHistory` checked.
+
+### Removed
+
+- SCRUM-1125: `PermitDetails.StatusHistory` and its `PermitStatusHistoryRow`.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5 engine turn, an optional page parameter in a fixed where (hamid)
+
+### Added
+
+- SCRUM-1105: `"param:<name>?"`, an optional parameter in the fixed `where` of an `entity` grid or `entity-options` (next to B11's `param:<name>`, SCRUM-1191). When the request gives it, it binds the same way. When it is missing or blank, only the condition that holds it is dropped: the entry, the operator, or the whole `in`/`notIn` list; an operator object left empty drops in turn. A required parameter next to it still reads no row when missing. A row rule refuses it, as it refuses `param:`.
+- Tests: `An_optional_parameter_binds_when_given_and_drops_only_its_condition_when_missing` (given, missing, blank, a required one failing closed, the smallest condition, the name, the grid check and the row-rule refusal). The how-to lists both parameter forms.
+
+## 2026-12-04 - SCRUM-1069: Robust DEC B9, the choice lists of the part catalogue request form on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1069: ten choice lists of `pc-request-edit` (sections, product families, units, currencies, stock grades, planning methods, type designations, technical classes, manufacturers, suppliers) are `entity-options` with the same labels, order and active filter; technical classes, manufacturers and suppliers keep the old 50-row cap. The nine part catalogue reference tables are registered read only without a read permission (the operations checked none), with only the fields the choices read.
+
+### Removed
+
+- SCRUM-1069: the ten unused `pc-form-*` grid twins of those lists, the `PcForm.Sections`, `Families`, `Units`, `Currencies`, `StockGrades`, `PlanningMethods`, `TypeDesignations`, `TechnicalClasses`, `Manufacturers` and `Suppliers` operations, and the uncalled `PcForm.AddNote`.
+
+## 2026-12-04 - SCRUM-1081: Robust DEC B4, the compose employee list keeps its 3000-row cap (hamid)
+
+### Fixed
+
+- SCRUM-1081: `letter-compose-employees-opts` sets `limit: 3000`, the cap the LetterCompose.Employees operation had. Since PR 1080 it had used the entity-options default of 2000. The engine allows up to 5000 since PR 1088 (B2).
+
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, the bid form vendor choice on entity-options (hamid)
+
+### Changed
+
+- The vendor choice of the bid form (`tender-invited-vendor-options`) reads the active invited vendors of the tender through `entity-options` over `TenderInvitedVendor`, labelled `"{Vendor.Name}"`, with the tender from the request (`"TenderId": "param:tenderId"`); `Tender.View` stays on the data source.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace equipment list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-equipment` (the equipment list of the discipline workspace) reads `Equipment` through the entity grid: active equipment of the discipline (and project, when one is chosen), by tag. The page passes `f.disciplineId`.
+- Catalog: `Equipment` reads DisciplineId, ProjectId, TagNumber, Name and IsActive for `DisciplineWorkspace.View` (the coordinator agreed for B6), the permission the operation checked.
+- The `DisciplineWorkspace.Equipment` operation and the `DisciplineEquipmentRow` record are removed.
+
+## 2026-12-04 - SCRUM-1054: Robust DEC B10, pre-procurement choice lists on entity-options with the label template (hamid)
+
+### Changed
+
+- The project, discipline and draft requisition choices of the pre-procurement decision form read through `entity-options` with `permission: PreProcurement.View`: `"{ProjectCode} - {ProjectName}"` ordered by code, `"{Code} - {Name}"` ordered by code (PreProcurement.View grant on Discipline), and `"{MRNumber} - {Description}"` for draft, active requisitions, newest first, at most 200 (PreProcurement.View grant on MaterialRequisition).
+## 2026-12-04 - SCRUM-1132: the table extraction review batch and rows run on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1132 (Robust DEC B11 table): the table extraction review page reads its batch head and rows through the entity grid. TableExtractionBatch and TableExtractionRow are registered read only under TableExtraction.View.
+  - The head's five match-status figures are related counts.
+  - The rows keep their order (open first, then by tag), the `-` tag, the `#id` instrument and the confirm and link conditions as computed columns, with the matched equipment's tag as a lookup (a read grant on Equipment).
+  - TablePage.BatchHead and BatchRows are removed.
+
+## 2026-12-04 - SCRUM-1135: the revision choices of the engineering document form run on entity-options with param:documentId (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11 DOC): the revision choice of the engineering document upload form (`eng-doc-form-revisions-opts`) reads DocumentRevision through entity-options. It lists the active revisions of the form's document (`param:documentId`, SCRUM-1191), newest first, under `EngineeringDocuments.Edit`, which a new read grant on DocumentRevision covers.
+
+## 2026-12-04 - SCRUM-1126: Robust DEC B7, the MOC project choices on the generic providers (hamid)
+
+### Changed
+
+- SCRUM-1126: `moc-projects` (the MOC raise and contract create forms) is an `entity-options` source over `Project` (name, active), and `moc-projects-filter` (the MOC list project filter) is an `entity` grid over `Project` (active); the page binds `projectId` and `projectName`. `Project` has no read permission of its own, so the signed-in users who saw the choices still see them.
+
+### Removed
+
+- SCRUM-1126: `MocPage.ProjectChoices`. `MocPage.DisciplineChoices` stays: `Discipline` is read under `DisciplineMaster.View`, and the catalog has no field grant for any signed-in user.
+
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance role choices of the team forms on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-maintenance-roles` (the role choice of the team member add and move forms) reads `MaintenanceRole` through `entity-options` with the related-row label `{Name} ({Discipline.Name})`: active roles by name, as the `Team.MaintenanceRoles` operation listed them.
+- Catalog: `MaintenanceRole` reads Name, DisciplineId and IsActive for `Team.View` (B7 agreed); the discipline's name is already granted for Team.View.
+- The `Team.MaintenanceRoles` operation is removed from `ITeamOperations` and `TeamOperations`.
+
+## 2026-12-04 - SCRUM-1081, SCRUM-1077: Robust DEC B4, the letter choice lists on the generic entity options (hamid)
+
+### Changed
+
+- SCRUM-1081: the letter compose choice lists run on `entity-options`: employees, projects, disciplines, departments and correspondent parties. The routing rule, contact group and register-incoming forms use them too.
+  - Each list is active rows only, ordered as before.
+  - The employees show "{FirstName} {LastName}" through a label template.
+  - Read grants keep the old permission (`Correspondence.Create`):
+    - Employee (FirstName, LastName, IsActive) and Department (Name, IsActive) get grants, agreed with B5;
+    - Discipline already had one;
+    - Project has no permission of its own.
+  - `CorrespondentParty` is a new registered entity, read with `Correspondence.Create` (Name, IsActive).
+  - The operations `LetterCompose.Employees`, `Projects`, `Disciplines`, `Departments` and `Parties` are removed.
+- SCRUM-1077: the department choices of the letter refer and add-recipient forms (`letter-departments-opts`) run on `entity-options`, with a Department read grant under `Correspondence.View`.
+  - The operation `LetterDetail.Departments` stays, because the grid source `letter-departments` still names it.
+- The employee list returns at most 2000 rows, the cap of entity-options. The operation returned up to 3000.
+
+## 2026-12-04 - SCRUM-1065: Robust DEC B9, the MRS import batches and review rows on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1065: `mrs-import-batches` and `mrs-import-batch` are `entity` grids over `MrsImportBatch` (newest first) with the per-status row counts as `counts` over `MrsImportRow`; `mrs-import-rows` is an `entity` grid over `MrsImportRow` with the matched material code as a lookup. Both entities are registered read only with `MrsImport.View`; MaterialItem gains `.ReadFields("MrsImport.View", "MaterialCode")`. The review page filters by `f.mrsImportBatchId=eq:` and the page columns follow the entity keys. The rows grid now pages over every row of a batch (the operation stopped at 5000).
+
+### Removed
+
+- SCRUM-1065: the `MrsImport.Batches`, `MrsImport.Batch` and `MrsImport.Rows` operations and their row records.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace tasks on the generic entity definitions (hamid)
+
+### Changed
+
+- SCRUM-1105: `DisciplineTask` is registered in the entity catalog: read with DisciplineWorkspace.View, created with DisciplineWorkspace.Create and edited with DisciplineWorkspace.Edit, the permissions the task operations checked.
+- `dw-tasks` (the tasks grid of the discipline workspace) reads `DisciplineTask` through the entity grid: active tasks of the discipline (and project, when one is chosen), by due date, with the project name, the responsible "First Last" and the overdue mark as a computed column (not completed and due today or earlier). The page passes `f.disciplineId`, the row key is `disciplineTaskId`, and the due column is a date.
+- `discipline-task-add` runs on entity.create: type "Task" when blank, status Open, creation date now; discipline and title required, as the form asks. `discipline-task-open`, `-in-progress` and `-completed` run on entity.update with a fixed status (completed also stamps the completion date).
+- The `DisciplineWorkspace.Tasks`, `AddTask` and `SetTaskStatus` operations and the `DisciplineTaskRow` record are removed (`IDisciplineWorkspaceService` keeps its methods).
+
+## 2026-12-04 - SCRUM-1128: Robust DEC B7, maintenance plan job plan choices and deactivate on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1128: the job plan choices of the maintenance plan form (`maintenance-plan-job-plans`) are `entity-options` over `JobPlan` (active, by number, label `{JobPlanNumber} - {Title}`), as `MaintenancePlanPage.JobPlanChoices` listed them; `JobPlan` grants JobPlanNumber, Title and IsActive to `MaintenancePlan.Create`.
+- Deactivating a plan (`maintenance-plan-deactivate`) is `entity.delete` with `deactivate: IsActive`, posted from the plans grid with a confirmation (the one-field confirm form is removed); `MaintenancePlan` gets Create/Edit/Delete permissions (MaintenancePlan.Create/Edit/Edit) and writes only IsActive. `MaintenancePlanPage.Deactivate` and `JobPlanChoices` are removed. The success text is fully Persian.
+
+## 2026-12-04 - SCRUM-1191: a page or form parameter in the fixed where of the entity grid and entity-options (hamid)
+
+### Added
+
+- SCRUM-1191 (Robust DEC B11, engine turn E1): the fixed `where` of an entity grid or an entity-options source may name a page or form parameter, `"param:<name>"`, e.g. `{ "DocumentId": "param:documentId" }`.
+  - The grid takes it from the url equality filter of the same name (`f.documentId=eq:7`) and consumes that filter; the options list takes it from the request query (the form field's `optionsArgs`).
+  - A missing or blank parameter reads no row. A parameter may also be an operator's value, an `in`/`notIn` entry, or stand on a path.
+  - Only these two wheres accept it; a row rule refuses it.
+
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard's low-stock and recent-transaction grids on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-low-stock` is an `entity` grid over `MaterialStock`: active rows whose available quantity (on hand - reserved) is at or below the reorder point (a `$expr` where), with the sortable computed column `available` as its default sort and the warehouse code as a lookup. `inventory-recent-transactions` is an `entity` grid over `InventoryTransaction`, newest first, with the material ("code - description") and warehouse lookups and a computed `reference` column. Both keep `MaterialItem.View`. The grids now page over every matching row (the operations stopped at 10 and 15).
+
+### Removed
+
+- SCRUM-1058: the `Inventory.LowStock` and `Inventory.RecentTransactions` operations.
+
+## 2026-12-04 - SCRUM-1075, SCRUM-1174: Robust DEC B4, the delegation revoke on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterDelegation` is a registered entity, owned by the user who gave it (`DelegatorUserId`, no bypass). The action `cartable-delegation-revoke` runs on `entity.update`:
+  - a `compute` step always turns `IsActive` off;
+  - a `default` step stamps `RevokedDate` with `$now`, the server time with its time of day;
+  - a deny rule refuses a revoked delegation with the old text "The delegation was not found." (fa+en);
+  - `map` names IsActive only because entity.update needs a map; whatever is posted for it, the compute step overrides it, and RevokedDate is not mapped, so the client never sets it.
+- The operation `Cartable.RevokeDelegation` is removed. The service method stays, because the cartable service tests use it.
+- SCRUM-1174 (set fixed values and $now on update) is covered by the write transform (SCRUM-1064, SCRUM-1083) without new engine code. `compute` gives no time of day (`today()` is date only), so `$now` comes from a `default` step on the blank RevokedDate.
+
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance group choices of the team forms on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-groups` (the group choice of the team create, sub-team create and node move forms) reads `MaintenanceGroup` through `entity-options` with B9's related-row label `{Name} ({Discipline.Name})`: active groups by name, as the `Team.Groups` operation listed them. The catalog's `Team.View` grants already cover the group's name, discipline key and active flag, and the discipline's name.
+- The `Team.Groups` operation is removed from `ITeamOperations` and `TeamOperations`.
+
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, tender invited vendors on the entity grid; Vendor names readable under Tender.View (hamid)
+
+### Changed
+
+- The invited vendors of a tender (`tender-vendors`) read `TenderInvitedVendor` through the generic entity grid (active invitations, filtered by the tender on the details page) with the vendor name as a lookup; `Tender.View` stays on the data source. `Vendor` gets the read grant `Tender.View` on `Name`, a parity grant: Tender.View users saw these names before (coordinator, 2026-12-04).
+
+## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN vendor choices on entity-options; IRN.Create kept on the choices (hamid)
+
+### Changed
+
+- The IRN vendor choice (`irn-vendors`) reads active vendors by name through `entity-options` under the `IRN.Create` read grant on Vendor, the permission of the old operation. `irn-warehouses` gets `permission: IRN.Create` on the data source, the permission its old operation checked (parity fix of slice 1).
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace project and discipline choices on the entity layer (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-project-options` and `dw-discipline-options` (the discipline task form) read active projects and disciplines through `entity-options`, by name.
+- SCRUM-1105: `dw-projects` and `dw-disciplines` (the filters of the discipline workspace page) read them through the entity grid, active only, by name; the page bindings read `projectId`/`projectName` and `disciplineId`/`name`.
+- Catalog: a `Discipline` read grant of `Name` and `IsActive` for `DisciplineWorkspace.View`, the permission the operations checked. `Project` has no read permission of its own.
+- The `DisciplineWorkspace.Projects` and `DisciplineWorkspace.Disciplines` operations are removed.
+
+## 2026-12-04 - SCRUM-1177: Robust DEC B9 engine turn, computed grid columns and a related-row label placeholder (hamid)
+
+### Added
+
+- SCRUM-1177: the `entity` grid's `computed` columns: an expression of the expression language over the grid's own fields, worked out per row (a failure on a row leaves the cell empty). A `sortable` one must be one the database can run; it is then sorted and filtered like a field, and the default `sort` may name it.
+- SCRUM-1177: an `entity-options` label placeholder may name a property of a related row, one reference away (`"{Name} ({Discipline.Name})"`). The reference's key is read under the entity's rights, the property under the related entity's own rights; a related entity with a row scope is refused when the definition is checked.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan class choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1127: the equipment class choices of the job plan forms (`job-plan-equipment-classes`) are `entity-options` over `EquipmentClass` (active classes by name, label `{Code} {Name}`), as `JobPlanPage.EquipmentClassChoices` listed them. `EquipmentClass` grants Code and IsActive to `JobPlan.View` next to Name (coordinator approval; B6 is closed). `IJobPlanOperations`, `JobPlanOperations` and their registration are removed: every job plan read is a definition now.
+
+## 2026-12-04 - SCRUM-1093: Robust DEC B5, the disciplines grid on the entity grid with its counts (hamid)
+
+### Changed
+
+- SCRUM-1093: `disciplines-grid` (the list and the details page) reads `Discipline` through the entity grid: active first, then by name and code, with the employee and document counts of each discipline (every employee and every document with that discipline, as before).
+- Catalog: `Employee` and `EngineeringDocument` read grants of `DisciplineId` for `DisciplineMaster.View` (coordinator and B11 approved), so a discipline master reader keeps the counts.
+- The `DisciplineMaster.List` operation is no longer exposed to definitions; no definition of the disciplines page calls an operation now.
+
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, maintenance calendar leftovers removed (hamid)
+
+### Removed
+
+- SCRUM-1098: `css/pems-maintenance-calendar.css`, the style sheet of the former MVC calendar view: no view, definition, component or test uses its `pems-cal-*` classes, and the calendar page is the `maintenance-calendar` definition. The comments that still named `MaintenanceCalendarController` (deleted earlier) are corrected, and the known-gaps sheet closes the item B12 left open (SCRUM-1178).
+
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition discipline and engineer choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `mr-disciplines` reads the active disciplines and `mr-engineers` the active employees through `entity-options`, the engineer labelled "{FirstName} {LastName}" with the label template, with `MaterialRequisition.Create`, the permission the operations checked. `Discipline` grants `MaterialRequisition.Create` a read of `Name` and `IsActive`, `Employee` a read of `FirstName`, `LastName` and `IsActive`. Same rows and labels; the options now read by label (the operations gave database order).
+
+### Removed
+
+- SCRUM-1063: the `MaterialRequisition.Disciplines` and `MaterialRequisition.Engineers` operations.
+
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover list, head and history on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1109: `shift-handover-list` (active handovers, newest handover date first, the status filter of the page, item count), `shift-handover-head` and `shift-handover-history` (newest first) are entity grids over `ShiftHandover` and `ShiftHandoverStatusHistory`; the outgoing, incoming and changed-by names are lookups to `Employee` with the label `{FirstName} {LastName}`. The details page filters the history by `shiftHandoverId`.
+- `ShiftHandover` and `ShiftHandoverStatusHistory` are registered read only with `ShiftHandover.View`, the permission the operations checked; the commands stay on the shift handover service.
+- The `ShiftHandoverPage` operations (`IShiftHandoverOperations`, `ShiftHandoverOperations`, their rows and registration) are removed. The history data source's Persian title is translated.
+
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace employee choice on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-employee-options` reads the active employees through `entity-options` with the label `{FirstName} {LastName}`, ordered by first and last name, under a new `Employee` read grant for `DisciplineWorkspace.View` (first name, last name, active), the permission the operation checked.
+- The unused `dw-employees` data source and the `DisciplineWorkspace.Employees` operation are removed.
+
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, purchase order vendor choices on entity-options; PurchaseOrder.Create kept on the choices (hamid)
+
+### Changed
+
+- The purchase order vendor choice (`po-vendors`) reads active vendors by name through `entity-options` under the `PurchaseOrder.Create` read grant on Vendor, the permission of the old operation. `po-projects` gets `permission: PurchaseOrder.Create` on the data source, the permission its old operation checked (parity fix of slice 1).
+
+## 2026-12-04 - SCRUM-1061: Robust DEC B9, material item discipline and vendor choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1061: `material-item-disciplines` reads the active disciplines and `material-item-vendors` every vendor through `entity-options`, ordered by name, with `MaterialItem.View`, the permission the operations checked. `Discipline` grants `MaterialItem.View` a read of `Name` and `IsActive`, `Vendor` a read of `Name`. Same rows, same labels, same order.
+
+### Removed
+
+- SCRUM-1061: the `MaterialItem.Disciplines` and `MaterialItem.Vendors` operations.
+
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover employee choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1109: the people choices of the shift handover form (`shift-handover-employees`) are `entity-options` over `Employee` (the active employees by first name, label `{FirstName} {LastName}`), as `ShiftHandoverPage.EmployeeChoices` listed them; the operation is removed and `ShiftHandoverOperations` no longer takes the database context. Employee FirstName, LastName and IsActive are granted to `ShiftHandover.View` (B11).
+
+## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition stock material choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1062: `store-requisition-materials` (the material choice of the store requisition add-line form) reads the active stock items through `entity-options` over `MaterialItem`, labelled "{MaterialCode} - {Description}" with the label template, ordered by material code, with `StoreRequisition.View`, the permission the `StoreRequisition.StockMaterials` operation checked. `MaterialItem` grants `StoreRequisition.View` a read of `MaterialCode`, `Description`, `IsStockItem` and `IsActive`. The list stops at the provider's 2000-row cap (the operation took 5000).
+
+### Removed
+
+- SCRUM-1062: the `StoreRequisition.StockMaterials` operation.
+
+## 2026-12-04 - SCRUM-1107: Robust DEC B7, crew employee and work order choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1107: the employee choices of the crew member form (`crew-employees`) are `entity-options` over `Employee` (the active employees, label `{FirstName} {LastName}`) and the work order choices of the crew form (`crew-work-orders`) `entity-options` over `WorkOrder` (active and not closed, newest first, label the number), as `CrewAdmin.EmployeeChoices` and `CrewAdmin.WorkOrderChoices` listed them; both operations are removed.
+- `WorkOrder` grants WorkOrderNumber, Status, IsActive and CreatedDate to `Crew.View`, the permission the operation checked (B7 owns the entry).
+
+## 2026-12-04 - SCRUM-1093: Robust DEC B5, discipline writes on the entity actions, normalize kinds and a unique separated list (hamid)
+
+### Added
+
+- SCRUM-1093: `transform` steps of kind `upper`, `lower` and `list` (`separator`, optional `join`) on entity.create and entity.update, next to B2's `default`.
+- SCRUM-1093: a `unique` rule may name a `separator` with one text field and `against` properties: each item of the list must not equal (case ignored) any of those properties of another row, an item of it when the property is the list itself. The database narrows the rows with a contains test, the items are then compared whole.
+
+### Changed
+
+- SCRUM-1093: `disciplines-create`, `disciplines-edit`, `disciplines-activate` and `disciplines-deactivate` run on entity.create / entity.update with the rules of `DisciplineMasterService` as data:
+  - the code and transmittal code in capitals; the import aliases trimmed, each once, joined with ", ";
+  - code and name required; too long, and a transmittal code that is not one letter (`isLetter`), refused with the service's texts (fa+en);
+  - a code or name another discipline uses, and an alias equal to another discipline's code, name or alias, refused (fa+en).
+- The `DisciplineMaster.Create`, `Update` and `SetActive` operations are no longer exposed to definitions; the service keeps them for the REST API and its tests. The list stays an operation until its counts move.
+- `tools/definitions/make_entity_pages.py` no longer generates the disciplines page: its files are edited by hand.
+
+## 2026-12-04 - SCRUM-1059: Robust DEC B9, warehouse intake warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1059: `warehouse-intake-warehouses` (the warehouse choice of the warehouse intake source forms) reads the active warehouses through `entity-options` over `Warehouse`, labelled "{Code} - {Name}" with the label template, ordered by code, with `StoreRequisition.View`, the permission the `WarehouseIntake.Warehouses` operation checked. Same rows, same labels, same order.
+
+### Removed
+
+- SCRUM-1059: the `WarehouseIntake.Warehouses` operation.
+
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, team employee and team node choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-employees` reads the active employees through `entity-options` with the label template `{FirstName} {LastName}`, ordered by first and last name (SCRUM-1054 label template, SCRUM-1181 Team.View grant).
+- SCRUM-1108: `team-team-nodes` reads the active teams through `entity-options` with the label `{Name} ({NodeKind})`, ordered by name, under the Team read permission (Team.View).
+- The `Team.Employees` and `Team.TeamNodes` operations are removed. `team-groups` stays on its operation: its label shows the discipline name of a related row, which a label template cannot read.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan material choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1127: the stock material choices of the job plan material form (`job-plan-materials`) are `entity-options` over `MaterialItem` (active stock items by material code, label `{MaterialCode} {Description}`), as `JobPlanPage.MaterialChoices` listed them; the operation is removed. The equipment class choices stay an operation: their "code name" label reads `EquipmentClass.Code`, which is not granted to `JobPlan.View`.
+
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, tenders, bids and evaluations registered; tender vendor choices on entity-options (hamid)
+
+### Changed
+
+- `Tender`, `TenderInvitedVendor`, `Bid` and `BidEvaluation` are registered in the entity catalog, read only with `Tender.View` (the permission of the TenderPage and TenderDetails reads); requirements texts, submission references and the awarding employee are not readable. The tender vendor choice (`tender-vendor-options`) reads active vendors by name through `entity-options` under the `Tender.Edit` read grant on Vendor, the permission of the old operation.
+
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, the executor filter of the maintenance calendar on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1098: the executor choices of the maintenance calendar filter (`cal-employee-options`) are an entity grid over `Employee` (the active employees, by first then last name) with the label column `fullName` (`{FirstName} {LastName}`), as `WorkOrderPage.CalendarEmployeeOptions` listed them; the page binds `employeeId` and `fullName`. The bar's own "All" choice replaces the operation's "-" row. The operation and its `WorkOrderChoice` record are removed.
+
+## 2026-12-04 - SCRUM-1057: Robust DEC B10, contracts registered; contract documents and NTPs on the entity grid (hamid)
+
+### Changed
+
+- `Contract`, `ContractNTP` and `ContractDocument` are registered in the entity catalog, read only with `Contracts.View` (the permission of the ContractPage list, head, NTP and document operations). The contract documents and NTPs on the contract details page read through the generic entity grid, filtered by the contract, newest first; `Contracts.View` stays on both data sources. `CurrentValue` is not readable (no contract screen under Contracts.View shows it).
+
+## 2026-12-04 - SCRUM-1054: Robust DEC B10 engine turn, label template, entity-options where/orderBy/limit and $user.id (hamid)
+
+### Added
+
+- Label template for `entity-options` and grid `lookups` (`"label": "{Code} - {Name}"`, optional `labelFallback`; an empty placeholder drops itself and its joining text), a composed grid column `"labels": [{ "name", "template" }]` over the grid's own fields, `entity-options` `where` (the grid's fixed where through `EntityFilters`), `orderBy` and `limit` (1 to 2000), and `"$user.id"` (the application user id) in a fixed where next to `$user.employeeId` and `$user.name`. Every property named is validated readable and covered by a read grant (`EntityLabel`, `EntityOptionsProvider`, `EntityGridProvider`, `EntityFilters`, `SignedInUser`).
+
+## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement packages registered; approvals, vendor and discipline choices on the generic entity providers (hamid)
+
+### Changed
+
+- `ProcurementPackage` and `ProcurementApproval` are registered in the entity catalog, read only with `ProcurementPackage.View` (the permission of the list, detail and approvals operations), with the fields those screens show and the procurement report reads. The approval history of a package (`procurement-package-approvals`) reads `ProcurementApproval` through the generic `entity` grid, filtered by the package on the details page (`f.procurementPackageId=eq:`, column `approverName`), newest first as before; its Persian title is now Persian. The vendor choice of the communication form and the discipline choice of the new package form read through `entity-options` under B11's read grants (Vendor under ProcurementPackage.Edit, Discipline under ProcurementPackage.Create); the choices are now ordered by name. Every converted data source keeps the permission its operation checked (`procurement-package-projects` gets `ProcurementPackage.Create` back, which slice 1 left out).
+
+## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager row scope on TaskItem (hamid)
+
+### Changed
+
+- SCRUM-1113: `TaskItem` has a row scope, the rule of `TaskAccess.Visible` (SCRUM-1186 membership rules).
+  - With `Task.View`: a task of a space the user is a member of (an active membership of an active space, or an active space of the user's department, only while the user's employee is active).
+  - Also with `Task.View`: a task the user is assigned, reports, assigned or watches. SystemAdmin gets no task by its role.
+  - A meeting action item (RelatedType "Meeting", no space) stays visible to every signed-in user, so the meeting list counts do not change.
+  - `TaskItem.WorkSpaceId` is now readable only on the rows of that scope. `WorkSpace` is registered above `TaskItem`, as the scope path needs.
+
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, the unused cartable script templates removed (hamid)
+
+### Removed
+
+- SCRUM-1075: the script-template set `CartableSettings` (the `ct-*` and `cs-*` templates) is removed from `PemsScriptTemplates`, the `ScriptTemplateSet` enum and the component manifest.
+  - Nothing renders it: no view names `set="cartable-settings"` and no definition names `cartableSettings`.
+  - Its scripts, `pems-cartable.js` and `pems-cartable-settings.js`, were removed in PR 1008.
+  - This is a parity cleanup with no change in behaviour. The `ct-*` CSS classes in pems-cartable.css stay, because cartable pages still use them.
+
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, the contact group delete on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterContactGroup` is a registered entity.
+  - Every user reads their own groups and the shared ones (no owner).
+  - The action `cartable-group-delete` runs on `entity.delete`, which sets IsActive off.
+  - It deletes the user's own group, or a shared group with `Correspondence.Approve`, never another user's personal group, as `LetterContactService` had it (row scope groups, SCRUM-1182).
+  - An inactive group is refused as "The group was not found." (fa+en).
+- The operation `Cartable.DeleteGroup` is removed. The service method stays, because the cartable service tests use it.
+- The tag delete stays the operation `Cartable.DeleteTag`, because it refuses a tag that still has active child tags, and that check has no generic home.
+
+## 2026-12-04 - SCRUM-1186: row rules take a reference path, a user attribute as the member side and an active employee (hamid)
+
+### Added
+
+- SCRUM-1186 (Robust DEC B11, engine slot 3d): the three row-scope features B5's task manager lists need.
+  - A field-value condition (`s.Where(...)`, SCRUM-1182) may name a field of a parent row through a reference path, e.g. `"WorkSpace.IsActive": true` (SCRUM-1177 grammar). The catalog checks it against the entities registered before this one, and the rows apply it with the entity's own catalog. A related-rows test and a user value are still refused.
+  - A membership rule may compare its member user property with an attribute of the user's employee (`userAttribute`), e.g. the spaces of my department: `Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", where: active, userAttribute: "DepartmentId")`.
+  - `activeEmployee: true` on a membership or attribute rule lets no row through unless the user's employee is active.
+
+## 2026-12-04 - SCRUM-1183: Robust DEC B6, the standard references as the reference-data list standard-reference (hamid)
+
+### Changed
+
+- SCRUM-1183 (Robust DEC B6, seeders): the 20 standard references (ISO, IEC, API, ASME, SAE, ...) ship as rows of `reference-data/core/standard-reference.json` (owner platform, as confirmed in REFERENCE_DATA_OWNERS), keyed by Code. `ReferenceDataCatalog` binds the list to StandardReference, and `StandardReferenceSeeder.SeedAsync` only applies it, so existing rows with the same values are adopted and a row the customer edited is kept. The catalog list test now names all six shipped lists (numbering-scheme was missing since SCRUM-1136), and a new test checks the standard references against the old seeder.
+## 2026-12-04 - SCRUM-1106: Robust DEC B5, the employee choices run on the generic entity providers (hamid)
+
+### Changed
+
+- The department, discipline, vendor, skill, qualification and certification choices of the employee forms read the active rows by name through `entity-options`, and the department and discipline filters of the Employees page through the `entity` grid (active rows, sorted by name). The read rights stay the same: SystemAdmin and EngineeringManager, through SCRUM-1181's role grants. The five unused list data sources are removed. The operations Employee.Departments, Disciplines, Vendors, SkillChoices, QualificationChoices and CertificationChoices are removed; Employee.VacantPositions stays, because its label is built by the organization hierarchy. No screen changes.
+
+## 2026-12-04 - SCRUM-1130: DCC incoming discipline choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11, unit dcc): the discipline choices of the register-incoming form read the active `Discipline` rows through the generic `entity` and `entity-options` providers, with the permission `Correspondence.Create`.
+  - `Discipline` gets the read grant `Correspondence.Create` → `Name`, `IsActive` (B5, the owner, agrees).
+  - The unused `DccIncoming.Disciplines` is removed.
+
+## 2026-12-04 - SCRUM-1079: Robust DEC B4, letters registered on the generic entity layer (hamid)
+
+### Added
+
+- SCRUM-1079: `Letter` is a registered entity, read with `Correspondence.View` through the row rule of `LetterVisibility`:
+  - the author and an approver at any status;
+  - after sending, a Public/Internal letter, or one the user receives or is referred;
+  - `Correspondence.Approve` (and SystemAdmin) reads every letter.
+- Read only. The lists, the lifecycle and compose stay operations for now (U4 to U6). The readable fields are those the letter lists and the correspondence reports (B3) read.
+
+## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager space registered read only (hamid)
+
+### Added
+
+- `WorkSpace` is registered in the entity catalog, read only, with `Task.View` (the permission the task manager reads check) and `IsActive` readable, and `TaskItem.WorkSpaceId` is readable. B11's row rule uses both to require an active space ("WorkSpace.IsActive") for a member's tasks. No screen changes.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan list and head on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1127: `job-plan-list` and `job-plan-head` are entity grids over the newly registered `JobPlan` (read only, `JobPlan.View`, as `JobPlanPage.List` and `Head` checked). The list keeps the active plans by number, with the equipment class name (lookup), the active task count and the active maintenance plan count (counts); the head reads one plan, active or not. Column key `lotoRequired` becomes `lOTORequired` on both pages, the camel case of the property.
+- `EquipmentClass` grants Name to `JobPlan.View` (agreed with B6, the owner; Name only, as the job plan shows today). `MaintenancePlan` is registered with `MaintenancePlan.View` and only JobPlanId and IsActive for now, granted to `JobPlan.View` for the usage count; the maintenance plan unit (SCRUM-1128) adds its fields.
+- Removed: `JobPlanPage.List` and `Head` with `JobPlanRow` and `JobPlanHeadRow`; `JobPlanOperations` no longer takes `IJobPlanService` (its list and detail methods stay, the tests use them). The class and material choices stay until the label template.
+
+## 2026-12-04 - SCRUM-1134: VDR discipline and vendor choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1134 (Robust DEC B11, unit vdr): the discipline and vendor choices of the VDR screens read `Discipline` and `Vendor` through the generic `entity` and `entity-options` providers, with the permission `VDR.View`.
+  - `vdr-disciplines(-opts)` (the submit-review form) list the active disciplines by name.
+  - `vdr-vendors` (the list filter) lists every vendor, inactive ones included, by name, as before. The `vdr` page filter reads `vendorId`/`name`.
+  - Read grants: `Discipline` `VDR.View` → `Name`, `IsActive` (B5 agrees); `Vendor` `VDR.View` → `Name` (B10 agrees).
+  - The unused operations `VdrDetail.Disciplines` and `DocumentPage.VdrVendors` are removed.
+
+## 2026-12-04 - SCRUM-1177: the entity grid's fixed where speaks the shared filter grammar (hamid)
+
+### Added
+
+- SCRUM-1177 (Robust DEC B9, slice 3): the `entity` grid's fixed `where` takes the shared `EntityFilters` forms, not only plain equality.
+  - Operators (`{ "Status": { "notIn": [...] } }`), a field of the parent row (`"Crew.IsActive": true`), the signed-in user's values (`"$user.employeeId"`, `"$user.name"`) and a computed comparison (`"$expr"`).
+  - Checked when the definition loads; applied over the user's readable fields (a path is refused under a read grant, `$expr` reads only granted fields). A plain value stays equality, as before.
+
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, the team filter of the maintenance calendar on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1098: the team choices of the maintenance calendar filter (`cal-team-options`) are an entity grid over `Team` (the active teams, by name), as `WorkOrderPage.CalendarTeamOptions` listed them; the page binds `teamId` and `name`. The bar's own "All" choice replaces the operation's "-" row, as for the status, type and priority filters (slice 1).
+- `Team` also grants IsActive to `WorkOrder.View` next to Name (agreed with B5, the owner), so the active filter reads under the permission the operation checked.
+- Removed: `WorkOrderPage.CalendarTeamOptions` and `ICmmsCalendarService.GetActiveTeamsAsync`, which only it called. The employee filter waits for the "first last" label template.
+
+## 2026-12-04 - SCRUM-1135: engineering document discipline and department choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11, unit eng): the discipline and department choices of the engineering document screens read `Discipline` and `Department` through the generic `entity` and `entity-options` providers, with the permission `EngineeringDocuments.View`.
+  - `eng-docs-disciplines`, `eng-doc-all-disciplines(-opts)` and `eng-doc-departments(-opts)` list the active rows by name. `eng-doc-form-disciplines(-opts)` (the create and edit forms) list every discipline, as before.
+  - The `eng-docs` page filter reads `disciplineId`/`name`.
+  - `Discipline` and `Department` get the read grant `EngineeringDocuments.View` → `Name`, `IsActive` (B5, the owner, agrees).
+  - The unused operations `DocumentPage.EngDocsDisciplines`, `EngDocDetail.AllDisciplines`, `EngDocDetail.Departments` and `EngDocForm.Disciplines` are removed.
+
+## 2026-12-04 - SCRUM-1178: Robust DEC B12 (LIB) 4, unused per-screen CSS and JS deleted (hamid)
+
+### Removed
+
+- Per-screen files nothing loads any more: `css/pems-kpi-dashboard.css`, `css/pems-permission-matrix.css`, `css/pems-part-catalogue.css`, `js/pems-part-catalogue-dedup.js`, `js/pems-maintenance-calendar.js`, `js/pems-task-manager.js`, `js/pems-cartable.js`, `js/pems-cartable-settings.js`, `js/pems-part-catalogue.js` (with the whole `part-catalogue` script-template set: its nine `pc-*`/`pcd-*` templates, the `ScriptTemplateSet.PartCatalogue` value, and the `.pc-lookup-list` skip in `pems-ui.js`), and `js/pdfjs-loader.js` with the vendored `lib/pdfjs` (the PDF previews are the registered `file-preview` component). Only the test rows that read them are dropped; README M-17 checks the file preview now.
+
+## 2026-12-04 - SCRUM-1182: Robust DEC B4, entity row scope groups, conditions and a role bypass (hamid)
+
+### Added
+
+- SCRUM-1182: the row scope of a registered entity (SCRUM-1154, SCRUM-1176) can now group and condition its rules:
+  - `All(...)` (AND) and `Any(...)` (OR inside a group);
+  - `Where(...)`, a field-value condition in the entity layer's where grammar over readable fields;
+  - `Empty(property)`;
+  - `Permission(perm)`, a condition on the user.
+  A part that lets no row through makes its AND group let none through (fail closed). The catalog refuses a condition on a field that is not readable, a path, a user value, an empty group, or a bypass inside a group.
+- A scope may name bypass roles. An entity registered with `Roles(read, ...)` and `Rows(...)` now reads as "read role OR a row rule": the read roles see every row, and the other users see the rows of the scope. An entity with roles and no row scope is unchanged, and write roles still decide every write.
+- Tests mirror the letter visibility case by case, check that a shared row is written only with the permission and never another user's own row, and cover the Employee "my profile" case, the unchanged roles-only entity and the catalog refusals. No definition uses the new rules yet: Letter, contact groups and tags follow in the B4 slices.
+
+## 2026-12-04 - SCRUM-1121: MDB vendor filter on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the vendor filter of the MDB list reads the active `Vendor` rows through the generic `entity` provider.
+  - `mdb-vendors` uses `entity` with the permission `MDB.View`, and the `mdb` page filter reads `vendorId`/`name`.
+  - `Vendor` gets the read grant `MDB.View` → `Name`, `IsActive` (B10, the owner, agrees). A user with MDB.View reads only these fields, just as with the operation today.
+  - The unused `DocumentPage.MdbVendors` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1180: Robust DEC B7, the required materials of a job plan on the generic entity grid (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required materials" table of the job plan page read the material choice list (`job-plan-materials`) since PR 451. It now reads the new entity grid `job-plan-required-materials` over `JobPlanRequiredMaterial`: the material code and description (lookups on `MaterialItem`) and the required quantity, as the page did before PR 451; the remove button posts the row's own key.
+- `MaterialItem` grants MaterialCode, Description, IsStockItem and IsActive to `JobPlan.View` (agreed with B9, the owner), as it does to `IRN.Create`. The material choices of "Add material" stay on their operation until the "code - description" label template lands.
+
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, PurchaseOrder registered for the generic entity providers (hamid)
+
+### Added
+
+- `PurchaseOrder` is registered in the entity catalog, read only with `PurchaseOrder.View` (the permission the PurchaseOrder list and detail operations check): PoNumber, ProjectId, VendorId, ContractId, Description, Value, Currency, Status, IsActive, CreatedDate. Nothing reads it yet; the procurement reports (B3) and the PO list conversion build on it. Writes stay on the PurchaseOrder operations.
+
+## 2026-12-04 - SCRUM-1127, SCRUM-1180: Robust DEC B7, the required skills of a job plan and the skill choices on the generic entity providers (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required skills" table of the job plan page read the skill choice list (`job-plan-skills`, an option list) since the page became a definition (PR 451). It now reads the new entity grid `job-plan-required-skills` over `JobPlanRequiredSkill`, which shows each required skill (its name through a lookup on `Skill`), the minimum proficiency and the planned hours, as the page did before PR 451. The remove button posts the row's own key.
+
+### Changed
+
+- SCRUM-1127: the skill choices of "Add skill" (`job-plan-skills`) are `entity-options` over `Skill` (active ones, by name), read under the `JobPlan.View` grant of SCRUM-1181; the `JobPlanPage.SkillChoices` operation is removed. The materials table and the class and material choices wait: material code and description are not readable under `JobPlan.View` yet, and the "code - description" labels need the label template.
+
+## 2026-12-04 - SCRUM-1115: Robust DEC B5, the task manager's fixed choices are inline fa+en options (hamid)
+
+### Changed
+
+- The task manager's fixed choice lists move into their definitions, with the same values, order and fa+en labels as the resource texts. Priority is in tm-create-item, tm-update-item and the All Work filter. Status category is in tm-add-status, tm-edit-status and the All Work status filter, with its "Any" choice. Link type is in tm-add-link. Member role is in tm-add-member and tm-set-member. The nine data sources that read them through operations are removed (four were used by nobody), and so are the operations TaskManagerPage.PriorityOptions, StatusCategoryOptions, RoleOptions, CategoryOptions and LinkTypeOptions. No screen changes.
+
+## 2026-12-04 - SCRUM-1177: computed comparison in entity filters (hamid)
+
+### Added
+
+- SCRUM-1177 (Robust DEC B9, slice 2): a fixed `where` of the shared `EntityFilters` grammar takes `"$expr"`, an expression that compares fields of the same row (`"OnHandQuantity - ReservedQuantity <= ReorderPoint"`).
+  - It reads the readable properties only, and only the granted ones under a read grant; `"Crew.$expr"` compares fields of the related row.
+  - `CompiledExpression.ToLinq` turns the expression into a query predicate with the answer `Evaluate` gives. A part it cannot run the same way is refused at definition validation (`not-translatable`).
+  - No new function and no grammar change: pems-expr.js and expression-cases.json are untouched. ExpressionLinqTests runs every translatable shared case both ways.
+
+## 2026-12-04 - SCRUM-1181: role read grants and the people grants (hamid)
+
+### Added
+
+- SCRUM-1181 (Robust DEC B11): `.ReadFieldsForRoles(roles, fields...)`, a narrow read grant held through a role. It is for the lists that today check a role rather than a permission.
+- New grants:
+  - `Employee` names (FirstName, LastName, IsActive) under WorkOrder.View, Crew.View, ShiftHandover.View and Team.View;
+  - `Skill` under JobPlan.View (SCRUM-1180);
+  - `MaintenanceGroup` and the `Discipline` name under Team.View;
+  - Name and IsActive of `Discipline`, `Vendor`, `Skill`, `Qualification` and `Certification` for SystemAdmin and EngineeringManager.
+
+## 2026-12-04 - SCRUM-1176: membership row rules for registered entities (hamid)
+
+### Added
+
+- SCRUM-1176 (Robust DEC B11): row-scope rules for membership.
+  - `Member<TMember>(property, memberProperty, memberUser, key, where, sharedWhenEmpty)`: a row is visible when the user has a row in a related table, e.g. a workspace member, a task watcher or a letter approver. The member rows can be limited to an active membership or a role.
+  - `Attribute(property, employeeProperty)`: a row is visible when it matches an attribute of the user's employee, e.g. the department or the discipline.
+  - Both fail closed (no user or no membership: no row), are checked when the catalog is built, and combine with the other rules of a row scope.
+
+## 2026-12-04 - SCRUM-1171: narrow read grants for registered entities (hamid)
+
+### Added
+
+- SCRUM-1171 (Robust DEC B11): `.ReadFields(permission, fields...)` on an entity registration. A user who holds that permission, but not the entity's own read, reads only the named fields and the key.
+  - It applies on every read path of the generic entity layer: grid, counts, lookups, options, record loader, aggregate and filters.
+  - The full read is unchanged. A grant opens no write and never bypasses the row scope.
+  - Registered grants:
+    - `Vendor` (PurchaseOrder.Create, IRN.Create, ProcurementPackage.Edit, Tender.Edit);
+    - `Discipline` (PreProcurement.View, ProcurementPackage.Create, ProcurementPackage.View);
+    - `MaterialItem` (IRN.Create);
+    - `Equipment` and `Team` (WorkOrder.View);
+    - `MaterialRequisition` (PreProcurement.View, ProcurementPackage.Edit).
+  - Under a grant, a fixed `where` "none" test (SCRUM-1051) is refused, because a navigation is never granted.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks, skills and materials added and removed on the generic entity actions (hamid)
+
+### Changed
+
+- SCRUM-1127: `MaintenanceTask` (B7's entry) now also takes writes, and `JobPlanRequiredSkill` and `JobPlanRequiredMaterial` are registered: read with `JobPlan.View`, created, edited and deleted with `JobPlan.Edit`, the permission the `JobPlan.*` operations checked.
+- `job-plan-add-task`, `job-plan-add-skill` and `job-plan-add-material` run `entity.create`; the checks of the service are definition rules in fa+en: the task number is unique among the active tasks of the plan, a skill and a material only once per plan, and the quantity must be greater than zero.
+- `job-plan-remove-task` (`entity.delete` that clears IsActive, as the service did), `job-plan-remove-skill` and `job-plan-remove-material` (`entity.delete`) are row buttons of the job plan page with a confirm; the three id-only remove forms are deleted.
+- `IJobPlanService` loses AddTask, RemoveTask, AddRequiredSkill, RemoveRequiredSkill, AddRequiredMaterial and RemoveRequiredMaterial; the G3 baseline of `JobPlanService.cs` drops from 8 to 3. Create and Update stay on the service (job plan numbering).
+
+## 2026-12-04 - SCRUM-1177: Robust DEC B9, entity filters take a parent property path and the signed-in user's values (hamid)
+
+### Added
+
+- SCRUM-1177: the shared `EntityFilters` grammar takes a path through a reference to a registered entity, such as `"Crew.IsActive": true` on `CrewMember` or `"Crew.Code": { "ne": "C1" }`. The navigation's key must be readable on the entity and the field readable on the related entity; anything else is refused, never ignored.
+- SCRUM-1177: a fixed `where` takes the signed-in user's values `"$user.employeeId"` and `"$user.name"` (plain, `eq` or `ne`). They are resolved on the server by one shared resolver, `SignedInUser`, which the write sources can reuse. They never come from the address, and an address filter only narrows. A user without the value matches nothing (`eq`) or every row (`ne`). `entity-aggregate` passes the signed-in user to its `where` and measure `where`.
+- Tests in `EntityFiltersTests`; two rows in how-to section 4.1.
+
+## 2026-12-04 - SCRUM-1179: plan row for the equipment read permission decision (hamid)
+
+### Added
+
+- SCRUM-1179 (Robust DEC B6 domain decision): plan row 1179. The equipment page reads are open to every signed-in user while the Equipment entity needs Equipment.View; the owner decides which access is meant before the reads move to the generic providers.
+## 2026-12-04 - SCRUM-1172: Robust DEC B12 (LIB) 3b, the contextual help button and drawer are registered components (hamid)
+
+### Changed
+
+- The topbar help button and the help drawer are the registered `help-button` and `help-drawer` components (`<pems-help-button>`, `<pems-help-drawer>`), built from the button frame, icon, offcanvas frame, heading, skeleton and script templates, with fa + en default texts. The markup is the same, so `shared-contextualhelpdrawer.js` is unchanged; the drawer's close button now has a Persian accessible name (it was "Close" in both languages).
+- The sidebar component's node markup moved into render fragments (same output), so the literal-text gate no longer reads its C# as text.
+
+### Removed
+
+- `Views/Shared/_ContextualHelpButton.cshtml` and `_ContextualHelpDrawer.cshtml`; their tests read the components now.
+
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, cartable reminders and routing rules switched, completed and deleted on the generic entity actions (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterReminder` and `LetterRoutingRule` are registered in the entity catalog with an owner rule on `OwnerUserId` (SCRUM-1154): a user reads and writes only their own rows, with no bypass, as the Cartable operations had it.
+- `cartable-reminder-complete` (`entity.toggle` IsDone), `cartable-reminder-delete` (`entity.delete`), `cartable-rule-enable`, `cartable-rule-disable`, `cartable-rule-toggle` (`entity.toggle` IsActive) and `cartable-rule-delete` (`entity.delete`) no longer call operations. Deny rules in fa+en keep the switch one-way: an action that would flip a rule or reminder already in the asked state is refused instead of reversing it. A row of another user is "not found", as before.
+- The operations `Cartable.ToggleRule`, `DeleteRule`, `CompleteReminder` and `DeleteReminder` are removed. The service methods behind them stay, because the cartable service tests use them. Revoking a delegation stays the operation `Cartable.RevokeDelegation` until the engine can set the server time on update (SCRUM-1174, backlog).
+
+## 2026-12-04 - SCRUM-1175: Robust DEC B6, the criticality evidence list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1175 (Robust DEC B6, unit criticality): the evidence tab of the criticality assessment details page reads CriticalityAssessmentEvidence through the generic `entity` grid, filtered by the assessment id and sorted oldest first, instead of `CriticalityAssessment.Evidence`. Access is unchanged (CriticalityAssessment.View). `EvidenceAsync` and its row record are removed. The queue, history, head, dashboard and the workflow commands stay on operations.
+## 2026-12-04 - SCRUM-1051: Robust DEC B10 (E1), the shared entity filters test for rows without related rows (hamid)
+
+### Added
+
+- The fixed `where` grammar of the generic entity providers (`EntityFilters`, SCRUM-1104) takes `"none"` on a list navigation: `"Submissions": { "none": true }` keeps the rows that have no related rows, `{ "none": { ... } }` the rows with no related row that matches the conditions. The related entity must be registered and its conditions use its readable properties only; it is not a grid address operator. With the existing `ne` and `lt $now` operators it covers the vendor's overdue VDR items (open, planned before now, never submitted). Tests in `EntityFiltersTests`, how-to 4.1 row.
+
+## 2026-12-04 - SCRUM-1111: Robust DEC B5, uncalled organization operations unregistered (hamid)
+
+### Removed
+
+- The operation registrations `Organization.UpdateAssignment`, `Organization.EndAssignment` and `OrganizationImport.Validate`: no definition calls them (the assignment edit and end actions use `UpdateAssignmentOfPosition` and `EndAssignmentOfPosition`, and the organization import validates through the platform `ImportPreview.Validate`). The methods stay, since the page services still call them. No screen changes.
+
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, MaterialRequisition registered read only for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `MaterialRequisition` is registered in the entity catalog, read only, with `MaterialRequisition.View`, the permission the material requisition list and detail operations check. No definition uses it yet; the material requisition screens are unchanged.
+
+## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- The warehouse choice of the new IRN form (`irn-warehouses`) reads the active warehouses through the generic `entity-options` provider over `Warehouse` (label `Code`) instead of the `Irn.Warehouses` operation. Same rows and the same order (by code). The other IRN reads and writes wait for the queued engine inputs.
+
+## 2026-12-04 - SCRUM-1170: Robust DEC B6, the asset active switch on entity.toggle (hamid)
+
+### Changed
+
+- SCRUM-1170 (Robust DEC B6, unit asset): the active switch of the asset list uses the generic `entity.toggle` on Asset `IsActive` instead of `Asset.ToggleActive`. Access is unchanged: neither the operation nor the entity checks a permission. `ModifiedBy` is still stamped by the context. `ToggleAssetAsync` is removed from `IAssetRegisterOperations`. The asset list, head, its related lists and the location options stay on operations.
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `mr-projects` (the project choice of the new material requisition form) reads the active projects through `entity-options` over `Project` with `MaterialRequisition.Create`, the permission the `MaterialRequisition.Projects` operation checked. Same rows; the choices are now ordered by name.
+
+### Removed
+
+- SCRUM-1063: the `MaterialRequisition.Projects` operation.
+
+## 2026-12-04 - SCRUM-1165: Robust DEC B12 (LIB) 3a, dead shared partials removed (hamid)
+
+### Removed
+
+- SCRUM-1165: the shared partials nothing renders at run time are deleted: `_BarcodePanel`, `_EquipmentIdentity`, `_RcmErrors`, `_HelpStandardBadges`, `_HelpVisual`, `_HelpNodeTree`, `_PemsResourceHeader`, `_BkChartScripts`, `_BkChartStyles` (pages load the chart bundle with the `script-island` component), the `_PageHeader` and `_Pagination` adapters and the PEMS.UI partials behind them (`_PemsPageHeader`, `_PemsPagination`), with `BarcodePanelViewModel`, `ResourceHeaderViewModel`, `PaginationViewModel`, the types only they used (`PaginationModel`, `PaginationTexts`, `PaginationView`, `PageHeaderModel`, `HelpVisualTreeBuilder`, `HelpNodeTreeItem`). Their golden files and the tests that only checked them are dropped; nothing a user sees changes.
+
+## 2026-12-04 - SCRUM-1154: entity row scope, rules ORed with bypass permissions (hamid)
+
+### Added
+
+- SCRUM-1154 (Robust DEC B4, engine): a registered entity may name ONE row scope, made of rules that are ORed, plus bypass permissions (any one of them lets the user see and write every row).
+  - `Owner("OwnerUserId", "Correspondence.Admin", sharedWhenEmpty: true)` is the short form: one owner rule on the user id that stamps new rows.
+  - `Rows(s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("ReporterEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true).Bypass("A.View", "B.View"))` is the long form: an owner rule per field, each matched by the user id or by the user's employee id.
+  - The scope is applied at one query root, `EntityRows.Of`. It covers:
+    - the `entity` grid, with its counts and lookups;
+    - `entity-options`;
+    - the record loader of the edit forms;
+    - `entity-aggregate`;
+    - the writes by id (`entity.update`, `entity.delete`, `entity.toggle`).
+  - A row outside the scope is "not found", never "forbidden". An unknown user matches no owner rule (fail closed). A row without an owner is shared when its rule says so: everyone reads it, and only the bypass writes it.
+  - `entity.create` stamps the user's id into the stamped owner fields. Only the bypass may name another owner or leave a shared row. `entity.update` refuses to change a stamped owner without the bypass; reassigning through an owner rule that does not stamp is an ordinary write.
+  - A unique rule still compares every row. An entity without a scope is unchanged.
+  - `EntityRowRule` is abstract, so membership rules (B11: the user's disciplines; tm: workspace members, watchers) are more subclasses. `EntityRows.In` builds their "value in the user's list" condition.
+
+## 2026-12-04 - SCRUM-1135: the document tables are registered for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11): the document tables are readable through the generic `entity` provider, read only, each with the permission its operations check today. B3's reports, executive dashboard and home figures use them.
+  - `EngineeringDocument` (EngineeringDocuments.View) adds DocumentNo, Title, Status, CommentStatus, IsActive, CreatedDate, ApprovedDate, PlannedDate and ActualDate.
+  - New registrations:
+    - `DocumentRevision` (EngineeringDocuments.View);
+    - `VDRItem` and `VDRSubmission` (VDR.View);
+    - `DocumentAttachment` (OCRProcessing.View): AIStatus, IntakeStage;
+    - `Transmittal` (Transmittal.View).
+
+## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1062: `store-requisition-warehouses` (the warehouse choice of the new store requisition form) reads the active warehouses through `entity-options` over `Warehouse`, by code, with `StoreRequisition.View`, the permission the `StoreRequisition.Warehouses` operation checked. Same rows, same order.
+
+### Removed
+
+- SCRUM-1062: the `StoreRequisition.Warehouses` operation.
+
+## 2026-12-04 - SCRUM-1169: Robust DEC B6, the mechanical equipment active switch on entity.toggle (hamid)
+
+### Changed
+
+- SCRUM-1169 (Robust DEC B6, unit mechanical): the active switch of the mechanical equipment list uses the generic `entity.toggle` on MechanicalEquipment `IsActive` instead of `MechanicalEquipment.ToggleActive`. Access is unchanged: neither the operation nor the entity checks a permission. `ToggleActiveAsync` is removed, and the classification commands return `Mech_Err_*` resource keys in fa and en. Counts, head, the rotating and static lists, and the classification stay on the operation.
+## 2026-12-04 - SCRUM-1061: Robust DEC B9, material category, unit and warehouse choices on the generic providers (hamid)
+
+### Changed
+
+- SCRUM-1061: the category, unit and warehouse choices of the material item and stock forms (`material-item-categories`, `material-item-uoms`, `material-item-warehouses`) read `entity-options` over `MaterialCategory` (by name), `MaterialUOM` (by code) and `Warehouse` (by code), active only. The category filter of the material list (`material-item-categories-filter`) reads the `entity` grid over `MaterialCategory`; the page binding reads `materialCategoryId`/`name`. Each keeps the permission the operations checked (`MaterialItem.View`). Same rows, same order.
+
+### Removed
+
+- SCRUM-1061: the `MaterialItem.Categories`, `MaterialItem.Uoms` and `MaterialItem.Warehouses` operations.
+
+## 2026-12-04 - SCRUM-1135: engineering project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11, unit eng): the project choices of the engineering screens read `Project` through the generic providers.
+  - `eng-dash-projects` (the engineering dashboard filter) uses `entity`, active projects sorted by name. Its operation checked no permission, and neither does `Project`. The `engineering-dashboard` page filter reads `projectId`/`projectName`.
+  - `eng-doc-form-projects` uses `entity` and `eng-doc-form-projects-opts` (create and edit engineering document forms) uses `entity-options`. Both list all projects, as before, with the permission `EngineeringDocuments.View`.
+  - The unused `EngineeringDashboard.Projects` and `EngDocForm.Projects` are removed from their interfaces and services.
+
+## 2026-12-04 - SCRUM-1156: Robust DEC B6, instrument passport lists and the active switch on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1156 (Robust DEC B6, unit instrument): the instrument passport reads its alarms, control loop and IO points through the generic `entity` grid instead of `InstrumentOperations`:
+  - The three lists read Alarm, ControlLoop and IOPoint where `IsActive`. The passport page filters them by `f.instrumentId`, and its id fields and column keys follow the entity keys (`alarmId`, `loopId`, `iOPointId`, `iOType`, `pLCName`).
+  - The active switch on the instruments list uses `entity.toggle` on Instrument `IsActive`. Access is unchanged: neither the operation nor the entity checks a permission.
+  - `AlarmsAsync`, `ControlLoopAsync`, `IoPointsAsync` and `ToggleActiveAsync` and their row records are removed.
+  - The kept commands return `Inst_Err_*` resource keys in fa and en.
+  - Calibrations, cause and effect, head, counts, list, the add commands, raise work request and generate calibration work order stay on operations. The engine gaps are tracked in SCRUM-1155.
+## 2026-12-04 - SCRUM-1134: VDR project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1134 (Robust DEC B11, unit vdr): the project choices of the VDR screens read `Project` through the generic providers.
+  - `vdr-projects` (the VDR list filter) uses `entity` sorted by name, all projects as before, with the permission `VDR.View`. The `vdr` page filter reads `projectId`/`projectName`.
+  - `vdr-import-project-options` uses `entity` and `vdr-import-project-options-opts` uses `entity-options`, active projects, with the permission `VDR.View`.
+  - `vdr-project-options` (new VDR form) uses `entity-options`, active projects. Its operation checked no permission, and neither does `Project`.
+  - The unused `DocumentPage.VdrProjects`, `DocImportPage.VdrProjectOptions` (with its private `ProjectsAsync` helper) and `MdbOptions.Projects` are removed.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, WorkOrder and MaintenanceSpareUsage registered for the generic entity provider (hamid)
+
+### Added
+
+- SCRUM-1129: `WorkOrder` and `MaintenanceSpareUsage` are registered for the generic entity provider, read only, with `WorkOrder.View` (the permission of the WorkOrderPage, WorkOrderDetail and CmmsOperations reads). Every scalar column of the domain is readable; the writes stay on the work order lifecycle service. No definition or table changes.
+- Plan row 1164: the engine gap of an `entity.update` step that exposes the row before the change to later steps (status history rows).
+
+## 2026-12-04 - SCRUM-1133: document upload project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1133 (Robust DEC B11, unit document): `document-upload-projects-opts` (the document upload form) and `document-upload-projects` read the active `Project` rows through `entity-options` and `entity`.
+  - Access is unchanged: neither the operation nor `Project` names a permission.
+  - One visible difference: the form options are now sorted by name.
+  - `DocumentPage.UploadProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1131: MDR import project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1131 (Robust DEC B11, unit mdr): `mdr-import-project-options-opts` (the upload, rematch and fix-statuses forms) and `mdr-import-project-options` read the active `Project` rows, sorted by name, through `entity-options` and `entity`.
+  - Both keep the operation's permission `MDRImport.View`.
+  - `DocImportPage.MdrProjectOptions` is removed from `IDocImportPagesOperations` and `DocImportPagesOperations`.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1127: `job-plan-tasks` (the tasks on the job plan details page) is an entity grid over `MaintenanceTasks` (active tasks, by task number), filtered by the page on `jobPlanId`, instead of the `JobPlanPage.Tasks` operation. Same rows and columns. `MaintenanceTask` is registered read only with `JobPlan.View`.
+
+### Removed
+
+- SCRUM-1127: the `JobPlanPage.Tasks` operation and the uncalled `JobPlanPage.Skills` and `JobPlanPage.Materials` (listed as uncalled by the SCRUM-1097 inventory), with their row records.
+
+## 2026-12-04 - SCRUM-1060: Robust DEC B9, intake project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1060: `intake-projects` (the project choice of the intake route form) reads the active projects through `entity-options` over `Project` instead of the `Intake.Projects` operation. The operation checked no permission, and neither does `Project`. Same rows; the choices are now ordered by name.
+
+### Removed
+
+- SCRUM-1060: the `Intake.Projects` operation.
+
+## 2026-12-04 - SCRUM-1130: DCC incoming project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11, unit dcc): `dcc-incoming-projects-opts` (the register-incoming form) and `dcc-incoming-projects` read the active `Project` rows, sorted by name, through `entity-options` and `entity`.
+  - Both keep the operation's permission `Correspondence.Create` on the data source.
+  - `DccIncoming.Projects` is removed from `IDccIncomingOperations` and `DccIncomingOperations`.
+
+## 2026-12-04 - SCRUM-1142: Robust DEC B12 (G10), the sidebar is a registered component (hamid)
+
+### Changed
+
+- SCRUM-1142: the layout draws the sidebar with the registered `sidebar` component (`<pems-sidebar>`), fed by the sidebar builder from the menu definitions. The markup (sections, subheadings, links, icons, badges, active item, collapse) is the one of the former data-driven view; its script moved to `PEMS.UI/wwwroot/pems-sidebar.js`.
+- SCRUM-1142: the 834-line legacy `_SidebarMenu.cshtml`, `_DynamicSidebarMenu.cshtml` and the `Features:DynamicSidebar:Enabled` flag are removed; the start-up sync and the navigation menu page always run.
+- SCRUM-1142: a menu item takes `"hidden": true`, which inserts it switched off on its first sync (the administrator owns it after that). The eight module menus ship their root section hidden, so the sidebar looks as before; showing them is owner decision SCRUM-1143.
+
+## 2026-12-04 - SCRUM-1107: Robust DEC B7, the crew role choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1107: `crew-roles` (the role choice of the add-member form) reads the active maintenance roles through `entity-options` over `MaintenanceRole` instead of the `CrewAdmin.RoleChoices` operation. Same rows; the choices are now ordered by name. `MaintenanceRole` is registered read only with `Crew.View`, the permission the operation checked.
+- Plan rows 1152 and 1153: two engine gaps found by B7 (a step that inserts one child row per matching row of other entities; a grid column that joins child rows into one text).
+
+### Removed
+
+- SCRUM-1107: the `CrewAdmin.RoleChoices` operation.
+
+## 2026-12-04 - SCRUM-1121: MDB project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the project choices of the MDB screens read the active `Project` rows through the generic providers.
+  - `mdb-project-options` (new MDB form) uses `entity-options`. Its operation checked no permission, and neither does `Project`.
+  - `mdb-projects` (the list filter) uses `entity` with the permission `MDB.View`. The `mdb` page filter reads `projectId`/`projectName`.
+  - The unused `DocumentPage.MdbProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, inventory ledger warehouse filter on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-warehouses-filter` (the warehouse filter of the transaction ledger) reads the active warehouses through the generic `entity` grid over `Warehouse`, by code, instead of the `Inventory.Warehouses` operation; the unused `inventory-warehouses` options source and the operation are removed. `MaterialStock` and `InventoryTransaction` are registered read only with `MaterialItem.View` for the next inventory and material slices. The dashboard counts, low stock, recent transactions and the ledger rows stay on `InventoryOperations` until the generic inputs they need exist (conditional counts, computed comparison, label template, computed columns).
+
+## 2026-12-04 - SCRUM-1068: letter templates on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1068 (Robust DEC B4, approach (a)): the letter template list, the edit form, the save and the activate/deactivate switch run on the generic `entity` grid and the `entity.create`/`entity.update`/`entity.toggle` handlers over the existing `LetterTemplates` table (entity `LetterTemplate`, Correspondence.Approve as before). The save rules of `LetterTemplateService` are definition `required`, `unique` (name per letter type) and `deny` rules with fa+en messages. A new template opens `/f/letter-template-create`; the old `LetterTemplate/Edit` address goes there. The status column reads `isActive`. The token check (`LetterTemplatePage.CheckTokens`, run as the handlers' `validate`) and the sample preview stay operations: no generic input expresses them yet. `LetterTemplateSeeder` stays: a reference-data binding needs a stable key the table does not have.
+
+## 2026-12-04 - SCRUM-1119: transmittal project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1119 (Robust DEC B11, unit transmittal): `transmittal-projects-opts` (the new transmittal form) and `transmittal-projects` read the active `Project` rows through `entity-options` and `entity`, instead of `DocumentPage.TransmittalProjects`.
+  - Both keep the permission the operation checked (`Transmittal.Create`) on the data source.
+  - One visible difference: the form options are now sorted by name.
+  - The unused operation is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1099: G3 baseline lowered (hamid)
+
+### Changed
+
+- SCRUM-1099: `tools/module-guard/g3-baseline.json` is lowered with `g3_literals.py --update` on main. The help seeders that left code (`HelpContentSeeder`, `HelpVisualSeeder`) or kept only standard records (`HelpKnowledgeSeeder`) drop out, so the baseline goes from 2,587 to 1,645 Persian-only literals in 212 files. On a conflict in this file, take main's version and rerun `--update`.
+
+## 2026-12-04 - SCRUM-1144: Robust DEC B6, maintenance master data on the generic entity providers and handlers (hamid)
+
+### Changed
+
+- SCRUM-1144 (Robust DEC B6, unit mmd): the maintenance master data page reads and writes its reference tables through the generic engines instead of `MaintenanceMasterDataOperations`:
+  - Nine creates (group, skill, qualification, certification, maintenance type, strategy type, equipment class, standard reference, condition priority mapping) use `entity.create`. The required fields, defaults and duplicate rules are the same. The duplicate checks now ignore case.
+  - Fifteen toggles use `entity.toggle`, and the condition priority update uses `entity.update`.
+  - Nine grids use `entity` and five choice lists use `entity-options`. Joined columns are now separate lookup and field columns. Choice labels are a single property: groups show the name, standards and profiles show the code.
+  - All titles, labels and messages are fa+en.
+  - The unused methods are removed from the service and `IMaintenanceMasterDataOperations`. The remaining operations return resource keys (`Mmd_Err_*`) in fa and en.
+  - Kept on operations until the engines can do them: the lists that join a table under another permission, create sub-group, move group, create maintenance activity, create evaluation profile and add evaluation limit.
+## 2026-12-04 - SCRUM-1093: discipline fields for the generic entity layer, isLetter in the expression language (hamid)
+
+### Added
+
+- SCRUM-1093 (Robust DEC B5): the expression language has `isLetter(text)`. It is true when the text is not empty and every code point is a letter, in any script. It is the same on the server (`Expression.cs`) and in the browser (`pems-expr.js`), and is proven by nine shared cases in `tools/js-tests/expression-cases.json`. The discipline definitions use it for the one-letter transmittal code.
+
+### Changed
+
+- SCRUM-1093: the `Discipline` registration also writes `IsActive` (activate and deactivate through `entity.toggle`) and `CreatedDate` (set by `entity.create`). `EngineeringDocument` also reads `DisciplineId`, for the documents count of the discipline list. No existing definition changes yet.
+
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, the carried items of a shift handover on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1109: `shift-handover-items` (the carried items on the shift handover details page) is an entity grid over `ShiftHandoverItems`, filtered by the page on `shiftHandoverId`, instead of the `ShiftHandoverPage.Items` operation. Same rows and columns, in the same order (by item id). `ShiftHandoverItem` is registered read only with `ShiftHandover.View`. The fa title of the data source is now Persian.
+
+### Removed
+
+- SCRUM-1109: the `ShiftHandoverPage.Items` operation and its `ShiftHandoverItemRow`.
+
+## 2026-12-04 - SCRUM-1148: the service inventory counts operation calls nested in wrappers (hamid)
+
+### Fixed
+
+- SCRUM-1148: `tools/definition-audit/service_inventory.py` now counts every object with a plain `model` and `action` name as an operation call, wherever it is nested. That covers the datasets of the pdf provider and an operation `precondition`; bindings such as `"field:model"` are not counted. `Barcode.LabelPdf`, `Barcode.LabelSheet`, `LetterPdf.Record`, `PartCatalogueRequest.PrintRecord` and `Licence.BuildEntitled` were wrongly listed as called by no definition. The snapshot in `docs/audit-snapshots/SCRUM-1097/` is regenerated on today's main: 1,788 of 5,286 definitions call one of 1,572 operations, and 19 operations are called by none.
+
+## 2026-12-04 - SCRUM-1118: technical query project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1118 (Robust DEC B11, unit tq): the project choices of the technical queries now read `Project` through the generic providers instead of `TechnicalQueryPage.ProjectChoices`:
+  - `tq-projects`, the raise form's options, uses `entity-options` on active projects.
+  - `tq-projects-filter`, the list page's project filter, uses `entity` with `where IsActive`. The page filter reads `projectId`/`projectName`.
+  - Access is unchanged: the operation checked no permission, and neither does `Project`.
+  - One visible difference: the form options are now sorted by name.
+  - The unused `ProjectChoicesAsync` is removed from `ITechnicalQueryOperations` and `TechnicalQueryOperations`.
+
+## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement package project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- The project choice of the new procurement package form (`procurement-package-projects`) reads the active projects through the generic `entity-options` provider over `Project` instead of the `ProcurementPackage.Projects` operation. Same rows (active projects, id and name); the choices are now ordered by name. The other procurement reads and writes wait for the queued engine inputs.
+
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, PO project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1052: `po-projects` (the project choice of the new purchase order form) reads the active projects through `entity-options` over `Project` instead of the `PurchaseOrder.Projects` operation. Same rows; the choices are now ordered by name. The other PO reads and writes wait for the generic engine inputs (vendor read grant, label template, conditional counts) and stay on their operations until then.
+
+## 2026-12-04 - SCRUM-1100: meetings on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1100: the meeting list and head are entity grids over `Meetings`, with the project name as a lookup and the attendee and action-item counts as counts. Scheduling a meeting, updating its minutes, adding an attendee and marking attendance are `entity.create` and `entity.update`. The minutes form loads its row from the entity catalog. `Meeting`, `MeetingAttendee` and `TaskItem` (read only) are registered with no permission, as before. The attendees list and the action items stay operations: the attendee name is an employee name that every signed-in user saw, and adding an action item notifies the assignee.
+
+### Removed
+
+- SCRUM-1100: `IMeetingService`, `MeetingService` and `MeetingDtos`.
+
+## 2026-12-04 - SCRUM-1114: Robust DEC B12 (G10), the sidebar is a menu definition (hamid)
+
+### Changed
+
+- SCRUM-1114: the 122 sidebar items (105 links, 9 sections, 8 subheadings) ship as the menu definition `menu/core/sidebar-menu.json` with the same keys, order, titleKey, icon, rule, target, badge and active matching; `NavigationMenuDefaults.All` reads it instead of listing the items in C#. The start-up sync feeds the published menu definitions only.
+- SCRUM-1114: the visibility catalogue of the navigation visibility page (12 modules, 26 CmmsIntegration items with their permission resource, label, order and the Maintenance Planning subgroup) is the `visibility` block of the same definition; `NavigationCatalog` keeps its members and reads it.
+- SCRUM-1114: the `menu` kind takes `activeControllers` and `activeArea` on an item and an optional `visibility` block; existing menu definitions are unchanged.
+
+## 2026-12-04 - SCRUM-1108: Team registered for the generic entity provider (hamid)
+
+### Added
+
+- SCRUM-1108 (Robust DEC B5): `Team` is registered in `EntityCatalogDefaults` with the permissions the Team operations check (read `Team.View`, create `Team.Create`, edit `Team.Edit`). Its readable fields are Code, Name, MaintenanceGroupId, SupervisorEmployeeId, Shift, ParentTeamId, NodeKind, IsActive and CreatedDate. Nothing is writable yet. Definitions may now read teams with `entity` and `entity-options` (for example a team choice), and no existing definition changes.
+
+## 2026-12-04 - SCRUM-1099: G3 ratchet on Persian-only C# literals (hamid)
+
+### Added
+
+- SCRUM-1099: `tools/module-guard/g3_literals.py` runs in the module-guard workflow. It counts, per product C# file (tests, EF migrations and generated files excluded), the string literals that hold Persian letters and are not paired with English. A pair is a `"fa"` key, a `TranslatableText`, a `xFa =` twin, or an English literal on the same line. The check fails when a file goes above its row in `tools/module-guard/g3-baseline.json`: 2,587 literals in 215 files today. `--update` only lowers the baseline, and `--report` lists the files.
+
+## 2026-12-04 - SCRUM-1097: Robust DEC service-method inventory per family (hamid)
+
+### Added
+
+- SCRUM-1097: `tools/definition-audit/service_inventory.py` lists, for each definition family, the definitions that still call a hand-written operation (G1), the `[PemsOperation]` methods they call with their interface and implementing classes, the DbSets those classes touch, and the candidate seeders. It also lists the operations no definition calls. It reads the working tree, or a git ref with `--ref` (so it works in a sparse checkout). The snapshot is `docs/audit-snapshots/SCRUM-1097/`: 1,795 of 5,197 definitions call one of 1,581 operations, and 23 operations are called by none.
+
+## 2026-12-04 - SCRUM-1096: Robust DEC approach (a) conversion recipe (hamid)
+
+### Added
+
+- SCRUM-1096: `docs/how-to/build-a-module-as-data.md` section 5 explains how to convert a legacy family to Robust DEC with approach (a). The reads and writes move from hand-written operations to the generic `entity` providers and `entity.*` handlers over the same tables. Rules move into the definitions, texts are fa+en, the service and its seeders are removed, and engine gaps get their own issues. The `meeting` pilot is the worked example.
+## 2026-12-04 - SCRUM-1095: Robust DEC B6, the equipment and asset entities for the generic provider (hamid)
+
+### Changed
+
+- SCRUM-1095: the entity catalog reads every scalar column of `Equipment` and registers the maintenance master data tables (equipment classes, maintenance types, strategy types, activities, failure modes, PM templates, standard references, certifications, evaluation profiles and limits, condition priorities) with the MaintenanceMasterData permissions, and the instrument alarms, calibrations, cause and effect rows, control loops, I/O points, barcodes, criticality assessments, their evidence and the equipment criticality as read-only entities with the view permission of their operations. No definition or table changes.
+
+## 2026-12-03 - SCRUM-1039 to 1042: Robust DEC batch B0 (hamid)
+
+### Changed
+
+- SCRUM-1039: a reference list that writes into another module's record type (its key does not start with that record type's module prefix) is applied after that module's lists. The ERM indicator rows ship as `erm-risk-indicators`, so switching `erm` off hides them. The maturity criteria lists of corp-strategy and erm now also apply after the `maturity-*` lists.
+- SCRUM-1040: outside the Development environment the start refuses `Definitions:Ownership:{kind}=files` and names the kinds (fa and en); hot reload from files stays a development tool.
+
+### Removed
+
+- SCRUM-1041: 40 per-screen scripts and styles that no view, component, definition, C# file or test loads any more: 28 under `js/views` and 12 under `css/` and `js/`, left over from the converted letter, equipment, work order, warehouse, team, DCC and admin screens.
+- SCRUM-1042: the stray `WebApplication1/` Razor Pages template (not in the solution). `legacy-trash/` stays as retired reference material.
+
+## 2026-12-03 - SCRUM-1037: the definition kind harness knows the module kind (hamid)
+
+### Fixed
+
+- `DefinitionKindHarnessTests` maps `ModuleDefinitionKind` to `module`; its sample is the shipped `module/core` definitions.
+
+## 2026-12-03 - SCRUM-1036: the org chart test follows the d3 rebuild (hamid)
+
+### Fixed
+
+- `OrgChartTests` expects the chained `.exportImg({ full: true })` and `.exportSvg()` of the d3 org chart.
+
+## 2026-12-03 - SCRUM-1035: the layered diagram passes the literal-text gate (hamid)
+
+### Fixed
+
+- `PemsLayeredDiagram` keeps its C# in `@code` helpers (`Title`, `Targets`, `ToneOf`, `FirstLineY`, `Shape`), so the ADR-0008 literal-text gate passes; the drawn diagram does not change.
+
+## 2026-12-03 - SCRUM-1025: two tests follow the `variant` rename (hamid)
+
+### Fixed
+
+- `FormEngineTests` sets `FormDefinition.Variant` and expects the error at `/variant`, so `PEMS.Tests` builds again; `DataGridTests` looks for `kpiVariant` and `VARIANTS` in the grid script.
+
+## 2026-12-03 - SCRUM-1024: the component look input is `variant`, base variant `default` (hamid)
+
+### Changed
+
+- Typed Baseline: the look input every component and form takes is `variant` (was `type`), written as `data-pems-variant`; `variant: "default"`, or no variant, is the baseline look byte for byte.
+- Data grid, matrix, stepper (`StepperVariants`), content blocks and form definitions name their look property `Variant`; the grid script maps `VARIANTS`, the CSS scopes by `[data-pems-variant]`.
+- Every page definition, region tab group and the entity-list / entity-matrix component definitions write `variant`.
+- A definition written before the rename keeps its look: a look `type` on a component that gives `type` no meaning of its own (not a button) is read as `variant`.
+- Guideline 02 section 1, chapter 7, AGENTS.md and the rebaselining skill say `variant`; a rebaselining look gap is closed by a variant.
+
+## 2026-12-03 - SCRUM-1021: the Typed Baseline final build is green
+
+### Fixed
+
+- Two UI test files compile again (string literals with real line breaks, a raw string with too few `$`).
+- The chat panel and rich-text merge fields keep Persian text readable in their JSON (relaxed encoder, as `PemsJson`).
+- No literal text in components: matrix toggles, button runs and the side navigation compute in `@code`; the grid pager and dialog close labels are fa/en texts.
+- The data grid stylesheet uses theme tokens only; the grid no longer falls back to a browser `confirm`.
+- The day-labour request grid lists the `description` field it searches, so every shipped definition loads again.
+
+## 2026-12-03 - SCRUM-947: a suggestion on the first line of a text area
+
+### Added
+
+- `suggest.firstLine: true` lets a suggestion sit on a text area (one without item rows): only its first line is the typed text (`{value}`), and only a change of that line asks again (the baseline part request read its free text from the first line of the attributes). Other suggestions are unchanged.
+
+## 2026-12-03 - SCRUM-1016: an organization chart from rows
+
+### Added
+
+- The registered `pems-org-chart` component now uses the vendored MIT `d3-org-chart` runtime for both team and flat `rows` data. Its generic `presentation` input exposes layout direction, compact layout, initial expansion, paging, search/highlight/centering, pan/zoom/fit, expand/collapse, fullscreen, SVG/image export and non-hierarchical connections; it remains read-only. An empty row subtitle shows the vacant badge, and `treeUrl` remains optional for rows.
+
+## 2026-12-03 - SCRUM-1015: form sections as tabs
+
+### Added
+
+- A form section may say `"presentation": "tab"`: consecutive tab sections share one tab strip, one tab per section titled by the section title (the baseline help article forms had English and Persian tabs). The tab with the first field error opens, and a required field in a closed tab opens its tab when the form is sent. Plain and card sections render as before.
+
+## 2026-12-03 - SCRUM-947: row details in a list
+
+### Added
+
+- A data grid input `rowDetail` (`key`, `column`, `columns`, `toggleLabel`): each row with items in the array value `key` gets a count button that opens and closes a small table of those items under the row (the baseline MRS import review showed the original Excel headers this way). Without it a grid draws as before.
+
+## 2026-12-03 - SCRUM-893: a form that saves each change
+
+### Added
+
+- `autoSave.onChange: true` also saves a form shortly after each change, not only every `seconds` (the baseline permission matrix saved each tick at once); a change made during a save is saved right after it. Without it a form saves as before.
+
+## 2026-12-03 - SCRUM-947: a suggestion and a check under a field
+
+### Added
+
+- A text field may declare `suggest` (`source`, `fill`, `labelField`, `ambiguous`): once the user stops typing it reads a local `/d/` source (`{value}` the text, `{name}` another field) and fills the fields named in `fill` from the one item found, or lists several as candidates to pick under the "ambiguous" note (the baseline technical-class suggestion). A late answer for older text is dropped.
+- A text, number, date or select field may declare `check` (`source`, `columns`, `toneField`, `tones`, `found`, `empty`): a read-only result under the field, the items found as lines in the tone of their value, refreshed when the field or a field named in the source changes (the baseline duplicate, part-number and manufacturer checks and the part-number format preview). It never writes a value. A field without either is unchanged.
+
+## 2026-12-03 - SCRUM-845: personal settings of a list and a reading pane
+
+### Added
+
+- A `data-grid` may declare `settings`: a Settings button whose panel lets each user choose the reading pane (`off`, or `side`: a row opens beside the list, the page of `previewUrl` or the row's own view link, following the keyboard cursor), "mark as read when opened" (the post row action `markReadAction` runs quietly and the row loses its emphasis), "ask before deleting" (the confirmation of the row and bulk action `confirmAction`), page size (`pageSizes`), density, keyboard shortcuts on or off, and the chosen and frozen columns. The choices are kept per user in the browser and, with a `viewsKey`, in the saved views store on the server (`{viewsKey}.settings`), so they follow the user (the baseline letters settings). A grid without `settings` is unchanged.
+
+## 2026-12-03 - SCRUM-890: data-view flags and a week of lanes
+
+### Added
+
+- A `data-view` may name `fields.flags` and list `flags` (`value`, `label`, `tone`, `dayCount`): a card or calendar chip whose row carries a flag (overdue, conflict) shows it as a mark in its tone, and each calendar day shows counts such as "2 Overdue" (the baseline maintenance calendar).
+- `lanes: true` shows the week and day calendar as lanes (the `group` field; order from `groups` or `groupsUrl`) across the days; dragging a chip to another cell, or Alt+arrows (left/right a day, up/down a lane), posts `{ id, date, to }` with the `moveFields`. The month grid is unchanged; without flags or lanes the configuration is unchanged.
+
+## 2026-12-03 - SCRUM-845: a template picker that reopens the form
+
+### Added
+
+- A select field with `reload: true` opens the form again with the chosen value in its address (`?{name}={value}`), so the form's load and pre-fill read it (the baseline compose "template" picker). The value is not handed to the action. A form without other changes leaves without the leave warning.
+
+## 2026-12-03 - SCRUM-996: item rows for a textarea field
+
+### Added
+
+- A `textArea` field may declare `itemRows`: its lines are edited as a table of rows with Add item and Remove (the baseline MR item rows). Columns are `text`, `number` or `lookup`; a lookup column suggests the items of a local `/d/` data source for the typed text (`{q}`), keeps a value that is not an item and marks it "not catalogued", and fills the empty columns named in `fill` when an item is chosen. The post is unchanged (one line per row, values joined by ` | `), and without script the textarea stays. Without `itemRows` the field is unchanged.
+
+### Changed
+
+- The form side panel (SCRUM-995) also fills the panes of a form opened later in the shared form dialog.
+
+## 2026-12-03 - SCRUM-995: a form side panel and "save and next"
+
+### Added
+
+- A form definition may declare `panels`: tabs beside the fields, each bound to one field. A `files` panel previews the files chosen in a file field (pdf and images in the browser, nothing uploaded before the post); a `rows` panel lists the rows of a `/d/` data source for the field's value (`{value}`), each a link when `href` is given. `panelsRegion` puts the tabs in a region of the form layout (the side column); without it they follow the fields. Without panels the form is unchanged.
+- A submit action with `next` opens the empty form again after it succeeded (the baseline "Register and next"); `keep` names the fields whose values fill the next form (the baseline "keep the sender").
+
+## 2026-12-03 - SCRUM-889: a KPI tile that opens its rows
+
+### Added
+
+- A `kpi-tile` with `items` opens a list of those rows under it when clicked (the baseline "vendors at risk" chip); a page fills the rows from a data source with the `navItems` binding. Without items the tile is unchanged.
+
+## 2026-12-03 - SCRUM-889: conversation Expand all and Collapse all
+
+### Added
+
+- A comments thread with `collapsible: true` folds every message to its head line (open at first) and has Expand all and Collapse all above it, as the baseline conversation view. The buttons are a new generic page action, `open-all`, that opens or closes the folded parts it names.
+
+## 2026-12-03 - SCRUM-944: the report switch marks the current report
+
+### Changed
+
+- In `content-blocks` with `type: "buttons"`, the button of the current page is primary and the others outline, as the baseline report switch; when no button is the current page, the first is primary.
+
+## 2026-12-03 - SCRUM-944: tile grids by row, notices by record, entity fields for reports
+
+### Changed
+
+- A page part with both `each` and `col` puts every row in its own column (and its own card), so repeated tiles form a grid as at the baseline.
+- A record binding without `map` gives the row to the part only when the component takes `values` (the record view); a content block shown by `showWhen` no longer fails.
+
+### Added
+
+- Definitions may read the Forwarded time of a security event, whether a storage route is active, and the project of an engineering document (for the Documents count of a project), with the permissions of their lists.
+
+## 2026-12-03 - SCRUM-889: card tab links, link buttons, record notices and empty fields
+
+### Added
+
+- A card link of `content-blocks` may name a `tab` of the page: the link selects that tab (the baseline "View all" of a summary card).
+- `content-blocks` with `type: "buttons"` draws a run of links as a row of buttons, the first one primary (the baseline quick actions); without it the run stays tabs.
+- A record-view notice may have a fixed `text` and a `when` record property that must be true (the baseline "Email is off" note); a record view without a hero takes `notices` too.
+- A record-view field may set `emptyText`, and `emptyHref` with `emptyLabel` for a link to fill it (the baseline "No preview yet. Upload a file").
+
+## 2026-12-03 - SCRUM-937: partial grid texts, column links by row value, filter "All" per select
+
+### Changed
+
+- A grid's `texts` may hold only the texts a page changes; every other text keeps its English and Persian default (before, a texts block needed all eighteen).
+- A grid column `href` may use `{raw.field}`, another value of the row, as a row action does (a title that opens its letter).
+- A select of the page filters may set `allText` for its empty choice (the baseline "All projects"); without it the bar's "All" stays.
+
+## 2026-12-03 - SCRUM-944: page engine layout, card, each, showWhen and chart inputs
+
+### Added
+
+- A page part may set `col` (widths by screen: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`) so parts share a row of the page grid, as at the baseline; `"row": "new"` starts a new row. A hidden part leaves no empty column.
+- A page part may set `card: { title }` to sit in a content card with a heading.
+- The new `each` binding repeats a part once per row of a data source, with `map` feeding its options (for example one KPI tile per discipline).
+- A record binding may set `showWhen`, an expression over `record`, to hide the part (for example a card with no failures).
+- The chart binding takes `kind: "gauge"` with `valueField`, `unit`, `decimals` and `centerLabel`, plus `monthly`, `colors` (palette tokens by label), `centerLabel` and `othersLabel` (fold the rows after `top`). The entity chart passes them on.
+
+## 2026-12-03 - SCRUM-937: the baseline grid pager
+
+### Fixed
+
+- The data grid pager is back to the baseline: First, Previous, Next and Last, the "Rows per page" label, "Page x of y", and the status "Showing 1-20 of 57 records" on a list of more than one page. All texts are in English and Persian, and a page may replace them.
+
+## 2026-12-03 - SCRUM-927: maintenance calendar Day, Week and Month
+
+### Changed
+
+- The maintenance calendar has Day, Week and Month links again, as at the baseline. The calendar shows the span of the address (`?span=day|week`); the default is the month. Day by day (the timeline) stays.
+
+## 2026-12-03 - SCRUM-942, SCRUM-943: badge tones by value and kpi tile format
+
+### Added
+
+- Data grid badge columns take `tones` (value to success, danger, warning, info or neutral), as the record view badges do. Without a map, a badge keeps the tone guessed from its word.
+- The kpi tile takes `format` (`percent` adds the sign to a stored value) and `emptyText` (for example N/A instead of the dash). Without them the tile is unchanged.
+
+## 2026-12-03 - SCRUM-931: one rebaselining audit environment per session
+
+### Changed
+
+- Developer tooling only. `npm run rebaseline:local` now gives each worktree (session) its own ports (the first free pair from 5102), its own copy of the current audit database (`PEMS_AUDIT_REBASE_<SESSION>`), its own state and logs, and its own host names (`<session>-old.localhost`, `<session>-new.localhost`). Parallel sessions no longer overwrite each other's definitions or sign-ins. `npm run rebaseline:stop` stops only the apps of its own session (`-All` stops every session, `-DropDatabase` drops the copy).
+
+## 2026-12-03 - SCRUM-894: links into forms carry the values the form reads
+
+### Fixed
+
+- Change status on the task details page now carries the task (`taskItemId`), and Assign on the strategy details page carries the strategy (`strategyId`). Before, both sent `id`, which these forms do not read, so they opened empty. The engineering document Comment and Upload shortcuts already send `documentId` (SCRUM-889). A test now checks every link from a shipped page into a shipped form against the names the form reads.
+
+## 2026-12-03 - SCRUM-948: generic import preview
+
+### Changed
+
+- The strategy, tag assignment and organization imports validate first and open the import preview page (rows read, accepted, rejected, the row messages); the valid rows are committed from the kept file by a token, as in the baseline. Other imports can join by registering one more preview kind.
+
+## 2026-12-03 - SCRUM-937, SCRUM-938, SCRUM-939: Typed Baseline, components back to their baseline look
+
+### Changed
+
+- The data grid, region tabs, content blocks, page filters, record view, file preview, single-row grids and the stepper render as at the baseline (1cb3670a) when no type is set.
+- The SCRUM-846 restyle is the general type `minimal` (grid, tab group via `tab.type`, content blocks, page filters, record view, file preview, single-row KPI grid); `strip` on navigation content blocks, `toolbar` on single-row action grids and `icons` on the stepper keep the other looks.
+- New inputs replace id rules and placement rules: grid `fit`, `facets`, `dockLinks`; stepper `orientation` (`vertical`); live tab counters are opt-in with `tab.showCount: true`.
+- The screens that used these looks (equipments, eng-docs, engineering document, VDR and task details, equipment passport, maintenance master data) declare them in their definitions.
+- SCRUM-929: every data grid has Reset columns again (last item of its Columns panel): it forgets the widths, hidden and pinned columns and density the user chose.
+- SCRUM-927: the data-view calendar takes a `span` input (`month` default, `week`, `day`); previous and next move by the span and drag to reschedule works in each.
+- SCRUM-932: a checkbox matrix field can show row toggles, column toggles and a row filter (`rowToggles`, `columnToggles`, `rowFilter`, all off by default); entity counts can match on another field (`parentKey`); the permission matrix uses both again.
+- SCRUM-939: a link to a form opens the form's own page by default, as at the baseline; a form with `"openIn": "dialog"` opens in the shared form dialog (owner decision G-12). A select becomes searchable from 8 choices, as at the baseline, or always with the field input `searchable: true`.
+
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces
 
 ### Changed

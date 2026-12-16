@@ -1,0 +1,455 @@
+{
+  "kind": "screen",
+  "key": "core.findings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Findings",
+    "fa": "یافته‌ها"
+  },
+  "description": {
+    "en": "Condition findings of the equipment with the work request and close commands (page definition)",
+    "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "findings",
+      "origin": {
+        "kind": "page",
+        "key": "findings"
+      }
+    },
+    "pages": {
+      "findings": {
+        "version": 1,
+        "title": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "description": {
+          "en": "Condition findings of the equipment with the work request and close commands (page definition)",
+          "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "findings",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "finding-filters",
+                  "resetUrl": "/p/findings",
+                  "fields": [
+                    {
+                      "name": "equipmentId",
+                      "label": {
+                        "en": "Equipment id",
+                        "fa": "شناسه‌ی تجهیز"
+                      },
+                      "kind": "text",
+                      "value": "{{params.equipmentId}}"
+                    },
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Open",
+                          "label": {
+                            "en": "Open",
+                            "fa": "باز"
+                          }
+                        },
+                        {
+                          "value": "Linked",
+                          "label": {
+                            "en": "Linked",
+                            "fa": "متصل"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "بسته"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "findings",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "findings",
+                  "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
+                  "idField": "findingId",
+                  "columns": [
+                    {
+                      "key": "equipment",
+                      "width": 140
+                    },
+                    {
+                      "key": "observedAt",
+                      "header": {
+                        "en": "Observed",
+                        "fa": "مشاهده"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "condition",
+                      "header": {
+                        "en": "Condition",
+                        "fa": "وضعیت"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "توضیح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "recommendedAction",
+                      "header": {
+                        "en": "Recommended action",
+                        "fa": "اقدام پیشنهادی"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "status",
+                      "width": 90
+                    },
+                    {
+                      "key": "failureMode",
+                      "header": {
+                        "en": "Failure mode",
+                        "fa": "حالت خرابی"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "failureCause",
+                      "header": {
+                        "en": "Cause",
+                        "fa": "علت"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "source",
+                      "header": {
+                        "en": "Source",
+                        "fa": "منبع"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "workRequestId",
+                      "header": {
+                        "en": "Work request",
+                        "fa": "درخواست کار"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "wr",
+                          "label": {
+                            "en": "Raise work request",
+                            "fa": "ایجاد درخواست کار"
+                          },
+                          "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "close",
+                          "label": {
+                            "en": "Close",
+                            "fa": "بستن"
+                          },
+                          "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "open",
+                          "label": {
+                            "en": "Work request",
+                            "fa": "درخواست کار"
+                          },
+                          "url": "/WorkRequest/Details/{raw.workRequestId}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "CMFinding.View"
+        }
+      }
+    },
+    "forms": {
+      "finding-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the finding",
+          "fa": "بستن یافته"
+        },
+        "description": {
+          "en": "Close the finding",
+          "fa": "بستن یافته"
+        },
+        "payload": {
+          "id": "finding-close",
+          "title": {
+            "en": "Close the finding",
+            "fa": "بستن یافته"
+          },
+          "submitLabel": {
+            "en": "Close",
+            "fa": "بستن"
+          },
+          "actionKey": "finding-close",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Finding id",
+                "fa": "شناسه‌ی یافته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "text",
+              "hidden": true,
+              "default": "Closed"
+            }
+          ]
+        }
+      },
+      "finding-raise-work-request": {
+        "version": 1,
+        "title": {
+          "en": "Raise a work request from the finding",
+          "fa": "ایجاد درخواست کار از یافته"
+        },
+        "description": {
+          "en": "Raise a work request from the finding",
+          "fa": "ایجاد درخواست کار از یافته"
+        },
+        "payload": {
+          "id": "finding-raise-work-request",
+          "title": {
+            "en": "Raise a work request from the finding",
+            "fa": "ایجاد درخواست کار از یافته"
+          },
+          "submitLabel": {
+            "en": "Raise",
+            "fa": "ایجاد"
+          },
+          "actionKey": "finding-raise-work-request",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "findingId",
+              "label": {
+                "en": "Finding id",
+                "fa": "شناسه‌ی یافته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "finding-list": {
+        "version": 1,
+        "title": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "description": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Finding",
+            "fields": [
+              "EquipmentId",
+              "ObservedAt",
+              "Condition",
+              "Description",
+              "RecommendedAction",
+              "Status",
+              "FailureModeId",
+              "FailureCauseId",
+              "ConditionReadingId",
+              "InspectionRecordId",
+              "WorkRequestId"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "-ObservedAt"
+            ],
+            "lookups": [
+              {
+                "name": "equipment",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber"
+              },
+              {
+                "name": "failureMode",
+                "entity": "FailureMode",
+                "foreignKey": "FailureModeId",
+                "label": "Name"
+              },
+              {
+                "name": "failureCause",
+                "entity": "FailureCause",
+                "foreignKey": "FailureCauseId",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "source",
+                "expression": "if(isEmpty(ConditionReadingId), if(isEmpty(InspectionRecordId), \"\", \"Inspection #\" + text(InspectionRecordId)), \"Reading #\" + text(ConditionReadingId))"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "finding-close": {
+        "version": 1,
+        "title": {
+          "en": "Close a finding",
+          "fa": "بستن یافته"
+        },
+        "description": {
+          "en": "Close a finding",
+          "fa": "بستن یافته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Finding",
+            "map": {
+              "status": "Status"
+            },
+            "required": [
+              "Status"
+            ],
+            "deny": [
+              {
+                "when": "not (values.status == 'Closed')",
+                "message": {
+                  "en": "A finding can only be closed here.",
+                  "fa": "در این فرم فقط می‌توان یافته را بست."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The finding was closed.",
+            "fa": "یافته بسته شد."
+          },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}"
+        }
+      },
+      "finding-raise-work-request": {
+        "version": 1,
+        "title": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "description": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Finding",
+            "action": "RaiseWorkRequest",
+            "args": {
+              "employeeId": "context:employeeId",
+              "findingId": "field:findingId"
+            }
+          },
+          "success": {
+            "en": "The work request was created from the finding.",
+            "fa": "Work Request از یافته ساخته شد."
+          },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "screen",
+  "key": "productivity.value.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزش‌ها و کدهای رفتاری",
+    "en": "Values and behaviour codes"
+  },
+  "description": {
+    "en": "List of values and behaviour codes (page definition)",
+    "fa": "فهرست ارزش‌ها و کدهای رفتاری (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "productivity",
+      "slug": "value.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "export",
+        "open",
+        "edit",
+        "toggle"
+      ],
+      "fields": [
+        "code",
+        "name",
+        "display-order"
+      ],
+      "sort": "-code",
+      "newLabel": {
+        "fa": "ارزش سازمانی جدید",
+        "en": "New organizational value"
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "productivity.value.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "fields",
+          "sort",
+          "newLabel"
+        ]
+      }
+    }
+  }
+}

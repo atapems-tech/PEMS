@@ -5,6 +5,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Engineering;
 
@@ -14,11 +15,11 @@ namespace PEMS.Tests.Engineering;
 /// </summary>
 public class EngineeringDocumentOperationsTests
 {
-    private static (EngineeringDocumentOperations Ops, PEMS.Persistence.Context.PEMSDbContext Ctx) Create(string name)
+    private static (EngineeringDocumentFunctions Ops, PEMS.Persistence.Context.PEMSDbContext Ctx) Create(string name)
     {
         var ctx = PemsDbContextFactory.CreateInMemory("EngDocOps_" + name);
         // a refused rule never reaches a service, so the services are not needed here
-        return (new EngineeringDocumentOperations(ctx, null!, null!, null!, null!, null!, null!), ctx);
+        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!, null!, null!), ctx);
     }
 
     private static async Task<int> AddAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string status)
@@ -97,7 +98,7 @@ public class EngineeringDocumentOperationsTests
     [Fact]
     public void TheApproveActionKeepsTheSeparationOfDutiesGuard()
     {
-        var shipped = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", "eng-doc-approve.json")))!["payload"]!;
+        var shipped = (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "eng-doc-approve")!["payload"]!;
         var guard = (JsonObject)shipped["parameters"]!["guard"]!;
 
         Assert.Equal("EngineeringDocuments", (string?)guard["resource"]);

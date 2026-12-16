@@ -7,11 +7,15 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Moc;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Documents;
+using PEMS.Web.Functions.Vdr;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Workflow;
 
@@ -56,7 +60,7 @@ public class PemsWorkflowContractTests : IDisposable
         await WorkRequestWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
-        await WorkflowManagementSeeder.SeedAsync(sp);
+        await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
         await NcrApprovalWorkflowSeeder.SeedAsync(sp);
         await IrnDispositionWorkflowSeeder.SeedAsync(sp);
         await MaintenanceStrategyWorkflowSeeder.SeedAsync(sp);
@@ -157,7 +161,7 @@ public class PemsWorkflowContractTests : IDisposable
         Assert.Equal(Const(typeof(MOCService), "BusinessObjectType"), Contract("MOC", "ChangeApproval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
-        Assert.Equal(Const(typeof(PEMS.Web.Services.QcOperations), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
+        Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
         await Task.CompletedTask;
     }
 

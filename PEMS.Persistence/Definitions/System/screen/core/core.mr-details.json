@@ -1,0 +1,922 @@
+{
+  "kind": "screen",
+  "key": "core.mr-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MR details",
+    "fa": "جزئیات MR"
+  },
+  "description": {
+    "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order (page definition)",
+    "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mr-details",
+      "origin": {
+        "kind": "page",
+        "key": "mr-details"
+      }
+    },
+    "pages": {
+      "mr-details": {
+        "version": 1,
+        "title": {
+          "en": "MR details",
+          "fa": "جزئیات MR"
+        },
+        "description": {
+          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order (page definition)",
+          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "mr-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "mr-record",
+                  "fields": [
+                    {
+                      "key": "mrNumber",
+                      "label": {
+                        "en": "MR number",
+                        "fa": "شماره MR"
+                      },
+                      "mono": true
+                    },
+                    {
+                      "key": "project",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
+                    },
+                    {
+                      "key": "equipmentTag",
+                      "label": {
+                        "en": "Equipment tag",
+                        "fa": "تگ تجهیز"
+                      },
+                      "mono": true
+                    },
+                    {
+                      "key": "requiredDate",
+                      "label": {
+                        "en": "Required date",
+                        "fa": "تاریخ نیاز"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "responsible",
+                      "label": {
+                        "en": "Responsible",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "type": "badge"
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "wide": true
+                    }
+                  ],
+                  "hero": {
+                    "titleKey": "mrNumber",
+                    "subtitleKey": "description",
+                    "metaTemplate": "{{project}} · {{discipline}}",
+                    "badges": [
+                      {
+                        "key": "status",
+                        "tone": "neutral",
+                        "tones": {
+                          "Draft": "neutral",
+                          "Submitted": "info",
+                          "Under Technical Review": "warning",
+                          "Approved": "success",
+                          "Issued to Procurement": "success",
+                          "Closed": "neutral",
+                          "Cancelled": "danger"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "label": {
+                          "en": "Change status",
+                          "fa": "تغییر وضعیت"
+                        },
+                        "href": "/f/mr-change-status?mrId={{mrId}}",
+                        "icon": "bi-arrow-repeat",
+                        "modal": true
+                      },
+                      {
+                        "label": {
+                          "en": "Add quotation (MRQ)",
+                          "fa": "افزودن استعلام (MRQ)"
+                        },
+                        "href": "/f/mr-add-quotation?mrId={{mrId}}",
+                        "icon": "bi-plus-lg",
+                        "modal": true
+                      },
+                      {
+                        "label": {
+                          "en": "Create PO",
+                          "fa": "ایجاد سفارش خرید"
+                        },
+                        "href": "/f/po-create-from-mr?mrId={{mrId}}",
+                        "icon": "bi-receipt",
+                        "primary": true,
+                        "modal": true,
+                        "when": "canCreatePo"
+                      }
+                    ]
+                  }
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mr-detail",
+                    "idField": "mrId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "items",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "items",
+                  "title": {
+                    "en": "Items",
+                    "fa": "اقلام"
+                  },
+                  "url": "/d/mr-items?f.id={{params.id|url}}",
+                  "idField": "mrItemId",
+                  "columns": [
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "partNumber",
+                      "header": {
+                        "en": "Part no",
+                        "fa": "شماره قطعه"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "quantity",
+                      "header": {
+                        "en": "Qty",
+                        "fa": "تعداد"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "unit",
+                      "width": 80
+                    },
+                    {
+                      "key": "inCatalogue",
+                      "header": {
+                        "en": "Catalogued",
+                        "fa": "ثبت در کاتالوگ"
+                      },
+                      "width": 120,
+                      "type": "bool"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "quotations",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "quotations",
+                  "title": {
+                    "en": "Quotations (MRQ)",
+                    "fa": "استعلام‌ها (MRQ)"
+                  },
+                  "url": "/d/mr-quotations?f.id={{params.id|url}}",
+                  "idField": "mrqId",
+                  "columns": [
+                    {
+                      "key": "mrqNumber",
+                      "header": {
+                        "en": "MRQ",
+                        "fa": "MRQ"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 180
+                    },
+                    {
+                      "key": "inquiryDate",
+                      "header": {
+                        "en": "Inquiry",
+                        "fa": "تاریخ استعلام"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "quotedAmount",
+                      "header": {
+                        "en": "Amount",
+                        "fa": "مبلغ"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "currency",
+                      "header": {
+                        "en": "Currency",
+                        "fa": "ارز"
+                      },
+                      "width": 80
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "technical",
+                      "header": {
+                        "en": "Technical",
+                        "fa": "فنی"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "commercial",
+                      "header": {
+                        "en": "Commercial",
+                        "fa": "بازرگانی"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "approval",
+                      "header": {
+                        "en": "Approval",
+                        "fa": "تأیید"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "evaluate",
+                          "label": {
+                            "en": "Evaluate",
+                            "fa": "ارزیابی"
+                          },
+                          "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "letters",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "letters",
+                  "title": {
+                    "en": "Related correspondence",
+                    "fa": "مکاتبات مرتبط"
+                  },
+                  "url": "/d/mr-letters?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "type",
+                      "width": 100
+                    },
+                    {
+                      "key": "number",
+                      "width": 150,
+                      "header": {
+                        "en": "Letter no",
+                        "fa": "شماره نامه"
+                      }
+                    },
+                    {
+                      "key": "subject",
+                      "width": 320,
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      }
+                    },
+                    {
+                      "key": "date",
+                      "width": 110,
+                      "type": "date"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/Letter/Details/{id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "MaterialRequisition.View"
+        }
+      }
+    },
+    "forms": {
+      "mr-add-quotation": {
+        "version": 1,
+        "title": {
+          "en": "Add a quotation (MRQ)",
+          "fa": "افزودن استعلام (MRQ)"
+        },
+        "description": {
+          "en": "Add a quotation (MRQ)",
+          "fa": "افزودن استعلام (MRQ)"
+        },
+        "payload": {
+          "id": "mr-add-quotation",
+          "title": {
+            "en": "Add a quotation (MRQ)",
+            "fa": "افزودن استعلام (MRQ)"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "mr-add-quotation",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "mrId",
+              "label": {
+                "en": "MR id",
+                "fa": "شناسه‌ی MR"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "mrqNumber",
+              "label": {
+                "en": "MRQ number",
+                "fa": "شماره MRQ"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "vendorName",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "inquiryDate",
+              "label": {
+                "en": "Inquiry date",
+                "fa": "تاریخ استعلام"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "quotedAmount",
+              "label": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "kind": "text",
+              "maxLength": 10
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "mr-change-status": {
+        "version": 1,
+        "title": {
+          "en": "Change the MR status",
+          "fa": "تغییر وضعیت MR"
+        },
+        "description": {
+          "en": "Change the MR status",
+          "fa": "تغییر وضعیت MR"
+        },
+        "payload": {
+          "id": "mr-change-status",
+          "title": {
+            "en": "Change the MR status",
+            "fa": "تغییر وضعیت MR"
+          },
+          "submitLabel": {
+            "en": "Change",
+            "fa": "تغییر"
+          },
+          "actionKey": "mr-change-status",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "mrId",
+              "label": {
+                "en": "MR id",
+                "fa": "شناسه‌ی MR"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Draft",
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  }
+                },
+                {
+                  "value": "Submitted",
+                  "label": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  }
+                },
+                {
+                  "value": "Under Technical Review",
+                  "label": {
+                    "en": "Under Technical Review",
+                    "fa": "در بررسی فنی"
+                  }
+                },
+                {
+                  "value": "Approved",
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  }
+                },
+                {
+                  "value": "Issued to Procurement",
+                  "label": {
+                    "en": "Issued to Procurement",
+                    "fa": "ارسال به خرید"
+                  }
+                },
+                {
+                  "value": "Closed",
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  }
+                },
+                {
+                  "value": "Cancelled",
+                  "label": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "mr-update-quotation": {
+        "version": 1,
+        "title": {
+          "en": "Evaluate a quotation",
+          "fa": "ارزیابی استعلام"
+        },
+        "description": {
+          "en": "Evaluate a quotation",
+          "fa": "ارزیابی استعلام"
+        },
+        "payload": {
+          "id": "mr-update-quotation",
+          "title": {
+            "en": "Evaluate a quotation",
+            "fa": "ارزیابی استعلام"
+          },
+          "actionKey": "mr-update-quotation",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "mrId",
+              "label": {
+                "en": "MR id",
+                "fa": "شناسه‌ی MR"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "mrqId",
+              "label": {
+                "en": "Quotation id",
+                "fa": "شناسه‌ی استعلام"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "technical",
+              "label": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "commercial",
+              "label": {
+                "en": "Commercial",
+                "fa": "بازرگانی"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "approval",
+              "label": {
+                "en": "Approval status",
+                "fa": "وضعیت تأیید"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "po-create-from-mr": {
+        "version": 1,
+        "title": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ساخت سفارش خرید از MR"
+        },
+        "description": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ساخت سفارش خرید از MR"
+        },
+        "payload": {
+          "id": "po-create-from-mr",
+          "title": {
+            "en": "Create a purchase order from an MR",
+            "fa": "ساخت سفارش خرید از MR"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "po-create-from-mr",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "mrId",
+              "label": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "po-requisitions"
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "po-vendors"
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 10
+            },
+            {
+              "name": "poNumber",
+              "label": {
+                "en": "PO number (blank = automatic)",
+                "fa": "شماره سفارش (خالی = خودکار)"
+              },
+              "kind": "text",
+              "maxLength": 50
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mr-detail": {
+        "version": 1,
+        "title": {
+          "en": "Material requisition",
+          "fa": "درخواست مواد"
+        },
+        "description": {
+          "en": "Material requisition",
+          "fa": "درخواست مواد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "Detail",
+            "args": {
+              "id": "param:id",
+              "userRoles": "context:roles"
+            }
+          }
+        }
+      },
+      "mr-items": {
+        "version": 1,
+        "title": {
+          "en": "MR items",
+          "fa": "اقلام MR"
+        },
+        "description": {
+          "en": "MR items",
+          "fa": "اقلام MR"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "Items",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "mr-letters": {
+        "version": 1,
+        "title": {
+          "en": "MR: related letters",
+          "fa": "MR: نامه‌های مرتبط"
+        },
+        "description": {
+          "en": "MR: related letters",
+          "fa": "MR: نامه‌های مرتبط"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "Letters",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "mr-quotations": {
+        "version": 1,
+        "title": {
+          "en": "MR quotations",
+          "fa": "استعلام‌های MR"
+        },
+        "description": {
+          "en": "MR quotations",
+          "fa": "استعلام‌های MR"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "Quotations",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "mr-add-quotation": {
+        "version": 1,
+        "title": {
+          "en": "Add a quotation (MRQ)",
+          "fa": "افزودن استعلام (MRQ)"
+        },
+        "description": {
+          "en": "Add a quotation (MRQ)",
+          "fa": "افزودن استعلام (MRQ)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "AddQuotation",
+            "args": {
+              "mrId": "field:mrId",
+              "mrqNumber": "field:mrqNumber",
+              "vendorName": "field:vendorName",
+              "inquiryDate": "field:inquiryDate",
+              "quotedAmount": "field:quotedAmount",
+              "currency": "field:currency",
+              "notes": "field:notes"
+            }
+          },
+          "success": {
+            "en": "The quotation was added.",
+            "fa": "استعلام افزوده شد."
+          },
+          "redirect": "/p/mr-details?id={mrId}"
+        }
+      },
+      "mr-change-status": {
+        "version": 1,
+        "title": {
+          "en": "Change the MR status",
+          "fa": "تغییر وضعیت MR"
+        },
+        "description": {
+          "en": "Change the MR status",
+          "fa": "تغییر وضعیت MR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "ChangeStatus",
+            "args": {
+              "userRoles": "context:roles",
+              "mrId": "field:mrId",
+              "status": "field:status"
+            }
+          },
+          "success": {
+            "en": "The MR status was updated.",
+            "fa": "وضعیت MR به‌روز شد."
+          },
+          "redirect": "/p/mr-details?id={mrId}"
+        }
+      },
+      "mr-update-quotation": {
+        "version": 1,
+        "title": {
+          "en": "Evaluate a quotation",
+          "fa": "ارزیابی استعلام"
+        },
+        "description": {
+          "en": "Evaluate a quotation",
+          "fa": "ارزیابی استعلام"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaterialRequisition",
+            "action": "UpdateQuotationEvaluation",
+            "args": {
+              "mrqId": "field:mrqId",
+              "technical": "field:technical",
+              "commercial": "field:commercial",
+              "approval": "field:approval"
+            }
+          },
+          "success": {
+            "en": "The evaluation was updated.",
+            "fa": "ارزیابی به‌روز شد."
+          },
+          "redirect": "/p/mr-details?id={mrId}"
+        }
+      },
+      "po-create-from-mr": {
+        "version": 1,
+        "title": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ساخت سفارش خرید از MR"
+        },
+        "description": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ساخت سفارش خرید از MR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PurchaseOrder",
+            "action": "CreateFromRequisition",
+            "args": {
+              "mrId": "field:mrId",
+              "vendorId": "field:vendorId",
+              "currency": "field:currency",
+              "poNumber": "field:poNumber",
+              "userId": "context:userId",
+              "ip": "context:ip"
+            }
+          },
+          "success": {
+            "en": "The purchase order was created.",
+            "fa": "سفارش خرید ساخته شد."
+          },
+          "redirect": "/p/purchase-orders"
+        }
+      }
+    }
+  }
+}

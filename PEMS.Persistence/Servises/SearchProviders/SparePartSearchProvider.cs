@@ -8,10 +8,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 
 public class SparePartSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "SparePart";
-    public string DisplayName => "قطعات یدکی";
+    public string DisplayName => T("قطعات یدکی", "Spare parts");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser();
 
@@ -48,7 +50,7 @@ public class SparePartSearchProvider : ISearchableEntityProvider
                 Id = x.Part.SparePartId,
                 Label = x.Part.PartNumber,
                 HighlightedLabel = SearchScoring.Highlight(x.Part.PartNumber, query),
-                SubLabel = string.Join(" — ", new[] { x.Part.PartName, x.Part.StorageLocation, x.Part.IsLowStock ? "کمبود موجودی" : null }
+                SubLabel = string.Join(" — ", new[] { x.Part.PartName, x.Part.StorageLocation, x.Part.IsLowStock ? T("کمبود موجودی", "Low stock") : null }
                     .Where(s => !string.IsNullOrWhiteSpace(s))),
                 Url = "/SparePart/Index",
                 Score = x.Score

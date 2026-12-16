@@ -1,0 +1,472 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample records for demos and tests of the enterprise risk management module. Invented; no real organization, person or figure.",
+  "units": [
+    {
+      "code": "PRD",
+      "name": {
+        "en": "Production",
+        "fa": "تولید"
+      },
+      "category": {
+        "en": "Operations",
+        "fa": "عملیات"
+      }
+    },
+    {
+      "code": "MNT",
+      "name": {
+        "en": "Maintenance",
+        "fa": "نگهداری و تعمیرات"
+      },
+      "category": {
+        "en": "Technical and assets",
+        "fa": "فنی و دارایی"
+      }
+    },
+    {
+      "code": "FIN",
+      "name": {
+        "en": "Finance",
+        "fa": "مالی"
+      },
+      "category": {
+        "en": "Financial and reporting",
+        "fa": "مالی و گزارشگری"
+      }
+    },
+    {
+      "code": "ITS",
+      "name": {
+        "en": "Information technology",
+        "fa": "فناوری اطلاعات"
+      },
+      "category": {
+        "en": "Information and cyber",
+        "fa": "اطلاعات و سایبری"
+      }
+    }
+  ],
+  "rbs": [
+    {
+      "code": "RBS-1",
+      "parent": null,
+      "title": {
+        "en": "Compliance",
+        "fa": "تطبیق"
+      }
+    },
+    {
+      "code": "RBS-1-01",
+      "parent": "RBS-1",
+      "title": {
+        "en": "Ethics standards",
+        "fa": "استانداردهای اخلاقی"
+      }
+    },
+    {
+      "code": "RBS-2",
+      "parent": null,
+      "title": {
+        "en": "Financial",
+        "fa": "مالی"
+      }
+    },
+    {
+      "code": "RBS-2-01",
+      "parent": "RBS-2",
+      "title": {
+        "en": "Liquidity",
+        "fa": "نقدینگی"
+      }
+    },
+    {
+      "code": "RBS-3",
+      "parent": null,
+      "title": {
+        "en": "Operational",
+        "fa": "عملیاتی"
+      }
+    },
+    {
+      "code": "RBS-3-01",
+      "parent": "RBS-3",
+      "title": {
+        "en": "Assets and equipment",
+        "fa": "دارایی‌ها و تجهیزات"
+      }
+    },
+    {
+      "code": "RBS-4",
+      "parent": null,
+      "title": {
+        "en": "Strategic",
+        "fa": "راهبردی"
+      }
+    },
+    {
+      "code": "RBS-4-01",
+      "parent": "RBS-4",
+      "title": {
+        "en": "Market and demand",
+        "fa": "بازار و تقاضا"
+      }
+    }
+  ],
+  "criteria": {
+    "version": 1,
+    "mediumFrom": 6,
+    "highFrom": 10
+  },
+  "appetite": [
+    {
+      "area": {
+        "en": "Health and safety",
+        "fa": "سلامت و ایمنی"
+      },
+      "level": "AVERSE",
+      "indicator": {
+        "en": "Zero serious injury",
+        "fa": "صفر آسیب جدی"
+      }
+    },
+    {
+      "area": {
+        "en": "Financial",
+        "fa": "مالی"
+      },
+      "level": "MODERATE",
+      "indicator": {
+        "en": "Cash covers at least 3 months of cost",
+        "fa": "نقدینگی دست‌کم برای ۳ ماه هزینه"
+      }
+    }
+  ],
+  "register": [
+    {
+      "code": "PRD-001",
+      "unit": "PRD",
+      "type": "RISK",
+      "origin": "TECHNICAL",
+      "rbs": "RBS-3-01",
+      "description": {
+        "en": "Unplanned stop of a key line",
+        "fa": "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی"
+      },
+      "cause": {
+        "en": "Ageing equipment",
+        "fa": "فرسودگی تجهیزات"
+      },
+      "consequence": {
+        "en": "Lost output",
+        "fa": "کاهش تولید"
+      },
+      "status": "ACTIVE",
+      "strategy": "REDUCE"
+    },
+    {
+      "code": "FIN-001",
+      "unit": "FIN",
+      "type": "RISK",
+      "origin": "EXTERNAL",
+      "rbs": "RBS-2-01",
+      "description": {
+        "en": "Late customer payments",
+        "fa": "تأخیر در وصول مطالبات"
+      },
+      "cause": {
+        "en": "Market slowdown",
+        "fa": "رکود بازار"
+      },
+      "consequence": {
+        "en": "Cash shortage",
+        "fa": "کمبود نقدینگی"
+      },
+      "status": "ACTIVE",
+      "strategy": "TRANSFER"
+    },
+    {
+      "code": "ITS-001",
+      "unit": "ITS",
+      "type": "RISK",
+      "origin": "TECHNICAL",
+      "rbs": "RBS-3-01",
+      "description": {
+        "en": "Loss of a central server",
+        "fa": "از کار افتادن سرور مرکزی"
+      },
+      "cause": {
+        "en": "No tested backup",
+        "fa": "نبود پشتیبان آزموده"
+      },
+      "consequence": {
+        "en": "Service outage",
+        "fa": "قطع خدمت"
+      },
+      "status": "NEEDS_REVIEW",
+      "strategy": "REDUCE"
+    },
+    {
+      "code": "MNT-001",
+      "unit": "MNT",
+      "type": "OPPORTUNITY",
+      "origin": "MANAGERIAL",
+      "rbs": "RBS-3-01",
+      "description": {
+        "en": "Condition monitoring on pumps",
+        "fa": "پایش وضعیت پمپ‌ها"
+      },
+      "cause": {
+        "en": "New sensors available",
+        "fa": "در دسترس بودن حسگرهای تازه"
+      },
+      "consequence": {
+        "en": "Fewer failures",
+        "fa": "خرابی کمتر"
+      },
+      "status": "ACTIVE",
+      "strategy": "EXPLOIT"
+    }
+  ],
+  "assessments": [
+    {
+      "entry": "PRD-001",
+      "date": "2025-01-15",
+      "kind": "inherent",
+      "severity": 4,
+      "probability": 3,
+      "rpn": 12,
+      "level": "HIGH"
+    },
+    {
+      "entry": "PRD-001",
+      "date": "2025-07-15",
+      "kind": "residual",
+      "severity": 4,
+      "probability": 2,
+      "rpn": 8,
+      "level": "MEDIUM"
+    },
+    {
+      "entry": "FIN-001",
+      "date": "2025-02-01",
+      "kind": "inherent",
+      "severity": 3,
+      "probability": 3,
+      "rpn": 9,
+      "level": "MEDIUM"
+    },
+    {
+      "entry": "ITS-001",
+      "date": "2025-03-10",
+      "kind": "inherent",
+      "severity": 5,
+      "probability": 2,
+      "rpn": 10,
+      "level": "HIGH"
+    },
+    {
+      "entry": "MNT-001",
+      "date": "2025-04-05",
+      "kind": "inherent",
+      "severity": 3,
+      "probability": 4,
+      "rpn": 12,
+      "level": "HIGH"
+    }
+  ],
+  "controls": [
+    {
+      "entry": "PRD-001",
+      "description": {
+        "en": "Preventive maintenance plan",
+        "fa": "برنامه‌ی نگهداری پیشگیرانه"
+      },
+      "type": "PREVENTIVE",
+      "effectiveness": 3
+    },
+    {
+      "entry": "ITS-001",
+      "description": {
+        "en": "Daily backup",
+        "fa": "پشتیبان‌گیری روزانه"
+      },
+      "type": "CORRECTIVE",
+      "effectiveness": 2
+    }
+  ],
+  "actions": [
+    {
+      "entry": "PRD-001",
+      "description": {
+        "en": "Replace worn gearbox",
+        "fa": "تعویض گیربکس فرسوده"
+      },
+      "start": "2025-02-01",
+      "months": 6,
+      "progress": 100,
+      "status": "DONE"
+    },
+    {
+      "entry": "ITS-001",
+      "description": {
+        "en": "Test restore every quarter",
+        "fa": "آزمون بازیابی هر فصل"
+      },
+      "start": "2025-04-01",
+      "months": 3,
+      "progress": 40,
+      "status": "IN_PROGRESS"
+    },
+    {
+      "entry": "FIN-001",
+      "description": {
+        "en": "Credit insurance for large customers",
+        "fa": "بیمه‌ی اعتباری مشتریان بزرگ"
+      },
+      "start": "2025-03-01",
+      "months": 4,
+      "progress": 0,
+      "status": "PLANNED"
+    }
+  ],
+  "kris": [
+    {
+      "code": "KRI-01",
+      "title": {
+        "en": "Unplanned downtime hours",
+        "fa": "ساعات توقف برنامه‌ریزی‌نشده"
+      },
+      "unit": "PRD",
+      "period": "MONTHLY",
+      "direction": "increase-bad",
+      "target": 10,
+      "warning": 11,
+      "tolerance": 12.5,
+      "breach": 15,
+      "entries": [
+        "PRD-001"
+      ]
+    },
+    {
+      "code": "KRI-02",
+      "title": {
+        "en": "Overdue receivables share",
+        "fa": "سهم مطالبات معوق"
+      },
+      "unit": "FIN",
+      "period": "QUARTERLY",
+      "direction": "increase-bad",
+      "target": 5,
+      "warning": 5.5,
+      "tolerance": 6.25,
+      "breach": 8,
+      "entries": [
+        "FIN-001"
+      ]
+    }
+  ],
+  "kriValues": [
+    {
+      "kri": "KRI-01",
+      "period": "2025-01",
+      "value": 9.0
+    },
+    {
+      "kri": "KRI-01",
+      "period": "2025-02",
+      "value": 13.0
+    },
+    {
+      "kri": "KRI-02",
+      "period": "2025-Q1",
+      "value": 4.8
+    }
+  ],
+  "events": [
+    {
+      "code": "EVT-001",
+      "date": "2025-02-20",
+      "entry": "PRD-001",
+      "description": {
+        "en": "Line stopped for 6 hours",
+        "fa": "توقف خط به مدت ۶ ساعت"
+      },
+      "loss": 1000,
+      "lesson": {
+        "en": "Keep a spare gearbox",
+        "fa": "نگهداری گیربکس یدکی"
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "code": "BD-01",
+      "name": {
+        "en": "Risk committee",
+        "fa": "کمیته‌ی ریسک"
+      },
+      "meetingsPerYear": 3
+    },
+    {
+      "code": "BD-02",
+      "name": {
+        "en": "Strategic risk working group",
+        "fa": "کارگروه ریسک‌های راهبردی"
+      },
+      "meetingsPerYear": 6
+    }
+  ],
+  "maturity": [
+    {
+      "dimension": "GOVERNANCE",
+      "current": 2,
+      "target": 4
+    },
+    {
+      "dimension": "DATA",
+      "current": 1,
+      "target": 3
+    }
+  ],
+  "audit": {
+    "code": "AUD-001",
+    "kind": "unit",
+    "auditee": "PRD",
+    "criteria": [
+      {
+        "no": 1,
+        "text": {
+          "en": "Risks of the unit are in the register",
+          "fa": "ریسک‌های واحد در ثبت هستند"
+        },
+        "score": 4
+      },
+      {
+        "no": 2,
+        "text": {
+          "en": "High risks have treatment plans",
+          "fa": "ریسک‌های بالا برنامه‌ی تیمار دارند"
+        },
+        "score": 3
+      },
+      {
+        "no": 3,
+        "text": {
+          "en": "Actions are done on time",
+          "fa": "اقدام‌ها در موعد انجام می‌شوند"
+        },
+        "score": 2
+      }
+    ],
+    "findings": [
+      {
+        "class": "MAJOR",
+        "text": {
+          "en": "Two actions overdue without follow-up",
+          "fa": "دو اقدام بدون پیگیری سررسیدگذشته"
+        }
+      }
+    ]
+  }
+}

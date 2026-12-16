@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-frequency",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Service frequencies",
+    "fa": "تناوب خدمت"
+  },
+  "description": {
+    "en": "Service frequencies",
+    "fa": "تناوب خدمت"
+  },
+  "payload": {
+    "list": "ss-frequency",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "DAILY",
+        "values": {
+          "name": "Daily",
+          "nameFa": "روزانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "WEEKLY",
+        "values": {
+          "name": "Weekly",
+          "nameFa": "هفتگی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "MONTHLY",
+        "values": {
+          "name": "Monthly",
+          "nameFa": "ماهانه",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "YEARLY",
+        "values": {
+          "name": "Yearly",
+          "nameFa": "سالانه",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "AD_HOC",
+        "values": {
+          "name": "Ad hoc",
+          "nameFa": "موردی",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

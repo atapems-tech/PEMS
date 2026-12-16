@@ -57,12 +57,36 @@ public class VdrNumberingAndFilesTests
     public void UploadAction_KeepsTheUploadRules_AndOnlyTouchesASubmissionOfTheItem()
     {
         // SCRUM-761: the controller action is the definition vdr-submission-file over VdrFiles.UploadSubmissionFile (VDR.Edit floor, the upload profile of the action)
-        var definition = Read("PEMS.Persistence", "Definitions", "System", "action", "core", "vdr-submission-file.json");
+        var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-submission-file");
         Assert.Contains("\"profile\": \"attachment\"", definition);
-        var source = Read("PEMS.Web", "Services", "DocumentFileOperations.cs");
+        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
         Assert.Contains("x.VDRSubmissionId == submissionId && x.VDRItemId == vdrItemId", source);
         Assert.Contains("VdrFiles.FolderOf(kind)", source);
         Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadSubmissionFile")!.Permission);
+    }
+
+    [Fact]
+    public void FtpUpload_IsBackAsADefinition_WithTheEditFloor()
+    {
+        // SCRUM-889: the baseline VDRController.UploadToFtp is the definition vdr-upload-ftp over VdrFiles.UploadToFtp, shown on a submission that has not been sent yet
+        var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-upload-ftp");
+        Assert.Contains("\"action\": \"UploadToFtp\"", definition);
+        var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
+        Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
+        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
+        Assert.Contains("ftp.UploadAsync(stream, file.FileName, remoteFolder)", source);
+        Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadToFtp")!.Permission);
+    }
+
+    [Fact]
+    public void VendorsAtRisk_IsAListUnderTheRiskTile_WithTheViewFloor()
+    {
+        // SCRUM-889: the baseline VDR index "Vendor delay risk" chip opened the delayed vendors; the kpi-tile items come from VdrVendorsAtRisk
+        var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");
+        Assert.Contains("/d/vdr-vendors-at-risk", page);
+        var details = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
+        Assert.Contains("\"items.2.label\": \"documentNumber\"", details);
+        Assert.Equal("VDR.View", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("DocumentPage", "VdrVendorsAtRisk")!.Permission);
     }
 
     private static int CountOf(string text, string part)

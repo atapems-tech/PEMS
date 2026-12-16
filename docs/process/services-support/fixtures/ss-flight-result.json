@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-flight-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Flight request results",
+    "fa": "نتیجه‌ی درخواست پرواز"
+  },
+  "description": {
+    "en": "Flight request results",
+    "fa": "نتیجه‌ی درخواست پرواز"
+  },
+  "payload": {
+    "list": "ss-flight-result",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "APPROVED",
+        "values": {
+          "name": "Approved",
+          "nameFa": "تأیید",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "REJECTED",
+        "values": {
+          "name": "Rejected",
+          "nameFa": "رد",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "QUOTA_USED",
+        "values": {
+          "name": "Quota used up",
+          "nameFa": "اتمام سهمیه",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

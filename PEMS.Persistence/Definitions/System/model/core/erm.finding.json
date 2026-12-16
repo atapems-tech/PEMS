@@ -1,0 +1,326 @@
+{
+  "kind": "model",
+  "key": "erm.finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌های ممیزی",
+    "en": "Audit findings"
+  },
+  "description": {
+    "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.",
+    "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "finding",
+      "titleField": "text",
+      "legacy": {
+        "recordType": "erm-finding"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-finding",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "auditId",
+        "type": "lookup",
+        "target": "erm-audit",
+        "title": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "required": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "findingClass",
+        "type": "choice",
+        "list": "erm-finding-class",
+        "title": {
+          "fa": "طبقه",
+          "en": "Class"
+        },
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "text",
+        "title": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "maxLength": 1000,
+        "searchable": true
+      },
+      {
+        "name": "textFa",
+        "type": "text",
+        "title": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "maxLength": 1000,
+        "searchable": true
+      },
+      {
+        "name": "dueOn",
+        "type": "date",
+        "title": {
+          "fa": "مهلت",
+          "en": "Deadline"
+        }
+      },
+      {
+        "name": "capaRef",
+        "type": "text",
+        "maxLength": 40,
+        "title": {
+          "fa": "شماره‌ی NCR/CAPA",
+          "en": "NCR/CAPA reference"
+        },
+        "searchable": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Audit",
+        "edit": "Erm.Audit",
+        "delete": "Erm.Manage"
+      }
+    },
+    "pages": {
+      "erm-finding": {
+        "version": 1,
+        "title": {
+          "fa": "یافته‌های ممیزی",
+          "en": "Audit findings"
+        },
+        "description": {
+          "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.",
+          "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "erm-finding",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/erm-finding-grid",
+            "viewsKey": "erm-finding",
+            "columns": [
+              {
+                "key": "auditCode",
+                "header": {
+                  "fa": "ممیزی",
+                  "en": "Audit"
+                },
+                "width": 140
+              },
+              {
+                "key": "findingClass",
+                "header": {
+                  "fa": "طبقه",
+                  "en": "Class"
+                },
+                "width": 140
+              },
+              {
+                "key": "text",
+                "header": {
+                  "fa": "یافته (انگلیسی)",
+                  "en": "Finding (English)"
+                },
+                "width": 280
+              },
+              {
+                "key": "dueOn",
+                "header": {
+                  "fa": "مهلت",
+                  "en": "Deadline"
+                },
+                "width": 140,
+                "type": "date"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/erm-finding/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/erm-finding-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/erm-finding",
+            "newLabel": {
+              "fa": "جدید: یافته‌های ممیزی",
+              "en": "New: Audit findings"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "erm-finding": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: یافته‌های ممیزی",
+          "en": "New: Audit findings"
+        },
+        "description": {
+          "en": "New: Audit findings / Edit: Audit findings (one form, create and edit modes)",
+          "fa": "جدید: یافته‌های ممیزی / ویرایش: یافته‌های ممیزی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-finding",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "auditId",
+              "label": {
+                "fa": "ممیزی",
+                "en": "Audit"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "erm-audit-options"
+            },
+            {
+              "name": "findingClass",
+              "label": {
+                "fa": "طبقه",
+                "en": "Class"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "erm-finding-class-options"
+            },
+            {
+              "name": "text",
+              "label": {
+                "fa": "یافته (انگلیسی)",
+                "en": "Finding (English)"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "textFa",
+              "label": {
+                "fa": "یافته (فارسی)",
+                "en": "Finding (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "dueOn",
+              "label": {
+                "fa": "مهلت",
+                "en": "Deadline"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "capaRef",
+              "label": {
+                "fa": "شماره‌ی NCR/CAPA",
+                "en": "NCR/CAPA reference"
+              },
+              "kind": "text",
+              "maxLength": 40
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: یافته‌های ممیزی",
+                "en": "New: Audit findings"
+              },
+              "actionKey": "erm-finding-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: یافته‌های ممیزی",
+                "en": "Edit: Audit findings"
+              },
+              "actionKey": "erm-finding-update"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "erm-finding-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست یافته‌های ممیزی",
+          "en": "Audit findings list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-finding",
+            "fields": [
+              "auditId",
+              "findingClass",
+              "text",
+              "textFa",
+              "dueOn",
+              "capaRef",
+              "isActive"
+            ],
+            "search": [
+              "text",
+              "capaRef",
+              "textFa"
+            ],
+            "sort": [
+              "auditId"
+            ],
+            "lookups": [
+              {
+                "name": "auditCode",
+                "field": "auditId",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

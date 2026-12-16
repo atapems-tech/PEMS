@@ -14,23 +14,33 @@ public class DefinitionGuardTests
         return Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System");
     }
 
+    /// <summary>The page keys, with the details pages the list pages hold (SCRUM-1241: <c>{key}-details</c> is served from the details block of page <c>{key}</c>).</summary>
+    private static HashSet<string> PageKeys(List<(string Kind, string Key, string Text)> all)
+        => all.Where(x => x.Kind == "page").SelectMany(x => System.Text.Json.Nodes.JsonNode.Parse(x.Text)?["payload"]?["details"] is System.Text.Json.Nodes.JsonObject ? new[] { x.Key, x.Key + "-details" } : new[] { x.Key }).ToHashSet();
+
+    /// <summary>The action keys: the stored actions, and (SCRUM-1236) every conventional key {recordType}-{verb} of a shipped record type, which the engine derives without a file.</summary>
+    private static HashSet<string> ActionKeys(List<(string Kind, string Key, string Text)> all)
+    {
+        var types = all.Where(x => x.Kind == "record-type").Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
+        var keys = all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var t in types) foreach (var verb in new[] { "create", "edit", "update", "toggle", "delete" }) keys.Add(t + "-" + verb);
+        return keys;
+    }
+
     private static List<(string Kind, string Key, string Text)> All()
     {
+        // SCRUM-1313: every shipped definition by kind and key, its own file or held in a container
         var list = new List<(string, string, string)>();
-        foreach (var kindDir in Directory.GetDirectories(Root()))
-        {
-            var core = Path.Combine(kindDir, "core");
-            if (!Directory.Exists(core)) continue;
-            foreach (var file in Directory.GetFiles(core, "*.json", SearchOption.TopDirectoryOnly))
-                list.Add((Path.GetFileName(kindDir), Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)));
-        }
+        foreach (var kind in PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(Root()))
+            foreach (var definition in PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, Root()))
+                list.Add((kind, definition.Key, PEMS.Persistence.Definitions.ShippedDefinitionFiles.Text(definition)));
         return list;
     }
 
     // guarded inside the service (the roles go in as an argument) or open to any signed-in user, exactly as the controllers they replaced
     private static readonly HashSet<string> GuardedInTheService = new(StringComparer.Ordinal)
     {
-        "Meeting.Create", "Meeting.UpdateMinutes", "Meeting.AddAttendee", "Meeting.MarkAttended", "Meeting.AddActionItem",
+        "Meeting.AddActionItem",   // SCRUM-1100: the other meeting writes are entity.create / entity.update
         "TechnicalQuery.Raise", "TechnicalQuery.Respond", "TechnicalQuery.Confirm", "TechnicalQuery.Reopen"
     };
 
@@ -59,7 +69,7 @@ public class DefinitionGuardTests
     [Fact]
     public void Every_menu_entry_that_opens_a_definition_page_points_to_a_page_that_exists_and_keeps_its_gate()
     {
-        var pages = All().Where(x => x.Kind == "page").Select(x => x.Key).ToHashSet();
+        var pages = PageKeys(All());
         var broken = new List<string>();
         foreach (var item in PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ExternalPath != null && i.ExternalPath.StartsWith("/p/", StringComparison.Ordinal)))
         {
@@ -78,15 +88,39 @@ public class DefinitionGuardTests
         var all = All();
         var keys = new Dictionary<string, HashSet<string>>
         {
-            ["/p/"] = all.Where(x => x.Kind == "page").Select(x => x.Key).ToHashSet(),
+            ["/p/"] = PageKeys(all),
             ["/f/"] = all.Where(x => x.Kind == "form").Select(x => x.Key).ToHashSet(),
-            ["/a/"] = all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(),
+            ["/a/"] = ActionKeys(all),
             ["/d/"] = all.Where(x => x.Kind == "data-source").Select(x => x.Key).ToHashSet()
         };
+        // SCRUM-1258: a slug key (module.model, module.model.query, module.model.save, ...) is a stored definition or one the model engine derives; the product's own store answers which
+        var derived = new DerivedModelStore(new ShippedStore(all));
+        var kinds = new Dictionary<string, string> { ["/p/"] = "page", ["/f/"] = "form", ["/a/"] = "action", ["/d/"] = "data-source" };
         var broken = new List<string>();
         foreach (var (kind, key, text) in all)
-            foreach (Match m in Regex.Matches(text, "\"(/[pfad]/)([A-Za-z0-9-]+)"))
-                if (!keys[m.Groups[1].Value].Contains(m.Groups[2].Value)) broken.Add($"{kind}/{key}: {m.Groups[1].Value}{m.Groups[2].Value}");
+            foreach (Match m in Regex.Matches(text, "\"(/[pfad]/)([A-Za-z0-9.-]+)"))
+            {
+                var (prefix, target) = (m.Groups[1].Value, m.Groups[2].Value.TrimEnd('.'));
+                if (keys[prefix].Contains(target)) continue;
+                if (target.Contains('.') && derived.GetPublishedAsync(kinds[prefix], target).GetAwaiter().GetResult() is not null) continue;
+                broken.Add($"{kind}/{key}: {prefix}{target}");
+            }
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));
+    }
+
+    /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
+    private sealed class ShippedStore(List<(string Kind, string Key, string Text)> all) : PEMS.Application.Definitions.IDefinitionStore
+    {
+        private readonly List<PEMS.Application.Definitions.PublishedDefinition> definitions = all.Select(x =>
+        {
+            var file = JsonNode.Parse(x.Text)!.AsObject();
+            return new PEMS.Application.Definitions.PublishedDefinition(x.Kind, x.Key, "core", 1, file["payload"]!.ToJsonString(), x.Kind + ":" + x.Key, file["title"]?.ToJsonString());
+        }).ToList();
+
+        public Task<PEMS.Application.Definitions.PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+
+        public Task<IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
     }
 }

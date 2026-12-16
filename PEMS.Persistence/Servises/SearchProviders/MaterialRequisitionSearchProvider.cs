@@ -13,12 +13,14 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class MaterialRequisitionSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IPermissionService _permissionService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "MaterialRequisition";
-    public string DisplayName => "درخواست‌های خرید (MR/MRQ)";
+    public string DisplayName => T("درخواست‌های خرید (MR/MRQ)", "Material requisitions (MR/MRQ)");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.Permission("MaterialRequisition");
 

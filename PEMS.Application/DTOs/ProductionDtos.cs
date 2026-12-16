@@ -24,6 +24,8 @@ public class ProductionOrderDto
     public int ProductionOrderId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
     public int MaterialItemId { get; set; }
+    public int? ProductionProductId { get; set; }
+    public string? CatalogProduct { get; set; }
     public string MaterialCode { get; set; } = string.Empty;
     public string MaterialDescription { get; set; } = string.Empty;
     public decimal PlannedQuantity { get; set; }

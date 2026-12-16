@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("field", Category = "forms", Icon = "bi-input-cursor-text")]
 @inject IPemsLocale Locale
+@inject IServiceProvider Services
 @{
     var hasError = Error is { IsEmpty: false };
     var state = FieldState.From(Descriptor, hasError);
@@ -11,8 +12,32 @@
     string? placeholderAttr = placeholder.Length > 0 ? placeholder : null;
     // SCRUM-776: the merge fields of a RichText field as JSON for pems-rte.js (no merge fields: no attribute, the output is unchanged)
     string? mergeAttr = Descriptor.Kind == FieldKind.RichText && Descriptor.MergeFields is { Count: > 0 } mf
-        ? System.Text.Json.JsonSerializer.Serialize(mf.Select(m => new { name = m.Value, label = Locale.Text(m.Label) }))
+        ? System.Text.Json.JsonSerializer.Serialize(mf.Select(m => new { name = m.Value, label = Locale.Text(m.Label) }), PemsJson.Options)
         : null;
+    // SCRUM-996: the columns and texts of an item-rows textarea as JSON for pems-item-rows.js (no item rows: no attribute, the output is unchanged)
+    string? itemRowsAttr = Descriptor.Kind == FieldKind.TextArea && Descriptor.ItemRows is { Columns.Count: > 0 } ir
+        ? System.Text.Json.JsonSerializer.Serialize(new
+        {
+            columns = ir.Columns.Select(c => new { key = c.Key, label = Locale.Text(c.Label), kind = c.Kind, source = c.Source, valueField = c.ValueField, labelField = c.LabelField, fill = c.Fill }),
+            add = Locale.Text(ir.Add ?? ItemRowsTexts.Add),
+            remove = Locale.Text(ir.Remove ?? ItemRowsTexts.Remove),
+            notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued)
+        })
+        : null;
+    // SCRUM-947: the suggestion and the check of the field as JSON for pems-field-watch.js (neither: no attribute, the output is unchanged)
+    string? watchAttr = Descriptor.Suggest is null && Descriptor.Check is null ? null : System.Text.Json.JsonSerializer.Serialize(new
+    {
+        suggest = Descriptor.Suggest is { } sg ? new { source = sg.Source, fill = sg.Fill, labelField = sg.LabelField, ambiguous = Locale.Text(sg.Ambiguous ?? FieldWatchTexts.Ambiguous), firstLine = sg.FirstLine ? true : (bool?)null } : null,
+        check = Descriptor.Check is { } ck ? new { source = ck.Source, columns = ck.Columns, toneField = ck.ToneField, tones = ck.Tones, found = ck.Found is null ? null : Locale.Text(ck.Found), empty = ck.Empty is null ? null : Locale.Text(ck.Empty) } : null
+    }, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+    // SCRUM-1251: a slug field. Frozen (published): the fixed-slug hint joins the help and nothing follows. A draft: the source field and the check as JSON for pems-slug.js.
+    // Not a slug field: no hint, no attribute, the output is unchanged.
+    if (IsSlug && Descriptor.SlugFrozen) help = help.Length > 0 ? help + " " + Locale.Text(SlugTexts.Frozen) : Locale.Text(SlugTexts.Frozen);
+    string? slugAttr = !IsSlug || Descriptor.SlugFrozen ? null : System.Text.Json.JsonSerializer.Serialize(new
+    {
+        from = string.IsNullOrEmpty(Descriptor.SlugFrom) ? null : Descriptor.SlugFrom,
+        check = Descriptor.SlugCheck is { } sc ? new { url = sc.Url, scope = sc.Scope, taken = Locale.Text(sc.Taken ?? SlugTexts.Taken) } : null
+    }, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
 }
 @if (Descriptor.Hidden)
 {
@@ -28,6 +53,11 @@ else
                    disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
             @label
         </label>
+        @* SCRUM-1270: an unchecked box is not posted; the form says it carries the field, so a direct action post clears it (a read-only box carries nothing) *@
+        @if (!Descriptor.ReadOnly)
+        {
+            <input type="hidden" name="@CarriedFields" value="@Descriptor.Name" />
+        }
     }
     else if (Descriptor.Kind == FieldKind.Radio)
     {
@@ -66,7 +96,19 @@ else
                     {
                         <option value="@selected" selected>@selected</option>
                     }
-                    @foreach (var o in Descriptor.Options ?? [])
+                    @* SCRUM-845: known choices (optionsFrom) only label the chosen values; the rest come from the search *@
+                    @foreach (var o in (Descriptor.Options ?? []).Where(o => IsChosen(o.Value)))
+                    {
+                        <option value="@o.Value" selected>@Locale.Text(o.Label)</option>
+                    }
+                </select>
+            }
+            else if (Descriptor.Ordered || Descriptor.Searchable)
+            {
+                @* SCRUM-845 / SCRUM-1249: searchable or ordered multi-select renders as a Tom Select multi-select with tags/pills *@
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" multiple data-pems-select
+                        required="@Descriptor.Required" disabled="@Descriptor.ReadOnly" aria-label="@label" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
+                    @foreach (var o in OrderedOptions())
                     {
                         <option value="@o.Value" selected="@IsChosen(o.Value)">@Locale.Text(o.Label)</option>
                     }
@@ -81,6 +123,11 @@ else
                         @Locale.Text(o.Label)
                     </label>
                 }
+                @* SCRUM-1270: no box checked posts nothing; the form says it carries the field *@
+                @if (!Descriptor.ReadOnly)
+                {
+                    <input type="hidden" name="@CarriedFields" value="@Descriptor.Name" />
+                }
             }
         </fieldset>
     }
@@ -88,13 +135,20 @@ else
     {
         <fieldset class="pems-field__group" aria-describedby="@state.DescribedBy">
             <legend class="pems-field__label">@label</legend>
-            <table class="pems-table pems-matrix" data-pems-matrix>
+            @if (Descriptor.RowFilter)
+            {
+                <input type="search" class="form-control form-control-sm pems-matrix__filter" data-pems-matrix-filter placeholder="@Locale.Text(MatrixFilterRows)" aria-label="@Locale.Text(MatrixFilterRows)" />
+            }
+            <table class="pems-table pems-matrix" data-pems-matrix data-pems-matrix-tools="@(MatrixRowToggles || MatrixColumnToggles || Descriptor.RowFilter ? "" : null)">
                 <thead>
                     <tr>
                         <td></td>
                         @foreach (var c in Descriptor.Columns ?? [])
                         {
-                            <th scope="col">@Locale.Text(c.Label)</th>
+                            <th scope="col">@if (MatrixColumnToggles)
+                                {
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-col aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(c.Label))" />
+                                }@Locale.Text(c.Label)</th>
                         }
                     </tr>
                 </thead>
@@ -102,7 +156,10 @@ else
                     @foreach (var r in Descriptor.Options ?? [])
                     {
                         <tr>
-                            <th scope="row">@Locale.Text(r.Label)</th>
+                            <th scope="row">@if (MatrixRowToggles)
+                                {
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-row aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(r.Label))" />
+                                }@Locale.Text(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
                                 <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChecked(r.Value, c.Value)" disabled="@Descriptor.ReadOnly" aria-label="@(Locale.Text(r.Label) + " / " + Locale.Text(c.Label))" /></td>
@@ -119,7 +176,7 @@ else
     }
     else
     {
-        <label class="pems-field__label" for="@state.Id">
+        <label class="@(Descriptor.LabelHidden ? "pems-field__label visually-hidden" : "pems-field__label")" for="@(IsTree ? null : state.Id)" id="@(IsTree ? state.Id + "-label" : null)">
             @label
             @if (Descriptor.Required)
             {
@@ -129,7 +186,8 @@ else
         @switch (Descriptor.Kind)
         {
             case FieldKind.TextArea:
-                <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength"
+                <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength" data-pems-item-rows="@itemRowsAttr" data-pems-watch="@watchAttr"
+                          rows="@Descriptor.Rows" dir="@Descriptor.Dir" autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr"
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
@@ -139,10 +197,20 @@ else
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
+            case FieldKind.Select when IsTree:
+                @* SCRUM-1222: a tree picker (was the standalone pems-tree-select): the value is a hidden input, the button opens the tree *@
+                <PemsTreeSelect Options="@TreeOptions(state, placeholderAttr)" />
+                break;
             case FieldKind.Select:
-                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(string.IsNullOrEmpty(Descriptor.DependsOn) ? null : "off")" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg"
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
+                        autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus"
                         disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
-                    @if (!string.IsNullOrEmpty(Descriptor.SearchSource) && !string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value))
+                    @if (!Descriptor.Required && (Descriptor.Options ?? []).All(x => !string.IsNullOrEmpty(x.Value)))
+                    {
+                        <option value="" selected="@string.IsNullOrEmpty(Value)">@(placeholderAttr ?? "—")</option>
+                    }
+                    @* SCRUM-1270: a value the record holds that is not among the options (a choice removed later, or carried from a value list) stays chosen, shown as it is, so a save does not change it *@
+                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value) && (!string.IsNullOrEmpty(Descriptor.SearchSource) || (Descriptor.Options ?? []).Any()))
                     {
                         <option value="@Value" selected>@Value</option>
                     }
@@ -152,15 +220,34 @@ else
                     }
                 </select>
                 break;
+            case FieldKind.File when Descriptor.Upload is not null:
+                @* SCRUM-1222: the uploader (was the standalone pems-uploader): the same posting file input, with drag and drop, the file list and the size and type check *@
+                <PemsUploader Options="@UploadOptions(state)" />
+                break;
             case FieldKind.File:
                 <input type="file" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" multiple="@Descriptor.Multiple" accept="@Descriptor.Accept"
                        aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
                 break;
             default:
-                <input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
-                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null)" autocomplete="@(Descriptor.Kind == FieldKind.Password ? "new-password" : null)" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)"
-                       maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
-                       aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
+                @* SCRUM-1013: an icon or a show/hide button sits inside the input; neither: the input alone, the output is unchanged *@
+                @if (HasAffix)
+                {
+                    <div class="@AffixCss">
+                        @DefaultInput(state, placeholderAttr, watchAttr, slugAttr)
+                        @if (!string.IsNullOrWhiteSpace(Descriptor.Icon))
+                        {
+                            <i class="bi @Descriptor.Icon pems-field__icon" aria-hidden="true"></i>
+                        }
+                        @if (HasReveal)
+                        {
+                            <button type="button" class="pems-field__reveal" data-pems-reveal="@state.Id" aria-controls="@state.Id" aria-pressed="false" aria-label="@Locale.Text(RevealText)"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    @DefaultInput(state, placeholderAttr, watchAttr, slugAttr)
+                }
                 break;
         }
     }
@@ -172,9 +259,25 @@ else
     {
         <div class="pems-field__error" id="@state.ErrorId" role="alert">@error</div>
     }
+    @* SCRUM-1022: the markup pems-field-watch.js and pems-item-rows.js clone; a field without a suggestion, a check or item rows renders none (the output is unchanged) *@
+    @if (watchAttr is not null)
+    {
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.FieldWatch })" />
+    }
+    @if (itemRowsAttr is not null)
+    {
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.ItemRows })" />
+    }
+    @* SCRUM-1251: the note pems-slug.js clones when a slug is taken; only a draft slug field with a check renders it *@
+    @if (slugAttr is not null && Descriptor.SlugCheck is not null)
+    {
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.Slug })" />
+    }
 </div>
 }
 @code {
+    private bool MatrixRowToggles => Descriptor.RowToggles && !Descriptor.ReadOnly;
+    private bool MatrixColumnToggles => Descriptor.ColumnToggles && !Descriptor.ReadOnly;
     [Parameter, EditorRequired] public FieldDescriptor Descriptor { get; set; } = default!;
     /// <summary>The value as an HTML input needs it (data, never translated; dates as yyyy-MM-dd).</summary>
     [Parameter] public string? Value { get; set; }
@@ -184,9 +287,21 @@ else
 
     private bool IsChosen(string option) => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Contains(option);
 
-    private string[] ChosenValues() => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    private IEnumerable<FieldOption> OrderedOptions()
+    {
+        var options = Descriptor.Options ?? [];
+        var chosen = ChosenValues().Select(v => options.FirstOrDefault(o => o.Value == v)).OfType<FieldOption>().ToList();
+        return chosen.Concat(options.Where(o => !chosen.Contains(o)));
+    }
+    private string[] ChosenValues() =>(Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     private bool IsChecked(string row, string column) => Values?.Contains(row + "|" + column) == true;
+    // SCRUM-932: the texts of the checkbox matrix tools
+    /// <summary>SCRUM-1270: the name under which a form lists the fields it carries that a browser may not post (an unchecked box); read by the action endpoint.</summary>
+    public const string CarriedFields = "__fields";
+
+    private static readonly TranslatableText MatrixSelectAll = TranslatableText.Of(("en", "Select all"), ("fa", "انتخاب همه"));
+    private static readonly TranslatableText MatrixFilterRows = TranslatableText.Of(("en", "Filter rows"), ("fa", "فیلتر ردیف‌ها"));
 
     private DateOptions DateTimeOptions
     {
@@ -231,6 +346,62 @@ else
             };
         }
     }
+
+    /// <summary>The default input (text, number, date, time, password, money, tags); a method so the icon and show/hide wrapper reuse it.</summary>
+    private RenderFragment DefaultInput(FieldState state, string? placeholderAttr, string? watchAttr, string? slugAttr) =>
+        @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
+               inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null || IsSlug ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr" data-pems-slug="@slugAttr"
+               maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@(Descriptor.ReadOnly || IsSlug)"
+               aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />;
+
+    private bool IsTree => Descriptor.Kind == FieldKind.Select && Descriptor.Tree is not null;
+    /// <summary>SCRUM-1251: a slug field is read-only (the slug is made, never typed) and left to right.</summary>
+    private bool IsSlug => SlugRule.IsSlugField(Descriptor);
+
+    /// <summary>SCRUM-1222: the tree picker of a select field; the button shows the label of the chosen value (from the options when it has them) or the placeholder.</summary>
+    private TreeSelectOptions TreeOptions(FieldState state, string? placeholderAttr)
+    {
+        var tree = Descriptor.Tree!;
+        var chosen = string.IsNullOrEmpty(Value) ? null : (Descriptor.Options ?? []).FirstOrDefault(x => x.Value == Value) is { } option ? Locale.Text(option.Label) : Value;
+        return new TreeSelectOptions
+        {
+            Name = Descriptor.Name, Id = state.Id, Value = Value, SelectedText = chosen, Url = tree.Source,
+            Placeholder = placeholderAttr ?? Locale.Text(TreeChoose), SearchLabel = Locale.Text(tree.Search ?? TreeSearch), LoadingText = Locale.Text(tree.Loading ?? TreeLoading),
+            NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), MoreText = Locale.Text(tree.More ?? TreeMore), ClearText = Locale.Text(tree.Clear ?? TreeClear),
+            Disabled = Descriptor.ReadOnly, Required = Descriptor.Required, LabelledBy = state.Id + "-label", DescribedBy = state.DescribedBy
+        };
+    }
+    private static readonly TranslatableText TreeChoose = TranslatableText.Of(("en", "Select"), ("fa", "انتخاب کنید"));
+    private static readonly TranslatableText TreeSearch = TranslatableText.Of(("en", "Search"), ("fa", "جستجو"));
+    private static readonly TranslatableText TreeLoading = TranslatableText.Of(("en", "Loading…"), ("fa", "در حال بارگذاری…"));
+    private static readonly TranslatableText TreeNoResults = TranslatableText.Of(("en", "Nothing found."), ("fa", "موردی یافت نشد."));
+    private static readonly TranslatableText TreeMore = TranslatableText.Of(("en", "More"), ("fa", "بیشتر"));
+    private static readonly TranslatableText TreeClear = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
+
+    /// <summary>SCRUM-1222: the uploader of a file field; the limit is the field's, else the host's upload setting; a text left out is the built-in one.</summary>
+    private UploaderOptions UploadOptions(FieldState state)
+    {
+        var up = Descriptor.Upload!;
+        var d = UploaderTexts.Default;
+        var attributes = new Dictionary<string, object>();
+        if (!string.IsNullOrEmpty(state.DescribedBy)) attributes["aria-describedby"] = state.DescribedBy;
+        if (state.Invalid) attributes["aria-invalid"] = "true";
+        return new UploaderOptions
+        {
+            Name = Descriptor.Name, Id = state.Id, Accept = Descriptor.Accept, Multiple = Descriptor.Multiple, Required = Descriptor.Required,
+            MaxMb = up.MaxMb ?? (Services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb,
+            Texts = new UploaderTexts { Drop = up.Drop ?? d.Drop, Choose = up.Choose ?? d.Choose, TooBig = up.TooBig ?? d.TooBig, WrongType = up.WrongType ?? d.WrongType, Remove = up.Remove ?? d.Remove },
+            Attributes = attributes
+        };
+    }
+
+    private bool HasReveal => Descriptor.Reveal && Descriptor.Kind == FieldKind.Password;
+    private bool HasAffix => !string.IsNullOrWhiteSpace(Descriptor.Icon) || HasReveal;
+    private string AffixCss => "pems-field__control" + (string.IsNullOrWhiteSpace(Descriptor.Icon) ? "" : " pems-field__control--icon") + (HasReveal ? " pems-field__control--reveal" : "");
+    private static readonly TranslatableText RevealText = TranslatableText.Of(("en", "Show or hide the password"), ("fa", "نمایش یا پنهان کردن رمز عبور"));
+
+    /// <summary>SCRUM-1218: only an explicit false is written (spellcheck="false"); null keeps the browser default and the output unchanged.</summary>
+    private string? SpellCheckAttr => Descriptor.SpellCheck is false ? "false" : null;
 
     private string InputType => Descriptor.Kind switch
     {

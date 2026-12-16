@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Persistence.Services;
 
@@ -46,10 +47,16 @@ public sealed class DefinitionStore : IDefinitionStore
         if (_cache.TryGetValue(cacheKey, out Entry? hit) && hit!.Stamp == stamp) { DefinitionCacheStats.Hit(); return hit.Value; }
         DefinitionCacheStats.Miss();
 
-        var row = await _db.Definitions.AsNoTracking()
+        // SCRUM-1315: an old (kind, key) a stored container holds is served from that container (the four kinds are the stored source of truth); the rows below are the fallback
+        var row = (await SectionsAsync(ct)).Find(kind, key, appKey)?.Definition;
+        // SCRUM-1252: a module, model, screen or workflow is read from its [admin] table first; the old definition tables are the fallback
+        row ??= appKey == "core" && AdminDefinitionTables.Holds(kind) ? (await AdminDefinitionTables.ReadAsync(_db, kind, key, ct))?.ToPublished() : null;
+        row ??= await _db.Definitions.AsNoTracking()
             .Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key && d.PublishedVersionId != null)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .FirstOrDefaultAsync(ct);
+        if (row is not null && DefinitionSections.IsStoredContainer(row.Kind, row.PayloadJson)) row = null;   // SCRUM-1315: a container is never served as itself
+        row = RegisteredDefinitions.Or(row, kind, key, appKey);   // SCRUM-1245: no row: the definition the product registers in code (a row always wins)
         _cache.Set(cacheKey, new Entry(stamp, row), TimeSpan.FromHours(1));
         return row;
     }
@@ -67,13 +74,36 @@ public sealed class DefinitionStore : IDefinitionStore
             .OrderBy(d => d.Key)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .ToListAsync(ct);
-        _cache.Set(cacheKey, new ListEntry(stamp, rows), TimeSpan.FromHours(1));
-        return rows;
+        if (appKey == "core" && AdminDefinitionTables.Holds(kind) && await AdminDefinitionTables.ListAsync(_db, kind, ct) is { Count: > 0 } admin)
+        {
+            // SCRUM-1252: the [admin] rows first; an old row of the same key is the fallback only
+            var keys = admin.Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
+            rows = admin.Select(a => a.ToPublished()).Concat(rows.Where(r => !keys.Contains(r.Key))).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        }
+        // SCRUM-1315: the definitions the stored containers give come first; a container is never listed as itself
+        var held = (await SectionsAsync(ct)).List(kind, appKey);
+        var heldKeys = held.Select(h => h.Key).ToHashSet(StringComparer.Ordinal);
+        rows = held.Concat(rows.Where(r => !heldKeys.Contains(r.Key) && !DefinitionSections.IsStoredContainer(r.Kind, r.PayloadJson))).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        var all = RegisteredDefinitions.Merge(kind, appKey, rows);   // SCRUM-1245: plus the registered definitions with no row
+        _cache.Set(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1));
+        return all;
     }
 
     private sealed record ListEntry(long Stamp, IReadOnlyList<PublishedDefinition> Value);
 
+    /// <summary>
+    /// SCRUM-1315: the stamp a cached entry of <paramref name="kind"/> is checked against: the kind's own, plus the four container kinds' (an old key may be served from a container, so a
+    /// publish of a container makes every cached entry stale). The stamps only grow, so the sum moves whenever one of them does.
+    /// </summary>
     private async Task<long> StampAsync(string kind, CancellationToken ct)
+    {
+        var value = await OwnStampAsync(kind, ct);
+        foreach (var container in DefinitionSections.ContainerKinds)
+            if (container != kind) value += await OwnStampAsync(container, ct);
+        return value;
+    }
+
+    private async Task<long> OwnStampAsync(string kind, CancellationToken ct)
     {
         var stampKey = "defstamp:" + kind;
         if (_cache.TryGetValue(stampKey, out long cached)) return cached;
@@ -83,10 +113,68 @@ public sealed class DefinitionStore : IDefinitionStore
         return value;
     }
 
+    private sealed record SectionsEntry(long Stamp, DefinitionSectionIndex Value);
+
+    /// <summary>
+    /// SCRUM-1315: the index of the old definitions the published containers give (<see cref="DefinitionSectionIndex"/>), built on the first read and again when a container kind's stamp moves.
+    /// </summary>
+    public async Task<DefinitionSectionIndex> SectionsAsync(CancellationToken ct = default)
+    {
+        var stamp = 0L;
+        foreach (var container in DefinitionSections.ContainerKinds) stamp += await OwnStampAsync(container, ct);
+        if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return hit.Value;
+        var index = await BuildSectionsAsync(_db, ct);
+        _cache.Set(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1));
+        return index;
+    }
+
+    private const string SectionsKey = "defsections";
+
+    /// <summary>SCRUM-1315: the index built from the published container rows of the database (no cache; the start-up archive and the impact check read it once).</summary>
+    public static async Task<DefinitionSectionIndex> BuildSectionsAsync(PEMSDbContext db, CancellationToken ct = default)
+    {
+        var kinds = DefinitionSections.ContainerKinds.ToList();
+        var rows = await db.Definitions.AsNoTracking()
+            .Where(d => kinds.Contains(d.Kind) && d.PublishedVersionId != null)
+            .Select(d => new StoredContainer(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.TitleJson, d.DescriptionJson))
+            .ToListAsync(ct);
+        return DefinitionSectionIndex.Build(rows);
+    }
+
+    /// <summary>
+    /// SCRUM-1316: every published definition of <paramref name="kinds"/> (old kinds; every appKey) as the engines are served them: the ones the stored containers give (<paramref name="index"/>),
+    /// then the published rows of their own that no container holds; a container is never one of them. The workbench tools (translations, counts, the editor's examples) and the impact
+    /// check enumerate definitions through this, so an old row archived into its container is still seen, by its old kind and key.
+    /// </summary>
+    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index, IReadOnlyCollection<string> kinds, CancellationToken ct = default)
+    {
+        var wanted = kinds.Distinct(StringComparer.Ordinal).ToList();
+        var held = index.All.Select(h => h.Definition).Where(d => wanted.Contains(d.Kind)).ToList();
+        var heldIds = held.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet();
+        var rows = await db.Definitions.AsNoTracking()
+            .Where(d => wanted.Contains(d.Kind) && d.PublishedVersionId != null)
+            .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
+            .ToListAsync(ct);
+        return held.Concat(rows.Where(r => !heldIds.Contains((r.AppKey, r.Kind, r.Key)) && !DefinitionSections.IsStoredContainer(r.Kind, r.PayloadJson)))
+            .OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
+    }
+
     /// <summary>Called by the writer after a publish: the next read sees the new stamp immediately.</summary>
     public void Evict(string kind)
     {
         DefinitionCacheStats.Evict();
         _cache.Remove("defstamp:" + kind);
+    }
+
+    /// <summary>
+    /// SCRUM-1257: forgets what this instance cached of a kind (its stamp, its list and the given keys). After the one transaction of a change set, committed or rolled back, an entry read inside
+    /// it could carry a stamp the database no longer has (a rolled-back stamp comes back with the next publish), so it is dropped, not trusted.
+    /// </summary>
+    public void Forget(string kind, IEnumerable<string> keys, string appKey = "core")
+    {
+        Evict(kind);
+        if (DefinitionSections.IsContainerKind(kind)) _cache.Remove(SectionsKey);   // SCRUM-1315
+        _cache.Remove($"deflist:{appKey}:{kind}");
+        foreach (var key in keys) _cache.Remove($"def:{appKey}:{kind}:{key}");
     }
 }

@@ -1,0 +1,86 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-quota-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Monthly quota items",
+    "fa": "اقلام سهمیه‌ی ماهانه"
+  },
+  "description": {
+    "en": "Monthly quota items",
+    "fa": "اقلام سهمیه‌ی ماهانه"
+  },
+  "payload": {
+    "list": "ss-quota-item",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "SHAMPOO",
+        "values": {
+          "name": "Shampoo",
+          "nameFa": "شامپو",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "BODY_WASH",
+        "values": {
+          "name": "Body wash",
+          "nameFa": "شامپوی بدن",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DISH_LIQUID",
+        "values": {
+          "name": "Dish liquid",
+          "nameFa": "مایع ظرفشویی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "LAUNDRY",
+        "values": {
+          "name": "Laundry powder",
+          "nameFa": "پودر لباسشویی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "TISSUE",
+        "values": {
+          "name": "Tissues",
+          "nameFa": "دستمال کاغذی",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "TOILET_PAPER",
+        "values": {
+          "name": "Toilet paper",
+          "nameFa": "دستمال توالت",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "TEA",
+        "values": {
+          "name": "Tea",
+          "nameFa": "چای",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "SUGAR",
+        "values": {
+          "name": "Sugar",
+          "nameFa": "قند و شکر",
+          "displayOrder": 80
+        }
+      }
+    ]
+  }
+}

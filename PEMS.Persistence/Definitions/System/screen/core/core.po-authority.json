@@ -1,0 +1,521 @@
+{
+  "kind": "screen",
+  "key": "core.po-authority",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "PO authority levels",
+    "fa": "سطوح اختیار سفارش خرید"
+  },
+  "description": {
+    "en": "PO authority levels list (page definition)",
+    "fa": "فهرست سطوح اختیار سفارش خرید (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "po-authority",
+      "origin": {
+        "kind": "page",
+        "key": "po-authority"
+      }
+    },
+    "pages": {
+      "po-authority": {
+        "version": 1,
+        "title": {
+          "en": "PO authority levels",
+          "fa": "سطوح اختیار سفارش خرید"
+        },
+        "description": {
+          "en": "PO authority levels list (page definition)",
+          "fa": "فهرست سطوح اختیار سفارش خرید (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "po-authority",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/po-authority-grid",
+            "idField": "purchaseOrderAuthorityRuleId",
+            "viewsKey": "po-authority",
+            "columns": [
+              {
+                "key": "level",
+                "header": {
+                  "en": "Level",
+                  "fa": "سطح"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "currency",
+                "header": {
+                  "en": "Currency",
+                  "fa": "ارز"
+                },
+                "width": 100
+              },
+              {
+                "key": "minAmount",
+                "header": {
+                  "en": "From",
+                  "fa": "از مبلغ"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "maxAmount",
+                "header": {
+                  "en": "To",
+                  "fa": "تا مبلغ"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "approverRole",
+                "header": {
+                  "en": "Approver role",
+                  "fa": "نقش تأییدکننده"
+                },
+                "width": 180
+              },
+              {
+                "key": "description",
+                "width": 300
+              },
+              {
+                "key": "isActive",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/po-authority/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/po-authority-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/po-authority",
+            "newLabel": {
+              "en": "New rule",
+              "fa": "قاعده‌ی جدید"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "details": {
+            "title": {
+              "en": "PO authority levels details",
+              "fa": "جزئیات سطوح اختیار سفارش خرید"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "po-authority-record",
+                "url": "/d/po-authority-grid",
+                "idField": "purchaseOrderAuthorityRuleId",
+                "fields": [
+                  {
+                    "key": "level",
+                    "label": {
+                      "en": "Level",
+                      "fa": "سطح"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "currency",
+                    "label": {
+                      "en": "Currency",
+                      "fa": "ارز"
+                    }
+                  },
+                  {
+                    "key": "minAmount",
+                    "label": {
+                      "en": "From",
+                      "fa": "از مبلغ"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "maxAmount",
+                    "label": {
+                      "en": "To",
+                      "fa": "تا مبلغ"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "approverRole",
+                    "label": {
+                      "en": "Approver role",
+                      "fa": "نقش تأییدکننده"
+                    }
+                  },
+                  {
+                    "key": "description",
+                    "label": {
+                      "en": "Description",
+                      "fa": "توضیحات"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/po-authority",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "editUrl": "/f/po-authority",
+                "editLabel": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "po-authority": {
+        "version": 1,
+        "title": {
+          "en": "Create authority level",
+          "fa": "ایجاد سطح اختیار"
+        },
+        "description": {
+          "en": "Create authority level / Edit authority level (one form, create and edit modes)",
+          "fa": "ایجاد سطح اختیار / ویرایش سطح اختیار (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "po-authority",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "level",
+              "label": {
+                "en": "Level",
+                "fa": "سطح"
+              },
+              "kind": "number",
+              "min": 1,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Level is required.",
+                  "fa": "سطح الزامی است."
+                }
+              }
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "kind": "text",
+              "maxLength": 10,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Currency is required.",
+                  "fa": "ارز الزامی است."
+                }
+              }
+            },
+            {
+              "name": "minAmount",
+              "label": {
+                "en": "From",
+                "fa": "از مبلغ"
+              },
+              "kind": "number",
+              "min": 0,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "From is required.",
+                  "fa": "از مبلغ الزامی است."
+                }
+              }
+            },
+            {
+              "name": "maxAmount",
+              "label": {
+                "en": "To (blank = no limit)",
+                "fa": "تا مبلغ (خالی = بدون سقف)"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "approverRole",
+              "label": {
+                "en": "Approver role",
+                "fa": "نقش تأییدکننده"
+              },
+              "kind": "select",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Approver role is required.",
+                  "fa": "نقش تأییدکننده الزامی است."
+                }
+              },
+              "optionsFrom": "po-authority-approver-role-options"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "switch"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New authority level",
+                "fa": "سطح اختیار جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "po-authority-create",
+              "pageTitle": {
+                "en": "Create authority level",
+                "fa": "ایجاد سطح اختیار"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit authority level",
+                "fa": "ویرایش سطح اختیار"
+              },
+              "actionKey": "po-authority-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "po-authority-approver-role-options": {
+        "version": 1,
+        "title": {
+          "en": "Approver role options",
+          "fa": "گزینه‌های نقش تأییدکننده"
+        },
+        "description": {
+          "en": "Choices for approver role",
+          "fa": "گزینه‌ها برای نقش تأییدکننده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PoAuthority",
+            "action": "ApproverRoles"
+          }
+        }
+      },
+      "po-authority-grid": {
+        "version": 1,
+        "title": {
+          "en": "PO authority levels rows",
+          "fa": "ردیف‌های سطوح اختیار سفارش خرید"
+        },
+        "description": {
+          "en": "The rows of the po authority levels grid",
+          "fa": "ردیف‌های جدول سطوح اختیار سفارش خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PurchaseOrderAuthorityRule",
+            "fields": [
+              "Level",
+              "Currency",
+              "MinAmount",
+              "MaxAmount",
+              "ApproverRole",
+              "Description",
+              "IsActive"
+            ],
+            "search": [
+              "ApproverRole",
+              "Description"
+            ],
+            "sort": [
+              "Level",
+              "Currency"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "po-authority-create": {
+        "version": 1,
+        "title": {
+          "en": "Create authority level",
+          "fa": "ایجاد سطح اختیار"
+        },
+        "description": {
+          "en": "Create authority level",
+          "fa": "ایجاد سطح اختیار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PoAuthority",
+            "action": "Save",
+            "args": {
+              "input": {
+                "id": "literal:",
+                "level": "field:level",
+                "minAmount": "field:minAmount",
+                "maxAmount": "field:maxAmount",
+                "currency": "field:currency",
+                "approverRole": "field:approverRole",
+                "description": "field:description",
+                "isActive": "field:isActive"
+              }
+            }
+          },
+          "success": {
+            "en": "Authority level created.",
+            "fa": "سطح اختیار ایجاد شد."
+          },
+          "redirect": "/p/po-authority"
+        }
+      },
+      "po-authority-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit authority level",
+          "fa": "ویرایش سطح اختیار"
+        },
+        "description": {
+          "en": "Edit authority level",
+          "fa": "ویرایش سطح اختیار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PoAuthority",
+            "action": "Save",
+            "args": {
+              "input": {
+                "id": "field:id",
+                "level": "field:level",
+                "minAmount": "field:minAmount",
+                "maxAmount": "field:maxAmount",
+                "currency": "field:currency",
+                "approverRole": "field:approverRole",
+                "description": "field:description",
+                "isActive": "field:isActive"
+              }
+            },
+            "load": {
+              "entity": "PurchaseOrderAuthorityRule",
+              "map": {
+                "level": "Level",
+                "currency": "Currency",
+                "minAmount": "MinAmount",
+                "maxAmount": "MaxAmount",
+                "approverRole": "ApproverRole",
+                "description": "Description",
+                "isActive": "IsActive"
+              }
+            }
+          },
+          "success": {
+            "en": "Authority level saved.",
+            "fa": "سطح اختیار ذخیره شد."
+          },
+          "redirect": "/p/po-authority"
+        }
+      },
+      "po-authority-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "PurchaseOrderAuthorityRule",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/po-authority"
+        }
+      }
+    }
+  }
+}

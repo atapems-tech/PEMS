@@ -1,0 +1,528 @@
+{
+  "kind": "screen",
+  "key": "core.equipment-import",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment import",
+    "fa": "ورود تجهیزات"
+  },
+  "description": {
+    "en": "Equipment import",
+    "fa": "ورود تجهیزات"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "equipment-import",
+      "origin": {
+        "kind": "page",
+        "key": "equipment-import"
+      }
+    },
+    "pages": {
+      "equipment-import": {
+        "version": 1,
+        "title": {
+          "en": "Equipment import",
+          "fa": "ورود تجهیزات"
+        },
+        "description": {
+          "en": "Equipment import",
+          "fa": "ورود تجهیزات"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "equipment-import",
+          "permission": "EquipmentImport.View",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "equipment-import-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/equipment-import-upload",
+                      "text": {
+                        "en": "Upload an equipment workbook",
+                        "fa": "بارگذاری فایل تجهیزات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/equipment-scan-pdf",
+                      "text": {
+                        "en": "Scan a PDF for tag numbers",
+                        "fa": "اسکن PDF برای شماره تگ‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batches",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "equipment-import-batches",
+                  "url": "/d/equipment-import-batches",
+                  "idField": "batchId",
+                  "viewsKey": "equipment-import-batches",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "projectName",
+                      "header": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "importDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "rows",
+                      "header": {
+                        "en": "Rows",
+                        "fa": "ردیف"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "newCount",
+                      "header": {
+                        "en": "New",
+                        "fa": "جدید"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "updateCount",
+                      "header": {
+                        "en": "Updates",
+                        "fa": "به‌روزرسانی"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "url": "/p/equipment-import-review?batchId={id}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Staging'"
+                        }
+                      ]
+                    }
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "equipment-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload an equipment workbook",
+          "fa": "بارگذاری فایل تجهیزات"
+        },
+        "description": {
+          "en": "Upload an equipment workbook",
+          "fa": "بارگذاری فایل تجهیزات"
+        },
+        "payload": {
+          "id": "equipment-import-upload",
+          "title": {
+            "en": "Upload an equipment workbook",
+            "fa": "بارگذاری فایل تجهیزات"
+          },
+          "submitLabel": {
+            "en": "Upload",
+            "fa": "بارگذاری"
+          },
+          "actionKey": "equipment-import-upload",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-import-project-options"
+            },
+            {
+              "name": "file",
+              "label": {
+                "en": "Equipment Excel file (.xlsx)",
+                "fa": "فایل Excel تجهیزات (.xlsx)"
+              },
+              "kind": "file",
+              "required": true
+            },
+            {
+              "name": "fileName",
+              "label": {
+                "en": "File name (with extension)",
+                "fa": "نام فایل (با پسوند)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
+      "equipment-scan-pdf": {
+        "version": 1,
+        "title": {
+          "en": "Scan a PDF for equipment tags",
+          "fa": "اسکن PDF برای تگ تجهیزات"
+        },
+        "description": {
+          "en": "Upload a PDF: a best-effort scan for tag numbers",
+          "fa": "بارگذاری PDF: اسکن بهترین‌تلاش برای شماره‌ی تگ"
+        },
+        "payload": {
+          "id": "equipment-scan-pdf",
+          "title": {
+            "en": "Scan a PDF for equipment tags",
+            "fa": "اسکن PDF برای تگ تجهیزات"
+          },
+          "submitLabel": {
+            "en": "Scan",
+            "fa": "اسکن"
+          },
+          "actionKey": "equipment-scan-pdf",
+          "columns": 2,
+          "permission": "EquipmentImport.Create",
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-scan-projects-opts"
+            },
+            {
+              "name": "file",
+              "label": {
+                "en": "PDF file",
+                "fa": "فایل PDF"
+              },
+              "kind": "file",
+              "required": true,
+              "accept": ".pdf,application/pdf"
+            }
+          ]
+        }
+      },
+      "equipment-scan-select": {
+        "version": 1,
+        "title": {
+          "en": "Tags found in the PDF",
+          "fa": "تگ‌های یافت‌شده در PDF"
+        },
+        "description": {
+          "en": "Review the tags found and create the chosen ones as equipment",
+          "fa": "بازبینی تگ‌های یافت‌شده و ساخت تجهیزات"
+        },
+        "payload": {
+          "id": "equipment-scan-select",
+          "title": {
+            "en": "Tags found in the PDF",
+            "fa": "تگ‌های یافت‌شده در PDF"
+          },
+          "submitLabel": {
+            "en": "Create the selected as equipment",
+            "fa": "ساخت موارد انتخابی به‌عنوان تجهیز"
+          },
+          "actionKey": "equipment-scan-create",
+          "columns": 2,
+          "permission": "EquipmentImport.Approve",
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline for all selected tags",
+                "fa": "دیسیپلین همه‌ی تگ‌های انتخاب‌شده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-scan-disciplines-opts"
+            },
+            {
+              "name": "tags",
+              "label": {
+                "en": "Tags (this is a best-effort scan: names and types are placeholders to edit afterwards)",
+                "fa": "تگ‌ها (اسکن بهترین‌تلاش است: نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند)"
+              },
+              "kind": "multiSelect",
+              "required": true,
+              "optionsFrom": "equipment-scan-candidates-opts",
+              "optionsArgs": {
+                "token": "token",
+                "projectId": "projectId"
+              },
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "equipment-import-batches": {
+        "version": 1,
+        "title": {
+          "en": "equipment-import-batches",
+          "fa": "equipment-import-batches"
+        },
+        "description": {
+          "en": "equipment-import-batches",
+          "fa": "equipment-import-batches"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "EquipmentImport",
+            "action": "Batches"
+          }
+        }
+      },
+      "equipment-import-project-options": {
+        "version": 1,
+        "title": {
+          "en": "projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentImport",
+            "action": "ProjectOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-scan-candidates-opts": {
+        "version": 1,
+        "title": {
+          "en": "Tags found in the PDF",
+          "fa": "تگ‌های یافت‌شده در PDF"
+        },
+        "description": {
+          "en": "Tags found in the PDF",
+          "fa": "تگ‌های یافت‌شده در PDF"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentTagScan",
+            "action": "Candidates",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "token": "param:token",
+              "projectId": "param:projectId"
+            }
+          }
+        }
+      },
+      "equipment-scan-disciplines-opts": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines (tag scan)",
+          "fa": "دیسیپلین‌ها (اسکن تگ)"
+        },
+        "description": {
+          "en": "Disciplines (tag scan)",
+          "fa": "دیسیپلین‌ها (اسکن تگ)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentTagScan",
+            "action": "Disciplines",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-scan-projects-opts": {
+        "version": 1,
+        "title": {
+          "en": "Projects (tag scan)",
+          "fa": "پروژه‌ها (اسکن تگ)"
+        },
+        "description": {
+          "en": "Projects (tag scan)",
+          "fa": "پروژه‌ها (اسکن تگ)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentTagScan",
+            "action": "Projects",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "equipment-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload an equipment workbook",
+          "fa": "بارگذاری فایل تجهیزات"
+        },
+        "description": {
+          "en": "Upload an equipment workbook",
+          "fa": "بارگذاری فایل تجهیزات"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EquipmentImport",
+            "action": "Upload",
+            "args": {
+              "projectId": "field:projectId",
+              "file": "file:file",
+              "fileName": "field:fileName",
+              "employeeId": "context:employeeId"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "The workbook was staged; review the rows before the commit.",
+            "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
+          },
+          "redirect": "/p/equipment-import-review?batchId={result}"
+        }
+      },
+      "equipment-scan-create": {
+        "version": 1,
+        "title": {
+          "en": "Create equipment from the scanned tags",
+          "fa": "ساخت تجهیز از تگ‌های اسکن‌شده"
+        },
+        "description": {
+          "en": "Create equipment from the scanned tags",
+          "fa": "ساخت تجهیز از تگ‌های اسکن‌شده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EquipmentTagScan",
+            "action": "Create",
+            "args": {
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "tags": "field:tags"
+            }
+          },
+          "success": {
+            "en": "The equipment tags were added from the PDF scan. Names and types are placeholders: edit each one with the real details.",
+            "fa": "تگ‌های تجهیزات از اسکن PDF افزوده شدند. نام و نوع جایگزین‌اند: هر کدام را با جزئیات واقعی ویرایش کنید."
+          },
+          "redirect": "/p/equipments"
+        }
+      },
+      "equipment-scan-pdf": {
+        "version": 1,
+        "title": {
+          "en": "Scan a PDF for equipment tags",
+          "fa": "اسکن PDF برای تگ تجهیزات"
+        },
+        "description": {
+          "en": "Scan a PDF for equipment tags",
+          "fa": "اسکن PDF برای تگ تجهیزات"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EquipmentTagScan",
+            "action": "Scan",
+            "args": {
+              "projectId": "field:projectId",
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "pdf",
+              "maxFileMb": 50
+            }
+          },
+          "success": {
+            "en": "The scan is done: review the tags.",
+            "fa": "اسکن انجام شد: تگ‌ها را بازبینی کنید."
+          },
+          "redirect": "/f/equipment-scan-select?token={result}&projectId={projectId}"
+        }
+      }
+    }
+  }
+}

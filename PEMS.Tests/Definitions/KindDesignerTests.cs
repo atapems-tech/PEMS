@@ -1,0 +1,253 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Caching.Memory;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Services;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1259 (W2-B of SCRUM-1250): the designers of the redesign kinds edit the draft by slug: a name gives its slug, the slug is unique among its siblings only, a published item keeps its
+/// slug (and a field its type), and the rows and form values the stored pages read. Real definition service over the in-memory database with the redesign kinds.
+/// </summary>
+public sealed class KindDesignerTests
+{
+    private const string User = "tester";
+    private const string Model = "core:model:shop.order";
+
+    internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench)> WorldAsync(params (string Kind, string Key, string Payload)[] definitions)
+    {
+        var (designer, service, workbench, _) = await CheckedWorldAsync(definitions);
+        return (designer, service, workbench);
+    }
+
+    /// <summary>SCRUM-1262: the definition service runs the keyed checks (the fields of a screen against its model) on validate and publish; the check itself for the tests that call it.</summary>
+    internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench, ScreenFieldsCheck Check)> CheckedWorldAsync(
+        params (string Kind, string Key, string Payload)[] definitions)
+    {
+        var world = new DefinitionTestWorld();
+        var db = world.NewContext();
+        var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
+        var kinds = new IDefinitionKind[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionKind() };
+        var check = new ScreenFieldsCheck(db);
+        var service = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null, [check]);
+        foreach (var (kind, key, payload) in definitions)
+            Assert.True((await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Item","fa":"مورد"}""", null, payload, "first"), User)).Success);
+        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, [])), check);
+    }
+
+    private static async Task<JsonObject> DraftAsync(DefinitionService service, string key, string kind = "model")
+    {
+        var item = (await service.ListAsync(new DefinitionListQuery(kind, "core", key, null, [], 1, 20))).Items.Single(d => d.Key == key);
+        return (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;
+    }
+
+    private static JsonObject Field(JsonObject model, string slug) => ((JsonArray)model["fields"]!).OfType<JsonObject>().Single(f => (string?)f["slug"] == slug);
+
+    private const string Order = """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20 } ] }""";
+
+    [Fact]
+    public async Task A_new_field_takes_its_slug_from_the_English_name_and_the_values_of_its_type()
+    {
+        var (designer, service, _) = await WorldAsync(("model", "shop.order", Order));
+        var done = await designer.SaveModelFieldAsync(Model, null, null, "Due Date", "سررسید", "date", "12", null, null, "true", null, null, null, "Shop.Clerk, Shop.Manager", null, null, null, User);
+        Assert.True(done.Success, done.Error);
+        var field = Field(await DraftAsync(service, "shop.order"), "due-date");
+        Assert.Equal("date", (string?)field["type"]);
+        Assert.Equal("سررسید", (string?)field["title"]!["fa"]);
+        Assert.True((bool)field["required"]!);
+        Assert.False(field.ContainsKey("maxLength"));                       // a size belongs to a text
+        Assert.Equal(["Shop.Clerk", "Shop.Manager"], ((JsonArray)field["read"]!).Select(r => (string)r!));
+
+        var lookup = await designer.SaveModelFieldAsync(Model, null, "customer", "Customer", "مشتری", "lookup", null, null, null, null, null, "shop.customer", null, null, null, null, null, User);
+        Assert.True(lookup.Success, lookup.Error);
+        Assert.Equal("shop.customer", (string?)Field(await DraftAsync(service, "shop.order"), "customer")["target"]);
+        Assert.Empty(new ModelDefinitionKind().Validate((await DraftAsync(service, "shop.order")).ToJsonString(), new DefinitionLimits()));
+    }
+
+    [Theory]
+    [InlineData("code", "already used", "code-2")]
+    [InlineData("created-at", "reserved", "created-at-2")]
+    public async Task A_taken_or_reserved_slug_is_refused_with_the_free_one(string slug, string reason, string free)
+    {
+        var (designer, service, _) = await WorldAsync(("model", "shop.order", Order));
+        var result = await designer.SaveModelFieldAsync(Model, null, slug, "Name", "نام", "text", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.False(result.Success);
+        Assert.Contains(reason, result.Error);
+        Assert.Contains(free, result.Error);
+        Assert.Single((JsonArray)(await DraftAsync(service, "shop.order"))["fields"]!);
+    }
+
+    [Fact]
+    public async Task An_edit_keeps_the_slug_removes_what_the_form_left_empty_and_a_published_field_keeps_its_type()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        var edit = await designer.SaveModelFieldAsync(Model, "code", "other", "Order code", "کد سفارش", "text", "", null, null, null, "A-", null, "upper(code)", null, null, "Help", "راهنما", User);
+        Assert.True(edit.Success, edit.Error);
+        var field = Field(await DraftAsync(service, "shop.order"), "code");
+        Assert.Equal("Order code", (string?)field["title"]!["en"]);
+        Assert.False(field.ContainsKey("maxLength"));
+        Assert.Equal("A-", (string?)field["default"]);
+        Assert.Equal("upper(code)", (string?)field["formula"]);
+
+        var retype = await designer.SaveModelFieldAsync(Model, "code", null, "Code", "کد", "number", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.False(retype.Success);
+        Assert.Contains("keeps its type", retype.Error);
+    }
+
+    [Fact]
+    public async Task Choices_are_unique_within_their_field_and_the_rows_say_what_is_published()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await designer.SaveModelFieldAsync(Model, null, null, "Kind", "نوع", "choice", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        Assert.True((await designer.SaveModelChoiceAsync(Model, "kind", null, null, "Express", "فوری", User)).Success);
+        var twice = await designer.SaveModelChoiceAsync(Model, "kind", null, null, "Express", "فوری", User);
+        Assert.False(twice.Success);
+        Assert.Contains("express-2", twice.Error);
+        Assert.True((await designer.SaveModelChoiceAsync(Model, "kind", null, "code", "Code", "کد", User)).Success);   // a choice may share a slug with a field
+
+        var rows = await designer.SlugItemsAsync(Model, "fields");
+        Assert.Equal(["code", "kind"], rows.Select(r => r.Slug));
+        Assert.Equal("core:model:shop.order|/fields|1", rows[1].RowId);
+        Assert.Equal(2, rows[1].Choices);
+        Assert.All(rows, r => Assert.False(r.Published));
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        Assert.All(await designer.SlugItemsAsync(Model, "fields"), r => Assert.True(r.Published));
+        Assert.Equal(["express", "code"], (await designer.SlugItemsAsync(Model, "choices", "kind")).Select(r => r.Slug));
+
+        var values = Assert.Single(await designer.SlugItemAsync(Model, "choices", "express", "kind"));
+        Assert.Equal(("shop", "order", "kind", "express", "Express", "code"), (values.Module, values.Model, values.Item, values.Self, values.TitleEn, values.Taken));
+        var fresh = Assert.Single(await designer.SlugItemAsync(Model, "fields"));
+        Assert.Equal(("", "", "code,kind"), (fresh.Self, fresh.Slug, fresh.Taken));
+    }
+
+    [Fact]
+    public async Task A_row_is_retired_and_restored()
+    {
+        var (designer, service, _) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await designer.RetireRowAsync(Model + "|/fields|0", User)).Success);
+        Assert.True((bool)Field(await DraftAsync(service, "shop.order"), "code")["retired"]!);
+        Assert.True((await designer.RetireRowAsync(Model + "|/fields|0", User)).Success);
+        Assert.False(Field(await DraftAsync(service, "shop.order"), "code").ContainsKey("retired"));
+        Assert.False((await designer.RetireRowAsync(Model + "|/fields|9", User)).Success);
+    }
+
+    [Fact]
+    public async Task SCRUM_1265_an_item_that_is_not_published_takes_the_slug_of_its_new_name_and_a_published_one_keeps_its_slug()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ], "titleField": "code" }"""));
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        Assert.True((await designer.SaveModelFieldAsync(Model, null, null, "Due", "سررسید", "date", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        Assert.Equal("true", Assert.Single(await designer.SlugItemAsync(Model, "fields", "code")).Published);   // the edit form freezes this slug
+        Assert.Equal("", Assert.Single(await designer.SlugItemAsync(Model, "fields", "due")).Published);       // and lets this one follow its name
+
+        var renamed = await designer.SaveModelFieldAsync(Model, "due", "due-date", "Due date", "سررسید", "date", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.True(renamed.Success, renamed.Error);
+        Assert.Equal(["code", "due-date"], Slug.SlugsIn((await DraftAsync(service, "shop.order"))["fields"]));
+        var taken = await designer.SaveModelFieldAsync(Model, "due-date", "code", "Code", "کد", "date", null, null, null, null, null, null, null, null, null, null, null, User);
+        Assert.False(taken.Success);
+        Assert.Contains("code-2", taken.Error);
+        Assert.True((await designer.SaveModelFieldAsync(Model, "code", "number", "Number", "شماره", "text", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        var model = await DraftAsync(service, "shop.order");
+        Assert.Equal(["code", "due-date"], Slug.SlugsIn(model["fields"]));   // published: only the title changed
+        Assert.Equal("Number", (string?)Field(model, "code")["title"]!["en"]);
+        Assert.Equal("code", (string?)model["titleField"]);
+
+        // a status renamed before it is published: the transitions that leave or reach it follow
+        Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
+        const string Flow = "core:workflow:shop.order";
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "New", "تازه", "true", null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", null, "true", User)).Success);
+        Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "new", "done", null, null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, "new", "open", "Open", "باز", "true", null, User)).Success);
+        var flow = await DraftAsync(service, "shop.order", "workflow");
+        Assert.Equal(["open", "done"], Slug.SlugsIn(flow["statuses"]));
+        var finish = (JsonObject)((JsonArray)flow["transitions"]!)[0]!;
+        Assert.Equal(["open"], ((JsonArray)finish["from"]!).Select(x => (string)x!));
+        Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, "finish", "close", "Close", "بستن", "open", "done", null, null, User)).Success);
+        Assert.Equal(["close"], Slug.SlugsIn((await DraftAsync(service, "shop.order", "workflow"))["transitions"]));
+    }
+
+    [Fact]
+    public async Task SCRUM_1255_a_model_gets_one_workflow_whose_statuses_and_transitions_are_named_by_slug()
+    {
+        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
+        Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
+        Assert.Equal("order-life", (string?)(await DraftAsync(service, "shop.order"))["workflow"]);
+        var again = await designer.CreateWorkflowAsync(Model, null, "Second", "دوم", User);
+        Assert.False(again.Success);
+        Assert.Contains("one workflow per model", again.Error);
+
+        const string Flow = "core:workflow:shop.order";
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Draft", "پیش‌نویس", "true", null, User)).Success);
+        Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", "on", "true", User)).Success);   // the new initial one clears the first
+        Assert.False((await designer.SaveWorkflowStatusAsync(Flow, null, "done", "Done", "انجام‌شده", null, null, User)).Success);
+        var bad = await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft", "closed", null, null, User);
+        Assert.False(bad.Success);
+        Assert.Contains("'closed'", bad.Error);
+        Assert.False((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft", "done", null, "record.total >", User)).Success);
+        var done = await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft, done", "done", "Shop.Manager", "record.total > 0", User);
+        Assert.True(done.Success, done.Error);
+        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "notify", null, null, null, "Shop.Clerk", null, "Done", "انجام شد", User)).Success);
+        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "shop.close-order", null, null, User)).Success);
+        Assert.False((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "Close Order", null, null, User)).Success);
+
+        var flow = await DraftAsync(service, "shop.order", "workflow");
+        Assert.Equal(("order-life", "order"), ((string?)flow["slug"], (string?)flow["model"]));
+        var statuses = (JsonArray)flow["statuses"]!;
+        Assert.False(((JsonObject)statuses[0]!).ContainsKey("initial"));
+        Assert.True((bool)statuses[1]!["initial"]! && (bool)statuses[1]!["final"]!);
+        Assert.Empty(new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()));
+
+        var transition = Assert.Single(await designer.SlugItemsAsync(Flow, "transitions"));
+        Assert.Equal(("finish", "draft, done", "done", "Shop.Manager", 2), (transition.Slug, transition.From, transition.To, transition.Roles, transition.Effects));
+        Assert.Equal(["notify", "call"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
+        Assert.Equal("draft,done", Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")).From);
+        Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
+        Assert.True((await workbench.PublishAsync(Flow, User)).Success);
+    }
+
+    [Fact]
+    public async Task The_module_page_creates_modules_unique_system_wide_and_models_unique_within_their_module()
+    {
+        var (designer, service, _) = await WorldAsync(("module", "shop", """{ "enabled": true }"""), ("model", "shop.order", Order), ("workflow", "shop.order", "{}"),
+            ("screen", "shop.order.list", """{ "purpose": "list" }"""), ("model", "stock.item", Order));
+        Assert.True((await designer.CreateModuleAsync(null, "Help desk", "میز کمک", "5", "HD-1", User)).Success);
+        var taken = await designer.CreateModuleAsync("shop", "Shop", "فروشگاه", null, null, User);
+        Assert.False(taken.Success);
+        Assert.Contains("'shop-2' is free", taken.Error);
+        Assert.False((await designer.CreateModuleAsync("admin", "Admin", "مدیریت", null, null, User)).Success);   // reserved
+        Assert.False((await designer.CreateModuleAsync(null, "Bad", "بد", "-1", null, User)).Success);
+
+        Assert.True((await designer.CreateModelAsync("help-desk", "order", "Order", "سفارش", User)).Success);   // another module may use the slug
+        Assert.False((await designer.CreateModelAsync("shop", "order", "Order", "سفارش", User)).Success);
+        Assert.False((await designer.CreateModelAsync("nowhere", null, "Ticket", "تیکت", User)).Success);
+        Assert.Empty(new ModelDefinitionKind().Validate((await DraftAsync(service, "help-desk.order")).ToJsonString(), new DefinitionLimits()));
+
+        var rows = await designer.ModulesAsync();
+        Assert.Equal(["help-desk", "shop"], rows.Select(r => r.Module));   // the numbered one first
+        var shop = Assert.Single(await designer.ModulesAsync("shop"));
+        Assert.Equal((1, 1, 1, true), (shop.Models, shop.Workflows, shop.Screens, shop.Enabled));
+        Assert.Equal(["shop.order"], (await designer.ModulePartsAsync("shop", "model")).Select(r => r.Key));
+        var screen = Assert.Single(await designer.ModulePartsAsync("shop", "screen"));
+        Assert.Equal(("order", "list"), (screen.Model, screen.Slug));
+        Assert.Empty(await designer.ModulePartsAsync("shop", "page"));
+
+        Assert.True((await designer.SaveModuleAsync("help-desk", "Service desk", "میز خدمت", "", "", "", User)).Success);
+        var values = Assert.Single(await designer.ModuleValuesAsync("help-desk"));
+        Assert.Equal(("Service desk", "", "", "", "order"), (values.TitleEn, values.Enabled, values.Order, values.License, values.Models));
+        Assert.Contains("shop", values.Taken.Split(','));
+        Assert.DoesNotContain("help-desk", values.Taken.Split(','));
+        Assert.False(Assert.Single(await designer.ModulesAsync("help-desk")).Enabled);
+    }
+
+    [Fact]
+    public void The_model_kind_takes_a_formula_and_the_roles_of_a_field()
+    {
+        var kind = new ModelDefinitionKind();
+        Assert.Empty(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "formula": "values.price * values.quantity", "read": [ "Shop.Clerk" ], "write": [ "Shop.Manager" ] } ] }""", new DefinitionLimits()));
+        Assert.Contains(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "read": "Shop.Clerk" } ] }""", new DefinitionLimits()), e => e.Pointer == "/fields/0/read");
+        Assert.Contains(kind.Validate("""{ "fields": [ { "slug": "total", "type": "decimal", "title": { "en": "Total", "fa": "جمع" }, "formula": "" } ] }""", new DefinitionLimits()), e => e.Pointer == "/fields/0/formula");
+    }
+}

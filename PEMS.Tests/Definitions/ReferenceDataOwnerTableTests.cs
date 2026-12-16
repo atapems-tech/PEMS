@@ -24,7 +24,8 @@ public sealed class ReferenceDataOwnerTableTests
     {
         var seeders = Directory.GetFiles(Path.Combine(Root(), "PEMS.Persistence", "Seed"), "*.cs").Select(Path.GetFileNameWithoutExtension).OfType<string>().OrderBy(n => n, StringComparer.Ordinal).ToList();
         var rows = Rows();
-        Assert.Equal(seeders, rows.Select(r => r.Seeder).OrderBy(n => n, StringComparer.Ordinal));
+        // SCRUM-1138: a seeder whose class was deleted keeps its row, marked moved, as the record of where its data went
+        Assert.Equal(seeders, rows.Where(r => seeders.Contains(r.Seeder) || !r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => r.Seeder).OrderBy(n => n, StringComparer.Ordinal));
         Assert.Equal(61, rows.Count);
     }
 

@@ -19,6 +19,83 @@ public sealed record RecordField
     public bool Mono { get; init; }
     /// <summary>A text with merge fields, <c>Dear {{name}}, your order {{code}} is ready</c>: each {{key}} is replaced by that property of the record (as text, never markup); the field's own key is ignored (SCRUM-624).</summary>
     public string? Template { get; init; }
+    /// <summary>Optional link template (e.g. <c>/p/equipment-passport?id={{parentEquipmentId}}</c>); when its merged value is non-empty, renders the field value as a link.</summary>
+    public string? HrefTemplate { get; init; }
+    /// <summary>When true and <see cref="HrefTemplate"/> is set, opens the link inside the shared modal dialog instead of full-page navigation.</summary>
+    public bool Modal { get; init; }
+    /// <summary>For <c>type: "chips"</c> (JSON array value): property name used as chip text (e.g. <c>tagNumber</c>).</summary>
+    public string? ItemLabelKey { get; init; }
+    /// <summary>For <c>type: "chips"</c>: optional link template per item (e.g. <c>/p/equipment-passport?id={{equipmentId}}</c>).</summary>
+    public string? ItemHrefTemplate { get; init; }
+    /// <summary>SCRUM-889: the heading of the group this field belongs to; consecutive fields with the same Section are drawn together under that heading. Null on every field keeps the plain list.</summary>
+    public TranslatableText? Section { get; init; }
+    /// <summary>A Bootstrap icon class shown before the heading of <see cref="Section"/> (the first field of the group sets it).</summary>
+    public string? SectionIcon { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline "No preview yet"): the text shown when this field has no value; null uses <see cref="RecordViewTexts.Empty"/>.</summary>
+    public TranslatableText? EmptyText { get; init; }
+    /// <summary>A link shown after <see cref="EmptyText"/> while the field has no value (the baseline "Upload a file"): a path of this site, {{key}} merged from the record.</summary>
+    public string? EmptyHref { get; init; }
+    /// <summary>The text of <see cref="EmptyHref"/>.</summary>
+    public TranslatableText? EmptyLabel { get; init; }
+}
+
+public sealed record RecordHeroBadge
+{
+    public required string Key { get; init; }
+    public string? Icon { get; init; }
+    public TranslatableText? Prefix { get; init; }
+    /// <summary>success, warning, danger, info, or neutral (default).</summary>
+    public string Tone { get; init; } = "neutral";
+    /// <summary>SCRUM-889: the tone by value (<c>Approved</c> to success, <c>Rejected</c> to danger); a value without an entry uses <see cref="Tone"/>.</summary>
+    public IReadOnlyDictionary<string, string>? Tones { get; init; }
+}
+
+public sealed record RecordHeroAction
+{
+    public required TranslatableText Label { get; init; }
+    public required string Href { get; init; }
+    public string? Icon { get; init; }
+    public bool Primary { get; init; }
+    public bool Modal { get; init; }
+    /// <summary>SCRUM-889: a record property that must be true for the action to show (the record says whether the user may do it); empty shows it always.</summary>
+    public string? When { get; init; }
+}
+
+/// <summary>SCRUM-889: a message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value, with an optional prefix, an icon and actions.</summary>
+public sealed record RecordNotice
+{
+    /// <summary>The record property whose value is the text of the notice; with <see cref="Text"/> it may be empty.</summary>
+    public string? Key { get; init; }
+    /// <summary>R4 of the Typed Baseline (the baseline "Email is off" note): a fixed text of the notice instead of the value of <see cref="Key"/>.</summary>
+    public TranslatableText? Text { get; init; }
+    /// <summary>A record property that must be true for the notice to show (as an action's When); empty: the notice shows while it has a text.</summary>
+    public string? When { get; init; }
+    /// <summary>success, warning, danger, info (default) or neutral.</summary>
+    public string Tone { get; init; } = "info";
+    public string? Icon { get; init; }
+    public TranslatableText? Prefix { get; init; }
+    public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
+}
+
+public sealed record RecordHeroChip
+{
+    public required string Key { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string? Icon { get; init; }
+    public string? Tab { get; init; }
+}
+
+public sealed record RecordHeroOptions
+{
+    public required string TitleKey { get; init; }
+    public string? SubtitleKey { get; init; }
+    public string? MetaTemplate { get; init; }
+    public IReadOnlyList<RecordHeroBadge>? Badges { get; init; }
+    public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
+    public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
+    public IReadOnlyList<RecordNotice>? Notices { get; init; }
+    /// <summary>When true, renders a minimal 1-line collapsible header bar that expands to show full metadata.</summary>
+    public bool Collapsible { get; init; }
 }
 
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>
@@ -40,4 +117,10 @@ public sealed record RecordViewOptions : FrameOptions
     /// <summary>The id of the element (the page host sets it from the instance id).</summary>
     public string? Id { get; init; }
     public string? Css { get; init; }
+    /// <summary>Optional workspace hero header rendered above the info grid (matching .vs-section / .vs-doc-head).</summary>
+    public RecordHeroOptions? Hero { get; init; }
+    /// <summary>R4 of the Typed Baseline: notices above the fields of a record view without a hero (a hero has its own <see cref="RecordHeroOptions.Notices"/>).</summary>
+    public IReadOnlyList<RecordNotice>? Notices { get; init; }
+    /// <summary>Optional standalone KPI / tab-jump chips rendered below the fields (or standalone when Fields is empty).</summary>
+    public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
 }

@@ -6,6 +6,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Persistence.Services.TaskManager;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Tasks;
 
 namespace PEMS.Tests.TaskManager;
 

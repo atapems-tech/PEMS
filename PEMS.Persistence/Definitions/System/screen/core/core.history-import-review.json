@@ -1,0 +1,611 @@
+{
+  "kind": "screen",
+  "key": "core.history-import-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Review: Maintenance History Import",
+    "fa": "بررسی: ورود سوابق نگهداری"
+  },
+  "description": {
+    "en": "One staged batch with its rows and the commit and discard commands (page definition)",
+    "fa": "یک دسته با ردیف‌ها و دستورهای تأیید و دور ریختن (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "history-import-review",
+      "origin": {
+        "kind": "page",
+        "key": "history-import-review"
+      }
+    },
+    "pages": {
+      "history-import-review": {
+        "version": 1,
+        "title": {
+          "en": "Review: Maintenance History Import",
+          "fa": "بررسی: ورود سوابق نگهداری"
+        },
+        "description": {
+          "en": "One staged batch with its rows and the commit and discard commands (page definition)",
+          "fa": "یک دسته با ردیف‌ها و دستورهای تأیید و دور ریختن (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "history-import-review",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "history-import-filters",
+                  "resetUrl": "/p/history-import-review?batchId={{params.batchId}}",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Row status",
+                        "fa": "وضعیت ردیف"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "New",
+                          "label": {
+                            "en": "New",
+                            "fa": "جدید"
+                          }
+                        },
+                        {
+                          "value": "Duplicate",
+                          "label": {
+                            "en": "Duplicate",
+                            "fa": "تکراری"
+                          }
+                        },
+                        {
+                          "value": "UnresolvedEquipment",
+                          "label": {
+                            "en": "UnresolvedEquipment",
+                            "fa": "تجهیز نامشخص"
+                          }
+                        },
+                        {
+                          "value": "ConflictEquipment",
+                          "label": {
+                            "en": "ConflictEquipment",
+                            "fa": "تجهیز متعارض"
+                          }
+                        },
+                        {
+                          "value": "ValidationError",
+                          "label": {
+                            "en": "ValidationError",
+                            "fa": "خطای اعتبارسنجی"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/history-import-commit?batchId={{params.batchId}}",
+                      "text": {
+                        "en": "Commit the batch",
+                        "fa": "تأیید دسته"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/history-import-discard?id={{params.batchId}}",
+                      "text": {
+                        "en": "Discard the batch",
+                        "fa": "دور ریختن دسته"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/history-import",
+                      "text": {
+                        "en": "Back to the batches",
+                        "fa": "بازگشت به دسته‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batch",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 160,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "batch",
+                  "url": "/d/history-import-batch?f.batchId={{params.batchId}}",
+                  "idField": "batchId",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "importDate",
+                      "header": {
+                        "en": "Imported",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "importedBy",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "totalRows",
+                      "header": {
+                        "en": "Rows",
+                        "fa": "ردیف"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "newCount",
+                      "header": {
+                        "en": "New",
+                        "fa": "جدید"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "duplicateCount",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "unresolvedCount",
+                      "header": {
+                        "en": "Unresolved",
+                        "fa": "نامشخص"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "conflictCount",
+                      "header": {
+                        "en": "Conflict",
+                        "fa": "متعارض"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "validationErrorCount",
+                      "header": {
+                        "en": "Errors",
+                        "fa": "خطا"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rows",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "rows",
+                  "url": "/d/history-import-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}",
+                  "idField": "rowId",
+                  "columns": [
+                    {
+                      "key": "rowNumber",
+                      "header": {
+                        "en": "Row",
+                        "fa": "ردیف"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "equipmentTag",
+                      "header": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "equipmentDescription",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح تجهیز"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "executionDate",
+                      "header": {
+                        "en": "Executed",
+                        "fa": "تاریخ اجرا"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "workOrderNumber",
+                      "header": {
+                        "en": "Work order",
+                        "fa": "دستورکار"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "actionTaken",
+                      "header": {
+                        "en": "Action taken",
+                        "fa": "اقدام"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "technician",
+                      "header": {
+                        "en": "Technician",
+                        "fa": "تکنسین"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "includeInCommit",
+                      "header": {
+                        "en": "Included",
+                        "fa": "شامل"
+                      },
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "status",
+                      "width": 130
+                    },
+                    {
+                      "key": "validationStatus",
+                      "header": {
+                        "en": "Validation",
+                        "fa": "اعتبارسنجی"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "validationMessage",
+                      "header": {
+                        "en": "Message",
+                        "fa": "پیام"
+                      },
+                      "width": 280
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "toggle",
+                          "label": {
+                            "en": "Include / exclude",
+                            "fa": "شمول / حذف"
+                          },
+                          "url": "/f/history-import-toggle-row?id={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "MaintenanceHistoryImport.View"
+        }
+      }
+    },
+    "forms": {
+      "history-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the batch (inserts real records)",
+          "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        },
+        "description": {
+          "en": "Commit the batch (inserts real records)",
+          "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        },
+        "payload": {
+          "id": "history-import-commit",
+          "title": {
+            "en": "Commit the batch (inserts real records)",
+            "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+          },
+          "submitLabel": {
+            "en": "Commit",
+            "fa": "تأیید"
+          },
+          "actionKey": "history-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "history-import-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the batch",
+          "fa": "دور ریختن دسته"
+        },
+        "description": {
+          "en": "Discard the batch",
+          "fa": "دور ریختن دسته"
+        },
+        "payload": {
+          "id": "history-import-discard",
+          "title": {
+            "en": "Discard the batch",
+            "fa": "دور ریختن دسته"
+          },
+          "submitLabel": {
+            "en": "Discard",
+            "fa": "دور ریختن"
+          },
+          "actionKey": "history-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "history-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude a row",
+          "fa": "شمول یا حذف ردیف"
+        },
+        "description": {
+          "en": "Include or exclude a row",
+          "fa": "شمول یا حذف ردیف"
+        },
+        "payload": {
+          "id": "history-import-toggle-row",
+          "title": {
+            "en": "Include or exclude a row",
+            "fa": "شمول یا حذف ردیف"
+          },
+          "actionKey": "history-import-toggle-row",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Row id",
+                "fa": "شناسه‌ی ردیف"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "include",
+              "label": {
+                "en": "Include in the commit",
+                "fa": "شامل در تأیید"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "history-import-batch": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance History Import batch",
+          "fa": "دسته‌ی ورود سوابق نگهداری"
+        },
+        "description": {
+          "en": "Maintenance History Import batch",
+          "fa": "دسته‌ی ورود سوابق نگهداری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaintenanceHistoryImport",
+            "action": "Batch",
+            "args": {
+              "batchId": "param:batchId"
+            }
+          }
+        }
+      },
+      "history-import-rows": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance History Import rows",
+          "fa": "ردیف‌های ورود سوابق نگهداری"
+        },
+        "description": {
+          "en": "Maintenance History Import rows",
+          "fa": "ردیف‌های ورود سوابق نگهداری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MaintenanceHistoryImport",
+            "action": "Rows",
+            "args": {
+              "batchId": "param:batchId",
+              "status": "param:status"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "history-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the batch",
+          "fa": "تأیید دسته"
+        },
+        "description": {
+          "en": "Commit the batch",
+          "fa": "تأیید دسته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceHistoryImport",
+            "action": "Commit",
+            "args": {
+              "batchId": "field:batchId"
+            }
+          },
+          "success": {
+            "en": "The import was committed; the batch shows the counts.",
+            "fa": "ورود داده تأیید شد؛ شمارش‌ها در دسته دیده می‌شود."
+          },
+          "redirect": "/p/history-import-review?batchId={batchId}"
+        }
+      },
+      "history-import-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the batch",
+          "fa": "دور ریختن دسته"
+        },
+        "description": {
+          "en": "Discard the batch",
+          "fa": "دور ریختن دسته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "MaintenanceHistoryImportBatch"
+          },
+          "success": {
+            "en": "The batch was discarded.",
+            "fa": "دسته دور ریخته شد."
+          },
+          "redirect": "/p/history-import"
+        }
+      },
+      "history-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude a row",
+          "fa": "شمول یا حذف ردیف"
+        },
+        "description": {
+          "en": "Include or exclude a row",
+          "fa": "شمول یا حذف ردیف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MaintenanceHistoryImportRow",
+            "map": {
+              "include": "IncludeInCommit"
+            },
+            "deny": [
+              {
+                "when": "values.include == 'true' and row.Status in ['UnresolvedEquipment', 'ConflictEquipment', 'ValidationError']",
+                "message": {
+                  "en": "A row whose equipment is unresolved or in conflict, or that has a validation error, cannot be included.",
+                  "fa": "ردیفی که تجهیز نامشخص، تجهیز متعارض یا خطای اعتبارسنجی دارد، شامل نمی‌شود."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The row was updated.",
+            "fa": "ردیف به‌روز شد."
+          },
+          "redirect": "/p/history-import-review?batchId={batchId}"
+        }
+      }
+    }
+  }
+}

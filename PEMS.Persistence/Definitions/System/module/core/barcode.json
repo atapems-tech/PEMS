@@ -1,0 +1,720 @@
+{
+  "kind": "module",
+  "key": "barcode",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Barcode",
+    "fa": "بارکد"
+  },
+  "description": {
+    "en": "The definitions of barcode, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های بارکد، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "barcode"
+    },
+    "forms": {
+      "barcode-disable": {
+        "version": 1,
+        "title": {
+          "en": "Disable a barcode",
+          "fa": "غیرفعال کردن بارکد"
+        },
+        "description": {
+          "en": "Disable a barcode",
+          "fa": "غیرفعال کردن بارکد"
+        },
+        "payload": {
+          "id": "barcode-disable",
+          "title": {
+            "en": "Disable a barcode",
+            "fa": "غیرفعال کردن بارکد"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "barcode-disable",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Barcode id",
+                "fa": "شناسه‌ی بارکد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "barcode-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate a barcode",
+          "fa": "ساخت بارکد"
+        },
+        "description": {
+          "en": "Generate a barcode",
+          "fa": "ساخت بارکد"
+        },
+        "payload": {
+          "id": "barcode-generate",
+          "title": {
+            "en": "Generate a barcode",
+            "fa": "ساخت بارکد"
+          },
+          "submitLabel": {
+            "en": "Generate",
+            "fa": "ساخت"
+          },
+          "actionKey": "barcode-generate",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "targetType",
+              "label": {
+                "en": "Target type",
+                "fa": "نوع هدف"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "targetId",
+              "label": {
+                "en": "Target id",
+                "fa": "شناسه‌ی هدف"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "symbology",
+              "label": {
+                "en": "Symbology",
+                "fa": "نوع بارکد"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Code128",
+                  "label": {
+                    "en": "Code 128",
+                    "fa": "Code 128"
+                  }
+                },
+                {
+                  "value": "QR",
+                  "label": {
+                    "en": "QR",
+                    "fa": "QR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "barcode-print": {
+        "version": 1,
+        "title": {
+          "en": "Print the label",
+          "fa": "چاپ برچسب"
+        },
+        "description": {
+          "en": "Print the label",
+          "fa": "چاپ برچسب"
+        },
+        "payload": {
+          "id": "barcode-print",
+          "title": {
+            "en": "Print the label",
+            "fa": "چاپ برچسب"
+          },
+          "submitLabel": {
+            "en": "Record the print and download",
+            "fa": "ثبت چاپ و دریافت"
+          },
+          "actionKey": "barcode-print",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Barcode id",
+                "fa": "شناسه‌ی بارکد"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "barcode-replace": {
+        "version": 1,
+        "title": {
+          "en": "Replace a barcode",
+          "fa": "جایگزینی بارکد"
+        },
+        "description": {
+          "en": "Replace a barcode",
+          "fa": "جایگزینی بارکد"
+        },
+        "payload": {
+          "id": "barcode-replace",
+          "title": {
+            "en": "Replace a barcode",
+            "fa": "جایگزینی بارکد"
+          },
+          "submitLabel": {
+            "en": "Replace",
+            "fa": "جایگزینی"
+          },
+          "actionKey": "barcode-replace",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Barcode id",
+                "fa": "شناسه‌ی بارکد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "symbology",
+              "label": {
+                "en": "Symbology",
+                "fa": "نوع بارکد"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Code128",
+                  "label": {
+                    "en": "Code 128",
+                    "fa": "Code 128"
+                  }
+                },
+                {
+                  "value": "QR",
+                  "label": {
+                    "en": "QR",
+                    "fa": "QR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "barcode-revoke": {
+        "version": 1,
+        "title": {
+          "en": "Revoke a barcode (never reactivated)",
+          "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
+        },
+        "description": {
+          "en": "Revoke a barcode (never reactivated)",
+          "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
+        },
+        "payload": {
+          "id": "barcode-revoke",
+          "title": {
+            "en": "Revoke a barcode (never reactivated)",
+            "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "barcode-revoke",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Barcode id",
+                "fa": "شناسه‌ی بارکد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "barcode-active": {
+        "version": 1,
+        "title": {
+          "en": "Active barcode for a record",
+          "fa": "بارکد فعال رکورد"
+        },
+        "description": {
+          "en": "Returns the active barcode identity for a target type and record id.",
+          "fa": "بارکد فعال برای نوع هدف و شناسه رکورد."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Active",
+            "args": {
+              "targetType": "param:targetType",
+              "targetId": "param:targetId"
+            }
+          }
+        }
+      },
+      "barcode-label-pdf": {
+        "version": 1,
+        "title": {
+          "en": "Barcode label (PDF)",
+          "fa": "برچسب بارکد (PDF)"
+        },
+        "description": {
+          "en": "Barcode label (PDF)",
+          "fa": "برچسب بارکد (PDF)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "pdf",
+          "parameters": {
+            "datasets": {
+              "labels": {
+                "model": "Barcode",
+                "action": "LabelPdf",
+                "args": {
+                  "id": "param:id"
+                }
+              }
+            },
+            "layout": {
+              "page": {
+                "size": "custom",
+                "width": 10,
+                "height": 6,
+                "margin": 0.4,
+                "fontSize": 9,
+                "contentPadding": 0
+              },
+              "direction": "ltr",
+              "pagePerRecord": "labels",
+              "body": [
+                {
+                  "type": "text",
+                  "text": "PEMS",
+                  "size": 8,
+                  "bold": true,
+                  "paddingBottom": 4
+                },
+                {
+                  "type": "text",
+                  "text": "{{titleLine}}",
+                  "size": 13,
+                  "bold": true,
+                  "paddingBottom": 4,
+                  "showWhen": "titleLine"
+                },
+                {
+                  "type": "text",
+                  "text": "{{subtitleLine}}",
+                  "size": 9,
+                  "paddingBottom": 4,
+                  "showWhen": "subtitleLine"
+                },
+                {
+                  "type": "svg",
+                  "field": "svg",
+                  "height": 100,
+                  "showWhen": "isQr"
+                },
+                {
+                  "type": "svg",
+                  "field": "svg",
+                  "height": 55,
+                  "showWhen": "isLinear"
+                },
+                {
+                  "type": "text",
+                  "text": "{{code}}",
+                  "size": 9,
+                  "align": "center",
+                  "fontFamily": "Consolas",
+                  "paddingTop": 4
+                },
+                {
+                  "type": "text",
+                  "text": "{{metaLine}}",
+                  "size": 7.5,
+                  "color": "#757575",
+                  "paddingTop": 4,
+                  "showWhen": "metaLine"
+                }
+              ]
+            },
+            "fileName": "barcode-label",
+            "disposition": "attachment"
+          }
+        }
+      },
+      "barcode-label-sheet": {
+        "version": 1,
+        "title": {
+          "en": "Barcode label sheet (PDF)",
+          "fa": "برگه‌ی برچسب بارکد (PDF)"
+        },
+        "description": {
+          "en": "Barcode label sheet (PDF)",
+          "fa": "برگه‌ی برچسب بارکد (PDF)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "pdf",
+          "parameters": {
+            "datasets": {
+              "labels": {
+                "model": "Barcode",
+                "action": "LabelSheet",
+                "args": {
+                  "targetType": "param:targetType",
+                  "ids": "param:ids"
+                }
+              }
+            },
+            "layout": {
+              "page": {
+                "size": "custom",
+                "width": 10,
+                "height": 6,
+                "margin": 0.4,
+                "fontSize": 9,
+                "contentPadding": 0
+              },
+              "direction": "ltr",
+              "pagePerRecord": "labels",
+              "body": [
+                {
+                  "type": "text",
+                  "text": "PEMS",
+                  "size": 8,
+                  "bold": true,
+                  "paddingBottom": 4
+                },
+                {
+                  "type": "text",
+                  "text": "{{titleLine}}",
+                  "size": 13,
+                  "bold": true,
+                  "paddingBottom": 4,
+                  "showWhen": "titleLine"
+                },
+                {
+                  "type": "text",
+                  "text": "{{subtitleLine}}",
+                  "size": 9,
+                  "paddingBottom": 4,
+                  "showWhen": "subtitleLine"
+                },
+                {
+                  "type": "svg",
+                  "field": "svg",
+                  "height": 100,
+                  "showWhen": "isQr"
+                },
+                {
+                  "type": "svg",
+                  "field": "svg",
+                  "height": 55,
+                  "showWhen": "isLinear"
+                },
+                {
+                  "type": "text",
+                  "text": "{{code}}",
+                  "size": 9,
+                  "align": "center",
+                  "fontFamily": "Consolas",
+                  "paddingTop": 4
+                },
+                {
+                  "type": "text",
+                  "text": "{{metaLine}}",
+                  "size": 7.5,
+                  "color": "#757575",
+                  "paddingTop": 4,
+                  "showWhen": "metaLine"
+                }
+              ]
+            },
+            "fileName": "barcode-label",
+            "disposition": "attachment"
+          }
+        }
+      },
+      "barcode-png": {
+        "version": 1,
+        "title": {
+          "en": "Barcode image (PNG)",
+          "fa": "تصویر بارکد (PNG)"
+        },
+        "description": {
+          "en": "Barcode image (PNG)",
+          "fa": "تصویر بارکد (PNG)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Png",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "barcode-resolution": {
+        "version": 1,
+        "title": {
+          "en": "Barcode resolution",
+          "fa": "نتیجه‌ی شناسایی بارکد"
+        },
+        "description": {
+          "en": "Barcode resolution",
+          "fa": "نتیجه‌ی شناسایی بارکد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Resolve",
+            "args": {
+              "code": "param:code",
+              "expectedTargetType": "param:expectedTargetType",
+              "expectedTargetId": "param:expectedTargetId"
+            }
+          }
+        }
+      },
+      "barcode-resolve-json": {
+        "version": 1,
+        "title": {
+          "en": "Barcode resolution (JSON for the scan fields)",
+          "fa": "نتیجه‌ی بارکد (JSON برای فیلدهای اسکن)"
+        },
+        "description": {
+          "en": "Barcode resolution (JSON for the scan fields)",
+          "fa": "نتیجه‌ی بارکد (JSON برای فیلدهای اسکن)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Barcode",
+            "action": "ResolveJson",
+            "args": {
+              "code": "param:code"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "barcode-svg": {
+        "version": 1,
+        "title": {
+          "en": "Barcode image (SVG)",
+          "fa": "تصویر بارکد (SVG)"
+        },
+        "description": {
+          "en": "Barcode image (SVG)",
+          "fa": "تصویر بارکد (SVG)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Svg",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "inline"
+          }
+        }
+      }
+    },
+    "actions": {
+      "barcode-disable": {
+        "version": 1,
+        "title": {
+          "en": "Disable a barcode",
+          "fa": "غیرفعال کردن بارکد"
+        },
+        "description": {
+          "en": "Disable a barcode",
+          "fa": "غیرفعال کردن بارکد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Disable",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The barcode was disabled.",
+            "fa": "بارکد غیرفعال شد."
+          },
+          "redirect": "/p/barcodes"
+        }
+      },
+      "barcode-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate a barcode",
+          "fa": "ساخت بارکد"
+        },
+        "description": {
+          "en": "Generate a barcode",
+          "fa": "ساخت بارکد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Generate",
+            "args": {
+              "targetType": "field:targetType",
+              "targetId": "field:targetId",
+              "symbology": "field:symbology",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The barcode was generated.",
+            "fa": "بارکد ساخته شد."
+          },
+          "redirect": "/p/barcodes"
+        }
+      },
+      "barcode-print": {
+        "version": 1,
+        "title": {
+          "en": "Print the label",
+          "fa": "چاپ برچسب"
+        },
+        "description": {
+          "en": "Print the label",
+          "fa": "چاپ برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Print",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "The print was recorded.",
+            "fa": "چاپ ثبت شد."
+          },
+          "redirect": "/x/barcode-label-pdf?id={result}"
+        }
+      },
+      "barcode-replace": {
+        "version": 1,
+        "title": {
+          "en": "Replace a barcode",
+          "fa": "جایگزینی بارکد"
+        },
+        "description": {
+          "en": "Replace a barcode",
+          "fa": "جایگزینی بارکد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Replace",
+            "args": {
+              "id": "field:id",
+              "symbology": "field:symbology",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The barcode was replaced.",
+            "fa": "بارکد جایگزین شد."
+          },
+          "redirect": "/p/barcodes"
+        }
+      },
+      "barcode-revoke": {
+        "version": 1,
+        "title": {
+          "en": "Revoke a barcode",
+          "fa": "ابطال بارکد"
+        },
+        "description": {
+          "en": "Revoke a barcode",
+          "fa": "ابطال بارکد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Revoke",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The barcode was revoked.",
+            "fa": "بارکد باطل شد."
+          },
+          "redirect": "/p/barcodes"
+        }
+      }
+    }
+  }
+}

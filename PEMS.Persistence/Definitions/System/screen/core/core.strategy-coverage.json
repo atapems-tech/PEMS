@@ -1,0 +1,409 @@
+{
+  "kind": "screen",
+  "key": "core.strategy-coverage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strategy coverage",
+    "fa": "پوشش استراتژی"
+  },
+  "description": {
+    "en": "Strategy coverage",
+    "fa": "پوشش استراتژی"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "strategy-coverage",
+      "origin": {
+        "kind": "page",
+        "key": "strategy-coverage"
+      }
+    },
+    "pages": {
+      "strategy-coverage": {
+        "version": 1,
+        "title": {
+          "en": "Strategy coverage",
+          "fa": "پوشش استراتژی"
+        },
+        "description": {
+          "en": "Strategy coverage",
+          "fa": "پوشش استراتژی"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "strategy-coverage",
+          "permission": "MaintenanceStrategy.View",
+          "regions": {
+            "content": [
+              {
+                "id": "intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Coverage is based on assignments: equipment counts as covered when it has an active assignment to an approved or active strategy.",
+                        "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تاییدشده یا فعال داشته باشد."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "strategy-coverage-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/strategy-list",
+                      "text": {
+                        "en": "Back to the strategies",
+                        "fa": "بازگشت به استراتژی‌ها"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/x/strategy-uncovered-csv",
+                      "text": {
+                        "en": "Download the critical equipment without a strategy (CSV)",
+                        "fa": "دریافت تجهیزات بحرانی بدون استراتژی (CSV)"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "strategy-coverage-figures",
+                "component": "record-view",
+                "inputs": {
+                  "id": "strategy-coverage-figures",
+                  "fields": [
+                    {
+                      "key": "totalEquipment",
+                      "label": {
+                        "en": "Total equipment",
+                        "fa": "کل تجهیزات"
+                      }
+                    },
+                    {
+                      "key": "coveredEquipment",
+                      "label": {
+                        "en": "Covered equipment",
+                        "fa": "تجهیزات پوشش‌یافته"
+                      }
+                    },
+                    {
+                      "key": "coveredPercent",
+                      "label": {
+                        "en": "Covered (%)",
+                        "fa": "پوشش (٪)"
+                      }
+                    },
+                    {
+                      "key": "unratedEquipment",
+                      "label": {
+                        "en": "Unrated",
+                        "fa": "بدون رتبه‌ی بحرانیت"
+                      }
+                    },
+                    {
+                      "key": "unclassifiedEquipment",
+                      "label": {
+                        "en": "Unclassified",
+                        "fa": "بدون کلاس"
+                      }
+                    },
+                    {
+                      "key": "criticalWithoutStrategyTotal",
+                      "label": {
+                        "en": "Critical without a strategy",
+                        "fa": "بحرانی بدون استراتژی"
+                      }
+                    },
+                    {
+                      "key": "allUnrated",
+                      "type": "bool",
+                      "label": {
+                        "en": "Warning: fleet unassessed",
+                        "fa": "هشدار: ناوگان هنوز ارزیابی بحرانیت نشده است"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/strategy-coverage-summary",
+                    "idField": "id",
+                    "id": "1"
+                  }
+                }
+              },
+              {
+                "id": "strategy-coverage-by-criticality",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-coverage-by-criticality",
+                  "url": "/d/strategy-coverage-by-criticality",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 160,
+                      "header": {
+                        "en": "Criticality",
+                        "fa": "بحرانیت"
+                      }
+                    },
+                    {
+                      "key": "totalEquipment",
+                      "width": 110,
+                      "type": "number",
+                      "header": {
+                        "en": "Total Equipment",
+                        "fa": "کل تجهیزات"
+                      }
+                    },
+                    {
+                      "key": "withApprovedStrategy",
+                      "width": 130,
+                      "type": "number",
+                      "header": {
+                        "en": "With Approved Strategy",
+                        "fa": "با استراتژی تأییدشده"
+                      }
+                    },
+                    {
+                      "key": "withoutStrategy",
+                      "width": 130,
+                      "type": "number",
+                      "header": {
+                        "en": "Without Strategy",
+                        "fa": "بدون استراتژی"
+                      }
+                    },
+                    {
+                      "key": "coveragePercent",
+                      "width": 110,
+                      "type": "number",
+                      "header": {
+                        "en": "Coverage Percent",
+                        "fa": "درصد پوشش"
+                      }
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "strategy-coverage-by-class",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-coverage-by-class",
+                  "url": "/d/strategy-coverage-by-class",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 220,
+                      "header": {
+                        "en": "Equipment class (ISO 14224)",
+                        "fa": "کلاس تجهیز (ISO 14224)"
+                      }
+                    },
+                    {
+                      "key": "totalEquipment",
+                      "width": 110,
+                      "type": "number",
+                      "header": {
+                        "en": "Total Equipment",
+                        "fa": "کل تجهیزات"
+                      }
+                    },
+                    {
+                      "key": "withApprovedStrategy",
+                      "width": 130,
+                      "type": "number",
+                      "header": {
+                        "en": "With Approved Strategy",
+                        "fa": "با استراتژی تأییدشده"
+                      }
+                    },
+                    {
+                      "key": "withoutStrategy",
+                      "width": 130,
+                      "type": "number",
+                      "header": {
+                        "en": "Without Strategy",
+                        "fa": "بدون استراتژی"
+                      }
+                    },
+                    {
+                      "key": "coveragePercent",
+                      "width": 110,
+                      "type": "number",
+                      "header": {
+                        "en": "Coverage Percent",
+                        "fa": "درصد پوشش"
+                      }
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "strategy-uncovered-critical",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-uncovered-critical",
+                  "url": "/d/strategy-uncovered-critical",
+                  "idField": "equipmentId",
+                  "columns": [
+                    {
+                      "key": "tag",
+                      "width": 140,
+                      "header": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      }
+                    },
+                    {
+                      "key": "name",
+                      "width": 220
+                    },
+                    {
+                      "key": "equipmentClassName",
+                      "width": 160,
+                      "header": {
+                        "en": "Equipment Class Name",
+                        "fa": "نام کلاس تجهیز"
+                      }
+                    },
+                    {
+                      "key": "area",
+                      "width": 120,
+                      "header": {
+                        "en": "Area",
+                        "fa": "ناحیه"
+                      }
+                    },
+                    {
+                      "key": "unit",
+                      "width": 120
+                    },
+                    {
+                      "key": "criticalityClass",
+                      "width": 110,
+                      "header": {
+                        "en": "Criticality Class",
+                        "fa": "طبقه‌ی بحرانی بودن"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/strategy-tag?equipmentId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "strategy-coverage-by-class": {
+        "version": 1,
+        "title": {
+          "en": "Strategy coverage by class",
+          "fa": "پوشش استراتژی بر اساس کلاس"
+        },
+        "description": {
+          "en": "Strategy coverage by class",
+          "fa": "پوشش استراتژی بر اساس کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "CoverageByClass"
+          }
+        }
+      },
+      "strategy-coverage-by-criticality": {
+        "version": 1,
+        "title": {
+          "en": "Strategy coverage by criticality",
+          "fa": "پوشش استراتژی بر اساس بحرانیت"
+        },
+        "description": {
+          "en": "Strategy coverage by criticality",
+          "fa": "پوشش استراتژی بر اساس بحرانیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "CoverageByCriticality"
+          }
+        }
+      },
+      "strategy-coverage-summary": {
+        "version": 1,
+        "title": {
+          "en": "Strategy coverage figures",
+          "fa": "شاخص‌های پوشش استراتژی"
+        },
+        "description": {
+          "en": "Strategy coverage figures",
+          "fa": "شاخص‌های پوشش استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "CoverageSummary"
+          }
+        }
+      },
+      "strategy-uncovered-critical": {
+        "version": 1,
+        "title": {
+          "en": "Critical equipment without a strategy",
+          "fa": "تجهیزات بحرانی بدون استراتژی"
+        },
+        "description": {
+          "en": "Critical equipment without a strategy",
+          "fa": "تجهیزات بحرانی بدون استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "UncoveredCritical"
+          }
+        }
+      }
+    }
+  }
+}

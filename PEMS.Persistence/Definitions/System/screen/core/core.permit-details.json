@@ -1,0 +1,3485 @@
+{
+  "kind": "screen",
+  "key": "core.permit-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permit",
+    "fa": "مجوز کار"
+  },
+  "description": {
+    "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate (page definition)",
+    "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "permit-details",
+      "origin": {
+        "kind": "page",
+        "key": "permit-details"
+      }
+    },
+    "pages": {
+      "permit-details": {
+        "version": 1,
+        "title": {
+          "en": "Permit",
+          "fa": "مجوز کار"
+        },
+        "description": {
+          "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate (page definition)",
+          "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "permit-details",
+          "regions": {
+            "header": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": "Back to the list",
+                  "href": "/p/permits"
+                }
+              },
+              {
+                "id": "add-isolation",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Add an isolation point",
+                    "fa": "افزودن نقطه‌ی ایزوله‌سازی"
+                  },
+                  "href": "/f/isolation-create?permitId={{params.id}}"
+                }
+              },
+              {
+                "id": "add-gas-test",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Record a gas test",
+                    "fa": "ثبت تست گاز"
+                  },
+                  "href": "/f/gas-test-create?permitId={{params.id}}"
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "head",
+                  "fields": [
+                    {
+                      "key": "permitNumber",
+                      "label": {
+                        "en": "Permit No",
+                        "fa": "شماره مجوز"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "priority",
+                      "label": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      }
+                    },
+                    {
+                      "key": "permitType",
+                      "label": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      }
+                    },
+                    {
+                      "key": "equipment",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      }
+                    },
+                    {
+                      "key": "location",
+                      "label": {
+                        "en": "Location",
+                        "fa": "مکان"
+                      }
+                    },
+                    {
+                      "key": "workOrder",
+                      "label": {
+                        "en": "Work order",
+                        "fa": "دستورکار"
+                      }
+                    },
+                    {
+                      "key": "requestedBy",
+                      "label": {
+                        "en": "Requested by",
+                        "fa": "درخواست‌کننده"
+                      }
+                    },
+                    {
+                      "key": "issuer",
+                      "label": {
+                        "en": "Issuer",
+                        "fa": "صادرکننده"
+                      }
+                    },
+                    {
+                      "key": "receiver",
+                      "label": {
+                        "en": "Receiver",
+                        "fa": "دریافت‌کننده"
+                      }
+                    },
+                    {
+                      "key": "validFrom",
+                      "label": {
+                        "en": "Valid from",
+                        "fa": "اعتبار از"
+                      },
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "validTo",
+                      "label": {
+                        "en": "Valid to",
+                        "fa": "اعتبار تا"
+                      },
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "closedDate",
+                      "label": {
+                        "en": "Closed",
+                        "fa": "بسته‌شده"
+                      },
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "cancellationReason",
+                      "label": {
+                        "en": "Cancellation reason",
+                        "fa": "دلیل لغو"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "revocationReason",
+                      "label": {
+                        "en": "Revocation reason",
+                        "fa": "دلیل ابطال"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/permit-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "actions",
+                  "url": "/d/permit-head?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "status",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "nextStatus",
+                      "header": {
+                        "en": "Next status",
+                        "fa": "وضعیت بعدی"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "notices",
+                      "header": {
+                        "en": "Authority notices (what would refuse an action)",
+                        "fa": "یادآوری‌های اختیار (آنچه اقدام را رد می‌کند)"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "advance",
+                          "label": {
+                            "en": "Advance to the next status",
+                            "fa": "رفتن به وضعیت بعدی"
+                          },
+                          "url": "/a/permit-advance",
+                          "method": "post",
+                          "showWhen": "row.nextStatus != ''"
+                        },
+                        {
+                          "key": "submit",
+                          "label": {
+                            "en": "Submit for approval",
+                            "fa": "ارسال برای تأیید"
+                          },
+                          "url": "/a/permit-submit-for-approval",
+                          "method": "post",
+                          "showWhen": "row.canSubmitForApproval == true"
+                        },
+                        {
+                          "key": "respond",
+                          "label": {
+                            "en": "Respond to the approval step",
+                            "fa": "پاسخ به مرحله‌ی تأیید"
+                          },
+                          "url": "/f/permit-respond-approval?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canRespond == true"
+                        },
+                        {
+                          "key": "rework",
+                          "label": {
+                            "en": "Return for rework",
+                            "fa": "بازگشت برای اصلاح"
+                          },
+                          "url": "/f/permit-return-for-rework?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canRespond == true"
+                        },
+                        {
+                          "key": "start",
+                          "label": {
+                            "en": "Start work",
+                            "fa": "شروع کار"
+                          },
+                          "url": "/f/execution-gate-start-work?permitId={id}",
+                          "method": "get",
+                          "showWhen": "row.gateEligible == true"
+                        },
+                        {
+                          "key": "override",
+                          "label": {
+                            "en": "Emergency override",
+                            "fa": "عبور اضطراری"
+                          },
+                          "url": "/f/execution-gate-emergency-override?permitId={id}",
+                          "method": "get",
+                          "showWhen": "row.canEmergencyOverride == true",
+                          "tone": "danger"
+                        },
+                        {
+                          "key": "suspend",
+                          "label": {
+                            "en": "Suspend",
+                            "fa": "تعلیق"
+                          },
+                          "url": "/f/permit-suspend?id={id}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Active'"
+                        },
+                        {
+                          "key": "close",
+                          "label": {
+                            "en": "Close",
+                            "fa": "بستن"
+                          },
+                          "url": "/f/permit-close?id={id}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Active'"
+                        },
+                        {
+                          "key": "cancel",
+                          "label": {
+                            "en": "Cancel the permit",
+                            "fa": "لغو مجوز"
+                          },
+                          "url": "/f/permit-cancel?id={id}",
+                          "method": "get",
+                          "showWhen": "row.status in ['Draft', 'Submitted']"
+                        },
+                        {
+                          "key": "revoke",
+                          "label": {
+                            "en": "Revoke",
+                            "fa": "ابطال"
+                          },
+                          "url": "/f/permit-revoke?id={id}",
+                          "method": "get",
+                          "showWhen": "row.status in ['Approved', 'Issued', 'Active']",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "gate-checks",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "gate-checks",
+                  "url": "/d/permit-gate-checks?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "category",
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Check",
+                        "fa": "بررسی"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "passed",
+                      "header": {
+                        "en": "Passed",
+                        "fa": "قبول"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "detail",
+                      "header": {
+                        "en": "Detail",
+                        "fa": "جزئیات"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "advisory",
+                      "header": {
+                        "en": "Advisory (does not block)",
+                        "fa": "توصیه‌ای (مانع نمی‌شود)"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "gate-decisions",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "gate-decisions",
+                  "url": "/d/permit-gate-decisions?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "fromStatus",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "toStatus",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "result",
+                      "header": {
+                        "en": "Result",
+                        "fa": "نتیجه"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "actor",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "decisionDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "isEmergencyOverride",
+                      "header": {
+                        "en": "Emergency override",
+                        "fa": "عبور اضطراری"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "reason",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "approval",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "approval",
+                  "url": "/d/permit-approval?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "stage",
+                      "header": {
+                        "en": "Current stage",
+                        "fa": "مرحله‌ی جاری"
+                      },
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "owner",
+                      "header": {
+                        "en": "Waiting for",
+                        "fa": "در انتظار"
+                      },
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "started",
+                      "header": {
+                        "en": "Started",
+                        "fa": "شروع"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "completed",
+                      "header": {
+                        "en": "Completed",
+                        "fa": "پایان"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "approval-history",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "approval-history",
+                  "url": "/d/permit-approval-history?f.id=eq:{{params.id|url}}",
+                  "idField": "actionDate",
+                  "columns": [
+                    {
+                      "key": "actionDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "actionType",
+                      "header": {
+                        "en": "Action",
+                        "fa": "اقدام"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "fromStage",
+                      "header": {
+                        "en": "From stage",
+                        "fa": "از مرحله"
+                      },
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "toStage",
+                      "header": {
+                        "en": "To stage",
+                        "fa": "به مرحله"
+                      },
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "decision",
+                      "header": {
+                        "en": "Decision",
+                        "fa": "تصمیم"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "role",
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "comment",
+                      "header": {
+                        "en": "Comment",
+                        "fa": "توضیح"
+                      },
+                      "width": 280,
+                      "sortable": false,
+                      "filterable": false
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "isolation",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "isolation",
+                  "url": "/d/permit-isolation?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "energyType",
+                      "header": {
+                        "en": "Energy",
+                        "fa": "انرژی"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "location",
+                      "header": {
+                        "en": "Location",
+                        "fa": "مکان"
+                      },
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "requiredState",
+                      "header": {
+                        "en": "Required state",
+                        "fa": "وضعیت لازم"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "method",
+                      "header": {
+                        "en": "Method",
+                        "fa": "روش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "lockNumber",
+                      "header": {
+                        "en": "Lock",
+                        "fa": "قفل"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "tagNumber",
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "isolatedBy",
+                      "header": {
+                        "en": "Isolated by",
+                        "fa": "ایزوله‌کننده"
+                      },
+                      "width": 150,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "verifiedBy",
+                      "header": {
+                        "en": "Verified by",
+                        "fa": "تأییدکننده"
+                      },
+                      "width": 150,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "isolate",
+                          "label": {
+                            "en": "Isolate",
+                            "fa": "ایزوله"
+                          },
+                          "url": "/f/isolation-mark-isolated?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Requested'"
+                        },
+                        {
+                          "key": "cancel",
+                          "label": {
+                            "en": "Cancel the point",
+                            "fa": "لغو نقطه"
+                          },
+                          "url": "/f/isolation-cancel?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Requested'"
+                        },
+                        {
+                          "key": "verify",
+                          "label": {
+                            "en": "Verify",
+                            "fa": "تأیید"
+                          },
+                          "url": "/f/isolation-verify?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Isolated'"
+                        },
+                        {
+                          "key": "deisolate",
+                          "label": {
+                            "en": "De-isolate",
+                            "fa": "برداشتن"
+                          },
+                          "url": "/f/isolation-deisolate?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Verified'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "gas-tests",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "gas-tests",
+                  "url": "/d/permit-gas-tests?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "location",
+                      "header": {
+                        "en": "Location",
+                        "fa": "مکان"
+                      },
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "testedAt",
+                      "header": {
+                        "en": "Tested at",
+                        "fa": "زمان تست"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "tester",
+                      "header": {
+                        "en": "Tester",
+                        "fa": "آزمونگر"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "readings",
+                      "header": {
+                        "en": "Readings",
+                        "fa": "قرائت‌ها"
+                      },
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "instrument",
+                      "header": {
+                        "en": "Instrument",
+                        "fa": "ابزار"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "calibrationStatus",
+                      "header": {
+                        "en": "Calibration",
+                        "fa": "کالیبراسیون"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "validUntil",
+                      "header": {
+                        "en": "Valid until",
+                        "fa": "معتبر تا"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "isExpired",
+                      "header": {
+                        "en": "Expired",
+                        "fa": "منقضی"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "invalidationReason",
+                      "header": {
+                        "en": "Invalidation reason",
+                        "fa": "دلیل ابطال"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "invalidate",
+                          "label": {
+                            "en": "Invalidate",
+                            "fa": "ابطال"
+                          },
+                          "url": "/f/gas-test-invalidate?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canInvalidate == true",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "simops-conflicts",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "simops-conflicts",
+                  "url": "/d/permit-simops-conflicts?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "otherPermit",
+                      "header": {
+                        "en": "Other permit",
+                        "fa": "مجوز دیگر"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "basis",
+                      "header": {
+                        "en": "Basis",
+                        "fa": "مبنا"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "severity",
+                      "header": {
+                        "en": "Severity",
+                        "fa": "شدت"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "raisedBy",
+                      "header": {
+                        "en": "Raised by",
+                        "fa": "ثبت‌کننده"
+                      },
+                      "width": 150,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "notes",
+                      "header": {
+                        "en": "Notes",
+                        "fa": "توضیح"
+                      },
+                      "width": 280,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "confirm",
+                          "label": {
+                            "en": "Confirm",
+                            "fa": "تأیید"
+                          },
+                          "url": "/f/simops-confirm?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Potential'"
+                        },
+                        {
+                          "key": "accept",
+                          "label": {
+                            "en": "Accept the risk",
+                            "fa": "پذیرش ریسک"
+                          },
+                          "url": "/f/simops-accept-risk?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status in ['Potential', 'Confirmed']"
+                        },
+                        {
+                          "key": "resolve",
+                          "label": {
+                            "en": "Resolve",
+                            "fa": "رفع"
+                          },
+                          "url": "/f/simops-resolve?id={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'Confirmed'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "simops-candidates",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "simops-candidates",
+                  "url": "/d/permit-simops-candidates?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "permitNumber",
+                      "header": {
+                        "en": "Permit",
+                        "fa": "مجوز"
+                      },
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "title",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "permitType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "matchBasis",
+                      "header": {
+                        "en": "Match basis",
+                        "fa": "مبنای تطابق"
+                      },
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "timeWindow",
+                      "header": {
+                        "en": "Time window",
+                        "fa": "بازه‌ی زمانی"
+                      },
+                      "width": 150,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "raise",
+                          "label": {
+                            "en": "Raise a conflict",
+                            "fa": "ثبت تعارض"
+                          },
+                          "url": "/f/simops-create?otherPermitId={id}&permitId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.hasConflict == false"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "candidate-work-orders",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "candidate-work-orders",
+                  "url": "/d/permit-candidate-work-orders?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "workOrderNumber",
+                      "header": {
+                        "en": "Work order",
+                        "fa": "دستورکار"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "startDate",
+                      "header": {
+                        "en": "Start",
+                        "fa": "شروع"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "completionDate",
+                      "header": {
+                        "en": "Completion",
+                        "fa": "پایان"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "handovers",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "handovers",
+                  "url": "/d/permit-handovers?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "handoverId",
+                      "header": {
+                        "en": "Shift handover",
+                        "fa": "تحویل شیفت"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "status",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "preparedDate",
+                      "header": {
+                        "en": "Prepared",
+                        "fa": "تاریخ آماده‌سازی"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/shift-handover-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "status-history",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "status-history",
+                  "url": "/d/permit-status-history?f.permitId=eq:{{params.id|url}}",
+                  "idField": "permitStatusHistoryId",
+                  "columns": [
+                    {
+                      "key": "fromStatus",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "toStatus",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "changedBy",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "changedDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "reason",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "execution-gate-emergency-override": {
+        "version": 1,
+        "title": {
+          "en": "Emergency override of the execution gate",
+          "fa": "عبور اضطراری از دروازه‌ی اجرا"
+        },
+        "description": {
+          "en": "Emergency override of the execution gate",
+          "fa": "عبور اضطراری از دروازه‌ی اجرا"
+        },
+        "payload": {
+          "id": "execution-gate-emergency-override",
+          "title": {
+            "en": "Emergency override of the execution gate",
+            "fa": "عبور اضطراری از دروازه‌ی اجرا"
+          },
+          "submitLabel": {
+            "en": "Override",
+            "fa": "عبور اضطراری"
+          },
+          "actionKey": "execution-gate-emergency-override",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "required": true
+            }
+          ]
+        }
+      },
+      "execution-gate-start-work": {
+        "version": 1,
+        "title": {
+          "en": "Start work",
+          "fa": "شروع کار"
+        },
+        "description": {
+          "en": "Start work",
+          "fa": "شروع کار"
+        },
+        "payload": {
+          "id": "execution-gate-start-work",
+          "title": {
+            "en": "Start work",
+            "fa": "شروع کار"
+          },
+          "submitLabel": {
+            "en": "Start work",
+            "fa": "شروع کار"
+          },
+          "actionKey": "execution-gate-start-work",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "gas-test-create": {
+        "version": 1,
+        "title": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "description": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "payload": {
+          "id": "gas-test-create",
+          "title": {
+            "en": "Record a gas test",
+            "fa": "ثبت تست گاز"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "gas-test-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "مکان"
+              },
+              "kind": "text",
+              "maxLength": 300,
+              "required": true
+            },
+            {
+              "name": "testedAt",
+              "label": {
+                "en": "Tested at (yyyy-MM-dd HH:mm)",
+                "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+              },
+              "kind": "text",
+              "maxLength": 20,
+              "required": true
+            },
+            {
+              "name": "instrumentTag",
+              "label": {
+                "en": "Instrument tag",
+                "fa": "تگ ابزار"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "instrumentCalibrationDueDate",
+              "label": {
+                "en": "Instrument calibration due",
+                "fa": "سررسید کالیبراسیون ابزار"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "o2",
+              "label": {
+                "en": "O2",
+                "fa": "O2"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lel",
+              "label": {
+                "en": "LEL",
+                "fa": "LEL"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "h2s",
+              "label": {
+                "en": "H2S",
+                "fa": "H2S"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "co",
+              "label": {
+                "en": "CO",
+                "fa": "CO"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "otherValue",
+              "label": {
+                "en": "Other reading",
+                "fa": "قرائت دیگر"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "otherUnit",
+              "label": {
+                "en": "Unit of the other reading",
+                "fa": "واحد قرائت دیگر"
+              },
+              "kind": "text",
+              "maxLength": 20
+            }
+          ]
+        }
+      },
+      "gas-test-invalidate": {
+        "version": 1,
+        "title": {
+          "en": "Invalidate the gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "description": {
+          "en": "Invalidate the gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "payload": {
+          "id": "gas-test-invalidate",
+          "title": {
+            "en": "Invalidate the gas test",
+            "fa": "ابطال تست گاز"
+          },
+          "submitLabel": {
+            "en": "Invalidate",
+            "fa": "ابطال"
+          },
+          "actionKey": "gas-test-invalidate",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Gas test id",
+                "fa": "شناسه‌ی تست گاز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "required": true
+            }
+          ]
+        }
+      },
+      "isolation-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the isolation point",
+          "fa": "لغو نقطه‌ی ایزوله‌سازی"
+        },
+        "description": {
+          "en": "Cancel the isolation point",
+          "fa": "لغو نقطه‌ی ایزوله‌سازی"
+        },
+        "payload": {
+          "id": "isolation-cancel",
+          "title": {
+            "en": "Cancel the isolation point",
+            "fa": "لغو نقطه‌ی ایزوله‌سازی"
+          },
+          "submitLabel": {
+            "en": "Cancel the point",
+            "fa": "لغو نقطه"
+          },
+          "actionKey": "isolation-cancel",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Isolation point id",
+                "fa": "شناسه‌ی نقطه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "isolation-create": {
+        "version": 1,
+        "title": {
+          "en": "New isolation point",
+          "fa": "نقطه‌ی ایزوله‌سازی جدید"
+        },
+        "description": {
+          "en": "New isolation point",
+          "fa": "نقطه‌ی ایزوله‌سازی جدید"
+        },
+        "payload": {
+          "id": "isolation-create",
+          "title": {
+            "en": "New isolation point",
+            "fa": "نقطه‌ی ایزوله‌سازی جدید"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "isolation-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "energyType",
+              "label": {
+                "en": "Energy type",
+                "fa": "نوع انرژی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Electrical",
+                  "label": {
+                    "en": "Electrical",
+                    "fa": "Electrical"
+                  }
+                },
+                {
+                  "value": "Mechanical",
+                  "label": {
+                    "en": "Mechanical",
+                    "fa": "Mechanical"
+                  }
+                },
+                {
+                  "value": "Hydraulic",
+                  "label": {
+                    "en": "Hydraulic",
+                    "fa": "Hydraulic"
+                  }
+                },
+                {
+                  "value": "Pneumatic",
+                  "label": {
+                    "en": "Pneumatic",
+                    "fa": "Pneumatic"
+                  }
+                },
+                {
+                  "value": "Pressure",
+                  "label": {
+                    "en": "Pressure",
+                    "fa": "Pressure"
+                  }
+                },
+                {
+                  "value": "Steam",
+                  "label": {
+                    "en": "Steam",
+                    "fa": "Steam"
+                  }
+                },
+                {
+                  "value": "Thermal",
+                  "label": {
+                    "en": "Thermal",
+                    "fa": "Thermal"
+                  }
+                },
+                {
+                  "value": "Chemical",
+                  "label": {
+                    "en": "Chemical",
+                    "fa": "Chemical"
+                  }
+                },
+                {
+                  "value": "Gravity",
+                  "label": {
+                    "en": "Gravity",
+                    "fa": "Gravity"
+                  }
+                },
+                {
+                  "value": "StoredEnergy",
+                  "label": {
+                    "en": "StoredEnergy",
+                    "fa": "StoredEnergy"
+                  }
+                },
+                {
+                  "value": "ProcessEnergy",
+                  "label": {
+                    "en": "ProcessEnergy",
+                    "fa": "ProcessEnergy"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "مکان"
+              },
+              "kind": "text",
+              "maxLength": 300,
+              "required": true
+            },
+            {
+              "name": "normalState",
+              "label": {
+                "en": "Normal state",
+                "fa": "وضعیت عادی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "requiredIsolationState",
+              "label": {
+                "en": "Required isolation state",
+                "fa": "وضعیت ایزوله‌ی لازم"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "isolationMethod",
+              "label": {
+                "en": "Method",
+                "fa": "روش"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
+      "isolation-deisolate": {
+        "version": 1,
+        "title": {
+          "en": "De-isolate the point",
+          "fa": "برداشتن ایزوله‌سازی"
+        },
+        "description": {
+          "en": "De-isolate the point",
+          "fa": "برداشتن ایزوله‌سازی"
+        },
+        "payload": {
+          "id": "isolation-deisolate",
+          "title": {
+            "en": "De-isolate the point",
+            "fa": "برداشتن ایزوله‌سازی"
+          },
+          "submitLabel": {
+            "en": "De-isolate",
+            "fa": "برداشتن"
+          },
+          "actionKey": "isolation-deisolate",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Isolation point id",
+                "fa": "شناسه‌ی نقطه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "isolation-mark-isolated": {
+        "version": 1,
+        "title": {
+          "en": "Isolate the point",
+          "fa": "ایزوله کردن نقطه"
+        },
+        "description": {
+          "en": "Isolate the point",
+          "fa": "ایزوله کردن نقطه"
+        },
+        "payload": {
+          "id": "isolation-mark-isolated",
+          "title": {
+            "en": "Isolate the point",
+            "fa": "ایزوله کردن نقطه"
+          },
+          "submitLabel": {
+            "en": "Isolate",
+            "fa": "ایزوله"
+          },
+          "actionKey": "isolation-mark-isolated",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Isolation point id",
+                "fa": "شناسه‌ی نقطه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lockNumber",
+              "label": {
+                "en": "Lock number",
+                "fa": "شماره‌ی قفل"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "tagNumber",
+              "label": {
+                "en": "Tag number",
+                "fa": "شماره‌ی تگ"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "isolation-verify": {
+        "version": 1,
+        "title": {
+          "en": "Verify the isolation",
+          "fa": "تأیید ایزوله‌سازی"
+        },
+        "description": {
+          "en": "Verify the isolation",
+          "fa": "تأیید ایزوله‌سازی"
+        },
+        "payload": {
+          "id": "isolation-verify",
+          "title": {
+            "en": "Verify the isolation",
+            "fa": "تأیید ایزوله‌سازی"
+          },
+          "submitLabel": {
+            "en": "Verify",
+            "fa": "تأیید"
+          },
+          "actionKey": "isolation-verify",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Isolation point id",
+                "fa": "شناسه‌ی نقطه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the permit",
+          "fa": "لغو مجوز"
+        },
+        "description": {
+          "en": "Cancel the permit",
+          "fa": "لغو مجوز"
+        },
+        "payload": {
+          "id": "permit-cancel",
+          "title": {
+            "en": "Cancel the permit",
+            "fa": "لغو مجوز"
+          },
+          "submitLabel": {
+            "en": "Cancel the permit",
+            "fa": "لغو مجوز"
+          },
+          "actionKey": "permit-cancel",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the permit",
+          "fa": "بستن مجوز"
+        },
+        "description": {
+          "en": "Close the permit",
+          "fa": "بستن مجوز"
+        },
+        "payload": {
+          "id": "permit-close",
+          "title": {
+            "en": "Close the permit",
+            "fa": "بستن مجوز"
+          },
+          "submitLabel": {
+            "en": "Close",
+            "fa": "بستن"
+          },
+          "actionKey": "permit-close",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-respond-approval": {
+        "version": 1,
+        "title": {
+          "en": "Respond to the approval step",
+          "fa": "پاسخ به مرحله‌ی تأیید"
+        },
+        "description": {
+          "en": "Respond to the approval step",
+          "fa": "پاسخ به مرحله‌ی تأیید"
+        },
+        "payload": {
+          "id": "permit-respond-approval",
+          "title": {
+            "en": "Respond to the approval step",
+            "fa": "پاسخ به مرحله‌ی تأیید"
+          },
+          "submitLabel": {
+            "en": "Send",
+            "fa": "ارسال"
+          },
+          "actionKey": "permit-respond-approval",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  }
+                },
+                {
+                  "value": "Reject",
+                  "label": {
+                    "en": "Reject (the whole chain ends rejected)",
+                    "fa": "رد (کل زنجیره رد می‌شود)"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment (optional)",
+                "fa": "توضیح (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-return-for-rework": {
+        "version": 1,
+        "title": {
+          "en": "Return the permit for rework",
+          "fa": "بازگشت مجوز برای اصلاح"
+        },
+        "description": {
+          "en": "Return the permit for rework",
+          "fa": "بازگشت مجوز برای اصلاح"
+        },
+        "payload": {
+          "id": "permit-return-for-rework",
+          "title": {
+            "en": "Return the permit for rework",
+            "fa": "بازگشت مجوز برای اصلاح"
+          },
+          "submitLabel": {
+            "en": "Return for rework",
+            "fa": "بازگشت برای اصلاح"
+          },
+          "actionKey": "permit-return-for-rework",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Rework instructions",
+                "fa": "دستور اصلاح"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-revoke": {
+        "version": 1,
+        "title": {
+          "en": "Revoke the permit",
+          "fa": "ابطال مجوز"
+        },
+        "description": {
+          "en": "Revoke the permit",
+          "fa": "ابطال مجوز"
+        },
+        "payload": {
+          "id": "permit-revoke",
+          "title": {
+            "en": "Revoke the permit",
+            "fa": "ابطال مجوز"
+          },
+          "submitLabel": {
+            "en": "Revoke",
+            "fa": "ابطال"
+          },
+          "actionKey": "permit-revoke",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "permit-suspend": {
+        "version": 1,
+        "title": {
+          "en": "Suspend the permit",
+          "fa": "تعلیق مجوز"
+        },
+        "description": {
+          "en": "Suspend the permit",
+          "fa": "تعلیق مجوز"
+        },
+        "payload": {
+          "id": "permit-suspend",
+          "title": {
+            "en": "Suspend the permit",
+            "fa": "تعلیق مجوز"
+          },
+          "submitLabel": {
+            "en": "Suspend",
+            "fa": "تعلیق"
+          },
+          "actionKey": "permit-suspend",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "simops-accept-risk": {
+        "version": 1,
+        "title": {
+          "en": "Accept the risk of the SIMOPS conflict",
+          "fa": "پذیرش ریسک تعارض SIMOPS"
+        },
+        "description": {
+          "en": "Accept the risk of the SIMOPS conflict",
+          "fa": "پذیرش ریسک تعارض SIMOPS"
+        },
+        "payload": {
+          "id": "simops-accept-risk",
+          "title": {
+            "en": "Accept the risk of the SIMOPS conflict",
+            "fa": "پذیرش ریسک تعارض SIMOPS"
+          },
+          "submitLabel": {
+            "en": "Accept the risk",
+            "fa": "پذیرش ریسک"
+          },
+          "actionKey": "simops-accept-risk",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Conflict id",
+                "fa": "شناسه‌ی تعارض"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "justification",
+              "label": {
+                "en": "Justification",
+                "fa": "توجیه"
+              },
+              "kind": "textArea",
+              "maxLength": 2000,
+              "required": true
+            }
+          ]
+        }
+      },
+      "simops-confirm": {
+        "version": 1,
+        "title": {
+          "en": "Confirm the SIMOPS conflict",
+          "fa": "تأیید تعارض SIMOPS"
+        },
+        "description": {
+          "en": "Confirm the SIMOPS conflict",
+          "fa": "تأیید تعارض SIMOPS"
+        },
+        "payload": {
+          "id": "simops-confirm",
+          "title": {
+            "en": "Confirm the SIMOPS conflict",
+            "fa": "تأیید تعارض SIMOPS"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "simops-confirm",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Conflict id",
+                "fa": "شناسه‌ی تعارض"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "simops-create": {
+        "version": 1,
+        "title": {
+          "en": "Raise a SIMOPS conflict",
+          "fa": "ثبت تعارض SIMOPS"
+        },
+        "description": {
+          "en": "Raise a SIMOPS conflict",
+          "fa": "ثبت تعارض SIMOPS"
+        },
+        "payload": {
+          "id": "simops-create",
+          "title": {
+            "en": "Raise a SIMOPS conflict",
+            "fa": "ثبت تعارض SIMOPS"
+          },
+          "submitLabel": {
+            "en": "Raise",
+            "fa": "ثبت"
+          },
+          "actionKey": "simops-create",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "otherPermitId",
+              "label": {
+                "en": "The other permit id",
+                "fa": "شناسه‌ی مجوز دیگر"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "simops-resolve": {
+        "version": 1,
+        "title": {
+          "en": "Resolve the SIMOPS conflict",
+          "fa": "رفع تعارض SIMOPS"
+        },
+        "description": {
+          "en": "Resolve the SIMOPS conflict",
+          "fa": "رفع تعارض SIMOPS"
+        },
+        "payload": {
+          "id": "simops-resolve",
+          "title": {
+            "en": "Resolve the SIMOPS conflict",
+            "fa": "رفع تعارض SIMOPS"
+          },
+          "submitLabel": {
+            "en": "Resolve",
+            "fa": "رفع"
+          },
+          "actionKey": "simops-resolve",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Conflict id",
+                "fa": "شناسه‌ی تعارض"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "resolutionNotes",
+              "label": {
+                "en": "Resolution notes",
+                "fa": "شرح رفع"
+              },
+              "kind": "textArea",
+              "maxLength": 2000,
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "permit-approval": {
+        "version": 1,
+        "title": {
+          "en": "Approval chain of the permit",
+          "fa": "زنجیره‌ی تأیید مجوز"
+        },
+        "description": {
+          "en": "Approval chain of the permit",
+          "fa": "زنجیره‌ی تأیید مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "Approval",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-approval-history": {
+        "version": 1,
+        "title": {
+          "en": "Approval history of the permit",
+          "fa": "تاریخچه‌ی تأیید مجوز"
+        },
+        "description": {
+          "en": "Approval history of the permit",
+          "fa": "تاریخچه‌ی تأیید مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "ApprovalHistory",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-candidate-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "Candidate work orders",
+          "fa": "دستورکارهای کاندیدا"
+        },
+        "description": {
+          "en": "Candidate work orders",
+          "fa": "دستورکارهای کاندیدا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "CandidateWorkOrders",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-gas-tests": {
+        "version": 1,
+        "title": {
+          "en": "Gas tests of the permit",
+          "fa": "تست‌های گاز مجوز"
+        },
+        "description": {
+          "en": "Gas tests of the permit",
+          "fa": "تست‌های گاز مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "GasTests",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-gate-checks": {
+        "version": 1,
+        "title": {
+          "en": "Execution gate checks",
+          "fa": "بررسی‌های دروازه‌ی اجرا"
+        },
+        "description": {
+          "en": "Execution gate checks",
+          "fa": "بررسی‌های دروازه‌ی اجرا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "GateChecks",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-gate-decisions": {
+        "version": 1,
+        "title": {
+          "en": "Execution gate decisions",
+          "fa": "تصمیم‌های دروازه‌ی اجرا"
+        },
+        "description": {
+          "en": "Execution gate decisions",
+          "fa": "تصمیم‌های دروازه‌ی اجرا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "GateDecisions",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-handovers": {
+        "version": 1,
+        "title": {
+          "en": "Shift handovers that include the permit",
+          "fa": "تحویل شیفت‌های شامل مجوز"
+        },
+        "description": {
+          "en": "Shift handovers that include the permit",
+          "fa": "تحویل شیفت‌های شامل مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "Handovers",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-head": {
+        "version": 1,
+        "title": {
+          "en": "The permit",
+          "fa": "مجوز کار"
+        },
+        "description": {
+          "en": "The permit",
+          "fa": "مجوز کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "Head",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-isolation": {
+        "version": 1,
+        "title": {
+          "en": "Isolation points of the permit",
+          "fa": "نقاط ایزوله‌سازی مجوز"
+        },
+        "description": {
+          "en": "Isolation points of the permit",
+          "fa": "نقاط ایزوله‌سازی مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "Isolation",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-simops-candidates": {
+        "version": 1,
+        "title": {
+          "en": "SIMOPS candidate permits",
+          "fa": "مجوزهای کاندیدای SIMOPS"
+        },
+        "description": {
+          "en": "SIMOPS candidate permits",
+          "fa": "مجوزهای کاندیدای SIMOPS"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "SimopsCandidates",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-simops-conflicts": {
+        "version": 1,
+        "title": {
+          "en": "SIMOPS conflicts of the permit",
+          "fa": "تعارض‌های SIMOPS مجوز"
+        },
+        "description": {
+          "en": "SIMOPS conflicts of the permit",
+          "fa": "تعارض‌های SIMOPS مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitDetails",
+            "action": "SimopsConflicts",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "permit-status-history": {
+        "version": 1,
+        "title": {
+          "en": "Status history of the permit",
+          "fa": "تاریخچه‌ی وضعیت مجوز"
+        },
+        "description": {
+          "en": "Status history of the permit",
+          "fa": "تاریخچه‌ی وضعیت مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PermitStatusHistory",
+            "fields": [
+              "PermitId",
+              "FromStatus",
+              "ToStatus",
+              "ChangedById",
+              "ChangedDate",
+              "Reason"
+            ],
+            "sort": [
+              "-ChangedDate"
+            ],
+            "lookups": [
+              {
+                "name": "changedBy",
+                "entity": "Employee",
+                "foreignKey": "ChangedById",
+                "label": "{FirstName} {LastName}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "execution-gate-emergency-override": {
+        "version": 1,
+        "title": {
+          "en": "Emergency override",
+          "fa": "Emergency Override"
+        },
+        "description": {
+          "en": "Emergency override",
+          "fa": "Emergency Override"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ExecutionGate",
+            "action": "EmergencyOverride",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "permitId": "field:permitId",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "Emergency override recorded and work started.",
+            "fa": "Emergency Override ثبت و کار آغاز شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "ExecutionGate.EmergencyOverride",
+          "stepUp": {
+            "resource": "ExecutionGate",
+            "action": "EmergencyOverride"
+          }
+        }
+      },
+      "execution-gate-start-work": {
+        "version": 1,
+        "title": {
+          "en": "Start work",
+          "fa": "آغاز کار"
+        },
+        "description": {
+          "en": "Start work",
+          "fa": "آغاز کار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ExecutionGate",
+            "action": "StartWork",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "permitId": "field:permitId"
+            }
+          },
+          "success": {
+            "en": "Work started: the permit is now Active.",
+            "fa": "کار آغاز شد - Permit به Active منتقل شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "ExecutionGate.StartWork",
+          "stepUp": {
+            "resource": "ExecutionGate",
+            "action": "StartWork"
+          }
+        }
+      },
+      "gas-test-create": {
+        "version": 1,
+        "title": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "description": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "GasTest",
+            "action": "Create",
+            "args": {
+              "employeeId": "context:employeeId",
+              "permitId": "field:permitId",
+              "location": "field:location",
+              "testedAt": "field:testedAt",
+              "instrumentTag": "field:instrumentTag",
+              "instrumentCalibrationDueDate": "field:instrumentCalibrationDueDate",
+              "equipmentId": "field:equipmentId",
+              "functionalLocationId": "field:functionalLocationId",
+              "o2": "field:o2",
+              "lel": "field:lel",
+              "h2s": "field:h2s",
+              "co": "field:co",
+              "otherValue": "field:otherValue",
+              "otherUnit": "field:otherUnit"
+            }
+          },
+          "success": {
+            "en": "The gas test was recorded.",
+            "fa": "تست گاز ثبت شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "GasTest.Create"
+        }
+      },
+      "gas-test-invalidate": {
+        "version": 1,
+        "title": {
+          "en": "Invalidate a gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "description": {
+          "en": "Invalidate a gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "GasTest",
+            "action": "Invalidate",
+            "args": {
+              "gasTestId": "field:id",
+              "permitId": "field:permitId",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The gas test was invalidated.",
+            "fa": "تست گاز باطل شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "GasTest.Invalidate"
+        }
+      },
+      "isolation-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel isolation point",
+          "fa": "لغو نقطه‌ی ایزوله‌سازی"
+        },
+        "description": {
+          "en": "Cancel isolation point",
+          "fa": "لغو نقطه‌ی ایزوله‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Isolation",
+            "action": "AdvanceStatus",
+            "args": {
+              "isolationPointId": "field:id",
+              "nextStatus": "literal:Cancelled",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The isolation point was cancelled.",
+            "fa": "نقطه‌ی ایزوله‌سازی لغو شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Cancel"
+        }
+      },
+      "isolation-create": {
+        "version": 1,
+        "title": {
+          "en": "Add isolation point",
+          "fa": "ثبت نقطه‌ی ایزوله‌سازی"
+        },
+        "description": {
+          "en": "Add isolation point",
+          "fa": "ثبت نقطه‌ی ایزوله‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Isolation",
+            "action": "Create",
+            "args": {
+              "permitId": "field:permitId",
+              "energyType": "field:energyType",
+              "location": "field:location",
+              "normalState": "field:normalState",
+              "requiredIsolationState": "field:requiredIsolationState",
+              "isolationMethod": "field:isolationMethod",
+              "equipmentId": "field:equipmentId"
+            }
+          },
+          "success": {
+            "en": "The isolation point was recorded.",
+            "fa": "نقطه‌ی ایزوله‌سازی ثبت شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Create"
+        }
+      },
+      "isolation-deisolate": {
+        "version": 1,
+        "title": {
+          "en": "De-isolate",
+          "fa": "برداشتن ایزوله‌سازی"
+        },
+        "description": {
+          "en": "De-isolate",
+          "fa": "برداشتن ایزوله‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Isolation",
+            "action": "AdvanceStatus",
+            "args": {
+              "isolationPointId": "field:id",
+              "nextStatus": "literal:Deisolated",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The isolation was removed.",
+            "fa": "ایزوله‌سازی برداشته شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Deisolate"
+        }
+      },
+      "isolation-mark-isolated": {
+        "version": 1,
+        "title": {
+          "en": "Mark isolation point isolated",
+          "fa": "ایزوله شدن نقطه"
+        },
+        "description": {
+          "en": "Mark isolation point isolated",
+          "fa": "ایزوله شدن نقطه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Isolation",
+            "action": "AdvanceStatus",
+            "args": {
+              "isolationPointId": "field:id",
+              "nextStatus": "literal:Isolated",
+              "reason": "field:reason",
+              "actorEmployeeId": "context:employeeId",
+              "lockNumber": "field:lockNumber",
+              "tagNumber": "field:tagNumber"
+            }
+          },
+          "success": {
+            "en": "The point was isolated.",
+            "fa": "نقطه ایزوله شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Isolate"
+        }
+      },
+      "isolation-verify": {
+        "version": 1,
+        "title": {
+          "en": "Verify the isolation",
+          "fa": "تأیید ایزوله‌سازی"
+        },
+        "description": {
+          "en": "Verify the isolation",
+          "fa": "تأیید ایزوله‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Isolation",
+            "action": "Verify",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "isolationPointId": "field:id",
+              "permitId": "field:permitId",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The isolation was verified.",
+            "fa": "ایزوله‌سازی تایید شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Verify",
+          "stepUp": {
+            "resource": "LOTO",
+            "action": "Verify"
+          }
+        }
+      },
+      "permit-advance": {
+        "version": 1,
+        "title": {
+          "en": "Advance the status",
+          "fa": "پیشبرد وضعیت"
+        },
+        "description": {
+          "en": "Advance the status",
+          "fa": "پیشبرد وضعیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "AdvanceStatus",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The status was changed.",
+            "fa": "وضعیت تغییر کرد."
+          },
+          "redirect": "/Permit/Details/{id}"
+        }
+      },
+      "permit-cancel": {
+        "version": 1,
+        "title": {
+          "en": "The permit was cancelled.",
+          "fa": "Permit لغو شد."
+        },
+        "description": {
+          "en": "The permit was cancelled.",
+          "fa": "Permit لغو شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Permit",
+            "action": "AdvanceStatus",
+            "args": {
+              "permitId": "field:id",
+              "nextStatus": "literal:Cancelled",
+              "reason": "field:reason",
+              "changedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The permit was cancelled.",
+            "fa": "Permit لغو شد."
+          },
+          "redirect": "/Permit/Details/{id}",
+          "permission": "Permit.Cancel"
+        }
+      },
+      "permit-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the permit",
+          "fa": "بستن مجوز"
+        },
+        "description": {
+          "en": "Close the permit",
+          "fa": "بستن مجوز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "Close",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The permit was closed.",
+            "fa": "Permit بسته شد."
+          },
+          "redirect": "/Permit/Details/{id}",
+          "permission": "Permit.Close",
+          "stepUp": {
+            "resource": "Permit",
+            "action": "Close"
+          }
+        }
+      },
+      "permit-respond-approval": {
+        "version": 1,
+        "title": {
+          "en": "Respond to the approval step",
+          "fa": "پاسخ به مرحله‌ی تأیید"
+        },
+        "description": {
+          "en": "Respond to the approval step",
+          "fa": "پاسخ به مرحله‌ی تأیید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "RespondApproval",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "ip": "context:ip",
+              "userAgent": "context:userAgent",
+              "id": "field:id",
+              "decision": "field:decision",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "Your response was recorded.",
+            "fa": "نظر شما ثبت شد."
+          },
+          "redirect": "/Permit/Details/{id}",
+          "stepUp": {
+            "resource": "Permit",
+            "action": "RespondApproval"
+          }
+        }
+      },
+      "permit-return-for-rework": {
+        "version": 1,
+        "title": {
+          "en": "Return permit for rework",
+          "fa": "بازگرداندن مجوز برای اصلاح"
+        },
+        "description": {
+          "en": "Return permit for rework",
+          "fa": "بازگرداندن مجوز برای اصلاح"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Permit",
+            "action": "ReturnForRework",
+            "args": {
+              "permitId": "field:id",
+              "comment": "field:comment",
+              "actorEmployeeId": "context:employeeId",
+              "actorRoles": "context:roles",
+              "ipAddress": "context:ip",
+              "userAgent": "context:userAgent"
+            }
+          },
+          "success": {
+            "en": "The permit was returned for rework.",
+            "fa": "Permit برای اصلاح بازگردانده شد."
+          },
+          "redirect": "/Permit/Details/{id}"
+        }
+      },
+      "permit-revoke": {
+        "version": 1,
+        "title": {
+          "en": "The permit was revoked.",
+          "fa": "Permit ابطال شد."
+        },
+        "description": {
+          "en": "The permit was revoked.",
+          "fa": "Permit ابطال شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Permit",
+            "action": "AdvanceStatus",
+            "args": {
+              "permitId": "field:id",
+              "nextStatus": "literal:Revoked",
+              "reason": "field:reason",
+              "changedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The permit was revoked.",
+            "fa": "Permit ابطال شد."
+          },
+          "redirect": "/Permit/Details/{id}",
+          "permission": "Permit.Revoke"
+        }
+      },
+      "permit-submit-for-approval": {
+        "version": 1,
+        "title": {
+          "en": "Submit permit for approval",
+          "fa": "ارسال مجوز برای تایید"
+        },
+        "description": {
+          "en": "Submit permit for approval",
+          "fa": "ارسال مجوز برای تایید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Permit",
+            "action": "SubmitForApproval",
+            "args": {
+              "permitId": "field:id",
+              "actorEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The approval chain was started.",
+            "fa": "زنجیره‌ی تایید شروع شد."
+          },
+          "redirect": "/Permit/Details/{id}"
+        }
+      },
+      "permit-suspend": {
+        "version": 1,
+        "title": {
+          "en": "The permit was suspended.",
+          "fa": "Permit معلق شد."
+        },
+        "description": {
+          "en": "The permit was suspended.",
+          "fa": "Permit معلق شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Permit",
+            "action": "AdvanceStatus",
+            "args": {
+              "permitId": "field:id",
+              "nextStatus": "literal:Suspended",
+              "reason": "field:reason",
+              "changedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The permit was suspended.",
+            "fa": "Permit معلق شد."
+          },
+          "redirect": "/Permit/Details/{id}",
+          "permission": "Permit.Suspend"
+        }
+      },
+      "simops-accept-risk": {
+        "version": 1,
+        "title": {
+          "en": "Accept the risk",
+          "fa": "پذیرش ریسک"
+        },
+        "description": {
+          "en": "Accept the risk",
+          "fa": "پذیرش ریسک"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Simops",
+            "action": "AcceptRisk",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "conflictId": "field:id",
+              "permitId": "field:permitId",
+              "justification": "field:justification"
+            }
+          },
+          "success": {
+            "en": "The risk was accepted.",
+            "fa": "ریسک پذیرفته شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "Simops.AcceptRisk",
+          "stepUp": {
+            "resource": "Simops",
+            "action": "AcceptRisk"
+          }
+        }
+      },
+      "simops-confirm": {
+        "version": 1,
+        "title": {
+          "en": "Confirm a conflict",
+          "fa": "تأیید تعارض"
+        },
+        "description": {
+          "en": "Confirm a conflict",
+          "fa": "تأیید تعارض"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Simops",
+            "action": "Confirm",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "conflictId": "field:id",
+              "permitId": "field:permitId",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The conflict was confirmed.",
+            "fa": "تعارض تایید شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "Simops.Confirm",
+          "stepUp": {
+            "resource": "Simops",
+            "action": "Confirm"
+          }
+        }
+      },
+      "simops-create": {
+        "version": 1,
+        "title": {
+          "en": "Record a conflict",
+          "fa": "ثبت تعارض"
+        },
+        "description": {
+          "en": "Record a conflict",
+          "fa": "ثبت تعارض"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Simops",
+            "action": "Create",
+            "args": {
+              "permitAId": "field:permitId",
+              "permitBId": "field:otherPermitId",
+              "raisedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The conflict was recorded.",
+            "fa": "تعارض ثبت شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "Simops.Create"
+        }
+      },
+      "simops-resolve": {
+        "version": 1,
+        "title": {
+          "en": "Resolve a conflict",
+          "fa": "رفع تعارض"
+        },
+        "description": {
+          "en": "Resolve a conflict",
+          "fa": "رفع تعارض"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Simops",
+            "action": "Resolve",
+            "args": {
+              "userRoles": "context:roles",
+              "userId": "context:userId",
+              "employeeId": "context:employeeId",
+              "conflictId": "field:id",
+              "permitId": "field:permitId",
+              "resolutionNotes": "field:resolutionNotes"
+            }
+          },
+          "success": {
+            "en": "The conflict was resolved.",
+            "fa": "تعارض رفع شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "Simops.Resolve",
+          "stepUp": {
+            "resource": "Simops",
+            "action": "Resolve"
+          }
+        }
+      }
+    }
+  }
+}

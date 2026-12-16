@@ -1692,6 +1692,22 @@
   <data name="Rcm_Err_InspectionExceedsPf" xml:space="preserve"><value>فاصله‌ی بازرسی نمی‌تواند از فاصله‌ی P-F بیشتر باشد.</value></data>
   <data name="Rcm_Err_ClassRequired" xml:space="preserve"><value>کلاس تجهیز الزامی است.</value></data>
   <data name="Rcm_Err_ClassNotFound" xml:space="preserve"><value>کلاس تجهیز یافت نشد یا غیرفعال است.</value></data>
+  <data name="Mmd_Err_ActivityCodeNameRequired" xml:space="preserve"><value>کد و نام فعالیت تعمیراتی الزامی هستند.</value></data>
+  <data name="Mmd_Err_GroupNotActive" xml:space="preserve"><value>گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست.</value></data>
+  <data name="Mmd_Err_ActivityCodeDuplicate" xml:space="preserve"><value>فعالیت تعمیراتی با همین کد از قبل وجود دارد.</value></data>
+  <data name="Mmd_Err_ProfileRequired" xml:space="preserve"><value>کد، نام و نوع متغیر الزامی هستند.</value></data>
+  <data name="Mmd_Err_ProfileCodeDuplicate" xml:space="preserve"><value>پروفایل ارزیابی با همین کد از قبل وجود دارد.</value></data>
+  <data name="Mmd_Err_LimitStatusRequired" xml:space="preserve"><value>وضعیت الزامی است.</value></data>
+  <data name="Mmd_Err_LimitValueRequired" xml:space="preserve"><value>حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود.</value></data>
+  <data name="Mmd_Err_ProfileNotFound" xml:space="preserve"><value>پروفایل ارزیابی معتبر نیست.</value></data>
+  <data name="Inst_Err_InstrumentNotFound" xml:space="preserve"><value>ابزار یافت نشد.</value></data>
+  <data name="Inst_Err_AlarmNotFound" xml:space="preserve"><value>آلارم یافت نشد.</value></data>
+  <data name="Inst_Err_LoopAlreadyAssigned" xml:space="preserve"><value>این ابزار از قبل به یک حلقه کنترل وصل است.</value></data>
+  <data name="Inst_Err_CauseEffectNotFound" xml:space="preserve"><value>علت و معلول یافت نشد.</value></data>
+  <data name="Inst_Err_NoEmployee" xml:space="preserve"><value>کارمند مرتبط با این کاربر پیدا نشد.</value></data>
+  <data name="Mech_Err_NotFound" xml:space="preserve"><value>تجهیز مکانیکی یافت نشد.</value></data>
+  <data name="Mech_Err_AlreadyStatic" xml:space="preserve"><value>این تجهیز از قبل زیررده‌ی ثابت دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.</value></data>
+  <data name="Mech_Err_AlreadyRotating" xml:space="preserve"><value>این تجهیز از قبل زیررده‌ی دوار دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>حالت خرابی متعلق به کلاس تجهیز انتخاب‌شده نیست.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>علت خرابی یافت نشد یا غیرفعال است.</value></data>
@@ -3361,6 +3377,10 @@
   <data name="Lp_ResetAll" xml:space="preserve"><value>بازنشانی همه</value></data>
   <data name="Nav_ProcurementSupplyChain" xml:space="preserve"><value>تدارکات و زنجیره تأمین</value></data>
   <data name="Nav_Proc_Purchasing" xml:space="preserve"><value>خرید</value></data>
+  <data name="Nav_Proc_Avl" xml:space="preserve"><value>AVL صنعت نفت و گاز</value></data>
+  <data name="Nav_Proc_AvlEntries" xml:space="preserve"><value>فهرست تأمین‌کنندگان مجاز (AVL)</value></data>
+  <data name="Nav_Proc_AvlVersions" xml:space="preserve"><value>نسخه‌ها و منابع رسمی AVL</value></data>
+  <data name="Nav_Proc_AvlImports" xml:space="preserve"><value>ایمپورت مرحله‌ای AVL</value></data>
   <data name="Num_Title" xml:space="preserve"><value>شماره‌گذاری اسناد</value></data>
   <data name="Num_Intro" xml:space="preserve"><value>اسناد تدارکات هنگام ثبت، شماره را خودکار از الگوی نوع خود می‌گیرند. تغییر الگو فقط روی اسناد تازه اثر دارد و شماره‌های موجود هرگز عوض نمی‌شوند.</value></data>
   <data name="Num_Tokens" xml:space="preserve"><value>توکن‌ها: سال ({YYYY}، {YY})، کد پروژه، کد دیسیپلین، شمارنده ({SEQ}، یک بار الزامی):</value></data>
@@ -3404,6 +3424,7 @@
   <data name="Confirm_Title" xml:space="preserve"><value>تأیید</value></data>
   <data name="Confirm_Ok" xml:space="preserve"><value>تأیید</value></data>
   <data name="Confirm_Cancel" xml:space="preserve"><value>انصراف</value></data>
+  <data name="Confirm_DiscardChanges" xml:space="preserve"><value>بسته شود و تغییرات ذخیره‌نشده از بین برود؟</value></data>
   <data name="Tinv_Title" xml:space="preserve"><value>ارسال دعوت‌نامه با ایمیل</value></data>
   <data name="Tinv_SendAll" xml:space="preserve"><value>ارسال دعوت‌نامه</value></data>
   <data name="Tinv_Hint" xml:space="preserve"><value>برای هر فروشنده‌ی دعوت‌شده‌ای که هنوز با ایمیل دعوت نشده، یک ایمیل از سرور ایمیل سازمان ارسال می‌شود. فروشنده‌ای که ایمیل تماس ندارد «ردشده» ثبت می‌شود.</value></data>
@@ -3491,6 +3512,7 @@
   <data name="Whi_Err_NothingSelected" xml:space="preserve"><value>دست‌کم برای یک ردیف مقدار وارد کنید.</value></data>
   <data name="Whi_Err_NotStockLine" xml:space="preserve"><value>فقط ردیف‌های انباری از انبار تأمین می‌شوند.</value></data>
   <data name="Whi_Err_Quantity" xml:space="preserve"><value>یک مقدار منفی است یا از باقی‌مانده‌ی تأمین بیشتر است.</value></data>
+  <data name="Whi_Err_Busy" xml:space="preserve"><value>کاربر دیگری هم‌اکنون همین دستورکار را تأمین می‌کند؛ چند لحظه بعد دوباره تلاش کنید.</value></data>
   <data name="MyWork_Module_PreProcurement" xml:space="preserve"><value>پیش‌تدارکات</value></data>
   <data name="MyWork_Stage_BuyerReview" xml:space="preserve"><value>بررسی کارشناس خرید</value></data>
   <data name="Role_PRC_Buyer_Name" xml:space="preserve"><value>کارشناس خرید</value></data>
@@ -5184,5 +5206,6 @@
   <data name="Dashboard_Err_UnknownWidget" xml:space="preserve"><value>ابزارک ناشناخته است.</value></data>
   <data name="Dashboard_Err_NoUser" xml:space="preserve"><value>کاربر وارد نشده است.</value></data>
   <data name="Chat_Err_Empty" xml:space="preserve"><value>یک پرسش بنویسید.</value></data>
-<data name="Auth_HeroTitleEn" xml:space="preserve"><value>Parmis Enterprise Management System (PEMS)</value></data><data name="Auth_SSLBadge" xml:space="preserve"><value>اتصال امن و رمزنگاری‌شده (SSL)</value></data><data name="Auth_SSLBadgeEn" xml:space="preserve"><value>Secure &amp; Encrypted Connection (SSL)</value></data><data name="Auth_SupportBadge" xml:space="preserve"><value>پشتیبانی سامانه</value></data><data name="Auth_SupportBadgeEn" xml:space="preserve"><value>System Support</value></data><data name="Rte_MergeField" xml:space="preserve"><value>درج فیلد</value></data>  <data name="Scan a PDF"><value>اسکن PDF</value></data>
+<data name="Auth_SSLBadge" xml:space="preserve"><value>اتصال امن و رمزنگاری‌شده (SSL)</value></data><data name="Auth_SupportBadge" xml:space="preserve"><value>پشتیبانی سامانه</value></data><data name="Rte_MergeField" xml:space="preserve"><value>درج فیلد</value></data>  <data name="Scan a PDF"><value>اسکن PDF</value></data>
+<data name="Auth_Language" xml:space="preserve"><value>زبان</value></data>
 </root>

@@ -64,7 +64,7 @@ async function auditUser(user) {
   try {
     if (LOCALE === 'fa') await b.setCookie('.AspNetCore.Culture', 'c%3Dfa%7Cuic%3Dfa', BASE);
     await b.goto(BASE + '/Account/Login');
-    await b.ev(`(()=>{document.querySelector('#UserName').value=${JSON.stringify(user)};document.querySelector('#Password').value=${JSON.stringify(creds[user])};document.querySelector('#loginSubmitBtn').click()})()`);
+    await b.ev(`(()=>{document.querySelector('[name="UserName"]').value=${JSON.stringify(user)};document.querySelector('[name="Password"]').value=${JSON.stringify(creds[user])};document.querySelector('#loginSubmitBtn').click()})()`);
     await b.settle(1200);
     const landed = new URL(await b.ev('location.href'));
     if (landed.pathname.startsWith('/Account/')) { add(user, '-', landed.pathname, 'login-failed', {}); return { user, pages: 0 }; }

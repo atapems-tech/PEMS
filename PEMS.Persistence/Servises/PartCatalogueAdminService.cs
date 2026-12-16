@@ -31,8 +31,9 @@ public class PartCatalogueAdminService : IPartCatalogueAdminService
         _resolver = resolver;
     }
 
+    // SCRUM-1336 (W4-S): PartCatalogueService moved to the named-function home (PEMS.Web); the module key is now read from PartCatalogueWorkflow.Module (the same value)
     private async Task<bool> IsAdminAsync(PcActor actor) =>
-        _actions != null && await _actions.HasActionAsync(actor.Roles, PartCatalogueService.Module, "Admin");
+        _actions != null && await _actions.HasActionAsync(actor.Roles, PEMS.Persistence.Workflow.PartCatalogueWorkflow.Module, "Admin");
 
     private static PcImportResult Denied(string kind)
     {

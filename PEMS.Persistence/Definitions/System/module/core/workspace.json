@@ -1,0 +1,153 @@
+{
+  "kind": "module",
+  "key": "workspace",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workspace",
+    "fa": "میز کار"
+  },
+  "description": {
+    "en": "The definitions of workspace, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های میز کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "workspace"
+    },
+    "sources": {
+      "executive-dashboard-data": {
+        "version": 1,
+        "title": {
+          "en": "Executive dashboard data",
+          "fa": "داده‌ی داشبورد مدیریتی"
+        },
+        "description": {
+          "en": "Executive dashboard data",
+          "fa": "داده‌ی داشبورد مدیریتی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "ExecutiveDashboard",
+            "action": "Data",
+            "args": {
+              "projectId": "param:projectId"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "notification-dropdown": {
+        "version": 1,
+        "title": {
+          "en": "Notifications of the bell",
+          "fa": "اعلان‌های زنگ"
+        },
+        "description": {
+          "en": "The newest notifications of the signed-in user",
+          "fa": "جدیدترین اعلان‌های کاربر واردشده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Notification",
+            "action": "Recent",
+            "args": {
+              "userName": "context:userName"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "notification-open": {
+        "version": 1,
+        "title": {
+          "en": "Open a notification",
+          "fa": "باز کردن اعلان"
+        },
+        "description": {
+          "en": "Open a notification",
+          "fa": "باز کردن اعلان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Shell",
+            "action": "OpenNotification",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "notification-unread-count": {
+        "version": 1,
+        "title": {
+          "en": "Unread notifications count",
+          "fa": "تعداد اعلان‌های خوانده‌نشده"
+        },
+        "description": {
+          "en": "Unread notifications count",
+          "fa": "تعداد اعلان‌های خوانده‌نشده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Notification",
+            "action": "UnreadCount",
+            "args": {
+              "userName": "context:userName"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "report-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Disciplines"
+          }
+        }
+      },
+      "report-projects": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          }
+        }
+      }
+    }
+  }
+}

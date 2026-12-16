@@ -20,6 +20,11 @@ public interface IDefinitionKind
     IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits);
     /// <summary>The definitions and components the payload points to (written to DefinitionReferences).</summary>
     IReadOnlyList<DefinitionRef> References(string payloadJson);
+    /// <summary>
+    /// SCRUM-1236: true when the engine derives the same definition from a convention, so a System row whose file the product no longer ships may be retired (only when nobody customized it).
+    /// The default: never.
+    /// </summary>
+    bool SupersededByConvention(string key, string payloadJson) => false;
 }
 
 public sealed record DefinitionRef(string ToKind, string ToKey, string Role);
@@ -99,6 +104,12 @@ public interface IDefinitionService
     /// <summary>Exports the published version, or <paramref name="version"/> when given.</summary>
     Task<DefinitionOutcome<DefinitionPackage>> ExportAsync(int id, int? version, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1315: the stored container (model, flow, screen or module) that holds the old definition (<paramref name="kind"/>, <paramref name="key"/>), or null when none does; the designers
+    /// edit an old key through it. The default (a store without containers): none.
+    /// </summary>
+    Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
 }
 
 /// <param name="TitleJson">The title as TranslatableText JSON ({"fa": "...", "en": "..."}); null when the owner does not carry one.</param>
@@ -131,7 +142,8 @@ public sealed record DefinitionFileProblem(string File, string Pointer, string M
 public sealed record ShippedDefinition(string Kind, string Key, string AppKey, string TitleJson, string? DescriptionJson, string PayloadJson);
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created themselves (never touched), and what could not be shipped.</summary>
-public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, int PlatformFieldsMerged = 0)
+/// <param name="KeptMembers">SCRUM-1316: the members of customized containers that stayed the customer's while the rest of the container was upgraded ("container kind key: old kind key").</param>
+public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, int PlatformFieldsMerged = 0, IReadOnlyList<string>? KeptMembers = null)
 {
     public bool Ok => Problems.Count == 0;
 }
@@ -140,6 +152,28 @@ public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchang
 public interface IDefinitionShipper
 {
     Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1217 (guideline 10 section 0.4a): converts every stored definition version still written in the old one-list form (a rendered
+    /// component's <c>options</c>) to <c>settings</c> and <c>inputs</c>; the seeder runs it at every start and the migrator after a package, so
+    /// customised and customer definitions follow. Idempotent; returns how many versions changed.
+    /// </summary>
+    Task<int> UpgradeStoredAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1236: after the whole System package has shipped, retires the published version of every System definition that is not in <paramref name="package"/>, that nobody customized, and that
+    /// its kind derives from a convention (<see cref="IDefinitionKind.SupersededByConvention"/>). A customized row stays published (it still wins over the convention); a customer's row is never
+    /// touched. Only for the full package (the seeder): a partial package (a feed) does not say what the product no longer ships. Returns how many were retired. SCRUM-1270: also the old definitions
+    /// (record types, pages, forms, actions, data sources, reference data keyed <c>m-...</c>) of a module whose models the package ships, customized ones included (the module's models, screens and
+    /// routes now serve them; the customized version stays as a retired version, and its key is added to <paramref name="retiredCustomized"/> so the seeder can say so).
+    /// </summary>
+    Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null) => Task.FromResult(0);
+
+    /// <summary>
+    /// SCRUM-1315: after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its history and its grants
+    /// stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to <paramref name="archivedCustomized"/>. Returns how many were archived.
+    /// </summary>
+    Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

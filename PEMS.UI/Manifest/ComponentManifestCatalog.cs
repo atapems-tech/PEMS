@@ -52,11 +52,25 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null) return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
+        // SCRUM-934, Typed Baseline: every component takes a variant and a size (SCRUM-1024: variant, before named type); one whose options do not declare them gets them checked here and stamped by the page engine
+        var errors = new List<OptionsError>();
+        if (instance is JsonObject withLook)
+        {
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a definition written before the rename keeps its look
+            // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
+            // A declared option with its own fixed values (a size enum) is left to the component's schema.
+            foreach (var option in ComponentLook.Options)
+                if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option)) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
+                    errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
+            // SCRUM-1217: an engine-provided css setting is class names only
+            if (withLook[ComponentLook.Css] is not null && !Declares(manifest, ComponentLook.Css) && !ComponentLook.IsValidCss(ComponentLook.Of(withLook, ComponentLook.Css)))
+                errors.Add(new OptionsError("/" + ComponentLook.Css, "pattern", "validation.pattern", "css is class names separated by spaces."));
+            optionsJson = WithoutLook(manifest, withLook);
+        }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
         var result = validator.Validate(optionsJson, new JsonSchemaOptions { OutputFormat = OutputFormat.List, GenerateErrorMessages = true });
-        if (result.IsValid) return OptionsValidationResult.Ok;
+        if (result.IsValid) return errors.Count == 0 ? OptionsValidationResult.Ok : new OptionsValidationResult(false, errors);
 
-        var errors = new List<OptionsError>();
         foreach (var e in result.ValidationErrors)
         {
             var pointer = e.InstanceLocation.ToString();
@@ -77,6 +91,11 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var check = Validate(key, optionsJson);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': " + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
         var (manifest, _, type) = Entry(key);
+        if (JsonNode.Parse(optionsJson) is JsonObject withLook)
+        {
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
+            optionsJson = WithoutLook(manifest, withLook);   // SCRUM-934: an undeclared variant or size is stamped by the page engine, not a parameter
+        }
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
         if (manifest.OptionsParameter is { } name)
@@ -90,6 +109,26 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
             if (obj.TryGetPropertyValue(ComponentManifestGenerator.CamelCase(p.Name), out var v) && v is not null)
                 result[p.Name] = JsonSerializer.Deserialize(v.ToJsonString(), p.PropertyType, PemsJson.Options);
         return result;
+    }
+
+    /// <summary>
+    /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).
+    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps stamping it.
+    /// </summary>
+    public static bool Declares(ComponentManifest manifest, string option) =>
+        manifest.Options["properties"] is JsonObject properties && properties[option] is { } schema && !(schema is JsonObject o && o[ComponentLook.EngineProvided] is not null);
+
+    /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
+    private static bool IsFreeText(ComponentManifest manifest, string option) =>
+        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null && option == ComponentLook.Variant;
+
+    private static string WithoutLook(ComponentManifest manifest, JsonObject options)
+    {
+        var undeclared = ComponentLook.Options.Append(ComponentLook.Css).Where(o => options.ContainsKey(o) && !Declares(manifest, o)).ToList();
+        if (undeclared.Count == 0) return options.ToJsonString();
+        var copy = (JsonObject)options.DeepClone();
+        foreach (var o in undeclared) copy.Remove(o);
+        return copy.ToJsonString();
     }
 
     private static OptionsError Make(string pointer, string code, string? detail) => new(pointer, code, "validation." + code, detail ?? "");

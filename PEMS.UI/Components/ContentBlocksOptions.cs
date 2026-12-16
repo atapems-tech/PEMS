@@ -18,6 +18,8 @@ public sealed record ContentCard
 public sealed record ContentLink
 {
     public string? Href { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline "View all" of a summary card): the key of a tab of this page; the link selects that tab (<c>data-goto-tab</c>) and needs no href.</summary>
+    public string? Tab { get; init; }
     public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Open"), ("fa", "باز کردن"));
 }
 
@@ -35,6 +37,8 @@ public sealed record ContentBlock
     public IReadOnlyList<ContentCard> Cards { get; init; } = [];
     public int Columns { get; init; } = 3;
     public string? Css { get; init; }
+    /// <summary>SCRUM-891: a "command" block is a button that runs a page command of pems-actions.js: <c>print</c> or <c>back</c> only.</summary>
+    public string? Command { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsContentBlocks"/>.</summary>
@@ -43,5 +47,7 @@ public sealed record ContentBlocksOptions : FrameOptions
     public string? Id { get; init; }
     public string? Css { get; init; }
     public IReadOnlyList<ContentBlock> Blocks { get; init; } = [];
+    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>, so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar) are CSS/script variants.</summary>
+    public string? Variant { get; init; }
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show"), ("fa", "موردی برای نمایش نیست"));
 }

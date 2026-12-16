@@ -40,7 +40,7 @@ public sealed class PermissionMatrixDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), permissions);
     }
 
-    private static JsonObject Params(string action) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     [Fact]
     public async Task The_form_loads_the_cells_of_the_role_and_saving_sets_every_module_of_the_matrix()
@@ -66,10 +66,22 @@ public sealed class PermissionMatrixDefinitionsTests
     [Fact]
     public void The_shipped_form_has_a_matrix_field_over_the_modules_and_the_ten_actions()
     {
-        var form = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "form", "core", "permission-matrix-edit.json")))!["payload"]!;
+        var form = PEMS.Tests.TestSupport.ShippedDefinitions.Load("form", "permission-matrix-edit")!["payload"]!;
         var field = form["fields"]![0]!;
         Assert.Equal("checkboxMatrix", (string)field["kind"]!);
         Assert.Equal("permission-matrix-modules", (string)field["optionsFrom"]!);
         Assert.Equal(10, field["columns"]!.AsArray().Count);
+        // SCRUM-932: the baseline row and column toggles and the module filter
+        Assert.True((bool)field["rowToggles"]!); Assert.True((bool)field["columnToggles"]!); Assert.True((bool)field["rowFilter"]!);
+    }
+
+    [Fact]
+    public void The_role_list_shows_the_configured_module_count_by_role_name()
+    {
+        // SCRUM-932 (AD-09): one RolePermission row per configured module, matched on the role name (counts.parentKey)
+        string Read(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Text(kind, key);   // SCRUM-1313: its own file or its container
+        var count = JsonNode.Parse(Read("data-source", "permission-matrix-roles"))!["payload"]!["parameters"]!["counts"]![0]!;
+        Assert.Equal(("configuredModules", "RolePermission", "RoleName", "Name"), ((string)count["name"]!, (string)count["entity"]!, (string)count["foreignKey"]!, (string)count["parentKey"]!));
+        Assert.Contains("\"key\": \"configuredModules\"", Read("page", "permission-matrix"));
     }
 }

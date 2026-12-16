@@ -207,6 +207,52 @@ public class EquipmentService : IEquipmentService
         return (true, null);
     }
 
+    public async Task<(bool Success, string? Error)> UpdateDetailsAsync(
+        int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
+        string? manufacturer, string? model, string? status, string? area, string? pidNumber,
+        int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? description, string? currentUserName)
+    {
+        var equipment = await _context.Equipments.FirstOrDefaultAsync(x => x.EquipmentId == equipmentId);
+        if (equipment == null) return (false, "تجهیز پیدا نشد.");
+
+        var cleanTag = (tagNumber ?? "").Trim();
+        var cleanName = (name ?? "").Trim();
+        var cleanType = (equipmentType ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(cleanTag) || string.IsNullOrWhiteSpace(cleanName) || string.IsNullOrWhiteSpace(cleanType))
+            return (false, "شماره تگ، نام و نوع تجهیز الزامی است.");
+
+        if (parentEquipmentId == equipmentId)
+            return (false, "یک تجهیز نمی‌تواند Parent خودش باشد.");
+
+        if (parentEquipmentId.HasValue)
+        {
+            if (!await _context.Equipments.AnyAsync(x => x.EquipmentId == parentEquipmentId.Value && x.IsActive))
+                return (false, "تجهیز Parent انتخاب‌شده نامعتبر است.");
+
+            if (await WouldCreateCycleAsync(equipmentId, parentEquipmentId.Value))
+                return (false, "این انتخاب باعث یک حلقه در ساختار درختی تجهیزات می‌شود.");
+        }
+
+        equipment.TagNumber = cleanTag;
+        equipment.Name = cleanName;
+        equipment.EquipmentType = cleanType;
+        equipment.ProjectId = projectId;
+        equipment.DisciplineId = disciplineId;
+        equipment.Manufacturer = string.IsNullOrWhiteSpace(manufacturer) ? null : manufacturer.Trim();
+        equipment.Model = string.IsNullOrWhiteSpace(model) ? null : model.Trim();
+        if (!string.IsNullOrWhiteSpace(status)) equipment.Status = status.Trim();
+        equipment.Area = string.IsNullOrWhiteSpace(area) ? null : area.Trim();
+        equipment.PIDNumber = string.IsNullOrWhiteSpace(pidNumber) ? null : pidNumber.Trim();
+        equipment.FunctionalLocationId = functionalLocationId;
+        equipment.ParentEquipmentId = parentEquipmentId;
+        equipment.InstallationDate = installationDate;
+        equipment.Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        equipment.ModifiedBy = currentUserName;
+
+        await _context.SaveChangesAsync();
+        return (true, null);
+    }
+
     private async Task<bool> WouldCreateCycleAsync(int equipmentId, int proposedParentId)
     {
         var all = await _context.Equipments.Select(x => new { x.EquipmentId, x.ParentEquipmentId }).ToListAsync();
@@ -669,6 +715,20 @@ public class EquipmentService : IEquipmentService
                 CriticalityClass = passport.Equipment.CriticalityClass
             };
         }
+
+        passport.Equipment.PIDDocumentId = passport.PIDDocument?.DocumentId;
+        passport.Equipment.CalibrationStatus = passport.Instrument?.CalibrationStatus;
+        passport.Equipment.ChildEquipmentsJson = children.Count > 0
+            ? System.Text.Json.JsonSerializer.Serialize(children, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })
+            : null;
+        passport.Equipment.DocumentsCount = passport.Documents.Count;
+        passport.Equipment.VDRItemsCount = passport.VDRItems.Count;
+        passport.Equipment.MRCount = passport.RelatedMRs.Count;
+        passport.Equipment.WorkRequestsCount = passport.WorkRequests.Count;
+        passport.Equipment.WorkOrdersCount = passport.WorkOrders.Count;
+        passport.Equipment.NCRCount = passport.NonConformanceReports.Count;
+        passport.Equipment.MOCCount = passport.MOCs.Count;
+        passport.Equipment.TQCount = passport.TechnicalQueries.Count;
 
         return passport;
     }

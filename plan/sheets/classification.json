@@ -267,6 +267,12 @@
     },
     {
       "kind": "controller",
+      "type": "PEMS.Web.Controllers.ModelApiController",
+      "status": "host",
+      "reason": "the generic slug REST API of every model (SCRUM-1258, design 3.4d: /api/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
+    },
+    {
+      "kind": "controller",
       "type": "PEMS.Web.Controllers.NavigationBadgeController",
       "status": "host",
       "reason": "generic host, sign-in or infrastructure controller: code by decision"
@@ -414,6 +420,36 @@
       "type": "PEMS.Web.BackgroundJobs.LetterReminderBackgroundService",
       "status": "static",
       "reason": "background job: scheduled work is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.RecordReminderBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1210): the daily run of the record reminders the record-type definitions declare; scheduled work is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ComputedQueryStartCheck",
+      "status": "static",
+      "reason": "start check (SCRUM-1303 C5): checks the named queries of computed data sources at start; start-up validation is code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.EntityFlowCutoverStart",
+      "status": "static",
+      "reason": "start step (SCRUM-1300 IC1b): the one-time cut-over of entity workflows to model flows at start; migration steps are code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ModelFlowCutoverStep",
+      "status": "static",
+      "reason": "start step (SCRUM-1303 C2): the one-time cut-over of record workflows to model flows at start; migration steps are code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.ModelFlowTimerBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1304 B12): the hourly run of the timers the model flows declare; scheduled work is code by decision"
     },
     {
       "kind": "hostedService",

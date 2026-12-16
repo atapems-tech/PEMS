@@ -74,6 +74,22 @@ public sealed class DataViewTests
     }
 
     [Fact]
+    public void The_calendar_span_is_an_input_with_month_as_the_default_and_week_and_day_as_the_baseline_choices()
+    {
+        // SCRUM-927: the baseline maintenance calendar had Day, Week and Month; every other calendar keeps its month grid
+        Assert.Null((string?)Config(Render(Sample(), "en"))["span"]);
+        Assert.Equal("week", (string?)Config(Render(Sample() with { Span = "week" }, "en"))["span"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-views.js");
+        Assert.Contains("var calSpan = cfg.span === 'week' || cfg.span === 'day' ? cfg.span : 'month';", js);   // any other value is the month
+        Assert.Contains("if (calSpan === 'month') return monthGrid();", js);
+        Assert.Contains("anchor = addDays(anchor, n * (calSpan === 'week' ? 7 : 1));", js);                   // previous and next move by the span
+        Assert.Contains("(anchor.getUTCDay() - cfg.weekStart + 7) % 7", js);                                     // the week starts on the configured day
+        Assert.Contains("if (cfg.moveUrl && F.date) wireDay(cell);", js);                                       // drag to reschedule in every span
+        var css = Read("PEMS.UI", "wwwroot", "pems-views.css");
+        Assert.Contains(".pems-view__cal[data-span=\"day\"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }", css);
+    }
+
+    [Fact]
     public void The_script_builds_markup_from_templates_reads_the_grid_endpoint_and_the_sheet_uses_logical_properties()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-views.js");
@@ -93,5 +109,40 @@ public sealed class DataViewTests
         var layout = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
         Assert.Contains("pems-views.css", layout);
         Assert.True(layout.IndexOf("pems-template.js", StringComparison.Ordinal) < layout.IndexOf("pems-views.js", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Flags_and_lanes_are_in_the_configuration_only_when_a_view_uses_them()
+    {
+        var plain = Config(Render(Sample("calendar"), "en"));
+        Assert.Null(plain["flags"]);
+        Assert.Null(plain["lanes"]);
+        Assert.Null(plain["fields"]!["flags"]);
+
+        var marked = Sample("calendar") with
+        {
+            Span = "week", Lanes = true,
+            Fields = Sample("calendar").Fields with { Flags = "flags" },
+            Flags = [new ViewFlag { Value = "overdue", Label = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Overdue"), ("fa", "معوق")), Tone = "danger", DayCount = PEMS.UI.Abstractions.TranslatableText.Of(("en", "{0} Overdue"), ("fa", "{0} معوق")) }]
+        };
+        var en = Config(Render(marked, "en"));
+        Assert.True((bool)en["lanes"]!);
+        Assert.Equal("flags", (string?)en["fields"]!["flags"]);
+        Assert.Equal(("overdue", "Overdue", "danger", "{0} Overdue"), ((string?)en["flags"]![0]!["value"], (string?)en["flags"]![0]!["label"], (string?)en["flags"]![0]!["tone"], (string?)en["flags"]![0]!["dayCount"]));
+        Assert.Equal("{0} معوق", (string?)Config(Render(marked, "fa"))["flags"]![0]!["dayCount"]);
+    }
+
+    [Fact]
+    public void The_marks_counts_and_lanes_are_built_from_registered_templates()
+    {
+        var js = Read("PEMS.UI", "wwwroot", "pems-views.js");
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        foreach (var name in new[] { "dv-flag", "dv-day-counts", "dv-day-count", "dv-lanes", "dv-lane-row", "dv-lane-head" })
+        {
+            Assert.Contains("tpl('" + name + "'", js);
+            Assert.Contains("data-pems-template=\"" + name + "\"", templates);
+        }
+        Assert.Contains("{ to: lane }", js);
+        Assert.DoesNotContain("innerHTML", js);
     }
 }

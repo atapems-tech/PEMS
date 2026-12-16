@@ -1,0 +1,143 @@
+{
+  "kind": "model",
+  "key": "admin.workflow-history",
+  "appKey": "core",
+  "version": 2,
+  "title": {
+    "fa": "تاریخچهٔ گردش‌کار",
+    "en": "Workflow history"
+  },
+  "description": {
+    "fa": "هر گام گردش‌کار یک رکورد مدل: مدل، رکورد، گذار، از وضعیت، به وضعیت، توضیح، نقش، انجام‌دهنده، کارمند او و زمان؛ و برای ردیف منتقل‌شده از موتور قدیم، نشان قدیمی و نام اقدام قدیم.",
+    "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who, their employee and when; and for a row carried over from the old engine, the legacy mark and the old action name."
+  },
+  "payload": {
+    "model": {
+      "module": "admin",
+      "slug": "workflow-history",
+      "system": true,
+      "origin": {
+        "kind": "model",
+        "key": "admin.workflow-history",
+        "props": [
+          "system",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "model",
+            "record"
+          ]
+        }
+      ]
+    },
+    "fields": [
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "record",
+        "type": "number",
+        "title": {
+          "fa": "رکورد",
+          "en": "Record"
+        },
+        "required": true
+      },
+      {
+        "slug": "transition",
+        "type": "text",
+        "title": {
+          "fa": "گذار",
+          "en": "Transition"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از وضعیت",
+          "en": "From status"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به وضعیت",
+          "en": "To status"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Comment"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "fa": "نقش",
+          "en": "Role"
+        },
+        "maxLength": 256
+      },
+      {
+        "slug": "employee",
+        "type": "number",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        }
+      },
+      {
+        "slug": "legacy",
+        "type": "bool",
+        "title": {
+          "fa": "منتقل‌شده از موتور قدیم",
+          "en": "Carried over from the old engine"
+        }
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام قدیم",
+          "en": "Old action"
+        },
+        "maxLength": 60
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("record-view", Category = "display", Icon = "bi-card-text")]
 @using System.Globalization
+@using System.Text.Json
 @inject IPemsLocale Locale
 @if (Options.Values is null)
 {
@@ -8,15 +9,203 @@
 }
 else
 {
-    <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
-        @foreach (var f in Options.Fields)
+    @if (Options.Hero is { Collapsible: true } chero)
+    {
+        <div class="pems-ws-collapsible-wrap" id="@Options.Id" @attributes="Options.Attributes">
+            <details class="@Join("pems-workspace-head pems-workspace-head--collapsible", Options.Css)">
+                <summary class="pems-ws-collapse-bar">
+                    <span class="pems-ws-collapse-main">
+                        <i class="bi bi-chevron-down pems-ws-collapse-chev" aria-hidden="true"></i>
+                        @if (!string.IsNullOrWhiteSpace(chero.SubtitleKey) && !string.IsNullOrWhiteSpace(Options.Values.GetValueOrDefault(chero.SubtitleKey)))
+                        {
+                            <span class="pems-ws-collapse-title">@Options.Values.GetValueOrDefault(chero.SubtitleKey)</span>
+                        }
+                        <span class="pems-ws-collapse-num" dir="ltr">@(Options.Values.GetValueOrDefault(chero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</span>
+                    </span>
+                    @if (chero.Badges is not null)
+                    {
+                        <span class="pems-ws-collapse-badges">
+                            @foreach (var (bg, bval) in HeroBadges(chero).Take(2))
+                            {
+                                <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
+                                    @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
+                                    @bval
+                                </span>
+                            }
+                        </span>
+                    }
+                </summary>
+                <div class="pems-ws-collapse-body">
+                    @if (HeroMeta(chero) is { } meta)
+                    {
+                        <div class="pems-ws-meta">@meta</div>
+                    }
+                    @if (Options.Fields.Count > 0)
+                    {
+                        <dl class="pems-info">
+                            @foreach (var f in Options.Fields)
+                            {
+                                @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    @ChipsField(f)
+                                }
+                                else
+                                {
+                                    <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                        <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                        <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                                    </div>
+                                }
+                            }
+                        </dl>
+                    }
+                </div>
+            </details>
+            @NoticeList(chero.Notices)
+        </div>
+    }
+    else if (Options.Hero is { } hero)
+    {
+        <div class="@Join("pems-workspace-head", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
+            <div class="pems-ws-head">
+                <div class="pems-ws-identity">
+                    <div class="pems-ws-title-row">
+                        <h2 class="pems-ws-number" dir="ltr">@(Options.Values.GetValueOrDefault(hero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</h2>
+                        @if (hero.Badges is not null)
+                        {
+                            @foreach (var (bg, bval) in HeroBadges(hero))
+                            {
+                                <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
+                                    @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
+                                    @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
+                                    @bval
+                                </span>
+                            }
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(hero.SubtitleKey) && !string.IsNullOrWhiteSpace(Options.Values.GetValueOrDefault(hero.SubtitleKey)))
+                    {
+                        <div class="pems-ws-subtitle">@Options.Values.GetValueOrDefault(hero.SubtitleKey)</div>
+                    }
+                    @if (HeroMeta(hero) is { } meta)
+                    {
+                        <div class="pems-ws-meta">@meta</div>
+                    }
+                </div>
+                @if (Visible(hero.Actions).Any())
+                {
+                    <div class="pems-ws-actions">
+                        @foreach (var act in Visible(hero.Actions))
+                        {
+                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")" data-pems-modal="@(act.Modal ? "1" : null)">
+                                @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
+                                @Locale.Text(act.Label)
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+            @NoticeList(hero.Notices)
+            @if (Options.Fields.Count > 0)
+            {
+                <dl class="pems-info">
+                    @foreach (var f in Options.Fields)
+                    {
+                        @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
+                        {
+                            @ChipsField(f)
+                        }
+                        else
+                        {
+                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                            </div>
+                        }
+                    }
+                </dl>
+            }
+            @if ((hero.Chips ?? Options.Chips) is { Count: > 0 } heroChips)
+            {
+                <div class="pems-ws-chips">
+                    @foreach (var ch in heroChips)
+                    {
+                        <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                            @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                            <span>@Locale.Text(ch.Label)</span>
+                            <strong>@ChipValue(ch)</strong>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else if (Options.Fields.Count == 0 && Options.Chips is { Count: > 0 } standaloneChips)
+    {
+        <div class="@Join("pems-ws-chips pems-ws-chips--standalone", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
+            @foreach (var ch in standaloneChips)
+            {
+                <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                    @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                    <span>@Locale.Text(ch.Label)</span>
+                    <strong>@ChipValue(ch)</strong>
+                </button>
+            }
+        </div>
+    }
+    else if (Options.Fields.Any(f => f.Section is not null))
+    {
+        <div class="@Join("pems-info-sections", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
+            @NoticeList(Options.Notices)
+            @foreach (var group in FieldSections())
+            {
+                <section class="pems-info-section">
+                    @if (group.Title is not null)
+                    {
+                        <h3 class="pems-info-section__title">
+                            @if (!string.IsNullOrWhiteSpace(group.Icon)) { <i class="bi @group.Icon" aria-hidden="true"></i> }
+                            @Locale.Text(group.Title)
+                        </h3>
+                    }
+                    <dl class="pems-info">
+                        @foreach (var f in group.Fields)
+                        {
+                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            }
+        </div>
+    }
+    else
+    {
+        @NoticeList(Options.Notices)
+        <dl class="@Join("pems-info", Options.Css)" id="@Options.Id" @attributes="Options.Attributes">
+            @foreach (var f in Options.Fields)
+            {
+                <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                    <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                    <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                </div>
+            }
+        </dl>
+        @if (Options.Chips is { Count: > 0 } extraChips)
         {
-            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@Show(f, f.Template is null ? Options.Values.GetValueOrDefault(f.Key) : Merge(f.Template))</dd>
+            <div class="pems-ws-chips mt-3">
+                @foreach (var ch in extraChips)
+                {
+                    <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                        @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                        <span>@Locale.Text(ch.Label)</span>
+                        <strong>@ChipValue(ch)</strong>
+                    </button>
+                }
             </div>
         }
-    </dl>
+    }
 }
 @code {
     [Parameter, EditorRequired] public RecordViewOptions Options { get; set; } = default!;
@@ -28,9 +217,164 @@ else
     /// <summary>The template with every {{key}} replaced by the record's property (empty when the record has none).</summary>
     private string Merge(string template) => MergeToken.Replace(template, m => Options.Values?.GetValueOrDefault(m.Groups[1].Value) ?? "");
 
+    /// <summary>The badges of the hero that have a value in the record, with that value.</summary>
+    private IEnumerable<(RecordHeroBadge Badge, string Value)> HeroBadges(RecordHeroOptions hero)
+        => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
+
+    /// <summary>The fields in the order given, split where the Section changes; a field without a Section joins the group before it.</summary>
+    private IEnumerable<(TranslatableText? Title, string? Icon, List<RecordField> Fields)> FieldSections()
+    {
+        var groups = new List<(TranslatableText? Title, string? Icon, List<RecordField> Fields)>();
+        foreach (var f in Options.Fields)
+        {
+            var current = groups.Count > 0 ? groups[^1] : default;
+            if (groups.Count == 0 || (f.Section is not null && Locale.Text(f.Section) != (current.Title is null ? null : Locale.Text(current.Title)))) groups.Add((f.Section, f.SectionIcon, [f]));
+            else current.Fields.Add(f);
+        }
+        return groups;
+    }
+
+    /// <summary>The notices that show for this record, with their text: the fixed Text or the value of Key, only while it is not empty and the When property (if any) is true.</summary>
+    private IEnumerable<(RecordNotice Notice, string Text)> Notices(IReadOnlyList<RecordNotice>? notices)
+        => (notices ?? []).Where(n => string.IsNullOrWhiteSpace(n.When) || string.Equals(Options.Values?.GetValueOrDefault(n.When), "true", StringComparison.OrdinalIgnoreCase))
+            .Select(n => (Notice: n, Text: n.Text is not null ? Locale.Text(n.Text) : string.IsNullOrWhiteSpace(n.Key) ? null : Options.Values?.GetValueOrDefault(n.Key)))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Text)).Select(x => (x.Notice, x.Text!));
+
+    /// <summary>The notices as the hero draws them (a tone, an icon, a prefix, the text and the actions that show).</summary>
+    private RenderFragment NoticeList(IReadOnlyList<RecordNotice>? notices) => __builder =>
+    {
+        foreach (var (notice, text) in Notices(notices))
+        {
+            <div class="pems-ws-notice pems-ws-notice--@notice.Tone" role="status">
+                @if (!string.IsNullOrWhiteSpace(notice.Icon)) { <i class="bi @notice.Icon" aria-hidden="true"></i> }
+                <span class="pems-ws-notice__text">
+                    @if (notice.Prefix is not null) { <strong>@Locale.Text(notice.Prefix) </strong> }
+                    @text
+                </span>
+                @foreach (var act in Visible(notice.Actions))
+                {
+                    <a href="@Merge(act.Href)" class="pems-ws-btn" data-pems-modal="@(act.Modal ? "1" : null)">
+                        @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
+                        @Locale.Text(act.Label)
+                    </a>
+                }
+            </div>
+        }
+    };
+
+    /// <summary>The actions that show for this record: those without a When property, and those whose When property is true.</summary>
+    private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
+        => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When) || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The tone of a badge for its value: the entry of its Tones map, else its own Tone.</summary>
+    private static string BadgeTone(RecordHeroBadge badge, string value) => badge.Tones is not null && badge.Tones.TryGetValue(value, out var tone) ? tone : badge.Tone;
+
+    /// <summary>The meta line of the hero (its template merged and trimmed), or null when it is empty.</summary>
+    private string? HeroMeta(RecordHeroOptions hero)
+    {
+        if (string.IsNullOrWhiteSpace(hero.MetaTemplate)) return null;
+        var meta = Merge(hero.MetaTemplate).Trim(' ', '·', '-');
+        return string.IsNullOrWhiteSpace(meta) ? null : meta;
+    }
+
+    private static string MergeFrom(string template, IReadOnlyDictionary<string, string?> dict)
+        => MergeToken.Replace(template, m => dict.GetValueOrDefault(m.Groups[1].Value) ?? "");
+
+    private string ChipValue(RecordHeroChip chip) => Options.Values?.GetValueOrDefault(chip.Key) ?? "0";
+
+    /// <summary>A field of type chips: the items of its JSON array as chips (links when the field has an item link template); nothing when the array is empty.</summary>
+    private RenderFragment ChipsField(RecordField f) => __builder =>
+    {
+        var chipItems = ParseChipItems(Options.Values?.GetValueOrDefault(f.Key));
+        if (chipItems.Count == 0) return;
+        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+            <dt class="pems-info__label">@Locale.Text(f.Label) (@chipItems.Count)</dt>
+            <dd class="pems-info__value">
+                <div class="pems-ws-chips pems-ws-chips--inline">
+                    @foreach (var item in chipItems)
+                    {
+                        var label = item.GetValueOrDefault(f.ItemLabelKey ?? "name") ?? "";
+                        var href = string.IsNullOrWhiteSpace(f.ItemHrefTemplate) ? null : MergeFrom(f.ItemHrefTemplate, item);
+                        if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+                        {
+                            <a href="@href" class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</a>
+                        }
+                        else
+                        {
+                            <span class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</span>
+                        }
+                    }
+                </div>
+            </dd>
+        </div>
+    };
+
+    private static List<Dictionary<string, string?>> ParseChipItems(string? json)
+    {
+        var list = new List<Dictionary<string, string?>>();
+        if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith('[')) return list;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
+            foreach (var el in doc.RootElement.EnumerateArray())
+            {
+                if (el.ValueKind != JsonValueKind.Object) continue;
+                var d = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+                foreach (var prop in el.EnumerateObject())
+                    d[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : prop.Value.ToString();
+                list.Add(d);
+            }
+        }
+        catch (JsonException) { }
+        return list;
+    }
+
+    private RenderFragment ShowField(RecordField f) => b =>
+    {
+        var raw = f.Template is null ? Options.Values?.GetValueOrDefault(f.Key) : Merge(f.Template);
+        if (f.Template is not null && raw is not null && !string.Equals(f.Type, "image", StringComparison.OrdinalIgnoreCase))
+        {
+            raw = raw.Trim();
+            if (raw == "/") raw = "";
+            else if (raw.EndsWith(" /", StringComparison.Ordinal)) raw = raw + " " + Locale.Text(Options.Texts.Empty);
+            else if (raw.StartsWith("/ ", StringComparison.Ordinal)) raw = Locale.Text(Options.Texts.Empty) + " " + raw;
+        }
+        if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
+        {
+            var href = Merge(f.HrefTemplate);
+            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+            {
+                b.OpenElement(0, "a");
+                b.AddAttribute(1, "href", href);
+                b.AddAttribute(2, "class", "pems-ws-link");
+                if (f.Modal) b.AddAttribute(3, "data-pems-modal", "1");
+                b.AddContent(4, Show(f, raw));
+                b.CloseElement();
+                return;
+            }
+        }
+        b.AddContent(0, Show(f, raw));
+    };
+
     private RenderFragment Show(RecordField f, string? raw) => b =>
     {
-        if (string.IsNullOrWhiteSpace(raw)) { b.AddContent(0, Locale.Text(Options.Texts.Empty)); return; }
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            // R2 of the Typed Baseline: the field's own empty text, and a link to fill it (the baseline "No preview yet. Upload a file")
+            b.AddContent(0, Locale.Text(f.EmptyText ?? Options.Texts.Empty));
+            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
+            {
+                b.AddContent(17, " ");
+                b.OpenElement(18, "a");
+                b.AddAttribute(19, "href", emptyHref);
+                b.AddAttribute(20, "class", "pems-ws-link");
+                if (f.Modal) b.AddAttribute(21, "data-pems-modal", "1");
+                b.AddContent(22, Locale.Text(f.EmptyLabel));
+                b.CloseElement();
+            }
+            return;
+        }
         switch (f.Type)
         {
             case "bool":
@@ -53,6 +397,13 @@ else
                 break;
             case "html":   // SCRUM-830: markup the operation has already sanitized or encoded (a template body with its values put in)
                 b.AddMarkupContent(12, raw);
+                break;
+            case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
+                b.OpenElement(13, "img");
+                b.AddAttribute(14, "class", "pems-ws-preview-img");
+                b.AddAttribute(15, "src", raw);
+                b.AddAttribute(16, "alt", Locale.Text(f.Label));
+                b.CloseElement();
                 break;
             default:
                 b.AddContent(11, raw);

@@ -16,21 +16,24 @@ public class ShippedPageExpansionTests
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
-        var root = Path.Combine(AppContext.BaseDirectory, "definitions-system");
         var problems = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(root, "page", "core"), "*.json"))
+        foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("page"))   // SCRUM-1313: its own file or its container
         {
-            if (JsonNode.Parse(File.ReadAllText(file))?["payload"]?["regions"] is not JsonObject regions) continue;
+            var file = shipped.Key + ".json";
+            var page = shipped.Envelope["payload"];
+            // SCRUM-1241: the details page a list page holds is expanded and checked too
+            foreach (var regions in new[] { page?["regions"], page?["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
             foreach (var (_, list) in regions)
                 foreach (var instance in (list as JsonArray) ?? [])
                 {
                     var component = (string?)instance?["component"];
                     if (component is null || !ComponentTemplate.IsDefinitionRef(component)) continue;
-                    var definitionFile = Path.Combine(root, "component", "core", ComponentTemplate.KeyOf(component) + ".json");
-                    if (!File.Exists(definitionFile)) { problems.Add($"{Path.GetFileName(file)}: no component definition {component}"); continue; }
-                    var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(definitionFile))!["payload"]!;
+                    // SCRUM-1245: the templates are registered in code
+                    var registered = PEMS.Application.Definitions.RegisteredDefinitions.Get("component", ComponentTemplate.KeyOf(component));
+                    if (registered is null) { problems.Add($"{Path.GetFileName(file)}: no component definition {component}"); continue; }
+                    var payload = (JsonObject)JsonNode.Parse(registered.PayloadJson)!;
                     JsonArray expanded;
-                    try { expanded = ComponentTemplate.ExpandInstances(payload, instance!["options"] as JsonObject, (string?)instance["id"] ?? "x"); }
+                    try { expanded = ComponentTemplate.ExpandInstances(payload, instance.Opts(), (string?)instance["id"] ?? "x"); }
                     catch (Exception ex) { problems.Add($"{Path.GetFileName(file)} {instance!["id"]}: {ex.Message}"); continue; }
                     foreach (var child in expanded.OfType<JsonObject>())
                     {
@@ -38,7 +41,7 @@ public class ShippedPageExpansionTests
                         if (key is null || ComponentTemplate.IsDefinitionRef(key)) continue;
                         var supplied = new List<string>();
                         if (child["bindings"] is JsonObject b) { if (b.ContainsKey("steps")) supplied.Add("steps"); if (b.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } }
-                        foreach (var e in catalog.Validate(key, child["options"]?.ToJsonString() ?? "{}", supplied).Errors.Where(e => e.Code is "required" or "unknown-property"))
+                        foreach (var e in catalog.Validate(key, child.Opts().ToJsonString(), supplied).Errors.Where(e => e.Code is "required" or "unknown-property"))
                             problems.Add($"{Path.GetFileName(file)} {instance!["id"]}.{child["id"]}: {e.Pointer} {e.Code}");
                     }
                 }

@@ -5,7 +5,13 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Persistence.Services;
 
 /// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service; see <see cref="IDefinitionWorkbench"/>.</summary>
-public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null) : IDefinitionWorkbench
+/// <remarks>
+/// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside <c>IDefinitionService.ValidateAsync</c> and
+/// <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse. SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is
+/// published through the change set that holds its draft (<see cref="IDefinitionSetPublisher"/>), never on its own.
+/// </remarks>
+public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
+    IDefinitionSetPublisher? sets = null) : IDefinitionWorkbench
 {
     public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson, string? changeSummary, string actor)
     {
@@ -36,7 +42,8 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (id is null) return (false, error);
         var draft = await definitions.GetDraftAsync(id.Value);
         if (!draft.Success) return (false, "There is no draft to validate.");
-        return Answer(await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor));
+        var validated = await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor);
+        return validated.Success ? (true, null) : Answer(validated);
     }
 
     public async Task<(bool Success, string? Error)> PublishAsync(string reference, string actor)
@@ -55,6 +62,8 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
         var validated = await definitions.ValidateAsync(id.Value, draft.Value!.Info.Revision, actor);
         if (!validated.Success) return Answer(validated);
+        // SCRUM-1261: the four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
+        if (sets is not null && await sets.PublishDefinitionAsync(id.Value, actor) is { } viaSet) return viaSet.Ok ? (true, null) : (false, viaSet.En);
         return Answer(await definitions.PublishAsync(id.Value, validated.Value!.Info.Revision, actor));
     }
 
@@ -77,6 +86,40 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         var draft = await definitions.GetDraftAsync(id.Value);
         if (!draft.Success) return (false, "There is no draft to discard.");
         return Answer(await definitions.DiscardDraftAsync(id.Value, draft.Value!.Info.Revision, actor));
+    }
+
+    // ---- SCRUM-1201: the generic definition editor
+
+    public async Task<List<DefinitionDraftRow>> DraftAsync(string reference)
+    {
+        var (id, _) = await ResolveAsync(reference);
+        if (id is null) return [];
+        var detail = await definitions.GetAsync(id.Value);
+        if (!detail.Success) return [];
+        var summary = detail.Value!.Summary;
+        var draft = await definitions.GetDraftAsync(id.Value);
+        DefinitionVersionPayload? version = draft.Success ? draft.Value
+            : summary.PublishedVersion is { } v && await definitions.GetVersionAsync(id.Value, v) is { Success: true } published ? published.Value : null;
+        if (version is null) return [];
+        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(version.PayloadJson), draft.Success, version.Info.ChangeSummary)];
+    }
+
+    public async Task<(bool Success, string? Error)> ResetToShippedAsync(string reference, string actor)
+    {
+        var (id, error) = await ResolveAsync(reference);
+        if (id is null) return (false, error);
+        var detail = await definitions.GetAsync(id.Value);
+        if (!detail.Success) return Answer(detail);
+        return Answer(await definitions.ResetToShippedAsync(id.Value, detail.Value!.Summary.Revision, actor));
+    }
+
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>The payload with indentation for reading and editing (Persian text stays readable); a text that is not JSON is answered as it is.</summary>
+    private static string Indented(string payloadJson)
+    {
+        try { return System.Text.Json.Nodes.JsonNode.Parse(payloadJson)?.ToJsonString(IndentedJson) ?? payloadJson; }
+        catch (JsonException) { return payloadJson; }
     }
 
     /// <summary>"appKey:kind:key" to the definition id.</summary>

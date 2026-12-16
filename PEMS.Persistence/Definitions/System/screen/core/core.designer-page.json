@@ -1,0 +1,583 @@
+{
+  "kind": "screen",
+  "key": "core.designer-page",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Page designer: regions (open it with ?ref=appKey:kind:key)",
+    "fa": "طراح صفحه: نواحی"
+  },
+  "description": {
+    "en": "Page designer: regions (open it with ?ref=appKey:kind:key)",
+    "fa": "طراح صفحه: نواحی"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "designer-page",
+      "origin": {
+        "kind": "page",
+        "key": "designer-page"
+      }
+    },
+    "pages": {
+      "designer-page": {
+        "version": 1,
+        "title": {
+          "en": "Page designer: regions (open it with ?ref=appKey:kind:key)",
+          "fa": "طراح صفحه: نواحی"
+        },
+        "description": {
+          "en": "Page designer: regions (open it with ?ref=appKey:kind:key)",
+          "fa": "طراح صفحه: نواحی"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "designer-page",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:/regions",
+            "idField": "rowId",
+            "newUrl": "/f/designer-page-instance",
+            "newLabel": {
+              "en": "Add a component",
+              "fa": "افزودن مؤلفه"
+            },
+            "columns": [
+              {
+                "key": "index",
+                "header": {
+                  "en": "#",
+                  "fa": "#"
+                },
+                "width": 70
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Part",
+                  "fa": "بخش"
+                },
+                "width": 260
+              },
+              {
+                "key": "json",
+                "header": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                },
+                "width": 480
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 300,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post"
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this part from the draft?",
+                      "fa": "این بخش از پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "regions": {
+            "toolbar": [
+              {
+                "id": "opt",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Set an option",
+                    "fa": "تنظیم گزینه"
+                  },
+                  "href": "/f/designer-instance-option?ref={{params.ref|url}}"
+                }
+              },
+              {
+                "id": "mv",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Move a component",
+                    "fa": "جابه‌جایی مؤلفه"
+                  },
+                  "href": "/f/designer-move-instance?ref={{params.ref|url}}"
+                }
+              },
+              {
+                "id": "pv-fa",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Preview the draft (fa, RTL)",
+                    "fa": "پیش‌نمایش پیش‌نویس (فارسی)"
+                  },
+                  "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
+                }
+              },
+              {
+                "id": "pv-en",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Preview the draft (en, LTR)",
+                    "fa": "پیش‌نمایش پیش‌نویس (انگلیسی)"
+                  },
+                  "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"
+                }
+              },
+              {
+                "id": "hist",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "History, diff and undo by version",
+                    "fa": "تاریخچه و بازگشت"
+                  },
+                  "href": "/p/definition-history?ref={{params.ref|url}}"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "designer-instance-option": {
+        "version": 1,
+        "title": {
+          "en": "Set an option of a component",
+          "fa": "تنظیم گزینه یک مؤلفه"
+        },
+        "description": {
+          "en": "Set an option of a component",
+          "fa": "تنظیم گزینه یک مؤلفه"
+        },
+        "payload": {
+          "id": "designer-instance-option",
+          "title": {
+            "en": "Set an option of a component",
+            "fa": "تنظیم گزینه یک مؤلفه"
+          },
+          "submitLabel": {
+            "en": "Apply to the draft",
+            "fa": "اعمال بر پیش‌نویس"
+          },
+          "actionKey": "designer-instance-option",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Page",
+                "fa": "صفحه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Page is required.",
+                  "fa": "صفحه الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:page:key, for example core:page:home",
+                "fa": "appKey:page:key, for example core:page:home"
+              }
+            },
+            {
+              "name": "instanceId",
+              "label": {
+                "en": "Component id on the page",
+                "fa": "شناسه مؤلفه در صفحه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Component id on the page is required.",
+                  "fa": "شناسه مؤلفه در صفحه الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "option",
+              "label": {
+                "en": "Option (see the component catalog for its options and sample)",
+                "fa": "گزینه (فهرست مؤلفه‌ها)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Option (see the component catalog for its options and sample) is required.",
+                  "fa": "گزینه (فهرست مؤلفه‌ها) الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "valueJson",
+              "label": {
+                "en": "Value (JSON; empty removes the option)",
+                "fa": "مقدار (JSON؛ خالی = حذف)"
+              },
+              "kind": "textArea",
+              "maxLength": 4000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "designer-move-instance": {
+        "version": 1,
+        "title": {
+          "en": "Move a component",
+          "fa": "جابه‌جایی مؤلفه"
+        },
+        "description": {
+          "en": "Move a component",
+          "fa": "جابه‌جایی مؤلفه"
+        },
+        "payload": {
+          "id": "designer-move-instance",
+          "title": {
+            "en": "Move a component",
+            "fa": "جابه‌جایی مؤلفه"
+          },
+          "submitLabel": {
+            "en": "Move",
+            "fa": "جابه‌جایی"
+          },
+          "actionKey": "designer-move-instance",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Page",
+                "fa": "صفحه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Page is required.",
+                  "fa": "صفحه الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:page:key, for example core:page:home",
+                "fa": "appKey:page:key, for example core:page:home"
+              }
+            },
+            {
+              "name": "instanceId",
+              "label": {
+                "en": "Component id on the page",
+                "fa": "شناسه مؤلفه در صفحه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Component id on the page is required.",
+                  "fa": "شناسه مؤلفه در صفحه الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "region",
+              "label": {
+                "en": "Region to move it to",
+                "fa": "ناحیه مقصد"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Region to move it to is required.",
+                  "fa": "ناحیه مقصد الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "content",
+                "fa": "content"
+              }
+            },
+            {
+              "name": "position",
+              "label": {
+                "en": "Position in the region (0 = first)",
+                "fa": "جایگاه (۰ = اول)"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Position in the region (0 = first) is required.",
+                  "fa": "جایگاه (۰ = اول) الزامی است."
+                }
+              },
+              "min": 0,
+              "max": 999
+            }
+          ]
+        }
+      },
+      "designer-page-instance": {
+        "version": 1,
+        "title": {
+          "en": "Add a component to a page",
+          "fa": "افزودن مؤلفه به صفحه"
+        },
+        "description": {
+          "en": "Add a component to a page",
+          "fa": "افزودن مؤلفه به صفحه"
+        },
+        "payload": {
+          "id": "designer-page-instance",
+          "title": {
+            "en": "Add a component to a page",
+            "fa": "افزودن مؤلفه به صفحه"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "designer-add-page-instance",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key"
+              }
+            },
+            {
+              "name": "region",
+              "label": {
+                "en": "Region",
+                "fa": "ناحیه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Region is required.",
+                  "fa": "ناحیه الزامی است."
+                }
+              },
+              "maxLength": 60
+            },
+            {
+              "name": "id",
+              "label": {
+                "en": "Instance id",
+                "fa": "شناسه نمونه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Instance id is required.",
+                  "fa": "شناسه نمونه الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "component",
+              "label": {
+                "en": "Component",
+                "fa": "مؤلفه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Component is required.",
+                  "fa": "مؤلفه الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "a key of the component catalog, or def:<component definition>",
+                "fa": "کلید مؤلفه"
+              }
+            },
+            {
+              "name": "options",
+              "label": {
+                "en": "Options (JSON)",
+                "fa": "گزینه‌ها (JSON)"
+              },
+              "kind": "textArea",
+              "maxLength": 100000,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "designer-add-page-instance": {
+        "version": 1,
+        "title": {
+          "en": "Add a component to a page",
+          "fa": "افزودن مؤلفه به صفحه"
+        },
+        "description": {
+          "en": "Add a component to a page",
+          "fa": "افزودن مؤلفه به صفحه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The component was added to the draft.",
+            "fa": "مؤلفه به پیش‌نویس افزوده شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "AddPageInstance",
+            "args": {
+              "reference": "field:ref",
+              "region": "field:region",
+              "id": "field:id",
+              "component": "field:component",
+              "optionsJson": "field:options",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-instance-option": {
+        "version": 1,
+        "title": {
+          "en": "Set an option of a component",
+          "fa": "تنظیم گزینه یک مؤلفه"
+        },
+        "description": {
+          "en": "Set an option of a component",
+          "fa": "تنظیم گزینه یک مؤلفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The option was set in the draft.",
+            "fa": "گزینه در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetInstanceOption",
+            "args": {
+              "reference": "field:ref",
+              "instanceId": "field:instanceId",
+              "option": "field:option",
+              "valueJson": "field:valueJson",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-move-instance": {
+        "version": 1,
+        "title": {
+          "en": "Move a component",
+          "fa": "جابه‌جایی مؤلفه"
+        },
+        "description": {
+          "en": "Move a component",
+          "fa": "جابه‌جایی مؤلفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The component was moved in the draft.",
+            "fa": "مؤلفه در پیش‌نویس جابه‌جا شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "MoveInstance",
+            "args": {
+              "reference": "field:ref",
+              "instanceId": "field:instanceId",
+              "region": "field:region",
+              "position": "field:position",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

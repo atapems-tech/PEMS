@@ -41,7 +41,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
         {
             var result = await pipeline.RunAsync(request, ct);
             if (!signedIn && (result.Resolved is null || result.Resolved.Payload["public"]?.GetValueKind() != System.Text.Json.JsonValueKind.True)) return Challenge();   // not public: the sign-in page, as the global rule did
-            if (result.Status == PipelineStatus.NotFound) return NotFound();
+            if (result.Status == PipelineStatus.NotFound) return await RouteTableExtensions.MovedAsync(this, ct) ?? NotFound();   // SCRUM-1270: an old page address the route table moved
             if (result.Status == PipelineStatus.Forbidden) return Forbid();
 
             var (page, renderTime) = await HostDiagnostics.TimeAsync(() => renderer.RenderAsync(result.Resolved!, request, culture, ct));

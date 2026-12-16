@@ -1,6 +1,6 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("list-popover", Category = "list", Icon = "bi-window-dock")]
-<div @attributes="Options.Attributes" class="@ListMarkup.Css("dropdown", Options.CssClass)">@if (Options.Primary){<button @attributes="PrimaryAttrs"><i aria-hidden="true" class="@("bi " + Options.Icon)"></i> <span class="lp-compose-label">@Options.Label</span></button>}else{<PemsListIconTool Options="@Tool" />}<div aria-labelledby="@(Options.Id + "Btn")" class="dropdown-menu dropdown-menu-end lp-filter-pop p-0" id="@Options.Id"><div class="lp-fp-body">@ChildContent</div></div></div>
+<div @attributes="Options.Attributes" class="@ListMarkup.Css("dropdown", Options.Css)">@if (Options.Primary){<button @attributes="PrimaryAttrs"><i aria-hidden="true" class="@("bi " + Options.Icon)"></i> <span class="lp-compose-label">@Options.Label</span></button>}else{<PemsListIconTool Options="@Tool" />}<div aria-labelledby="@(Options.Id + "Btn")" class="dropdown-menu dropdown-menu-end lp-filter-pop p-0" id="@Options.Id"><div class="lp-fp-body">@ChildContent</div></div></div>
 @code {
     [Parameter, EditorRequired] public ListPopoverOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

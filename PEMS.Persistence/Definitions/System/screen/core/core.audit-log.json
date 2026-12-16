@@ -1,0 +1,338 @@
+{
+  "kind": "screen",
+  "key": "core.audit-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Audit log",
+    "fa": "گزارش ممیزی"
+  },
+  "description": {
+    "en": "Audit log list (page definition)",
+    "fa": "فهرست گزارش ممیزی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "audit-log",
+      "origin": {
+        "kind": "page",
+        "key": "audit-log"
+      }
+    },
+    "pages": {
+      "audit-log": {
+        "version": 1,
+        "title": {
+          "en": "Audit log",
+          "fa": "گزارش ممیزی"
+        },
+        "description": {
+          "en": "Audit log list (page definition)",
+          "fa": "فهرست گزارش ممیزی (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "audit-log",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/audit-log-grid",
+            "idField": "auditLogId",
+            "viewsKey": "audit-log",
+            "columns": [
+              {
+                "key": "auditLogId",
+                "header": {
+                  "en": "Id",
+                  "fa": "شناسه"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "timestamp",
+                "header": {
+                  "en": "When",
+                  "fa": "زمان"
+                },
+                "width": 170,
+                "type": "datetime"
+              },
+              {
+                "key": "entityName",
+                "header": {
+                  "en": "Entity",
+                  "fa": "موجودیت"
+                },
+                "width": 170
+              },
+              {
+                "key": "entityKeyValue",
+                "header": {
+                  "en": "Key",
+                  "fa": "کلید"
+                },
+                "width": 120
+              },
+              {
+                "key": "action",
+                "header": {
+                  "en": "Action",
+                  "fa": "عملیات"
+                },
+                "width": 100
+              },
+              {
+                "key": "changedFieldsSummary",
+                "header": {
+                  "en": "Changed fields",
+                  "fa": "فیلدهای تغییریافته"
+                },
+                "width": 420
+              },
+              {
+                "key": "userName",
+                "header": {
+                  "en": "User",
+                  "fa": "کاربر"
+                },
+                "width": 150
+              },
+              {
+                "key": "isAIAssisted",
+                "header": {
+                  "en": "AI assisted",
+                  "fa": "با کمک هوش مصنوعی"
+                },
+                "width": 130,
+                "type": "bool"
+              }
+            ],
+            "texts": {
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "No audit entries found. Try changing the filters.",
+                "fa": "رکورد ممیزی یافت نشد. فیلترها را تغییر دهید."
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "regions": {
+            "header": [
+              {
+                "id": "audit-log-intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "audit-log-intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "Administrative changes with user, entity, action and time.",
+                        "fa": "تغییرات مدیریتی با کاربر، موجودیت، اقدام و زمان."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "details": {
+            "title": {
+              "en": "Audit log details",
+              "fa": "جزئیات گزارش ممیزی"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "audit-log-record",
+                "url": "/d/audit-log-grid",
+                "idField": "auditLogId",
+                "fields": [
+                  {
+                    "key": "auditLogId",
+                    "label": {
+                      "en": "Id",
+                      "fa": "شناسه"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "timestamp",
+                    "label": {
+                      "en": "When",
+                      "fa": "زمان"
+                    },
+                    "type": "datetime"
+                  },
+                  {
+                    "key": "entityName",
+                    "label": {
+                      "en": "Entity",
+                      "fa": "موجودیت"
+                    }
+                  },
+                  {
+                    "key": "entityKeyValue",
+                    "label": {
+                      "en": "Key",
+                      "fa": "کلید"
+                    }
+                  },
+                  {
+                    "key": "action",
+                    "label": {
+                      "en": "Action",
+                      "fa": "عملیات"
+                    }
+                  },
+                  {
+                    "key": "changedFieldsSummary",
+                    "label": {
+                      "en": "Changed fields",
+                      "fa": "فیلدهای تغییریافته"
+                    }
+                  },
+                  {
+                    "key": "userName",
+                    "label": {
+                      "en": "User",
+                      "fa": "کاربر"
+                    }
+                  },
+                  {
+                    "key": "isAIAssisted",
+                    "label": {
+                      "en": "AI assisted",
+                      "fa": "با کمک هوش مصنوعی"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/audit-log",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "audit-log-grid": {
+        "version": 1,
+        "title": {
+          "en": "Audit log rows",
+          "fa": "ردیف‌های گزارش ممیزی"
+        },
+        "description": {
+          "en": "The rows of the audit log grid",
+          "fa": "ردیف‌های جدول گزارش ممیزی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "AuditLog",
+            "fields": [
+              "AuditLogId",
+              "Timestamp",
+              "EntityName",
+              "EntityKeyValue",
+              "Action",
+              "ChangedFieldsSummary",
+              "UserName",
+              "IsAIAssisted"
+            ],
+            "search": [
+              "EntityName",
+              "EntityKeyValue",
+              "UserName"
+            ],
+            "sort": [
+              "-Timestamp",
+              "-AuditLogId"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

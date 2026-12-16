@@ -61,5 +61,5 @@ else
     [Parameter] public RenderFragment? Footer { get; set; }
     private string DialogClass => Options.Size switch { OverlaySize.Small => "modal-dialog modal-sm", OverlaySize.Large => "modal-dialog modal-lg", OverlaySize.ExtraLarge => "modal-dialog modal-xl", _ => "modal-dialog" }
         + (Options.Frame && !string.IsNullOrWhiteSpace(Options.DialogCssClass) ? " " + Options.DialogCssClass.Trim() : "");
-    private string FrameCss => string.IsNullOrWhiteSpace(Options.CssClass) ? "modal fade" : "modal fade " + Options.CssClass.Trim();
+    private string FrameCss => string.IsNullOrWhiteSpace(Options.Css) ? "modal fade" : "modal fade " + Options.Css.Trim();
 }

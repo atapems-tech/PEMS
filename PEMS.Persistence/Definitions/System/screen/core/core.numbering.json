@@ -1,0 +1,336 @@
+{
+  "kind": "screen",
+  "key": "core.numbering",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Document numbering",
+    "fa": "شماره‌گذاری اسناد"
+  },
+  "description": {
+    "en": "Document numbering (page definition)",
+    "fa": "شماره‌گذاری اسناد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "numbering",
+      "origin": {
+        "kind": "page",
+        "key": "numbering"
+      }
+    },
+    "pages": {
+      "numbering": {
+        "version": 1,
+        "title": {
+          "en": "Document numbering",
+          "fa": "شماره‌گذاری اسناد"
+        },
+        "description": {
+          "en": "Document numbering (page definition)",
+          "fa": "شماره‌گذاری اسناد (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "numbering",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "numbering-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/numbering-vdr",
+                      "text": {
+                        "en": "VDR document numbers",
+                        "fa": "شماره‌های مدارک VDR"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "numbering",
+                  "url": "/d/numbering-schemes-rows",
+                  "idField": "documentType",
+                  "columns": [
+                    {
+                      "key": "documentType",
+                      "header": {
+                        "en": "Document type",
+                        "fa": "نوع سند"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "pattern",
+                      "header": {
+                        "en": "Pattern",
+                        "fa": "الگو"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "padWidth",
+                      "header": {
+                        "en": "Pad",
+                        "fa": "ارقام"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "calendar",
+                      "header": {
+                        "en": "Calendar",
+                        "fa": "تقویم"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "resetPeriod",
+                      "header": {
+                        "en": "Reset",
+                        "fa": "بازنشانی"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 80,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "allowManualEntry",
+                      "header": {
+                        "en": "Manual entry",
+                        "fa": "ثبت دستی"
+                      },
+                      "width": 110,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "preview",
+                      "header": {
+                        "en": "Preview",
+                        "fa": "پیش‌نمایش"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "version",
+                      "header": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/numbering-edit/{id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "numbering-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a numbering scheme",
+          "fa": "ویرایش الگوی شماره‌گذاری"
+        },
+        "description": {
+          "en": "Edit a numbering scheme",
+          "fa": "ویرایش الگوی شماره‌گذاری"
+        },
+        "payload": {
+          "id": "numbering-edit",
+          "title": {
+            "en": "Edit a numbering scheme",
+            "fa": "ویرایش الگوی شماره‌گذاری"
+          },
+          "actionKey": "numbering-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "pattern",
+              "label": {
+                "en": "Pattern",
+                "fa": "الگو"
+              },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "padWidth",
+              "label": {
+                "en": "Pad width",
+                "fa": "تعداد ارقام"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 1,
+              "max": 12
+            },
+            {
+              "name": "calendar",
+              "label": {
+                "en": "Calendar",
+                "fa": "تقویم"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Jalali",
+                  "label": {
+                    "en": "Jalali",
+                    "fa": "Jalali"
+                  }
+                },
+                {
+                  "value": "Gregorian",
+                  "label": {
+                    "en": "Gregorian",
+                    "fa": "Gregorian"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "resetPeriod",
+              "label": {
+                "en": "Reset period",
+                "fa": "دوره‌ی بازنشانی"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Never",
+                  "label": {
+                    "en": "Never",
+                    "fa": "Never"
+                  }
+                },
+                {
+                  "value": "Yearly",
+                  "label": {
+                    "en": "Yearly",
+                    "fa": "Yearly"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "allowManualEntry",
+              "label": {
+                "en": "Allow manual entry",
+                "fa": "ثبت دستی مجاز"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "numbering-schemes-rows": {
+        "version": 1,
+        "title": {
+          "en": "Numbering schemes",
+          "fa": "الگوهای شماره‌گذاری"
+        },
+        "description": {
+          "en": "Numbering schemes rows",
+          "fa": "ردیف‌های الگوهای شماره‌گذاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Numbering",
+            "action": "Schemes"
+          }
+        }
+      }
+    },
+    "actions": {
+      "numbering-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a numbering scheme",
+          "fa": "ذخیره‌ی الگو"
+        },
+        "description": {
+          "en": "Save a numbering scheme",
+          "fa": "ذخیره‌ی الگو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Numbering",
+            "action": "Save",
+            "args": {
+              "input": {
+                "DocumentType": "field:id",
+                "Pattern": "field:pattern",
+                "PadWidth": "field:padWidth",
+                "Calendar": "field:calendar",
+                "ResetPeriod": "field:resetPeriod",
+                "IsActive": "field:isActive",
+                "AllowManualEntry": "field:allowManualEntry"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "Numbering",
+                "action": "SchemeOf",
+                "args": {
+                  "documentType": "param:id"
+                }
+              }
+            }
+          },
+          "redirect": "/p/numbering"
+        }
+      }
+    }
+  }
+}

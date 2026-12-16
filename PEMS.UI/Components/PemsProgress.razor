@@ -20,17 +20,10 @@
 
     private double Percent => Options.Max <= 0 ? 0 : Math.Clamp(Options.Value * 100 / Options.Max, 0, 100);
     private static string Number(double v) => Math.Round(v, 1).ToString("0.#", CultureInfo.InvariantCulture);
-    private string Css => string.IsNullOrWhiteSpace(Options.CssClass) ? "progress" : "progress " + Options.CssClass.Trim();
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "progress" : "progress " + Options.Css.Trim();
     private double Share(double value) => Options.Max <= 0 ? 0 : Math.Clamp(value * 100 / Options.Max, 0, 100);
     private static string BarCssFor(Tone? tone) => tone is { } t ? "progress-bar bg-" + (t == Tone.Neutral ? "secondary" : t.ToString().ToLowerInvariant()) : "progress-bar";
     private string BarCss => Options.Tone is { } t ? "progress-bar bg-" + (t == Tone.Neutral ? "secondary" : t.ToString().ToLowerInvariant()) : "progress-bar";
-    private string? TrackStyle
-    {
-        get
-        {
-            var h = string.IsNullOrWhiteSpace(Options.Height) ? null : "height:" + Options.Height.Trim() + ";";
-            var s = string.IsNullOrWhiteSpace(Options.Style) ? null : Options.Style.Trim();
-            return h is null && s is null ? null : h + (h is not null && s is not null ? " " : "") + s;
-        }
-    }
+    // SCRUM-1217: no inline-style input; the look comes from the settings (height, css).
+    private string? TrackStyle => string.IsNullOrWhiteSpace(Options.Height) ? null : "height:" + Options.Height.Trim() + ";";
 }

@@ -1,0 +1,293 @@
+{
+  "kind": "model",
+  "key": "km.category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌های دانش",
+    "en": "Knowledge categories"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: دسته‌های دانش.",
+    "en": "Value list of the knowledge management module: knowledge categories."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "category",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "km-category"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-category",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "min": 1,
+        "max": 3
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Admin",
+        "edit": "Knowledge.Admin",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-category-list"
+    },
+    "pages": {
+      "km-category-list": {
+        "version": 1,
+        "title": {
+          "fa": "دسته‌های دانش",
+          "en": "Knowledge categories"
+        },
+        "description": {
+          "fa": "دسته‌های دانش (مدیریت دانش).",
+          "en": "Knowledge categories (knowledge management)."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-category-list",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-category-grid",
+            "viewsKey": "km-category-list",
+            "columns": [
+              {
+                "key": "code",
+                "width": 150
+              },
+              {
+                "key": "title",
+                "width": 220
+              },
+              {
+                "key": "priority",
+                "header": {
+                  "fa": "اولویت (۱ بالاترین)",
+                  "en": "Priority (1 highest)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/km-category/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-category-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-category",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-category": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت دسته‌های دانش",
+          "en": "New knowledge categories"
+        },
+        "description": {
+          "en": "New knowledge categories / Edit knowledge categories (one form, create and edit modes)",
+          "fa": "ثبت دسته‌های دانش / ویرایش دسته‌های دانش (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-category",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان",
+                "en": "Title"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "priority",
+              "label": {
+                "fa": "اولویت (۱ بالاترین)",
+                "en": "Priority (1 highest)"
+              },
+              "kind": "number",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت دسته‌های دانش",
+                "en": "New knowledge categories"
+              },
+              "actionKey": "km-category-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش دسته‌های دانش",
+                "en": "Edit knowledge categories"
+              },
+              "actionKey": "km-category-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-category-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های دسته‌های دانش",
+          "en": "Knowledge categories rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول دسته‌های دانش.",
+          "en": "Grid rows of knowledge categories."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-category",
+            "fields": [
+              "code",
+              "title",
+              "priority",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

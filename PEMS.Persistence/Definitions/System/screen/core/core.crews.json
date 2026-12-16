@@ -1,0 +1,568 @@
+{
+  "kind": "screen",
+  "key": "core.crews",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Crews",
+    "fa": "گروه‌های کاری"
+  },
+  "description": {
+    "en": "Crews and their active members (page definition)",
+    "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "crews",
+      "origin": {
+        "kind": "page",
+        "key": "crews"
+      }
+    },
+    "pages": {
+      "crews": {
+        "version": 1,
+        "title": {
+          "en": "Crews",
+          "fa": "گروه‌های کاری"
+        },
+        "description": {
+          "en": "Crews and their active members (page definition)",
+          "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "crews",
+          "regions": {
+            "content": [
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/crew-create",
+                      "text": {
+                        "en": "New crew",
+                        "fa": "گروه جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "crews",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "crews",
+                  "url": "/d/crew-list",
+                  "idField": "crewId",
+                  "columns": [
+                    {
+                      "key": "code",
+                      "width": 120
+                    },
+                    {
+                      "key": "name",
+                      "width": 220
+                    },
+                    {
+                      "key": "workOrder",
+                      "header": {
+                        "en": "Work order",
+                        "fa": "دستورکار"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "memberCount",
+                      "header": {
+                        "en": "Members",
+                        "fa": "اعضا"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "members",
+                      "header": {
+                        "en": "Active members",
+                        "fa": "اعضای فعال"
+                      },
+                      "width": 420
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "add",
+                          "label": {
+                            "en": "Add a member",
+                            "fa": "افزودن عضو"
+                          },
+                          "url": "/f/crew-add-member?crewId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-members",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-members",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Members",
+                        "fa": "اعضا"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "members",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "members",
+                  "url": "/d/crew-members",
+                  "idField": "crewMemberId",
+                  "columns": [
+                    {
+                      "key": "crew",
+                      "header": {
+                        "en": "Crew",
+                        "fa": "گروه"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "employee",
+                      "header": {
+                        "en": "Person",
+                        "fa": "فرد"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "role",
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "label": {
+                            "en": "Remove",
+                            "fa": "خروج"
+                          },
+                          "url": "/f/crew-remove-member?crewMemberId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Crew.View"
+        }
+      }
+    },
+    "forms": {
+      "crew-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "id": "crew-add-member",
+          "title": {
+            "en": "Add a crew member",
+            "fa": "افزودن عضو"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "crew-add-member",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "crewId",
+              "label": {
+                "en": "Crew id",
+                "fa": "شناسه‌ی گروه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "employeeIdToAdd",
+              "label": {
+                "en": "Person",
+                "fa": "فرد"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "crew-employees"
+            },
+            {
+              "name": "roleId",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "crew-roles"
+            }
+          ]
+        }
+      },
+      "crew-create": {
+        "version": 1,
+        "title": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "description": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "payload": {
+          "id": "crew-create",
+          "title": {
+            "en": "New crew",
+            "fa": "گروه جدید"
+          },
+          "openIn": "dialog",
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "crew-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "workOrderId",
+              "label": {
+                "en": "Work order (optional)",
+                "fa": "دستورکار (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "crew-work-orders"
+            }
+          ]
+        }
+      },
+      "crew-remove-member": {
+        "version": 1,
+        "title": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "description": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "payload": {
+          "id": "crew-remove-member",
+          "title": {
+            "en": "Remove a crew member",
+            "fa": "خروج عضو"
+          },
+          "submitLabel": {
+            "en": "Remove",
+            "fa": "خروج"
+          },
+          "actionKey": "crew-remove-member",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "crewMemberId",
+              "label": {
+                "en": "Member id",
+                "fa": "شناسه‌ی عضو"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "crew-employees": {
+        "version": 1,
+        "title": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "description": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive"
+          }
+        }
+      },
+      "crew-list": {
+        "version": 1,
+        "title": {
+          "en": "Crews",
+          "fa": "گروه‌های کاری"
+        },
+        "description": {
+          "en": "Crews",
+          "fa": "گروه‌های کاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "CrewAdmin",
+            "action": "Crews"
+          }
+        }
+      },
+      "crew-members": {
+        "version": 1,
+        "title": {
+          "en": "Crew members",
+          "fa": "اعضای گروه‌ها"
+        },
+        "description": {
+          "en": "Crew members",
+          "fa": "اعضای گروه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "CrewAdmin",
+            "action": "Members"
+          }
+        }
+      },
+      "crew-roles": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance roles",
+          "fa": "نقش‌های نگهداری"
+        },
+        "description": {
+          "en": "Maintenance roles",
+          "fa": "نقش‌های نگهداری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaintenanceRole",
+            "value": "MaintenanceRoleId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "crew-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders",
+          "fa": "دستورکارهای باز"
+        },
+        "description": {
+          "en": "Open work orders",
+          "fa": "دستورکارهای باز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "WorkOrder",
+            "value": "WorkOrderId",
+            "label": "WorkOrderNumber",
+            "active": "IsActive",
+            "where": {
+              "Status": {
+                "notIn": [
+                  "Closed"
+                ]
+              }
+            },
+            "orderBy": "-CreatedDate"
+          }
+        }
+      }
+    },
+    "actions": {
+      "crew-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "CrewAdmin",
+            "action": "AddMember",
+            "args": {
+              "userId": "context:userId",
+              "userName": "context:userName",
+              "employeeId": "context:employeeId",
+              "userRoles": "context:roles",
+              "ip": "context:ip",
+              "crewId": "field:crewId",
+              "employeeIdToAdd": "field:employeeIdToAdd",
+              "roleId": "field:roleId"
+            }
+          },
+          "success": {
+            "en": "The member was added.",
+            "fa": "عضو اضافه شد."
+          },
+          "redirect": "/p/crews"
+        }
+      },
+      "crew-create": {
+        "version": 1,
+        "title": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "description": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "CrewAdmin",
+            "action": "CreateCrew",
+            "args": {
+              "userId": "context:userId",
+              "userName": "context:userName",
+              "employeeId": "context:employeeId",
+              "userRoles": "context:roles",
+              "ip": "context:ip",
+              "code": "field:code",
+              "name": "field:name",
+              "workOrderId": "field:workOrderId"
+            }
+          },
+          "success": {
+            "en": "The crew was created.",
+            "fa": "Crew ساخته شد."
+          },
+          "redirect": "/p/crews"
+        }
+      },
+      "crew-remove-member": {
+        "version": 1,
+        "title": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "description": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "CrewAdmin",
+            "action": "RemoveMember",
+            "args": {
+              "userId": "context:userId",
+              "userName": "context:userName",
+              "employeeId": "context:employeeId",
+              "userRoles": "context:roles",
+              "ip": "context:ip",
+              "crewMemberId": "field:crewMemberId"
+            }
+          },
+          "success": {
+            "en": "The member was removed from the crew.",
+            "fa": "عضو از Crew خارج شد."
+          },
+          "redirect": "/p/crews"
+        }
+      }
+    }
+  }
+}

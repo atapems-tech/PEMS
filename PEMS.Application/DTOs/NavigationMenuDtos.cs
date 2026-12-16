@@ -22,7 +22,8 @@ public sealed record NavigationMenuItemDefinition(
     string? ActiveArea = null,
     string? BadgeKey = null,
     string? TitleEn = null,
-    string? TitleFa = null);
+    string? TitleFa = null,
+    bool HiddenByDefault = false);   // B12 (SCRUM-1142): inserted switched off (IsActive false); after that the administrator owns it
 
 /// <summary>یک آیتم ذخیره‌شده (برای ساخت سایدبار و صفحه‌ی مدیریت).</summary>
 public sealed class NavigationMenuItemDto

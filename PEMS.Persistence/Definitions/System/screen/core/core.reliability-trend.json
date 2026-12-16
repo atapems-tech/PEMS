@@ -1,0 +1,407 @@
+{
+  "kind": "screen",
+  "key": "core.reliability-trend",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Condition monitoring trend",
+    "fa": "روند پایش وضعیت"
+  },
+  "description": {
+    "en": "Condition monitoring trend",
+    "fa": "روند پایش وضعیت"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "reliability-trend",
+      "origin": {
+        "kind": "page",
+        "key": "reliability-trend"
+      }
+    },
+    "pages": {
+      "reliability-trend": {
+        "version": 1,
+        "title": {
+          "en": "Condition monitoring trend",
+          "fa": "روند پایش وضعیت"
+        },
+        "description": {
+          "en": "Condition monitoring trend",
+          "fa": "روند پایش وضعیت"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "reliability-trend",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "trend-filters",
+                  "resetUrl": "/p/reliability-trend?pointId={{params.pointId}}",
+                  "fields": [
+                    {
+                      "name": "pointId",
+                      "label": {
+                        "en": "Point id",
+                        "fa": "شناسه نقطه"
+                      },
+                      "kind": "text",
+                      "value": "{{params.pointId}}"
+                    },
+                    {
+                      "name": "range",
+                      "label": {
+                        "en": "Range (days)",
+                        "fa": "بازه (روز)"
+                      },
+                      "kind": "select",
+                      "value": "{{params.range}}",
+                      "options": [
+                        {
+                          "value": "7",
+                          "label": {
+                            "en": "7",
+                            "fa": "7"
+                          }
+                        },
+                        {
+                          "value": "30",
+                          "label": {
+                            "en": "30",
+                            "fa": "30"
+                          }
+                        },
+                        {
+                          "value": "90",
+                          "label": {
+                            "en": "90",
+                            "fa": "90"
+                          }
+                        },
+                        {
+                          "value": "365",
+                          "label": {
+                            "en": "365",
+                            "fa": "365"
+                          }
+                        },
+                        {
+                          "value": "custom",
+                          "label": {
+                            "en": "custom",
+                            "fa": "custom"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "from",
+                      "label": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "kind": "date",
+                      "value": "{{params.from}}"
+                    },
+                    {
+                      "name": "to",
+                      "label": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "kind": "date",
+                      "value": "{{params.to}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "head",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "head",
+                  "url": "/d/rel-trend?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                  "idField": "variableType",
+                  "columns": [
+                    {
+                      "key": "variableType",
+                      "header": {
+                        "en": "Variable",
+                        "fa": "متغیر"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "tag",
+                      "header": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "unit",
+                      "width": 70
+                    },
+                    {
+                      "key": "fromDate",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "toDate",
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "totalInRange",
+                      "header": {
+                        "en": "Readings in range",
+                        "fa": "قرائت در بازه"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
+                      "key": "truncated",
+                      "header": {
+                        "en": "Truncated",
+                        "fa": "کوتاه‌شده"
+                      },
+                      "width": 100,
+                      "type": "bool"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "export",
+                "component": "action-button",
+                "settings": {
+                  "tone": "secondary"
+                },
+                "inputs": {
+                  "action": "reliability-trend-export",
+                  "label": {
+                    "en": "Export the readings",
+                    "fa": "خروجی قرائت‌ها"
+                  },
+                  "icon": "bi-download",
+                  "values": {
+                    "f.pointId": "{{params.pointId}}",
+                    "f.range": "{{params.range}}",
+                    "f.from": "{{params.from}}",
+                    "f.to": "{{params.to}}"
+                  }
+                }
+              },
+              {
+                "id": "trend-chart",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                  "labelField": "readingDate",
+                  "series": [
+                    {
+                      "field": "value",
+                      "name": {
+                        "en": "Value",
+                        "fa": "مقدار"
+                      }
+                    }
+                  ],
+                  "kind": "line",
+                  "top": 200,
+                  "ariaLabel": {
+                    "en": "Trend of the readings",
+                    "fa": "روند قرائت‌ها"
+                  },
+                  "emptyText": {
+                    "en": "No reading in this range.",
+                    "fa": "هیچ قرائتی در این بازه ثبت نشده."
+                  }
+                }
+              },
+              {
+                "id": "points",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 100,
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "points",
+                  "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                  "idField": "readingDate",
+                  "columns": [
+                    {
+                      "key": "readingDate",
+                      "header": {
+                        "en": "Reading date",
+                        "fa": "تاریخ قرائت"
+                      },
+                      "width": 160,
+                      "type": "date"
+                    },
+                    {
+                      "key": "value",
+                      "header": {
+                        "en": "Value",
+                        "fa": "مقدار"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "evaluationStatus",
+                      "header": {
+                        "en": "Evaluation",
+                        "fa": "ارزیابی"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "isAlarm",
+                      "header": {
+                        "en": "Alarm",
+                        "fa": "آلارم"
+                      },
+                      "width": 80,
+                      "type": "bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Reliability.View"
+        }
+      }
+    },
+    "sources": {
+      "rel-trend": {
+        "version": 1,
+        "title": {
+          "en": "rel trend",
+          "fa": "rel trend"
+        },
+        "description": {
+          "en": "rel trend",
+          "fa": "rel trend"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Trend",
+            "args": {
+              "pointId": "param:pointId",
+              "range": "param:range",
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "rel-trend-points": {
+        "version": 1,
+        "title": {
+          "en": "rel trend points",
+          "fa": "rel trend points"
+        },
+        "description": {
+          "en": "rel trend points",
+          "fa": "rel trend points"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Trend",
+            "args": {
+              "pointId": "param:pointId",
+              "range": "param:range",
+              "from": "param:from",
+              "to": "param:to"
+            },
+            "path": "Points"
+          }
+        }
+      }
+    },
+    "actions": {
+      "reliability-trend-export": {
+        "version": 1,
+        "title": {
+          "en": "Export the readings",
+          "fa": "خروجی قرائت‌ها"
+        },
+        "description": {
+          "en": "Export the readings",
+          "fa": "خروجی قرائت‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "rel-trend-points",
+            "format": "xlsx",
+            "fileName": "ConditionReadings",
+            "columns": [
+              {
+                "field": "readingDate",
+                "header": {
+                  "en": "Reading date",
+                  "fa": "تاریخ قرائت"
+                }
+              },
+              {
+                "field": "value",
+                "header": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                }
+              },
+              {
+                "field": "evaluationStatus",
+                "header": {
+                  "en": "Evaluation",
+                  "fa": "ارزیابی"
+                }
+              },
+              {
+                "field": "isAlarm",
+                "header": {
+                  "en": "Alarm",
+                  "fa": "آلارم"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

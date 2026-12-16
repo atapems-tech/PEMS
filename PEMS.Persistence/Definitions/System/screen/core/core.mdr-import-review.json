@@ -1,0 +1,592 @@
+{
+  "kind": "screen",
+  "key": "core.mdr-import-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Review the MDR import",
+    "fa": "بازبینی ورود MDR"
+  },
+  "description": {
+    "en": "Review the MDR import",
+    "fa": "بازبینی ورود MDR"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mdr-import-review",
+      "origin": {
+        "kind": "page",
+        "key": "mdr-import-review"
+      }
+    },
+    "pages": {
+      "mdr-import-review": {
+        "version": 1,
+        "title": {
+          "en": "Review the MDR import",
+          "fa": "بازبینی ورود MDR"
+        },
+        "description": {
+          "en": "Review the MDR import",
+          "fa": "بازبینی ورود MDR"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "mdr-import-review",
+          "permission": "MDRImport.View",
+          "regions": {
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "mdr-import-head",
+                  "fields": [
+                    {
+                      "key": "file",
+                      "label": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "project",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
+                    },
+                    {
+                      "key": "total",
+                      "label": {
+                        "en": "Total",
+                        "fa": "کل"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "valid",
+                      "label": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "warning",
+                      "label": {
+                        "en": "Warning",
+                        "fa": "هشدار"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "error",
+                      "label": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "duplicate",
+                      "label": {
+                        "en": "Duplicates",
+                        "fa": "تکراری"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "headerWarnings",
+                      "label": {
+                        "en": "Columns not recognized in the workbook",
+                        "fa": "ستون‌های شناسایی‌نشده در فایل اکسل"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mdr-import-batch",
+                    "idField": "id",
+                    "id": "{{params.batchId}}"
+                  }
+                }
+              },
+              {
+                "id": "tools",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "mdr-import-tools",
+                  "url": "/d/mdr-import-batch?f.batchId={{params.batchId|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "status",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 520,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "commit",
+                          "url": "/f/mdr-import-commit?batchId={id}",
+                          "method": "get",
+                          "showWhen": "row.staged == true",
+                          "label": {
+                            "en": "Commit",
+                            "fa": "تأیید نهایی"
+                          }
+                        },
+                        {
+                          "key": "discard",
+                          "url": "/f/mdr-import-discard?batchId={id}",
+                          "method": "get",
+                          "showWhen": "row.staged == true",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Discard",
+                            "fa": "دور انداختن"
+                          }
+                        },
+                        {
+                          "key": "back",
+                          "url": "/p/mdr-import",
+                          "method": "get",
+                          "label": {
+                            "en": "Back",
+                            "fa": "بازگشت"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rows",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 100,
+                  "height": 640,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "mdr-import-rows",
+                  "url": "/d/mdr-import-rows?f.batchId={{params.batchId|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "rowNumber",
+                      "width": 70,
+                      "type": "number",
+                      "header": {
+                        "en": "Row",
+                        "fa": "ردیف"
+                      }
+                    },
+                    {
+                      "key": "include",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Include",
+                        "fa": "شامل"
+                      }
+                    },
+                    {
+                      "key": "sheet",
+                      "width": 120,
+                      "header": {
+                        "en": "Sheet",
+                        "fa": "شیت"
+                      }
+                    },
+                    {
+                      "key": "documentNumber",
+                      "width": 200,
+                      "header": {
+                        "en": "Document number",
+                        "fa": "شماره مدرک"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "width": 260
+                    },
+                    {
+                      "key": "scope",
+                      "width": 100,
+                      "header": {
+                        "en": "Scope",
+                        "fa": "دامنه"
+                      }
+                    },
+                    {
+                      "key": "area",
+                      "width": 100,
+                      "header": {
+                        "en": "Area",
+                        "fa": "ناحیه"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 110
+                    },
+                    {
+                      "key": "revision",
+                      "width": 80,
+                      "header": {
+                        "en": "Revision",
+                        "fa": "ویرایش"
+                      }
+                    },
+                    {
+                      "key": "commentStatus",
+                      "width": 120,
+                      "header": {
+                        "en": "Comment status",
+                        "fa": "وضعیت نظر"
+                      }
+                    },
+                    {
+                      "key": "finalStatus",
+                      "width": 120,
+                      "header": {
+                        "en": "Final status",
+                        "fa": "وضعیت نهایی"
+                      }
+                    },
+                    {
+                      "key": "remark",
+                      "width": 200,
+                      "header": {
+                        "en": "Remark",
+                        "fa": "ملاحظات"
+                      }
+                    },
+                    {
+                      "key": "frozen",
+                      "width": 80,
+                      "header": {
+                        "en": "Frozen",
+                        "fa": "منجمد"
+                      }
+                    },
+                    {
+                      "key": "validation",
+                      "width": 110,
+                      "header": {
+                        "en": "Validation",
+                        "fa": "اعتبارسنجی"
+                      }
+                    },
+                    {
+                      "key": "message",
+                      "width": 260,
+                      "header": {
+                        "en": "Message",
+                        "fa": "پیام"
+                      }
+                    },
+                    {
+                      "key": "duplicate",
+                      "width": 130,
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "include",
+                          "url": "/a/mdr-import-include",
+                          "method": "post",
+                          "showWhen": "row.canInclude == true",
+                          "label": {
+                            "en": "Include",
+                            "fa": "شمول"
+                          }
+                        },
+                        {
+                          "key": "exclude",
+                          "url": "/a/mdr-import-exclude",
+                          "method": "post",
+                          "showWhen": "row.canExclude == true",
+                          "label": {
+                            "en": "Exclude",
+                            "fa": "حذف از شمول"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "mdr-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the selected rows",
+          "fa": "ثبت ردیف‌های انتخاب‌شده"
+        },
+        "description": {
+          "en": "Commit the selected rows",
+          "fa": "ثبت ردیف‌های انتخاب‌شده"
+        },
+        "payload": {
+          "id": "mdr-import-commit",
+          "title": {
+            "en": "Commit the selected rows",
+            "fa": "ثبت ردیف‌های انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Commit the selected rows",
+            "fa": "ثبت ردیف‌های انتخاب‌شده"
+          },
+          "actionKey": "mdr-import-commit",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه بسته"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "mdr-import-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard this import batch",
+          "fa": "دور انداختن این بسته"
+        },
+        "description": {
+          "en": "Discard this import batch",
+          "fa": "دور انداختن این بسته"
+        },
+        "payload": {
+          "id": "mdr-import-discard",
+          "title": {
+            "en": "Discard this import batch",
+            "fa": "دور انداختن این بسته"
+          },
+          "submitLabel": {
+            "en": "Discard this import batch",
+            "fa": "دور انداختن این بسته"
+          },
+          "actionKey": "mdr-import-discard",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه بسته"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mdr-import-batch": {
+        "version": 1,
+        "title": {
+          "en": "MDR import batch",
+          "fa": "بسته‌ی ورود MDR"
+        },
+        "description": {
+          "en": "MDR import batch",
+          "fa": "بسته‌ی ورود MDR"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocImportPage",
+            "action": "MdrBatch",
+            "args": {
+              "batchId": "param:batchId"
+            }
+          }
+        }
+      },
+      "mdr-import-rows": {
+        "version": 1,
+        "title": {
+          "en": "MDR import rows",
+          "fa": "ردیف‌های ورود MDR"
+        },
+        "description": {
+          "en": "MDR import rows",
+          "fa": "ردیف‌های ورود MDR"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocImportPage",
+            "action": "MdrRows",
+            "args": {
+              "batchId": "param:batchId"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "mdr-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the MDR import",
+          "fa": "ثبت نهایی واردات MDR"
+        },
+        "description": {
+          "en": "Commit the MDR import",
+          "fa": "ثبت نهایی واردات MDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "Commit",
+            "args": {
+              "batchId": "field:batchId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/DocumentRegister"
+        }
+      },
+      "mdr-import-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the MDR import batch",
+          "fa": "دورریختن دسته‌ی واردات MDR"
+        },
+        "description": {
+          "en": "Discard the MDR import batch",
+          "fa": "دورریختن دسته‌ی واردات MDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "Discard",
+            "args": {
+              "batchId": "field:batchId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/MDRImport"
+        }
+      },
+      "mdr-import-exclude": {
+        "version": 1,
+        "title": {
+          "en": "Done.",
+          "fa": "انجام شد."
+        },
+        "description": {
+          "en": "Done.",
+          "fa": "انجام شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:id",
+              "include": "literal:false"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/mdr-import"
+        }
+      },
+      "mdr-import-include": {
+        "version": 1,
+        "title": {
+          "en": "Done.",
+          "fa": "انجام شد."
+        },
+        "description": {
+          "en": "Done.",
+          "fa": "انجام شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:id",
+              "include": "literal:true"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/mdr-import"
+        }
+      }
+    }
+  }
+}

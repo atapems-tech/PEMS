@@ -14,6 +14,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -51,7 +52,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         async Task<int> AddUser(string userName, string role)
         {
@@ -75,7 +76,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         return new Seed(m1, m2, viewer, project.ProjectId, vendor.VendorId);
     }
 
-    private sealed record Env(PEMSDbContext Ctx, ContractService Service, AccessControlService AccessControl, ContractOperations Operations, FakeCurrentUserService CurrentUser);
+    private sealed record Env(PEMSDbContext Ctx, ContractService Service, AccessControlService AccessControl, ContractPages Operations, FakeCurrentUserService CurrentUser);
 
     private Env NewEnv(string? userName, int? userId, string? role = SystemRoles.ContractManager, IEnumerable<IInterceptor>? interceptors = null,
         Func<ExecutionStrategyDependencies, IExecutionStrategy>? strategy = null, int lockTimeoutMs = 15000)
@@ -88,7 +89,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         var currentUser = new FakeCurrentUserService { UserId = userId, Roles = role == null ? Array.Empty<string>() : new[] { role } };
         var runtime = new FakeWorkflowRuntime();
         var workflow = new ContractWorkflowService(ctx, runtime, accessControl, _numbering);
-        var operations = new ContractOperations(service, workflow, ctx, currentUser, accessControl);
+        var operations = new ContractPages(service, workflow, ctx, currentUser, accessControl);
         return new Env(ctx, service, accessControl, operations, currentUser);
     }
 
@@ -104,7 +105,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var service = new TenderService(ctx, _numbering);
+        var service = new TenderLifecycle(ctx, _numbering);
         var tenderId = await service.CreateAsync(package.ProcurementPackageId, $"Pump Tender M{n}", null, null, false, null, null, null, null);
         await service.InviteVendorAsync(tenderId, vendor.VendorId);
         await service.OpenForBiddingAsync(tenderId);
@@ -270,7 +271,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
                 calls.Add(("tender", u.Id, tenderId, Task.Run(async () =>
                 {
                     var ctx = _db.NewContext(); ctx.CurrentUserName = u.Name; await using var _ = ctx;
-                    var service = new TenderService(ctx, _numbering);
+                    var service = new TenderLifecycle(ctx, _numbering);
                     await gate.Task;
                     var r = await service.CreateContractFromWinningBidAsync(tenderId, no, null, null, u.Id, null);
                     return (r.Success, r.Error);
@@ -611,7 +612,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         var killer = new KillSessionAtCommitInterceptor(master, _db.Name);
         var ctx = _db.NewContext(new IInterceptor[] { killer }, d => new NoRetryStrategy(d));
         ctx.CurrentUserName = "manager.one";
-        var tender = new TenderService(ctx, _numbering);
+        var tender = new TenderLifecycle(ctx, _numbering);
 
         var result = await tender.CreateContractFromWinningBidAsync(tenderId, "CT-G3", null, null, seed.ManagerOne, null);
 
@@ -774,7 +775,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         });
         var ctx = _db.NewContext(new IInterceptor[] { new CommitFaultInterceptor(probe), hook }, d => new NoRetryStrategy(d));
         ctx.CurrentUserName = "manager.one";
-        var service = new TenderService(ctx, _numbering, null, lockTimeoutMs);
+        var service = new TenderLifecycle(ctx, _numbering, null, lockTimeoutMs);
         var result = await service.CreateContractFromWinningBidAsync(tenderId, no, null, null, seed.ManagerOne, null);
         return (result, holder!);
     }
@@ -793,7 +794,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         Assert.DoesNotContain("هیچ تغییری ذخیره نشد", result.Error);
 
         await holder.KillSessionAsync();                                  // رها شدن تراکنش اصلی؛ سپس تلاش مجدد معمولی موفق است و فقط یک قرارداد می‌سازد
-        var retry = await new TenderService(NewTenderContext("manager.one"), _numbering).CreateContractFromWinningBidAsync(tenderId, "CT-R6A", null, null, seed.ManagerOne, null);
+        var retry = await new TenderLifecycle(NewTenderContext("manager.one"), _numbering).CreateContractFromWinningBidAsync(tenderId, "CT-R6A", null, null, seed.ManagerOne, null);
         Assert.True(retry.Success, retry.Error);
         Assert.Equal(1, await ContractsAsync());
         Assert.Single(await EventsAsync());
@@ -816,7 +817,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         Assert.Equal(0, await ContractsAsync());
         Assert.Null(await LinkedAsync(tenderId));
 
-        var retry = await new TenderService(NewTenderContext("manager.one"), _numbering).CreateContractFromWinningBidAsync(tenderId, "CT-R6B", null, null, seed.ManagerOne, null);
+        var retry = await new TenderLifecycle(NewTenderContext("manager.one"), _numbering).CreateContractFromWinningBidAsync(tenderId, "CT-R6B", null, null, seed.ManagerOne, null);
         Assert.True(retry.Success, retry.Error);
         Assert.Equal(1, await ContractsAsync());
         Assert.Single(await EventsAsync());

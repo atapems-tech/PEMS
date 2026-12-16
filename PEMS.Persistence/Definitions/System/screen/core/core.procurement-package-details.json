@@ -1,0 +1,1360 @@
+{
+  "kind": "screen",
+  "key": "core.procurement-package-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Procurement package",
+    "fa": "بسته‌ی تدارکات"
+  },
+  "description": {
+    "en": "The package: MRs, quotations, clarifications, approvals and the tender cycle (page definition)",
+    "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "procurement-package-details",
+      "origin": {
+        "kind": "page",
+        "key": "procurement-package-details"
+      }
+    },
+    "pages": {
+      "procurement-package-details": {
+        "version": 1,
+        "title": {
+          "en": "Procurement package",
+          "fa": "بسته‌ی تدارکات"
+        },
+        "description": {
+          "en": "The package: MRs, quotations, clarifications, approvals and the tender cycle (page definition)",
+          "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "procurement-package-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "package-record",
+                  "fields": [
+                    {
+                      "key": "packageNumber",
+                      "label": {
+                        "en": "Package",
+                        "fa": "بسته"
+                      },
+                      "mono": true
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "project",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
+                    },
+                    {
+                      "key": "stage",
+                      "label": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "type": "badge"
+                    },
+                    {
+                      "key": "mrs",
+                      "label": {
+                        "en": "MRs",
+                        "fa": "MR"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "mrqs",
+                      "label": {
+                        "en": "MRQs",
+                        "fa": "MRQ"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "openCommunications",
+                      "label": {
+                        "en": "Open clarifications",
+                        "fa": "شفاف‌سازی باز"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "createdDate",
+                      "label": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "type": "date"
+                    }
+                  ],
+                  "hero": {
+                    "titleKey": "packageNumber",
+                    "subtitleKey": "title",
+                    "metaTemplate": "{{project}} · {{discipline}}",
+                    "badges": [
+                      {
+                        "key": "status",
+                        "tone": "warning",
+                        "tones": {
+                          "Closed": "success",
+                          "Cancelled": "neutral"
+                        }
+                      },
+                      {
+                        "key": "stage",
+                        "tone": "info"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "label": {
+                          "en": "Relationships",
+                          "fa": "روابط"
+                        },
+                        "href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
+                        "icon": "bi-diagram-3"
+                      },
+                      {
+                        "label": {
+                          "en": "Tenders",
+                          "fa": "مناقصه‌ها"
+                        },
+                        "href": "/p/tenders?procurementPackageId={{procurementPackageId}}",
+                        "icon": "bi-list-ul"
+                      },
+                      {
+                        "label": {
+                          "en": "New tender",
+                          "fa": "مناقصه‌ی جدید"
+                        },
+                        "href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
+                        "icon": "bi-plus-lg"
+                      },
+                      {
+                        "label": {
+                          "en": "Move to a stage",
+                          "fa": "انتقال به مرحله"
+                        },
+                        "href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
+                        "icon": "bi-arrow-right-circle",
+                        "modal": true,
+                        "when": "isOpen"
+                      },
+                      {
+                        "label": {
+                          "en": "Link existing MR",
+                          "fa": "پیوند MR موجود"
+                        },
+                        "href": "/f/procurement-package-link-mr?packageId={{procurementPackageId}}",
+                        "icon": "bi-link-45deg",
+                        "modal": true,
+                        "when": "isOpen"
+                      },
+                      {
+                        "label": {
+                          "en": "Add clarification",
+                          "fa": "افزودن شفاف‌سازی"
+                        },
+                        "href": "/f/procurement-package-add-communication?packageId={{procurementPackageId}}",
+                        "icon": "bi-chat-left-text",
+                        "modal": true,
+                        "when": "isOpen"
+                      },
+                      {
+                        "label": {
+                          "en": "Record approval",
+                          "fa": "ثبت تأیید"
+                        },
+                        "href": "/f/procurement-package-approve?packageId={{procurementPackageId}}",
+                        "icon": "bi-check2-square",
+                        "modal": true,
+                        "when": "isOpen"
+                      },
+                      {
+                        "label": {
+                          "en": "Close out package",
+                          "fa": "بستن پکیج"
+                        },
+                        "href": "/f/procurement-package-closeout?packageId={{procurementPackageId}}",
+                        "icon": "bi-flag",
+                        "primary": true,
+                        "modal": true,
+                        "when": "canCloseout"
+                      }
+                    ]
+                  }
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/procurement-package-detail",
+                    "idField": "procurementPackageId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "stages",
+                "component": "stepper",
+                "inputs": {
+                  "label": {
+                    "en": "Package stages",
+                    "fa": "مراحل پکیج"
+                  }
+                },
+                "bindings": {
+                  "steps": {
+                    "source": "/d/procurement-package-stages?f.id={{params.id|url}}",
+                    "labelField": "stepLabel",
+                    "stateField": "step"
+                  }
+                }
+              },
+              {
+                "id": "pkgTenders",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "pkgTenders",
+                  "title": {
+                    "en": "Tenders, awards and contracts",
+                    "fa": "مناقصه‌ها، برنده‌ها و قراردادها"
+                  },
+                  "url": "/d/procurement-package-tenders?f.id={{params.id|url}}",
+                  "idField": "tenderId",
+                  "columns": [
+                    {
+                      "key": "tenderNumber",
+                      "header": {
+                        "en": "Tender",
+                        "fa": "مناقصه"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "title",
+                      "width": 260
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "awardedVendor",
+                      "header": {
+                        "en": "Awarded to",
+                        "fa": "برنده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "awardedDate",
+                      "header": {
+                        "en": "Awarded",
+                        "fa": "تاریخ"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "contractId",
+                      "header": {
+                        "en": "Contract id",
+                        "fa": "قرارداد"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "pkgMrs",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "pkgMrs",
+                  "title": {
+                    "en": "Material requisitions",
+                    "fa": "درخواست‌های مواد"
+                  },
+                  "url": "/d/procurement-package-mrs?f.id={{params.id|url}}",
+                  "idField": "mrId",
+                  "columns": [
+                    {
+                      "key": "mrNumber",
+                      "header": {
+                        "en": "MR",
+                        "fa": "MR"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "status",
+                      "width": 140
+                    },
+                    {
+                      "key": "requiredDate",
+                      "header": {
+                        "en": "Required",
+                        "fa": "تاریخ نیاز"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/mr-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "pkgMrqs",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "pkgMrqs",
+                  "title": {
+                    "en": "Quotations (MRQ)",
+                    "fa": "استعلام‌ها (MRQ)"
+                  },
+                  "url": "/d/procurement-package-quotations?f.id={{params.id|url}}",
+                  "idField": "mrqId",
+                  "columns": [
+                    {
+                      "key": "mrqNumber",
+                      "header": {
+                        "en": "MRQ",
+                        "fa": "MRQ"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "mrNumber",
+                      "header": {
+                        "en": "MR",
+                        "fa": "MR"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 180
+                    },
+                    {
+                      "key": "quotedAmount",
+                      "header": {
+                        "en": "Amount",
+                        "fa": "مبلغ"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "approval",
+                      "header": {
+                        "en": "Approval",
+                        "fa": "تأیید"
+                      },
+                      "width": 120
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "pkgComms",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "pkgComms",
+                  "title": {
+                    "en": "Clarifications and communications",
+                    "fa": "شفاف‌سازی‌ها و مکاتبات"
+                  },
+                  "url": "/d/procurement-package-communications?f.id={{params.id|url}}",
+                  "idField": "procurementCommunicationId",
+                  "columns": [
+                    {
+                      "key": "type",
+                      "width": 140
+                    },
+                    {
+                      "key": "subject",
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "body",
+                      "header": {
+                        "en": "Body",
+                        "fa": "متن"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 160
+                    },
+                    {
+                      "key": "raisedBy",
+                      "header": {
+                        "en": "Raised by",
+                        "fa": "ثبت‌کننده"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "raisedDate",
+                      "header": {
+                        "en": "Raised",
+                        "fa": "تاریخ"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "actionStatus",
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "response",
+                      "header": {
+                        "en": "Response",
+                        "fa": "پاسخ"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "respond",
+                          "label": {
+                            "en": "Respond",
+                            "fa": "پاسخ"
+                          },
+                          "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "status",
+                          "label": {
+                            "en": "Set the status",
+                            "fa": "تعیین وضعیت"
+                          },
+                          "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "pkgApprovals",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "pkgApprovals",
+                  "title": {
+                    "en": "Approval history",
+                    "fa": "تاریخچه‌ی تأیید"
+                  },
+                  "url": "/d/procurement-package-approvals?f.procurementPackageId=eq:{{params.id|url}}",
+                  "idField": "procurementApprovalId",
+                  "columns": [
+                    {
+                      "key": "approverName",
+                      "header": {
+                        "en": "Approver",
+                        "fa": "تأییدکننده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "decision",
+                      "header": {
+                        "en": "Decision",
+                        "fa": "تصمیم"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "comment",
+                      "header": {
+                        "en": "Comment",
+                        "fa": "توضیح"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "approvalDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "ProcurementPackage.View"
+        }
+      }
+    },
+    "forms": {
+      "procurement-package-add-communication": {
+        "version": 1,
+        "title": {
+          "en": "Add a clarification",
+          "fa": "افزودن شفاف‌سازی"
+        },
+        "description": {
+          "en": "Add a clarification",
+          "fa": "افزودن شفاف‌سازی"
+        },
+        "payload": {
+          "id": "procurement-package-add-communication",
+          "title": {
+            "en": "Add a clarification",
+            "fa": "افزودن شفاف‌سازی"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "procurement-package-add-communication",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "type",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 60
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Body",
+                "fa": "متن"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 2000,
+              "span": 2
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "procurement-package-vendors"
+            }
+          ]
+        }
+      },
+      "procurement-package-advance": {
+        "version": 1,
+        "title": {
+          "en": "Move the package to a stage",
+          "fa": "رفتن بسته به مرحله"
+        },
+        "description": {
+          "en": "Move the package to a stage",
+          "fa": "رفتن بسته به مرحله"
+        },
+        "payload": {
+          "id": "procurement-package-advance",
+          "title": {
+            "en": "Move the package to a stage",
+            "fa": "رفتن بسته به مرحله"
+          },
+          "submitLabel": {
+            "en": "Move",
+            "fa": "انتقال"
+          },
+          "actionKey": "procurement-package-advance",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "newStage",
+              "label": {
+                "en": "Stage",
+                "fa": "مرحله"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "procurement-package-approve": {
+        "version": 1,
+        "title": {
+          "en": "Record an approval decision",
+          "fa": "ثبت تصمیم تأیید"
+        },
+        "description": {
+          "en": "Record an approval decision",
+          "fa": "ثبت تصمیم تأیید"
+        },
+        "payload": {
+          "id": "procurement-package-approve",
+          "title": {
+            "en": "Record an approval decision",
+            "fa": "ثبت تصمیم تأیید"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "procurement-package-approve",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "label": {
+                "en": "Decision (Approved, Rejected)",
+                "fa": "تصمیم (Approved, Rejected)"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "textArea",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "procurement-package-closeout": {
+        "version": 1,
+        "title": {
+          "en": "Close out the package",
+          "fa": "بستن بسته"
+        },
+        "description": {
+          "en": "Close out the package",
+          "fa": "بستن بسته"
+        },
+        "payload": {
+          "id": "procurement-package-closeout",
+          "title": {
+            "en": "Close out the package",
+            "fa": "بستن بسته"
+          },
+          "submitLabel": {
+            "en": "Close out",
+            "fa": "بستن"
+          },
+          "actionKey": "procurement-package-closeout",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "procurement-package-communication-status": {
+        "version": 1,
+        "title": {
+          "en": "Set the status of a clarification",
+          "fa": "تعیین وضعیت شفاف‌سازی"
+        },
+        "description": {
+          "en": "Set the status of a clarification",
+          "fa": "تعیین وضعیت شفاف‌سازی"
+        },
+        "payload": {
+          "id": "procurement-package-communication-status",
+          "title": {
+            "en": "Set the status of a clarification",
+            "fa": "تعیین وضعیت شفاف‌سازی"
+          },
+          "actionKey": "procurement-package-communication-status",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "communicationId",
+              "label": {
+                "en": "Clarification id",
+                "fa": "شناسه‌ی شفاف‌سازی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionStatus",
+              "label": {
+                "en": "Status (Open, Responded, Closed)",
+                "fa": "وضعیت (Open, Responded, Closed)"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "procurement-package-link-mr": {
+        "version": 1,
+        "title": {
+          "en": "Link an MR to the package",
+          "fa": "پیوند MR به بسته"
+        },
+        "description": {
+          "en": "Link an MR to the package",
+          "fa": "پیوند MR به بسته"
+        },
+        "payload": {
+          "id": "procurement-package-link-mr",
+          "title": {
+            "en": "Link an MR to the package",
+            "fa": "پیوند MR به بسته"
+          },
+          "submitLabel": {
+            "en": "Link",
+            "fa": "پیوند"
+          },
+          "actionKey": "procurement-package-link-mr",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "mrId",
+              "label": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "procurement-package-unlinked-mrs"
+            }
+          ]
+        }
+      },
+      "procurement-package-respond": {
+        "version": 1,
+        "title": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "description": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "payload": {
+          "id": "procurement-package-respond",
+          "title": {
+            "en": "Respond to a clarification",
+            "fa": "پاسخ به شفاف‌سازی"
+          },
+          "submitLabel": {
+            "en": "Respond",
+            "fa": "پاسخ"
+          },
+          "actionKey": "procurement-package-respond",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "packageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی بسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "communicationId",
+              "label": {
+                "en": "Clarification id",
+                "fa": "شناسه‌ی شفاف‌سازی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "responseText",
+              "label": {
+                "en": "Response",
+                "fa": "پاسخ"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "procurement-package-approvals": {
+        "version": 1,
+        "title": {
+          "en": "Package approvals",
+          "fa": "تأییدهای بسته"
+        },
+        "description": {
+          "en": "Package approvals",
+          "fa": "تأییدهای بسته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "ProcurementApproval",
+            "fields": [
+              "ProcurementPackageId",
+              "ApproverName",
+              "Decision",
+              "Comment",
+              "ApprovalDate"
+            ],
+            "sort": [
+              "-ApprovalDate"
+            ]
+          },
+          "permission": "ProcurementPackage.View"
+        }
+      },
+      "procurement-package-communications": {
+        "version": 1,
+        "title": {
+          "en": "Package communications",
+          "fa": "Package communications"
+        },
+        "description": {
+          "en": "Package communications",
+          "fa": "Package communications"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package-communications",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-detail": {
+        "version": 1,
+        "title": {
+          "en": "Procurement package",
+          "fa": "Procurement package"
+        },
+        "description": {
+          "en": "Procurement package",
+          "fa": "Procurement package"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-mrs": {
+        "version": 1,
+        "title": {
+          "en": "Package MRs",
+          "fa": "Package MRs"
+        },
+        "description": {
+          "en": "Package MRs",
+          "fa": "Package MRs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package-mrs",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-quotations": {
+        "version": 1,
+        "title": {
+          "en": "Package quotations",
+          "fa": "Package quotations"
+        },
+        "description": {
+          "en": "Package quotations",
+          "fa": "Package quotations"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package-quotations",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-stages": {
+        "version": 1,
+        "title": {
+          "en": "Procurement package: stages",
+          "fa": "پکیج تدارکات: مراحل"
+        },
+        "description": {
+          "en": "Procurement package: stages",
+          "fa": "پکیج تدارکات: مراحل"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package-stages",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-tenders": {
+        "version": 1,
+        "title": {
+          "en": "Package tenders",
+          "fa": "Package tenders"
+        },
+        "description": {
+          "en": "Package tenders",
+          "fa": "Package tenders"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "computed",
+          "parameters": {
+            "query": "supply.procurement-package-tenders",
+            "args": {
+              "id": "param:id"
+            },
+            "filterable": [
+              "*"
+            ]
+          }
+        }
+      },
+      "procurement-package-unlinked-mrs": {
+        "version": 1,
+        "title": {
+          "en": "MRs without a package",
+          "fa": "MRهای بدون بسته"
+        },
+        "description": {
+          "en": "MRs without a package",
+          "fa": "MRهای بدون بسته"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "computed-options",
+          "parameters": {
+            "query": "supply.procurement-package-unlinked-mrs",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "procurement-package-vendors": {
+        "version": 1,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          },
+          "permission": "ProcurementPackage.Edit"
+        }
+      }
+    },
+    "actions": {
+      "procurement-package-add-communication": {
+        "version": 1,
+        "title": {
+          "en": "Add a clarification",
+          "fa": "افزودن شفاف‌سازی"
+        },
+        "description": {
+          "en": "Add a clarification",
+          "fa": "افزودن شفاف‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-add-communication",
+            "args": {
+              "packageId": "field:packageId",
+              "type": "field:type",
+              "subject": "field:subject",
+              "body": "field:body",
+              "vendorId": "field:vendorId",
+              "raisedByName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "The clarification was added.",
+            "fa": "شفاف‌سازی افزوده شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-advance": {
+        "version": 1,
+        "title": {
+          "en": "Move the package to a stage",
+          "fa": "رفتن بسته به مرحله"
+        },
+        "description": {
+          "en": "Move the package to a stage",
+          "fa": "رفتن بسته به مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-advance-stage",
+            "args": {
+              "packageId": "field:packageId",
+              "newStage": "field:newStage"
+            }
+          },
+          "success": {
+            "en": "The stage was changed.",
+            "fa": "مرحله تغییر کرد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-approve": {
+        "version": 1,
+        "title": {
+          "en": "Record an approval decision",
+          "fa": "ثبت تصمیم تأیید"
+        },
+        "description": {
+          "en": "Record an approval decision",
+          "fa": "ثبت تصمیم تأیید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-add-approval",
+            "args": {
+              "packageId": "field:packageId",
+              "approverName": "context:userName",
+              "decision": "field:decision",
+              "comment": "field:comment"
+            },
+            "guard": {
+              "resource": "ProcurementPackage",
+              "action": "Approve",
+              "resourceId": "field:packageId",
+              "mode": "strict"
+            }
+          },
+          "success": {
+            "en": "The decision was recorded.",
+            "fa": "تصمیم ثبت شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-closeout": {
+        "version": 1,
+        "title": {
+          "en": "Close out the package",
+          "fa": "بستن بسته"
+        },
+        "description": {
+          "en": "Close out the package",
+          "fa": "بستن بسته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-closeout",
+            "args": {
+              "packageId": "field:packageId"
+            },
+            "guard": {
+              "resource": "ProcurementPackage",
+              "action": "Approve",
+              "resourceId": "field:packageId",
+              "mode": "strict"
+            }
+          },
+          "success": {
+            "en": "The package was closed out.",
+            "fa": "بسته بسته شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-communication-status": {
+        "version": 1,
+        "title": {
+          "en": "Set the status of a clarification",
+          "fa": "تعیین وضعیت شفاف‌سازی"
+        },
+        "description": {
+          "en": "Set the status of a clarification",
+          "fa": "تعیین وضعیت شفاف‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-communication-status",
+            "args": {
+              "packageId": "field:packageId",
+              "communicationId": "field:communicationId",
+              "actionStatus": "field:actionStatus"
+            }
+          },
+          "success": {
+            "en": "The status was saved.",
+            "fa": "وضعیت ثبت شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-link-mr": {
+        "version": 1,
+        "title": {
+          "en": "Link an MR",
+          "fa": "پیوند MR"
+        },
+        "description": {
+          "en": "Link an MR",
+          "fa": "پیوند MR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-link-mr",
+            "args": {
+              "packageId": "field:packageId",
+              "mrId": "field:mrId"
+            }
+          },
+          "success": {
+            "en": "The MR was linked to the package.",
+            "fa": "MR به بسته پیوند شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      },
+      "procurement-package-respond": {
+        "version": 1,
+        "title": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "description": {
+          "en": "Respond to a clarification",
+          "fa": "پاسخ به شفاف‌سازی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.procurement-package-respond",
+            "args": {
+              "packageId": "field:packageId",
+              "communicationId": "field:communicationId",
+              "responseText": "field:responseText",
+              "respondedByName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "The response was saved.",
+            "fa": "پاسخ ثبت شد."
+          },
+          "redirect": "/p/procurement-package-details?id={packageId}"
+        }
+      }
+    }
+  }
+}

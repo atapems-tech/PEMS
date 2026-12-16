@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Definitions;
 
@@ -12,24 +13,26 @@ public class FileHostTests
 {
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
 
-    private sealed class Service : IBarcodeOperations
+    // SCRUM-1325: the barcode operations are module code of the home (PEMS.Web.Functions.Barcode.Barcodes); the test runs them over a stub barcode store and renderer.
+    private sealed class Store : IBarcodeService
     {
-        public Task<List<BarcodeRow>> RecentAsync() => Task.FromResult(new List<BarcodeRow>());
-        public Task<List<BarcodeResolutionRow>> ResolveAsync(string code, string? t = null, int? i = null) => Task.FromResult(new List<BarcodeResolutionRow>());
-        public Task<object> ResolveJsonAsync(string code) => Task.FromResult<object>(new { success = true, code });
-        public Task<BarcodeFileResult> SvgAsync(int id) => Task.FromResult(new BarcodeFileResult(true, null, [1, 2, 3], "x.svg", "image/svg+xml"));
-        public Task<BarcodeFileResult> PngAsync(int id) => throw new NotSupportedException();
-        public Task<List<BarcodeLabelRow>> LabelPdfAsync(int id) => throw new NotSupportedException();
-        public Task<List<BarcodeLabelRow>> LabelSheetAsync(string targetType, string ids) => throw new NotSupportedException();
-        public Task<List<BarcodeCandidateRow>> CandidatesAsync(int? d = null, string? e = null, string? s = null) => throw new NotSupportedException();
-        public Task<List<ReportChoiceRow>> DisciplinesAsync() => throw new NotSupportedException();
-        public Task<List<ReportChoiceRow>> EquipmentTypesAsync() => throw new NotSupportedException();
-        public Task<(bool Success, string? Error)> GenerateAsync(string targetType, int targetId, string symbology, int? employeeId) => throw new NotSupportedException();
-        public Task<BarcodeCommandResult> PrintAsync(int id) => throw new NotSupportedException();
-        public Task<BarcodeCommandResult> BulkGenerateAsync(string equipmentIds, string symbology, int? employeeId) => throw new NotSupportedException();
-        public Task<(bool Success, string? Error)> DisableAsync(int id, string? reason, int? employeeId) => throw new NotSupportedException();
-        public Task<(bool Success, string? Error)> RevokeAsync(int id, string? reason, int? employeeId) => throw new NotSupportedException();
-        public Task<(bool Success, string? Error)> ReplaceAsync(int id, string symbology, int? employeeId) => throw new NotSupportedException();
+        public Task<(BarcodeIdentityDto Barcode, bool WasExisting)> GenerateAsync(string targetType, int targetId, string symbology, int? createdById) => throw new NotSupportedException();
+        public Task<BulkGenerateResultDto> BulkGenerateAsync(string targetType, List<int> targetIds, string symbology, int? createdById) => throw new NotSupportedException();
+        public Task<BarcodeIdentityDto?> GetByIdAsync(int barcodeIdentityId)
+            => Task.FromResult<BarcodeIdentityDto?>(new BarcodeIdentityDto { BarcodeIdentityId = barcodeIdentityId, Code = "x", Symbology = "Code128", TargetType = "Equipment", TargetId = 1, Status = "Active" });
+        public Task<BarcodeIdentityDto?> GetActiveByTargetAsync(string targetType, int targetId) => Task.FromResult<BarcodeIdentityDto?>(null);
+        public Task<List<BarcodeIdentityDto>> GetHistoryByTargetAsync(string targetType, int targetId) => throw new NotSupportedException();
+        public Task<BarcodeResolutionResultDto> ResolveAsync(string code) => Task.FromResult(new BarcodeResolutionResultDto { Success = false, ErrorCode = "NOT_FOUND", ErrorMessage = code });
+        public Task<(bool Success, string? Error)> RecordPrintAsync(int barcodeIdentityId) => throw new NotSupportedException();
+        public Task<(bool Success, string? Error)> DisableAsync(int barcodeIdentityId, string? reason, int? disabledById) => throw new NotSupportedException();
+        public Task<(bool Success, string? Error)> RevokeAsync(int barcodeIdentityId, string? reason, int? revokedById) => throw new NotSupportedException();
+        public Task<(BarcodeIdentityDto? NewBarcode, string? Error)> ReplaceAsync(int oldBarcodeIdentityId, string symbology, int? createdById) => throw new NotSupportedException();
+    }
+
+    private sealed class Renderer : IBarcodeRenderingService
+    {
+        public string RenderSvg(string code, string symbology, int moduleSizePx = 3) => "abc";
+        public byte[] RenderPng(string code, string symbology, int widthPx = 400) => throw new NotSupportedException();
     }
 
     private sealed class Access(bool allowed) : IDefinitionAccess
@@ -38,7 +41,7 @@ public class FileHostTests
     }
 
     private static OperationReader Reader(bool allowed)
-        => new(new ServiceCollection().AddSingleton<IBarcodeOperations>(new Service()).AddSingleton<IDefinitionAccess>(new Access(allowed)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
+        => new(new ServiceCollection().AddSingleton(new PEMS.Web.Functions.Barcode.Barcodes(new Store(), new Renderer(), null!)).AddSingleton<IDefinitionAccess>(new Access(allowed)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
 
     private static Dictionary<string, string?> Parameters(string action, string args) => new() { ["model"] = "Barcode", ["action"] = action, ["args"] = args };
 

@@ -1,14 +1,14 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("button", Category = "actions", Icon = "bi-cursor")]
 @inject IPemsLocale Locale
-@{ var state = ButtonState.From(Options); var label = Locale.Text(Options.Label); }
+@{ var state = ButtonState.From(Options); var label = Locale.Text(Options.Label); var confirm = Options.Confirm is null ? null : Locale.Text(Options.Confirm); }
 @if (state.AsLink)
 {
-    <a class="@state.Css" href="@Options.Href">@label</a>
+    <a class="@state.Css" href="@Options.Href" data-pems-confirm="@confirm">@label</a>
 }
 else
 {
-    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled" data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey" aria-haspopup="@(Options.Opens is null ? null : "dialog")">@label</button>
+    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled" data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey" aria-haspopup="@(Options.Opens is null ? null : "dialog")" data-pems-confirm="@confirm">@label</button>
 }
 @code {
     [Parameter, EditorRequired] public ButtonOptions Options { get; set; } = default!;

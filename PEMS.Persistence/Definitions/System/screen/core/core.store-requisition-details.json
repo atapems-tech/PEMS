@@ -1,0 +1,1040 @@
+{
+  "kind": "screen",
+  "key": "core.store-requisition-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Store requisition",
+    "fa": "درخواست انبار"
+  },
+  "description": {
+    "en": "One requisition: status flow, lines, quantities and history (page definition)",
+    "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "store-requisition-details",
+      "origin": {
+        "kind": "page",
+        "key": "store-requisition-details"
+      }
+    },
+    "pages": {
+      "store-requisition-details": {
+        "version": 1,
+        "title": {
+          "en": "Store requisition",
+          "fa": "درخواست انبار"
+        },
+        "description": {
+          "en": "One requisition: status flow, lines, quantities and history (page definition)",
+          "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "store-requisition-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "sr-record",
+                  "fields": [
+                    {
+                      "key": "requisitionNumber",
+                      "label": {
+                        "en": "Number",
+                        "fa": "شماره"
+                      },
+                      "mono": true
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "nextStatus",
+                      "label": {
+                        "en": "Next status",
+                        "fa": "وضعیت بعدی"
+                      }
+                    },
+                    {
+                      "key": "warehouse",
+                      "label": {
+                        "en": "Warehouse",
+                        "fa": "انبار"
+                      }
+                    },
+                    {
+                      "key": "requestedBy",
+                      "label": {
+                        "en": "Requested by",
+                        "fa": "درخواست‌کننده"
+                      }
+                    },
+                    {
+                      "key": "approvedBy",
+                      "label": {
+                        "en": "Approved by",
+                        "fa": "تأییدکننده"
+                      }
+                    },
+                    {
+                      "key": "workOrder",
+                      "label": {
+                        "en": "Work order",
+                        "fa": "دستور کار"
+                      }
+                    },
+                    {
+                      "key": "requestedDate",
+                      "label": {
+                        "en": "Requested",
+                        "fa": "تاریخ درخواست"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "purpose",
+                      "label": {
+                        "en": "Purpose",
+                        "fa": "هدف"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/store-requisition-detail",
+                    "idField": "storeRequisitionId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-advance?id={{params.id}}",
+                      "text": {
+                        "en": "Move to the next status",
+                        "fa": "رفتن به وضعیت بعدی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-issue-all?id={{params.id}}",
+                      "text": {
+                        "en": "Issue everything that is reserved",
+                        "fa": "تحویل همه‌ی رزرو"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-close-short?id={{params.id}}",
+                      "text": {
+                        "en": "Close with a shortage",
+                        "fa": "بستن با کسری"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-reject?id={{params.id}}",
+                      "text": {
+                        "en": "Reject",
+                        "fa": "رد"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-cancel?id={{params.id}}",
+                      "text": {
+                        "en": "Cancel",
+                        "fa": "لغو"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
+                      "text": {
+                        "en": "Add a line (Draft only)",
+                        "fa": "افزودن قلم (فقط پیش‌نویس)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/store-requisitions",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "lines",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "lines",
+                  "title": {
+                    "en": "Lines",
+                    "fa": "اقلام"
+                  },
+                  "url": "/d/store-requisition-lines?f.id={{params.id|url}}",
+                  "idField": "storeRequisitionLineId",
+                  "columns": [
+                    {
+                      "key": "material",
+                      "header": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "requested",
+                      "header": {
+                        "en": "Requested",
+                        "fa": "درخواستی"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "approved",
+                      "header": {
+                        "en": "Approved",
+                        "fa": "تأییدشده"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "issued",
+                      "header": {
+                        "en": "Issued",
+                        "fa": "تحویل‌شده"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "remaining",
+                      "header": {
+                        "en": "Remaining",
+                        "fa": "باقی‌مانده"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "approve",
+                          "label": {
+                            "en": "Set approved quantity",
+                            "fa": "تعیین مقدار تأییدشده"
+                          },
+                          "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "issue",
+                          "label": {
+                            "en": "Issue this line",
+                            "fa": "تحویل این قلم"
+                          },
+                          "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "history",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "history",
+                  "title": {
+                    "en": "Status history",
+                    "fa": "تاریخچه‌ی وضعیت"
+                  },
+                  "url": "/d/store-requisition-history?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "date",
+                      "width": 160,
+                      "type": "date"
+                    },
+                    {
+                      "key": "from",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "to",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "by",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "reason",
+                      "width": 300
+                    }
+                  ],
+                  "density": "compact"
+                }
+              }
+            ]
+          },
+          "permission": "StoreRequisition.View"
+        }
+      }
+    },
+    "forms": {
+      "store-requisition-add-line": {
+        "version": 1,
+        "title": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "description": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "payload": {
+          "id": "store-requisition-add-line",
+          "title": {
+            "en": "Add a line",
+            "fa": "افزودن قلم"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "store-requisition-add-line",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "storeRequisitionId",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "materialItemId",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "store-requisition-materials"
+            },
+            {
+              "name": "requestedQuantity",
+              "label": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "store-requisition-advance": {
+        "version": 1,
+        "title": {
+          "en": "Move to the next status",
+          "fa": "رفتن به وضعیت بعدی"
+        },
+        "description": {
+          "en": "Move to the next status",
+          "fa": "رفتن به وضعیت بعدی"
+        },
+        "payload": {
+          "id": "store-requisition-advance",
+          "title": {
+            "en": "Move to the next status",
+            "fa": "رفتن به وضعیت بعدی"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "store-requisition-advance",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel a requisition",
+          "fa": "لغو درخواست"
+        },
+        "description": {
+          "en": "Cancel a requisition",
+          "fa": "لغو درخواست"
+        },
+        "payload": {
+          "id": "store-requisition-cancel",
+          "title": {
+            "en": "Cancel a requisition",
+            "fa": "لغو درخواست"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "store-requisition-cancel",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-close-short": {
+        "version": 1,
+        "title": {
+          "en": "Close with a shortage",
+          "fa": "بستن با کسری"
+        },
+        "description": {
+          "en": "Close with a shortage",
+          "fa": "بستن با کسری"
+        },
+        "payload": {
+          "id": "store-requisition-close-short",
+          "title": {
+            "en": "Close with a shortage",
+            "fa": "بستن با کسری"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "store-requisition-close-short",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-issue-all": {
+        "version": 1,
+        "title": {
+          "en": "Issue everything reserved",
+          "fa": "تحویل همه‌ی رزرو"
+        },
+        "description": {
+          "en": "Issue everything reserved",
+          "fa": "تحویل همه‌ی رزرو"
+        },
+        "payload": {
+          "id": "store-requisition-issue-all",
+          "title": {
+            "en": "Issue everything reserved",
+            "fa": "تحویل همه‌ی رزرو"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "store-requisition-issue-all",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-issue-line": {
+        "version": 1,
+        "title": {
+          "en": "Issue a line",
+          "fa": "تحویل یک قلم"
+        },
+        "description": {
+          "en": "Issue a line",
+          "fa": "تحویل یک قلم"
+        },
+        "payload": {
+          "id": "store-requisition-issue-line",
+          "title": {
+            "en": "Issue a line",
+            "fa": "تحویل یک قلم"
+          },
+          "submitLabel": {
+            "en": "Issue",
+            "fa": "تحویل"
+          },
+          "actionKey": "store-requisition-issue-line",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lineId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی قلم"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "quantity",
+              "label": {
+                "en": "Quantity to issue",
+                "fa": "مقدار تحویل"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject a requisition",
+          "fa": "رد درخواست"
+        },
+        "description": {
+          "en": "Reject a requisition",
+          "fa": "رد درخواست"
+        },
+        "payload": {
+          "id": "store-requisition-reject",
+          "title": {
+            "en": "Reject a requisition",
+            "fa": "رد درخواست"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "store-requisition-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "store-requisition-set-approved": {
+        "version": 1,
+        "title": {
+          "en": "Set the approved quantity of a line",
+          "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
+        },
+        "description": {
+          "en": "Set the approved quantity of a line",
+          "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
+        },
+        "payload": {
+          "id": "store-requisition-set-approved",
+          "title": {
+            "en": "Set the approved quantity of a line",
+            "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
+          },
+          "actionKey": "store-requisition-set-approved",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Requisition id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lineId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی قلم"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "approved",
+              "label": {
+                "en": "Approved quantity",
+                "fa": "مقدار تأییدشده"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "store-requisition-detail": {
+        "version": 1,
+        "title": {
+          "en": "Store requisition",
+          "fa": "درخواست انبار"
+        },
+        "description": {
+          "en": "Store requisition",
+          "fa": "درخواست انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Detail",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "store-requisition-history": {
+        "version": 1,
+        "title": {
+          "en": "Store requisition status history",
+          "fa": "تاریخچه‌ی وضعیت درخواست انبار"
+        },
+        "description": {
+          "en": "Store requisition status history",
+          "fa": "تاریخچه‌ی وضعیت درخواست انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "History",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "store-requisition-lines": {
+        "version": 1,
+        "title": {
+          "en": "Store requisition lines",
+          "fa": "اقلام درخواست انبار"
+        },
+        "description": {
+          "en": "Store requisition lines",
+          "fa": "اقلام درخواست انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Lines",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "store-requisition-materials": {
+        "version": 1,
+        "title": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "description": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialItem",
+            "value": "MaterialItemId",
+            "label": "{MaterialCode} - {Description}",
+            "active": "IsActive",
+            "where": {
+              "IsStockItem": true
+            },
+            "orderBy": "MaterialCode"
+          },
+          "permission": "StoreRequisition.View"
+        }
+      }
+    },
+    "actions": {
+      "store-requisition-add-line": {
+        "version": 1,
+        "title": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "description": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "AddLine",
+            "args": {
+              "storeRequisitionId": "field:storeRequisitionId",
+              "materialItemId": "field:materialItemId",
+              "requestedQuantity": "field:requestedQuantity"
+            }
+          },
+          "success": {
+            "en": "The line was added.",
+            "fa": "قلم افزوده شد."
+          },
+          "redirect": "/p/store-requisition-details?id={storeRequisitionId}"
+        }
+      },
+      "store-requisition-advance": {
+        "version": 1,
+        "title": {
+          "en": "Advance",
+          "fa": "Advance"
+        },
+        "description": {
+          "en": "Advance",
+          "fa": "Advance"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Advance",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The status was changed.",
+            "fa": "وضعیت تغییر کرد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel",
+          "fa": "Cancel"
+        },
+        "description": {
+          "en": "Cancel",
+          "fa": "Cancel"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Cancel",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The requisition was cancelled.",
+            "fa": "درخواست لغو شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-close-short": {
+        "version": 1,
+        "title": {
+          "en": "CloseShort",
+          "fa": "CloseShort"
+        },
+        "description": {
+          "en": "CloseShort",
+          "fa": "CloseShort"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "CloseShort",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The requisition was closed with a shortage.",
+            "fa": "درخواست با کسری بسته شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-issue-all": {
+        "version": 1,
+        "title": {
+          "en": "IssueAll",
+          "fa": "IssueAll"
+        },
+        "description": {
+          "en": "IssueAll",
+          "fa": "IssueAll"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "IssueAll",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The issue was recorded.",
+            "fa": "تحویل ثبت شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-issue-line": {
+        "version": 1,
+        "title": {
+          "en": "Issue a line",
+          "fa": "تحویل یک قلم"
+        },
+        "description": {
+          "en": "Issue a line",
+          "fa": "تحویل یک قلم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "IssueLine",
+            "args": {
+              "id": "field:id",
+              "lineId": "field:lineId",
+              "quantity": "field:quantity",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The issue was recorded.",
+            "fa": "تحویل ثبت شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject",
+          "fa": "Reject"
+        },
+        "description": {
+          "en": "Reject",
+          "fa": "Reject"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "Reject",
+            "args": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          "success": {
+            "en": "The requisition was rejected.",
+            "fa": "درخواست رد شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      },
+      "store-requisition-set-approved": {
+        "version": 1,
+        "title": {
+          "en": "Set the approved quantity",
+          "fa": "تعیین مقدار تأییدشده"
+        },
+        "description": {
+          "en": "Set the approved quantity",
+          "fa": "تعیین مقدار تأییدشده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StoreRequisition",
+            "action": "SetApprovedQuantity",
+            "args": {
+              "id": "field:id",
+              "lineId": "field:lineId",
+              "approved": "field:approved"
+            }
+          },
+          "success": {
+            "en": "The approved quantity was saved.",
+            "fa": "مقدار تأییدشده ثبت شد."
+          },
+          "redirect": "/p/store-requisition-details?id={id}"
+        }
+      }
+    }
+  }
+}

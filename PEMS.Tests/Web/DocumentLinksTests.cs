@@ -32,7 +32,7 @@ public class DocumentLinksTests
         db.Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "PEMS-001-PR-DWG-0001" });
         await db.SaveChangesAsync();
 
-        var shell = new PEMS.Web.Services.ShellOperations(null!, null!, db);
+        var shell = new PEMS.Web.Functions.Workspace.ShellFunctions(null!, null!, db);
 
         Assert.Equal("/VDR/Details/6", (await shell.OpenDocumentAsync(6)).RedirectUrl);
         Assert.Equal("/EngineeringDocuments/Details/1", (await shell.OpenDocumentAsync(1)).RedirectUrl);

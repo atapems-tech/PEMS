@@ -45,18 +45,98 @@ public sealed record OrgChartTexts
     public TranslatableText Occupied { get; init; } = T("Filled position", "سمت تکمیل‌شده");
     public TranslatableText VacantPosition { get; init; } = T("Vacant position", "سمت خالی");
     public TranslatableText NoSelection { get; init; } = T("Click a node to see its details.", "روی یک گره کلیک کنید تا جزئیاتش را ببینید.");
+    public TranslatableText Search { get; init; } = T("Search chart...", "جستجو در نمودار...");
+    public TranslatableText Layout { get; init; } = T("Layout", "چیدمان");
+    public TranslatableText Compact { get; init; } = T("Compact layout", "چیدمان فشرده");
+    public TranslatableText Fullscreen { get; init; } = T("Fullscreen", "تمام‌صفحه");
+    public TranslatableText ExportImage { get; init; } = T("Export image", "خروجی تصویر");
+    public TranslatableText ExportSvg { get; init; } = T("Export SVG", "خروجی SVG");
+    public TranslatableText Top { get; init; } = T("Top to bottom", "از بالا به پایین");
+    public TranslatableText Bottom { get; init; } = T("Bottom to top", "از پایین به بالا");
+    public TranslatableText Left { get; init; } = T("Left to right", "از چپ به راست");
+    public TranslatableText Right { get; init; } = T("Right to left", "از راست به چپ");
 }
 
 /// <summary>Inputs of <see cref="PemsOrgChart"/>.</summary>
 public sealed record OrgChartOptions : FrameOptions
 {
     public string Id { get; init; } = "pemsOrgChartRoot";
-    /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it).</summary>
-    public required string TreeUrl { get; init; }
+    /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it). Not used when <see cref="Rows"/> is given.</summary>
+    public string? TreeUrl { get; init; }
     /// <summary>The address of the list of disciplines as <c>[{ value, label }]</c>; without it the discipline filter has no choices.</summary>
     public string? DisciplinesUrl { get; init; }
     /// <summary>The page of a team; the chart adds <c>?teamId=</c>.</summary>
     public string DetailsUrl { get; init; } = "/p/team-details";
     public string BackUrl { get; init; } = "/p/teams";
     public OrgChartTexts Texts { get; init; } = new();
+    /// <summary>Generic d3-org-chart presentation settings. They apply identically to tree and rows data.</summary>
+    public OrgChartPresentation Presentation { get; init; } = new();
+    /// <summary>SCRUM-1016 (R3 of the Typed Baseline, the baseline Admin position chart): the chart is drawn from the flat rows of a data source instead of the team tree;
+    /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
+    public OrgChartRows? Rows { get; init; }
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
+}
+
+/// <summary>Read-only d3-org-chart settings exposed by the registered component, never by a page-specific script.</summary>
+public sealed record OrgChartPresentation
+{
+    /// <summary><c>top</c>, <c>bottom</c>, <c>left</c>, or <c>right</c>.</summary>
+    public string Layout { get; init; } = "top";
+    public bool Compact { get; init; } = true;
+    public int InitialExpandLevel { get; init; } = 2;
+    public int PagingStep { get; init; } = 5;
+    public int NodeWidth { get; init; } = 230;
+    public int NodeHeight { get; init; } = 118;
+    public int Duration { get; init; } = 350;
+    public bool Search { get; init; } = true;
+    public bool Fullscreen { get; init; } = true;
+    public bool Export { get; init; } = true;
+    public string ImageName { get; init; } = "organization-chart";
+    public IReadOnlyList<OrgChartConnection> Connections { get; init; } = Array.Empty<OrgChartConnection>();
+}
+
+/// <summary>A read-only non-hierarchical d3-org-chart connection between two node identifiers.</summary>
+public sealed record OrgChartConnection
+{
+    public required string From { get; init; }
+    public required string To { get; init; }
+    public string? Label { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1016: a chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields that make the tree
+/// (a row whose parent is empty or unknown is a root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is named and empty, the vacant badge: a position nobody holds)
+/// and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site). The legend is team-only; the filter and the staffing summary
+/// are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them (SCRUM-1299, E2 IB8a).
+/// </summary>
+public sealed record OrgChartRows
+{
+    public required string Url { get; init; }
+    public string Id { get; init; } = "id";
+    public string Parent { get; init; } = "parentId";
+    public required string Title { get; init; }
+    public string? Subtitle { get; init; }
+    public string? Badge { get; init; }
+    public string? ItemUrl { get; init; }
+    /// <summary>The kind written on each node (e.g. Position); null writes none.</summary>
+    public TranslatableText? Kind { get; init; }
+    /// <summary>SCRUM-1299 (E2 IB8a): the row field the discipline-style filter narrows by (e.g. <c>discipline</c>). Its choices are the distinct values of the loaded rows,
+    /// and a choice keeps the matching rows with their ancestors. Null or blank keeps the filter hidden.</summary>
+    public string? Filter { get; init; }
+    /// <summary>SCRUM-1299 (E2 IB8a): the staffing summary and its filled/vacant filter; null (or no <see cref="OrgChartRowsSummary.Vacant"/>) keeps them hidden.</summary>
+    public OrgChartRowsSummary? Summary { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1299 (E2 IB8a): the staffing summary of a rows chart, as the team tree's: the counted rows, each row id counted once, with the filled and vacant counts and the occupancy rate.
+/// </summary>
+public sealed record OrgChartRowsSummary
+{
+    /// <summary>The row field that is empty on a vacant row (a position nobody holds), e.g. <c>holder</c>.</summary>
+    public required string Vacant { get; init; }
+    /// <summary>The row field that is false on an inactive row, which is not counted; null counts every row.</summary>
+    public string? Active { get; init; }
+    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every row.</summary>
+    public IReadOnlyDictionary<string, string>? Where { get; init; }
 }

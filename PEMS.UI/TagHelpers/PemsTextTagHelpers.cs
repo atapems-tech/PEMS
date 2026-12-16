@@ -21,7 +21,7 @@ public sealed class PemsHeadingTagHelper(IPemsComponentRenderer renderer) : TagH
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsHeading>(renderer, output, new HeadingOptions { Level = Level, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsHeading>(renderer, output, new HeadingOptions { Level = Level, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -35,7 +35,7 @@ public sealed class PemsTextTagHelper(IPemsComponentRenderer renderer) : TagHelp
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsText>(renderer, output, new TextBlockOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsText>(renderer, output, new TextBlockOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -54,7 +54,7 @@ public sealed class PemsLinkTagHelper(IHtmlGenerator generator, IPemsComponentRe
         if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null || Host is not null || Protocol is not null || Fragment is not null || RouteValues.Count > 0)
             base.Process(context, output);
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsLink>(renderer, output, new LinkOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsLink>(renderer, output, new LinkOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -69,7 +69,7 @@ public sealed class PemsBulletListTagHelper(IPemsComponentRenderer renderer) : T
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsBulletList>(renderer, output, new BulletListOptions { Ordered = Ordered, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsBulletList>(renderer, output, new BulletListOptions { Ordered = Ordered, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -83,7 +83,7 @@ public sealed class PemsBulletTagHelper(IPemsComponentRenderer renderer) : TagHe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsBullet>(renderer, output, new BulletOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsBullet>(renderer, output, new BulletOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -97,7 +97,7 @@ public sealed class PemsDividerTagHelper(IPemsComponentRenderer renderer) : TagH
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsDivider>(renderer, output, new DividerOptions { Css = Css, PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsDivider>(renderer, output, new DividerOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -133,6 +133,6 @@ public sealed class PemsSideLinkTagHelper(IHtmlGenerator generator, IPemsCompone
         if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null || Host is not null || Protocol is not null || Fragment is not null || RouteValues.Count > 0)
             base.Process(context, output);
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsSideLink>(renderer, output, new SideLinkOptions { Look = Look, Active = Active, Icon = Icon, Count = Count, Hot = Hot, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsSideLink>(renderer, output, new SideLinkOptions { Css = pageClass, Look = Look, Active = Active, Icon = Icon, Count = Count, Hot = Hot, Attributes = attrs }, await ListRender.Inner(output));
     }
 }

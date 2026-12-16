@@ -1,0 +1,51 @@
+{
+  "kind": "screen",
+  "key": "productivity.program-step.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام‌های برنامه",
+    "en": "Program steps"
+  },
+  "description": {
+    "en": "List of program steps (page definition)",
+    "fa": "فهرست گام‌های برنامه (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "productivity",
+      "slug": "program-step.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "export",
+        "edit",
+        "toggle"
+      ],
+      "fields": [
+        "program",
+        "kotter-step",
+        "activity",
+        "owner",
+        "due-date",
+        "step-status"
+      ],
+      "sort": "-program",
+      "newLabel": {
+        "fa": "گام برنامه جدید",
+        "en": "New program step"
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "productivity.program-step.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "fields",
+          "sort",
+          "newLabel"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "kind": "model",
+  "key": "erm.body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسات ارکان",
+    "en": "Body meetings"
+  },
+  "description": {
+    "fa": "جلسات کمیته یا کارگروه ریسک (جلسه‌ی پلتفرم) با تصمیم‌های گرفته‌شده درباره‌ی ریسک.",
+    "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "body-meeting",
+      "titleField": "decisions",
+      "legacy": {
+        "recordType": "erm-body-meeting"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-body-meeting",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "bodyId",
+        "type": "lookup",
+        "target": "erm-body",
+        "title": {
+          "fa": "رکن",
+          "en": "Body"
+        },
+        "required": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "meetingId",
+        "type": "lookup",
+        "target": "entity:Meeting",
+        "required": true,
+        "title": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        }
+      },
+      {
+        "name": "decisions",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم‌های ریسک (انگلیسی)",
+          "en": "Risk decisions (English)"
+        },
+        "multiline": true,
+        "searchable": true
+      },
+      {
+        "name": "decisionsFa",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم‌های ریسک (فارسی)",
+          "en": "Risk decisions (Persian)"
+        },
+        "multiline": true,
+        "searchable": true
+      },
+      {
+        "name": "followUp",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "مرجع پیگیری",
+          "en": "Follow-up reference"
+        },
+        "searchable": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Manage",
+        "edit": "Erm.Manage",
+        "delete": "Erm.Manage"
+      }
+    },
+    "pages": {
+      "erm-body-meeting": {
+        "version": 1,
+        "title": {
+          "fa": "جلسات ارکان",
+          "en": "Body meetings"
+        },
+        "description": {
+          "fa": "جلسات کمیته یا کارگروه ریسک (جلسه‌ی پلتفرم) با تصمیم‌های گرفته‌شده درباره‌ی ریسک.",
+          "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "erm-body-meeting",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/erm-body-meeting-grid",
+            "viewsKey": "erm-body-meeting",
+            "columns": [
+              {
+                "key": "bodyName",
+                "header": {
+                  "fa": "رکن",
+                  "en": "Body"
+                },
+                "width": 140
+              },
+              {
+                "key": "meetingTitle",
+                "header": {
+                  "fa": "جلسه",
+                  "en": "Meeting"
+                },
+                "width": 140
+              },
+              {
+                "key": "decisions",
+                "header": {
+                  "fa": "تصمیم‌های ریسک (انگلیسی)",
+                  "en": "Risk decisions (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "followUp",
+                "header": {
+                  "fa": "مرجع پیگیری",
+                  "en": "Follow-up reference"
+                },
+                "width": 140
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/erm-body-meeting/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/erm-body-meeting-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/erm-body-meeting",
+            "newLabel": {
+              "fa": "جدید: جلسات ارکان",
+              "en": "New: Body meetings"
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "erm-body-meeting": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: جلسات ارکان",
+          "en": "New: Body meetings"
+        },
+        "description": {
+          "en": "New: Body meetings / Edit: Body meetings (one form, create and edit modes)",
+          "fa": "جدید: جلسات ارکان / ویرایش: جلسات ارکان (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-body-meeting",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "bodyId",
+              "label": {
+                "fa": "رکن",
+                "en": "Body"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "erm-body-options"
+            },
+            {
+              "name": "meetingId",
+              "label": {
+                "fa": "جلسه",
+                "en": "Meeting"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "km-meeting-options"
+            },
+            {
+              "name": "decisions",
+              "label": {
+                "fa": "تصمیم‌های ریسک (انگلیسی)",
+                "en": "Risk decisions (English)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "decisionsFa",
+              "label": {
+                "fa": "تصمیم‌های ریسک (فارسی)",
+                "en": "Risk decisions (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "followUp",
+              "label": {
+                "fa": "مرجع پیگیری",
+                "en": "Follow-up reference"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: جلسات ارکان",
+                "en": "New: Body meetings"
+              },
+              "actionKey": "erm-body-meeting-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: جلسات ارکان",
+                "en": "Edit: Body meetings"
+              },
+              "actionKey": "erm-body-meeting-update"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "erm-body-meeting-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست جلسات ارکان",
+          "en": "Body meetings list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-body-meeting",
+            "fields": [
+              "bodyId",
+              "meetingId",
+              "decisions",
+              "decisionsFa",
+              "followUp",
+              "isActive"
+            ],
+            "search": [
+              "decisions",
+              "followUp",
+              "decisionsFa"
+            ],
+            "sort": [
+              "bodyId"
+            ],
+            "lookups": [
+              {
+                "name": "bodyName",
+                "field": "bodyId",
+                "label": "title"
+              },
+              {
+                "name": "meetingTitle",
+                "field": "meetingId",
+                "label": "Title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

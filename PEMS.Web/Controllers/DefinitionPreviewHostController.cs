@@ -31,11 +31,12 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     }
 
     /// <summary>The page definition that shows one component with its sample options (SCRUM-792).</summary>
-    public static JsonObject SamplePage(string componentKey, JsonNode? sample) => new()
+    public static JsonObject SamplePage(string componentKey, JsonNode? sample)
     {
-        ["layout"] = "detail-page",
-        ["regions"] = new JsonObject { ["content"] = new JsonArray(new JsonObject { ["id"] = "sample", ["component"] = componentKey, ["options"] = sample?.DeepClone() ?? new JsonObject() }) },
-    };
+        var instance = new JsonObject { ["id"] = "sample", ["component"] = componentKey, ["options"] = sample?.DeepClone() ?? new JsonObject() };
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
+        return new JsonObject { ["layout"] = "detail-page", ["regions"] = new JsonObject { ["content"] = new JsonArray(instance) } };
+    }
 
     [HttpGet("component/{key}")]
     public async Task<IActionResult> Component(string key, string? culture, string? dir, string? theme, CancellationToken ct)

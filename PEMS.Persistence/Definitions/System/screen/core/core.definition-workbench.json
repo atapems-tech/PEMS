@@ -1,0 +1,454 @@
+{
+  "kind": "screen",
+  "key": "core.definition-workbench",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition workbench",
+    "fa": "میز کار تعریف‌ها"
+  },
+  "description": {
+    "en": "Every definition of the store: create, edit as a draft, validate, publish, roll back",
+    "fa": "همه تعریف‌ها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "definition-workbench",
+      "origin": {
+        "kind": "page",
+        "key": "definition-workbench"
+      }
+    },
+    "pages": {
+      "definition-workbench": {
+        "version": 1,
+        "title": {
+          "en": "Definition workbench",
+          "fa": "میز کار تعریف‌ها"
+        },
+        "description": {
+          "en": "Every definition of the store: create, edit as a draft, validate, publish, roll back",
+          "fa": "همه تعریف‌ها"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "definition-workbench",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/definitions-grid",
+            "idField": "ref",
+            "viewsKey": "definition-workbench",
+            "newUrl": "/f/definition-create",
+            "newLabel": {
+              "en": "New definition",
+              "fa": "تعریف جدید"
+            },
+            "columns": [
+              {
+                "key": "key",
+                "width": 240
+              },
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Kind",
+                  "fa": "نوع"
+                },
+                "width": 130
+              },
+              {
+                "key": "appKey",
+                "header": {
+                  "en": "App",
+                  "fa": "برنامه"
+                },
+                "width": 90
+              },
+              {
+                "key": "title",
+                "width": 220
+              },
+              {
+                "key": "origin",
+                "header": {
+                  "en": "Origin",
+                  "fa": "منشأ"
+                },
+                "width": 100
+              },
+              {
+                "key": "publishedVersion",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "hasDraft",
+                "header": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "isCustomized",
+                "header": {
+                  "en": "Customised",
+                  "fa": "سفارشی"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 420,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "details",
+                    "url": "/p/definition-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/p/definition-editor?ref={id}&pointer=%2F",
+                    "method": "get"
+                  },
+                  {
+                    "key": "validate",
+                    "label": {
+                      "en": "Validate",
+                      "fa": "اعتبارسنجی"
+                    },
+                    "url": "/a/definition-validate",
+                    "method": "post"
+                  },
+                  {
+                    "key": "publish",
+                    "label": {
+                      "en": "Publish",
+                      "fa": "انتشار"
+                    },
+                    "url": "/a/definition-publish",
+                    "method": "post",
+                    "tone": "primary",
+                    "confirm": {
+                      "en": "Publish the draft?",
+                      "fa": "پیش‌نویس منتشر شود؟"
+                    }
+                  },
+                  {
+                    "key": "discard",
+                    "label": {
+                      "en": "Discard draft",
+                      "fa": "حذف پیش‌نویس"
+                    },
+                    "url": "/a/definition-discard",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Discard the draft?",
+                      "fa": "پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          },
+          "regions": {
+            "toolbar": [
+              {
+                "id": "import",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Import package",
+                    "fa": "ورود بسته"
+                  },
+                  "href": "/f/definition-import"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "definition-create": {
+        "version": 1,
+        "title": {
+          "en": "New definition",
+          "fa": "تعریف جدید"
+        },
+        "description": {
+          "en": "New definition",
+          "fa": "تعریف جدید"
+        },
+        "payload": {
+          "id": "definition-create",
+          "title": {
+            "en": "New definition",
+            "fa": "تعریف جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "definition-create",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "kind",
+              "label": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Kind is required.",
+                  "fa": "نوع الزامی است."
+                }
+              },
+              "maxLength": 60,
+              "placeholder": {
+                "en": "page, form, action, data-source, component, route, layout, menu",
+                "fa": "page, form, action, ..."
+              }
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "pattern": {
+                  "en": "Lower-case letters, digits and . _ - only.",
+                  "fa": "فقط حروف کوچک، عدد و . _ -"
+                }
+              },
+              "maxLength": 200,
+              "pattern": "[a-z0-9][a-z0-9._-]*"
+            },
+            {
+              "name": "appKey",
+              "label": {
+                "en": "App",
+                "fa": "برنامه"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "placeholder": {
+                "en": "core",
+                "fa": "core"
+              }
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Title (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Title (English) is required.",
+                  "fa": "عنوان (انگلیسی) الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Title (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Title (Persian) is required.",
+                  "fa": "عنوان (فارسی) الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "payload",
+              "label": {
+                "en": "Payload (JSON)",
+                "fa": "بار (JSON)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Payload (JSON) is required.",
+                  "fa": "بار (JSON) الزامی است."
+                }
+              },
+              "maxLength": 1000000,
+              "span": 2,
+              "helpText": {
+                "en": "The JSON payload of the definition, checked by the kind when you save.",
+                "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
+              }
+            },
+            {
+              "name": "changeSummary",
+              "label": {
+                "en": "What this version is",
+                "fa": "این نسخه چیست"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "definition-create": {
+        "version": 1,
+        "title": {
+          "en": "Create definition",
+          "fa": "ایجاد تعریف"
+        },
+        "description": {
+          "en": "Create definition",
+          "fa": "ایجاد تعریف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The definition was created as a draft-free first version; publish it to use it.",
+            "fa": "تعریف ایجاد شد؛ برای استفاده منتشرش کنید."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "Create",
+            "args": {
+              "kind": "field:kind",
+              "key": "field:key",
+              "appKey": "field:appKey",
+              "titleEn": "field:titleEn",
+              "titleFa": "field:titleFa",
+              "payloadJson": "field:payload",
+              "changeSummary": "field:changeSummary",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard draft",
+          "fa": "حذف پیش‌نویس"
+        },
+        "description": {
+          "en": "Discard draft",
+          "fa": "حذف پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft was discarded.",
+            "fa": "پیش‌نویس حذف شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "DiscardDraft",
+            "args": {
+              "reference": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish draft",
+          "fa": "انتشار پیش‌نویس"
+        },
+        "description": {
+          "en": "Publish draft",
+          "fa": "انتشار پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft was published.",
+            "fa": "پیش‌نویس منتشر شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "Publish",
+            "args": {
+              "reference": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-validate": {
+        "version": 1,
+        "title": {
+          "en": "Validate draft",
+          "fa": "اعتبارسنجی پیش‌نویس"
+        },
+        "description": {
+          "en": "Validate draft",
+          "fa": "اعتبارسنجی پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft is valid.",
+            "fa": "پیش‌نویس معتبر است."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "Validate",
+            "args": {
+              "reference": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}
