@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "pointer": "/roles/QAManager/may/~1d~1job-plan-materials",
+    "old": true,
+    "reason": "The gate now says no where the read always refused this role: the fixed where reads IsStockItem, which no read grant of the role covers.",
+    "jira": "SCRUM-1301",
+    "kind": "change"
+  }
+]

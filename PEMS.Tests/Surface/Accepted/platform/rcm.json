@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "pointer": "/roles/DisciplineEngineer/may/~1d~1rcm-equipment-options",
+    "old": true,
+    "reason": "The gate now says no where the read always refused this role: the fixed where reads EquipmentClassId, which no read grant of the role covers.",
+    "jira": "SCRUM-1301",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/DocumentController/may/~1d~1rcm-equipment-options",
+    "old": true,
+    "reason": "The gate now says no where the read always refused this role: the fixed where reads EquipmentClassId, which no read grant of the role covers.",
+    "jira": "SCRUM-1301",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/QAManager/may/~1d~1rcm-equipment-options",
+    "old": true,
+    "reason": "The gate now says no where the read always refused this role: the fixed where reads EquipmentClassId, which no read grant of the role covers.",
+    "jira": "SCRUM-1301",
+    "kind": "change"
+  }
+]
