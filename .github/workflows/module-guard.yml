@@ -1,32 +1,96 @@
 # Module guard (SCRUM-998, ADR-0017, guideline chapter 10): a module is data, code grows only in the engines and the component library.
-# Runs on pull_request only: no secrets, no deploy, read-only token, nothing is uploaded. Logic and self-test: tools/module-guard (standard library only).
+# No secrets, no deploy, read-only token, nothing is uploaded. Logic and self-test: tools/module-guard (standard library only).
+# Two jobs. module-code-lock runs first and runs NO code of the pull request: the base commit's copy of module_code.py reads both trees
+# from git objects. module-guard runs the pull request's own guard.py and g3 check on another runner, so nothing they do reaches the lock.
+# Pull requests, reviews (an approval runs the lock again) and the merge queue are checked; a push to main fails when the lock is broken.
 
 name: PEMS module guard
 
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, dismissed]
+  merge_group:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read       # the module code lock reads the reviews of the pull request
 
 jobs:
+  module-code-lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      approval: ${{ steps.lock.outputs.approval }}
+    env:
+      GIT_NO_REPLACE_OBJECTS: "1"   # a replace ref cannot swap the base commit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # both trees are read from git objects
+          persist-credentials: false  # no token is left in the checkout
+
+      # Module code lock (SCRUM-1250): the base commit's copy of the script, run by the system python in isolated mode (-I), on git objects only.
+      # Base: the first parent of the checked-out merge commit (the base branch as it is now), the merge queue's base, or the commit before a push.
+      # No baseline file, no PR-text exception: an exception is an APPROVED review of an admin (or of OWNERS in the script) on the head commit.
+      - name: Module code lock - no new names, module code only goes down
+        id: lock
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MQ_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MQ_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          BOOTSTRAP_BLOB: 997bf83164e0b5109d8868d4099695b3293b61a3   # main's v1 copy: only the pull request that replaces it runs its own copy
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          case "$EVENT" in
+            push) base="$BEFORE_SHA" ;;
+            merge_group) base="$MQ_BASE_SHA" ;;
+            *) base=$(git rev-parse HEAD^1) ;;
+          esac
+          if [ -z "${base//0/}" ]; then echo "::notice::no base commit, nothing to compare"; exit 0; fi
+          git cat-file -e "$base^{commit}"
+          lock="$RUNNER_TEMP/module_code_base.py"
+          blob=$(git rev-parse "$base:tools/module-guard/module_code.py")
+          extra=""
+          if [ "$blob" = "$BOOTSTRAP_BLOB" ]; then
+            echo "::notice::The base commit has the first version of the lock: the head copy that replaces it runs this once (--bootstrap)."
+            git show "$head:tools/module-guard/module_code.py" > "$lock"
+            extra="--bootstrap"
+          else
+            git show "$base:tools/module-guard/module_code.py" > "$lock"
+          fi
+          /usr/bin/python3 -I "$lock" --self-test
+          /usr/bin/python3 -I "$lock" --base "$base" --head "$head" --ci $extra
+
   module-guard:
+    needs: module-code-lock
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0          # the added files of the PR are read with git diff base..head
+          persist-credentials: false
 
       - name: Self-test of the guard
         run: python3 tools/module-guard/guard.py --self-test
 
       - name: No module code, engine changes declared, every definition valid
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
         env:
-          # passed through env, never interpolated into the script (the description is user input)
+          # passed through env, never interpolated into the script (the description is user input); an owner exception is the lock job's approval
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LOCK_APPROVAL: ${{ needs.module-code-lock.outputs.approval }}
         run: python3 tools/module-guard/guard.py --base "$PR_BASE_SHA"
 
       # G3 ratchet (SCRUM-1099): no new Persian-only string literal in C#; the per-file counts in g3-baseline.json only go down
@@ -34,13 +98,8 @@ jobs:
         run: python3 tools/module-guard/g3_literals.py --self-test
 
       - name: No new Persian-only C# literals (G3)
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
         run: python3 tools/module-guard/g3_literals.py
 
-      # Module code lock (SCRUM-1250): module C# and definitions that call C# only go down; module-code-baseline.json holds the counts
-      - name: Self-test of the module code lock
+      - name: Self-test of the pull request's copy of the module code lock
         run: python3 tools/module-guard/module_code.py --self-test
-
-      - name: Module C# and calls to it only go down
-        env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 tools/module-guard/module_code.py

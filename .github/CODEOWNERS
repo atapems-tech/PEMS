@@ -1,0 +1,7 @@
+# Code owners (SCRUM-1250): changes to the tools, the workflows and this file need a review by the code owner.
+# OWNER: replace the placeholder with your GitHub login or team and remove the leading '#' of the rules below.
+# No rule is active until then (a wrong handle would be ignored by GitHub). Then turn on "Require review from Code Owners" in the main ruleset.
+# /tools/ is all of it: guard.py imports tools/unify/convert.py, and any tool may be run by a workflow.
+#
+# /tools/                @OWNER-LOGIN-OR-TEAM
+# /.github/              @OWNER-LOGIN-OR-TEAM
