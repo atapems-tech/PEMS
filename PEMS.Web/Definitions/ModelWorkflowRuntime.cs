@@ -424,8 +424,7 @@ public static class ModelFlows
             return Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد.");
         // SCRUM-1304: on a responsible status only its candidates act (CheckAsync); the permission is checked there only when the step asks for it (the old RequiredPermission)
         if (transition.FromResponsible && !transition.RequirePermission) return null;
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
+        if (!await RecordAccess.CanWriteAsync(services, type, ModelOpenAccess.StepPermission(type, transition.Slug, transition.RequirePermission), roles, ct))   // SCRUM-1250 (E6): none when everyone takes steps
             return Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
         return null;
     }

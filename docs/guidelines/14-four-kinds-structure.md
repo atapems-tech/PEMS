@@ -116,7 +116,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess` |
+| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12) |
 | `list` | columns, sort, filters, search, buttons, page size; `page` (old `listPage`) |
 | `form` | the derived form: steps or sections, each listing field slugs |
 | `detail` | the derived detail: sections and tabs |
@@ -221,7 +221,8 @@ the platform permission sets.
 | model | `rowAccess`, `rights` | `access.<same>` |
 | model | `singleton` | `model.singleton` (SCRUM-1250) |
 | model | `reminders` | `reminders` (SCRUM-1250) |
-| model | `search` | `search` (SCRUM-1250) |
+| model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
+| model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
 | workflow | `stages` | `statuses` |
 | workflow | `statuses` | `statuses` |
@@ -412,3 +413,20 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   instance); no `lifecycle` is every record. A step of the other lifecycle is not offered (`ModelFlows.CheckAsync`, first check, as the old service refused it before any other). The
   first step of the governed lifecycle (the old `Submit` that started the instance) is marked `"start": true`, so a record that takes it is of the `flow` lifecycle from then on. The inbox
   and the board decide by rights and conditions only (they read no history per row), so they may list a record whose step is then refused by the move.
+
+## 12. Inputs of the MOC pilot (SCRUM-1250)
+
+Generic model inputs, so a module whose pages any signed-in user opens today converts without a wider or narrower access, and without a search provider of its own:
+
+- **`access.everyone`**: `["read", "create", "edit", "steps"]` (any of them, once each). The listed verbs need no permission: the model's read, create and edit permissions are none, the
+  derived parts name none, a flow step needs no `m.x.{transition}` (a step with `requirePermission` keeps it). Definition grants (a deny wins), field roles, `rowAccess` and the flow's roles,
+  candidates, separation of duties, conditions and guards still decide. Delete is never opened this way (`ModelOpenAccess`).
+- **`access.derivedOff`**: `["create", "edit", "delete", "export", "toggle"]`. The derived parts offer none of them: no derived delete, export or toggle action (`DELETE /api/m/x/{id}` and
+  `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
+  (`ModelDerivedOff`).
+- **A field's `"labelWith": "model"`**, on a lookup to a platform entity with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the model's read right
+  instead of the entity's (`ModelLabelWith`; `entity-options` takes `model` and `field` for it).
+- **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup to a model or an entity: `MOC-{field:project.id}-{seq:4}` counts per project.
+- **`search.project`** (a lookup or number field the search's project narrows by) and **`search.subLabel` as a list** of up to 5 fields (joined by ` — `, a choice or status by its title).
+- **A record-aggregate measure's `where`** (and any record `where`) takes the operator form of the entity grammar: `{ "status": { "notIn": ["closed", "rejected"] } }`.
+- **A record grid's `as`**: `{ "mocNumber": "moc-number", "mocId": "id" }` copies a field, `id` or a lookup name to a second column name; sort and filters may use the second name.

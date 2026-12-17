@@ -109,7 +109,7 @@ public static class ScreenViews
     {
         ["kind"] = "handler",
         ["handler"] = WorkflowMoveHandler,
-        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+        ["permission"] = model.ReadPermission,
         ["parameters"] = new JsonObject { ["recordType"] = model.Key },
     };
 
@@ -146,7 +146,7 @@ public static class ScreenViews
         {
             ["kind"] = "grid",
             ["provider"] = Provider,
-            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+            ["permission"] = model.ReadPermission,
             ["parameters"] = parameters,
         };
     }
@@ -358,7 +358,7 @@ public static class ScreenViews
     public static JsonObject Page(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null, IReadOnlyDictionary<string, string?>? targetTitles = null) => new()
     {
         ["layout"] = "detail-page",
-        ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+        ["permission"] = model.ReadPermission,
         ["regions"] = new JsonObject { ["content"] = Parts(model, screenKey, view, flow, targetTitles) },
     };
 

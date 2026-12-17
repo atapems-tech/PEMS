@@ -150,7 +150,7 @@ public static class RecordLookups
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
                 // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
-                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct);
+                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, label));   // SCRUM-1250 (E6b): or the model's
             else
             {
                 var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);

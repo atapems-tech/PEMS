@@ -403,9 +403,15 @@ public static class RecordWrites
         {
             var parts = path.Split('.');
             var lookup = type.Field(parts[0]);
-            var target = lookup?.Target is { } targetKey ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) : null;
-            var targetRow = target is not null && RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } id && RecordFields.Of(target, parts[1]) is not null ? await RecordFields.RowAsync(db, target, id, ct) : null;
-            var value = targetRow?.GetValueOrDefault(parts[1]) is { } v ? EntityJson.Show(v).Trim() : "";
+            string value;
+            if (parts[1] == RecordNumbering.IdToken && lookup?.Type == "lookup")   // SCRUM-1250 (E10): the id of the looked-up row is the lookup's own value (a model or a platform entity)
+                value = RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } ownId ? ownId.ToString(CultureInfo.InvariantCulture) : "";
+            else
+            {
+                var target = lookup?.Target is { } targetKey ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) : null;
+                var targetRow = target is not null && RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } id && RecordFields.Of(target, parts[1]) is not null ? await RecordFields.RowAsync(db, target, id, ct) : null;
+                value = targetRow?.GetValueOrDefault(parts[1]) is { } v ? EntityJson.Show(v).Trim() : "";
+            }
             if (value.Length == 0)
             {
                 var text = Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");

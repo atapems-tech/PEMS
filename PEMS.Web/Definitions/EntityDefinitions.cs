@@ -1562,11 +1562,36 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
 
     private static JsonObject? WhereOf(DataSourceRequest request) => JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
 
+    /// <summary>SCRUM-1250 (E6b): the parameters that name the model and its lookup field whose choices these are (<c>"labelWith": "model"</c>, <see cref="ModelLabelWith"/>).</summary>
+    public const string ModelParameter = "model", FieldParameter = "field";
+
+    /// <summary>
+    /// SCRUM-1250 (E6b): what a reader may read through the model the parameters name: the entity's key, the field's targetLabel and the active property, when the model's lookup field asks
+    /// for <c>"labelWith": "model"</c>, points to this entity, the request's value is the key and its label the targetLabel, and the reader may read the model. Null otherwise (the entity's
+    /// own rights decide). Nothing else of the entity is covered, so a where, an order or a fallback on another property is refused by the gate as before.
+    /// </summary>
+    private static async Task<IReadOnlySet<string>?> ThroughModelAsync(IServiceProvider services, EntityRegistration entity, DataSourceRequest request, CancellationToken ct)
+    {
+        var p = request.Parameters;
+        if (p.GetValueOrDefault(ModelParameter) is not { Length: > 0 } modelKey || p.GetValueOrDefault(FieldParameter) is not { Length: > 0 } fieldName) return null;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(modelKey, ct) is not { IsModel: true } model) return null;
+        var label = p.GetValueOrDefault("label") ?? "";
+        if (!ModelLabelWith.Covers(model.Field(fieldName), entity.Name, label) || p.GetValueOrDefault("value") != entity.KeyProperty) return null;
+        if (!await RecordAccess.CanReadAsync(services, model, request.Roles, ct)) return null;
+        var through = new HashSet<string>(StringComparer.Ordinal) { entity.KeyProperty, label };
+        if (p.GetValueOrDefault("active") is { Length: > 0 } active) through.Add(active);
+        return through;
+    }
+
+    /// <summary>SCRUM-1250 (E6b): the properties the reader may read: through the model when the parameters ask for it and it applies, else the entity's own rights (SCRUM-1171).</summary>
+    private static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider services, EntityRegistration entity, DataSourceRequest request, CancellationToken ct)
+        => await ThroughModelAsync(services, entity, request, ct) ?? await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
         if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
         using var scope = scopes.CreateScope();
-        if (await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) is not { } readable) return false;
+        if (await ReadableAsync(scope.ServiceProvider, entity, request, ct) is not { } readable) return false;
         try { return await GateAsync(scope.ServiceProvider, readable, entity, request, EntityFilters.BindForRights(WhereOf(request), name => request.Query?.GetValueOrDefault(name)), ct); }
         catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
     }
@@ -1603,6 +1628,10 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         }
         if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var max) && max is >= 1 and <= MaxRows))
             errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"parameters.limit is a whole number from 1 to {MaxRows}."));
+        // SCRUM-1250 (E6b): model and field come together: the model (module.model) and its lookup field that reads its label with the model's right
+        if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
+            || parameters[ModelParameter] is { } throughModel && (!RecordSql.IsModelKey(EntityJson.Str(throughModel) ?? "", out _, out _) || !Slug.IsValid(EntityJson.Str(parameters[FieldParameter]))))
+            errors.Add(new("/" + ModelParameter, "wrong-type", "Def_Err_Type", "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
         return errors;
     }
 
@@ -1610,7 +1639,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new InvalidOperationException("unknown entity");
         using var scope = scopes.CreateScope();
-        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active
+        var readable = await ReadableAsync(scope.ServiceProvider, entity, request, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active; SCRUM-1250 (E6b): or the model's
         if (readable is null) return [];
         var p = request.Parameters;
         var label = p.GetValueOrDefault("label") ?? "";

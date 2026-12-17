@@ -21,9 +21,10 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
+        ModelOpenAccess.Property, ModelDerivedOff.Property };   // SCRUM-1250 (E6, E6c)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property };   // SCRUM-1250 (E6b): labelWith
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -69,6 +70,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
             // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
             errors.AddRange(RecordFiles.Check(f, at));
+            ModelLabelWith.Validate(f, at, errors);   // SCRUM-1250 (E6b)
             ModelReferences.Validate(f, at, errors);   // SCRUM-1302 (A8): a reference's targets
             if (f["format"] is { } format && (type != "text" || !RecordHtml.IsHtml(KindChecks.Str(format))))
                 errors.Add(new(at + "/format", "wrong-type", "Def_Err_Type", Both("format is html, on a text field.", "format مقدار html است، روی فیلد متنی.")));
@@ -136,8 +138,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (fields[i] is JsonObject nf && KindChecks.Str(nf["numbering"]) is { } numberingPattern)
                 foreach (var path in RecordNumbering.Tokens(numberingPattern))
                     if (fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == path.Split('.')[0]) is not { } tokenField || KindChecks.Str(tokenField["type"]) != "lookup"
-                        || RecordEntityLookups.EntityName(KindChecks.Str(tokenField["target"])) is not null)
-                        errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", Both($"The token {{field:{path}}} starts with a lookup of the model to a model.", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود.")));
+                        || (RecordEntityLookups.EntityName(KindChecks.Str(tokenField["target"])) is not null && path.Split('.')[1] != RecordNumbering.IdToken))   // SCRUM-1250 (E10): {field:x.id} on any lookup
+                        errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود.")));
             if (fields[i] is JsonObject rf && KindChecks.Str(rf["type"]) == "decimal") RecordRanks.Validate(rf["rank"], slugs.Append("is-active").ToList(), $"/fields/{i}/rank", errors);   // SCRUM-1302 (A13)
         }
 
@@ -156,6 +158,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                     .ToDictionary(g => g.Key, g => ModelReferences.TargetsOf(g.First())!, StringComparer.Ordinal));   // SCRUM-1302 (A8): the targets of a reference on two columns
         ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
+        ModelOpenAccess.Validate(root, errors);   // SCRUM-1250 (E6)
+        ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)
         ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)
         RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's
         ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)

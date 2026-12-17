@@ -17,12 +17,27 @@ namespace PEMS.Web.Definitions;
 // The rows are read live, not copied into an index: every search applies the record type's read permission and roles (and the grants of the definition), its rowAccess (SCRUM-1005), active rows
 // only and the fixed where, so a row that is unpublished, deactivated or confidential for the reader is never found, whatever path changed it (a form, a workflow, record.createFrom, reference data).
 
+// SCRUM-1250 (E11 of the MOC pilot): a search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
+// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title), so a module's own search provider is
+// no longer needed.
+
 /// <summary>The search input of a record type: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the group title.</summary>
-public sealed record RecordSearchSpec(IReadOnlyList<string> Fields, string? Label, string? SubLabel, JsonObject? Where, string Url, TranslatableText? Title);
+public sealed record RecordSearchSpec(IReadOnlyList<string> Fields, string? Label, string? SubLabel, JsonObject? Where, string Url, TranslatableText? Title)
+{
+    /// <summary>SCRUM-1250 (E11): the sub-label fields of the list form of <c>subLabel</c>, in order (null for one field or none, <see cref="SubLabel"/>).</summary>
+    public IReadOnlyList<string>? SubLabels { get; init; }
+
+    /// <summary>SCRUM-1250 (E11): the field the project of a search narrows by (a lookup or number field); null = the project is not used.</summary>
+    public string? Project { get; init; }
+}
 
 public static class RecordSearch
 {
     public const int MaxFields = 10;
+
+    /// <summary>SCRUM-1250 (E11): the most fields of the list form of <c>subLabel</c>, and the text that joins their values.</summary>
+    public const int MaxSubLabels = 5;
+    public const string SubLabelJoin = " — ";
     public const int MaxRowsPerType = 50;
 
     /// <summary>The search input of a valid payload; null when the record type declares none. SCRUM-1260: <paramref name="defaultUrl"/> is the address a hit opens when <c>url</c> is left out (a model's detail).</summary>
@@ -34,16 +49,31 @@ public static class RecordSearch
         TranslatableText? title = null;
         if (o["title"] is JsonObject t && EntityJson.Str(t["en"]) is { } en)
             title = TranslatableText.Of(("en", en), ("fa", EntityJson.Str(t["fa"]) ?? en));
-        return new RecordSearchSpec(fields, EntityJson.Str(o["label"]) ?? titleField ?? fields[0], EntityJson.Str(o["subLabel"]), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title);
+        var subLabels = o["subLabel"] is JsonArray subList ? subList.Select(EntityJson.Str).OfType<string>().ToList() : null;   // SCRUM-1250 (E11)
+        return new RecordSearchSpec(fields, EntityJson.Str(o["label"]) ?? titleField ?? fields[0], subLabels is null ? EntityJson.Str(o["subLabel"]) : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
+        {
+            SubLabels = subLabels is { Count: > 0 } ? subLabels : null,
+            Project = EntityJson.Str(o["project"]),
+        };
     }
 
     /// <summary>The definition check of <c>search</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/search", "wrong-type", "Def_Err_Type", "search is an object { fields, label, subLabel, where, url, title }.")); return; }
+        if (node is not JsonObject o) { errors.Add(new("/search", "wrong-type", "Def_Err_Type", "search is an object { fields, label, subLabel, where, url, title, project }.")); return; }
         foreach (var p in o)
-            if (p.Key is not ("fields" or "label" or "subLabel" or "where" or "url" or "title")) errors.Add(new($"/search/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of search."));
+            if (p.Key is not ("fields" or "label" or "subLabel" or "where" or "url" or "title" or "project")) errors.Add(new($"/search/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of search."));
+        // SCRUM-1250 (E11): subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
+        if (o["subLabel"] is JsonArray subLabels)
+        {
+            if (subLabels.Count is 0 or > MaxSubLabels) errors.Add(new("/search/subLabel", "wrong-type", "Def_Err_Type", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields."));
+            for (var i = 0; i < subLabels.Count; i++)
+                if (EntityJson.Str(subLabels[i]) is not { } subName || RecordFields.Of(type, subName) is null)
+                    errors.Add(new($"/search/subLabel/{i}", "unknown-field", "Def_Err_UnknownField", "search.subLabel lists fields of the record type."));
+        }
+        if (o["project"] is { } projectNode && (EntityJson.Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
+            errors.Add(new("/search/project", "unknown-field", "Def_Err_UnknownField", "search.project is a lookup or number field of the record type: the project a search is narrowed by."));
         if (o["fields"] is not JsonArray fields || fields.Count is 0 || fields.Count > MaxFields)
             errors.Add(new("/search/fields", "required", "Def_Err_Required", $"search.fields lists 1 to {MaxFields} text fields that are searched."));
         else
@@ -51,7 +81,7 @@ public static class RecordSearch
                 if (EntityJson.Str(fields[i]) is not { } name || RecordFields.Of(type, name) is not { IsText: true })
                     errors.Add(new($"/search/fields/{i}", "unknown-field", "Def_Err_UnknownField", "A searched field is a text field of the record type."));
         foreach (var k in new[] { "label", "subLabel" })
-            if (o[k] is { } n && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
+            if (o[k] is { } n && n is not JsonArray && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.Add(new($"/search/{k}", "unknown-field", "Def_Err_UnknownField", $"search.{k} is a field of the record type."));
         // SCRUM-1260: a model's hit opens its detail /m/x/{id} when url is left out
         if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || !url.Contains("{id}", StringComparison.Ordinal) || url.Length > 300))
@@ -65,6 +95,36 @@ public static class RecordSearch
             if (value is JsonObject or JsonArray || (value is not null && EntityJson.Str(value) is not "$user" && RecordValues.Convert(field, EntityJson.Str(value) ?? value.ToJsonString(), null) is EntityJson.NotConvertible))
                 errors.Add(new($"/search/where/{name}", "wrong-type", "Def_Err_Type", "A value of search.where is a value of the field, \"$user\" or null."));
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (E11): the titles a sub-label field shows for its values, by field: a choice's own choices and a status's workflow statuses (the model's flow <c>m.x</c>), in
+    /// <paramref name="culture"/>; other fields are not listed and show their value.
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type, IReadOnlyList<string> fields, string culture, CancellationToken ct)
+    {
+        var titles = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
+        foreach (var name in fields.Distinct(StringComparer.Ordinal))
+        {
+            if (type.Field(name) is not { } field) continue;
+            if (field.Type == "choice" && field.Choices is { } choices)
+                titles[name] = choices.GroupBy(c => c.Slug, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
+            else if (field.Type == "status" && type.IsModel)
+                titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", type.Key, "core", ct))?.PayloadJson, culture);
+        }
+        return titles;
+    }
+
+    /// <summary>SCRUM-1250 (E11): the sub-label of a hit: the shown text of each field's value (its title when <paramref name="titles"/> has one), the empty ones left out, joined by <see cref="SubLabelJoin"/>.</summary>
+    public static string SubLabelText(IReadOnlyList<string> fields, IReadOnlyList<object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> titles)
+    {
+        var parts = new List<string>();
+        for (var i = 0; i < fields.Count && i < values.Count; i++)
+        {
+            var shown = titles.TryGetValue(fields[i], out var byValue) ? RecordLookups.Labelled(values[i], byValue) : values[i];
+            if (EntityJson.Show(shown) is { Length: > 0 } text && !string.IsNullOrWhiteSpace(text)) parts.Add(text);
+        }
+        return string.Join(SubLabelJoin, parts);
     }
 
     /// <summary>The address of a hit: {id} replaced by the row id.</summary>
@@ -111,18 +171,24 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
                 filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
                 filter.Fixed(spec.Where, userName);
                 filter.Search(term, searched);
+                // SCRUM-1250 (E11): the project of the search narrows the rows by the field the search names (as the module providers did); without one the project is not used
+                if (projectId.HasValue && spec.Project is { } projectField && RecordFields.Of(type, projectField) is not null)
+                    filter.Add($"{RecordSql.Column(type, projectField)} = {filter.Param(projectId.Value)}");
                 string Shown(string? name) => name is null || hidden.Contains(name) ? "NULL" : RecordFields.Shown(type, name, culture);
                 var label = Shown(spec.Label ?? spec.Fields[0]);
-                var sub = Shown(spec.SubLabel);
+                var subs = new List<string?>();
+                if (spec.SubLabels is { } many) subs.AddRange(many); else subs.Add(spec.SubLabel);
+                var subNames = subs.Select((_, i) => "sub" + i.ToString(CultureInfo.InvariantCulture)).ToList();
                 var idColumn = RecordSql.Sys(type, "id");
-                var sql = $"SELECT TOP ({RecordSearch.MaxRowsPerType}) {idColumn}, {label}, {sub} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {idColumn} DESC;";
-                var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "label", "sub"], ct);
+                var sql = $"SELECT TOP ({RecordSearch.MaxRowsPerType}) {idColumn}, {label}, {string.Join(", ", subs.Select(Shown))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {idColumn} DESC;";
+                var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "label", .. subNames], ct);
                 var group = spec.Title?.Resolve(CultureInfo.CurrentUICulture);
+                var titles = spec.SubLabels is null ? null : await RecordSearch.SubLabelTitlesAsync(services, type, spec.SubLabels, culture, ct);
                 foreach (var row in rows)
                 {
                     var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
                     var text = EntityJson.Show(row["label"]);
-                    var subText = EntityJson.Show(row["sub"]);
+                    var subText = titles is null ? EntityJson.Show(row[subNames[0]]) : RecordSearch.SubLabelText(spec.SubLabels!, subNames.Select(n => row[n]).ToList(), titles);
                     var score = SearchScoring.ComputeWeightedScore(term, (text, 1.0), (subText, 0.6));
                     hits.Add(new GlobalSearchResultItemDto
                     {
