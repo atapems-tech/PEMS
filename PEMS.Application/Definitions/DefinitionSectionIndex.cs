@@ -35,8 +35,11 @@ public sealed class DefinitionSectionIndex
 
     public static DefinitionSectionIndex Empty { get; } = new(new(), new());
 
-    /// <summary>Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped.</summary>
-    public static DefinitionSectionIndex Build(IEnumerable<StoredContainer> rows)
+    /// <summary>
+    /// Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped. SCRUM-1250: <paramref name="ownRows"/> are published rows of their own that
+    /// keep winning over what a container gives (a module menu an administrator changed while it was still a row of its own): the index leaves those out.
+    /// </summary>
+    public static DefinitionSectionIndex Build(IEnumerable<StoredContainer> rows, IReadOnlySet<(string AppKey, string Kind, string Key)>? ownRows = null)
     {
         var held = new Dictionary<(string, string, string), HeldDefinition>();
         var containers = new HashSet<(string, string, string)>();
@@ -52,7 +55,7 @@ public sealed class DefinitionSectionIndex
             {
                 var appKey = d.AppKey ?? row.AppKey;
                 var id = (appKey, d.Kind, d.Key);
-                if (held.ContainsKey(id)) continue;
+                if (held.ContainsKey(id) || ownRows?.Contains(id) == true) continue;
                 var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), d.TitleJson ?? row.TitleJson);
                 held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, d.Own ? row.DescriptionJson : d.DescriptionJson);
             }

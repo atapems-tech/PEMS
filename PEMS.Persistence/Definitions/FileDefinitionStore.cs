@@ -164,7 +164,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
                 if (_ownership.OwnerOf(held.Kind) != DefinitionOwner.Files) { Bad(at, $"\"{held.Kind}\" is owned by {_ownership.OwnerOf(held.Kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind)."); continue; }
                 if (!_kinds.TryGetValue(held.Kind, out var heldKind)) { Bad(at, $"\"{held.Kind}\" is not a registered definition kind."); continue; }
                 if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes) { Bad(at, $"The payload is larger than {_limits.MaxPayloadBytes} bytes."); continue; }
-                foreach (var e in heldKind.Validate(held.PayloadJson, _limits)) Bad(at + e.Pointer, $"{held.Kind} '{held.Key}': {e.Message}");
+                foreach (var e in heldKind.Validate(held.PayloadJson, _limits)) Bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
                 given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? appKey, held.Version ?? version, held.PayloadJson, Hash(held.PayloadJson), held.TitleJson ?? root["title"]?.ToJsonString()),
                     held.Own ? description : held.DescriptionJson));
             }

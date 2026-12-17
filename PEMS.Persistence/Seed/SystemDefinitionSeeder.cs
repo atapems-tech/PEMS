@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
@@ -53,7 +54,40 @@ public static class SystemDefinitionSeeder
         if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
         foreach (var key in keptUnshipped) log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, or it still serves a definition): {Definition}.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
+        // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once at start, never a refusal to run
+        if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
+        {
+            try
+            {
+                foreach (var line in await StoredWarningsAsync(db, kinds, ct)) log.LogWarning("Stored definition: {Warning}", line);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.LogWarning(ex, "The stored definitions could not be checked for what nothing reads; the start goes on.");
+            }
+        }
         return result;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (N5, X2): the published rows of a kind no longer registered (nothing reads them; they are kept), and in every container an administrator changed or made what nothing reads
+    /// (<see cref="PEMS.Persistence.Services.DefinitionService.UnreadErrors"/>). The product's untouched containers are the shipped files, which are checked by the tests.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> StoredWarningsAsync(PEMS.Persistence.Context.PEMSDbContext db, IReadOnlyCollection<IDefinitionKind> kinds, CancellationToken ct = default)
+    {
+        var lines = new List<string>();
+        var known = kinds.Select(k => k.Key).Concat(DefinitionSections.ContainerKinds).ToHashSet(StringComparer.Ordinal);
+        var stored = await db.Definitions.AsNoTracking().Where(d => d.PublishedVersionId != null).Select(d => new { d.AppKey, d.Kind, d.Key }).ToListAsync(ct);
+        foreach (var d in stored.Where(d => !known.Contains(d.Kind)).OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal))
+            lines.Add($"{d.AppKey}:{d.Kind}:{d.Key} is of a kind no longer registered: it is kept, and nothing reads it.");
+        var containers = DefinitionSections.ContainerKinds.ToList();
+        var changed = await db.Definitions.AsNoTracking()
+            .Where(d => containers.Contains(d.Kind) && d.PublishedVersionId != null && (d.IsCustomized || d.Origin == PEMS.Domain.Entities.Definitions.DefinitionOrigin.Customer))
+            .Select(d => new { d.AppKey, d.Kind, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        foreach (var d in changed)
+            foreach (var e in PEMS.Persistence.Services.DefinitionService.UnreadErrors(d.Kind, d.PayloadJson))
+                lines.Add($"{d.AppKey}:{d.Kind}:{d.Key} {e.Pointer}: {e.Message}");
+        return lines;
     }
 
     /// <summary>

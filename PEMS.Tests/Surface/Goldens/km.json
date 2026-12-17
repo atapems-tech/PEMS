@@ -20393,6 +20393,9 @@
     "help-article": [
       "km-help"
     ],
+    "menu": [
+      "km-menu"
+    ],
     "module": [
       "km"
     ],

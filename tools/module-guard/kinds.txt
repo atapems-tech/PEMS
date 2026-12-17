@@ -2,8 +2,6 @@
 form
 page
 layout
-view
-theme
 data-source
 action
 route

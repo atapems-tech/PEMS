@@ -112,6 +112,26 @@ public sealed class RouteTableTests
         => Assert.Contains(Validate(payload), e => e.Pointer == pointer);
 
     [Fact]
+    public async Task A_row_marked_old_address_sends_to_another_old_address_of_the_site_with_the_values_and_the_query()
+    {
+        // SCRUM-1250 (N7): the moved warehouse controllers (WarehouseLegacyRedirects.cs before) as rows of a route definition
+        const string list = "{\"routes\":[{\"pattern\":\"Stock/{action}/{id}\",\"target\":\"/Store/Stock/{action}/{id}\",\"permanent\":true,\"oldAddress\":true}]}";
+        Assert.Empty(Validate(list));
+        Assert.Empty(Kind.References(list));   // an old address names no definition
+        var match = (await new RouteTable(new Store(("route", "legacy", list))).MatchAsync("/stock/Details/5", "?x=1"))!;
+        Assert.Equal(("/Store/Stock/Details/5?x=1", true), (match.Location, match.Permanent));
+    }
+
+    [Theory]
+    [InlineData("{\"pattern\":\"Old\",\"target\":\"/Store/X\"}", "/target")]                                     // an old address without oldAddress
+    [InlineData("{\"pattern\":\"Old\",\"target\":\"/p/x\",\"oldAddress\":true}", "/target")]                 // a host prefix is not an old address
+    [InlineData("{\"pattern\":\"Old\",\"target\":\"https://x.test/a\",\"oldAddress\":true}", "/target")]     // no other site
+    [InlineData("{\"pattern\":\"Old\",\"target\":\"/Store/X?y=1\",\"oldAddress\":true}", "/target")]         // no query of its own
+    [InlineData("{\"pattern\":\"Old\",\"target\":\"/Store/X\",\"oldAddress\":\"yes\"}", "/oldAddress")]     // true or false
+    public void A_bad_old_address_row_is_refused_with_the_pointer_of_the_problem(string payload, string pointer)
+        => Assert.Contains(Validate(payload), e => e.Pointer == pointer);
+
+    [Fact]
     public async Task An_old_address_that_follows_the_naming_rule_needs_no_route_and_a_route_row_wins()
     {
         var store = new Store(

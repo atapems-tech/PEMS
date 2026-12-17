@@ -35306,6 +35306,9 @@
     "help-article": [
       "corp-strategy-help"
     ],
+    "menu": [
+      "corp-strategy-menu"
+    ],
     "module": [
       "corp-strategy"
     ],

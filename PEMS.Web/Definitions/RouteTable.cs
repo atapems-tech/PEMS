@@ -22,16 +22,25 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1270 (design §4, one legacy redirect table): a target may also be the slug address of a model or module screen (<c>/survey/campaign/{id}</c>); a row may name <c>fromQuery</c>, query
 /// parameters that fill placeholders the pattern has not (<c>p/survey-campaign-details</c> with <c>?id=7</c> to <c>/survey/campaign/7</c>); and a pattern may be the old address of a page or form
 /// (<c>p/key</c>, <c>f/key</c>, <c>f/key/{id}</c>), asked by the page and form hosts only when that page or form no longer exists, so a row can never shadow a published one.
+/// SCRUM-1250 (N7): a row with <c>"oldAddress": true</c> sends to another old address of this site (<c>/Warehouse/Inventory/{action}</c>: a path of letters, digits and hyphens with placeholders,
+/// no reserved prefix), which the table or the naming rule resolves again; such a target names no definition.
 /// </summary>
 public sealed class RouteDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent", "fromQuery" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent", "fromQuery", "oldAddress" };
     private static readonly HashSet<string> ListAllowed = new(StringComparer.Ordinal) { "routes" };
     public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/Files/Download/"];
     private static readonly Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
 
     /// <summary>SCRUM-1270: the slug address of a model or module screen, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/{id}/edit</c>, <c>/m/s</c> (slugs or placeholders after the module).</summary>
     private static readonly Regex SlugAddress = new(@"^/[a-z](?:[a-z0-9]|-(?=[a-z0-9]))*(?:/(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*))+$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1250: an old address of this site as the target of a row with <c>oldAddress</c>: segments of letters, digits and hyphens, or placeholders.</summary>
+    private static readonly Regex OldAddress = new(@"^(?:/(?:[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]))*|\{[A-Za-z_][A-Za-z0-9_]*\}))+$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1250: true when <paramref name="target"/> is an old address of this site (see <see cref="OldAddress"/>) whose first segment is not a reserved prefix.</summary>
+    public static bool IsOldAddress(string target)
+        => OldAddress.IsMatch(target) && target.Split('/', 3)[1].ToLowerInvariant() is not ("api" or "hubs" or "p" or "f" or "a" or "d" or "x" or "files" or "lib" or "css" or "js" or "_framework");
 
     /// <summary>SCRUM-1270: a query parameter a row may read (<c>fromQuery</c>).</summary>
     private static readonly Regex QueryName = new("^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
@@ -77,9 +86,13 @@ public sealed class RouteDefinitionKind : IDefinitionKind
             var bad = PatternProblem(pattern, hostAddress: true);
             if (bad is not null) errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
         }
+        var oldAddress = root["oldAddress"] is JsonValue ov && ov.GetValueKind() == JsonValueKind.True;
+        if (root["oldAddress"] is { } oa && !(oa is JsonValue oav && oav.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/oldAddress", "wrong-type", "Def_Err_Type", "oldAddress is true or false."));
         if (string.IsNullOrWhiteSpace(target)) errors.Add(new(at + "/target", "required", "Def_Err_Required", "A route needs a target."));
-        else if (!HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal)) && !IsSlugAddress(target.Split('?', 2)[0]))
-            errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", "The target must start with /p/, /f/ or /d/ (a generic host), or be the slug address of a model or module screen (/module/model...)."));
+        else if (oldAddress ? !IsOldAddress(target) : !HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal)) && !IsSlugAddress(target.Split('?', 2)[0]))
+            errors.Add(new(at + "/target", "invalid-target", "Def_Err_Target", oldAddress
+                ? "With oldAddress the target is another old address of this site: /Name/... with letters, digits, hyphens and placeholders, no reserved prefix and no query."
+                : "The target must start with /p/, /f/ or /d/ (a generic host), or be the slug address of a model or module screen (/module/model...)."));
         else if (!string.IsNullOrWhiteSpace(pattern) && PatternProblem(pattern, hostAddress: true) is null)
         {
             var names = Parameters(pattern);
@@ -225,7 +238,8 @@ public sealed class RouteTable(IDefinitionStore store)
         {
             if (JsonNode.Parse(p.PayloadJson) is not JsonObject o || o["route"] is not JsonValue rv || rv.GetValueKind() != JsonValueKind.String) continue;
             var pattern = ((string)rv!).Trim('/');
-            if (pattern.Length == 0 || RouteDefinitionKind.PatternProblem(pattern) is not null || entries.Any(e => e.Pattern == pattern)) continue;
+            // SCRUM-1250: a row of a route definition wins over a page's route of the same pattern in any case (the template matcher ignores case), as the endpoint it replaced did
+            if (pattern.Length == 0 || RouteDefinitionKind.PatternProblem(pattern) is not null || entries.Any(e => string.Equals(e.Pattern, pattern, StringComparison.OrdinalIgnoreCase))) continue;
             entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), "/p/" + p.Key, false, p.Key));
         }
         // OrderBy is stable, so the rows of one route list keep their order
@@ -314,10 +328,12 @@ public sealed class RouteConvention
 
 public static class RouteTableExtensions
 {
-    /// <summary>Asks the route table for every GET that no endpoint answered; a match redirects to the generic host. Place it after routing and authentication, before the endpoints.</summary>
+    /// <summary>
+    /// Asks the route table for every GET (SCRUM-1250: and HEAD) that no endpoint answered; a match redirects to the generic host. Place it after routing and authentication, before the endpoints.
+    /// </summary>
     public static IApplicationBuilder UseRouteTable(this IApplicationBuilder app) => app.Use(async (context, next) =>
     {
-        if (context.GetEndpoint() is null && HttpMethods.IsGet(context.Request.Method) && context.Request.Path.HasValue && context.Request.Path.Value != "/")
+        if (context.GetEndpoint() is null && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) && context.Request.Path.HasValue && context.Request.Path.Value != "/")
         {
             var table = context.RequestServices.GetRequiredService<RouteTable>();
             var match = await table.MatchAsync(context.Request.Path.Value!, context.Request.QueryString.Value, ct: context.RequestAborted);

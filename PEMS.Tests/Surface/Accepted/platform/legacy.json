@@ -1,1 +1,296 @@
-[]
+[
+  {
+    "pointer": "/addresses/redirect ~1StoreRequisition",
+    "new": {
+      "declared": "/Warehouse/StoreRequisition",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1StoreRequisition~1{action}",
+    "new": {
+      "declared": "/Warehouse/StoreRequisition/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1StoreRequisition~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/StoreRequisition/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MaterialItem",
+    "new": {
+      "declared": "/Warehouse/MaterialItem",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MaterialItem~1{action}",
+    "new": {
+      "declared": "/Warehouse/MaterialItem/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MaterialItem~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/MaterialItem/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1IrnReceipt",
+    "new": {
+      "declared": "/Warehouse/IrnReceipt",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1IrnReceipt~1{action}",
+    "new": {
+      "declared": "/Warehouse/IrnReceipt/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1IrnReceipt~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/IrnReceipt/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1Inventory",
+    "new": {
+      "declared": "/Warehouse/Inventory",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1Inventory~1{action}",
+    "new": {
+      "declared": "/Warehouse/Inventory/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1Inventory~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/Inventory/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryTransaction",
+    "new": {
+      "declared": "/Warehouse/InventoryTransaction",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryTransaction~1{action}",
+    "new": {
+      "declared": "/Warehouse/InventoryTransaction/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryTransaction~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/InventoryTransaction/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryMasterData",
+    "new": {
+      "declared": "/Warehouse/InventoryMasterData",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryMasterData~1{action}",
+    "new": {
+      "declared": "/Warehouse/InventoryMasterData/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1InventoryMasterData~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/InventoryMasterData/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MrsImport",
+    "new": {
+      "declared": "/Warehouse/MrsImport",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MrsImport~1{action}",
+    "new": {
+      "declared": "/Warehouse/MrsImport/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/redirect ~1MrsImport~1{action}~1{id}",
+    "new": {
+      "declared": "/Warehouse/MrsImport/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport/1/1"
+    },
+    "reason": "The seven old warehouse addresses (WarehouseLegacyRedirects.cs, endpoints the surface did not list) are rows of the shipped route definition now: the same GET and HEAD permanent redirect to the warehouse area, query kept, open without sign-in, same targets.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  }
+]

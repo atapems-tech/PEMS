@@ -38,6 +38,9 @@
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "definition-studio-menu"
+    ],
     "module": [
       "definition-studio"
     ],

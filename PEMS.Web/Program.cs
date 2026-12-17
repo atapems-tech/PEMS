@@ -5,7 +5,6 @@ using PEMS.Application.Interfaces;
 
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Web.Routing;
 using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 
@@ -1182,9 +1181,6 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
     Authorization = new[] { new HangfireDashboardAuthFilter() }
 });
 
-
-// آدرس‌های قدیمی انبار/مواد → Area «Warehouse» (باید قبل از Routeهای کنترلری ثبت شود)
-app.MapWarehouseLegacyRedirects();
 
 app.MapControllerRoute(
     name: "areas",

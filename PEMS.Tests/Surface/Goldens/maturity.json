@@ -4420,6 +4420,9 @@
     "data-source": [
       "maturity.row.level-mix"
     ],
+    "menu": [
+      "maturity-menu"
+    ],
     "model": [
       "maturity.assessment",
       "maturity.criterion",

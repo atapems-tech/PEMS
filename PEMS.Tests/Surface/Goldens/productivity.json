@@ -52862,6 +52862,9 @@
     "help-article": [
       "productivity-help"
     ],
+    "menu": [
+      "productivity-menu"
+    ],
     "model": [
       "productivity.adherence",
       "productivity.assessment",

@@ -5,7 +5,7 @@ Owner decision 2026-12-14: a mechanical move only. No payload, address, permissi
 container, its payload unchanged inside its section, keyed by its old key. Spec: docs/guidelines/14-four-kinds-structure.md.
 
     python tools/unify/convert.py --check               # the checks that hold forever, on the containers on disk: every old key held once
-                                                        # across the containers, sections valid, menus as ModuleMenus.Data.cs, the size guard
+                                                        # across the containers, sections valid, the module menus well formed, the size guard
     python tools/unify/convert.py --source-ref <ref>    # the one-shot conversion (history): convert the old files as they were at a git
                                                         # revision (tools/unify/source-ref.txt), self-check, write the containers
     python tools/unify/test_convert.py                  # the self-test
@@ -35,7 +35,7 @@ SOURCE_REF_FILE = HERE / "source-ref.txt"
 PLACEMENTS_FILE = HERE / "placements.json"
 AREAS_FILE = HERE / "areas.json"
 EXCEPTIONS_FILE = HERE / "exceptions.md"
-MENUS_FILE = "PEMS.Application/Definitions/ModuleMenus.Data.cs"
+MENUS_FILE = "PEMS.Application/Definitions/ModuleMenus.Data.cs"   # the one-shot conversion's source of the menus (read at --source-ref; deleted by SCRUM-1250)
 MAX_BYTES = 1_048_576   # the store refuses a larger file (DefinitionLimits.MaxPayloadBytes, FileDefinitionStore; tools/module-guard)
 MAX_SHARE = 0.70        # SCRUM-1316: a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
 
@@ -70,10 +70,11 @@ HEAD_MAP = {
     "model": {"titleField": ("model", "titleField"), "legacy": ("model", "legacy"), "workflow": ("model", "workflow"),
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
-              "adopt": ("storage", "adopt")},   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
+              "adopt": ("storage", "adopt"),   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
+              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None)},   # SCRUM-1250 (N4)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
-                 "transitions": ("transitions", None), "legacy": ("legacy", None)},
+                 "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None)},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
     "module": {"enabled": ("module", "enabled"), "order": ("module", "order")},
 }
@@ -739,14 +740,47 @@ def oversize(files: dict[str, bytes]) -> list[str]:
 
 def load_inputs(source_ref: str | None) -> tuple[dict, dict]:
     files = read_ref(source_ref) if source_ref else read_tree(ROOT)
-    menus_text = git("show", f"{source_ref}:{MENUS_FILE}") if source_ref else (ROOT / MENUS_FILE).read_text(encoding="utf-8")
-    return parse_docs(files), read_menus(menus_text)
+    if source_ref:
+        menus_text = git("show", f"{source_ref}:{MENUS_FILE}")
+    else:   # SCRUM-1250: the menus live in the module containers now; the working tree has no menu file
+        menus_text = (ROOT / MENUS_FILE).read_text(encoding="utf-8") if (ROOT / MENUS_FILE).exists() else ""
+    return parse_docs(files), (read_menus(menus_text) if menus_text else {})
 
 
-def check_containers(files: dict[str, str], menus: dict[str, dict]) -> list[str]:
+# SCRUM-1250 (N1): a module's menu section is the source of its sidebar section (MenuSection.cs reads it); these are the properties it reads
+MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "linkSuffix", "items"}
+MENU_ITEM_PROPS = {"key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers",
+                   "activeArea", "hidden"}
+
+
+def menu_problems(path: str, menu, pages: set[str]) -> list[str]:
+    """SCRUM-1250 (N1): what is wrong with the menu section of a module container: a property nothing reads, an item that is not an object, a link
+    without a title whose page no container holds (the sidebar would lose it), a key used twice. An item without a title that names no page is left
+    out of the sidebar, as the menus written in code did."""
+    if not isinstance(menu, dict):
+        return [f"{path}: the menu is not an object"]
+    out = [f"{path}: menu.{p} is not a property of a module menu" for p in menu if p not in MENU_SECTION_PROPS]
+    keys = set()
+    for i, item in enumerate(menu.get("items") or []):
+        if not isinstance(item, dict):
+            out.append(f"{path}: menu.items[{i}] is not an object")
+            continue
+        out += [f"{path}: menu.items[{i}].{p} is not a property of a menu item" for p in item if p not in MENU_ITEM_PROPS]
+        page = item.get("page")
+        if "title" not in item and "titleKey" not in item and isinstance(page, str) and page not in pages:
+            out.append(f"{path}: menu.items[{i}] has no title and no published page to take it from")   # an item with neither is left out, as before
+        key = item.get("key") or (page + (menu.get("linkSuffix") or "") if isinstance(page, str) else None)
+        if key in keys:
+            out.append(f"{path}: menu.items[{i}] uses the key {key} twice")
+        keys.add(key)
+    return out
+
+
+def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None) -> list[str]:
     """SCRUM-1318 (W0-3): the checks that hold however the containers are edited, on the container files (path relative to the definitions folder
     -> text): each file is a container of the four kinds at its path, with known sections; each old (kind, key) is held by exactly one container
-    (by unpack, the self-check's own rule); each module menu is the one ModuleMenus.Data.cs writes; no file is over the size guard."""
+    (by unpack, the self-check's own rule); each module menu is well formed (SCRUM-1250: the menu section is its source now; a menu given in
+    `menus` is compared too, as the one-shot conversion did); no file is over the size guard."""
     problems, held = [], defaultdict(list)
     for path, text in sorted(files.items()):
         try:
@@ -781,7 +815,16 @@ def check_containers(files: dict[str, str], menus: dict[str, dict]) -> list[str]
     for (kind, key), paths in sorted(held.items()):
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")
-    for module, menu in sorted(menus.items()):
+    pages = {key for (kind, key) in held if kind == "page"}
+    for path, text in sorted(files.items()):
+        if path.startswith("module/"):
+            try:
+                menu = json.loads(text).get("payload", {}).get("menu")
+            except (json.JSONDecodeError, AttributeError):
+                continue
+            if menu is not None:
+                problems += menu_problems(path, menu, pages)
+    for module, menu in sorted((menus or {}).items()):
         path = f"module/core/{module}.json"
         try:
             ok = path in files and json.loads(files[path])["payload"].get("menu") == menu
@@ -805,13 +848,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     if a.check:
-        try:
-            menus = read_menus((ROOT / MENUS_FILE).read_text(encoding="utf-8"))
-        except ConvertError as ex:
-            print(f"convert: {ex}", file=sys.stderr)
-            return 2
         files = read_containers(ROOT)
-        problems = check_containers(files, menus)
+        problems = check_containers(files)   # SCRUM-1250: the menus are checked as they are in the module containers
         for p in problems:
             print("PROBLEM " + p)
         print(f"{len(files)} containers checked, {len(problems)} problems")

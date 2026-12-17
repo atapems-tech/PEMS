@@ -13,7 +13,16 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
 {
     /// <summary>True for the container's own head, false for an old definition it holds.</summary>
     public bool Own => Pointer.Length == 0;
+
+    /// <summary>The place in the container of a pointer into this definition's document (a module menu is written in another shape, so its pointers are translated: <see cref="MenuSection"/>).</summary>
+    public string At(string pointer) => MenuSection.Holds(this) ? Pointer + MenuSection.ToSection(pointer) : Pointer + pointer;
+
+    /// <summary>The reverse of <see cref="At"/>: the pointer into this definition's document of a place in the container at or under <see cref="Pointer"/>.</summary>
+    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(place[Pointer.Length..]) : place[Pointer.Length..];
 }
+
+/// <summary>SCRUM-1250 (N5): a place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read one.</summary>
+public sealed record UnreadPlace(string Pointer, string Name, bool Section);
 
 /// <summary>What <see cref="DefinitionSections.Expand"/> found in one container: the definitions it gives, and what is wrong with its sections.</summary>
 public sealed record SectionedContainer(string Kind, string Key, IReadOnlyList<SectionedDefinition> Definitions, IReadOnlyList<DefinitionFieldError> Problems);
@@ -23,7 +32,8 @@ public sealed record SectionedContainer(string Kind, string Key, IReadOnlyList<S
 /// <c>flow</c>, <c>screen</c> or <c>module</c>, whose <c>payload</c> is a set of named sections. This is the one place that reads them, pure (no I/O), by the converter's own rule
 /// (its <c>unpack</c>): a container gives (a) the old definitions its member sections hold, each keyed by its old key with its document unchanged (<see cref="Contained"/>), and
 /// (b) its head: the old document it was made from, given back from the sections by <c>origin</c> (<c>kind</c>, <c>key</c>, <c>props</c>) and the mapping table <see cref="Heads"/>
-/// (a model, a record type under its old key, a workflow, a screen, a module), which the engines already read. Every section is optional: a missing one is the default. Nothing is
+/// (a model, a record type under its old key, a workflow, a screen, a module), which the engines already read, and (c) for a module its <c>menu</c> section as the menu definition
+/// <c>{module}-menu</c> (<see cref="MenuSection"/>). Every section is optional: a missing one is the default. Nothing is
 /// improved here: the move is mechanical, so every old address (/p, /f, /d, /a, menus, grants, history by kind and key) keeps working.
 /// </summary>
 public static class DefinitionSections
@@ -61,9 +71,10 @@ public static class DefinitionSections
                 ("search", "search", null)),
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"), ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights"),
-                ("adopt", "storage", "adopt")),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
+                ("adopt", "storage", "adopt"),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
+                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null)),
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null)),
+                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null)),
             ["screen"] = null,
             ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order")),
         };
@@ -114,6 +125,7 @@ public static class DefinitionSections
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
+        if (kind == Module && MenuSection.Read(key, payload, problems) is { } menu) found.Add(menu);
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
@@ -247,6 +259,7 @@ public static class DefinitionSections
     /// </summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
+        if (MenuSection.Holds(held)) return MenuSection.Replace(held, payload, flat);
         if (!held.Own)
         {
             var parts = held.Pointer.Split('/');   // "", section, old key, "payload"
@@ -308,6 +321,87 @@ public static class DefinitionSections
         if (Locate(containerKind, containerKey, payload, kind, key) is not { } held) return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
         if (JsonNode.Parse(held.PayloadJson) is not JsonObject flat) return $"The {kind} '{key}' is not a JSON object.";
         return change(flat) ?? Replace(containerKind, payload, held, flat);
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (N5): the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section reads
+    /// (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside a section that is read (<c>Section</c> false;
+    /// in the head section, a section read property by property, the module's <c>menu</c> and its items, the module's <c>contents</c>). A place whose value is the same in
+    /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the converter's list of the module's
+    /// models, flows and screens (chapter 14): kept, only its shape is asked.
+    /// </summary>
+    public static IReadOnlyList<UnreadPlace> Unread(string kind, JsonObject payload, JsonObject? published = null)
+    {
+        var found = new List<UnreadPlace>();
+        if (!IsContainerKind(kind) || !IsSectioned(kind, payload)) return found;
+        var oldKind = DefaultOrigin[kind];
+        if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
+        {
+            if (originNode is not JsonObject origin || Str(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
+            oldKind = k;
+        }
+        var rows = oldKind == "page" ? null : Heads[oldKind];
+        var whole = rows?.Values.Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
+        var parts = rows is null ? new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
+            : rows.Values.Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        void Unknown(JsonNode? node, string section, IEnumerable<string> path, IReadOnlySet<string> allowed, string place)
+        {
+            if (node is not JsonObject o) return;
+            foreach (var (prop, inner) in o)
+                if (inner is not null && !allowed.Contains(prop) && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
+        }
+        foreach (var (name, value) in payload)
+        {
+            if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
+            var at = "/" + Escape(name);
+            if (kind == Module && name == MenuSection.Name)
+            {
+                Unknown(value, name, [], MenuSection.SectionProperties, at);
+                if (value?["items"] is JsonArray items)
+                    for (var i = 0; i < items.Count; i++) Unknown(items[i], name, ["items", i.ToString(System.Globalization.CultureInfo.InvariantCulture)], MenuSection.ItemProperties, $"{at}/items/{i}");
+                continue;
+            }
+            if (kind == Module && name == "contents") { Unknown(value, name, [], ContentsLists, at); continue; }
+            if (name == kind)
+            {
+                // the head section: the converter's own properties, then what the head's old kind reads (a screen: everything; a screen headed by a page: nothing more)
+                if (oldKind == "screen") continue;
+                var known = new HashSet<string>(HeadOwn, StringComparer.Ordinal);
+                if (parts.TryGetValue(name, out var read)) known.UnionWith(read);
+                if (oldKind == "record-type") known.Add("legacy");   // a record type's model.legacy is the converter's
+                Unknown(value, name, [], known, at);
+                continue;
+            }
+            if (whole.Contains(name)) continue;
+            if (parts.TryGetValue(name, out var props)) { Unknown(value, name, [], props, at); continue; }
+            if (!SameAt(published, [name], value)) found.Add(new(at, name, true));
+        }
+        return found;
+    }
+
+    // the lists the module's contents section holds (chapter 14)
+    private static readonly HashSet<string> ContentsLists = new(StringComparer.Ordinal) { "models", "flows", "screens" };
+
+    private static bool Filled(JsonNode? value) => value switch
+    {
+        null => false,
+        JsonObject o => o.Count > 0,
+        JsonArray a => a.Count > 0,
+        _ => true,
+    };
+
+    private static bool SameAt(JsonNode? root, IReadOnlyList<string> path, JsonNode? value)
+    {
+        var node = root;
+        foreach (var step in path)
+            node = node switch
+            {
+                JsonObject o => o[step],
+                JsonArray a when int.TryParse(step, out var i) && i >= 0 && i < a.Count => a[i],
+                _ => null,
+            };
+        return node is not null && JsonNode.DeepEquals(node, value);
     }
 
     private static string Unescape(string key) => key.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);

@@ -1,6 +1,5 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.PartCatalogue;
-using PEMS.Web.Routing;
 
 namespace PEMS.Tests.PartCatalogue;
 
@@ -307,17 +306,47 @@ public class PartCatalogueRulesAndRoutingTests
 
     // ------------------------------------------------------------------ Legacy redirects
 
+    // SCRUM-1250 (N7): the seven old warehouse addresses are rows of the shipped route definition legacy-redirects (oldAddress, permanent), no longer an endpoint in code
+
     [Theory]
-    [InlineData("StoreRequisition", null, null, "", "/Warehouse/StoreRequisition")]
-    [InlineData("StoreRequisition", "Details", "5", "?x=1", "/Warehouse/StoreRequisition/Details/5?x=1")]
-    [InlineData("MaterialItem", "Edit", "a b", "", "/Warehouse/MaterialItem/Edit/a%20b")]
-    public void LegacyWarehouseUrls_MapToTheWarehouseArea(string controller, string? action, string? id, string query, string expected) =>
-        Assert.Equal(expected, WarehouseLegacyRedirects.BuildTarget(controller, action, id, query));
+    [InlineData("/StoreRequisition", "", "/Warehouse/StoreRequisition")]
+    [InlineData("/StoreRequisition/Details/5", "?x=1", "/Warehouse/StoreRequisition/Details/5?x=1")]
+    [InlineData("/MaterialItem/Edit/a%20b", "", "/Warehouse/MaterialItem/Edit/a%20b")]
+    [InlineData("/storerequisition/index", "", "/Warehouse/StoreRequisition/index")]
+    public async Task LegacyWarehouseUrls_MapToTheWarehouseArea(string path, string query, string expected)
+    {
+        var table = new PEMS.Web.Definitions.RouteTable(ShippedStore());
+        var match = await table.MatchAsync(Uri.UnescapeDataString(path), query);
+        Assert.NotNull(match);
+        Assert.Equal(expected, match!.Location);
+        Assert.True(match.Permanent);
+    }
 
     [Fact]
     public void LegacyRedirects_CoverAllMovedControllers_AndNotPartCatalogue()
     {
-        Assert.Equal(7, WarehouseLegacyRedirects.Controllers.Length);
-        Assert.DoesNotContain("PartCatalogueRequest", WarehouseLegacyRedirects.Controllers);
+        string[] moved = ["StoreRequisition", "MaterialItem", "IrnReceipt", "Inventory", "InventoryTransaction", "InventoryMasterData", "MrsImport"];
+        var rows = PEMS.Tests.Definitions.ShippedRouteTable.Rows().Where(r => r["oldAddress"]?.GetValue<bool>() == true).ToList();
+        foreach (var name in moved)
+            foreach (var (pattern, target) in new[] { (name, "/Warehouse/" + name), (name + "/{action}", $"/Warehouse/{name}/{{action}}"), (name + "/{action}/{id}", $"/Warehouse/{name}/{{action}}/{{id}}") })
+                Assert.Contains(rows, r => (string?)r["pattern"] == pattern && (string?)r["target"] == target && r["permanent"]?.GetValue<bool>() == true);
+        Assert.Equal(21, rows.Count(r => moved.Contains(((string?)r["pattern"])?.Split('/')[0] ?? "")));
+        Assert.DoesNotContain(rows, r => ((string?)r["pattern"])!.StartsWith("PartCatalogueRequest", StringComparison.Ordinal));
+    }
+
+    /// <summary>The shipped definitions as the route table reads them (the same reader as the shipped route tests).</summary>
+    private static PEMS.Application.Definitions.IDefinitionStore ShippedStore() => new ShippedOnly();
+
+    private sealed class ShippedOnly : PEMS.Application.Definitions.IDefinitionStore
+    {
+        public Task<PEMS.Application.Definitions.PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(List(kind).FirstOrDefault(d => d.Key == key));
+
+        public Task<IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(List(kind));
+
+        private static IReadOnlyList<PEMS.Application.Definitions.PublishedDefinition> List(string kind)
+            => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, PEMS.Tests.TestSupport.ShippedDefinitions.Copy)
+                .Select(f => new PEMS.Application.Definitions.PublishedDefinition(kind, f.Key, "core", 1, f.Envelope["payload"]!.ToJsonString(), f.Key)).ToList();
     }
 }

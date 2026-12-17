@@ -58,15 +58,23 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
     public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data", "help-article" };
 
+    /// <summary>
+    /// SCRUM-1250 (X1): the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model (the
+    /// derived section of its module) and a page (the title of a link that names none).
+    /// </summary>
+    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu", PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, "page" };
+
     public async Task ChangedAsync(IReadOnlyList<PEMS.Application.Definitions.ChangedDefinition> changed, string actor, CancellationToken ct = default)
     {
         if (PEMS.Application.Definitions.DefinitionPublishScope.Current is not null) return;
-        var menus = changed.Where(c => c.Kind == "menu").Select(c => c.Key).ToList();
+        var menus = changed.Where(c => SidebarKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
         if (menus.Count > 0)
-            await FollowAsync("menu " + string.Join(", ", menus), async services =>
+            await FollowAsync(string.Join(", ", menus), async services =>
             {
+                // a module switched on or off changes which menus are hidden: the switch is read again first
+                if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind)) services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
                 var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
-                log?.LogInformation("Menu {Key} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
+                log?.LogInformation("{Definitions} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
             });
         var data = changed.Where(c => ApplierKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
         var names = string.Join(", ", data);
