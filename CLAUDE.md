@@ -15,4 +15,4 @@ For editing, viewing or selecting HTML elements, styles or the visual editor, us
 
 ## Module tasks: plan check first (SCRUM-1250)
 
-Before coding a module task, run `python tools/module-guard/plan_check.py <plan>` (a plan file, or the module key); follow its pattern; if it says engine extension, extend the engine generically; never add module C#. Before pushing, `python tools/module-guard/module_code.py --explain`.
+Before coding a module task, run `python tools/module-guard/plan_check.py <plan>` (a plan file, or the module key); follow its pattern; if it says engine extension, extend the engine generically; never add module C#. Before pushing, `python tools/module-guard/module_code.py --explain`. A red `module-code-lock` is merged only after the owner's explicit yes in chat for that pull request (guideline 10 section 4a: no admin account is used, so GitHub approvals cannot be given).
