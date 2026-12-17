@@ -136,7 +136,7 @@ public sealed class ModelAdoptionSqlTests
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
             var row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
             Assert.Equal((kpiKey, 12.5m, true, "tester"), (row.KpiKey, row.TargetValue, row.IsActive, row.CreatedBy));   // active and stamped by the engine
-            Assert.True(row.CreatedDate > DateTime.UtcNow.AddHours(-1) && row.CreatedDate < DateTime.UtcNow.AddHours(1));
+            Assert.InRange((DateTime.Now - row.CreatedDate).TotalMinutes, -1, 5);   // SCRUM-1250: local time, as the entity's own services stamp it
             Assert.Null(row.ModifiedDate);
 
             var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15" }, "en", ["Tester"], "tester",
@@ -144,11 +144,23 @@ public sealed class ModelAdoptionSqlTests
             Assert.True(updated.Ok);
             row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
             Assert.Equal((15m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
-            Assert.NotNull(row.ModifiedDate);
+            Assert.InRange((DateTime.Now - row.ModifiedDate!.Value).TotalMinutes, -1, 5);
+
+            // SCRUM-1250: the audit rows carry the entity's name and its property names, so they continue its old history
+            var entityKey = id.Value.ToString(CultureInfo.InvariantCulture);
+            var audit = await db.AuditLogs.AsNoTracking().Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == entityKey).OrderBy(a => a.AuditLogId).ToListAsync();
+            Assert.Equal([("Insert", "tester"), ("Update", "tester")], audit.Select(a => (a.Action, a.UserName!)));
+            Assert.StartsWith("TargetValue: 12.5000 -> 15 | ModifiedDate: null -> ", audit[1].ChangedFieldsSummary, StringComparison.Ordinal);
+            Assert.EndsWith("ModifiedBy: null -> tester", audit[1].ChangedFieldsSummary, StringComparison.Ordinal);
         }
         finally
         {
-            if (id is int made) await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
+            if (id is int made)
+            {
+                await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
+                var madeKey = made.ToString(CultureInfo.InvariantCulture);
+                await db.AuditLogs.Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == madeKey).ExecuteDeleteAsync();
+            }
         }
     }
 

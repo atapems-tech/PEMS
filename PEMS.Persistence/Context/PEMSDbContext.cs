@@ -679,8 +679,9 @@ public class PEMSDbContext
     }
 
 
-    private static readonly HashSet<string> NeverAuditedProperties = new(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
-    private static readonly HashSet<string> MaskedAuditProperties = new(StringComparer.Ordinal) { "PasswordHash" };
+    // SCRUM-1250: public, the record engine (RecordAudit) leaves out and masks the same properties in its audit rows
+    public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
+    public static readonly IReadOnlySet<string> MaskedAuditProperties = new HashSet<string>(StringComparer.Ordinal) { "PasswordHash" };
     private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment", "RolePermissionGrant", "ApplicationRole" };
 
     private List<PendingAudit> PrepareAuditEntries()

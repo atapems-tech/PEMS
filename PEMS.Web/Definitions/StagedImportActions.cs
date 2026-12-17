@@ -416,7 +416,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                 ["groupKey"] = options.GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } g ? Cut(EntityJson.Show(RecordValues.Shown(g)), 200) : null,
                 ["resolvedJson"] = StagedImportCommit.ResolvedJson(row, splitField),
             };
-            await RecordCreateAction.InsertAsync(db, rowType, stagedRow, invocation.UserName, ct);
+            await RecordCreateAction.InsertAsync(db, rowType, stagedRow, invocation.UserName, ct, audit: false);   // SCRUM-1250: a staged line is a working copy; its batch and the record it writes are audited
         }
 
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal)
@@ -772,9 +772,12 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                                 $"SELECT COUNT(*) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL AND ([Decision] IS NULL OR [Decision] <> 'Rejected');",
                                 [batchId], ct) ?? 0, CultureInfo.InvariantCulture)
                             : 0;
-                        await RecordDb.ExecuteAsync(db,
-                            $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = @p0, [CommittedRows] = ISNULL([CommittedRows], 0) + @p1, [CreatedRows] = ISNULL([CreatedRows], 0) + @p2, [UpdatedRows] = ISNULL([UpdatedRows], 0) + @p3, [SkippedRows] = ISNULL([SkippedRows], 0) + @p4, [CommittedBy] = @p5, [CommittedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p5 WHERE [Id] = @p6;",
-                            [pending > 0 ? StagedImportCommit.InReview : "Committed", total.Created + total.Updated, total.Created, total.Updated, total.Skipped + total.Refused, user, batchId], ct);
+                        var batchType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.BatchRecordType, ct))!;   // the actions refuse without it
+                        await RecordAudit.UpdateAsync(db, batchType,
+                            "[Status] = @p0, [CommittedRows] = ISNULL([CommittedRows], 0) + @p1, [CreatedRows] = ISNULL([CreatedRows], 0) + @p2, [UpdatedRows] = ISNULL([UpdatedRows], 0) + @p3, [SkippedRows] = ISNULL([SkippedRows], 0) + @p4, [CommittedBy] = @p5, [CommittedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p5", "[Id] = @p6",
+                            [pending > 0 ? StagedImportCommit.InReview : "Committed", total.Created + total.Updated, total.Created, total.Updated, total.Skipped + total.Refused, user, batchId],
+                            new[] { "status", "committedRows", "createdRows", "updatedRows", "skippedRows", "committedBy", "committedAt" }.ToDictionary(n => n, _ => (object?)RecordAudit.AsStored, StringComparer.Ordinal),
+                            user, ct);   // SCRUM-1250: with its audit row
                         break;
                     case StagedImportCommit.Steps.Commit:
                         commit = true;
@@ -932,9 +935,8 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IAc
         if (string.Equals(batch.GetValueOrDefault("status") as string, StagedImportCommit.InReview, StringComparison.OrdinalIgnoreCase))
             return ActionOutcome.Refused(Msg("Some rows of this batch are committed, so it cannot be discarded. Reject the rows that are left.", "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."));
 
-        await RecordDb.ExecuteAsync(db,
-            $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = 'Discarded', [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 WHERE [Id] = @p1;",
-            [invocation.UserName, batchId], ct);
+        await RecordAudit.UpdateAsync(db, batchType, "[Status] = 'Discarded', [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0", "[Id] = @p1",
+            [invocation.UserName, batchId], new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = "Discarded" }, invocation.UserName, ct);
 
         var redirect = EntityJson.Str(p["redirect"])?.Replace("{id}", batchId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         return ActionOutcome.Done(Msg("Import batch discarded.", "دسته‌ی ایمپورت لغو شد."), redirect, new Dictionary<string, string?> { ["id"] = batchId.ToString(CultureInfo.InvariantCulture) });
@@ -1026,9 +1028,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : IAct
             parameters, ct);
         if (string.Equals(status, StagedImportCommit.InReview, StringComparison.OrdinalIgnoreCase)
             && Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {rowTable} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL AND ([Decision] IS NULL OR [Decision] <> 'Rejected');", [batchId], ct) ?? 0, CultureInfo.InvariantCulture) == 0)
-            await RecordDb.ExecuteAsync(db,
-                $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = 'Committed', [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 WHERE [Id] = @p1;",
-                [invocation.UserName, batchId], ct);
+            await RecordAudit.UpdateAsync(db, (await registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!, "[Status] = 'Committed', [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0", "[Id] = @p1",
+                [invocation.UserName, batchId], new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = "Committed" }, invocation.UserName, ct);
 
         var redirect = EntityJson.Str(p["redirect"])?.Replace("{id}", batchId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         return ActionOutcome.Done(Msg($"{count} rows rejected.", $"{count} ردیف رد شد."), redirect, new Dictionary<string, string?>

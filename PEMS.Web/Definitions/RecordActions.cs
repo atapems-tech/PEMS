@@ -182,7 +182,8 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom.
     /// SCRUM-1302 (E1-A5): a forwarder into <see cref="RecordWrites.InsertAsync"/>, kept with its signature for the callers outside the record actions (the flow effect, the staged import).
     /// </summary>
-    internal static Task InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct) => RecordWrites.InsertAsync(db, type, row, userName, ct);
+    internal static Task InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct, bool audit = true)
+        => RecordWrites.InsertAsync(db, type, row, userName, ct, audit: audit);
 }
 
 /// <summary>
@@ -411,7 +412,8 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")} WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);   // SCRUM-1323 (G-WA)
+            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
+                new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, invocation.UserName, ct);
             await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
             return ActionOutcome.Done();
         }
@@ -422,7 +424,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key))
                 if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;", [id], ct), CultureInfo.InvariantCulture) == 1)
                     return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
-        try { await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct); }
+        try { await RecordAudit.DeleteAsync(db, type, id, invocation.UserName, ct); }
         catch (DbException) { return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود.")); }
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
         return ActionOutcome.Done();
@@ -451,7 +453,8 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")} WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);   // SCRUM-1323 (G-WA)
+        await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
+            new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35: a where on the toggled field changes the total
         return ActionOutcome.Done();
     }

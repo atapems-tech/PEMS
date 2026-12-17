@@ -88,7 +88,8 @@ public static class RecordReferenceDataApplier
                             problems.Add($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)}).");
                             break;
                         case RowAction.Retire:
-                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")} WHERE {RecordSql.Column(type, key)} = @p0;", [KeyValue(type, key, step.Key)], ct);
+                            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")}", $"{RecordSql.Column(type, key)} = @p0", [KeyValue(type, key, step.Key)],
+                                new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, "system", ct);
                             retired++;
                             break;
                     }
@@ -168,20 +169,23 @@ public static class RecordReferenceDataApplier
             columns.Add(RecordSql.Column(type, name));
             values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
         }
-        await RecordDb.ExecuteAsync(db, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) VALUES ({string.Join(", ", values)});", parameters, ct);
+        await RecordAudit.InsertAsync(db, type, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Sys(type, "id")} VALUES ({string.Join(", ", values)});",
+            parameters, ["id"], "system", ct);
     }
 
     private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
         var parameters = new List<object?> { KeyValue(type, keyName, row.Key) };
         var sets = new List<string>();
+        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // SCRUM-1323 (G-WA): an adopted table may have no stamp columns
         foreach (var (name, text) in row.Values)
         {
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
+            changes[name] = parameters[^1];
         }
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Column(type, keyName)} = @p0;", parameters, ct);
+        await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, keyName)} = @p0", parameters, changes, "system", ct);
     }
 
     /// <summary>

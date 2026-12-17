@@ -397,7 +397,8 @@ public static class ModelFlows
             // the old AutoSkip: a history row with the reason and no actor, then the skip transition's move and effects
             await WriteHistoryAsync(db, type, Id, skip.Slug, status.Slug, skip.To, "auto-skip: " + reason, null, null, null, ct);
             var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // SCRUM-1323 (G-WA): as the table stores it
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {skipColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [skipStored, Id], ct);
+            await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [skipStored, Id],   // SCRUM-1250: with its audit row
+                new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
             row[statusField.Name] = skip.To;
             foreach (var effect in skip.Effects)
                 if (await RunEffectAsync(services, db, type, Id, row, statusField, skip, status.Slug, effect, invocation, ct) is { } refused) return refused;
@@ -609,8 +610,8 @@ public static class ModelFlows
         var parameters = new List<object?> { storedTo, invocation.UserName, id };
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
-        var moved = await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {statusColumn} = @p0{ModelAdoptions.Stamp(type, "@p1")} " +
-            $"WHERE {RecordSql.Sys(type, "id")} = @p2 AND {still};", parameters, ct);
+        var moved = await RecordAudit.UpdateAsync(db, type, $"{statusColumn} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2 AND {still}", parameters,   // SCRUM-1250: with its audit row
+            new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = transition.To }, invocation.UserName, ct);
         if (moved == 0) return ActionOutcome.Refused(Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
         var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
         row[field.Name] = transition.To;
