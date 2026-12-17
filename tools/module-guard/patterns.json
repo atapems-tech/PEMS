@@ -1,0 +1,177 @@
+{
+  "about": "SCRUM-1250: the pattern-based way to meet a need without module C#. Read by module_code.py (every refusal teaches one row) and plan_check.py (every planned need gets one row). Sources: guideline 10 sections 0, 0.2a and 2, guideline 14 sections 2 to 5, the engine registry (PEMS.Web/Definitions/EngineRegistrations*.cs, handler and provider keys). Edit the data here, not the scripts. 'needs': words of a need (lower case, singular). 'use': the engine input to fill. 'engine': the engine file to extend when the input is missing. 'example': a shipped definition or engine file.",
+  "patterns": [
+    {
+      "id": "flow",
+      "title": "approval, status or life-cycle logic",
+      "needs": ["approve", "approval", "reject", "status", "stage", "transition", "workflow", "flow", "submit", "close", "reopen", "cancel", "review", "sign", "confirm", "vote", "assess", "assessment", "implement", "implementation", "complete", "completed", "mark", "return", "escalate", "release", "accept", "verify", "hold", "lifecycle", "state", "decide", "authorize", "authority", "approver", "start", "begin", "finish", "block", "prevent", "archive"],
+      "use": "the model's flow: statuses, transitions (from, to, roles, condition, guards, check), actors (responsible, votes), timers, effects (set-field, create-record, update-records, clone-record, notify)",
+      "engine": "PEMS.Web/Definitions/ModelWorkflowRuntime.cs",
+      "solution": "write the life cycle as the flow of the model: one status per state, one transition per button, who may press it in roles or actors, the rule in condition or guards, what it changes in effects",
+      "guideline": "guideline 14 section 3; guideline 10 section 0.2a rule 1",
+      "example": "PEMS.Persistence/Definitions/System/flow/core/corp-strategy.corrective-action.json"
+    },
+    {
+      "id": "computed",
+      "title": "a computed or derived value",
+      "needs": ["calc", "calculate", "calculation", "compute", "computed", "total", "sum", "score", "rate", "percent", "percentage", "average", "count", "derived", "formula", "kpi", "measure", "rollup", "aggregate", "balance", "progress", "weight", "cost", "amount", "duration", "summary", "statistic", "stat", "indicator", "metric"],
+      "use": "a model field with a formula or a rollup; a measure over many records by a data source record-aggregate",
+      "engine": "PEMS.Web/Definitions/RecordRollups.cs",
+      "solution": "make the value a field of the model: formula for a value of the same record, rollup for children, record-aggregate for counts and sums over a list; limits and weights stay data",
+      "guideline": "guideline 14 section 2 (fields: formula, rollup); guideline 10 section 2 (reports and KPIs)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/corp-strategy.cycle.json"
+    },
+    {
+      "id": "list",
+      "title": "a list, filter, lookup or detail read",
+      "needs": ["list", "grid", "filter", "search", "row", "rows", "query", "choice", "choices", "option", "options", "lookup", "find", "head", "detail", "details", "read", "get", "load", "show", "view", "table", "page", "browse", "select", "pending", "queue", "history", "items", "column", "columns", "sparkline", "links"],
+      "use": "the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section",
+      "engine": "PEMS.Web/Definitions/RecordData.cs",
+      "solution": "describe the list in the model: columns, filters and sort in list, the rows a role sees in access, values of other models by lookup fields; never a query in code",
+      "guideline": "guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/erm.action.json"
+    },
+    {
+      "id": "form",
+      "title": "a form or a field",
+      "needs": ["form", "field", "input", "wizard", "step", "edit", "editor", "dialog", "modal", "default", "defaults", "prefill", "readonly", "visible", "hide"],
+      "use": "the model's fields and form section (steps or sections listing field slugs); defaults; view/edit by roles and statuses on each field",
+      "engine": "PEMS.Web/Definitions/FormEngine.cs",
+      "solution": "add the fields to the model and list them in its form section; a field that shows only in a status gets view/edit by status",
+      "guideline": "guideline 14 section 2 (fields, form); guideline 10 section 0.4a",
+      "example": "PEMS.Persistence/Definitions/System/model/core/core.avl-entry.json"
+    },
+    {
+      "id": "write",
+      "title": "create, update or delete records",
+      "needs": ["create", "raise", "add", "new", "save", "update", "delete", "insert", "set", "post", "record", "register", "copy", "clone", "move", "assign", "link", "unlink", "tag", "line", "generate", "bulk"],
+      "use": "the model's actions over the record engine (record.save, record.create, record.update, record.delete, record.createFrom, action.steps) with unique, deny, required and defaults rules",
+      "engine": "PEMS.Web/Definitions/RecordActions.cs",
+      "solution": "let the record engine write it: an action of the model, several writes in one action.steps, child rows by record.createFrom; the checks are model rules",
+      "guideline": "guideline 10 section 2 (a write); guideline 14 section 2 (actions)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/erm.action.json"
+    },
+    {
+      "id": "rank",
+      "title": "an order the users set (rank, reorder, move up or down)",
+      "needs": ["rank", "reorder", "rerank", "drag", "priority"],
+      "use": "the rank handlers of the record engine (rank.up, rank.down, rank.reorder, rank.set-scope) over a rank field of the model",
+      "engine": "PEMS.Web/Definitions/RecordRanks.cs",
+      "solution": "give the model a rank field and the rank actions; the scope (a sprint, a parent) is rank.set-scope",
+      "guideline": "guideline 14 section 2 (actions)",
+      "example": "PEMS.Web/Definitions/RecordRanks.cs"
+    },
+    {
+      "id": "rules",
+      "title": "a validation rule or threshold",
+      "needs": ["validate", "validation", "check", "rule", "unique", "deny", "required", "limit", "threshold", "allowed", "must", "invalid", "duplicate", "constraint", "guard"],
+      "use": "the model's rules: validation (when, message, field), unique combinations, deny, counts; thresholds in a settings model the customer edits",
+      "engine": "PEMS.Web/Definitions/RecordRules.cs",
+      "solution": "write the rule as data in the model's rules section with its fa and en message; the engine checks it on every create and update",
+      "guideline": "guideline 10 section 2 (save rules); guideline 14 section 2 (rules)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/corp-strategy.action.json"
+    },
+    {
+      "id": "numbering",
+      "title": "a number or code for a record",
+      "needs": ["number", "numbering", "code", "serial", "sequence", "counter", "next", "prefix", "reference"],
+      "use": "the field's numbering pattern with tokens such as {jyyyy} and {seq:4}",
+      "engine": "PEMS.Application/Numbering",
+      "solution": "give the number field a numbering pattern in the model; the engine fills it on create",
+      "guideline": "guideline 14 section 2 (numbering)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/erm.action.json"
+    },
+    {
+      "id": "access",
+      "title": "who sees or does what",
+      "needs": ["access", "permission", "role", "grant", "visibility", "confidential", "own", "mine", "rowaccess", "security", "can", "allow", "deny", "private", "department", "unit", "user", "owner", "author", "recipient"],
+      "use": "the model's access: rights, permissions and rowAccess (roles, where with $user, $userDepartment, $userEmployee, everyone, exists)",
+      "engine": "PEMS.Web/Definitions/RecordRowAccess.cs",
+      "solution": "write who may read or change which rows in the model's access section; the engine applies it to every read and write",
+      "guideline": "guideline 10 section 2 (rowAccess); guideline 14 section 2 (access)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/correspondence.letter.json"
+    },
+    {
+      "id": "files",
+      "title": "files, attachments and downloads",
+      "needs": ["file", "files", "upload", "attachment", "attach", "document", "download", "photo", "image", "scan", "drawing", "preview"],
+      "use": "a file field of the model (file profile) and the file host: file.upload, file.export, pdf",
+      "engine": "PEMS.Web/Definitions/RecordFiles.cs",
+      "solution": "keep the file in a file field of the model; upload, download and preview are the file host's",
+      "guideline": "guideline 10 section 2 (attachments); guideline 14 section 2 (fields)",
+      "example": "PEMS.Persistence/Definitions/System/model/core/core.avl-version.json"
+    },
+    {
+      "id": "import",
+      "title": "an import of rows",
+      "needs": ["import", "excel", "parse", "csv", "staged", "spreadsheet", "load", "sheet", "migrate"],
+      "use": "the staged import of the engine (core.staged-import-batch and core.staged-import-row): target model and column map as data, the generic steps of StagedImportActions",
+      "engine": "PEMS.Web/Definitions/StagedImportActions.cs",
+      "solution": "import through the staged import: name the target model and map the columns; checks are the model's rules",
+      "guideline": "guideline 14 section 2 (import); guideline 10 section 0.2a rule 3",
+      "example": "PEMS.Persistence/Definitions/System/model/core/core.staged-import-batch.json"
+    },
+    {
+      "id": "notify",
+      "title": "a notification or reminder",
+      "needs": ["notify", "notification", "email", "remind", "reminder", "alert", "message", "inform", "send", "overdue", "due", "deadline", "escalation"],
+      "use": "a flow effect { kind: notify, roles, text } or a flow timer (afterHours, notify); the model's reminders section for dates",
+      "engine": "PEMS.Web/Definitions/ModelWorkflowRuntime.cs",
+      "solution": "say who gets which text in the flow (effect notify on a transition, timer on a status) or in the model's reminders; no shipped flow uses the notify effect yet, so read its case in ModelWorkflowRuntime.cs; reminders are shipped in model/core/erm.action.json",
+      "guideline": "guideline 14 sections 2 (reminders) and 3 (timers, effects)",
+      "example": "PEMS.Web/Definitions/ModelWorkflowRuntime.cs"
+    },
+    {
+      "id": "screen",
+      "title": "a page across several models",
+      "needs": ["dashboard", "home", "overview", "workspace", "cartable", "chart", "board", "portal", "inbox", "landing", "panel", "cross", "report", "gantt", "timeline", "calendar", "kanban"],
+      "use": "a screen definition that joins parts of several models (lists, measures, charts) and repeats none of them",
+      "engine": "PEMS.Web/Definitions/ScreenViews.cs",
+      "solution": "make the page a screen: it refers to the lists and measures of the models; a page of one model is that model's list or detail",
+      "guideline": "guideline 14 section 4; guideline 10 section 0.2a rule 1",
+      "example": "PEMS.Persistence/Definitions/System/screen/core/core.discipline-workspace.json"
+    },
+    {
+      "id": "print",
+      "title": "a print layout or export",
+      "needs": ["pdf", "print", "printout", "letterhead", "layout", "word", "docx", "export"],
+      "use": "the model's pdf section (template, paper, header and footer, sections of field slugs) or file.export",
+      "engine": "PEMS.Web/Definitions/PdfLayoutRenderer.cs",
+      "solution": "describe the print layout in the model's pdf section",
+      "guideline": "guideline 14 section 2 (pdf)",
+      "example": "PEMS.Persistence/Definitions/System/module/core/part-catalogue.json"
+    },
+    {
+      "id": "outside",
+      "title": "a call to an outside service or a heavy calculation",
+      "needs": ["external", "api", "sync", "integration", "ftp", "ocr", "ai", "extract", "barcode", "qr", "scanner", "service", "webhook", "erp", "sap"],
+      "use": "a part of an engine that a definition names: a generic handler or provider (allowed, no approval), its limits and keys as data or settings",
+      "engine": "PEMS.Web/Definitions/EngineRegistrations.cs",
+      "solution": "add a generic engine handler or provider for the outside call (named for what it does, never for a module) and name it in the definition",
+      "guideline": "guideline 10 section 0.2a rule 3; guideline 10 section 4",
+      "example": "PEMS.Web/Definitions/EngineRegistrations.Platform.cs"
+    }
+  ],
+  "fallback": {
+    "id": "engine-extension",
+    "title": "the engine cannot say it yet",
+    "needs": [],
+    "use": "a new generic, optional input of the closest engine (named for what it controls, default = today's behaviour), then that input in the definition",
+    "engine": "PEMS.Web/Definitions",
+    "solution": "extend the closest engine with a generic input (allowed, no approval); a behaviour only one definition needs may be a slug condition inside the engine, kept in one place with its Jira key and a test",
+    "guideline": "guideline 10 section 4; guideline 10 section 0.2a rule 4",
+    "example": "docs/guidelines/10-module-development-pattern.md"
+  },
+  "categories": {
+    "pages": "list", "page": "list", "lists": "list", "list": "list", "forms": "form", "form": "form", "actions": "write", "action": "write",
+    "rules": "rules", "rule": "rules", "calcs": "computed", "calc": "computed", "calculations": "computed", "files": "files", "file": "files",
+    "imports": "import", "import": "import", "notifications": "notify", "notification": "notify", "flows": "flow", "flow": "flow",
+    "approvals": "flow", "access": "access", "numbering": "numbering", "dashboards": "screen", "screens": "screen", "prints": "print", "reports": "screen"
+  },
+  "callKinds": {
+    "provider:operation": "list", "provider:operation-options": "list", "provider:operation-file": "files", "provider:computed": "list",
+    "provider:computed-options": "list", "kind:call": "flow",
+    "key:check": "flow", "key:function": "flow", "key:query": "list", "key:parse": "import", "key:validate": "import", "key:commit": "import",
+    "key:source": "access", "key:grant": "access"
+  }
+}

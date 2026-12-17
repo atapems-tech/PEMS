@@ -1,35 +1,45 @@
 #!/usr/bin/env python3
-"""Module code lock (SCRUM-1250, owner decision 2026-12-16, guideline 10 sections 0.2a and 4a): module C# and the calls to it only go down.
+"""Module code lock v4 (SCRUM-1250, owner decisions 2026-12-16 and 2026-12-17, guideline 10 sections 0.2a and 4a).
 
-A pull request is compared with its BASE COMMIT, never with a file in the pull request. In CI the lock runs in its own job, before
-any code of the pull request: the base commit's own copy of this script reads both trees from git objects (replace refs off), so a
-pull request cannot loosen the lock it is checked by. Base and head are compared in four ways:
+Good work is never refused: engines and components grow freely (new inputs, handlers, providers, kinds, gates, registrations, slug
+conditions inside an engine), and so do the platform folders, vendor libraries, project references and packages, tests, docs and tools.
+Bad manners are refused, and every refusal teaches the pattern-based way instead (patterns.json, the same table as plan_check.py):
 
   names - a NEW name is refused, a removed one is fine:
-          operations       [PemsOperation] pairs anywhere (aliases, named and const arguments resolved; raw text and code both read)
-          operation-sites  where each pair is declared (file, type, member): a pair that moves to new code is refused
-          named            the Name or Key of every class that implements a LOCKED interface, directly, through a base class or an alias;
-                           a value that is not a literal or a resolvable const is kept as '?<class>:<expression>'
-          named-classes    those classes;  aliases  every `using X = <locked type>`
-          targets          every C# target a definition calls: each {model, action} pair, each KEY below, every handler, provider and
-                           kind value; in the shipped definitions, in any product JSON and in JSON written inside C# (seeders, migrations)
-          files            the files of the module home PEMS.Web/Functions (a new file there is refused)
-          misplaced        a file whose (normalized, nested) namespace is PEMS.Web.Functions.<M> outside PEMS.Web/Functions/<M>/
-          build-items      csproj/props/targets item and import lines (a new Compile/Content/Link item needs an approval)
+          operations       [PemsOperation] pairs outside the tests (aliases, named and const arguments resolved); moving one is not
+                           refused by name (a rename is harmless): the size of its module place decides
+          module-named     the Name or Key of a named function, query, import step, row grant, handler, provider, kind or gate that serves
+                           one module: '<module>.x', or a part that starts with a module key or MODULE_WORDS ('moc-raise', 'core.moc-risk'),
+                           or its class lives in a MODULE place or in a file named for a module (an engine folder too: MocRisk.cs)
+          named-classes    a new class that implements one of those interfaces in a MODULE place
+          loose-named      a new such class outside the engines and the platform: move it to an engine folder (allowed)
+          targets          a definition that calls a new module C# target: a {model, action} pair or 'operation' (a [PemsOperation]), or
+                           a function, check, query, import hook, row grant, handler, provider or kind that is module-named; in the shipped
+                           definitions, in any product JSON and in JSON written inside C#. A new engine key (not module-named) is fine.
+          files            a new file in the module home PEMS.Web/Functions that grows it (a rename passes);  misplaced  namespace
+                           PEMS.Web.Functions.<M> outside its folder
+          build-items      a new Compile item or default-item switch in a project file (it compiles files the lock does not read)
           escapes          a \\u escape in C# code outside strings (it can hide a name)
-  lock  - tools/module-guard and .github change only with a lock-exception approval
-  size  - every product code place outside the ENGINES allowlist (by namespace for Functions/<M>): code tokens (a string literal is
-          one token whatever its length, comments are not code) and code lines only go down; views, styles and html are counted
-          raw; the ENGINES count their string literals that name a module, a model, a flow or a screen, and that count only goes down
-  calls - per kind of call in the definitions (handler, provider, kind, each KEY, model/action pairs) and `new <named class>`: only down
+  size  - the code tokens and lines of each MODULE place only go down (a string literal is one token, comments are not code)
+  calls - the definition sites that call module C# (the targets above, counted) only go down, per operation model or module (so a
+          definition cannot be re-pointed to another module's C#); the platform's own admin operations (PLATFORM_OPERATIONS) are free
+  lock  - tools/module-guard, .github/workflows and .github/CODEOWNERS change only with a lock-exception approval
 
-Exceptions are read from GitHub, never from the pull request text: an APPROVED review on the head commit by a repository admin (or by
-one of OWNERS when it is filled), with `lock-exception: SCRUM-n` (everything passes) or `bug-fix: SCRUM-n` (FIX_LINES code lines and
-FIX_TOKENS tokens more in total, never a new name, never a module literal in an engine).
+MODULE_PLACES and OPEN_PLACES below decide every file. A file that matches no row is OPEN (never block good work) and is listed as
+unsure by --places and --explain; a new one is named in a note of every run (plan it with plan_check.py if it holds module logic).
+A growth refusal names the bug-fix approval path; a size growth whose words say little points to plan_check.py <module>.
+
+The CI job runs the BASE commit's copy of this script on git objects (replace refs off), so a pull request cannot loosen the lock it is
+checked by. Exceptions come from GitHub, never from the pull request text: an APPROVED review on the head commit by a repository admin
+(or by one of OWNERS), with `lock-exception: SCRUM-n` (everything passes) or `bug-fix: SCRUM-n` (FIX_LINES code lines and FIX_TOKENS
+tokens more in module places, never a new name); or, simpler, a never-edited comment of such a user on the pull request with the same
+line followed by `@` and the head commit's sha (7 characters or more): `lock-exception: SCRUM-n @f2d75e3`; then re-run the job.
 
 Standard library only. Usage:
+  python tools/module-guard/plan_check.py <plan.md | plan.json | module-key>     before coding: the pattern for each need
+  python tools/module-guard/module_code.py --explain [--base origin/main]        before pushing: the teaching messages, never fails
   python tools/module-guard/module_code.py --base origin/main [--head REV] [--report]   compare (head: the working tree by default)
-  python tools/module-guard/module_code.py --snapshot [--head REV]                      print the counts as JSON
+  python tools/module-guard/module_code.py --places | --snapshot [--head REV]      the place of every file / the counts as JSON
   python tools/module-guard/module_code.py --base B --head H --ci   CI: reads the approval of the event's pull request, writes it to
                                                                     GITHUB_OUTPUT, fails on push too
   python tools/module-guard/module_code.py --self-test | --lock-version
@@ -47,24 +57,88 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-LOCK_VERSION = 3   # 3: own job, git objects only, engine allowlist, tokens. The CI step pins the one bootstrap (the v1 blob of main).
+LOCK_VERSION = 4   # 4: MODULE_PLACES / OPEN_PLACES, engines uncapped, teaching messages, WORD_KEYS / MODULE_WORDS / PLATFORM_OPERATIONS,
+                   #    per-model places and calls. 3: own job, git objects only, tokens.
 
 HOME = "PEMS.Web/Functions"
 DEFS = "PEMS.Persistence/Definitions/System"
-TESTS = ("PEMS.Tests/", "PEMS.UI.Tests/", "PEMS.UI.Tests.ExtensionPack/")   # not shipped: no size, no named classes, no JSON targets
+TESTS = ("PEMS.Tests/", "PEMS.UI.Tests/", "PEMS.UI.Tests.ExtensionPack/")   # not shipped: no size, no names, no JSON targets
 GENERATED = ("PEMS.Migrations/",)   # schema migrations: read only for definitions written inside C# (EMBED)
-# The engines and the generic platform: not capped, but their module literals only go down. Every other product code place is capped.
-ENGINES = ("PEMS.Web/Definitions/", "PEMS.Application/Definitions/", "PEMS.Persistence/Definitions/", "PEMS.Domain/Entities/Definitions/",
-           "PEMS.UI/", "PEMS.UI.Abstractions/", "PEMS.Shared/", "PEMS.Licensing/", "PEMS.Web/Licensing/", "PEMS.Persistence/Licensing/",
-           "PEMS.Persistence/Context/", "PEMS.Application/Common/", "PEMS.Web/Localization/", "PEMS.Web/Configuration/",
-           "PEMS.Web/Diagnostics/", "PEMS.Web/Program.cs")
 LOCKED_FILES = ("tools/module-guard/", ".github/workflows/", ".github/CODEOWNERS")   # the lock itself: a change needs a lock-exception approval
+PATTERNS_FILE = "tools/module-guard/patterns.json"
+
+# ---- places. The first row that matches decides. ----
+# MODULE_PLACES: hard-coded module code. Its size only goes down, a new named class there is refused, a name declared there is module-named.
+MODULE_PLACES = (
+    ("home", "PEMS.Web/Functions/<M>/ and any file whose namespace is PEMS.Web.Functions.<M> (the module home, closed to new code)"),
+    ("operation", "a class with [PemsOperation] members or that implements an interface with them, and that interface (module services "
+                  "and contracts), anywhere outside the tests; one place per operation model ('operations of MOC'), so module code "
+                  "cannot move from one module to another; the platform's own models (PLATFORM_OPERATIONS) are open"),
+    ("module-named", "a product code file outside the engines whose folder (below its project and CONTAINERS) or file name starts with a "
+                     "module key or one of its MODULE_WORDS: PEMS.Web/Services/OrganizationPageService.cs, PEMS.Persistence/Seed/"
+                     "MOCWorkflowSeeder.cs, PEMS.Web/Controllers/MocController.cs, PEMS.Web/Views/Moc/, PEMS.Web/Helpers/VdrUi.cs; "
+                     "WORD_KEYS match a new file only by a whole folder name"),
+)
+# OPEN_PLACES: engines, components and the platform. They grow freely (slug conditions and module literals inside an engine are allowed).
+OPEN_PLACES = (
+    ("PEMS.Web/Functions/EngineRegistrations", "the engine scan of the module home"),
+    ("PEMS.Web/Definitions/", "engines"), ("PEMS.Application/Definitions/", "engines"), ("PEMS.Persistence/Definitions/", "engines"),
+    ("PEMS.UI/", "components"), ("PEMS.UI.Abstractions/", "components"),
+    ("PEMS.Domain/", "platform: domain"), ("PEMS.Shared/", "platform"), ("PEMS.Licensing/", "platform: licensing"),
+    ("PEMS.Infrastructure/", "platform: infrastructure"), ("PEMS.AI/", "platform: AI"), ("PEMS.WorkflowPlatform/", "platform: workflow engine"),
+    ("PEMS.Migrations/", "platform: migrations"), ("PEMS.Persistence/Context/", "platform: persistence context"),
+    ("PEMS.Persistence/Configurations/", "platform: persistence configuration"), ("PEMS.Persistence/Identity/", "platform: identity"),
+    ("PEMS.Application/Common/", "platform"), ("PEMS.Application/Expressions/", "engines"), ("PEMS.Application/Grids/", "engines"),
+    ("PEMS.Application/Imports/", "engines: staged import"), ("PEMS.Application/Numbering/", "engines: numbering"),
+    ("PEMS.Application/Uploads/", "engines: uploads"), ("PEMS.Application/Validation/", "engines: validation"),
+    ("PEMS.Application/Migration/", "platform: migrator"), ("PEMS.Application/ActorResolution/", "engines: actors"),
+    ("PEMS.Application/Exceptions/", "platform"), ("PEMS.Web/Program.cs", "platform: start"), ("PEMS.Web/Api/", "platform: API"),
+    ("PEMS.Web/Hubs/", "platform: notifications hub"),
+    ("PEMS.Web/wwwroot/lib/", "vendor library"), ("PEMS.Web/wwwroot/dist/", "vendor bundle"),
+    ("PEMS.Application/Organization/IOrganizationSubordinateResolver.cs", "platform: actor resolution"),
+    ("PEMS.Application/Organization/OrganizationResolverContracts.cs", "platform: actor resolution"),
+    ("PEMS.Persistence/Servises/OrganizationResolver.cs", "platform: actor resolution"),
+    ("PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs", "platform: actor resolution"),
+    ("PEMS.Persistence/Servises/OrganizationManagerChain.cs", "platform: actor resolution"),
+    # '*/' rows: platform folders inside any project. A file there that is NAMED for a module (MocUi.cs, MocRiskDto.cs) is module code.
+    ("*/Security/", "platform: security"), ("*/Navigation/", "platform: navigation"), ("*/Helpers/", "platform: helpers"),
+    ("*/Configuration/", "platform: configuration"), ("*/Localization/", "platform: localization"), ("*/Diagnostics/", "platform: diagnostics"),
+    ("*/Licensing/", "platform: licensing"), ("*/DTOs/", "platform: DTOs"), ("*/Dtos/", "platform: DTOs"),
+)
+# Module keys that are ordinary words (WorkCalendarService, AiProviderSettings, HelpTextCache, survey-renderer.js are platform names).
+# For these a NEW file is module-named by a whole folder name (Views/Survey/) or when only MODULE_SUFFIX words follow the key
+# (WarehouseController, QualitySeeder); an existing file keeps its place; a name needs '<key>.'.
+WORD_KEYS = frozenset({"ai", "help", "work", "documents", "imports", "assets", "services", "survey", "workspace", "tasks", "quality",
+                       "maintenance", "production", "productivity", "reliability", "indicators", "maturity", "permits", "supply",
+                       "warehouse", "organization"})
+MODULE_SUFFIX = frozenset({"controller", "service", "services", "seeder", "workflow", "page", "pages", "row", "rows", "dto", "dtos", "view",
+                           "views", "model", "models", "repository", "job", "jobs", "ui", "helper", "helpers", "list", "details", "detail",
+                           "form", "query", "queries", "options", "report", "reports", "export", "import", "handler", "provider", "rules",
+                           "validator", "api", "hub", "component", "components", "data", "admin", "dashboard", "index", "home", "manager"})
+# Other words that name one module, read like its key (for new files too): LetterComposeService is correspondence, TaskManager/ is tasks.
+MODULE_WORDS = {
+    "work": ("workorder", "workrequest"),
+    "correspondence": ("letter", "letters"), "tasks": ("taskmanager",), "maintenance": ("cmms",),
+    "quality": ("qc", "ncr", "itp", "inspection"), "reliability": ("rcm", "fmea"),
+    "warehouse": ("inventory", "sparepart", "materialstock", "materialrequisition", "storerequisition", "stockrow", "irn", "replenishment",
+                  "netdemand"),
+    "documents": ("transmittal", "dcc", "mdr"), "permits": ("permit", "gastest", "simops"),
+    "supply": ("purchaseorder", "procurement", "preprocurement"),
+}
+# [PemsOperation] models of the platform's own admin pages: their services may grow (a new operation is still refused).
+PLATFORM_OPERATIONS = frozenset({"Authorization", "Licence", "DatabaseUpdate", "Designer", "Definition", "Migrator", "NavigationMenu",
+                                 "NavigationVisibility", "Numbering", "Packager", "PermissionMatrix", "SavedFilter", "StorageProvider",
+                                 "StorageRoute", "Users", "WorkflowManagement"})
+# Folders that only group files of a kind: never read as a module name (PEMS.Web/Services is not the module 'services').
+CONTAINERS = {"services", "servises", "controllers", "views", "areas", "api", "v1", "v2", "models", "repositories", "backgroundjobs", "seed",
+              "workflow", "interfaces", "entities", "pages", "wwwroot", "js", "css", "shared", "components", "datamigrations",
+              "initialization", "resources", "templates", "data", "properties", "images", "app", "common", "partials", "scripts", "styles"}
 SIZE_EXT = {".cs", ".cshtml", ".razor", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte",
             ".css", ".scss", ".sass", ".less", ".html", ".htm"}
 BUILD_EXT = {".csproj", ".props", ".targets"}
 JS_EXT = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"}
 
-# Classes found by a name at run time (GetServices<...>() and a Name or Key): the class and its name are locked.
+# Classes found by a name at run time (GetServices<...>() and a Name or Key).
 NAMED = {"INamedFunction", "INamedQuery", "INamedDownload", "IImportStep", "IRowGrantSource",
          "IActionHandler", "IGridDataProvider", "IDataSourceProvider", "IDefinitionKind", "IDefinitionOpenGate"}
 ATTRS = {"PemsOperation", "PemsOperationAttribute"}
@@ -88,12 +162,7 @@ KEYS = {
 }
 CALL_SIBLINGS = {"handler", "provider", "function", "query", "operation", "check", "hook", "hooks", "model", "action"}   # a data value 'kind' is no target
 SKIP = {"args", "legacy"}   # argument values (field:x, param:x) and old-name maps are not targets
-CALLS = {   # counted per kind of call (only down)
-    "handler": {"operation.invoke", "function.call"},
-    "provider": {"operation", "operation-options", "operation-file", "computed", "computed-options"},
-    "kind": {"call"},
-}
-FIX_LINES = 50                  # a bug-fix approval: code lines more, in total for the pull request
+FIX_LINES = 50                  # a bug-fix approval: code lines more in module places, in total for the pull request
 FIX_TOKENS = FIX_LINES * 12     # and the code tokens of those lines
 MARK = re.compile(r"\b(lock-exception|bug-fix)\s*:\s*(SCRUM-\d+)", re.I)
 OWNERS: frozenset[str] = frozenset()   # OWNER: the GitHub logins whose approval counts; empty = any repository admin
@@ -390,8 +459,8 @@ NEW = re.compile(r"\bnew\s+([A-Z]\w*)\s*[({]")
 EMBED_KEYS = "|".join(sorted(k for k in KEYS if k != "kind"))
 EMBED = re.compile(r'(?:\\"|""|")(' + EMBED_KEYS + r')(?:\\"|""|")\s*:\s*(?:\\"|""|")([^"\\\n]{1,200})(?=\\"|")'
                    r'|\[\s*"(' + EMBED_KEYS + r')"\s*\]\s*=\s*"([^"\\\n]{1,200})"')
-BUILD_ITEM = re.compile(r"<\s*(?:Import|Compile|Content|EmbeddedResource|None|AdditionalFiles|Analyzer|Reference|ProjectReference|Using|Page|Resource)\b[^>]*>"
-                        r"|<\s*(?:Enable\w+|DefaultItemExcludes|\w*Compile\w*|RootNamespace|AssemblyName)\s*>[^<]*<", re.I)   # not packages or folders
+BUILD_ITEM = re.compile(r"<\s*Compile\b[^>]*\b(?:Include|Link)\s*=[^>]*>"
+                        r"|<\s*(?:EnableDefault\w*Items|DefaultItemExcludes\w*)\s*>[^<]*<", re.I)   # references and packages are free
 ESCAPE = re.compile(r"\\[uU][0-9a-fA-F]{4}")
 
 # ---- reading a tree: the working tree or a commit (git objects, replace refs off) ----
@@ -447,65 +516,122 @@ def read_tree(root: Path, rev: str | None) -> dict[str, str]:
 # ---- the snapshot of a tree ----
 
 
-def targets_in(node, found: set, calls: Counter, parent: str = "") -> None:
+def targets_in(node, found: set, sites: Counter, parent: str = "") -> None:
     if isinstance(node, dict):
         if isinstance(node.get("model"), str) and isinstance(node.get("action"), str):
-            found.add(f"operation {node['model']}/{node['action']}")
-            calls["model/action"] += 1
-        for prop, names in CALLS.items():
-            if isinstance(node.get(prop), str) and node[prop] in names:
-                calls[f"{prop}:{node[prop]}"] += 1
+            t = f"operation {node['model']}/{node['action']}"
+            found.add(t)
+            sites[t] += 1
         for k, v in node.items():
             if k in KEYS and isinstance(v, str) and KEYS[k][0] in (None, parent) and (k != "kind" or parent == "" or CALL_SIBLINGS & node.keys()):
                 found.add(f"{k} {v}")
-                calls[f"key:{k}"] += 1
+                sites[f"{k} {v}"] += 1
             if k not in SKIP:
-                targets_in(v, found, calls, k)
+                targets_in(v, found, sites, k)
     elif isinstance(node, list):
         for v in node:
-            targets_in(v, found, calls, parent)
+            targets_in(v, found, sites, parent)
 
 
-PLATFORM_KEYS = {"core", "admin"}   # the platform's own app keys: every engine names them
+PLATFORM_KEYS = {"core", "admin", "definition-studio"}   # the platform's own keys: every engine names them; the studio is the platform
 
 
-def module_names(files: dict[str, str]) -> tuple[set[str], set[str]]:
-    """(names, module keys). An engine literal that equals a name, or starts with '<module key>.', special-cases a module. Names: the
-    module keys (not the platform's), the keys of models, flows and screens (module.slug) and their slugs with a '-' (a one-word slug
-    such as 'value' or 'row' is an ordinary word in an engine)."""
-    names, modules = set(), set()
+def module_names(files: dict[str, str]) -> set[str]:
+    """The module keys (module/<appKey>/<key>.json), without the platform's own."""
+    keys = set()
     for rel in files:
         parts = rel[len(DEFS) + 1:].split("/") if rel.startswith(DEFS + "/") and rel.endswith(".json") else []
-        if len(parts) == 3 and parts[0] in {"module", "model", "flow", "screen"}:
-            key = parts[2][:-5]
-            if parts[0] == "module":
-                modules.add(key)
-                if key not in PLATFORM_KEYS:
-                    names.add(key)
-            elif "." in key:
-                names.add(key)
-                slug = key.split(".", 1)[1]
-                if "-" in slug:
-                    names.add(slug)
-    return names, modules
+        if len(parts) == 3 and parts[0] == "module" and parts[2][:-5] not in PLATFORM_KEYS:
+            keys.add(parts[2][:-5])
+    return keys
 
 
-def place_of(rel: str) -> str:
-    parts = rel.split("/")
-    if len(parts) > 3 and parts[1] == "wwwroot":
-        return "/".join(parts[:3])
-    return "/".join(parts[:2]) if len(parts) > 2 else parts[0] + "/(root)"
+_WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
 
 
-def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = None) -> dict:
-    sets = {k: set() for k in WHY}
-    ops, sites, named, named_classes, targets = sets["operations"], sets["operation-sites"], sets["named"], sets["named-classes"], sets["targets"]
+def words_of(text: str) -> list[str]:
+    """Lower-case words of a name: 'MOCWorkflowSeeder' -> moc workflow seeder, 'moc-list' -> moc list."""
+    return [w.lower() for w in _WORD.findall(text)]
+
+
+def open_row(rel: str) -> tuple[str, str] | None:
+    """The OPEN_PLACES row (prefix, why) of a path, or None."""
+    for prefix, why in OPEN_PLACES:
+        if (prefix.startswith("*/") and "/" + prefix[2:] in "/" + rel) or (not prefix.startswith("*/") and rel.startswith(prefix)):
+            return prefix, why
+    return None
+
+
+def open_place(rel: str) -> str | None:
+    """Why a path is open (an OPEN_PLACES row), or None."""
+    row = open_row(rel)
+    return row[1] if row else None
+
+
+def module_words(modules: set[str]) -> dict[str, str]:
+    """{word: module key}: each key without '-', and its MODULE_WORDS."""
+    norm = {m.replace("-", ""): m for m in modules}
+    for m, extra in MODULE_WORDS.items():
+        if m in modules:
+            norm.update({w: m for w in extra if w not in norm})
+    return norm
+
+
+def named_module(rel: str, modules: set[str], known: bool = True) -> str | None:
+    """The module a path is named for: a folder below the project (not a CONTAINER) or the file name starts with a module key or one of
+    its MODULE_WORDS. known False (a new file): a WORD_KEYS key counts only as a whole folder name."""
+    norm = module_words(modules)
+    parts = rel.split("/")[1:]
+    if not parts:
+        return None
+    parts[-1] = parts[-1].split(".")[0]
+    for i, seg in enumerate(parts):
+        if seg.lower() in CONTAINERS:
+            continue
+        is_file = i == len(parts) - 1
+        for cand in ([seg, seg[1:]] if re.match(r"I[A-Z]", seg) else [seg]):
+            w = words_of(cand)
+            for k in range(1, min(len(w), 4) + 1):
+                key = norm.get("".join(w[:k]))
+                if not key:
+                    continue
+                if key in WORD_KEYS and "".join(w[:k]) == key.replace("-", "") and not known and k < len(w) \
+                        and (not is_file or any(x not in MODULE_SUFFIX for x in w[k:])):
+                    continue   # 'WorkCalendarService', 'survey-renderer': ordinary words in a new name
+                return key
+    return None
+
+
+def place_of(rel: str, modules: set[str], op_models: set[str] | None = None, known: bool = True) -> tuple[str, str]:
+    """('module', label) or ('open', why) or ('unsure', '') for a product code file (not the home, which is found by namespace too).
+    op_models: the [PemsOperation] models of an operation file (None: not one)."""
+    if op_models is not None:
+        if op_models and op_models <= PLATFORM_OPERATIONS:
+            return "open", "platform: an admin page's operations (PLATFORM_OPERATIONS)"
+        return "module", f"operations of {'+'.join(sorted(op_models)) or '?'}"
+    row = open_row(rel)
+    m = named_module(rel, modules, known) if not row or row[0].startswith("*/") else None
+    if row and not m:
+        return "open", row[1]
+    if m:
+        parts = rel.split("/")
+        where = "/".join(parts[:2]) if len(parts) > 2 else parts[0]
+        return "module", f"{m} code in {where}"
+    return "unsure", ""
+
+
+def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[str] | None = None) -> dict:
+    """known: the paths of the base commit (None: every file is known). A new file is matched to a WORD_KEYS module by its folder only."""
+    sets = {k: set() for k in [*WHY, "operation-sites"]}
+    ops, sites, named, named_classes, targets = sets["operations"], sets["operation-sites"], sets["module-named"], sets["named-classes"], sets["targets"]
     sizes: dict[str, list[int]] = {}
-    literals: Counter = Counter()
-    calls: Counter = Counter()
+    file_sizes: dict[str, list] = {}
+    target_sites: Counter = Counter()
+    generic_named: set[str] = set()
+    unsure: list[str] = []
     cs = {rel: text for rel, text in files.items() if rel.endswith(".cs")}
     product = [rel for rel in cs if is_product(rel)]
-    names, modules = module_names(files) if names is None else names
+    modules = module_names(files) if modules is None else modules
     lexed: dict[str, tuple] = {}
 
     def lx(rel: str) -> tuple:   # (nc, mk, spans, brace map), each file once and only when it may matter (125 MB of C#)
@@ -558,11 +684,11 @@ def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = No
                 return sorted(consts[e.split(".")[-1]])
         return ["?" + owner + ":" + re.sub(r"\s+", "", e)]
 
-    # 1. what definitions call: the shipped definitions, any product JSON, JSON written inside C#
+    # 1. what definitions call: the shipped definitions (counted per site), any product JSON, JSON written inside C#
     for rel, text in files.items():
         if rel.endswith(".json") and (rel.startswith(DEFS + "/") or is_product(rel)) and "/wwwroot/lib/" not in rel:
             try:
-                targets_in(json.loads(text), targets, calls if rel.startswith(DEFS + "/") else Counter())
+                targets_in(json.loads(text), targets, target_sites if rel.startswith(DEFS + "/") else Counter())
             except ValueError:
                 pass   # guard.py refuses a broken definition
     for rel, text in cs.items():
@@ -584,7 +710,6 @@ def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = No
                 (attrs if t in attrs else named_types).add(a)
                 if t in attrs and a.endswith("Attribute"):
                     attrs.add(a[:-9])
-                sets["aliases"].add(f"{rel}: using {a} = {t}")
         for rel in product:
             if rel not in seen and any(b & named_types for _, _, b in quick_types(rel)):
                 seen.add(rel)
@@ -596,10 +721,12 @@ def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = No
         if not more:
             break
         named_types |= more
-    # 3. operations: the pair (raw text and code both read), and where it is declared
+    # 3. operations outside the tests: the pair (raw text and code both read), and where it is declared
     attr_re = re.compile(r"(?<![\w.])(?:[\w]+\s*\.\s*)*(" + "|".join(sorted(map(re.escape, attrs))) + r")\s*\(")
+    op_files: set[str] = set()
+    op_models: dict[str, set[str]] = {}
     for rel, text in cs.items():
-        if not any(a in text for a in attrs):
+        if rel.startswith(TESTS) or not any(a in text for a in attrs):
             continue
         nc, mk, _, close = lx(rel)
         found = decls(rel)
@@ -610,36 +737,22 @@ def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = No
                 for pair in operation_pairs(src, m.end(), lambda e: resolve(e, "PemsOperation")):
                     ops.add(pair)
                     sites.add(f"{pair} @ {rel}")
-                    if where:
+                    if where and nc[:m.start()].rstrip()[-1:] in ("[", ",", ":"):   # used as an attribute, not its own constructor
+                        op_files.add(rel)
+                        op_models.setdefault(rel, set()).add(pair.split(".")[0])
                         inner = [d for d in found if d[3] <= m.start() <= d[4]]
                         owner = min(inner, key=lambda d: d[4] - d[3])[1] if inner else "?"
                         sites.add(f"{pair} @ {rel} :: {owner}.{member_after(nc, m.end())}")
-    # 4. named classes and their names (Name / Key), from code and from the raw text
-    candidates = sorted(r for r in product if r in seen or any(n in named_types for _, n, _ in quick_types(r)))
-    for rel in candidates:
-        text = cs[rel]
-        nc = lx(rel)[0]
-        found = decls(rel)
-        by_code = {d[1] for d in found if d[1] in named_types and d[0] != "interface"}
-        by_raw = {n for kw, n, b in quick_types(rel) if kw != "interface" and (n in named_types or b & named_types)}
-        named_classes.update(by_code | by_raw)
-        confused = bool(by_raw - by_code)   # the scanner and the raw text disagree: every Name/Key of the file counts
-        for src in (nc, text):
-            for rx in (VALUE_PROP, VALUE_SET):
-                for m in rx.finditer(src):
-                    inner = [d for d in found if d[3] <= m.start() <= d[4]]
-                    owner = min(inner, key=lambda d: d[4] - d[3])[1] if inner else "?"
-                    if owner in named_types or confused:
-                        named.update(resolve(m.group(1), owner))
-    instances = Counter()
-    for rel in product:
-        if "new " in cs[rel]:
-            instances.update(n for n in NEW.findall(cs[rel]) if n in named_classes)
-    for n, c in instances.items():
-        calls[f"new {n}"] += c
-    # 5. places: Functions by namespace wherever the file is, every product code place outside the ENGINES, the engines' literals
-    op_ifaces = {name for rel in product if "PemsOperation" in cs[rel] and "interface" in cs[rel]
-                 for kind, name, _, start, end in decls(rel) if kind == "interface" and "PemsOperation" in lx(rel)[0][start:end]}
+    op_ifaces = {name: rel for rel in sorted(op_files) for kind, name, _, start, end in decls(rel)
+                 if kind == "interface" and "PemsOperation" in lx(rel)[0][start:end]}
+    if op_ifaces:
+        for rel in product:
+            if rel not in op_files and any(op_ifaces.keys() & b for kw, _, b in quick_types(rel) if kw != "interface"):
+                impl = {i for d in decls(rel) if d[0] != "interface" for i in op_ifaces.keys() & d[2]}
+                if impl:
+                    op_files.add(rel)
+                    op_models[rel] = {m for i in impl for m in op_models.get(op_ifaces[i], ())}
+    # 4. the place of every product code file: the home (by namespace too), MODULE_PLACES, OPEN_PLACES, else unsure (open)
     places: dict[str, str] = {}
     for rel in files:
         if rel.startswith(LOCKED_FILES):
@@ -657,42 +770,99 @@ def snapshot(files: dict[str, str], names: tuple[set[str], set[str]] | None = No
             home = [ns for ns in full if ns == "PEMS.Web.Functions" or ns.startswith("PEMS.Web.Functions.")]
             if home:
                 module = (home[0].split(".")[3:] or ["(root)"])[0]
-                places[rel] = f"Functions/{module}"
+                if not open_place(rel):
+                    places[rel] = f"Functions/{module}"
                 inside = rel.startswith(f"{HOME}/{module}/") or (module == "(root)" and rel.startswith(HOME + "/") and rel.count("/") == 2)
                 if not inside:
                     sets["misplaced"].add(rel)
-        if rel not in places and rel.startswith(HOME + "/"):
-            places[rel] = "Functions/" + (rel.split("/")[2] if rel.count("/") > 2 else "(root)")
         if rel.startswith(HOME + "/"):
             sets["files"].add(rel)
+            if rel not in places and not open_place(rel):
+                places[rel] = "Functions/" + (rel.split("/")[2] if rel.count("/") > 2 else "(root)")
         if rel in places or ext not in SIZE_EXT or not is_product(rel):
             continue
-        if rel.startswith(ENGINES):
-            if names:
-                engine = next(e for e in ENGINES if rel.startswith(e)).rstrip("/")
-                text, spans = files[rel], lx(rel)[2]
-                values = ([text[a:b] for a, b, k in spans if k == 1] if spans or ext in JS_EXT | {".cs"}
-                          else re.findall(r'"([^"\n]{1,80})"|\'([^\'\n]{1,80})\'', text))
-                for v in values:
-                    v = v if isinstance(v, str) else (v[0] or v[1])
-                    if v in names or (v.split(".", 1)[0] in modules and "." in v):
-                        literals[engine] += 1
-            if ext == ".cs" and ("PemsOperation" in cs[rel] or any(op_ifaces & b for _, _, b in quick_types(rel))):
-                found = decls(rel)
-                if any(op_ifaces & d[2] for d in found if d[0] != "interface") or ("PemsOperation" in lx(rel)[0] and any(d[0] != "interface" for d in found)):
-                    places[rel] = "operation implementers"
-                elif any(d[0] == "interface" and d[1] in op_ifaces for d in found):
-                    places[rel] = "operation interfaces"
-            continue
-        places[rel] = place_of(rel)
+        kind, label = place_of(rel, modules, op_models.get(rel, set()) if rel in op_files else None, known is None or rel in known)
+        if kind == "module":
+            places[rel] = label
+        elif kind == "unsure":
+            unsure.append(rel)
     for rel, place in sorted(places.items()):
         c, n = size(files[rel], True) if "/wwwroot/lib/" in rel else size(lx(rel)[1])
         s = sizes.setdefault(place, [0, 0])
         s[0] += c
         s[1] += n
+        file_sizes[rel] = [place, c, n]
+    # 5. named classes and their names (Name / Key), from code and from the raw text; module-named when the class is in a module place,
+    #    in a file named for a module (an engine folder too: MocRisk.cs) or the name is module-prefixed. A new named class outside the
+    #    engines and the platform (an unsure place) is 'loose': an engine piece belongs in an engine folder.
+    distinct = modules - WORD_KEYS
+    unsure_set = set(unsure)
+    candidates = sorted(r for r in product if r in seen or any(n in named_types for _, n, _ in quick_types(r)))
+    for rel in candidates:
+        text = cs[rel]
+        nc = lx(rel)[0]
+        found = decls(rel)
+        by_code = {d[1] for d in found if d[1] in named_types and d[0] != "interface"}
+        by_raw = {n for kw, n, b in quick_types(rel) if kw != "interface" and (n in named_types or b & named_types)}
+        in_module = rel in places or bool(named_module(rel, distinct))
+        if in_module:
+            named_classes.update(f"{c} @ {rel}" for c in by_code | by_raw)
+        elif rel in unsure_set:
+            sets["loose-named"].update(f"{c} @ {rel}" for c in by_code | by_raw)
+        confused = bool(by_raw - by_code)   # the scanner and the raw text disagree: every Name/Key of the file counts
+        for src in (nc, text):
+            for rx in (VALUE_PROP, VALUE_SET):
+                for m in rx.finditer(src):
+                    inner = [d for d in found if d[3] <= m.start() <= d[4]]
+                    owner = min(inner, key=lambda d: d[4] - d[3])[1] if inner else "?"
+                    if owner in named_types or confused:
+                        for name in resolve(m.group(1), owner):
+                            if in_module or module_prefixed(name, modules):
+                                named.add(name)
+                            elif not name.startswith("?"):
+                                generic_named.add(name)
     out = {k: sorted(v) for k, v in sets.items()}
-    out.update({"size": dict(sorted(sizes.items())), "literals": dict(sorted(literals.items())), "calls": dict(sorted(calls.items()))})
+    out.update({"size": dict(sorted(sizes.items())), "file-sizes": file_sizes, "target-sites": dict(sorted(target_sites.items())),
+                "generic-named": sorted(generic_named - named), "unsure": sorted(unsure), "modules": sorted(modules)})
     return out
+
+
+def module_prefixed(name: str, modules: set[str]) -> bool:
+    """A name that serves one module: '<module>.<slug>' (a platform key such as core is not a module), or any part of it that starts
+    with a key that is not an ordinary word or with one of MODULE_WORDS: 'moc-raise', 'mocRaise', 'core.moc-risk', 'letter-folders'."""
+    if "." in name and name.split(".", 1)[0] in modules:
+        return True
+    norm = {w: m for w, m in module_words(modules).items() if m not in WORD_KEYS or w != m.replace("-", "")}
+    for seg in re.split(r"[.:/]", name):
+        w = words_of(seg)
+        if any("".join(w[:k]) in norm for k in range(1, min(len(w), 3) + 1)):
+            return True
+    return False
+
+
+def module_of(target: str, modules: set[str]) -> str:
+    """The group a definition call counts in: the operation model, else the module a name serves, else the name."""
+    key, value = target.split(" ", 1)
+    if key == "operation":
+        return "operations of " + value.split("/", 1)[0]
+    head = value.split(".", 1)[0]
+    if "." in value and head in modules:
+        return head
+    norm = module_words(modules)
+    for seg in re.split(r"[.:/]", value):
+        w = words_of(seg)
+        for k in range(1, min(len(w), 3) + 1):
+            if "".join(w[:k]) in norm:
+                return norm["".join(w[:k])]
+    return value
+
+
+def module_target(target: str, modules: set[str], module_named: set[str]) -> bool:
+    """A definition target that is module C#: any operation (a [PemsOperation] pair), or a value that is module-named."""
+    key, value = target.split(" ", 1)
+    if key == "operation":
+        return value.split("/", 1)[0] not in PLATFORM_OPERATIONS   # the admin pages of the platform call their own operations
+    return value in module_named or module_prefixed(value, modules)
 
 
 def operation_pairs(src: str, start: int, resolve) -> list[str]:
@@ -755,47 +925,215 @@ def member_after(nc: str, i: int) -> str:
     return "?"
 
 
-# ---- comparing ----
+# ---- comparing, and teaching the pattern for every refusal ----
 
-WHY = {
-    "operations": "a new C# operation ([PemsOperation])",
-    "operation-sites": "an operation declared in a new place (a moved [PemsOperation] answers an old call with new code)",
-    "named": "a new name of a named function, query, import step, handler, provider, kind or gate",
-    "named-classes": "a new class that implements a locked interface",
-    "aliases": "a new alias of a locked type",
-    "targets": "a definition calls a new C# target",
-    "files": "a new file of module code in the module home",
-    "misplaced": "module code (namespace PEMS.Web.Functions.<M>) outside PEMS.Web/Functions/<M>/",
-    "build-items": "a new item in a project file (it can compile or ship files the lock does not read)",
-    "escapes": "a \\u escape in C# code (it can hide a name)",
-    "lock-files": "the lock itself changes",
+WHY = {   # key: (headline, why it is bad manners)
+    "operations": ("a new C# operation ([PemsOperation])",
+                   "a [PemsOperation] is module C# that a definition calls by name: the behaviour lives outside the model and its flow "
+                   "(guideline 10 section 0.2a rule 2)"),
+    "module-named": ("a new module-named function, query, import step, row grant, handler, provider, kind or gate",
+                     "a named piece that serves one module is module C# behind a name; an engine piece is named for what it does, "
+                     "never for a module (guideline 10 section 0.2a rule 2)"),
+    "named-classes": ("a new class that the engines find by name, in a module place",
+                      "new module C# in a module place (guideline 10 section 0.2a rule 2)"),
+    "loose-named": ("a new class that the engines find by name, outside the engine folders",
+                    "an engine piece lives with the engines, where it is read as engine code; elsewhere it is module C# behind a name"),
+    "targets": ("a definition calls new module C#",
+                "definitions call engines, not module code (owner 2026-12-16): the call keeps the module in C#"),
+    "files": ("a new file of module code in the module home",
+              "PEMS.Web/Functions is closed to new code; it is emptied module by module (guideline 10 section 4a)"),
+    "misplaced": ("module code (namespace PEMS.Web.Functions.<M>) outside PEMS.Web/Functions/<M>/",
+                  "module code outside its home hides from the lock"),
+    "build-items": ("a new Compile item or default-item switch in a project file",
+                    "it compiles files the lock does not read"),
+    "escapes": ("a \\u escape in C# code", "an escape in code can hide a name from the lock"),
+    "lock-files": ("the lock itself changes", "the lock binds every pull request, so only the owner changes it"),
+    "new-file": ("a new file of module code", "module code only shrinks; a new file in a module place adds module C# (guideline 10 section 0.2a rule 2)"),
 }
+FIXED = {   # problems that have one answer, not a pattern of the table
+    "build-items": "write the code as an ordinary .cs file in an engine or platform folder; keep project files to references and packages",
+    "escapes": "write the identifier plainly",
+    "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
+                  "account (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
+    "misplaced": "use the namespace of the folder the file is in; a generic engine piece belongs to an engine folder (PEMS.Web/Definitions)",
+    "loose-named": "a generic piece (named for what it does, not for a module): move the file into an engine folder (PEMS.Web/Definitions, "
+                   "PEMS.Application/Definitions or PEMS.Persistence/Definitions); allowed, no approval. A piece for one module: use the "
+                   "model's pattern instead (python tools/module-guard/plan_check.py <module>)",
+}
+BUG_FIX = (f"a real bug fix in this module code: ask an admin for an approving review with `bug-fix: SCRUM-n` on the last commit "
+           f"(up to {FIX_LINES} code lines in the pull request, no new name)")
+NOISE = {"async", "service", "services", "functions", "function", "handler", "provider", "operation", "operations", "public", "private",
+         "static", "string", "int", "bool", "task", "var", "return", "await", "new", "class", "record", "sealed", "page", "cs", "pems",
+         "web", "null", "this", "context", "id", "x", "s", "a", "to", "of", "by", "for", "and", "the", "dto"}
 
 
-def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False) -> tuple[list[str], list[str]]:
-    """(problems, notes). approval is the owner's approval read from GitHub (LOCK_APPROVAL), never the pull request text."""
+def load_patterns(root: Path | None = None, rev: str | None = None) -> dict:
+    """patterns.json next to the script, else from the commit (the CI copy runs from a temp folder), else a one-row fallback."""
+    here = Path(__file__).with_name("patterns.json")
+    try:
+        if here.is_file():
+            return json.loads(here.read_text(encoding="utf-8"))
+        if root is not None and rev:
+            return json.loads(git(root, "show", f"{rev}:{PATTERNS_FILE}").decode("utf-8"))
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        pass
+    return {"patterns": [], "fallback": {"id": "engine-extension", "title": "the engine cannot say it yet", "use": "a generic engine input",
+                                         "engine": "PEMS.Web/Definitions", "solution": "extend the closest engine generically (allowed)",
+                                         "guideline": "guideline 10 section 4", "example": "docs/guidelines/10-module-development-pattern.md"}}
+
+
+def stems(w: str) -> set[str]:
+    """A word and its plain forms: closing -> close, approved -> approve, attachments -> attachment, entries -> entry."""
+    out = {w}
+    if len(w) > 3 and w.endswith("s"):
+        out.add(w[:-1])
+    if len(w) > 4 and w.endswith("ies"):
+        out.add(w[:-3] + "y")
+    for end in ("ing", "ed", "es"):
+        if len(w) > len(end) + 2 and w.endswith(end):
+            out |= {w[:-len(end)], w[:-len(end)] + "e"}
+    return out
+
+
+STRONG_HINTS = {"key:grant", "key:source", "key:parse", "key:validate", "key:commit", "key:check", "key:query"}   # the key says what it is
+
+
+def pick(patterns: dict, words: list[str], hint: str | None = None, scored: bool = False):
+    """The pattern whose need words meet the words of the finding best. A strong hint (STRONG_HINTS, such as key:grant, or the plan's
+    own category) adds 1.5, so it beats one stray word; a weak hint (provider:..., the kind of call) adds 1. On a tie the
+    row with more matching words wins, then the first row. scored: (pattern, number of matching words)."""
+    weight = 1.5 if hint and (hint in STRONG_HINTS or ":" not in hint) else 1.0
+    hint = patterns.get("callKinds", {}).get(hint, hint) if hint else None
+    groups = [stems(w) for w in dict.fromkeys(words) if w not in NOISE]
+    best, score, hits = patterns.get("fallback") or {}, (0.0, 0), 0
+    for p in patterns.get("patterns", []):
+        needs = set(p.get("needs", ()))
+        n = sum(1 for g in groups if g & needs)
+        s = (n + (weight if hint and p.get("id") == hint else 0), n)
+        if s[0] > 0 and s > score:
+            best, score, hits = p, s, n
+    return (best, hits) if scored else best
+
+
+def teach(kind: str, words: list[str], patterns: dict, hint: str | None = None, module: str | None = None) -> str:
+    """The lines that follow a refusal: why it is bad manners, and the pattern-based way instead."""
+    lines = [f"    why: {WHY[kind][1] if kind in WHY else 'module code grew: a module place only shrinks (guideline 10 section 0.2a rule 2)'}"]
+    if kind in FIXED:
+        return "\n".join(lines + [f"    do instead: {FIXED[kind]}"])
+    p, hits = pick(patterns, words, hint, scored=True)
+    if kind in ("size", "new-file") and hits < 2:   # the words of grown code say little: the module's own plan says more
+        mod = module or "<module>"
+        lines.append(f"    do instead: put the new behaviour in the module's definitions over the engines; python tools/module-guard/plan_check.py "
+                     f"{mod} names the pattern for each piece of this module (guideline 10 section 0.2a rule 1; guideline 14)")
+        lines.append("    the engine cannot say it yet? extend the closest engine (PEMS.Web/Definitions) with a generic, optional input: allowed, "
+                     "no approval (guideline 10 section 4)")
+        lines.append(f"    {BUG_FIX}")
+        return "\n".join(lines)
+    lines.append(f"    do instead ({p.get('id')}: {p.get('title')}): {p.get('use')}. {p.get('solution')} ({p.get('guideline')}; example: {p.get('example')})")
+    lines.append(f"    the engine cannot say it yet? extend {p.get('engine')} with a generic, optional input: allowed, no approval (guideline 10 section 4)")
+    lines.append(f"    plan it first: python tools/module-guard/plan_check.py <plan.md>  (or the module key{': ' + module if module else ''})")
+    if kind in ("size", "new-file"):
+        lines.append(f"    {BUG_FIX}")
+    return "\n".join(lines)
+
+
+def place_module(place: str, modules: set[str]) -> str | None:
+    """The module key a module place belongs to: 'moc code in X', 'Functions/Moc', 'operations of MOC'."""
+    m = re.match(r"(.+?) code in ", place)
+    if m:
+        return m.group(1)
+    name = place.split("/", 1)[1] if place.startswith("Functions/") else place[len("operations of "):] if place.startswith("operations of ") else ""
+    norm = module_words(modules)
+    for part in name.split("+"):
+        w = words_of(part)
+        for k in range(min(len(w), 4), 0, -1):
+            if "".join(w[:k]) in norm:
+                return norm["".join(w[:k])]
+    return None
+
+
+def item_words(kind: str, item: str, texts: dict[str, str] | None) -> tuple[list[str], str | None]:
+    """The words a finding is about (names, or the members of a file), and a hint pattern from the kind of call."""
+    if kind in ("files", "misplaced", "named-classes", "loose-named"):
+        rel = item.split(" @ ")[-1]
+        text = (texts or {}).get(rel, "")
+        members = re.findall(r"\b(?:public|internal|private|protected)\b[^;{=()\n]*?\s(\w+)\s*(?:<[^>()]*>)?\s*\(", text)
+        return words_of(Path(rel).stem) + [w for m in members for w in words_of(m)] + (words_of(item.split(" @ ")[0]) if " @ " in item else []), None
+    if kind == "targets":
+        key, value = item.split(" ", 1)
+        return words_of(value.split("/", 1)[-1]), (None if key == "operation" else f"key:{key}")
+    pair = item.split(" @ ")[0]
+    return words_of(pair.split(".", 1)[-1] if kind.startswith("operation") else pair), None
+
+
+def added_words(rel: str, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> list[str]:
+    """The identifiers of the lines a file gained."""
+    if not texts or rel not in texts:
+        return words_of(Path(rel).stem)
+    old = set((base_texts or {}).get(rel, "").splitlines())
+    new = [line for line in texts[rel].splitlines() if line not in old]
+    return words_of(Path(rel).stem) + [w for line in new for ident in re.findall(r"[A-Za-z_]\w+", line) for w in words_of(ident)]
+
+
+def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False, patterns: dict | None = None,
+            texts: dict[str, str] | None = None, base_texts: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+    """(problems, notes). approval is the owner's approval read from GitHub (LOCK_APPROVAL), never the pull request text.
+    Every problem is its headline line, then the lines of teach()."""
+    patterns = load_patterns() if patterns is None else patterns
+    modules = set(base.get("modules", [])) | set(head.get("modules", []))
+    module_named = set(base["module-named"]) | set(head["module-named"])
     problems, notes, growth = [], [], []
-    for key, why in WHY.items():
+    refused_files: set[str] = set()
+    for key, (headline, _) in WHY.items():
         if key == "lock-files":
             if not bootstrap:
                 changed = sorted({x.rsplit(" ", 1)[0] for x in set(head[key]) ^ set(base[key])})
-                problems += [f"{why}: {p}" for p in changed]
+                problems += [f"{headline}: {p}\n" + teach(key, [], patterns) for p in changed]
             continue
-        problems += [f"{why}: {item}" for item in sorted(set(head[key]) - set(base[key]))]
+        for item in sorted(set(head[key]) - set(base[key])):
+            if key == "targets" and not module_target(item, modules, module_named):
+                continue   # a new engine key: good
+            if key == "files":
+                place = head["file-sizes"].get(item, [None])[0]
+                if place and all(h <= b for h, b in zip(head["size"].get(place, [0, 0]), base["size"].get(place, [0, 0]))):
+                    continue   # a rename or a split: the module home did not grow
+            if key == "operations":
+                refused_files.update(s.split(" @ ", 1)[1] for s in head.get("operation-sites", []) if s.startswith(item + " @ ") and " :: " not in s)
+            else:
+                refused_files.add(item.split(" @ ")[-1])
+            words, hint = item_words(key, item, texts)
+            mod = place_module("operations of " + item.split(".")[0], modules) if key == "operations" else None
+            problems.append(f"{headline}: {item}\n" + teach(key, words, patterns, hint, module=mod))
     grow_t = grow_n = 0
     for place, (t, n) in head["size"].items():
         bt, bn = base["size"].get(place, [0, 0])
         if t > bt or n > bn:
             grow_t += max(t - bt, 0)
             grow_n += max(n - bn, 0)
-            growth.append(f"{place}: {t} code tokens / {n} code lines, the base commit has {bt} / {bn}. Module code only goes down.")
-    for place, n in head["literals"].items():
-        if n > base["literals"].get(place, 0):
-            problems.append(f"{place}: {n} string literals name a module, model, flow or screen, the base commit {base['literals'].get(place, 0)}. "
-                            "An engine stays generic.")
-    for kind, n in head["calls"].items():
-        if n > base["calls"].get(kind, 0):
-            problems.append(f"definitions or code call C# with '{kind}' {n} times, the base commit {base['calls'].get(kind, 0)} times. Nothing calls new C#.")
+            grown = [rel for rel, (pl, c, k) in head["file-sizes"].items() if pl == place
+                     and (c > base["file-sizes"].get(rel, [pl, 0, 0])[1] or k > base["file-sizes"].get(rel, [pl, 0, 0])[2])]
+            head_line = (f"{place}: {t} code tokens / {n} code lines, the base commit has {bt} / {bn}. Module code only goes down. "
+                         f"Grown: {', '.join(grown[:5]) or '?'}")
+            if grown and set(grown) <= refused_files:   # one finding, one teaching
+                growth.append(head_line + "\n    do instead: see the refusal above for the same file")
+                continue
+            words = [w for rel in grown[:5] for w in added_words(rel, texts, base_texts)]
+            growth.append(head_line + "\n" + teach("size", words, patterns, module=place_module(place, modules)))
+    base_calls, head_calls = Counter(), Counter()
+    for snap, calls in ((base, base_calls), (head, head_calls)):
+        for tg, n in snap["target-sites"].items():
+            if module_target(tg, modules, module_named):
+                calls[module_of(tg, modules)] += n
+    for group in sorted(g for g in head_calls if head_calls[g] > base_calls.get(g, 0)):
+        more = sorted(tg for tg, n in head["target-sites"].items() if module_target(tg, modules, module_named) and module_of(tg, modules) == group
+                      and n > base["target-sites"].get(tg, 0))
+        words = [w for tg in more[:5] for w in words_of(tg.split(" ", 1)[1].split("/", 1)[-1])]
+        problems.append(f"definitions call module C# of {group} {head_calls[group]} times, the base commit {base_calls.get(group, 0)} times "
+                        f"(more: {', '.join(more[:5])}). Calls to module C# only go down, for each module.\n"
+                        + teach("targets", words, patterns, f"key:{more[0].split(' ', 1)[0]}" if more else None))
+    new_open = sorted(set(head.get("unsure", [])) - set(base.get("unsure", [])))
+    notes += [f"open (no row decides it, so it may grow): {rel}. Module logic? Plan it first: python tools/module-guard/plan_check.py <module>"
+              for rel in new_open[:20]]
     m = MARK.search(approval or "")
     if m and m.group(1).lower() == "bug-fix" and growth:
         if grow_n <= FIX_LINES and grow_t <= FIX_TOKENS:
@@ -805,7 +1143,7 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False)
             growth.append(f"the repair adds {grow_n} code lines / {grow_t} tokens in total; a bug-fix approval allows {FIX_LINES} / {FIX_TOKENS}")
     problems += growth
     if m and m.group(1).lower() == "lock-exception" and problems:
-        notes += [f"owner approval {m.group(2)} (lock-exception): {len(problems)} problem(s) allowed"] + ["allowed: " + p for p in problems]
+        notes += [f"owner approval {m.group(2)} (lock-exception): {len(problems)} problem(s) allowed"] + ["allowed: " + p.split("\n", 1)[0] for p in problems]
         problems = []
     return problems, notes
 
@@ -830,6 +1168,30 @@ def decide(reviews: list[dict], is_admin, head_sha: str, owners: frozenset[str] 
         if m.group(1).lower() == "lock-exception":
             return f"lock-exception: {m.group(2).upper()}"
         found = f"bug-fix: {m.group(2).upper()}"
+    return found
+
+
+COMMENT_MARK = re.compile(r"\b(lock-exception|bug-fix)\s*:\s*(SCRUM-\d+)\s*@\s*([0-9a-f]{7,40})\b", re.I)
+
+
+def decide_comments(comments: list[dict], is_admin, head_sha: str, owners: frozenset[str] = OWNERS) -> str:
+    """A comment of an admin (or of owners) on the pull request counts like an approval when it names the head commit: `lock-exception:
+    SCRUM-n @<sha, 7+ characters>`. A comment edited after it was written never counts (users with write access can edit others'
+    comments); a sha of an older commit never matches, so a later push needs a new comment."""
+    found = ""
+    head = (head_sha or "").lower()
+    for c in comments:
+        login = c.get("login") or ""
+        if not login or not head or (c.get("updated_at") or "") != (c.get("created_at") or ""):
+            continue
+        if (login not in owners) if owners else not is_admin(login):
+            continue
+        for m in COMMENT_MARK.finditer(c.get("body") or ""):
+            if not head.startswith(m.group(3).lower()):
+                continue
+            if m.group(1).lower() == "lock-exception":
+                return f"lock-exception: {m.group(2).upper()}"
+            found = f"bug-fix: {m.group(2).upper()}"
     return found
 
 
@@ -867,7 +1229,12 @@ def approval_from_github(event: str, head: str) -> str:
                 admins[login] = api(f"collaborators/{login}/permission", "--jq", ".permission").strip() == "admin"
             return admins[login]
 
-        return decide(reviews, is_admin, pr_head)
+        found = decide(reviews, is_admin, pr_head)
+        if found.startswith("lock-exception"):
+            return found
+        lines = api(f"issues/{pr}/comments", "--paginate", "--jq", '.[] | {login: (.user.login // ""), body, created_at, updated_at}')
+        comments = [json.loads(line) for line in lines.splitlines() if line.strip()]
+        return decide_comments(comments, is_admin, pr_head) or found
     except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as e:
         print(f"module code lock: the reviews could not be read ({type(e).__name__}), so there is no exception", file=sys.stderr)
         return ""
@@ -878,18 +1245,41 @@ def approval_from_github(event: str, head: str) -> str:
 
 def self_test() -> int:
     op = '[PEMS.Application.Common.PemsOperation("Shop", "{a}")]'
+    patterns = load_patterns(Path.cwd(), "HEAD")   # CI runs a copy from a temp folder: the table is read from the checkout then
+    rows = bool(patterns.get("patterns"))
     base_files = {
         "PEMS.Web/Functions/Shop/Orders.cs": "namespace PEMS.Web.Functions.Shop;\npublic class Orders\n{\n    " + op.format(a="Close")
         + "\n    public int Close() => 1;\n}\n",
         "PEMS.Web/Functions/Shop/Tags.cs": "namespace PEMS.Web.Functions.Shop;\npublic sealed class TagsQuery : INamedQuery\n{\n    public string Name => \"shop.tags\";\n}\n"
         "public sealed class Vote : NamedCommand\n{\n    public override string Name => \"shop.vote\";\n}\n",
+        "PEMS.Web/Functions/EngineRegistrations.Functions.cs": "namespace PEMS.Web.Functions;\npublic static class Scan\n{\n    public static int N() => 1;\n}\n",
         "PEMS.Web/Definitions/NamedCode.cs": "namespace PEMS.Web.Definitions;\npublic abstract class NamedCommand : INamedFunction { }\n",
         "PEMS.Web/Definitions/ModelViews.cs": "namespace PEMS.Web.Definitions;\npublic sealed class ListHandler : IActionHandler\n{\n    public string Key => \"list\";\n"
         "    public string Title(string m) => m == \"x\" ? \"a\" : \"b\";\n}\n",
         "PEMS.Web/Services/ShopService.cs": "namespace PEMS.Web.Services;\npublic class ShopService\n{\n    public string A() => \"Please select a valid record first\";\n"
         "    public int B() =>\n        1 +\n        2;\n}\n",
+        "PEMS.Application/Interfaces/IOrderDesk.cs": "namespace PEMS.Application.Interfaces;\npublic interface IOrderDesk\n{\n    "
+        + op.format(a="Ship") + "\n    int Ship(int id);\n}\n",
+        "PEMS.Persistence/Servises/OrderDesk.cs": "namespace PEMS.Persistence.Services;\npublic class OrderDesk : IOrderDesk\n{\n    public int Ship(int id) => id;\n}\n",
         "PEMS.Web/wwwroot/js/shop.js": "var a = 1;\n",
+        "PEMS.Web/wwwroot/lib/chart/chart.js": "var c=1;\n",
         "PEMS.Web/Views/Shop/Index.cshtml": "<div>@Model.Name</div>\n",
+        **{f"{DEFS}/module/core/{k}.json": "{}" for k in ("moc", "correspondence", "tasks", "quality", "work", "ai", "help", "survey",
+                                                         "workspace", "documents")},
+        "PEMS.Web/Functions/Moc/Moc.cs": "namespace PEMS.Web.Functions.Moc;\npublic class MocPage\n{\n    [PemsOperation(\"MocPage\", \"List\")]\n"
+        "    public int List(int a) => a;\n    [PemsOperation(\"MocPage\", \"Counts\")]\n    public int Counts(int a) => a + 1;\n}\n",
+        f"{DEFS}/screen/core/core.mocs.json": json.dumps({"payload": {"s": {"provider": "operation", "parameters": {"model": "MocPage", "action": "Counts"}},
+                                                                  "l": {"provider": "operation", "parameters": {"model": "MocPage", "action": "List"}}}}),
+        "PEMS.Persistence/Servises/LetterComposeService.cs": "namespace PEMS.Persistence.Services;\npublic class LetterComposeService\n{\n    public int A() => 1;\n}\n",
+        "PEMS.Persistence/Servises/TaskManager/TaskAccess.cs": "namespace PEMS.Persistence.Services;\npublic class TaskAccess\n{\n    public int A() => 1;\n}\n",
+        "PEMS.Persistence/Seed/WorkOrderSeeder.cs": "namespace PEMS.Persistence.Seed;\npublic class WorkOrderSeeder\n{\n    public int A() => 1;\n}\n",
+        "PEMS.Application/Interfaces/IDefinitionDesigner.cs": "public interface IDefinitionDesigner\n{\n    [PemsOperation(\"Designer\", \"Save\")]\n    int Save();\n}\n",
+        "PEMS.Persistence/Servises/DefinitionDesigner.cs": "public class DefinitionDesigner : IDefinitionDesigner\n{\n    public int Save() => 1;\n}\n",
+        "PEMS.Application/Interfaces/IWorkRequestService.cs": "public interface IWorkRequestService\n{\n    [PemsOperation(\"WorkRequest\", \"Raise\")]\n    int Raise();\n}\n",
+        "PEMS.Persistence/Servises/WorkRequestService.cs": "public class WorkRequestService : IWorkRequestService\n{\n    public int Raise() => 1;\n"
+        + "".join(f"    public int R{i}(int x) => x * {i};\n" for i in range(10)) + "}\n",
+        "PEMS.Application/Interfaces/IMaterialStockService.cs": "public interface IMaterialStockService\n{\n    [PemsOperation(\"MaterialStock\", \"Move\")]\n    int Move();\n}\n",
+        "PEMS.Persistence/Servises/MaterialStockService.cs": "public class MaterialStockService : IMaterialStockService\n{\n    public int Move() => 1;\n}\n",
         "PEMS.Web/PEMS.Web.csproj": "<Project>\n  <ItemGroup>\n    <Content Include=\"wwwroot/**\" />\n  </ItemGroup>\n</Project>\n",
         "tools/module-guard/guard.py": "print(1)\n",
         f"{DEFS}/module/core/shop.json": json.dumps({"payload": {}}),
@@ -913,8 +1303,8 @@ def self_test() -> int:
                     for rel, text in files.items():
                         Path(root, rel).parent.mkdir(parents=True, exist_ok=True)
                         Path(root, rel).write_text(text, encoding="utf-8")
-                base = read_tree(Path(b), None)
-                return compare(snapshot(base), snapshot(read_tree(Path(h), None), module_names(base)), approval, bootstrap)[0]
+                base, head = read_tree(Path(b), None), read_tree(Path(h), None)
+                return compare(snapshot(base), snapshot(head, module_names(base), set(base)), approval, bootstrap, patterns, head, base)[0]
         finally:
             if old is None:
                 os.environ.pop("PR_BODY", None)
@@ -931,99 +1321,178 @@ def self_test() -> int:
     svc = "PEMS.Web/Services/ShopService.cs"
     eng = "PEMS.Web/Definitions/ModelViews.cs"
     orders = "PEMS.Web/Functions/Shop/Orders.cs"
-    new_file = {"PEMS.Web/Functions/Shop/New.cs": "namespace PEMS.Web.Functions.Shop;\nclass N { }\n"}
+    desk = "PEMS.Persistence/Servises/OrderDesk.cs"
+    act = f"{DEFS}/model/core/shop.order.json"
+    flow = f"{DEFS}/flow/core/shop.order.json"
+    new_file = {"PEMS.Web/Functions/Shop/New.cs": "namespace PEMS.Web.Functions.Shop;\nclass N\n{\n    public int ApproveOrder() => 1;\n}\n"}
     longer = edit(svc, "=> \"Please", "=> 1 + 2 + 3 + 4 + 5 + \"Please")
     logic = "".join(f"    public int B{i}(int x) => x * {i} + {i};\n" for i in range(12))
     added = lambda n, rel=svc: {rel: "namespace PEMS.Web.Services;\npublic class S\n{\n" + "".join(f"    public int B{i}() => {i};\n" for i in range(n)) + "}\n"}
     reopen = edit(orders, '"Close"', '"Reopen"')
     has = lambda problems, text: any(text in p for p in problems)
-    act = f"{DEFS}/model/core/shop.order.json"
-    cases = [
-        (run({}) == [], "the same tree passes, with no baseline file"),
-        (run({svc: base_files[svc] + "\n\n// a comment\n/* more */\n"}) == [], "blank lines and comments are not code"),
-        (has(run(new_file), "new file"), "a new Functions file is refused"),
-        (has(run({"PEMS.Web/Services/Hidden.cs": "namespace PEMS.Web.Functions.Shop;\nclass H { }\n"}), "outside"), "a Functions namespace file outside its folder is refused"),
-        (has(run({"PEMS.Web/Functions/Shop/obj/Gen.cs": "class G { int x = 1; }\n"}), "Functions/Shop: "), "a nested obj file is counted"),
-        (has(run(longer), "PEMS.Web/Services: "), "a longer line is refused"),
-        (has(run(reopen), "Shop.Reopen"), "a new PemsOperation name is refused"),
-        (has(run(edit(act, '"Close"', '"Open"')), "operation Shop/Open"), "re-pointing operation.invoke to a new target is refused"),
-        (has(run(edit(f"{DEFS}/flow/core/shop.order.json", '"check": "shop.vote"', '"check": "shop.other"')), "check shop.other"), "a new flow check is refused"),
-        (has(run(edit(f"{DEFS}/flow/core/shop.order.json", '"function": "shop.vote"', '"function": "shop.other"')), "function shop.other"), "a new vote function is refused"),
-        (has(run(edit(f"{DEFS}/screen/core/shop.pdf.json", "shop.tags", "shop.other")), "query shop.other"), "a new pdf dataset is refused"),
-        (has(run(edit(f"{DEFS}/screen/core/shop.form.json", "shop.tags", "shop.load")), "query shop.load"), "a new form load is refused"),
-        (has(run(edit("PEMS.Web/Functions/Shop/Tags.cs", '"shop.vote"', '"shop.vote2"')), "shop.vote2"), "a new named function (through a base class) is refused"),
+    taught = lambda problems, pid: bool(problems) and all("do instead" in p for p in problems) and (pid is None or any(f"do instead ({pid}:" in p for p in problems))
+    model_def = lambda payload: {f"{DEFS}/model/core/shop.invoice.json": json.dumps({"kind": "model", "key": "shop.invoice", "payload": payload})}
+    good = [   # GOOD: never refused, no approval
+        ({}, "the same tree passes, with no baseline file"),
+        ({svc: base_files[svc] + "\n\n// a comment\n/* more */\n"}, "blank lines and comments are not code"),
+        (append(eng, "public static class Gen\n{\n" + logic + "}\n"), "an engine file grows freely"),
+        ({**append(eng, "public sealed class ProgressHandler : IActionHandler\n{\n    public string Key => \"progress-bar\";\n" + logic + "}\n"),
+          **model_def({"actions": [{"handler": "progress-bar"}]})}, "a new engine handler and a definition that uses it"),
+        (edit(act, '"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}', '"handler": "list"'), "a definition re-pointed to an engine handler"),
+        (model_def({"fields": [{"slug": "no", "numbering": "INV-{seq:4}"}], "actions": [{"handler": "record.save"}]}), "a new model definition over the engines"),
+        ({"PEMS.Infrastructure/Sms/SmsSender.cs": "namespace PEMS.Infrastructure.Sms;\npublic class SmsSender\n{\n" + logic + "}\n",
+          "PEMS.Web/Security/Policy.cs": "class P { int X() => 1; }\n", "PEMS.Domain/Entities/Invoice.cs": "class Invoice { int Id { get; set; } }\n"},
+         "new platform folder files"),
+        ({"PEMS.Web/wwwroot/lib/chart/chart.js": "var c=1;\n" + "function f(a){return a*2+1;}\n" * 50,
+          "PEMS.Web/wwwroot/dist/app.min.js": "!function(){}();\n" * 20}, "vendor library and bundle growth"),
+        ({"PEMS.Tests/Ops/FakeOps.cs": "class FakeOps\n{\n    [PemsOperation(\"Fake\", \"Run\")]\n    public int Run() => 1;\n}\n"}, "a new test-only operation"),
+        (edit(eng, 'm == "x"', 'm == "shop.order"'), "a slug condition inside an engine"),
+        ({"PEMS.Web/Functions/Shop/Tags.cs": None, **model_def({"list": {"columns": ["no"]}})}, "deleting a Functions file (its behaviour moved into a definition)"),
+        ({svc: None, **edit(orders, op.format(a="Close"), "")}, "removing code and names"),
+        (edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <ProjectReference Include=\"..\\PEMS.Charts\\PEMS.Charts.csproj\" />\n"
+              "    <PackageReference Include=\"Some.Lib\" Version=\"1.0.0\" />\n  </ItemGroup>"), "a new ProjectReference and package"),
+        ({"PEMS.Web/Controllers/ChartHostController.cs": "namespace PEMS.Web.Controllers;\npublic class ChartHostController\n{\n" + logic + "}\n"},
+         "a new engine host controller"),
+        ({"PEMS.Web/Things/Widget.cs": "class W { int X() => 1; }\n"}, "a file in an unsure folder is open"),
+        (append("PEMS.Web/Functions/EngineRegistrations.Functions.cs", "public static class More { public static int M() => 2; }\n"), "the engine scan of the home grows"),
+        (append(eng, "public sealed class Recalc : INamedFunction { public string Name => \"core.recalc\"; }\n")
+         | {f"{DEFS}/flow/core/shop.order.json": base_files[flow].replace('"check": "shop.vote"', '"check": "core.recalc"')}, "a generic engine function a flow names"),
+    ]
+    moc = "PEMS.Web/Functions/Moc/Moc.cs"
+    mocs = f"{DEFS}/screen/core/core.mocs.json"
+    named_fn = lambda cls, name: f"namespace X;\npublic sealed class {cls} : INamedFunction\n{{\n    public string Name => \"{name}\";\n    public int Run(int x) => x * 2;\n}}\n"
+    good += [   # the checker's wrongly blocked cases (2026-12-17)
+        ({"PEMS.Application/Interfaces/IAiEmbeddingClient.cs": "public interface IAiEmbeddingClient\n{\n    int Embed(string s);\n}\n",
+          "PEMS.Persistence/Servises/WorkCalendarService.cs": "public class WorkCalendarService\n{\n" + logic + "}\n",
+          "PEMS.Web/Services/HelpTextCache.cs": "public class HelpTextCache\n{\n" + logic + "}\n",
+          "PEMS.Web/wwwroot/js/survey-renderer.js": "var a = 1;\nvar b = a * 2;\n",
+          "PEMS.Web/wwwroot/css/workspace-shell.css": ".a { color: red; }\n",
+          "PEMS.Web/Views/Shared/_WorkspaceLayout.cshtml": "<div>@RenderBody()</div>\n"}, "G15: new platform files named with ordinary-word module keys"),
+        ({"PEMS.Web/Services/DocumentsPreviewCache.cs": "public class DocumentsPreviewCache\n{\n" + logic + "}\n"}, "G21: a generic documents helper"),
+        (append("PEMS.Persistence/Servises/DefinitionDesigner.cs", "public class DesignerMore\n{\n" + logic + "}\n"),
+         "C1: the definition studio's service (a platform operation model) grows"),
+        ({moc: None, "PEMS.Web/Functions/Moc/MocPage.cs": base_files[moc]}, "C5: a pure rename inside the module home"),
+        (edit(mocs, '"Counts"', '"List"'), "B10: a definition re-pointed to another operation of the same model (no more calls)"),
+        ({"PEMS.Web/Helpers/GridText.cs": "public static class GridText\n{\n" + logic + "}\n"}, "a new platform helper"),
+        ({**append(eng, "public sealed class HelpArticle : IDataSourceProvider { public string Key => \"help-article\"; }\n"),
+          **model_def({"sources": {"a": {"provider": "help-article"}}})}, "an engine provider named with an ordinary word, used by a definition"),
+    ]
+    cases = [(run(changes) == [], "GOOD: " + what) for changes, what in good]
+    bad = [   # BAD: refused, and the message teaches (text it must contain, pattern id or None)
+        (new_file, "new file", "flow", "a new Functions file"),
+        (append(orders, "public class More\n{\n" + logic + "}\n"), "Functions/Shop: ", None, "a grown Functions file"),
+        ({"PEMS.Web/Services/Hidden.cs": "namespace PEMS.Web.Functions.Shop;\nclass H { }\n"}, "outside", None, "a Functions namespace outside its folder"),
+        ({"PEMS.Web/Definitions/Tags2.cs": "namespace PEMS.Web { namespace Functions.Shop { class T { } } }\n"}, "outside", None, "A4: a nested namespace in an engine folder"),
+        ({"PEMS.Web/Definitions/Tags3.cs": "namespace PEMS.Web. Functions .Shop;\nclass T { }\n"}, "outside", None, "A8: a spaced namespace"),
+        (reopen, "Shop.Reopen", "flow", "a new PemsOperation"),
+        (append(desk, "public class Extra : IOrderDesk\n{\n    public int Ship(int id) => id * 2;\n    public int Total(int a, int b) => a + b + 1;\n}\n"),
+         "operations of Shop", None, "a new module service method"),
+        (edit(act, '"Close"', '"Open"'), "operation Shop/Open", None, "a re-pointed definition target"),
+        (edit(flow, '"check": "shop.vote"', '"check": "shop.other"'), "check shop.other", "flow", "a new flow check target"),
+        (edit(flow, '"function": "shop.vote"', '"function": "shop.other"'), "function shop.other", None, "a new vote function"),
+        (edit(f"{DEFS}/screen/core/shop.pdf.json", "shop.tags", "shop.other"), "query shop.other", None, "a new pdf dataset"),
+        ({f"{DEFS}/screen/core/shop.grant.json": json.dumps({"payload": {"grant": "shop.secret"}})}, "grant shop.secret", "access", "A7: a module page grant"),
+        (longer, "shop code in PEMS.Web/Services", None, "long-line growth in a module place"),
+        (append(eng, "public sealed class Discount : IActionHandler\n{\n    public string Key => \"shop.discount\";\n}\n"), "shop.discount", None,
+         "a module-named handler in an engine"),
+        (edit("PEMS.Web/Functions/Shop/Tags.cs", '"shop.vote"', '"shop.vote2"'), "shop.vote2", None, "a new named function through a base class"),
+        ({"PEMS.Web/Controllers/ShopController.cs": "namespace PEMS.Web.Controllers;\npublic class ShopController\n{\n    public int List() => 1;\n}\n"},
+         "shop code in PEMS.Web/Controllers", None, "a new module controller"),
+        ({"PEMS.Web/wwwroot/js/views/shop-list.js": "var a = 1;\n"}, "shop code in PEMS.Web/wwwroot", None, "a new module script"),
+        ({f"{DEFS}/screen/core/shop.board.json": json.dumps({"payload": {"a": {"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}}}})},
+         "call module C#", None, "a new definition call to an existing module operation"),
+        (edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <Compile Include=\"Shop/logic.txt\" />\n  </ItemGroup>"), "Compile item", None, "A6: a new Compile item"),
+        ({"PEMS.Web/Definitions/U.cs": "namespace PEMS.Web.\\u0046unctions.Shop;\nclass U { }\n"}, "escape", None, "a \\u escape in code"),
+        ({**edit(orders, op.format(a="Close"), ""), "PEMS.Application/Shop/IMore.cs": "namespace PEMS.Application.Shop;\npublic interface IMore\n{\n    "
+          + op.format(a="Close") + "\n    int Close2();\n}\n"}, "operations of Shop", None, "A17: a pair that moves to new code"),
+        ({"PEMS.Web/G.cs": "global using Op = PEMS.Application.Common.PemsOperationAttribute;\n",
+          **append(eng, "public class Y\n{\n    [Op(\"Shop\", \"Discount\")]\n    public int D() => 1;\n}\n")}, "Shop.Discount", None, "A5c: an aliased PemsOperation"),
+        (append(eng, "static class ShopNames { public const string M = \"Shop\"; }\npublic class W\n{\n    [PemsOperation(action: \"Hidden\", model: ShopNames.M)]\n"
+                     "    public int H() => 1;\n}\n"), "Shop.Hidden", None, "A16: named and const PemsOperation arguments"),
+        (append(orders, 'class T { const string Open = """" x """ /* """";\n[PemsOperation("Shop", "Hidden2")] int H() => 1;\nconst string Close = "*/"; }\n'),
+         "Shop.Hidden2", None, "A23b: a 4-quote raw string does not open a comment"),
+        ({"PEMS.Web/wwwroot/js/shop.js": "var a = 1;\nvar r = /[/*]/;\n" + "var b = a * 2 + a * 3 + a * 4;\n" * 5 + "var q = /[*/]/;\n"},
+         "shop code in PEMS.Web/wwwroot", None, "A20b: a JS regex class does not open a comment"),
+        ({"PEMS.Web/Views/Shop/Index.cshtml": "<div>@Model.Name</div>\n<script>var t = `/*`; var x = 1 + 2 + 3; var u = `*/`;</script>\n"},
+         "shop code in PEMS.Web/Views", None, "A22: a module view is counted raw"),
+        (edit("tools/module-guard/guard.py", "1", "2"), "the lock itself", None, "a change to the lock"),
+        (append("PEMS.Persistence/Servises/LetterComposeService.cs", "public class More\n{\n" + logic + "}\n"), "correspondence code in PEMS.Persistence",
+         None, "B1/B16: an existing letter service grows (MODULE_WORDS)"),
+        (append("PEMS.Persistence/Servises/TaskManager/TaskAccess.cs", "public class More\n{\n" + logic + "}\n"), "tasks code in PEMS.Persistence",
+         None, "B17: the task manager's code grows"),
+        ({"PEMS.Persistence/Servises/InspectionPlanService.cs": "public class InspectionPlanService\n{\n" + logic + "}\n"}, "quality code in PEMS.Persistence",
+         None, "B2: a new inspection service"),
+        (append("PEMS.Persistence/Seed/WorkOrderSeeder.cs", "public class More\n{\n" + logic + "}\n"), "work code in PEMS.Persistence", None,
+         "an existing work-order seeder grows (an ordinary-word key keeps its existing files)"),
+        ({**append(eng, "public sealed class MocRaise : IActionHandler\n{\n    public string Key => \"moc-raise\";\n}\n"),
+          **model_def({"actions": [{"handler": "moc-raise"}]})}, "moc-raise", None, "B5: a module-named handler without a dot"),
+        (append(eng, "public sealed class MocRisk2 : INamedFunction\n{\n    public string Name => \"core.moc-risk\";\n}\n"), "core.moc-risk", None,
+         "B7: a module word after the platform prefix"),
+        ({"PEMS.Web/Definitions/MocRisk.cs": named_fn("RiskRecalc", "risk-recalc"),
+          flow: base_files[flow].replace('"check": "shop.vote"', '"check": "risk-recalc"')}, "risk-recalc", None, "B6: a module-named engine file"),
+        ({"PEMS.Persistence/Servises/RiskRecalc.cs": named_fn("RiskRecalc", "risk-recalc"),
+          flow: base_files[flow].replace('"check": "shop.vote"', '"check": "risk-recalc"')}, "outside the engine folders", None,
+         "B9: a named function outside the engine folders"),
+        ({"PEMS.Web/Services/OpenChangesQuery.cs": "public sealed class OpenChangesQuery : INamedQuery { public string Name => \"open-changes\"; }\n"},
+         "outside the engine folders", None, "C9: a named query outside the engine folders"),
+        (edit(mocs, '"model": "MocPage", "action": "Counts"', '"model": "Shop", "action": "Close"'), "of operations of Shop", None,
+         "B11: a definition re-pointed to another module's operation"),
+        ({"PEMS.Persistence/Servises/WorkRequestService.cs": base_files["PEMS.Persistence/Servises/WorkRequestService.cs"].replace(
+            "".join(f"    public int R{i}(int x) => x * {i};\n" for i in range(10)), ""),
+          **append("PEMS.Persistence/Servises/MaterialStockService.cs", "public class More\n{\n" + logic + "}\n")}, "operations of MaterialStock",
+         None, "C3: module code cannot move from one module's service to another's"),
+        ({"PEMS.Web/Controllers/QualityController.cs": "public class QualityController\n{\n" + logic + "}\n"}, "quality code in PEMS.Web", None,
+         "a new controller named for an ordinary-word module key and a kind word"),
+        ({"PEMS.Web/Helpers/MocUi.cs": "public static class MocUi\n{\n" + logic + "}\n"}, "moc code in PEMS.Web/Helpers", None, "B15: a module helper"),
+        ({"PEMS.Application/DTOs/MocRiskDto.cs": "public class MocRiskDto\n{\n" + logic + "}\n"}, "moc code in PEMS.Application", None,
+         "B21: module logic in a DTO"),
+        (edit(moc, "a + 1", "a + 1 + (a > 0 ? 1 : 0)"), "bug-fix: SCRUM-n", None, "C4: a one-line fix names the bug-fix approval path"),
+    ]
+    for changes, text, pid, what in bad:
+        problems = run(changes)
+        cases.append((has(problems, text), "BAD refused: " + what))
+        cases.append((all("do instead" in p for p in problems) and (pid is None or not rows or taught(problems, pid)), f"BAD teaches{' ' + pid if pid else ''}: " + what))
+    cases += [
         (run(longer, body="owner-exception: SCRUM-1\nlock-exception: SCRUM-1\nbug-fix: SCRUM-1") != [], "the pull request text is ignored"),
         (run({**new_file, **reopen}, approval="lock-exception: SCRUM-1") == [], "the owner's lock-exception approval passes"),
         (run(added(40), approval="bug-fix: SCRUM-1") == [], "a bug-fix approval allows 40 lines"),
         (run(added(60), approval="bug-fix: SCRUM-1") != [], "a bug-fix approval refuses 60 lines"),
-        (run({**added(30), **added(30, "PEMS.Web/Controllers/X.cs")}, approval="bug-fix: SCRUM-1") != [], "the bug-fix 50 lines are for the whole pull request"),
+        (run({**added(30), **added(30, "PEMS.Web/Controllers/ShopController.cs")}, approval="bug-fix: SCRUM-1") != [], "the bug-fix 50 lines are for the whole pull request"),
         (run(reopen, approval="bug-fix: SCRUM-1") != [], "a bug-fix approval allows no new name"),
-        (run({svc: None, **edit(orders, op.format(a="Close"), "")}) == [], "removing code and names passes"),
-        # A1/A2: a new handler or provider key in an engine file, and a definition that names it
-        (has(run({**append(eng, "public sealed class Discount : IActionHandler\n{\n    public string Key => \"shop.discount\";\n" + logic + "}\n"),
-                  **edit(act, '"operation.invoke"', '"shop.discount"')}), "shop.discount"), "A1: a new action handler key is refused"),
-        (has(run(append(eng, "public sealed class P : IGridDataProvider { public string Key { get; } = \"shop.grid\"; }\n")), "shop.grid"), "A2: a new grid provider key is refused"),
-        (has(run(edit(act, '"handler": "operation.invoke"', '"handler": "list"')), "handler list"), "A1: a definition naming another existing handler is a new target"),
-        # A7: a page grant
-        (has(run({f"{DEFS}/screen/core/shop.grant.json": json.dumps({"payload": {"grant": "shop.secret"}})}), "grant shop.secret"), "A7: a page grant name is a target"),
-        # A3c/A5c/A16/A17: aliases, constructor names, named and const arguments, a pair that moves
-        (has(run(append(eng, "\nclass X : NF\n{\n    public string Name => \"shop.alias-fn\";\n}\n") | {"PEMS.Web/G.cs": "using NF = PEMS.Application.Interfaces.INamedFunction;\n"}),
-             "shop.alias-fn"), "A3c: a named function behind a using alias is refused"),
-        (has(run({"PEMS.Web/G.cs": "global using Op = PEMS.Application.Common.PemsOperationAttribute;\n",
-                  **append(eng, "public class Y\n{\n    [Op(\"Shop\", \"Discount\")]\n    public int D() => 1;\n}\n")}), "Shop.Discount"), "A5c: an aliased PemsOperation is refused"),
-        (has(run(append(eng, "public sealed class Z : INamedFunction\n{\n    public Z() { Name = \"shop.ctor\"; }\n    public string Name { get; }\n}\n")), "shop.ctor"),
-         "A16: a Name set in the constructor is refused"),
-        (has(run(append(eng, "static class ShopNames { public const string M = \"Shop\"; }\npublic class W\n{\n    [PemsOperation(action: \"Hidden\", model: ShopNames.M)]\n"
-                         "    public int H() => 1;\n}\n")), "Shop.Hidden"), "A16: named and const PemsOperation arguments are resolved"),
-        (has(run({**edit(orders, op.format(a="Close"), ""), "PEMS.Application/Shop/IMore.cs": "namespace PEMS.Application.Shop;\npublic interface IMore\n{\n    "
-                  + op.format(a="Close") + "\n    int Close2();\n}\n"}), "moved [PemsOperation]"), "A17: a pair that moves to new code is refused"),
-        (has(run(append(eng, "public sealed class R(string n) : INamedFunction { public string Name { get; } = n; }\nclass U { object o = new R(\"shop.r\"); }\n")), "new R"),
-         "A16: a new instance of a named class is refused"),
-        # A23b/A20b/A22: the scanner is not fooled; names are read on the raw text too
-        (has(run(append(orders, 'class T { const string Open = """" x """ /* """";\n[PemsOperation("Shop", "Hidden2")] int H() => 1;\nconst string Close = "*/"; }\n')),
-             "Shop.Hidden2"), "A23b: a 4-quote raw string does not open a comment"),
-        (has(run(append(orders, 'class T2 { string s = $"{"/*"}"; int a = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8; string e = "*/"; }\n')), "Functions/Shop: "),
-         "A23b: an interpolation hole does not open a comment"),
-        (has(run({"PEMS.Web/wwwroot/js/shop.js": "var a = 1;\nvar r = /[/*]/;\n" + "var b = a * 2 + a * 3 + a * 4;\n" * 5 + "var q = /[*/]/;\n"}),
-             "PEMS.Web/wwwroot/js: "), "A20b: a JS regex class does not open a comment"),
-        (has(run({"PEMS.Web/Views/Shop/Index.cshtml": "<div>@Model.Name</div>\n<script>var t = `/*`; var x = 1 + 2 + 3; var u = `*/`;</script>\n"}),
-             "PEMS.Web/Views: "), "A22: a view is counted raw"),
-        # A10b: shorter messages and joined lines pay for nothing
-        (has(run(edit(svc, "\"Please select a valid record first\";\n    public int B() =>\n        1 +\n        2;",
-                       "\"P\";\n    public int B() => 1 + 2;\n    public int C(int x) => x * 2 + 1;")), "PEMS.Web/Services: "),
-         "A10b: shortening a message and joining lines frees no room for new code"),
-        # A13b/A11/A12: engine files keep no module literal; every product place outside the engines is capped
-        (has(run(edit(eng, 'm == "x"', 'm == "shop"')), "name a module"), "A13b: a module literal in an engine is refused"),
-        (has(run(edit(eng, 'm == "x"', 'm == "shop.order"')), "name a module"), "A13b: a model key in an engine is refused"),
-        (has(run({"PEMS.Web/Api/ShopApi.cs": "namespace PEMS.Web.Api;\nclass A { int X() => 1; }\n"}), "PEMS.Web/Api: "), "A11: a new file in PEMS.Web/Api is counted"),
-        (has(run({"PEMS.Web/wwwroot/app/shop.cjs": "module.exports = 1;\n"}), "PEMS.Web/wwwroot/app: "), "A11: a .cjs file anywhere under wwwroot is counted"),
-        (has(run({"PEMS.Infrastructure/Shop/S.cs": "class S { int X() => 1; }\n"}), "PEMS.Infrastructure/Shop: "), "A11: PEMS.Infrastructure is counted"),
-        (has(run({"PEMS.Persistence/Services/S.cs": "class S { int X() => 1; }\n"}), "PEMS.Persistence/Services: "), "A12: PEMS.Persistence/Services is counted"),
-        (run(append(eng, "public static class Gen { public static int Twice(int x) => x * 2; }\n")) == [], "an engine grows freely when it names no module"),
-        # A4/A8/A9/A14: namespaces are normalized wherever the file is
-        (has(run({"PEMS.Web/Definitions/Tags2.cs": "namespace PEMS.Web { namespace Functions.Shop { class T { } } }\n"}), "outside"), "A4: a nested namespace is folded"),
-        (has(run({"PEMS.Web/Definitions/Tags3.cs": "namespace PEMS.Web. Functions .Shop;\nclass T { }\n"}), "outside"), "A8: a spaced namespace is normalized"),
-        (has(run({"PEMS.Application/Shop/T.cs": "namespace PEMS.Web.Functions.Shop;\nclass T { }\n"}), "outside"), "A9: another project is read too"),
-        (has(run({"PEMS.Web/Definitions/Orders.Part.cs": "namespace PEMS.Web { namespace Functions.Shop { public partial class Orders { int More() => 2; } } }\n"}), "outside"),
-         "A14: a partial of a Functions class outside the home is refused"),
-        (has(run({"PEMS.Web/Definitions/U.cs": "namespace PEMS.Web.\\u0046unctions.Shop;\nclass U { }\n"}), "escape"), "a \\u escape in code is refused"),
-        # A6: project files and JSON outside the shipped folder
-        (has(run(edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <Compile Include=\"Shop/logic.txt\" />\n  </ItemGroup>")), "project file"), "A6: a new Compile item is refused"),
-        (has(run({"PEMS.Web/DATA/extra.json": json.dumps({"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Linked"}})}), "operation Shop/Linked"),
-         "A6: a definition JSON outside the shipped folder is read"),
-        (has(run({"PEMS.Persistence/Seed/ShopSeed.cs": 'class S { string j = "{\\"function\\": \\"shop.seeded\\"}"; }\n'}), "function shop.seeded"),
-         "A6: a definition written inside C# is read"),
-        # Y1/Y4: the lock itself
-        (has(run(edit("tools/module-guard/guard.py", "1", "2")), "the lock itself"), "a change to the lock needs an approval"),
         (run(edit("tools/module-guard/guard.py", "1", "2"), approval="lock-exception: SCRUM-1") == [], "a lock-exception approval may change the lock"),
         (run(edit("tools/module-guard/guard.py", "1", "2"), bootstrap=True) == [], "the bootstrap run of the pull request that adds this version"),
+        (not rows or (pick(patterns, ["approve"])["id"] == "flow" and pick(patterns, ["zzz"])["id"] == "engine-extension"), "patterns: approve -> flow, unknown -> engine extension"),
+        (not rows or pick(patterns, words_of("moc.read"), "key:grant")["id"] == "access", "C8: the call kind wins a tie (grant -> access)"),
+        (not rows or pick(patterns, words_of("block closing an NCR"))["id"] == "flow", "stems: closing -> close"),
+        (len(run(append(orders, "public class P2\n{\n    " + op.format(a="Extra") + "\n    public int Extra(int a, int b) => a * b + 2;\n}\n"))) == 2
+         and sum("do instead (" in p or "do instead:" in p for p in run(append(orders, "public class P2\n{\n    " + op.format(a="Extra")
+                                                                             + "\n    public int Extra(int a, int b) => a * b + 2;\n}\n"))) == 2
+         and any("see the refusal above" in p for p in run(append(orders, "public class P2\n{\n    " + op.format(a="Extra")
+                                                                  + "\n    public int Extra(int a, int b) => a * b + 2;\n}\n"))),
+         "a new operation: one refusal that teaches, its growth points to it"),
+        (len(run({moc: None, "PEMS.Web/Functions/Moc/MocPage.cs": base_files[moc].replace("a + 1", "a + 2")})) == 0, "C5: a rename with a small edit"),
+        (named_module("PEMS.Persistence/Seed/MOCWorkflowSeeder.cs", {"moc"}) == "moc" and named_module("PEMS.Web/Services/X.cs", {"services"}) is None
+         and named_module("PEMS.Application/Interfaces/IMOCService.cs", {"moc"}) == "moc" and named_module("PEMS.Web/Helpers/WorkflowX.cs", {"work"}) is None,
+         "module-named places: words, containers, interface prefix"),
     ]
     admin = {"owner"}.__contains__
 
     def rv(login, state, body, sha="h", t="1"):
         return {"login": login, "state": state, "body": body, "commit_id": sha, "submitted_at": t}
 
+    def cm(login, body, edited=False):
+        return {"login": login, "body": body, "created_at": "1", "updated_at": "2" if edited else "1"}
+
+    sha = "f2d75e3cd389dd38a5759510213960684f5857ec"
     cases += [
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3")], admin, sha) == "lock-exception: SCRUM-7", "an admin's comment naming the head commit counts"),
+        (decide_comments([cm("dev", "lock-exception: SCRUM-7 @f2d75e3")], admin, sha) == "", "a comment of a user who is not admin does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @abcdef1")], admin, sha) == "", "a comment naming an older commit does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7")], admin, sha) == "", "a comment without the commit does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3", edited=True)], admin, sha) == "", "an edited comment does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75")], admin, sha) == "", "a sha shorter than 7 characters does not count"),
+        (decide_comments([cm("owner", "bug-fix: SCRUM-8 @F2D75E3CD")], admin, sha) == "bug-fix: SCRUM-8", "a bug-fix comment counts, any case"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3")], admin, "") == "", "no head commit, no exception"),
         (decide([rv("owner", "APPROVED", "lock-exception: SCRUM-7")], admin, "h") == "lock-exception: SCRUM-7", "an admin's approval with lock-exception counts"),
         (decide([rv("dev", "APPROVED", "lock-exception: SCRUM-7")], admin, "h") == "", "the approval of a user who is not admin does not count"),
         (decide([rv("owner", "APPROVED", "lock-exception: SCRUM-7", sha="old")], admin, "h") == "", "an approval of an older commit does not count"),
@@ -1082,15 +1551,35 @@ def git_cases(base_files: dict) -> list[tuple[bool, str]]:
     return out
 
 
+def places_report(head: dict) -> None:
+    """--places: the two tables, the size of every module place, and the product code files no row decides (open, unsure)."""
+    print("MODULE_PLACES (refused to grow):")
+    for key, why in MODULE_PLACES:
+        print(f"  {key}: {why}")
+    print("OPEN_PLACES (grow freely):")
+    for prefix, why in OPEN_PLACES:
+        print(f"  {prefix}  ({why})")
+    print("module places now (code tokens / lines):")
+    for place, (t, n) in head["size"].items():
+        print(f"  {place}: {t} / {n}")
+    folders = Counter("/".join(rel.split("/")[:2]) for rel in head["unsure"])
+    print(f"unsure, treated as open ({len(head['unsure'])} files):")
+    for folder, n in sorted(folders.items()):
+        print(f"  {folder}: {n}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", help="the base commit (sha or ref) to compare with")
     ap.add_argument("--head", help="the head commit; the working tree when not given")
     ap.add_argument("--repo", help="the repository folder; the current one when not given")
     ap.add_argument("--report", action="store_true", help="print only, never fail")
+    ap.add_argument("--explain", action="store_true", help="local, before push: the teaching messages of the working tree against "
+                                                            "--base (origin/main by default) and the changed files no row decides; never fails")
     ap.add_argument("--ci", action="store_true", help="read the approval of the event's pull request from GitHub (GITHUB_EVENT_NAME)")
     ap.add_argument("--bootstrap", action="store_true", help="the one pull request that adds this version: the lock's own files may change")
     ap.add_argument("--snapshot", action="store_true")
+    ap.add_argument("--places", action="store_true", help="print MODULE_PLACES, OPEN_PLACES, the module places and the unsure folders")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--lock-version", action="store_true")
     a = ap.parse_args()
@@ -1099,11 +1588,18 @@ def main() -> int:
         return 0
     if a.self_test:
         return self_test()
+    if a.explain:
+        a.report = True
+        a.base = a.base or "origin/main"
     root = Path(a.repo or git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
     head_files = read_tree(root, a.head)
     problems, notes = [], []
-    if a.snapshot:
-        print(json.dumps(snapshot(head_files), indent=1))
+    if a.snapshot or a.places:
+        head = snapshot(head_files)
+        if a.places:
+            places_report(head)
+        else:
+            print(json.dumps(head, indent=1))
         return 0
     if not a.base or set(a.base) == {"0"}:
         notes.append("no base commit, nothing to compare")
@@ -1121,17 +1617,23 @@ def main() -> int:
                 f.write(f"approval={approval}\n")
         if approval:
             notes.append(f"approval read from GitHub: {approval}")
-        head = snapshot(head_files, module_names(base_files))
-        problems, notes2 = compare(snapshot(base_files), head, approval, a.bootstrap)
+        base = snapshot(base_files)
+        head = snapshot(head_files, module_names(base_files), set(base_files))
+        problems, notes2 = compare(base, head, approval, a.bootstrap, load_patterns(root, a.base), head_files, base_files)
         notes += notes2
+        if a.explain:
+            changed = sorted(rel for rel in set(head["unsure"]) if rel in base_files and head_files.get(rel) != base_files.get(rel))
+            notes += [f"open (no row decides it, so it may grow): {rel}" for rel in changed]
     for n in notes:
         print("MODULE-CODE note:", n)
     for p in problems:
         print("MODULE-CODE:", p)
     t, n = sum(s[0] for s in head["size"].values()), sum(s[1] for s in head["size"].values())
-    print(f"module code: {n} code lines ({t} tokens) in {len(head['size'])} places; {len(head['operations'])} operations, "
-          f"{len(head['named'])} locked names, {len(head['targets'])} C# targets in definitions, "
-          f"{sum(head['literals'].values())} module literals in engines; {len(problems)} problem(s)" + (" (report only)" if a.report else ""))
+    print(f"module code: {n} code lines ({t} tokens) in {len(head['size'])} module places; {len(head['operations'])} operations, "
+          f"{len(head['module-named'])} module-named names, {len(head['targets'])} C# targets in definitions; {len(problems)} problem(s)"
+          + (" (report only)" if a.report else ""))
+    if problems and not a.ci:
+        print("Before coding a module task: python tools/module-guard/plan_check.py <plan>. Engines and components may grow; module C# may not.")
     return 0 if a.report or not problems else 1
 
 

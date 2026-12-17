@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
   pull-requests: read       # the module code lock reads the reviews of the pull request
+  issues: read              # and its comments (an admin comment naming the head commit)
 
 jobs:
   module-code-lock:
@@ -36,7 +37,7 @@ jobs:
       # Module code lock (SCRUM-1250): the base commit's copy of the script, run by the system python in isolated mode (-I), on git objects only.
       # Base: the first parent of the checked-out merge commit (the base branch as it is now), the merge queue's base, or the commit before a push.
       # No baseline file, no PR-text exception: an exception is an APPROVED review of an admin (or of OWNERS in the script) on the head commit.
-      - name: Module code lock - no new names, module code only goes down
+      - name: Module code lock - engines grow freely, module code only goes down, every refusal teaches the pattern
         id: lock
         env:
           EVENT: ${{ github.event_name }}
@@ -103,3 +104,7 @@ jobs:
 
       - name: Self-test of the pull request's copy of the module code lock
         run: python3 tools/module-guard/module_code.py --self-test
+
+      # Plan check (SCRUM-1250): the start-of-task advice (pattern per need) shares patterns.json with the lock's teaching messages
+      - name: Self-test of the plan check
+        run: python3 tools/module-guard/plan_check.py --self-test

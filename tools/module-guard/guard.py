@@ -2,17 +2,15 @@
 """Module guard (SCRUM-998, ADR-0017, guideline chapter 10): a module is data, code grows only in engines and the library.
 
 Checks a branch against its base:
-  1. module code     - a NEW controller, Razor view outside the library, static script or style outside the library, domain entity,
-                       C# seeder or module service fails; an owner exception is the module code lock's approval (LOCK_APPROVAL, an
-                       admin's approving review with `lock-exception: SCRUM-n`, SCRUM-1250), never the PR description.
-  2. engine/library  - any other NEW code file (.cs .cshtml .razor .js .ts .css .scss) outside tests and tools needs
-                       `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description: a declaration, not an exception.
-     module function - (SCRUM-1318) a NEW file in PEMS.Web/Functions/<Module>/ is a named function of that module, the one place where code
-                       may name a module: the folder is a module key in PascalCase (a module/<appKey>/<key>.json exists), every function name
-                       in the file starts with that module key, and the PR declares `engine-change: SCRUM-n`. Since 2026-12-16 module_code.py
-                       refuses every new file there, every new C# name or call target and more product code outside the engines, compared
-                       with the base commit, in its own CI job that runs no code of the PR; its exceptions come only from an admin's
-                       approving review, not from the PR text (SCRUM-1250). This guard runs the PR's own copy, so the lock is what binds.
+  1. module code     - a NEW file that is module code fails: a file in PEMS.Web/Functions, or a controller, view, script, style, seeder
+                       or service that module_code.py places in MODULE_PLACES (named for a module, or with [PemsOperation]); the message
+                       teaches the pattern instead (patterns.json). A new engine host controller, a domain class, a vendor library or a
+                       file no row decides is good work and passes (SCRUM-1250, owner 2026-12-17: block bad manners, never good work).
+                       An owner exception is the module code lock's approval (LOCK_APPROVAL, an admin's approving review with
+                       `lock-exception: SCRUM-n`), never the PR description.
+  2. engine/library  - any other NEW code file outside tests and tools is engine or library work: it passes; without
+                       `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description it gets a note, never a failure.
+                       module_code.py is what binds: it compares with the base commit in its own CI job that runs no code of the PR.
   3. definitions     - every file under PEMS.Persistence/Definitions/System has the ADR-0014 envelope, the path kind/appKey/key.json,
                        a registered kind (tools/module-guard/kinds.txt), fa and en in every translatable text; changed files also carry
                        no script, event handler, inline style or external address.
@@ -35,6 +33,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import module_code as mc   # noqa: E402  the MODULE_PLACES / OPEN_PLACES tables and the teaching messages (SCRUM-1250)
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System/"
 KINDS_FILE = Path(__file__).with_name("kinds.txt")
@@ -51,7 +52,6 @@ MODULE_CODE = [
     "*/Controllers/*.cs", "*/Controllers/**/*.cs",
     "PEMS.Web/Views/*", "PEMS.Web/Views/**", "PEMS.Web/Pages/*", "PEMS.Web/Pages/**", "PEMS.Web/Areas/**",
     "PEMS.Web/wwwroot/**/*.js", "PEMS.Web/wwwroot/**/*.css", "PEMS.Web/wwwroot/*.js", "PEMS.Web/wwwroot/*.css",
-    "PEMS.Domain/Entities/*", "PEMS.Domain/Entities/**",
     "PEMS.Persistence/Seed/*", "PEMS.Persistence/Seed/**",
     "PEMS.Web/Resources/**/*.resx",
 ]
@@ -59,10 +59,10 @@ MODULE_CODE = [
 FREE = [
     "*.Tests/**", "*.Tests.*/**", "PEMS.Tests/**", "PEMS.UI.Tests/**", "tools/**", "docs/**", "plan/**", ".github/**", ".claude/**",
     "env/**", "deploy/**", "scripts/**", "dev/**", DEFS + "**", "legacy-trash/**", "0 - trash/**", "graphify-out/**",
+    "PEMS.Web/wwwroot/lib/**", "PEMS.Web/wwwroot/dist/**",   # vendor libraries and bundles (SCRUM-1250)
 ]
 # SCRUM-1318 (W0-1): the home of the named functions (INamedFunction), one folder per module (EngineRegistrations.Functions.cs scans it)
 FUNCTION_FILE = re.compile(r"^PEMS\.Web/Functions/(?P<folder>[A-Z][A-Za-z0-9]*)/.+\.cs$")
-FUNCTION_NAME = re.compile(r"\bName\s*(?:=>|\{\s*get;\s*\}\s*=)\s*\"(?P<name>[^\"]*)\"")
 DECLARE = re.compile(r"(engine-change|library-change)\s*:\s*SCRUM-\d+", re.I)
 EXCEPTION = re.compile(r"\block-exception\s*:\s*SCRUM-\d+", re.I)   # read from LOCK_APPROVAL (the lock job's GitHub review), not the PR text
 UNSAFE = [
@@ -91,43 +91,44 @@ def classify(path: str) -> str:
     return "other"
 
 
-def kebab(name: str) -> str:
-    return re.sub(r"(?<=[a-z0-9])([A-Z])", r"-\1", name).lower()
-
-
 def module_keys() -> set[str]:
     """The module keys: the module containers on disk (module/<appKey>/<key>.json)."""
     return {p.stem for p in (ROOT / DEFS / "module").glob("*/*.json")}
 
 
-def check_function(path: str, text: str, modules: set[str]) -> list[str]:
-    """SCRUM-1318: a module function file: its folder is a module, and each function it names belongs to that module (`<module>.<slug>`)."""
-    module = kebab(FUNCTION_FILE.match(path).group("folder"))
-    if module not in modules:
-        return [f"{path}: the folder is not a module: '{module}' has no module container (module/<appKey>/{module}.json); "
-                "a named function lives in the folder of its module (PascalCase of the module key)."]
-    return [f"{path}: the function name '{m.group('name')}' does not start with its module '{module}.' (INamedFunction: the module first)"
-            for m in FUNCTION_NAME.finditer(text) if not m.group("name").startswith(module + ".")]
+def module_place(path: str, text: str, modules: set[str]) -> str | None:
+    """Why a new file is module code (module_code.py's MODULE_PLACES), or None when it is good work."""
+    if FUNCTION_FILE.match(path) or re.search(r"\bnamespace\s+PEMS\.Web\.Functions\b", text):
+        return "the module home PEMS.Web/Functions is closed to new code (guideline 10 section 4a)"
+    models = set(re.findall(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(\s*\"(\w+)\"", text))
+    if re.search(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(", text) and not (models and models <= mc.PLATFORM_OPERATIONS):
+        return "a module service ([PemsOperation])"
+    kind, label = mc.place_of(path, {m for m in modules if m not in mc.PLATFORM_KEYS}, None, known=False)   # a new file
+    return f"module code ({label})" if kind == "module" else None
 
 
-def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None, approval: str | None = None) -> list[str]:
+def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None, approval: str | None = None,
+                notes: list[str] | None = None) -> list[str]:
     problems = []
     declared = bool(DECLARE.search(body or ""))   # a declaration only: the module code lock refuses what it must
     excepted = bool(EXCEPTION.search(os.environ.get("LOCK_APPROVAL", "") if approval is None else approval))
     read = read or (lambda p: (ROOT / p).read_text(encoding="utf-8-sig") if (ROOT / p).exists() else "")
+    modules = module_keys() if modules is None else modules
+    notes = [] if notes is None else notes
+    patterns = mc.load_patterns()
     for path in sorted(added):
         c = classify(path)
-        if c == "module" and not excepted:
-            problems.append(f"{path}: new module code is not allowed (a module is definitions only, guideline 10 section 3). "
-                            "Write the definitions, or ask for a generic engine/library change.")
-        elif c == "engine" and not declared:
-            problems.append(f"{path}: new engine or library code needs `engine-change: SCRUM-n` in the pull request description "
-                            "(generic, no module name in the code, guideline 10 section 4).")
-        elif c == "function":
-            if not declared:
-                problems.append(f"{path}: a new module function needs `engine-change: SCRUM-n` in the pull request description "
-                                "(guideline 10 section 4a).")
-            problems += check_function(path, read(path), module_keys() if modules is None else modules)
+        if c in ("module", "function", "engine"):
+            text = read(path)
+            why = module_place(path, text, modules)
+            if why and not excepted:
+                members = re.findall(r"\b(?:public|internal)\b[^;{=()\n]*?\s(\w+)\s*\(", text)
+                words = mc.words_of(Path(path).stem) + [w for m in members for w in mc.words_of(m)]
+                module = re.match(r"module code \((.+?) code in ", why)
+                problems.append(f"{path}: new module code: {why}.\n" + mc.teach("new-file", words, patterns, module=module.group(1) if module else None))
+            elif not why and not declared:
+                notes.append(f"{path}: engine, library or platform code: good. Add `engine-change: SCRUM-n` to the pull request description "
+                             "so the reviewer sees it (guideline 10 section 4).")
     return problems
 
 
@@ -349,7 +350,8 @@ def self_test() -> int:
 
     expect(classify("PEMS.Web/Controllers/StrategyController.cs") == "module", "controller is module code")
     expect(classify("PEMS.Web/Views/Strategy/Index.cshtml") == "module", "view is module code")
-    expect(classify("PEMS.Domain/Entities/StrategyObjective.cs") == "module", "entity is module code")
+    expect(classify("PEMS.Domain/Entities/StrategyObjective.cs") == "engine", "a domain class is platform code (SCRUM-1250)")
+    expect(classify("PEMS.Web/wwwroot/lib/chart/chart.js") == "free", "a vendor library is free (SCRUM-1250)")
     expect(classify("PEMS.Persistence/Seed/StrategySeeder.cs") == "module", "seeder is module code")
     expect(classify("PEMS.Web/wwwroot/js/strategy.js") == "module", "static script is module code")
     expect(classify("PEMS.UI/Components/Grid/Grid.cshtml") == "engine", "library view is engine code")
@@ -364,18 +366,27 @@ def self_test() -> int:
     expect(classify("PEMS.Web/Definitions/Warehouse/PostInventory.cs") == "engine", "a module folder elsewhere is engine code")
     fn = 'public sealed class PostInventory : INamedFunction { public string Name => "warehouse.post-inventory"; }'
     mods = {"warehouse", "part-catalogue"}
-    expect(check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1318", lambda p: fn, mods) == [], "a declared module function passes")
-    expect(any("engine-change" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "", lambda p: fn, mods)), "an undeclared module function refused")
-    expect(any("not a module" in p for p in check_files(["PEMS.Web/Functions/Shop/X.cs"], "engine-change: SCRUM-1", lambda p: fn, mods)), "a folder that is no module refused")
-    expect(check_files(["PEMS.Web/Functions/PartCatalogue/Retry.cs"], "engine-change: SCRUM-1", lambda p: 'Name { get; } = "part-catalogue.retry";', mods) == [], "a kebab module from its PascalCase folder")
-    expect(any("does not start with its module" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1", lambda p: fn.replace("warehouse.", "supply."), mods)), "a function named for another module refused")
+    expect(any("closed to new code" in p and "do instead" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1318", lambda p: fn, mods, "")),
+           "SCRUM-1250: a new module function is refused, even declared, and the message teaches the pattern")
     expect("supply" in module_keys() and "core" in module_keys(), "the module keys are read from the module containers")
-    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "", approval="")) == 1, "controller refused")
-    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "", approval="lock-exception: SCRUM-1")) == 0, "owner exception (the lock job's approval)")
-    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "owner-exception: SCRUM-1\nlock-exception: SCRUM-1", approval="")) == 1,
+    ctl = lambda p: "public class WarehouseController { public int List() => 1; }"
+    expect(len(check_files(["PEMS.Web/Controllers/WarehouseController.cs"], "", ctl, mods, "")) == 1, "a module controller refused")
+    expect(len(check_files(["PEMS.Web/Controllers/WarehouseController.cs"], "", ctl, mods, "lock-exception: SCRUM-1")) == 0, "owner exception (the lock job's approval)")
+    expect(len(check_files(["PEMS.Web/Controllers/WarehouseController.cs"], "owner-exception: SCRUM-1\nlock-exception: SCRUM-1", ctl, mods, "")) == 1,
            "Y5: an owner exception in the pull request text is ignored")
-    expect(len(check_files(["PEMS.Web/Definitions/X.cs"], "")) == 1, "engine needs declaration")
-    expect(len(check_files(["PEMS.Web/Definitions/X.cs"], "engine-change: SCRUM-34")) == 0, "declared engine change")
+    expect(check_files(["PEMS.Web/Controllers/ChartHostController.cs"], "", lambda p: "class ChartHostController { }", mods, "") == [], "an engine host controller passes")
+    expect(check_files(["PEMS.Web/Services/X.cs"], "", lambda p: '[PemsOperation("X", "Y")] int Y() => 1;', mods, "") != [], "a new [PemsOperation] service refused")
+    words = mods | {"work", "survey", "quality", "moc"}
+    expect(check_files(["PEMS.Persistence/Servises/WorkCalendarService.cs", "PEMS.Web/wwwroot/js/survey-renderer.js"], "", lambda p: "class W { }", words, "") == [],
+           "G15: a new platform file named with an ordinary-word module key passes")
+    insp = check_files(["PEMS.Persistence/Servises/InspectionPlanService.cs"], "", lambda p: "class I { public int Plan() => 1; }", words, "")
+    expect(len(insp) == 1 and "do instead" in insp[0] and "closed to new code" not in insp[0] and "quality" in insp[0],
+           "B2: a new inspection service is quality code; the message does not speak of PEMS.Web/Functions")
+    expect(check_files(["PEMS.Web/Helpers/MocUi.cs"], "", lambda p: "class M { }", words, "") != [], "B15: a module-named helper is module code")
+    notes: list[str] = []
+    expect(check_files(["PEMS.Web/Definitions/X.cs"], "", lambda p: "class X { }", mods, "", notes) == [] and len(notes) == 1,
+           "an undeclared engine file passes with a note (SCRUM-1250: good work is never refused)")
+    expect(check_files(["PEMS.Web/Definitions/X.cs"], "engine-change: SCRUM-34", lambda p: "class X { }", mods, "") == [], "declared engine change")
     known = {"form", "page"}
     good = {"kind": "form", "key": "a", "appKey": "m", "version": 1, "title": {"fa": "الف", "en": "A"}, "payload": {"x": {"fa": "ب", "en": "B"}}}
     expect(check_definition("form/m/a.json", json.dumps(good), known, True) == [], "good definition passes")
@@ -442,7 +453,10 @@ def main() -> int:
     if a.body_file:
         body += "\n" + Path(a.body_file).read_text(encoding="utf-8")
     added, changed = changed_files(a.base)
-    problems = check_files(added, body) + check_definitions(changed)
+    notes: list[str] = []
+    problems = check_files(added, body, notes=notes) + check_definitions(changed)
+    for n in notes:
+        print("MODULE-GUARD note:", n)
     for p in problems:
         print("MODULE-GUARD:", p)
     print(f"module guard: {len(added)} new file(s), {len(problems)} problem(s)")
