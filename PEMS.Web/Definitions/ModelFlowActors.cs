@@ -148,12 +148,12 @@ public static class ModelFlowActors
     /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
     /// out does not hold); null when none holds.
     /// </summary>
-    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles)
+    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+            ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5)
         }, DateTime.Now);
         foreach (var actor in actors)
         {

@@ -102,7 +102,7 @@
           "fa": "توضیح",
           "en": "Comment"
         },
-        "maxLength": 2000
+        "maxLength": 4000
       },
       {
         "slug": "role",

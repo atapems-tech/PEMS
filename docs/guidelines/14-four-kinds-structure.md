@@ -119,7 +119,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12) |
 | `list` | columns, sort, filters, search, buttons, page size; `page` (old `listPage`) |
 | `form` | the derived form: steps or sections, each listing field slugs |
-| `detail` | the derived detail: sections and tabs |
+| `detail` | the derived detail: sections and tabs; `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
 | `views` | calendar, board, timeline, tree |
 | `pdf` | template, paper, header/footer, sections of field slugs |
 | `reminders` | old `reminders` |
@@ -223,6 +223,7 @@ the platform permission sets.
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
+| model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
 | workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
 | workflow | `stages` | `statuses` |
 | workflow | `statuses` | `statuses` |

@@ -26,6 +26,9 @@ public class MyApprovalItemDto
     public string? ModuleTitle { get; set; }
 
     public string? ModuleTitleFa { get; set; }
+
+    /// <summary>SCRUM-1250 (T3): the page of the record when its source knows it (a model's own detail page); null = the link My Work builds from the module and type.</summary>
+    public string? RecordPath { get; set; }
 }
 
 public class MyApprovalsSummaryDto

@@ -22,7 +22,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
-        ModelOpenAccess.Property, ModelDerivedOff.Property };   // SCRUM-1250 (E6, E6c)
+        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage" };   // SCRUM-1250 (E6, E6c, T3)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
         { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property };   // SCRUM-1250 (E6b): labelWith
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
@@ -157,6 +157,9 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"])) && ModelReferences.TargetsOf(f) is not null).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => ModelReferences.TargetsOf(g.First())!, StringComparer.Ordinal));   // SCRUM-1302 (A8): the targets of a reference on two columns
         ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
+        // SCRUM-1250 (T3): detailPage is a path of this site with {id} where the record id goes (the page My Work, the search and the reminders open for a record)
+        if (root["detailPage"] is { } dp && (KindChecks.Str(dp) is not { } detailPath || !detailPath.StartsWith('/') || detailPath.StartsWith("//") || !detailPath.Contains(ModelAddresses.IdSlot, StringComparison.Ordinal)))
+            errors.Add(new("/detailPage", "invalid-redirect", "Def_Err_Redirect", "detailPage is a path of this site with {id} where the record id goes, for example /p/x-details?id={id}."));
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
         ModelOpenAccess.Validate(root, errors);   // SCRUM-1250 (E6)
         ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)

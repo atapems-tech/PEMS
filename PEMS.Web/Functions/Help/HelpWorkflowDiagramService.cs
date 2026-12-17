@@ -20,14 +20,10 @@ namespace PEMS.Web.Functions.Help;
 /// حدسی.
 /// ==============================================================================
 /// </summary>
-public class HelpWorkflowDiagramService : IHelpWorkflowDiagramService
+/// <remarks>SCRUM-1250 (E12): with the definition store, a module that has a model flow is drawn from that flow (<see cref="PEMS.Web.Definitions.ModelFlowDiagram"/>).</remarks>
+public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.Definitions.IDefinitionStore? store = null) : IHelpWorkflowDiagramService
 {
-    private readonly PEMSDbContext _context;
-
-    public HelpWorkflowDiagramService(PEMSDbContext context)
-    {
-        _context = context;
-    }
+    private readonly PEMSDbContext _context = context;
 
     // طبق ممیزی مستقیمِ این فاز روی PEMSDB واقعی (۷ WorkflowDefinition موجود) - نام مرحله‌ها
     private static readonly Dictionary<string, string> StageNameFa = new()
@@ -72,6 +68,9 @@ public class HelpWorkflowDiagramService : IHelpWorkflowDiagramService
     public async Task<HelpVisualRenderDto?> BuildAsync(string module, string category, string languageCode)
     {
         var lang = languageCode == "fa" ? "fa" : "en";
+
+        if (store is not null && await PEMS.Web.Definitions.ModelFlowDiagram.FindAsync(store, module) is { } modelFlow)   // SCRUM-1250 (E12): the model flow first
+            return PEMS.Web.Definitions.ModelFlowDiagram.Build(modelFlow.Flow, module, category, modelFlow.Version, lang);
 
         var definition = await _context.WorkflowDefinitions
             .Where(d => d.Module == module && d.Category == category && d.IsActive)

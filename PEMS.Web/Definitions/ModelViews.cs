@@ -142,7 +142,7 @@ public static class ModelViews
         string? userName, IReadOnlyCollection<string> roles)
     {
         var compiled = new Dictionary<string, CompiledExpression?>(StringComparer.Ordinal);
-        var user = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() };
+        var user = FlowUser.Of(userName, roles).Root();   // SCRUM-1250 (E5): the one user root (no employee read: a board condition naming it sees null)
         var now = DateTime.Now;
         var result = new List<IReadOnlyList<string>>(rows.Count);
         foreach (var row in rows)

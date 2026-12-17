@@ -148,6 +148,12 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1233: the address of the list page of the record type (a path of this site, e.g. <c>/p/km-category-list</c>); null = <c>/p/{key}</c>.</summary>
     public string? ListPage { get; init; }
 
+    /// <summary>SCRUM-1250 (T3): the page a model names as its detail page (<c>detailPage</c>, a path of this site with <c>{id}</c>, e.g. <c>/p/x-details?id={id}</c>); null = <c>/m/x/{id}</c>.</summary>
+    public string? DetailPage { get; init; }
+
+    /// <summary>SCRUM-1250 (T3): the address of one record: the model's detail page with its id, else null (the caller's own address).</summary>
+    public string? DetailOf(int id) => DetailPage?.Replace(ModelAddresses.IdSlot, id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
     /// <summary>SCRUM-1233: unique rules of the record type, the shape of an action's <c>unique</c> (<c>{ fields, message, ignoreEmpty, where }</c>); every record write checks them, after the field-level unique.</summary>
     public IReadOnlyList<JsonObject>? UniqueRules { get; init; }
 
@@ -761,7 +767,9 @@ public static class ModelRecords
         var read = Permission(module, model, "read");
         var write = Permission(module, model, "write");
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
-        var detail = Address(module, model) + "/{id}";
+        // SCRUM-1250 (T3): or the page the model names as its detailPage
+        var detailPage = EntityJson.Str(root["detailPage"]);
+        var detail = detailPage ?? Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
         var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
         var everyone = ModelOpenAccess.Of(root);   // SCRUM-1250 (E6): the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
@@ -774,6 +782,7 @@ public static class ModelRecords
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
+            DetailPage = detailPage,   // SCRUM-1250 (T3)
             System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
