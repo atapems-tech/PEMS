@@ -37,6 +37,8 @@ EXTEND_WORDS = {"extend", "extension", "missing", "unsupported", "cannot", "new 
 OP = re.compile(r"PemsOperation(?:Attribute)?\s*\(\s*\"(\w+)\"\s*,\s*\"(\w+)\"")
 NAME = re.compile(r"\b(?:Name|Key)\s*(?:=>|\{\s*get;\s*\}\s*=)\s*\"([^\"]+)\"")
 CLASS = re.compile(r"\b(?:class|record)\s+(\w+)[^{;]*?(?::\s*([^{]+))?\{")
+IFACE_HINT = {"INamedQuery": "list", "IImportStep": "import", "IRowGrantSource": "access", "INamedDownload": "files",
+              "IGridDataProvider": "list", "IDataSourceProvider": "list", "IActionHandler": "write"}
 
 
 def advise(need: str, category: str | None, patterns: dict) -> str:
@@ -102,12 +104,11 @@ def pascal(key: str) -> str:
 def module_report(root: Path, key: str, patterns: dict) -> list[str]:
     """The operations and named functions of one module, who calls them, and the pattern for each."""
     folder = root / HOME / pascal(key)
-    if not folder.is_dir():
-        return [f"{key}: no module code in {HOME}/{pascal(key)} - the module is data already; plan new needs with a plan file"]
-    files = sorted(folder.rglob("*.cs"))
+    files = sorted(folder.rglob("*.cs")) if folder.is_dir() else []
     texts = {f.relative_to(root).as_posix(): f.read_text(encoding="utf-8-sig", errors="replace") for f in files}
     ops: dict[str, tuple[str, str]] = {}   # "Model.Action" -> (file, member)
     names: dict[str, str] = {}
+    name_hint: dict[str, str] = {}   # a name -> the pattern its interface suggests
     contracts: set[str] = set()
     for rel, text in texts.items():
         for m in OP.finditer(text):
@@ -115,7 +116,14 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
             ops[f"{m.group(1)}.{m.group(2)}"] = (rel, member.group(1) if member else "?")
         for m in CLASS.finditer(text):
             contracts.update(b.strip().split("<")[0].split(".")[-1] for b in (m.group(2) or "").split(",") if b.strip().startswith("I"))
-        names.update({n: rel for n in NAME.findall(text)})
+        classes = list(CLASS.finditer(text))
+        for m in NAME.finditer(text):
+            names[m.group(1)] = rel
+            owner = next((c for c in reversed(classes) if c.start() < m.start()), None)
+            bases = {b.strip().split("<")[0].split(".")[-1] for b in ((owner.group(2) or "") if owner else "").split(",")}
+            hint = next((IFACE_HINT[b] for b in bases if b in IFACE_HINT), None)
+            if hint:
+                name_hint[m.group(1)] = hint
     if contracts:   # the contracts the module's classes implement: their operations belong to the module
         for f in (root / "PEMS.Application").rglob("*.cs"):
             text = f.read_text(encoding="utf-8-sig", errors="replace")
@@ -150,6 +158,24 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
     lines = sum(t.count("\n") for t in texts.values())
     out = [f"module {key}: {len(ops)} C# operations and {len(names)} named functions/queries in {HOME}/{pascal(key)} "
            f"({len(files)} files, {lines} lines). Each becomes a part of a definition; then delete it and its caller."]
+    models = sorted(p.name for p in (root / DEFS / "model").glob(f"*/{key}.*.json"))
+    flows = sorted(p.name for p in (root / DEFS / "flow").glob(f"*/{key}.*.json"))
+    if models:
+        out.append(f"definitions: {len(models)} model(s) ({', '.join(models[:6])}{' ...' if len(models) > 6 else ''}), {len(flows)} flow(s). "
+                   "Put each piece below into them.")
+    else:
+        out.append(f"no model definition yet: the first step is the model ({DEFS}/model/core/{key}.<entity>.json: fields, list, form, "
+                   "actions, rules; guideline 14 section 2), then its flow (flow/core/<same key>.json, section 3). Every piece below goes there.")
+    other = other_code(root, key)
+    if other:
+        total = sum(n for _, n in other)
+        out.append(f"other {key} code outside {HOME} ({len(other)} files, {total} lines; module places, they only shrink: move each "
+                   "behaviour into the definitions, then delete the code):")
+        by_folder: dict[str, list[str]] = {}
+        for rel, n in other:
+            by_folder.setdefault("/".join(rel.split("/")[:-1]), []).append(f"{rel.rsplit('/', 1)[-1]} ({n})")
+        for f, items in sorted(by_folder.items()):
+            out.append(f"    {f}: {', '.join(items[:8])}{' ...' if len(items) > 8 else ''}")
     for op in sorted(ops):
         rel, member = ops[op]
         calls = callers.get(op, [])
@@ -160,12 +186,29 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
         out.append(f"    {advise_pattern(p, patterns)}")
     for name in sorted(names):
         calls = callers.get(name, [])
-        p = mc.pick(patterns, mc.words_of(name.split(".", 1)[-1]), None)
+        hint = f"key:{calls[0].rsplit('(', 1)[-1].rstrip(')')}" if calls else name_hint.get(name)
+        p = mc.pick(patterns, mc.words_of(name.split(".", 1)[-1]), hint)
         out.append(f"- named {name} ({names[name]})")
         out.append(f"    called by: {', '.join(calls[:4]) if calls else 'no definition (dead? delete it)'}")
         out.append(f"    {advise_pattern(p, patterns)}")
     out.append("Never add module C#: no new file in PEMS.Web/Functions, no new [PemsOperation], no module service. "
                "When an engine lacks an input, extend it generically (allowed, no approval).")
+    return out
+
+
+def other_code(root: Path, key: str) -> list[tuple[str, int]]:
+    """[(path, lines)] of the product code outside the module home that is named for the module (module_code.named_module)."""
+    try:
+        paths = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+    except (subprocess.CalledProcessError, OSError):
+        paths = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+    out = []
+    for rel in paths:
+        if (rel.startswith(HOME + "/") or not mc.is_product(rel) or Path(rel).suffix.lower() not in mc.SIZE_EXT or "/wwwroot/lib/" in rel
+                or (mc.open_row(rel) and not mc.open_row(rel)[0].startswith("*/") and not rel.startswith("PEMS.Domain/"))):
+            continue
+        if mc.named_module(rel, {key}) == key and (root / rel).is_file():
+            out.append((rel, (root / rel).read_text(encoding="utf-8-sig", errors="replace").count("\n")))
     return out
 
 
@@ -201,6 +244,10 @@ def self_test() -> int:
     expect(answers[6].startswith("needs engine extension") and "allowed" in answers[6], "an unknown need is an engine extension, allowed")
     expect(not any("module C#" in a and "write" in a.lower() for a in answers), "never 'write module C#'")
     expect(advise("show a progress bar column, not supported yet", "lists", patterns).startswith("needs engine extension"), "a missing input is an extension")
+    expect("pdf" in advise("export the ITP as a PDF", None, patterns), "an export to PDF is print")
+    expect("flow" in advise("block closing an NCR while a corrective action is open", None, patterns), "closing -> close: a flow guard")
+    expect("screen definition" in advise("a Gantt chart of the ITP hold points", None, patterns), "a Gantt chart is a screen")
+    expect("rank" in advise("let users reorder the backlog", None, patterns), "reordering is the rank engine")
     expect(len(parse_plan(json.dumps({"pages": ["dashboard of open changes"], "needs": ["number each request"]}))) == 2, "JSON plan with categories")
     expect(len(parse_plan(json.dumps(["a", {"need": "b"}]))) == 2, "JSON list plan")
     expect(pascal("part-catalogue") == "PartCatalogue", "module folder names")
@@ -212,6 +259,7 @@ def self_test() -> int:
                                       'public sealed class Tags : INamedQuery { public string Name => "shop.tags"; }\n',
             "PEMS.Application/Interfaces/IShopOps.cs": 'public interface IShopOps\n{\n    [PemsOperation("Shop", "Approve")]\n    int ApproveAsync();\n}\n',
             f"{DEFS}/module/core/shop.json": "{}",
+            "PEMS.Persistence/Seed/ShopSeeder.cs": "public class ShopSeeder { }\n",
             f"{DEFS}/screen/core/shop.list.json": json.dumps({"payload": {"sources": {"a": {"provider": "operation", "parameters": {"model": "ShopPage", "action": "List"}}},
                                                                           "actions": {"b": {"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Approve"}}},
                                                                           "c": {"provider": "computed", "parameters": {"query": "shop.tags"}}}}),
@@ -223,6 +271,9 @@ def self_test() -> int:
         expect("ShopPage.List" in report and "provider operation" in report and "(list)" in report, "module mode: a list operation and its caller")
         expect("Shop.Approve" in report and "handler operation.invoke" in report and "(flow)" in report, "module mode: the contract's operation is the flow")
         expect("named shop.tags" in report and "query" in report, "module mode: a named query and its caller")
+        expect(re.search(r"named shop\.tags[^\n]*\n[^\n]*\n\s+fits \(list\)", report) is not None, "module mode: the caller's key (query) is the hint")
+        expect("ShopSeeder.cs" in report and "other shop code" in report, "module mode: the module's code outside the home is listed")
+        expect("no model definition yet" in report, "module mode: no model definition yet is said first")
         expect("shop" in module_keys(root), "module keys from the module containers")
     repo = Path(__file__).resolve().parents[2]
     missing = [p["example"] for p in patterns["patterns"] + [patterns["fallback"]] if not (repo / p["example"]).exists()]

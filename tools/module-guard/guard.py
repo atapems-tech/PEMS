@@ -100,12 +100,11 @@ def module_place(path: str, text: str, modules: set[str]) -> str | None:
     """Why a new file is module code (module_code.py's MODULE_PLACES), or None when it is good work."""
     if FUNCTION_FILE.match(path) or re.search(r"\bnamespace\s+PEMS\.Web\.Functions\b", text):
         return "the module home PEMS.Web/Functions is closed to new code (guideline 10 section 4a)"
-    if mc.open_place(path):
-        return None
-    if re.search(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(", text):
+    models = set(re.findall(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(\s*\"(\w+)\"", text))
+    if re.search(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(", text) and not (models and models <= mc.PLATFORM_OPERATIONS):
         return "a module service ([PemsOperation])"
-    module = mc.named_module(path, {m for m in modules if m not in mc.PLATFORM_KEYS})
-    return f"code named for the module '{module}'" if module else None
+    kind, label = mc.place_of(path, {m for m in modules if m not in mc.PLATFORM_KEYS}, None, known=False)   # a new file
+    return f"module code ({label})" if kind == "module" else None
 
 
 def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None, approval: str | None = None,
@@ -125,7 +124,8 @@ def check_files(added: list[str], body: str, read=None, modules: set[str] | None
             if why and not excepted:
                 members = re.findall(r"\b(?:public|internal)\b[^;{=()\n]*?\s(\w+)\s*\(", text)
                 words = mc.words_of(Path(path).stem) + [w for m in members for w in mc.words_of(m)]
-                problems.append(f"{path}: new module code: {why}.\n" + mc.teach("files", words, patterns))
+                module = re.match(r"module code \((.+?) code in ", why)
+                problems.append(f"{path}: new module code: {why}.\n" + mc.teach("new-file", words, patterns, module=module.group(1) if module else None))
             elif not why and not declared:
                 notes.append(f"{path}: engine, library or platform code: good. Add `engine-change: SCRUM-n` to the pull request description "
                              "so the reviewer sees it (guideline 10 section 4).")
@@ -376,6 +376,13 @@ def self_test() -> int:
            "Y5: an owner exception in the pull request text is ignored")
     expect(check_files(["PEMS.Web/Controllers/ChartHostController.cs"], "", lambda p: "class ChartHostController { }", mods, "") == [], "an engine host controller passes")
     expect(check_files(["PEMS.Web/Services/X.cs"], "", lambda p: '[PemsOperation("X", "Y")] int Y() => 1;', mods, "") != [], "a new [PemsOperation] service refused")
+    words = mods | {"work", "survey", "quality", "moc"}
+    expect(check_files(["PEMS.Persistence/Servises/WorkCalendarService.cs", "PEMS.Web/wwwroot/js/survey-renderer.js"], "", lambda p: "class W { }", words, "") == [],
+           "G15: a new platform file named with an ordinary-word module key passes")
+    insp = check_files(["PEMS.Persistence/Servises/InspectionPlanService.cs"], "", lambda p: "class I { public int Plan() => 1; }", words, "")
+    expect(len(insp) == 1 and "do instead" in insp[0] and "closed to new code" not in insp[0] and "quality" in insp[0],
+           "B2: a new inspection service is quality code; the message does not speak of PEMS.Web/Functions")
+    expect(check_files(["PEMS.Web/Helpers/MocUi.cs"], "", lambda p: "class M { }", words, "") != [], "B15: a module-named helper is module code")
     notes: list[str] = []
     expect(check_files(["PEMS.Web/Definitions/X.cs"], "", lambda p: "class X { }", mods, "", notes) == [] and len(notes) == 1,
            "an undeclared engine file passes with a note (SCRUM-1250: good work is never refused)")
