@@ -3,14 +3,16 @@
 
 Checks a branch against its base:
   1. module code     - a NEW controller, Razor view outside the library, static script or style outside the library, domain entity,
-                       C# seeder or module service fails; an owner exception is `owner-exception: SCRUM-n` in the PR description.
+                       C# seeder or module service fails; an owner exception is the module code lock's approval (LOCK_APPROVAL, an
+                       admin's approving review with `lock-exception: SCRUM-n`, SCRUM-1250), never the PR description.
   2. engine/library  - any other NEW code file (.cs .cshtml .razor .js .ts .css .scss) outside tests and tools needs
-                       `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description.
+                       `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description: a declaration, not an exception.
      module function - (SCRUM-1318) a NEW file in PEMS.Web/Functions/<Module>/ is a named function of that module, the one place where code
                        may name a module: the folder is a module key in PascalCase (a module/<appKey>/<key>.json exists), every function name
                        in the file starts with that module key, and the PR declares `engine-change: SCRUM-n`. Since 2026-12-16 module_code.py
-                       refuses every new file there, every new C# name or call target and more module code, compared with the
-                       base commit; its exceptions come only from an admin's approving review, not from the PR text (SCRUM-1250).
+                       refuses every new file there, every new C# name or call target and more product code outside the engines, compared
+                       with the base commit, in its own CI job that runs no code of the PR; its exceptions come only from an admin's
+                       approving review, not from the PR text (SCRUM-1250). This guard runs the PR's own copy, so the lock is what binds.
   3. definitions     - every file under PEMS.Persistence/Definitions/System has the ADR-0014 envelope, the path kind/appKey/key.json,
                        a registered kind (tools/module-guard/kinds.txt), fa and en in every translatable text; changed files also carry
                        no script, event handler, inline style or external address.
@@ -62,7 +64,7 @@ FREE = [
 FUNCTION_FILE = re.compile(r"^PEMS\.Web/Functions/(?P<folder>[A-Z][A-Za-z0-9]*)/.+\.cs$")
 FUNCTION_NAME = re.compile(r"\bName\s*(?:=>|\{\s*get;\s*\}\s*=)\s*\"(?P<name>[^\"]*)\"")
 DECLARE = re.compile(r"(engine-change|library-change)\s*:\s*SCRUM-\d+", re.I)
-EXCEPTION = re.compile(r"owner-exception\s*:\s*SCRUM-\d+", re.I)
+EXCEPTION = re.compile(r"\block-exception\s*:\s*SCRUM-\d+", re.I)   # read from LOCK_APPROVAL (the lock job's GitHub review), not the PR text
 UNSAFE = [
     (re.compile(r"<\s*script", re.I), "a script tag"),
     (re.compile(r"javascript\s*:", re.I), "a javascript: address"),
@@ -108,10 +110,10 @@ def check_function(path: str, text: str, modules: set[str]) -> list[str]:
             for m in FUNCTION_NAME.finditer(text) if not m.group("name").startswith(module + ".")]
 
 
-def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None) -> list[str]:
+def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None, approval: str | None = None) -> list[str]:
     problems = []
-    declared = bool(DECLARE.search(body or ""))
-    excepted = bool(EXCEPTION.search(body or ""))
+    declared = bool(DECLARE.search(body or ""))   # a declaration only: the module code lock refuses what it must
+    excepted = bool(EXCEPTION.search(os.environ.get("LOCK_APPROVAL", "") if approval is None else approval))
     read = read or (lambda p: (ROOT / p).read_text(encoding="utf-8-sig") if (ROOT / p).exists() else "")
     for path in sorted(added):
         c = classify(path)
@@ -368,8 +370,10 @@ def self_test() -> int:
     expect(check_files(["PEMS.Web/Functions/PartCatalogue/Retry.cs"], "engine-change: SCRUM-1", lambda p: 'Name { get; } = "part-catalogue.retry";', mods) == [], "a kebab module from its PascalCase folder")
     expect(any("does not start with its module" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1", lambda p: fn.replace("warehouse.", "supply."), mods)), "a function named for another module refused")
     expect("supply" in module_keys() and "core" in module_keys(), "the module keys are read from the module containers")
-    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "")) == 1, "controller refused")
-    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "owner-exception: SCRUM-1")) == 0, "owner exception")
+    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "", approval="")) == 1, "controller refused")
+    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "", approval="lock-exception: SCRUM-1")) == 0, "owner exception (the lock job's approval)")
+    expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "owner-exception: SCRUM-1\nlock-exception: SCRUM-1", approval="")) == 1,
+           "Y5: an owner exception in the pull request text is ignored")
     expect(len(check_files(["PEMS.Web/Definitions/X.cs"], "")) == 1, "engine needs declaration")
     expect(len(check_files(["PEMS.Web/Definitions/X.cs"], "engine-change: SCRUM-34")) == 0, "declared engine change")
     known = {"form", "page"}
