@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
   pull-requests: read       # the module code lock reads the reviews of the pull request
+  issues: read              # and its comments (an admin comment naming the head commit)
 
 jobs:
   module-code-lock:

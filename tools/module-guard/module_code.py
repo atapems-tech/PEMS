@@ -32,7 +32,8 @@ A growth refusal names the bug-fix approval path; a size growth whose words say 
 The CI job runs the BASE commit's copy of this script on git objects (replace refs off), so a pull request cannot loosen the lock it is
 checked by. Exceptions come from GitHub, never from the pull request text: an APPROVED review on the head commit by a repository admin
 (or by one of OWNERS), with `lock-exception: SCRUM-n` (everything passes) or `bug-fix: SCRUM-n` (FIX_LINES code lines and FIX_TOKENS
-tokens more in module places, never a new name).
+tokens more in module places, never a new name); or, simpler, a never-edited comment of such a user on the pull request with the same
+line followed by `@` and the head commit's sha (7 characters or more): `lock-exception: SCRUM-n @f2d75e3`; then re-run the job.
 
 Standard library only. Usage:
   python tools/module-guard/plan_check.py <plan.md | plan.json | module-key>     before coding: the pattern for each need
@@ -952,7 +953,8 @@ WHY = {   # key: (headline, why it is bad manners)
 FIXED = {   # problems that have one answer, not a pattern of the table
     "build-items": "write the code as an ordinary .cs file in an engine or platform folder; keep project files to references and packages",
     "escapes": "write the identifier plainly",
-    "lock-files": "ask the owner for an approving review with `lock-exception: SCRUM-n` on the last commit",
+    "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
+                  "account (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
     "misplaced": "use the namespace of the folder the file is in; a generic engine piece belongs to an engine folder (PEMS.Web/Definitions)",
     "loose-named": "a generic piece (named for what it does, not for a module): move the file into an engine folder (PEMS.Web/Definitions, "
                    "PEMS.Application/Definitions or PEMS.Persistence/Definitions); allowed, no approval. A piece for one module: use the "
@@ -1169,6 +1171,30 @@ def decide(reviews: list[dict], is_admin, head_sha: str, owners: frozenset[str] 
     return found
 
 
+COMMENT_MARK = re.compile(r"\b(lock-exception|bug-fix)\s*:\s*(SCRUM-\d+)\s*@\s*([0-9a-f]{7,40})\b", re.I)
+
+
+def decide_comments(comments: list[dict], is_admin, head_sha: str, owners: frozenset[str] = OWNERS) -> str:
+    """A comment of an admin (or of owners) on the pull request counts like an approval when it names the head commit: `lock-exception:
+    SCRUM-n @<sha, 7+ characters>`. A comment edited after it was written never counts (users with write access can edit others'
+    comments); a sha of an older commit never matches, so a later push needs a new comment."""
+    found = ""
+    head = (head_sha or "").lower()
+    for c in comments:
+        login = c.get("login") or ""
+        if not login or not head or (c.get("updated_at") or "") != (c.get("created_at") or ""):
+            continue
+        if (login not in owners) if owners else not is_admin(login):
+            continue
+        for m in COMMENT_MARK.finditer(c.get("body") or ""):
+            if not head.startswith(m.group(3).lower()):
+                continue
+            if m.group(1).lower() == "lock-exception":
+                return f"lock-exception: {m.group(2).upper()}"
+            found = f"bug-fix: {m.group(2).upper()}"
+    return found
+
+
 def event_pull(event: str, head: str, env: dict, api) -> tuple[str, str]:
     """(pull request number, its head sha) the approval is read from. pull_request*: the event's; merge_group: the queued pull request
     (gh-readonly-queue/<branch>/pr-<n>-<sha>); push: the merged pull request whose merge commit is the pushed commit."""
@@ -1203,7 +1229,12 @@ def approval_from_github(event: str, head: str) -> str:
                 admins[login] = api(f"collaborators/{login}/permission", "--jq", ".permission").strip() == "admin"
             return admins[login]
 
-        return decide(reviews, is_admin, pr_head)
+        found = decide(reviews, is_admin, pr_head)
+        if found.startswith("lock-exception"):
+            return found
+        lines = api(f"issues/{pr}/comments", "--paginate", "--jq", '.[] | {login: (.user.login // ""), body, created_at, updated_at}')
+        comments = [json.loads(line) for line in lines.splitlines() if line.strip()]
+        return decide_comments(comments, is_admin, pr_head) or found
     except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as e:
         print(f"module code lock: the reviews could not be read ({type(e).__name__}), so there is no exception", file=sys.stderr)
         return ""
@@ -1449,7 +1480,19 @@ def self_test() -> int:
     def rv(login, state, body, sha="h", t="1"):
         return {"login": login, "state": state, "body": body, "commit_id": sha, "submitted_at": t}
 
+    def cm(login, body, edited=False):
+        return {"login": login, "body": body, "created_at": "1", "updated_at": "2" if edited else "1"}
+
+    sha = "f2d75e3cd389dd38a5759510213960684f5857ec"
     cases += [
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3")], admin, sha) == "lock-exception: SCRUM-7", "an admin's comment naming the head commit counts"),
+        (decide_comments([cm("dev", "lock-exception: SCRUM-7 @f2d75e3")], admin, sha) == "", "a comment of a user who is not admin does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @abcdef1")], admin, sha) == "", "a comment naming an older commit does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7")], admin, sha) == "", "a comment without the commit does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3", edited=True)], admin, sha) == "", "an edited comment does not count"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75")], admin, sha) == "", "a sha shorter than 7 characters does not count"),
+        (decide_comments([cm("owner", "bug-fix: SCRUM-8 @F2D75E3CD")], admin, sha) == "bug-fix: SCRUM-8", "a bug-fix comment counts, any case"),
+        (decide_comments([cm("owner", "lock-exception: SCRUM-7 @f2d75e3")], admin, "") == "", "no head commit, no exception"),
         (decide([rv("owner", "APPROVED", "lock-exception: SCRUM-7")], admin, "h") == "lock-exception: SCRUM-7", "an admin's approval with lock-exception counts"),
         (decide([rv("dev", "APPROVED", "lock-exception: SCRUM-7")], admin, "h") == "", "the approval of a user who is not admin does not count"),
         (decide([rv("owner", "APPROVED", "lock-exception: SCRUM-7", sha="old")], admin, "h") == "", "an approval of an older commit does not count"),
