@@ -112,7 +112,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
-| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns |
+| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns; `attachments` (the files of a record, section 12) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
@@ -216,6 +216,7 @@ the platform permission sets.
 | model | `fields` | `fields` |
 | model | `indexes` | `storage.indexes` |
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
+| model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
 | model | `unique` | `rules.unique` |
 | model | `rules` | `rules.validation` |
 | model | `rowAccess`, `rights` | `access.<same>` |
@@ -431,3 +432,16 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
 - **`search.project`** (a lookup or number field the search's project narrows by) and **`search.subLabel` as a list** of up to 5 fields (joined by ` — `, a choice or status by its title).
 - **A record-aggregate measure's `where`** (and any record `where`) takes the operator form of the entity grammar: `{ "status": { "notIn": ["closed", "rejected"] } }`.
 - **A record grid's `as`**: `{ "mocNumber": "moc-number", "mocId": "id" }` copies a field, `id` or a lookup name to a second column name; sort and filters may use the second name.
+
+## 13. The files of a record (SCRUM-1250 E7)
+
+- **`storage.attachments`** (flat model: `attachments`) makes the files of a record a part of its model: `{ "link": "MOCId", "folder": "moc", "profile": "attachment", "maxFileMb": 20 }`.
+  The files stay in the platform's one file table, `DocumentAttachments`; `link` is its nullable whole-number column that holds the record's id (not `AttachmentId` or
+  `UploadedById`), `folder` the storage folder, `profile` an upload profile (default `attachment`), `maxFileMb` 1 to 500 (none: the setting's). `ModelAttachments.cs` reads it.
+- **List**: a data source `{ "kind": "grid", "provider": "record-attachments", "parameters": { "recordType": "m.x" } }`, asked as `/d/{key}?f.id={id}`; rows `attachmentId`, `fileName`,
+  `fileSize`, `uploadDate`, oldest first. Gate: the model's read right; a record the user does not see (row access) or that does not exist has no files.
+- **Upload**: an action `{ "kind": "handler", "handler": "record.attach", "parameters": { "recordType": "m.x", "id": "<posted id field>", "file": "file", "nameField": "<posted name field>" } }`
+  with its own `success` and `redirect`. Order: a file, the model's limit, the upload guard with the model's profile, then the record exists and is readable, then the storage provider
+  (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
+- **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
+  record (read right, then row access), else 403; several models on one column must all allow it. A file no model claims keeps the controller's own rules.

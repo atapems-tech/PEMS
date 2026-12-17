@@ -14,5 +14,9 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RankReorderAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RankSetScopeAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EditorImageAction>();   // SCRUM-1294 IB7b: a picture of a rich-text field, stored as a letter picture
+        // SCRUM-1250 (E7): the files of a record as a part of its model (attachments): the list, the upload and the download decision of /Files
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAttachmentsProvider>();
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordAttachAction>();
+        services.AddScoped<PEMS.Web.Definitions.ModelAttachmentAccess>();
     }
 }

@@ -22,7 +22,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
-        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage" };   // SCRUM-1250 (E6, E6c, T3)
+        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property };   // SCRUM-1250 (E6, E6c, T3, E7)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
         { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property };   // SCRUM-1250 (E6b): labelWith
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
@@ -163,6 +163,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
         ModelOpenAccess.Validate(root, errors);   // SCRUM-1250 (E6)
         ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)
+        ModelAttachments.Validate(root[ModelAttachments.Property], errors);   // SCRUM-1250 (E7): the files of a record, a part of the model
         ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)
         RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's
         ModelLegacy.Validate(root["legacy"], fields.OfType<JsonObject>().Select(f => (Slug: KindChecks.Str(f["slug"]), Type: KindChecks.Str(f["type"]))).Where(f => f.Slug is not null)
