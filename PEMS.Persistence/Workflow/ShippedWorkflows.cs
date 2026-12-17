@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -146,6 +147,8 @@ public enum ShipOutcome
     UpstreamStored,
     /// <summary>The shipped content changed but an administrator has a draft open: nothing stored, ship again after it is published or discarded.</summary>
     DraftOpen,
+    /// <summary>SCRUM-1250 (N8): an administrator published the definition: its content is published as the next version, running instances stay on theirs.</summary>
+    Published,
 }
 
 public sealed record ShipResult(ShipOutcome Outcome, IReadOnlyList<string> Changes, int? VersionId = null);
@@ -154,9 +157,13 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
 {
     public const string UpstreamNote = " upstream-changed";
 
-    public async Task<ShipResult> ShipAsync(ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct = default)
+    /// <summary>
+    /// Ships the document as a product update: a new workflow is published, a change of a known one is stored as a draft. <paramref name="known"/>: the stored definition when the document names it
+    /// otherwise (the product changed the name, SCRUM-1250 X3); without it the definition is found by module, context and name.
+    /// </summary>
+    public async Task<ShipResult> ShipAsync(ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct = default, WorkflowDefinition? known = null)
     {
-        var definition = await db.WorkflowDefinitions.FirstOrDefaultAsync(d => d.Module == shipped.Module && d.Category == shipped.Context && d.Name == shipped.Name, ct);
+        var definition = known ?? await db.WorkflowDefinitions.FirstOrDefaultAsync(d => d.Module == shipped.Module && d.Category == shipped.Context && d.Name == shipped.Name, ct);
         if (definition is null)
         {
             definition = await defs.CreateDefinitionAsync(shipped.Name, shipped.Context, shipped.Module, shipped.Description, actor, ct);
@@ -173,12 +180,64 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
         if (versions.Any(v => v.Status is "Draft" or "Validated")) return new ShipResult(ShipOutcome.DraftOpen, []);
 
         var active = versions.Where(v => v.Status == "Published").OrderByDescending(v => v.VersionNumber).FirstOrDefault();
-        IReadOnlyList<string> changes = active is null ? [] : Diff(shipped, await StructureOfAsync(active.WorkflowVersionId, ct));
-        if (active is not null && changes.Count == 0) return new ShipResult(ShipOutcome.Unchanged, []);   // an install made by the old C# seeder already has this structure: no review draft for nothing
+        List<string> changes = active is null ? [] : (await DiffAsync(shipped, active.WorkflowVersionId, ct)).ToList();
+        if (!string.Equals(definition.Name, shipped.Name, StringComparison.OrdinalIgnoreCase)) changes.Insert(0, $"name {definition.Name} -> {shipped.Name}");
+        else if (active is not null && changes.Count == 0) return new ShipResult(ShipOutcome.Unchanged, []);   // an install made by the old C# seeder already has this structure: no review draft for nothing
+        else
+            // SCRUM-1250 (X3): the product did not change the workflow when a version it stored before has this very content (only the hash of the document moved); what differs is the customer's edit
+            foreach (var stored in versions.Where(v => v.WorkflowVersionId != active?.WorkflowVersionId && IsShipped(v)))
+                if ((await DiffAsync(shipped, stored.WorkflowVersionId, ct)).Count == 0) return new ShipResult(ShipOutcome.Unchanged, []);
         var draft = await defs.CreateDraftVersionAsync(definition.WorkflowDefinitionId, actor, shipped.Marker + UpstreamNote, ct);
         await FillAsync(draft.WorkflowVersionId, shipped, actor, ct);
         return new ShipResult(ShipOutcome.UpstreamStored, changes, draft.WorkflowVersionId);
     }
+
+    /// <summary>
+    /// SCRUM-1250 (N8): the document is the one an administrator published (or went back to), so it takes effect: when it differs from the active version it is published as the next version; running
+    /// instances stay on the version they started with. An open draft with this content is the one published; an open draft the shipper stored and nobody edited is superseded (discarded, kept in the
+    /// history); any other open draft is an administrator's and stops it (<see cref="ShipOutcome.DraftOpen"/>). A document the validator refuses stays an open draft and throws.
+    /// </summary>
+    public async Task<ShipResult> PublishAsync(ShippedWorkflow shipped, WorkflowDefinition? known, WorkflowActor publishedBy, CancellationToken ct = default)
+    {
+        var system = ShippedWorkflowCatalog.SystemActor;   // what the shipper writes is told from an administrator's edit by this name
+        if (known is null) return await ShipAsync(shipped, system, ct);
+
+        var versions = await db.WorkflowVersions.Where(v => v.WorkflowDefinitionId == known.WorkflowDefinitionId).ToListAsync(ct);
+        var active = versions.Where(v => v.Status == WorkflowVersionStatus.Published).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
+        List<string> changes = active is null ? [] : (await DiffAsync(shipped, active.WorkflowVersionId, ct)).ToList();
+        int? published = null;
+        if (active is null || changes.Count > 0)
+        {
+            var next = versions.FirstOrDefault(v => WorkflowVersionStatus.IsEditable(v.Status));
+            if (next is not null && (await DiffAsync(shipped, next.WorkflowVersionId, ct)).Count > 0)
+            {
+                var open = next.WorkflowVersionId;
+                var edited = !IsShipped(next) || await db.WorkflowConfigAudits.AnyAsync(a => a.WorkflowVersionId == open && a.Action == WorkflowConfigAuditActions.DraftEdited && a.ActorName != system.Name, ct);
+                if (edited) return new ShipResult(ShipOutcome.DraftOpen, changes, next.WorkflowVersionId);
+                await defs.DiscardDraftAsync(next.WorkflowVersionId, system, ct);
+                next = null;
+            }
+            if (next is null)
+            {
+                next = await defs.CreateDraftVersionAsync(known.WorkflowDefinitionId, system, shipped.Marker, ct);
+                await FillAsync(next.WorkflowVersionId, shipped, system, ct);
+            }
+            var result = await defs.ValidateVersionAsync(next.WorkflowVersionId, publishedBy, ct);
+            if (!result.IsValid) throw new InvalidOperationException($"The published workflow '{shipped.Name}' is not valid, it stays a draft: " + string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Message}")));
+            await defs.PublishVersionAsync(next.WorkflowVersionId, publishedBy, null, ct);
+            published = next.WorkflowVersionId;
+        }
+        if (known.Name != shipped.Name)
+        {
+            changes.Insert(0, $"name {known.Name} -> {shipped.Name}");
+            await defs.UpdateDefinitionAsync(known.WorkflowDefinitionId, shipped.Name, known.NameFa, known.Description, system, ct);
+        }
+        else if (published is null) return new ShipResult(ShipOutcome.Unchanged, []);
+        return new ShipResult(ShipOutcome.Published, changes, published);
+    }
+
+    /// <summary>True for a version the shipper stored (its marker is in the change summary).</summary>
+    private static bool IsShipped(WorkflowVersion version) => version.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) == true;
 
     private async Task<ShipResult> PublishFirstAsync(int definitionId, ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct)
     {
@@ -198,7 +257,7 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
     {
         if (versions.Any(v => v.Status is not ("Draft" or "Discarded")) || versions.Where(v => v.Status == "Draft").ToList() is not [var draft]) return null;
         if (draft.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) != true || draft.ChangeSummary.EndsWith(UpstreamNote, StringComparison.Ordinal)) return null;
-        return Diff(shipped, await StructureOfAsync(draft.WorkflowVersionId, ct)).Count == 0 ? draft : null;
+        return (await DiffAsync(shipped, draft.WorkflowVersionId, ct)).Count == 0 ? draft : null;
     }
 
     private async Task FillAsync(int versionId, ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct)
@@ -223,35 +282,86 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
             }, actor, ct);
     }
 
-    private async Task<(List<(string Name, string Type, string? Role, int Order)> Stages, List<string> Transitions)> StructureOfAsync(int versionId, CancellationToken ct)
-    {
-        var stages = await db.WorkflowStages.AsNoTracking().Where(s => s.WorkflowVersionId == versionId).ToListAsync(ct);
-        var byId = stages.ToDictionary(s => s.WorkflowStageId, s => s.Name);
-        var transitions = await db.WorkflowTransitions.AsNoTracking().Where(t => t.WorkflowVersionId == versionId).ToListAsync(ct);
-        return (stages.Select(s => (s.Name, s.StageType, s.ResponsibleRole, s.StageOrder)).ToList(),
-            transitions.Select(t => TransitionKey(t.FromStageId is { } f ? byId[f] : null, t.ToStageId is { } to ? byId[to] : null, t.ActionType)).ToList());
-    }
+    private async Task<IReadOnlyList<string>> DiffAsync(ShippedWorkflow shipped, int versionId, CancellationToken ct)
+        => Diff(shipped, await db.WorkflowStages.AsNoTracking().Where(s => s.WorkflowVersionId == versionId).ToListAsync(ct),
+            await db.WorkflowTransitions.AsNoTracking().Where(t => t.WorkflowVersionId == versionId).ToListAsync(ct));
 
     private static string TransitionKey(string? from, string? to, string action) => $"{from ?? "(start)"} -> {to ?? "(end)"} [{action}]";
 
-    /// <summary>What the shipped content changes compared with the active version: stages and transitions added or removed, stages whose type, responsible role or order changed. Pure.</summary>
-    public static IReadOnlyList<string> Diff(ShippedWorkflow shipped, (List<(string Name, string Type, string? Role, int Order)> Stages, List<string> Transitions) active)
+    private static readonly string[] TransitionValues = ["condition", "priority", "permission", "forbid initiator", "label", "label (fa)"];
+
+    /// <summary>
+    /// What the shipped content changes compared with the stages and transitions of a version: added, removed, or changed in any property the shipper stores (SCRUM-1250 X3: before, only the type, role
+    /// and order of a stage). Two ways to write the same thing are no change: empty and absent, a default given or left out, spaces in a condition, the order of the roles. Pure.
+    /// </summary>
+    public static IReadOnlyList<string> Diff(ShippedWorkflow shipped, IReadOnlyList<WorkflowStage> stages, IReadOnlyList<WorkflowTransition> transitions)
     {
         var changes = new List<string>();
-        var current = active.Stages.ToDictionary(s => s.Name, StringComparer.Ordinal);
+        var current = new Dictionary<string, WorkflowStage>(StringComparer.Ordinal);
+        var removed = new List<string>();   // also the second stage of a name, which a document cannot tell apart
+        foreach (var c in stages.OrderBy(c => c.StageOrder))
+            if (!current.TryAdd(c.Name.Trim(), c)) removed.Add(c.Name.Trim());
         foreach (var s in shipped.Stages)
         {
-            if (!current.TryGetValue(s.Name, out var c)) { changes.Add($"stage added: {s.Name}"); continue; }
-            if (c.Type != s.StageType) changes.Add($"stage {s.Name}: type {c.Type} -> {s.StageType}");
-            if (c.Role != s.ResponsibleRole) changes.Add($"stage {s.Name}: responsible {c.Role ?? "(none)"} -> {s.ResponsibleRole ?? "(none)"}");
-            if (c.Order != s.Order) changes.Add($"stage {s.Name}: order {c.Order} -> {s.Order}");
+            var name = s.Name.Trim();
+            if (!current.TryGetValue(name, out var c)) { changes.Add($"stage added: {name}"); continue; }
+            void Compare(string what, string? before, string? after) { if (before != after) changes.Add($"stage {name}: {what} {before ?? "(none)"} -> {after ?? "(none)"}"); }
+            Compare("type", Text(c.StageType) ?? "Sequential", Text(s.StageType) ?? "Sequential");
+            Compare("responsible", Roles(c.ResponsibleRole), Roles(s.ResponsibleRole));
+            Compare("order", Number(c.StageOrder), Number(s.Order));
+            Compare("name (fa)", Text(c.NameFa), Text(s.NameFa));
+            Compare("approval strategy", Text(c.ApprovalStrategy) ?? "AllApprovalsRequired", Text(s.ApprovalStrategy) ?? "AllApprovalsRequired");
+            Compare("minimum approvals", c.MinimumApprovalCount is > 0 ? Number(c.MinimumApprovalCount) : null, s.MinimumApprovalCount is > 0 ? Number(s.MinimumApprovalCount) : null);
+            Compare("mandatory", Flag(c.IsMandatory), Flag(s.IsMandatory));
+            Compare("skippable", Flag(c.IsSkippable), Flag(s.IsSkippable));
+            Compare("delegatable", Flag(c.IsDelegatable), Flag(s.IsDelegatable));
+            Compare("escalatable", Flag(c.IsEscalatable), Flag(s.IsEscalatable));
+            Compare("timeout hours", Number(c.TimeoutHours), Number(s.TimeoutHours));
+            Compare("escalation role", Text(c.EscalationRole), Text(s.EscalationRole));
+            Compare("notification", Text(c.NotificationKey), Text(s.NotificationKey));
+            Compare("description", Text(c.Description), Text(s.Description));
+            // a stage stored before the business status was filled in from its key has none
+            if (Text(c.BusinessStatus) is not null || Text(s.BusinessStatus) != s.Key) Compare("business status", Text(c.BusinessStatus), Text(s.BusinessStatus));
+            Compare("responsibility", Text(c.ResponsibilityKey), Text(s.ResponsibilityKey));
+            Compare("entry condition", Condition(c.EntryCondition), Condition(s.EntryCondition));
         }
-        foreach (var name in current.Keys.Where(n => shipped.Stages.All(s => s.Name != n))) changes.Add($"stage removed: {name}");
+        removed.AddRange(current.Keys.Where(n => shipped.Stages.All(s => s.Name.Trim() != n)));
+        changes.AddRange(removed.Select(n => $"stage removed: {n}"));
 
-        var names = shipped.Stages.ToDictionary(s => s.Key, s => s.Name, StringComparer.Ordinal);
-        var next = shipped.Transitions.Select(t => TransitionKey(t.From is null ? null : names[t.From], t.To is null ? null : names[t.To], t.Action)).ToList();
-        foreach (var t in next.Except(active.Transitions)) changes.Add($"transition added: {t}");
-        foreach (var t in active.Transitions.Except(next)) changes.Add($"transition removed: {t}");
+        var names = shipped.Stages.ToDictionary(s => s.Key, s => s.Name.Trim(), StringComparer.Ordinal);
+        var byId = stages.ToDictionary(s => s.WorkflowStageId, s => s.Name.Trim());
+        var next = shipped.Transitions.ToLookup(t => TransitionKey(t.From is null ? null : names[t.From], t.To is null ? null : names[t.To], t.Action),
+            t => new[] { Condition(t.Condition), Number(t.Priority), Text(t.Permission), Flag(t.ForbidInitiator), Text(t.Label), Text(t.LabelFa) }, StringComparer.Ordinal);
+        var now = transitions.ToLookup(t => TransitionKey(t.FromStageId is { } f ? byId[f] : null, t.ToStageId is { } to ? byId[to] : null, t.ActionType),
+            t => new[] { Condition(t.ConditionExpression), Number(t.Priority), Text(t.RequiredPermission), Flag(t.ForbidInitiator), Text(t.Label), Text(t.LabelFa) }, StringComparer.Ordinal);
+        foreach (var t in next.Where(t => !now.Contains(t.Key))) changes.Add($"transition added: {t.Key}");
+        foreach (var t in now.Where(t => !next.Contains(t.Key))) changes.Add($"transition removed: {t.Key}");
+        foreach (var t in next.Where(t => now.Contains(t.Key)))
+        {
+            var (after, before) = (t.ToList(), now[t.Key].ToList());
+            if (after.Count == 1 && before.Count == 1)
+            {
+                for (var i = 0; i < TransitionValues.Length; i++)
+                    if (before[0][i] != after[0][i]) changes.Add($"transition {t.Key}: {TransitionValues[i]} {before[0][i] ?? "(none)"} -> {after[0][i] ?? "(none)"}");
+            }
+            else if (!Lines(before).SequenceEqual(Lines(after), StringComparer.Ordinal)) changes.Add($"transition {t.Key}: one of several with this action changed");
+        }
         return changes;
+
+        static IEnumerable<string> Lines(List<string?[]> values) => values.Select(v => string.Join("\u001f", v)).OrderBy(v => v, StringComparer.Ordinal);
     }
+
+    private static string? Text(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    private static string Flag(bool value) => value ? "true" : "false";
+
+    /// <summary>The roles of a stage in one order, without spaces (the engine splits them the same way).</summary>
+    private static string? Roles(string? value)
+        => Text(string.Join(",", (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).OrderBy(r => r, StringComparer.Ordinal)));
+
+    /// <summary>A condition with single spaces outside its quoted texts.</summary>
+    private static string? Condition(string? value)
+        => Text(string.Join("'", (value ?? "").Split('\'').Select((part, i) => i % 2 == 0 ? System.Text.RegularExpressions.Regex.Replace(part, @"\s+", " ") : part)));
 }

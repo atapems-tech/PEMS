@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
@@ -164,11 +165,18 @@ public static class ModelAdoptions
         => type.Adopt is null || TableOf(type.Key)?.Columns.ContainsKey(RecordSql.SystemName(type, name)) == true;
 
     /// <summary>
+    /// SCRUM-1250: the time of a stamp, as SQL: UTC on the engine's own tables; the local time of the application on an adopted table, as the EF services stamp it (<c>DateTime.Now</c>, not the
+    /// clock of the database server, which may run in another time zone).
+    /// </summary>
+    public static string Now(RecordType type)
+        => type.Adopt is null ? "SYSUTCDATETIME()" : $"CAST(N'{DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff", CultureInfo.InvariantCulture)}' AS datetime2)";
+
+    /// <summary>
     /// SCRUM-1323 (G-WA): the change stamp of an update, <c>, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0</c> with <paramref name="user"/> the parameter (or literal) of the user: only the
     /// columns the record has (<see cref="HasSystem"/>), so an adopted table without them is updated without them. Starts with a comma when not empty.
     /// </summary>
     public static string Stamp(RecordType type, string user)
-        => (HasSystem(type, "updatedAtUtc") ? $", {RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME()" : "") + (HasSystem(type, "updatedBy") ? $", {RecordSql.Sys(type, "updatedBy")} = {user}" : "");
+        => (HasSystem(type, "updatedAtUtc") ? $", {RecordSql.Sys(type, "updatedAtUtc")} = {Now(type)}" : "") + (HasSystem(type, "updatedBy") ? $", {RecordSql.Sys(type, "updatedBy")} = {user}" : "");
 
     /// <summary>Whether a field type fits a property's CLR type (nullable or not).</summary>
     public static bool Fits(string? type, Type clr)

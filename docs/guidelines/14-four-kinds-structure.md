@@ -311,6 +311,9 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 - **G-WA, a table without every system column.** A writable adoption names every system column, each mapped to a property or to `null` when the table has no such column:
   `"system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }`. `is-active` and `created-at` are always
   properties. A write stamps only the columns the table has (`ModelAdoptions.Stamp`, `HasSystem`); a name left out is still refused (the definition says what the table lacks).
+- **Audit and stamps of the record engine (SCRUM-1250).** Every write of the record engine leaves the same row in the audit log as a write through EF, in its transaction (`RecordAudit.cs`):
+  an adopted table under the name of its entity and properties, a model or record type under its key and field names. The stamps of an adopted table are local time, as the old services
+  write them; the engine's own tables keep UTC. A field with read roles of its own shows `[changed]`, never its value. New SQL that writes a record goes through `RecordAudit`.
 - **G-WA, the entity's own stored values.** A field (a status, a choice) may keep the values the entity's services and readers store, while the model, its flow and its screens see slugs:
   `"columns": { "status": { "column": "Status", "values": { "under-review": "UnderReview", "approved": "Approved" } } }`. A read gives the slug of a listed stored value (an unlisted one as
   stored); every write (record writes, a flow move, a skip, both cut-overs) stores the listed value of a slug (an unlisted one as given). So no reader of the old column changes, and the

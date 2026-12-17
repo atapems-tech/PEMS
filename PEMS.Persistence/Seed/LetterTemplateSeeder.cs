@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Seed;
 
@@ -12,5 +10,5 @@ public static class LetterTemplateSeeder
 {
     /// <summary>SCRUM-1147: the templates are the reference-data definition reference-data/core/letter-template.json (owner application, matched by Name and LetterType), applied by ReferenceDataApplier.</summary>
     public static Task SeedAsync(IServiceProvider services)
-        => PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyAsync(services.GetRequiredService<PEMSDbContext>(), "letter-template");
+        => PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "letter-template");
 }

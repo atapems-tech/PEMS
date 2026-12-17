@@ -336,10 +336,11 @@ public static class RecordWrites
 
     /// <summary>
     /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom;
-    /// <see cref="RecordCreateAction.InsertAsync"/> forwards here. Never refuses (null).
+    /// <see cref="RecordCreateAction.InsertAsync"/> forwards here. Never refuses (null). SCRUM-1250: with its audit row (<see cref="RecordAudit"/>), unless <paramref name="audit"/> is false (a
+    /// working row of the engine that is no record of its own).
     /// </summary>
     internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct,
-        IReadOnlyDictionary<string, string>? tokens = null)
+        IReadOnlyDictionary<string, string>? tokens = null, bool audit = true)
     {
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
@@ -361,7 +362,7 @@ public static class RecordWrites
         {
             if (!row.ContainsKey(RecordSql.SystemName(type, "isActive"))) { columns.Add(RecordSql.Sys(type, "isActive")); values.Add("1"); }
             columns.Add(RecordSql.Sys(type, "createdAtUtc"));
-            values.Add("SYSUTCDATETIME()");
+            values.Add(ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
         }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
@@ -373,7 +374,8 @@ public static class RecordWrites
             output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
-        var inserted = (await RecordDb.RowsAsync(db, sql, parameters, numbered is null ? new[] { "id" } : new[] { "id", numbered.Name }, ct))[0];
+        var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
+        var inserted = audit ? await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct) : (await RecordDb.RowsAsync(db, sql, parameters, names, ct))[0];
         row["id"] = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
         if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
         return null;
@@ -470,7 +472,7 @@ public static class RecordWrites
     {
         var parameters = new List<object?> { userName, id };
         var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
-        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = SYSUTCDATETIME()");
+        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));   // SCRUM-1250: local time on an adopted table
         if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
@@ -486,7 +488,7 @@ public static class RecordWrites
         }
         if (sets.Count == 0)   // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
             return CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
-        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
+        return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p1{still}", parameters, changes, userName, ct);   // SCRUM-1250: with its audit row
     }
 
     private static async Task<int> CountAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)

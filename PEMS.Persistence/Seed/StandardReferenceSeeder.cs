@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Seed;
 
@@ -13,5 +11,5 @@ public static class StandardReferenceSeeder
 {
     /// <summary>SCRUM-1183 (Robust DEC B6): the rows are the reference-data definition reference-data/core/standard-reference.json (owner platform), applied by ReferenceDataApplier.</summary>
     public static Task SeedAsync(IServiceProvider services)
-        => PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyAsync(services.GetRequiredService<PEMSDbContext>(), "standard-reference");
+        => PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
 }

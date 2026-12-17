@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
+using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
@@ -221,5 +225,65 @@ public sealed class ReferenceDataApplierTests
     {
         var bad = "{ \"list\": \"material-uom\", \"owner\": \"platform\", \"rows\": [ { \"key\": \"KG\", \"values\": { \"colour\": \"red\" } } ] }";
         await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(Db()).ApplyAsync(bad, Binding));
+    }
+
+    // SCRUM-1250 (N9): the lists are read from the definition store
+    private static IServiceProvider App(PEMSDbContext db, params (string Key, string Payload)[] lists)
+        => new ServiceCollection().AddSingleton(db)
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(lists.Select(l => new PublishedDefinition("reference-data", l.Key, "core", 1, l.Payload, "hash")).ToArray())).BuildServiceProvider();
+
+    private static string Bundle(string list) => "{ \"lists\": [ " + list.Replace("{ \"list\": \"material-uom\"", "{ \"key\": \"material-uom\", \"list\": \"material-uom\"") + " ] }";
+
+    [Fact]
+    public async Task SCRUM_1250_the_published_list_is_applied_and_the_rows_keep_their_rules()
+    {
+        var db = Db();
+        await MaterialUOMSeeder.SeedAsync(App(db, ("platform", Bundle(Uom(("KG", "Kilogram"), ("LT", "Liter"))))));
+        Assert.Equal(["KG", "LT"], await db.MaterialUOMs.OrderBy(x => x.Code).Select(x => x.Code).ToListAsync());   // the stored list, not the shipped file (12 rows)
+
+        (await db.MaterialUOMs.SingleAsync(x => x.Code == "KG")).Name = "Kilo (our name)";
+        await db.SaveChangesAsync();
+        var kept = await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("platform", Bundle(Uom(("KG", "Kilogramme"), ("LT", "Litre"), ("M", "Metre"))))), "material-uom");
+        Assert.Contains("KG: name", Assert.Single(kept));
+        Assert.Equal(["Kilo (our name)", "Litre", "Metre"], await db.MaterialUOMs.OrderBy(x => x.Code).Select(x => x.Name).ToListAsync());
+
+        // the undo: the old text again, the added row inactive and not deleted
+        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("platform", Bundle(Uom(("KG", "Kilogram"), ("LT", "Liter"))))), "material-uom");
+        Assert.Equal("Liter", (await db.MaterialUOMs.SingleAsync(x => x.Code == "LT")).Name);
+        Assert.False((await db.MaterialUOMs.SingleAsync(x => x.Code == "M")).IsActive);
+    }
+
+    [Fact]
+    public async Task SCRUM_1250_a_list_the_store_does_not_hold_is_the_shipped_one()
+    {
+        var db = Db();
+        Assert.Empty(await ReferenceDataCatalog.ApplyStoredAsync(App(db), "material-uom"));
+        Assert.Equal(12, await db.MaterialUOMs.CountAsync());
+        var bare = Db();
+        await MaterialUOMSeeder.SeedAsync(new ServiceCollection().AddSingleton(bare).BuildServiceProvider());   // no store at all
+        Assert.Equal(12, await bare.MaterialUOMs.CountAsync());
+    }
+
+    [Fact]
+    public async Task SCRUM_1250_a_stored_list_that_cannot_be_applied_is_reported_and_changes_nothing()
+    {
+        var db = Db();
+        await MaterialUOMSeeder.SeedAsync(App(db, ("material-uom", Uom(("KG", "Kilogram")))));
+        var wrong = Uom(("KG", "Kilogramme"), ("LT", "Liter")).Replace("\"name\"", "\"colour\"");
+        Assert.Contains("not applied", Assert.Single(await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", wrong)), "material-uom")));
+        await db.SaveChangesAsync();
+        Assert.Equal("Kilogram", (await db.MaterialUOMs.SingleAsync()).Name);
+    }
+
+    [Theory]   // an old row of the list next to the bundle that carries it now
+    [InlineData(false, "Bundle")]
+    [InlineData(true, "Old row")]
+    public async Task SCRUM_1250_an_old_stored_list_counts_only_when_it_was_customized(bool customized, string expected)
+    {
+        var db = Db();
+        db.Definitions.Add(new Definition { Kind = "reference-data", Key = "material-uom", Origin = DefinitionOrigin.System, IsCustomized = customized });
+        await db.SaveChangesAsync();
+        await MaterialUOMSeeder.SeedAsync(App(db, ("material-uom", Uom(("KG", "Old row"))), ("platform", Bundle(Uom(("KG", "Bundle"))))));
+        Assert.Equal(expected, (await db.MaterialUOMs.SingleAsync()).Name);
     }
 }
