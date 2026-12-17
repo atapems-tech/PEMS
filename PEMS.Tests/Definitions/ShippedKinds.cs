@@ -19,7 +19,7 @@ internal static class ShippedKinds
         var steps = new StepsAction(handlerServices.BuildServiceProvider(), null!);
         return
         [
-            new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new ViewDefinitionKind(), new ThemeDefinitionKind(), new RouteDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new RecordTypeKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new HelpArticleKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
+            new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new RouteDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new RecordTypeKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new HelpArticleKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
             new DataSourceDefinitionKind(OptionsProviders(cat), GridProviders(cat)),
             new ActionDefinitionKind([.. others, steps])
         ];

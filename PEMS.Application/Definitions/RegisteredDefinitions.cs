@@ -35,8 +35,8 @@ public static partial class RegisteredDefinitions
         return map;
     }
 
-    /// <summary>True when the code registers a definition of this kind and key, or generates it (SCRUM-1246: the module menus of <see cref="ModuleMenus"/>).</summary>
-    public static bool Has(string kind, string key) => ByKey.Value.ContainsKey((kind, key)) || (kind == "menu" && ModuleMenus.Has(key));
+    /// <summary>True when the code registers a definition of this kind and key (SCRUM-1250: the module menus are the menu sections of the module containers, no longer code).</summary>
+    public static bool Has(string kind, string key) => ByKey.Value.ContainsKey((kind, key));
 
     /// <summary>The registered definition, or null (another application, or not registered).</summary>
     public static PublishedDefinition? Get(string kind, string key, string appKey = AppKey)

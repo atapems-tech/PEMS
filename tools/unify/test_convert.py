@@ -302,6 +302,33 @@ class ConvertTests(unittest.TestCase):
         head["model/core/shop.order.json"]["payload"]["model"]["origin"]["props"].append("gone")
         self.assertTrue(any("does not give back" in p for p in cv.check_containers(self.files_of(head), menus)))
 
+    def test_the_check_finds_a_menu_the_sidebar_cannot_read(self):
+        # SCRUM-1250 (N1): the menu section is the source of its module's sidebar section now, so --check reads it as the engine does (no menu file)
+        _, _, out = self.run_world()
+        self.assertEqual(cv.check_containers(self.files_of(out)), [])
+        bad = copy.deepcopy(out)
+        menu = bad["module/core/shop.json"]["payload"]["menu"]
+        menu["colour"] = "red"
+        menu["items"][0]["badge2"] = 1
+        menu["items"].append({"order": 9, "page": "nowhere"})
+        menu["items"].append({"order": 10, "page": "shop-orders", "title": T("Again", "دوباره")})
+        problems = cv.check_containers(self.files_of(bad))
+        for text in ("menu.colour is not", "menu.items[0].badge2 is not", "menu.items[3] has no title", "menu.items[4] uses the key shop-orders-link twice"):
+            self.assertTrue(any(text in p for p in problems), text)
+
+    def test_flow_timers_and_model_singleton_reminders_and_search_have_their_sections_and_come_back(self):
+        # SCRUM-1250 (N4): the rows of HEAD_MAP for them (and of DefinitionSections.Heads and chapter 14)
+        docs = world()
+        docs[("model", "shop.line")]["payload"].update({"singleton": True, "reminders": [{"field": "name"}], "search": {"fields": ["name"]}})
+        docs[("workflow", "shop.line")]["payload"]["timers"] = [{"status": "open", "afterHours": 4, "notify": ["X"]}]
+        docs, conv, out = self.run_world(docs)
+        self.assertEqual(cv.self_check(docs, out), [])
+        model = out["model/core/shop.line.json"]["payload"]
+        self.assertEqual(model["model"]["singleton"], True)
+        self.assertEqual(model["reminders"], [{"field": "name"}])
+        self.assertEqual(model["search"], {"fields": ["name"]})
+        self.assertEqual(out["flow/core/shop.line.json"]["payload"]["timers"], [{"status": "open", "afterHours": 4, "notify": ["X"]}])
+
     def test_the_check_applies_the_size_guard(self):
         _, _, out = self.run_world()
         files = self.files_of(out)

@@ -252,6 +252,93 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.True(checkedCount > 100, "the package was read: " + checkedCount);
     }
 
+    // ---- SCRUM-1250 (N4): flow timers and model singleton, reminders and search have their rows ----
+
+    [Theory]
+    [InlineData("model", "m.x", "{ \"fields\": [ { \"slug\": \"a\", \"type\": \"text\" } ], \"singleton\": true, \"reminders\": [ { \"field\": \"a\", \"days\": 3 } ], \"search\": { \"fields\": [ \"a\" ] } }")]
+    [InlineData("workflow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"status\": \"open\", \"afterHours\": 4 } ] }")]
+    public void The_new_rows_come_back_from_their_sections_and_an_edit_goes_back_in(string oldKind, string key, string flat)
+    {
+        var (kind, containerKey, sectioned) = SpecSections.Pack(oldKind, key, O(flat));
+        Assert.Empty(DefinitionSections.Unread(kind, sectioned));   // each of them is read
+        var container = DefinitionSections.Expand(kind, containerKey, sectioned);
+        Assert.Empty(container.Problems);
+        var own = Assert.Single(container.Definitions);
+        Same(flat, own.PayloadJson);
+        if (oldKind == "model")
+        {
+            Assert.True((bool?)sectioned["model"]!["singleton"] == true);
+            Assert.NotNull(sectioned["reminders"]);
+            Assert.NotNull(sectioned["search"]);
+        }
+        else Assert.NotNull(sectioned["timers"]);
+
+        var edited = O(own.PayloadJson);
+        if (oldKind == "model") edited["search"] = O("{ \"fields\": [ \"a\", \"b\" ] }");
+        else edited["timers"] = JsonNode.Parse("[ { \"status\": \"open\", \"afterHours\": 8 } ]");
+        var next = O(sectioned.ToJsonString());
+        Assert.Null(DefinitionSections.Replace(kind, next, own, edited));
+        Same(edited.ToJsonString(), Assert.Single(DefinitionSections.Expand(kind, containerKey, next).Definitions).PayloadJson);
+    }
+
+    // ---- SCRUM-1250 (N5): a filled section nothing reads and an unknown property of a read section are told ----
+
+    [Theory]
+    [InlineData("module", "{ \"module\": { \"slug\": \"shop\" }, \"settings\": { \"x\": 1 } }", "/settings", true)]                                  // module settings has no reader
+    [InlineData("flow", "{ \"flow\": { \"slug\": \"x\", \"model\": \"x\" }, \"actors\": { \"clerk\": {} } }", "/actors", true)]
+    [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\" }, \"fields\": [], \"numbering\": { \"prefix\": \"A\" } }", "/numbering", true)]
+    [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\", \"colour\": \"red\" }, \"fields\": [] }", "/model/colour", false)]
+    [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\" }, \"fields\": [], \"storage\": { \"indexes\": [], \"engine\": \"x\" } }", "/storage/engine", false)]
+    [InlineData("module", "{ \"module\": { \"slug\": \"shop\", \"licence\": \"x\" } }", "/module/licence", false)]
+    [InlineData("module", "{ \"module\": { \"slug\": \"shop\" }, \"menu\": { \"rule\": \"Always\", \"shade\": 1, \"items\": [] } }", "/menu/shade", false)]
+    [InlineData("module", "{ \"module\": { \"slug\": \"shop\" }, \"menu\": { \"rule\": \"Always\", \"items\": [ { \"page\": \"a\", \"colour\": 1 } ] } }", "/menu/items/0/colour", false)]
+    [InlineData("module", "{ \"module\": { \"slug\": \"shop\" }, \"contents\": { \"models\": [], \"widgets\": [] } }", "/contents/widgets", false)]
+    public void A_place_nothing_reads_is_told_in_both_languages_and_the_same_stored_value_is_not(string kind, string payload, string pointer, bool section)
+    {
+        var place = Assert.Single(DefinitionSections.Unread(kind, O(payload)));
+        Assert.Equal((pointer, section), (place.Pointer, place.Section));
+        var error = Assert.Single(PEMS.Persistence.Services.DefinitionService.UnreadErrors(kind, payload));
+        Assert.Equal((pointer, section ? "unread-section" : "unknown-property"), (error.Pointer, error.Code));
+        Assert.False(string.IsNullOrWhiteSpace(error.Message));
+        Assert.False(string.IsNullOrWhiteSpace(error.MessageFa));
+        Assert.NotEqual(error.Message, error.MessageFa);
+        // a row already stored so is not refused again for it: the published value is the same
+        Assert.Empty(DefinitionSections.Unread(kind, O(payload), O(payload)));
+        Assert.Empty(PEMS.Persistence.Services.DefinitionService.UnreadErrors(kind, payload, payload));
+    }
+
+    [Fact]
+    public void Every_shipped_container_has_no_place_nothing_reads()
+    {
+        var count = 0;
+        foreach (var kind in DefinitionSections.ContainerKinds)
+        {
+            var dir = Path.Combine(ShippedDefinitions.Folder, kind);
+            if (!Directory.Exists(dir)) continue;
+            foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories))
+            {
+                var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(file))!["payload"]!;
+                var places = DefinitionSections.Unread(kind, payload);
+                Assert.True(places.Count == 0, file + ": " + string.Join(", ", places.Select(p => p.Pointer)));
+                count++;
+            }
+        }
+        Assert.True(count > 100, "the package was read: " + count);
+    }
+
+    [Fact]
+    public void A_module_menu_section_is_served_as_the_menu_of_the_module_and_an_empty_one_is_not()
+    {
+        var container = DefinitionSections.Expand("module", "shop", O("""
+            { "module": { "slug": "shop" }, "menu": { "rule": "Always", "order": 3, "title": { "en": "Shop", "fa": "F" }, "items": [ { "order": 1, "page": "shop-orders" } ] } }
+            """));
+        Assert.Empty(container.Problems);
+        var menu = Assert.Single(container.Definitions, d => d.Kind == "menu");
+        Assert.Equal(("shop-menu", "/menu"), (menu.Key, menu.Pointer));
+        Assert.Equal(new[] { "shop", "shop-orders" }, JsonNode.Parse(menu.PayloadJson)!["items"]!.AsArray().Select(i => (string?)i!["key"]));
+        Assert.DoesNotContain(DefinitionSections.Expand("module", "shop", O("""{ "module": { "slug": "shop" }, "menu": {} }""")).Definitions, d => d.Kind == "menu");
+    }
+
     // ---- the loader (FileDefinitionStore), the seeder and the shipped-file reader ----
 
     private static IDefinitionKind[] Kinds()
@@ -578,11 +665,13 @@ internal static class SpecSections
             ["titleField"] = ("model", "titleField"), ["legacy"] = ("model", "legacy"), ["workflow"] = ("model", "workflow"), ["system"] = ("model", "system"), ["fields"] = ("fields", null),
             ["indexes"] = ("storage", "indexes"), ["unique"] = ("rules", "unique"), ["rules"] = ("rules", "validation"), ["rowAccess"] = ("access", "rowAccess"), ["rights"] = ("access", "rights"),
             ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
+            ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
         },
         ["workflow"] = new()
         {
             ["module"] = ("flow", "module"), ["context"] = ("flow", "context"), ["name"] = ("flow", "name"), ["description"] = ("flow", "description"), ["slug"] = ("flow", "slug"),
             ["model"] = ("flow", "model"), ["stages"] = ("statuses", null), ["statuses"] = ("statuses", null), ["transitions"] = ("transitions", null), ["legacy"] = ("legacy", null),
+            ["timers"] = ("timers", null),   // row added by SCRUM-1250 (N4)
         },
         ["module"] = new() { ["enabled"] = ("module", "enabled"), ["order"] = ("module", "order") },
     };

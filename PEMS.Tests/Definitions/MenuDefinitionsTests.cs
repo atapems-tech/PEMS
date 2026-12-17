@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Web.Navigation;
@@ -175,6 +176,15 @@ public sealed class MenuDefinitionsTests
         Assert.Equal(items.Select(i => i.Key).OrderBy(k => k), (await menu.GetMenuAsync()).Select(i => i.Key).OrderBy(k => k));
     }
 
+    /// <summary>SCRUM-1250 (N1): the module menus as the module containers serve them (the menu section, kind menu, key m-menu), each link to a page titled by that page.</summary>
+    private static IReadOnlyList<PublishedDefinition> ShippedModuleMenus()
+    {
+        var menus = PEMS.Tests.TestSupport.ShippedDefinitions.All("menu").Where(d => d.Held && d.Key.EndsWith(MenuSection.KeySuffix, StringComparison.Ordinal))
+            .Select(d => new PublishedDefinition("menu", d.Key, d.AppKey, 1, d.PayloadJson, "h", d.Envelope["title"]?.ToJsonString())).ToList();
+        return menus.Select(m => MenuDefinitions.WithPageTitlesAsync(m, page => Task.FromResult(PEMS.Tests.TestSupport.ShippedDefinitions.Find("page", page)?.Envelope["title"]?.ToJsonString()))
+            .GetAwaiter().GetResult()).ToList();
+    }
+
     [Theory]
     [InlineData("corp-strategy")]
     [InlineData("erm")]
@@ -187,11 +197,105 @@ public sealed class MenuDefinitionsTests
     public void The_module_menus_ship_with_their_root_section_hidden_until_the_owner_decides(string module)
     {
         // B12 (SCRUM-1142): the sidebar is the only sidebar now; the eight module menus keep today's look (not shown) until SCRUM-1143 is decided
-        // SCRUM-1246: the module menus are generated (ModuleMenus); every link gets a title so none is left out here
-        var generated = ModuleMenus.GenerateAsync(new HashSet<string>(), _ => Task.FromResult<string?>("{\"en\":\"Page\",\"fa\":\"صفحه\"}")).GetAwaiter().GetResult();
-        var items = MenuDefinitions.From(generated.Where(d => d.Key == module + "-menu"));
+        // SCRUM-1250: the module menus are the menu sections of the module containers (ModuleMenus, SCRUM-1246, is gone)
+        var items = MenuDefinitions.From(ShippedModuleMenus().Where(d => d.Key == module + "-menu"));
         Assert.NotEmpty(items);
         Assert.All(items.Where(i => i.ParentKey == null), i => Assert.True(i.HiddenByDefault, i.Key));
         Assert.All(items.Where(i => i.ParentKey != null), i => Assert.False(i.HiddenByDefault, i.Key));
+    }
+
+    [Fact]
+    public void The_module_menus_served_from_the_containers_give_the_items_the_code_gave()
+    {
+        // SCRUM-1250 (N1): the golden of the sidebar items ModuleMenus.Data.cs gave (taken before it was deleted): per item key, parent, kind, order, title key, icon,
+        // visibility rule, address, hidden, en and fa title; order, icons, rules and addresses identical, the hidden sections still hidden
+        var items = MenuDefinitions.From(ShippedModuleMenus());
+        var counts = items.GroupBy(i => i.ParentKey ?? i.Key).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(new Dictionary<string, int>
+        {
+            ["corp-strategy"] = 42, ["definition-studio"] = 11, ["erm"] = 28, ["indicators"] = 4, ["km"] = 24,
+            ["maturity"] = 3, ["productivity"] = 19, ["services"] = 29, ["supply"] = 20, ["survey"] = 5,
+        }, counts);
+        var lines = items.Select(i => string.Join("|", i.Key, i.ParentKey ?? "", i.Kind, i.SortOrder, i.TitleKey, i.Icon ?? "", i.VisibilityRule,
+            i.Kind == NavigationMenuItemKinds.Link ? i.ExternalPath ?? "" : "", i.HiddenByDefault ? "1" : "0", i.TitleEn ?? "", i.TitleFa ?? ""));
+        var text = string.Join("\n", lines);
+        Assert.Equal(185, items.Count);
+        Assert.Equal("corp-strategy||Section|910|Strategic management|bi-compass|Perm:CorpStrategy.View||1|Strategic management|\u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0633\u062a\u0631\u0627\u062a\u0698\u06cc\u06a9", text.Split('\n')[0]);
+        Assert.Equal("87e739977dd867d2af0be909936a2b4d768295079a38d081a3853069bb9e2975",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant());
+        Assert.False(items.Any(i => i.ParentKey == null && i.Key is "definition-studio" or "survey" && i.HiddenByDefault));
+    }
+
+    private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
+    }
+
+    private const string ModelPayload = """{ "titleField": "title", "fields": [ { "slug": "title", "type": "text", "title": { "fa": "Onvan", "en": "Title" } } ] }""";
+
+    [Fact]
+    public async Task A_module_with_its_own_menu_section_gets_no_second_derived_section_for_its_models()
+    {
+        // SCRUM-1250 (trap T1 of moc-plan.json): the module survey keeps its written menu (survey-menu, from its container's menu section); its model must not add the derived survey-module
+        var module = new PublishedDefinition("module", "survey", "core", 1, """{ "order": 40 }""", "m1", """{ "fa": "Nazar", "en": "Surveys" }""");
+        var model = new PublishedDefinition("model", "survey.question", "core", 1, ModelPayload, "h1", """{ "fa": "Porsesh", "en": "Question" }""");
+        var written = new PublishedDefinition("menu", "survey-menu", "core", 1, """
+            { "items": [
+                { "key": "survey", "kind": "section", "order": 40, "title": { "en": "Surveys", "fa": "Nazar" }, "rule": "Always" },
+                { "key": "survey-list", "parent": "survey", "kind": "link", "order": 1, "title": { "en": "List", "fa": "Fehrest" }, "rule": "Always", "url": "/survey/question" } ] }
+            """, "w1");
+        var items = await SidebarMenuSync.ItemsAsync(new Store(module, model, written), null);
+        Assert.Contains(items, i => i.Key == "survey-list");
+        Assert.DoesNotContain(items, i => i.Key == "survey-module" || i.ParentKey == "survey-module");
+        // without the written menu the module gets its derived section, as before
+        var derived = await SidebarMenuSync.ItemsAsync(new Store(module, model), null);
+        Assert.Contains(derived, i => i.Key == "survey-module");
+        Assert.Contains(derived, i => i.Key == "survey.question" && i.ParentKey == "survey-module");
+    }
+
+    /// <summary>The JSON with every object's properties in name order (the order is not part of the menu).</summary>
+    private static string Canon(JsonNode? node) => node switch
+    {
+        JsonObject o => "{" + string.Join(",", o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => System.Text.Json.JsonSerializer.Serialize(p.Key) + ":" + Canon(p.Value))) + "}",
+        JsonArray a => "[" + string.Join(",", a.Select(Canon)) + "]",
+        null => "null",
+        _ => node.ToJsonString(),
+    };
+
+    [Fact]
+    public void The_menu_section_of_a_module_round_trips_through_its_menu_definition()
+    {
+        // SCRUM-1250 (N1): the editor saves the menu document back into the section: the defaults of the place stay unwritten, the section's own properties stay
+        var container = (JsonObject)JsonNode.Parse("""
+            { "module": { "slug": "shop" },
+              "menu": { "rule": "Perm:Shop.View", "order": 5, "title": { "en": "Shop", "fa": "Forushgah" }, "icon": "bi-cart", "hidden": true, "linkSuffix": "-link",
+                        "menuTitle": { "en": "Shop menu", "fa": "Menu" },
+                        "items": [ { "order": 1, "page": "shop-orders", "title": { "en": "Orders", "fa": "Sefaresh" } },
+                                   { "order": 2, "kind": "subheading", "key": "shop-sub", "title": { "en": "Sub", "fa": "Zir" } },
+                                   { "order": 3, "key": "shop-x", "url": "/shop/x", "rule": "Perm:Shop.X" } ] } }
+            """)!;
+        var problems = new List<DefinitionFieldError>();
+        var held = MenuSection.Read("shop", container, problems)!;
+        Assert.Empty(problems);
+        Assert.Equal(("menu", "shop-menu", "/menu"), (held.Kind, held.Key, held.Pointer));
+        Assert.Empty(Validate(held.PayloadJson));
+        var items = MenuDefinitions.From([new PublishedDefinition("menu", held.Key, "core", 1, held.PayloadJson, "h")]);
+        Assert.Equal(["shop", "shop-orders-link", "shop-sub", "shop-x"], items.Select(i => i.Key));
+        Assert.Equal(("shop", "Perm:Shop.View", "/p/shop-orders"), (items[1].ParentKey, items[1].VisibilityRule, items[1].ExternalPath));
+        Assert.Equal(("Subheading", "Perm:Shop.X"), (items[2].Kind, items[3].VisibilityRule));
+        Assert.True(items[0].HiddenByDefault);
+
+        var before = Canon(container["menu"]);
+        Assert.Null(MenuSection.Replace(held, container, (JsonObject)JsonNode.Parse(held.PayloadJson)!));
+        Assert.Equal(before, Canon(container["menu"]));
+        // the pointers of a problem in the menu document are those of the section
+        Assert.Equal("/menu/items/1/title", held.At("/items/2/title"));
+        Assert.Equal("/menu/icon", held.At("/items/0/icon"));
+        // the first item is the module's section; a property of a link on the section is refused
+        Assert.NotNull(MenuSection.Replace(held, container, (JsonObject)JsonNode.Parse("""{ "items": [ { "key": "other", "kind": "section" } ] }""")!));
+        Assert.NotNull(MenuSection.Replace(held, container, (JsonObject)JsonNode.Parse("""{ "items": [ { "key": "shop", "kind": "section", "url": "/x" } ] }""")!));
     }
 }

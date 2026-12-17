@@ -10382,6 +10382,9 @@
       "survey.answer.results-overall",
       "survey.response.by-campaign"
     ],
+    "menu": [
+      "survey-menu"
+    ],
     "model": [
       "survey.answer",
       "survey.campaign",

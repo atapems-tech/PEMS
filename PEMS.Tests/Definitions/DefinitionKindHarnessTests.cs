@@ -14,8 +14,6 @@ public sealed class DefinitionKindHarnessTests
     /// <summary>The kinds without a shipped definition and the test class whose sample proves them (add a kind here only together with that test).</summary>
     private static readonly Dictionary<string, Type> KindsWithTestSamples = new(StringComparer.Ordinal)
     {
-        ["view"] = typeof(ViewAndThemeKindsTests),
-        ["theme"] = typeof(ViewAndThemeKindsTests),
         ["menu"] = typeof(MenuDefinitionsTests),
         ["record-type"] = typeof(RecordTypeTests),
         ["permission-set"] = typeof(PermissionSetTests),
@@ -39,8 +37,6 @@ public sealed class DefinitionKindHarnessTests
         nameof(FormDefinitionKind) => "form",
         nameof(PageDefinitionKind) => "page",
         nameof(LayoutDefinitionKind) => "layout",
-        nameof(ViewDefinitionKind) => "view",
-        nameof(ThemeDefinitionKind) => "theme",
         nameof(DataSourceDefinitionKind) => "data-source",
         nameof(ActionDefinitionKind) => "action",
         nameof(RouteDefinitionKind) => "route",

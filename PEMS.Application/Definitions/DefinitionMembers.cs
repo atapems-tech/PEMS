@@ -24,7 +24,10 @@ public static class DefinitionMembers
         public bool IsHead => Section.Length == 0;
     }
 
-    /// <summary>The units of a sectioned container: each member entry, and the head as one object of every section that is not a member section (absent when there is none).</summary>
+    /// <summary>
+    /// The units of a sectioned container: each member entry, and the head as one object of every section that is not a member section (absent when there is none). SCRUM-1250: a module's
+    /// <c>menu</c> section is a unit of its own (<c>Section</c> = menu, <c>Key</c> empty), so a customer who changed the module's settings still gets the product's menu, and the other way round.
+    /// </summary>
     public static IReadOnlyDictionary<Unit, JsonNode> Units(string kind, JsonObject payload)
     {
         var units = new Dictionary<Unit, JsonNode>();
@@ -32,7 +35,8 @@ public static class DefinitionMembers
         foreach (var (name, value) in payload)
         {
             if (value is null) continue;
-            if (IsMemberSection(kind, name) && value is JsonObject entries)
+            if (IsWholeSection(kind, name)) units[new Unit(name, "")] = value.DeepClone();
+            else if (IsMemberSection(kind, name) && value is JsonObject entries)
             {
                 foreach (var (oldKey, entry) in entries)
                     if (entry is not null) units[new Unit(name, oldKey)] = entry;
@@ -87,10 +91,16 @@ public static class DefinitionMembers
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
             if (unit.IsHead)
             {
-                foreach (var name in result.Select(p => p.Key).Where(n => !IsMemberSection(kind, n)).ToList()) result.Remove(name);
+                foreach (var name in result.Select(p => p.Key).Where(n => !IsMemberSection(kind, n) && !IsWholeSection(kind, n)).ToList()) result.Remove(name);
                 if (value is JsonObject sections)
                     foreach (var (name, section) in sections) result[name] = section?.DeepClone();
                 kept.Add(kind + " " + key);
+                continue;
+            }
+            if (IsWholeSection(kind, unit.Section))
+            {
+                if (value is null) result.Remove(unit.Section); else result[unit.Section] = value;
+                kept.Add(MenuSection.Kind + " " + MenuSection.KeyOf(key));
                 continue;
             }
             if (value is JsonObject entry && FormMerge(unit, entry, result) is { Ok: true, MergedJson: { } merged })
@@ -149,7 +159,7 @@ public static class DefinitionMembers
         {
             if (!kinds.TryGetValue(held.Kind, out var handler)) { errors.Add(new(held.Pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{held.Kind}' is not a registered definition kind.")); continue; }
             if (Encoding.UTF8.GetByteCount(held.PayloadJson) > limits.MaxPayloadBytes) { errors.Add(new(held.Pointer, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
-            errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+            errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.At(e.Pointer) }));
         }
         return errors;
     }
@@ -165,7 +175,7 @@ public static class DefinitionMembers
         {
             foreach (var held in DefinitionSections.Expand(kind, key, container).Definitions)
                 foreach (var check in checks.Where(c => c.Kind == held.Kind))
-                    found.AddRange((await check.CheckAsync(held.AppKey ?? appKey, held.Key, held.PayloadJson, ct)).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+                    found.AddRange((await check.CheckAsync(held.AppKey ?? appKey, held.Key, held.PayloadJson, ct)).Select(e => e with { Pointer = held.At(e.Pointer) }));
             return found;
         }
         foreach (var check in checks.Where(c => c.Kind == kind))
@@ -196,7 +206,7 @@ public static class DefinitionMembers
         var items = new List<ImpactItem>();
         foreach (var now in DefinitionSections.Expand(kind, key, to).Definitions)
             if (before.TryGetValue((now.Kind, now.Key), out var old))
-                items.AddRange(DefinitionCompatibility.Analyze(now.Kind, old.PayloadJson, now.PayloadJson).Select(i => i with { Path = now.Pointer + i.Path }));
+                items.AddRange(DefinitionCompatibility.Analyze(now.Kind, old.PayloadJson, now.PayloadJson).Select(i => i with { Path = now.At(i.Path) }));
         return items;
     }
 
@@ -227,8 +237,13 @@ public static class DefinitionMembers
         if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
         if (held.Own)
         {
-            foreach (var old in current.Select(p => p.Key).Where(n => !IsMemberSection(containerKind, n)).ToList()) current.Remove(old);
-            foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key))) current[section] = value?.DeepClone();
+            foreach (var old in current.Select(p => p.Key).Where(n => !IsMemberSection(containerKind, n) && !IsWholeSection(containerKind, n)).ToList()) current.Remove(old);
+            foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key) && !IsWholeSection(containerKind, p.Key))) current[section] = value?.DeepClone();
+            return current.ToJsonString();
+        }
+        if (MenuSection.Holds(held))   // SCRUM-1250: a module's menu is its whole section
+        {
+            current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
         }
         var name = held.Pointer.Split('/')[1];   // its section
@@ -280,7 +295,7 @@ public static class DefinitionMembers
 
     /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
     public static string EntryOf(SectionedDefinition held, string containerKind = "")
-        => held.Own ? "/" + containerKind : held.Pointer[..held.Pointer.LastIndexOf('/')];
+        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? held.Pointer : held.Pointer[..held.Pointer.LastIndexOf('/')];
 
     /// <summary>SCRUM-767: the forms a payload holds, by old key; none when it is not a sectioned container.</summary>
     public static Dictionary<string, SectionedDefinition> FormsIn(string kind, string payloadJson) => Sectioned(kind, payloadJson) is { } container ? FormsOf(kind, container) : new();
@@ -294,6 +309,9 @@ public static class DefinitionMembers
         try { return JsonNode.Parse(payloadJson) is JsonObject payload && DefinitionSections.IsSectioned(kind, payload) ? payload : null; }
         catch (System.Text.Json.JsonException) { return null; }
     }
+
+    /// <summary>SCRUM-1250: a section that is one definition as a whole (a module's menu), neither a member section nor part of the head.</summary>
+    private static bool IsWholeSection(string kind, string name) => kind == DefinitionSections.Module && name == MenuSection.Name;
 
     private static bool IsMemberSection(string kind, string name) => DefinitionSections.Contained.ContainsKey(name) && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);
 }

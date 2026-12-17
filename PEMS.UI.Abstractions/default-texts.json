@@ -156,6 +156,14 @@
       "en": "Version {0} of the {1} {2} does not hold the {3} {4}.",
       "fa": "نسخهٔ {0} از {1} {2}، {3} {4} را ندارد."
     },
+    "workbench.unreadSection": {
+      "en": "Nothing reads the section {0} of a {1} yet: what is written there has no effect. Leave it empty or take it out.",
+      "fa": "هنوز هیچ بخشی از سامانه بخش {0} یک {1} را نمی‌خواند: آنچه آن‌جا نوشته شود اثری ندارد. آن را خالی بگذارید یا بردارید."
+    },
+    "workbench.unreadProperty": {
+      "en": "{0} is not a property the section {1} of a {2} is read for: it has no effect. Check its spelling or take it out.",
+      "fa": "{0} ویژگی‌ای نیست که از بخش {1} یک {2} خوانده شود: اثری ندارد. نوشتارش را بررسی کنید یا آن را بردارید."
+    },
 
     "package.refused": { "en": "The package was not accepted: {0}", "fa": "بسته پذیرفته نشد: {0}" },
     "package.imported": {
