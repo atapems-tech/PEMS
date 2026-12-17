@@ -47,3 +47,7 @@ Every Jira progress, plan, hand-over or QA comment written by an agent starts wi
 
 If a rule here conflicts with what the user says in chat, the user wins - then tell them which rule you are overriding and offer to
 record the decision in the guideline.
+
+## Module tasks: plan check first (SCRUM-1250)
+
+Before coding a module task, run `python tools/module-guard/plan_check.py <plan>` (a plan file, or the module key); follow its pattern; if it says engine extension, extend the engine generically; never add module C#. Before pushing, `python tools/module-guard/module_code.py --explain`. Engines, components and the platform may grow freely; the lock only refuses module C#, and its message names the pattern to use instead.
