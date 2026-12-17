@@ -257,8 +257,13 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
     {
         if (versions.Any(v => v.Status is not ("Draft" or "Discarded")) || versions.Where(v => v.Status == "Draft").ToList() is not [var draft]) return null;
         if (draft.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) != true || draft.ChangeSummary.EndsWith(UpstreamNote, StringComparison.Ordinal)) return null;
-        return (await DiffAsync(shipped, draft.WorkflowVersionId, ct)).Count == 0 ? draft : null;
+        // SCRUM-1250 (X3): only the structure decides here, as before (stages, their type, owner and order, transitions); a corrected value of the next document is the repair itself
+        return (await DiffAsync(shipped, draft.WorkflowVersionId, ct)).Any(IsStructural) ? null : draft;
     }
+
+    private static bool IsStructural(string change)
+        => change.StartsWith("stage added:", StringComparison.Ordinal) || change.StartsWith("stage removed:", StringComparison.Ordinal) || change.StartsWith("transition added:", StringComparison.Ordinal)
+            || change.StartsWith("transition removed:", StringComparison.Ordinal) || (change.StartsWith("stage ", StringComparison.Ordinal) && (change.Contains(": type ", StringComparison.Ordinal) || change.Contains(": responsible ", StringComparison.Ordinal) || change.Contains(": order ", StringComparison.Ordinal)));
 
     private async Task FillAsync(int versionId, ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct)
     {
