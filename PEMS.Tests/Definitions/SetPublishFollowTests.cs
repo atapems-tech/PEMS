@@ -141,6 +141,8 @@ public sealed class SetPublishFollowTests
     [InlineData(1, "form", "permission-set", "record-type", "help-article")]   // once for all of them
     [InlineData(1, "menu", "menu")]
     [InlineData(2, "menu", "reference-data")]
+    [InlineData(1, "form", "workflow", "workflow")]                        // SCRUM-1250: the old workflows are published, once
+    [InlineData(2, "permission-set", "workflow")]                          // after the roles they name
     public async Task The_module_data_runs_once_for_what_it_reads_and_a_failure_is_only_logged(int runs, params string[] kinds)
     {
         var scopes = new CountedScopes();
