@@ -1,0 +1,7 @@
+# Code owners (SCRUM-1250): changes to the module guard and to the workflows need a review by the code owner.
+# OWNER: replace the placeholder with your GitHub login or team and remove the leading '#' of the two rules below.
+# No rule is active until then (a wrong handle would be ignored by GitHub). Then turn on "Require review from Code Owners" in the main ruleset.
+#
+# /tools/module-guard/   @OWNER-LOGIN-OR-TEAM
+# /.github/workflows/    @OWNER-LOGIN-OR-TEAM
+# /.github/CODEOWNERS    @OWNER-LOGIN-OR-TEAM

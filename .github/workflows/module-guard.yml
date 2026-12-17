@@ -1,14 +1,20 @@
 # Module guard (SCRUM-998, ADR-0017, guideline chapter 10): a module is data, code grows only in the engines and the component library.
-# Runs on pull_request only: no secrets, no deploy, read-only token, nothing is uploaded. Logic and self-test: tools/module-guard (standard library only).
+# No secrets, no deploy, read-only token, nothing is uploaded. Logic and self-test: tools/module-guard (standard library only).
+# Pull requests are checked; a review runs it again (the module code lock reads the owner's approval); a push to main is reported, never refused.
 
 name: PEMS module guard
 
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, dismissed]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read       # the module code lock reads the reviews of the pull request
 
 jobs:
   module-guard:
@@ -17,12 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0          # the added files of the PR are read with git diff base..head
+          fetch-depth: 0          # the added files of the PR are read with git diff base..head; the lock reads the base commit
 
       - name: Self-test of the guard
         run: python3 tools/module-guard/guard.py --self-test
 
       - name: No module code, engine changes declared, every definition valid
+        if: github.event_name != 'push'
         env:
           # passed through env, never interpolated into the script (the description is user input)
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -34,13 +41,36 @@ jobs:
         run: python3 tools/module-guard/g3_literals.py --self-test
 
       - name: No new Persian-only C# literals (G3)
+        if: github.event_name != 'push'
         run: python3 tools/module-guard/g3_literals.py
 
-      # Module code lock (SCRUM-1250): module C# and definitions that call C# only go down; module-code-baseline.json holds the counts
+      # Module code lock (SCRUM-1250): compared with the base commit by the BASE commit's copy of the script, so a pull request cannot loosen it.
+      # The script reads the base tree from git objects (ls-tree + cat-file), nothing is checked out. No baseline file, no PR-text exception:
+      # an exception is an APPROVED review of a repository admin on the head commit (read with the read-only token).
       - name: Self-test of the module code lock
         run: python3 tools/module-guard/module_code.py --self-test
 
-      - name: Module C# and calls to it only go down
+      - name: Module code lock - no new names, module code only goes down
+        if: github.event_name != 'push'
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 tools/module-guard/module_code.py
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          lock="$RUNNER_TEMP/module_code_base.py"
+          if git show "$BASE_SHA:tools/module-guard/module_code.py" > "$lock" 2>/dev/null && python3 "$lock" --lock-version > /dev/null 2>&1; then
+            echo "The base commit's copy of the module code lock is used."
+          else
+            echo "::notice::The base commit has no compare mode of the module code lock yet (this is the pull request that adds it): the head copy is used this once."
+            lock=tools/module-guard/module_code.py
+          fi
+          LOCK_APPROVAL="$(python3 "$lock" --approval)"
+          export LOCK_APPROVAL
+          python3 "$lock" --base "$BASE_SHA"
+
+      - name: Module code lock - report on main (never fails)
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 tools/module-guard/module_code.py --base "$BEFORE_SHA" --report
