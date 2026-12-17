@@ -40,3 +40,10 @@ The workflow file comes from the pull request itself, so a pull request can chan
 2. **CODEOWNERS**: in `.github/CODEOWNERS`, put your GitHub login or team in place of the placeholder and remove the `#` of the rules, so changes to `tools/` and `.github/` need your review.
 3. **OWNERS** in `module_code.py`: put your login(s) there (in a pull request you approve with `lock-exception`), so another admin's approval no longer counts.
 4. Keep the default workflow token read-only (Settings > Actions > General > Workflow permissions: Read repository contents).
+
+## Accepted old code
+
+`accepted-legacy.md` records the old hard-coded module code that existed before the lock, per module, with the pattern that replaces each operation. It is accepted as it is and may only shrink; nothing new may be added. It is a readable record, not an input of the lock (the lock compares with the base commit). Regenerate it after a module is converted:
+
+    python tools/module-guard/module_code.py --places
+    python tools/module-guard/plan_check.py --module <module>   (one section per PEMS.Web/Functions folder)
