@@ -4,7 +4,7 @@
 
 `/StoreRequisition`, `/MaterialItem`, `/IrnReceipt`, `/Inventory`, `/InventoryTransaction`, `/InventoryMasterData`, `/MrsImport`
 → `/Warehouse/<same controller>/<action>/<id>`.
-Registered in `PEMS.Web/Routing/WarehouseLegacyRedirects.cs` (fixed controller allow-list, encoded segments, no open redirect). Sidebar title is now **Warehouse (انبار)**; the RBAC module key stays `Inventory` (no data/role migration needed). Import Center "MRS" card points to the new area route.
+Registered as rows of the shipped route definition `legacy-redirects` (`oldAddress`, permanent; SCRUM-1250, before `WarehouseLegacyRedirects.cs`): fixed list, encoded segments, no open redirect. Sidebar title is now **Warehouse (انبار)**; the RBAC module key stays `Inventory` (no data/role migration needed). Import Center "MRS" card points to the new area route.
 
 New: `/Warehouse/PartCatalogueRequest` (list/edit/details/exports), `/Warehouse/PartCatalogueAdmin`, `/Warehouse/PartCatalogueLookup` (AJAX).
 

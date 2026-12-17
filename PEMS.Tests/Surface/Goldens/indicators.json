@@ -4522,6 +4522,9 @@
       "indicators.value.total",
       "indicators.value.trend"
     ],
+    "menu": [
+      "indicators-menu"
+    ],
     "model": [
       "indicators.indicator",
       "indicators.value"

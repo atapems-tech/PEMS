@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.DTOs;
@@ -58,7 +58,8 @@ public sealed class MenuDefinitionKind : IDefinitionKind
 
             var hasTitle = item["title"] is not null;
             if (hasTitle) DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", errors);
-            if (!hasTitle && string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(item["titleKey"]))) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "An item has a title (both languages) or a titleKey."));
+            // SCRUM-1250: a link to a page may leave its title out: it shows the page's title (MenuDefinitions.WithPageTitles)
+            if (!hasTitle && string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(item["titleKey"])) && !(kind == "link" && item["page"] is not null)) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "An item has a title (both languages) or a titleKey."));
 
             if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(DataSourceDefinitionKind.Str(icon))) errors.Add(new($"{at}/icon", "invalid-icon", "Def_Err_Type", "icon is a Bootstrap icon name such as bi-box."));
             foreach (var problem in NavigationRuleEvaluator.Validate(DataSourceDefinitionKind.Str(item["rule"]))) errors.Add(new($"{at}/rule", "invalid-rule", "Def_Err_Type", $"rule: {problem}. Visibility follows the permission rules of the sidebar (for example Perm:Module.Action)."));
@@ -99,6 +100,32 @@ public sealed class MenuDefinitionKind : IDefinitionKind
 
 public static class MenuDefinitions
 {
+    /// <summary>
+    /// SCRUM-1250 (before: the module menus written in code, SCRUM-1246): the menu with every link to a page that names no title given its page's title (<paramref name="pageTitle"/>: the published title JSON,
+    /// null when the page is not published, for example its module is switched off). Such a link is left out when its page has no title, as the sidebar would hide it anyway. The menu itself
+    /// when nothing is missing.
+    /// </summary>
+    public static async Task<PublishedDefinition> WithPageTitlesAsync(PublishedDefinition menu, Func<string, Task<string?>> pageTitle)
+    {
+        if (JsonNode.Parse(menu.PayloadJson) is not JsonObject root || root["items"] is not JsonArray items
+            || !items.OfType<JsonObject>().Any(i => i["title"] is null && i["titleKey"] is null && DataSourceDefinitionKind.Str(i["page"]) is not null)) return menu;
+        var titled = new JsonArray();
+        foreach (var node in items)
+        {
+            if (node is JsonObject item && item["title"] is null && item["titleKey"] is null && DataSourceDefinitionKind.Str(item["page"]) is { } page)
+            {
+                if (await pageTitle(page) is not { } title) continue;
+                var copy = (JsonObject)item.DeepClone();
+                copy["title"] = JsonNode.Parse(title);
+                titled.Add((JsonNode)copy);
+                continue;
+            }
+            titled.Add(node?.DeepClone());
+        }
+        root["items"] = titled;
+        return menu with { PayloadJson = root.ToJsonString() };
+    }
+
     /// <summary>The menu items of the published <c>menu</c> definitions, as the records the sidebar sync takes (an invalid definition is skipped: the store only holds valid ones).</summary>
     public static IReadOnlyList<NavigationMenuItemDefinition> From(IEnumerable<PublishedDefinition> published)
     {
@@ -208,21 +235,29 @@ public static class SidebarMenuSync
     public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var store = services.GetRequiredService<IDefinitionStore>();
-        var menus = (await store.ListPublishedAsync("menu", ct: ct)).ToList();
-        // SCRUM-1246: plus the generated module menus no stored menu replaces (a switched-off module has none: its pages are hidden, and so is its menu)
-        var modules = services.GetService<ModuleSwitch>();
+        var items = await ItemsAsync(store, services.GetService<ModuleSwitch>(), ct);
+        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);
+    }
+
+    /// <summary>
+    /// The sidebar items the sync writes: those of every published menu (SCRUM-1250: a module's menu is the <c>menu</c> section of its container, served as <c>{module}-menu</c>; a menu row
+    /// an administrator changed wins; a switched-off module's is hidden by the store), its links to pages titled by their pages, and a derived section per module with models.
+    /// </summary>
+    public static async Task<IReadOnlyList<NavigationMenuItemDefinition>> ItemsAsync(IDefinitionStore store, ModuleSwitch? modules, CancellationToken ct = default)
+    {
+        var menus = new List<PublishedDefinition>();
+        foreach (var menu in await store.ListPublishedAsync("menu", ct: ct))
+            if (modules?.IsDisabled(menu.Key) != true)   // a switched-off module has no menu: its pages are hidden, and so is its menu
+                menus.Add(await MenuDefinitions.WithPageTitlesAsync(menu, async page => (await store.GetPublishedAsync("page", page, ct: ct))?.TitleJson));
         var stored = menus.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var generated in await ModuleMenus.GenerateAsync(stored, async page => (await store.GetPublishedAsync("page", page, ct: ct))?.TitleJson))
-            if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
         // SCRUM-1258: plus one menu m.menu per module with models: the module's section and a link to /m/x for every model (shown to who may read it); a stored m.menu wins
         var models = (await store.ListPublishedAsync(SlugKinds.Model, ct: ct)).Select(d => PEMS.Web.Definitions.ModelInfo.From(d)).OfType<PEMS.Web.Definitions.ModelInfo>().ToList();
-        // SCRUM-1270: a module that keeps a written menu section (m-menu, stored or in ModuleMenus) gets no derived one, so its links are not shown twice
+        // SCRUM-1270: a module that keeps a written menu section (m-menu, a row or its container's menu section) gets no derived one, so its links are not shown twice (trap T1)
         var written = menus.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
         if (models.Count > 0)
             foreach (var generated in PEMS.Web.Definitions.ModelDefaults.Menus(await store.ListPublishedAsync(SlugKinds.Module, ct: ct), models, stored))
                 if (modules?.IsDisabled(generated.Key) != true && !written.Contains(generated.Key.Split('.')[0] + "-menu")) menus.Add(generated);
-        var items = MenuDefinitions.From(menus)
+        return MenuDefinitions.From(menus)
             .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);
     }
 }

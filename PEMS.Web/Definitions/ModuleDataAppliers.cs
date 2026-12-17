@@ -49,6 +49,7 @@ public static class ModuleDataAppliers
 /// <summary>
 /// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
 /// rolling back a menu runs the sidebar sync, and a permission set, a record type, reference data or a help article runs the module-data appliers, so it takes effect without a restart.
+/// SCRUM-1250: a workflow of the old engine is published as its next version.
 /// SCRUM-767: also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
 /// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
 /// </summary>
@@ -57,23 +58,41 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
     public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data", "help-article" };
 
+    /// <summary>
+    /// SCRUM-1250 (X1): the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model (the
+    /// derived section of its module) and a page (the title of a link that names none).
+    /// </summary>
+    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu", PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, "page" };
+
     public async Task ChangedAsync(IReadOnlyList<PEMS.Application.Definitions.ChangedDefinition> changed, string actor, CancellationToken ct = default)
     {
         if (PEMS.Application.Definitions.DefinitionPublishScope.Current is not null) return;
-        var menus = changed.Where(c => c.Kind == "menu").Select(c => c.Key).ToList();
+        var menus = changed.Where(c => SidebarKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
         if (menus.Count > 0)
-            await FollowAsync("menu " + string.Join(", ", menus), async services =>
+            await FollowAsync(string.Join(", ", menus), async services =>
             {
+                // a module switched on or off changes which menus are hidden: the switch is read again first
+                if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind)) services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
                 var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
-                log?.LogInformation("Menu {Key} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
+                log?.LogInformation("{Definitions} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
             });
         var data = changed.Where(c => ApplierKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
-        if (data.Count == 0) return;
         var names = string.Join(", ", data);
-        await FollowAsync(names, async services =>
-        {
-            foreach (var problem in await ModuleDataAppliers.ApplyAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
-        });
+        if (data.Count > 0)
+            await FollowAsync(names, async services =>
+            {
+                foreach (var problem in await ModuleDataAppliers.ApplyAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
+                if (!changed.Any(c => c.Kind == "reference-data")) return;
+                // SCRUM-1250 (N9): the lists with a table of their own (at start their seeders apply them)
+                foreach (var problem in await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
+            });
+        // SCRUM-1250 (N8): a workflow of the old engine is published as its next version; after the data above, because its stages name roles and permissions
+        var workflows = changed.Where(c => c.Kind == "workflow").Select(c => c.Key).ToList();
+        if (workflows.Count > 0)
+            await FollowAsync("workflow " + string.Join(", ", workflows), async services =>
+            {
+                foreach (var problem in await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.PublishAsync(services, workflows, actor, ct)) log?.LogWarning("A published workflow did not take effect: {Problem}", problem);
+            });
     }
 
     private async Task FollowAsync(string what, Func<IServiceProvider, Task> run)

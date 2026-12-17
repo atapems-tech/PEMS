@@ -35,3 +35,12 @@ jobs:
 
       - name: No new Persian-only C# literals (G3)
         run: python3 tools/module-guard/g3_literals.py
+
+      # Module code lock (SCRUM-1250): module C# and definitions that call C# only go down; module-code-baseline.json holds the counts
+      - name: Self-test of the module code lock
+        run: python3 tools/module-guard/module_code.py --self-test
+
+      - name: Module C# and calls to it only go down
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/module-guard/module_code.py

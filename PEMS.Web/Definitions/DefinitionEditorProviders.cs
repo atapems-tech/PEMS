@@ -198,7 +198,11 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
         using var scope = scopes.CreateScope();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (served is null || version?.Document is not { } document) return ([], 0);
-        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, served.IsMember ? document : version.RowPayload, ct);
+        var problems = (await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
+        // SCRUM-1250 (N5): what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
+        if (!served.IsMember && version.RowPayload is { } rowPayload)
+            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, rowPayload,
+                (await ServedDefinitions.PublishedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), served.Row, ct))?.PayloadJson));
         var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null : new DefinitionPlaces(served.Row, version.RowPayload));
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
@@ -231,7 +235,7 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
     /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old document's pointer).</summary>
     public (string Reference, string Pointer, JsonNode? Document)? MemberAt(string pointer)
         => _held.FirstOrDefault(d => !d.Own && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
-            ? (Reference(member), DefinitionEditorProblems.Normalize(pointer[member.Pointer.Length..]), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;
+            ? (Reference(member), DefinitionEditorProblems.Normalize(member.Inside(pointer)), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;   // SCRUM-1250: a module menu's places are translated
 
     /// <summary>Where the editor opens a part of the container as it is stored: in a member, in the head's old document, or at the root of what is nearest.</summary>
     public (string Reference, string Pointer) StoredAt(string reference, string pointer)

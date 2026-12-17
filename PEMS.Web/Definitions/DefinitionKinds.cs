@@ -16,9 +16,7 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, FormDefinitionKind>();
         services.AddSingleton<IDefinitionKind, PageDefinitionKind>();
         services.AddSingleton<IDefinitionKind, LayoutDefinitionKind>();
-        // SCRUM-451: the list view (columns, empty text) and the theme (design tokens) as definitions
-        services.AddSingleton<IDefinitionKind, ViewDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, ThemeDefinitionKind>();
+        // SCRUM-1250 (X2): the list view and the theme kinds (SCRUM-451) are no longer offered: nothing read them; a stored row of them stays, is not served and is named at start
         // SCRUM-437: data sources and actions as definitions; the providers and handlers are registered code, named by the definitions
         services.AddSingleton<IDefinitionKind, DataSourceDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ActionDefinitionKind>();

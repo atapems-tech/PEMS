@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.WorkflowPlatform.Entities;
+using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Persistence.Workflow;
@@ -11,6 +13,7 @@ namespace PEMS.Persistence.Workflow;
 /// SCRUM-999 (ADR-0017): the <c>workflow</c> definitions of the modules go through the same shipper as the embedded documents (SCRUM-517/804): a new workflow is created, validated and published; a changed one
 /// is stored as an upstream-changed draft for an administrator; a workflow the customer renamed is left alone. A stage without a business status gets its key as the business status, so a record's
 /// <c>status</c> field can follow the stage (see the record status sink). Runs at start after the permission sets (the roles a stage names exist by then).
+/// SCRUM-1250: what an administrator publishes goes through <see cref="PublishAsync"/> instead and takes effect at once.
 /// </summary>
 public static class WorkflowDefinitionApplier
 {
@@ -23,27 +26,80 @@ public static class WorkflowDefinitionApplier
         var outcomes = new Dictionary<ShipOutcome, int>();
         foreach (var definition in await store.ListPublishedAsync("workflow", "core", ct))
         {
-            if (IsModelWorkflow(definition.PayloadJson))
-            {
-                // SCRUM-1264: a redesign workflow of a model runs in the model runtime (ModelFlows), not in the platform; SCRUM-1304: its owners get their responsibility rows here too
-                await ResponsibilityRows.EnsureAsync(db, ResponsibilityRows.OfModelFlow(definition.PayloadJson), ct);
-                continue;
-            }
-            var (shipped, invalid) = ShippedWorkflow.Parse(definition.PayloadJson);
-            if (shipped is null) { problems.Add($"workflow {definition.Key}: {string.Join(" ", invalid)}"); continue; }
-            foreach (var stage in shipped.Stages) stage.BusinessStatus ??= stage.Key;
-            await EnsureResponsiblesAsync(db, shipped, ct);   // SCRUM-1019
-            if (await db.WorkflowDefinitions.AnyAsync(d => d.Module == shipped.Module && d.Category == shipped.Context && d.Name != shipped.Name, ct)) continue;
+            if (await ReadAsync(db, definition, problems, ct) is not { } shipped) continue;
+            var (known, renamed) = await KnownAsync(db, shipped, ct);
+            if (renamed) continue;
             try
             {
-                var result = await new WorkflowShipper(db, new WorkflowDefinitionService(db)).ShipAsync(shipped, ShippedWorkflowCatalog.SystemActor, ct);
+                var result = await new WorkflowShipper(db, new WorkflowDefinitionService(db)).ShipAsync(shipped, ShippedWorkflowCatalog.SystemActor, ct, known);
                 outcomes[result.Outcome] = outcomes.GetValueOrDefault(result.Outcome) + 1;
+                // SCRUM-1250 (X3): told once, the draft carries the marker of this content and the next start finds it
+                if (result.Outcome == ShipOutcome.UpstreamStored) log?.LogWarning("Workflow {Key}: its definition differs from the active version and is stored as a draft for review: {Changes}.", definition.Key, string.Join("; ", result.Changes));
             }
             catch (InvalidOperationException ex) { problems.Add($"workflow {definition.Key}: {ex.Message}"); }
         }
         log?.LogInformation("Workflow definitions: {Outcomes}.", string.Join(", ", outcomes.Select(o => $"{o.Value} {o.Key}")));
         foreach (var p in problems) log?.LogError("Workflow definition not shipped: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (N8): what an administrator published (or went back to) takes effect at once: each workflow of <paramref name="keys"/> whose content differs from its active version is published as the next
+    /// version by <paramref name="publishedBy"/>, after the check the workflow page makes; running approvals stay on their own version. Returns what did not take effect and why.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> PublishAsync(IServiceProvider services, IReadOnlyCollection<string> keys, string publishedBy, CancellationToken ct = default)
+    {
+        var log = services.GetService<ILoggerFactory>()?.CreateLogger("WorkflowDefinitionApplier");
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var shipper = new WorkflowShipper(db, new WorkflowDefinitionService(db, services.GetService<IWorkflowVersionValidator>()));
+        var problems = new List<string>();
+        foreach (var definition in (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("workflow", "core", ct)).Where(d => keys.Contains(d.Key)))
+        {
+            if (await ReadAsync(db, definition, problems, ct) is not { } shipped) continue;
+            var (known, renamed) = await KnownAsync(db, shipped, ct);
+            if (renamed) { problems.Add($"workflow {definition.Key}: the workflow page has it under another name, or a second one for the same module and context; it is left as it is."); continue; }
+            try
+            {
+                var result = await shipper.PublishAsync(shipped, known, new WorkflowActor(null, publishedBy), ct);
+                if (result.Outcome == ShipOutcome.DraftOpen) problems.Add($"workflow {definition.Key}: a draft is open on the workflow page; publish or discard it, then publish the definition again.");
+                else log?.LogInformation("Workflow {Key} published by {Actor}: {Outcome} ({Changes}).", definition.Key, publishedBy, result.Outcome, string.Join("; ", result.Changes));
+            }
+            catch (InvalidOperationException ex) { problems.Add($"workflow {definition.Key}: {ex.Message}"); }
+        }
+        return problems;
+    }
+
+    /// <summary>The document of a definition, ready to ship (the business status of its stages and their owners filled in), or null: a model flow, or a document that is not valid (a problem).</summary>
+    private static async Task<ShippedWorkflow?> ReadAsync(PEMSDbContext db, PublishedDefinition definition, List<string> problems, CancellationToken ct)
+    {
+        if (IsModelWorkflow(definition.PayloadJson))
+        {
+            // SCRUM-1264: a redesign workflow of a model runs in the model runtime (ModelFlows), not in the platform; SCRUM-1304: its owners get their responsibility rows here too
+            await ResponsibilityRows.EnsureAsync(db, ResponsibilityRows.OfModelFlow(definition.PayloadJson), ct);
+            return null;
+        }
+        var (shipped, invalid) = ShippedWorkflow.Parse(definition.PayloadJson);
+        if (shipped is null) { problems.Add($"workflow {definition.Key}: {string.Join(" ", invalid)}"); return null; }
+        shipped.Name = shipped.Name.Trim();   // as it is stored
+        foreach (var stage in shipped.Stages) stage.BusinessStatus ??= stage.Key;
+        await EnsureResponsiblesAsync(db, shipped, ct);   // SCRUM-1019
+        return shipped;
+    }
+
+    /// <summary>
+    /// The stored workflow of a document, by module and context. SCRUM-1250 (X3): one with another name is still the document's when the shipper made it and nobody else renamed it since (the document's
+    /// name changed); any other is the customer's (<c>Renamed</c>) and the document is not shipped, as before.
+    /// </summary>
+    private static async Task<(WorkflowDefinition? Known, bool Renamed)> KnownAsync(PEMSDbContext db, ShippedWorkflow shipped, CancellationToken ct)
+    {
+        var stored = await db.WorkflowDefinitions.Where(d => d.Module == shipped.Module && d.Category == shipped.Context).ToListAsync(ct);
+        if (stored.All(d => string.Equals(d.Name, shipped.Name, StringComparison.OrdinalIgnoreCase))) return (stored.FirstOrDefault(), false);   // without case, as the database compares
+        if (stored is not [var only]) return (null, true);
+        var system = ShippedWorkflowCatalog.SystemActor.Name;
+        var audits = await db.WorkflowConfigAudits.AsNoTracking().Where(a => a.WorkflowDefinitionId == only.WorkflowDefinitionId
+            && (a.Action == WorkflowConfigAuditActions.DefinitionCreated || a.Action == WorkflowConfigAuditActions.DefinitionUpdated)).Select(a => new { a.Action, a.ActorName }).ToListAsync(ct);
+        if (audits.Any(a => a.Action == WorkflowConfigAuditActions.DefinitionCreated) && audits.All(a => a.ActorName == system)) return (only, false);
+        return (null, true);
     }
 
     /// <summary>SCRUM-1264: true for a workflow of the redesign shape (it names statuses, its model or its own slug; the same test as SlugWorkflowShape.IsSlugShape in PEMS.Web).</summary>

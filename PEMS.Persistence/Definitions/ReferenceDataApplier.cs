@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -201,7 +203,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     private static string? Canonical(string? text, Type type) => Format(Parse(text, type));
 }
 
-/// <summary>SCRUM-803: the lists that ship as reference data: the definition file of each list and where its rows live.</summary>
+/// <summary>SCRUM-803: the lists that ship as reference data and where their rows live. SCRUM-1250: the running application reads them from the definition store (<see cref="ApplyStoredAsync(IServiceProvider, string, CancellationToken)"/>).</summary>
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
@@ -225,11 +227,61 @@ public static class ReferenceDataCatalog
         throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
     }
 
-    /// <summary>What a converted seeder runs at startup: apply the list to its table.</summary>
+    /// <summary>
+    /// SCRUM-1230: the published lists, one entry per list key. A bundle gives one entry per inner list under the inner key (the ListKey its rows are remembered under), so moving lists into a bundle
+    /// changes no stored state. A stored single-list definition whose key a bundle also carries is an old copy (the shipper does not retire a definition whose file is gone): an untouched system copy is
+    /// skipped, a customized or customer copy wins over the bundle's list, as any customized definition does, and is reported.
+    /// </summary>
+    public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published, List<string> problems, CancellationToken ct = default)
+    {
+        var bundled = published.Where(d => ReferenceDataKind.IsBundle(d.PayloadJson))
+            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson).Select(l => new PublishedDefinition(d.Kind, l.Key, d.AppKey, d.VersionNumber, l.PayloadJson, d.ContentHash, d.TitleJson))).ToList();
+        var bundledKeys = bundled.Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
+        var singles = published.Where(d => !ReferenceDataKind.IsBundle(d.PayloadJson)).ToList();
+        var overlap = singles.Where(d => bundledKeys.Contains(d.Key)).Select(d => d.Key).ToList();
+        HashSet<string> kept = overlap.Count == 0 ? [] : (await db.Definitions.AsNoTracking()
+            .Where(d => d.Kind == Folder && overlap.Contains(d.Key) && (d.Origin != PEMS.Domain.Entities.Definitions.DefinitionOrigin.System || d.IsCustomized)).Select(d => d.Key).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
+        foreach (var key in kept) problems.Add($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same key in a bundle.");
+        return singles.Where(d => !bundledKeys.Contains(d.Key) || kept.Contains(d.Key)).Concat(bundled.Where(l => !kept.Contains(l.Key))).ToList();
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (N9): applies the list the definition store publishes to its table: what a list's seeder runs at start (the shipped definitions are stored before the seeders run) and what follows a
+    /// publish or an undo. The rules of the rows are the same whoever changed the list. A list the store does not hold is read from the shipped file, as before. A stored list that cannot be
+    /// applied is reported and leaves its table as it is; it never stops the start. Returns what was not applied.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, string list, CancellationToken ct = default)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var published = services.GetService<IDefinitionStore>() is { } store ? (await EffectiveAsync(db, await store.ListPublishedAsync(Folder, "core", ct), [], ct)).FirstOrDefault(d => d.Key == list) : null;
+        if (published is null) return Kept(list, await ApplyAsync(db, list, null, ct));
+        try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct)); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException or InvalidCastException or OverflowException or DbUpdateException)
+        {
+            db.ChangeTracker.Clear();   // nothing of the failed list is saved with what follows
+            services.GetService<ILoggerFactory>()?.CreateLogger("ReferenceDataCatalog").LogError(ex, "The published reference data list {List} cannot be applied; its table is left as it is.", list);
+            return [$"reference-data {list}: not applied, {ex.Message}"];
+        }
+    }
+
+    /// <summary>SCRUM-1250 (N9): every list of the catalog, after a publish or an undo of reference data.</summary>
+    public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var problems = new List<string>();
+        foreach (var list in Lists) problems.AddRange(await ApplyStoredAsync(services, list, ct));
+        return problems;
+    }
+
+    private static IReadOnlyList<string> Kept(string list, ReferenceDataApplyResult result)
+        => result.UpstreamChanged.Select(row => $"reference-data {list}: a row of the customer is kept ({row}).").Concat(result.Unresolved.Select(row => $"reference-data {list}: a row is skipped ({row}).")).ToList();
+
+    /// <summary>Applies the shipped file of a list to its table.</summary>
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)
+        => ApplyPayloadAsync(db, list, LoadPayload(list, folder), ct);
+
+    private static Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
     {
         var applier = new ReferenceDataApplier(db);
-        var payload = LoadPayload(list, folder);
         return list switch
         {
             "material-uom" => applier.ApplyAsync(payload, new ReferenceListBinding<MaterialUOM>(list, nameof(MaterialUOM.Code), nameof(MaterialUOM.IsActive), e => e.CreatedDate = DateTime.Now), ct),

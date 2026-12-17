@@ -3549,6 +3549,132 @@
               "pattern": "services-report",
               "target": "/services/report",
               "permanent": false
+            },
+            {
+              "pattern": "StoreRequisition",
+              "target": "/Warehouse/StoreRequisition",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "StoreRequisition/{action}",
+              "target": "/Warehouse/StoreRequisition/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "StoreRequisition/{action}/{id}",
+              "target": "/Warehouse/StoreRequisition/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MaterialItem",
+              "target": "/Warehouse/MaterialItem",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MaterialItem/{action}",
+              "target": "/Warehouse/MaterialItem/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MaterialItem/{action}/{id}",
+              "target": "/Warehouse/MaterialItem/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "IrnReceipt",
+              "target": "/Warehouse/IrnReceipt",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "IrnReceipt/{action}",
+              "target": "/Warehouse/IrnReceipt/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "IrnReceipt/{action}/{id}",
+              "target": "/Warehouse/IrnReceipt/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "Inventory",
+              "target": "/Warehouse/Inventory",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "Inventory/{action}",
+              "target": "/Warehouse/Inventory/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "Inventory/{action}/{id}",
+              "target": "/Warehouse/Inventory/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryTransaction",
+              "target": "/Warehouse/InventoryTransaction",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryTransaction/{action}",
+              "target": "/Warehouse/InventoryTransaction/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryTransaction/{action}/{id}",
+              "target": "/Warehouse/InventoryTransaction/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryMasterData",
+              "target": "/Warehouse/InventoryMasterData",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryMasterData/{action}",
+              "target": "/Warehouse/InventoryMasterData/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "InventoryMasterData/{action}/{id}",
+              "target": "/Warehouse/InventoryMasterData/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MrsImport",
+              "target": "/Warehouse/MrsImport",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MrsImport/{action}",
+              "target": "/Warehouse/MrsImport/{action}",
+              "permanent": true,
+              "oldAddress": true
+            },
+            {
+              "pattern": "MrsImport/{action}/{id}",
+              "target": "/Warehouse/MrsImport/{action}/{id}",
+              "permanent": true,
+              "oldAddress": true
             }
           ]
         }

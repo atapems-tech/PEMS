@@ -233,6 +233,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).Concat(await OwnershipErrorsAsync(def, payloadJson, ct)).ToList();
+        if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));   // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }
@@ -985,7 +986,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
 
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them (SCRUM-1315).</summary>
     public static readonly IReadOnlyList<string> ArchivedKinds =
-        ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data", "model", "screen", "module"];
+        ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data", "model", "screen", "module",
+         MenuSection.Kind];   // SCRUM-1250: a module's menu (a menu row an administrator changed is not held: DefinitionStore.BuildSectionsAsync)
 
     /// <summary>
     /// SCRUM-1315 (start-up, after the containers shipped): every published old row that a stored container now holds (an old kind, or a model, screen or module of the old shape under a key
@@ -1178,6 +1180,20 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
     private static DefinitionFieldError Err(string pointer, string code, string key, string message) => new(pointer, code, key, message);
+
+    /// <summary>
+    /// SCRUM-1250 (N5): what nothing reads in a container's payload (<see cref="DefinitionSections.Unread"/>), as errors in both languages: a filled section no engine reads, an unknown property in a
+    /// section that is read. A place that holds the same in <paramref name="publishedJson"/> is not named, so a row already stored is never refused for it (the start only logs it). None for a
+    /// payload that is not a sectioned container.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> UnreadErrors(string kind, string payloadJson, string? publishedJson = null)
+    {
+        if (ContainerOf(kind, payloadJson) is not { } payload) return [];
+        var published = publishedJson is null ? null : ContainerOf(kind, publishedJson);
+        return DefinitionSections.Unread(kind, payload, published).Select(u => u.Section
+            ? Told(u.Pointer, "unread-section", "Def_Err_UnreadSection", "workbench.unreadSection", u.Name, kind)
+            : Told(u.Pointer, "unknown-property", "Def_Err_UnknownProperty", "workbench.unreadProperty", u.Name, u.Pointer.Split('/')[1], kind)).ToList();
+    }
 
     /// <summary>An error with a text of default-texts.json, in both languages.</summary>
     private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)

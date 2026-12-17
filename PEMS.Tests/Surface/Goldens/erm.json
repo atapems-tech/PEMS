@@ -22790,6 +22790,9 @@
     "help-article": [
       "erm-help"
     ],
+    "menu": [
+      "erm-menu"
+    ],
     "module": [
       "erm"
     ],

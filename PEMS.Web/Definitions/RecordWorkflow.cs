@@ -155,7 +155,11 @@ public sealed class RecordStatusEventSink(IServiceScopeFactory scopes) : IWorkfl
             _ => await db.WorkflowStages.Where(s => s.WorkflowStageId == evt.StageId).Select(s => s.BusinessStatus ?? s.Name).FirstOrDefaultAsync(ct),
         };
         if (status is null) return;
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type!.Key)} SET {RecordSql.Column(type, field.Name)} = @p0, [UpdatedAtUtc] = SYSUTCDATETIME() WHERE [Id] = @p1;", [status.Length > 100 ? status[..100] : status, evt.BusinessObjectId], ct);
+        var stored = status.Length > 100 ? status[..100] : status;
+        // SCRUM-1250: the audit row names the user whose employee took the step (the event knows only the employee)
+        var actor = evt.ActorEmployeeId is { } employee ? await db.Users.Where(u => u.EmployeeId == employee).Select(u => u.UserName).FirstOrDefaultAsync(ct) : null;
+        await RecordAudit.UpdateAsync(db, type!, $"{RecordSql.Column(type!, field.Name)} = @p0, [UpdatedAtUtc] = SYSUTCDATETIME()", "[Id] = @p1", [stored, evt.BusinessObjectId],
+            new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = stored }, actor, ct);
     }
 }
 

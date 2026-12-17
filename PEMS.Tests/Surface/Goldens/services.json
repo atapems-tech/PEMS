@@ -59236,6 +59236,9 @@
     "help-article": [
       "services-help"
     ],
+    "menu": [
+      "services-menu"
+    ],
     "model": [
       "services.accommodation-inspection",
       "services.accommodation-inspection-line",

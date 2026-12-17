@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
@@ -38,6 +39,8 @@ public static class ShippedWorkflowCatalog
         var db = services.GetRequiredService<PEMSDbContext>();
         var shipped = Load(name);
         if (await db.WorkflowDefinitions.AnyAsync(d => d.Module == shipped.Module && d.Category == shipped.Context && d.Name != shipped.Name)) return;
-        await new WorkflowShipper(db, new WorkflowDefinitionService(db)).ShipAsync(shipped, SystemActor);
+        var result = await new WorkflowShipper(db, new WorkflowDefinitionService(db)).ShipAsync(shipped, SystemActor);
+        if (result.Outcome == ShipOutcome.UpstreamStored)   // once: the draft carries the marker of this content
+            services.GetService<ILoggerFactory>()?.CreateLogger("ShippedWorkflowCatalog").LogWarning("The shipped workflow {Workflow} differs from the active version and is stored as a draft for review: {Changes}.", name, string.Join("; ", result.Changes));
     }
 }

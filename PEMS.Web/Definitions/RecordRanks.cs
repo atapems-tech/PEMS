@@ -350,8 +350,8 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         await RecordTransaction.RunAsync(db, async () =>
         {
             foreach (var write in writes)
-                await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")} WHERE {RecordSql.Sys(type, "id")} = @p2;",   // SCRUM-1323 (G-WA)
-                    [write.Rank, userName, write.Id], ct);
+                await RecordAudit.UpdateAsync(db, type, $"{Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2",   // SCRUM-1323 (G-WA)
+                    [write.Rank, userName, write.Id], new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = write.Rank }, userName, ct);
             return true;
         }, _ => true, ct);
     }

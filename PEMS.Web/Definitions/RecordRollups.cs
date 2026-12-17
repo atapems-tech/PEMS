@@ -70,8 +70,9 @@ public static class RecordRollups
         }
     }
 
-    /// <summary>The statement that works out <paramref name="field"/> of the parent rows <paramref name="ids"/> (all rows when null) from the child rows; the values go into <paramref name="parameters"/>.</summary>
-    public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids, string? userName, bool onlyEmpty = false)
+    /// <summary>The statement that works out <paramref name="field"/> of the parent rows <paramref name="ids"/> (all rows when null) from the child rows; the values go into <paramref name="parameters"/>.
+    /// SCRUM-1250: <paramref name="output"/> is the OUTPUT clause of an audited run (<see cref="RecordAudit.Output"/>).</summary>
+    public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids, string? userName, bool onlyEmpty = false, string output = "")
     {
         var r = field.Rollup!;
         var filter = new RecordFilter(child, parameters);
@@ -91,9 +92,9 @@ public static class RecordRollups
         if (r.Measure == "latest")   // SCRUM-1206: the field of the newest child row by order, then by id
         {
             var order = r.Order is null ? "" : $"c.{RecordSql.Column(child, r.Order)} DESC, ";
-            return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER BY {order}c.{RecordSql.Sys(child, "id")} DESC) FROM {RecordSql.Quoted(parent.Key)} p{where};";
+            return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER BY {order}c.{RecordSql.Sys(child, "id")} DESC){output} FROM {RecordSql.Quoted(parent.Key)} p{where};";
         }
-        return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT {aggregate} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql}) FROM {RecordSql.Quoted(parent.Key)} p{where};";
+        return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT {aggregate} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql}){output} FROM {RecordSql.Quoted(parent.Key)} p{where};";
     }
 
     /// <summary>The ids a row's lookup <paramref name="name"/> points to, across the rows given (before and after a write).</summary>
@@ -117,7 +118,8 @@ public static class RecordRollups
                 var ids = Parents(rows, field.Rollup!.Parent);
                 if (ids.Count == 0) continue;
                 var parameters = new List<object?>();
-                await RecordDb.ExecuteAsync(db, RefreshSql(parent, field, child, parameters, ids, userName), parameters, ct);
+                var audited = RecordAudit.Columns(parent, new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = RecordAudit.AsStored });   // SCRUM-1250: a total that changed is in the audit log
+                await RecordAudit.RunAsync(db, parent, audited, RefreshSql(parent, field, child, parameters, ids, userName, output: RecordAudit.Output(parent, audited)), parameters, userName, ct);
                 touched.UnionWith(ids);
             }
             // a total over the parent's own rollup (a grand total two levels up) follows
@@ -145,7 +147,8 @@ public static class RecordRollups
             parameters.Add(row.GetValueOrDefault(f.Name));
             sets.Add($"{RecordSql.Column(type, f.Name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
         }
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p0;", parameters, ct);
+        await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p0", parameters,
+            computed.ToDictionary(f => f.Name, f => row.GetValueOrDefault(f.Name), StringComparer.Ordinal), userName, ct);
     }
 
     /// <summary>
