@@ -275,7 +275,7 @@ public sealed class MenuDefinitionsTests
                         "menuTitle": { "en": "Shop menu", "fa": "Menu" },
                         "items": [ { "order": 1, "page": "shop-orders", "title": { "en": "Orders", "fa": "Sefaresh" } },
                                    { "order": 2, "kind": "subheading", "key": "shop-sub", "title": { "en": "Sub", "fa": "Zir" } },
-                                   { "order": 3, "key": "shop-x", "url": "/shop/x", "rule": "Perm:Shop.X" } ] } }
+                                   { "order": 3, "key": "shop-x", "url": "/shop/x", "rule": "Perm:Shop.X", "title": { "en": "X", "fa": "Iks" } } ] } }
             """)!;
         var problems = new List<DefinitionFieldError>();
         var held = MenuSection.Read("shop", container, problems)!;
