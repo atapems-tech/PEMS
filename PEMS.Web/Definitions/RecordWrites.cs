@@ -273,10 +273,12 @@ public static class RecordWrites
     {
         var map = parameters?["map"] as JsonObject ?? [];
         // a numbered field is filled by the engine at insert (SCRUM-35), so it is not required of the form (SCRUM-1017: this comment once cut the statement off)
-        var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(EntityJson.Names(parameters?["required"])).Distinct(StringComparer.Ordinal);
+        var named = EntityJson.Names(parameters?["required"]).ToHashSet(StringComparer.Ordinal);
+        var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(named).Distinct(StringComparer.Ordinal);
         foreach (var name in required)
         {
-            if (onlyMapped && !row.ContainsKey(name)) continue;
+            // SCRUM-1250: an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or not
+            if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
             return formField is null ? ActionOutcome.Refused(Msg($"'{name}' is required.", $"«{name}» الزامی است.")) : ActionOutcome.Refused(formField, Msg("This field is required.", "این فیلد الزامی است."));

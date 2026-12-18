@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -19,6 +20,21 @@ public sealed class MocDefinitionTests
         Assert.Contains("risk-assessment-text", steps[0]!["parameters"]!["required"]!.AsArray().Select(n => (string?)n));
         Assert.Equal("workflow.transition", (string?)steps[1]!["handler"]);
         Assert.Equal("literal:assess", (string?)steps[1]!["values"]!["transition"]);
+    }
+
+    [Fact]
+    public void An_update_refuses_a_field_its_action_names_as_required_even_when_the_field_is_not_sent()
+    {
+        var type = ModelRecords.Parse("desk", "note", """
+            { "fields": [ { "slug": "text", "type": "text", "maxLength": 50, "title": { "fa": "متن", "en": "Text" } },
+                          { "slug": "other", "type": "text", "required": true, "maxLength": 50, "title": { "fa": "دیگر", "en": "Other" } } ] }
+            """);
+        var named = new JsonObject { ["map"] = new JsonObject { ["text"] = "text" }, ["required"] = new JsonArray("text") };
+        var nothingSent = new Dictionary<string, object?>();
+        Assert.NotNull(RecordWrites.CheckRequired(type, named, nothingSent, onlyMapped: true));   // named by the action: must be given
+        Assert.NotNull(RecordWrites.CheckRequired(type, named, new Dictionary<string, object?> { ["text"] = "" }, onlyMapped: true));
+        Assert.Null(RecordWrites.CheckRequired(type, named, new Dictionary<string, object?> { ["text"] = "done" }, onlyMapped: true));
+        Assert.Null(RecordWrites.CheckRequired(type, new JsonObject(), nothingSent, onlyMapped: true));   // a required field of the record is checked only when it changes
     }
 
     [Fact]
