@@ -16,37 +16,8 @@ public class VDRService : IVDRService
         _context = context;
     }
 
-    public async Task<List<VDRItemDto>> GetAllAsync(int? projectId = null, int? vendorId = null, string? workflowStatus = null)
-    {
-        var query = _context.VDRItems
-            .Include(x => x.Project)
-            .Include(x => x.Vendor)
-            .Include(x => x.Po)
-            .Include(x => x.Equipment)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.Attachment)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.CommentSheetAttachment)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.ReplySheetAttachment)
-            .Where(x => x.IsActive)
-            .AsQueryable();
-
-        if (projectId.HasValue) query = query.Where(x => x.ProjectId == projectId.Value);
-        if (vendorId.HasValue) query = query.Where(x => x.VendorId == vendorId.Value);
-        if (!string.IsNullOrWhiteSpace(workflowStatus)) query = query.Where(x => x.WorkflowStatus == workflowStatus);
-
-        var items = await query.OrderByDescending(x => x.CreatedDate).ToListAsync();
-
-        return items.Select(MapToDto).ToList();
-    }
-
-    // طبق سند Global Data Grid Standard فاز ۲ (بند ۴/۹): برخلاف GetAllAsync بالا (که کل
-    // Submissions/Attachments هر آیتم را Include می‌کند و همه را یک‌جا بار می‌کند)، این‌جا
-    // فقط ستون‌های واقعاً لازم برای ردیف‌های Grid مستقیم Project می‌شوند - هیچ Include ای وجود
-    // ندارد، LatestRevisionNo/LatestReviewCategory/IsOverdue همگی زیرکوئری‌های همبسته‌ی
-    // Scalar هستند که EF Core می‌تواند کامل سمت سرور Translate کند (نه بارگذاری کامل
-    // Submissions و پردازش در حافظه مثل MapToDto).
+    // طبق سند Global Data Grid Standard فاز ۲ (بند ۴/۹): فقط ستون‌های لازم برای ردیف‌های Grid مستقیم Project می‌شوند - هیچ Include ای وجود
+    // ندارد؛ LatestRevisionNo/LatestReviewCategory/IsOverdue زیرکوئری‌های همبسته‌ی Scalar هستند که EF Core کامل سمت سرور Translate می‌کند.
     public async Task<PagedResult<VDRListItemDto>> GetPagedAsync(
         int? projectId, int? vendorId, string? workflowStatus, int page, int pageSize, string? search = null)
     {
@@ -305,9 +276,6 @@ public class VDRService : IVDRService
         var dashboard = new VDRDashboardDto
         {
             TotalItems = items.Count,
-            ClosedItems = items.Count(x => x.WorkflowStatus == "Closed"),
-            PendingResubmissionItems = items.Count(x => x.WorkflowStatus == "PendingResubmission"),
-            UnderReviewItems = items.Count(x => x.WorkflowStatus == "UnderReview"),
             OverdueItems = items.Count(IsOverdue),
             SlaOverdueItems = items.Count(x => x.Submissions.Any(s => s.IsContractorCommentOverdue || s.IsVendorReturnOverdue)),
         };
@@ -315,16 +283,6 @@ public class VDRService : IVDRService
         dashboard.OnTimePercentage = dashboard.TotalItems == 0
             ? 0
             : Math.Round(100.0 * items.Count(x => !IsOverdue(x)) / dashboard.TotalItems, 1);
-
-        dashboard.ByWorkflowStatus = items
-            .GroupBy(x => x.WorkflowStatus)
-            .ToDictionary(g => g.Key, g => g.Count());
-
-        dashboard.ByReviewCategory = items
-            .SelectMany(x => x.Submissions)
-            .Where(s => !string.IsNullOrWhiteSpace(s.ReviewCategory))
-            .GroupBy(s => s.ReviewCategory!)
-            .ToDictionary(g => g.Key, g => g.Count());
 
         dashboard.TopDelayedVendors = items
             .GroupBy(x => x.Vendor?.Name ?? "Unknown")

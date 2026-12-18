@@ -81,16 +81,11 @@ public class VDRSubmissionDto
 public class VDRDashboardDto
 {
     public int TotalItems { get; set; }
-    public int ClosedItems { get; set; }
-    public int PendingResubmissionItems { get; set; }
-    public int UnderReviewItems { get; set; }
     public int OverdueItems { get; set; }
 
     // طبق بخش ۵.۶ سند: تعداد VDR Item هایی که چرخه‌ی بازبینی فعال‌شان از مهلت ۱۰/۱۵ روز کاری گذشته
     public int SlaOverdueItems { get; set; }
     public double OnTimePercentage { get; set; }
-    public Dictionary<string, int> ByWorkflowStatus { get; set; } = new();
-    public Dictionary<string, int> ByReviewCategory { get; set; } = new();
     public List<VendorDelayDto> TopDelayedVendors { get; set; } = new();
 }
 
