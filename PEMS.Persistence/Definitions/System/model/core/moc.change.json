@@ -1903,6 +1903,22 @@
           "parameters": {
             "steps": [
               {
+                "as": "text",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "moc.change",
+                  "map": {
+                    "riskAssessmentText": "risk-assessment-text"
+                  },
+                  "required": [
+                    "risk-assessment-text"
+                  ]
+                },
+                "values": {
+                  "id": "field:mocId"
+                }
+              },
+              {
                 "as": "move",
                 "handler": "workflow.transition",
                 "parameters": {
@@ -1912,19 +1928,6 @@
                   "id": "field:mocId",
                   "transition": "literal:assess",
                   "comment": "field:riskAssessmentText"
-                }
-              },
-              {
-                "as": "text",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "moc.change",
-                  "map": {
-                    "riskAssessmentText": "risk-assessment-text"
-                  }
-                },
-                "values": {
-                  "id": "field:mocId"
                 }
               }
             ]
