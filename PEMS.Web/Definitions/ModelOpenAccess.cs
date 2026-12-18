@@ -147,4 +147,12 @@ public static class ModelLabelWith
     /// </summary>
     public static bool Covers(RecordField? field, string entityName, string label)
         => field is { Type: "lookup", LabelByModel: true } && RecordEntityLookups.EntityName(field.Target) == entityName && string.Equals(field.TargetLabel, label, StringComparison.Ordinal);
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P6): the same for a label that reads several properties (a template, or one template per language): covered when each property is one the field's own targetLabel
+    /// reads, so a lookup never reads more of the entity than the model's definition names.
+    /// </summary>
+    public static bool Covers(RecordField? field, string entityName, IReadOnlyList<string> properties)
+        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && RecordEntityLookups.EntityName(field.Target) == entityName
+           && properties.Count > 0 && properties.All(RecordLookups.Names(own).Contains);
 }

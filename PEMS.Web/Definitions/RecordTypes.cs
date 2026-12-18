@@ -103,6 +103,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1302 (A13, E2 IB3): the rank of a decimal field (<see cref="RecordRanks"/>): a new row, or one moved to another scope, goes last in its scope.</summary>
     public RankSpec? Rank { get; init; }
 
+    /// <summary>SCRUM-1250 (wave 2, P6): the Persian twin a model's text field names (<c>"twin": "name-fa"</c>, <see cref="RecordType.Twin"/>); null when it names none.</summary>
+    public string? TwinField { get; init; }
+
     public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     public bool CanWrite(IReadOnlyCollection<string> roles) => CanRead(roles) && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
@@ -190,7 +193,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
     /// Persian reader when it is not empty; a shipped row that fills one fills both.</summary>
     public RecordField? Twin(string? name)
-        => name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
+        // SCRUM-1250 (wave 2, P6): a model's text field names its twin (a slug never ends with "Fa"); a record type keeps the {name}Fa rule
+        => Field(name) is { Type: "text", TwinField: { } named } ? (Field(named) is { Type: "text" } namedTwin ? namedTwin : null)
+        : name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
 
     /// <summary>A name a definition may read: a field or a system column (by its camel-case name; SCRUM-1258: by its slug for a model).</summary>
     public bool Readable(string? name) => name is not null && (Field(name) is not null || (IsModel ? RecordSql.ModelSystemColumns.Contains(name, StringComparer.Ordinal) : RecordSql.SystemColumns.ContainsKey(name)));
@@ -766,6 +771,7 @@ public static class ModelRecords
                     Profile = type == RecordFiles.FileType ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
                     MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
                     Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
+                    TwinField = type == "text" && Slug.IsValid(EntityJson.Str(f["twin"])) ? EntityJson.Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
                     LabelByModel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)

@@ -14,11 +14,50 @@ namespace PEMS.Web.Definitions;
 /// platform entity of the catalog (<c>entity:Employee</c>, read with the entity's read rights). A value that is not a row id gives no label. SCRUM-1203: a lookup may also name a
 /// <c>choice</c> field (the title, or <c>label</c>, of the option row of its value list whose <c>code</c> is the value) or a <c>status</c> field (the stage name of its workflow); for these
 /// <c>label</c> is optional and a value without a label shows itself.
+/// SCRUM-1250 (wave 2, P6): the label of a lookup may be a template over the target (<c>"{FirstName} {LastName}"</c> of an entity, <c>"{key} - {title}"</c> of a model; <see cref="EntityLabel"/>'s
+/// rule for an empty part) or one per language (<c>{ "fa": "{NameFa}", "en": "{NameEn}" }</c>); <c>"columns": { "statusCategory": "category" }</c> reads more columns of the target row (with the
+/// target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists and the reader may not see it.
 /// </summary>
 public static class RecordLookups
 {
     /// <summary>A label of a lookup: a field of the target record type, or (SCRUM-1006) a readable property of a platform entity such as Name.</summary>
     public static readonly System.Text.RegularExpressions.Regex Label = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the name of a column a lookup adds (<c>columns</c>, <c>visibleAs</c>).</summary>
+    public static readonly System.Text.RegularExpressions.Regex ColumnName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the most columns of the target one lookup reads.</summary>
+    public const int MaxColumns = 10;
+
+    private static readonly System.Text.RegularExpressions.Regex Part = new(@"\{([^{}]*)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>SCRUM-1250 (wave 2, P6): a name a label or a column reads: a property (<c>Name</c>) or a field slug (<c>name-fa</c>).</summary>
+    public static bool IsName(string? name) => name is not null && (Label.IsMatch(name) || Slug.IsValid(name));
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the names a label reads: itself, or the placeholders of a template (property names or field slugs).</summary>
+    public static IReadOnlyList<string> Names(string label)
+        => EntityLabel.IsTemplate(label) ? Part.Matches(label).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList() : [label];
+
+    /// <summary>SCRUM-1250 (wave 2, P6): a label is a name, or a template with at least one placeholder, every one a name, and no stray brace.</summary>
+    public static bool IsLabel(string? label)
+        => label is not null && (!EntityLabel.IsTemplate(label) ? IsName(label)
+            : label.Length <= 200 && Part.IsMatch(label) && Part.Matches(label).All(m => IsName(m.Groups[1].Value)) && !Part.Replace(label, "").Any(c => c is '{' or '}'));
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the label of a lookup for the reader: the text, or the one of the reader's language of <c>{ fa, en }</c> (the other when that one is missing).</summary>
+    public static string LabelFor(JsonNode? label, string? culture)
+        => label is JsonObject byLanguage
+            ? (IsPersian(culture) ? EntityJson.Str(byLanguage["fa"]) ?? EntityJson.Str(byLanguage["en"]) : EntityJson.Str(byLanguage["en"]) ?? EntityJson.Str(byLanguage["fa"])) ?? ""
+            : EntityJson.Str(label) ?? "";
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the text of a template label over the values of a target row (the rule of <see cref="EntityLabel.Format"/>: an empty part drops itself and its joining text).</summary>
+    public static string? Compose(string label, Func<string, object?> value)
+    {
+        // a slug is not a placeholder name of EntityLabel (a dash), so the placeholders are numbered for it
+        var names = Names(label);
+        var numbered = Part.Replace(label, m => "{n" + names.ToList().IndexOf(m.Groups[1].Value).ToString(CultureInfo.InvariantCulture) + "}");
+        var text = EntityLabel.Format(numbered, n => EntityJson.Show(value(names[int.Parse(n.AsSpan(1), CultureInfo.InvariantCulture)])));
+        return text.Length == 0 ? null : text;
+    }
 
     /// <summary>The most distinct ids labelled in one read.</summary>
     public const int MaxIds = 500;
@@ -31,9 +70,25 @@ public static class RecordLookups
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
             if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "")
-                || (l["label"] is { } lb && !(Label.IsMatch(EntityJson.Str(lb) ?? "") || Slug.IsValid(EntityJson.Str(lb)))))   // SCRUM-1258: a slug labels from a model
-                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity; optional for a choice or status field) }}."));
+                || (l["label"] is { } lb && !IsLabelNode(lb)))   // SCRUM-1258: a slug labels from a model; SCRUM-1250 (wave 2, P6): a template, or one per language
+                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
+            else
+            {
+                // SCRUM-1250 (wave 2, P6): more columns of the target row, and the yes/no column of a target the reader may not see
+                var taken = lookups.OfType<JsonObject>().Select(x => EntityJson.Str(x["name"])).Concat(fields).ToList();
+                if (l["columns"] is { } columns && (columns is not JsonObject map || map.Count is 0 or > MaxColumns
+                        || map.Any(c => !ColumnName.IsMatch(c.Key) || taken.Contains(c.Key, StringComparer.Ordinal) || !IsName(EntityJson.Str(c.Value)))))
+                    errors.Add(new($"/lookups/{i}/columns", "wrong-lookup", "Def_Err_Type", $"columns is {{ column name: a field of the target (or a readable property of a platform entity) }}, 1 to {MaxColumns}, each name a new column of the rows."));
+                if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(EntityJson.Str(visibleAs) ?? "") || taken.Contains(EntityJson.Str(visibleAs), StringComparer.Ordinal)
+                        || (l["columns"] as JsonObject)?.ContainsKey(EntityJson.Str(visibleAs)!) == true))
+                    errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type", "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
+            }
     }
+
+    private static bool IsLabelNode(JsonNode label)
+        => label is JsonObject byLanguage
+            ? byLanguage.Count is 1 or 2 && byLanguage.All(p => p.Key is "fa" or "en" && IsLabel(EntityJson.Str(p.Value)))
+            : IsLabel(EntityJson.Str(label));
 
     /// <summary>SCRUM-1203: the shown text of a choice or status value: its label, or the value itself when none is known (a chart never loses a group).</summary>
     public static object? Labelled(object? value, IReadOnlyDictionary<string, object?> labels)
@@ -109,7 +164,7 @@ public static class RecordLookups
         {
             var column = EntityJson.Str(l["name"])!;
             var source = type.Field(EntityJson.Str(l["field"]));
-            var label = EntityJson.Str(l["label"]) ?? "";
+            var label = LabelFor(l["label"], culture);   // SCRUM-1250 (wave 2, P6): one per language
             if (source is { Type: "choice" or "status" })
             {
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
@@ -147,6 +202,12 @@ public static class RecordLookups
             }
             if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
+            // SCRUM-1250 (wave 2, P6): a template label, more columns or the visible flag read the target rows once, by their own rule; a plain label reads as before
+            if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
+            {
+                await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
+                continue;
+            }
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
                 // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
@@ -191,6 +252,85 @@ public static class RecordLookups
         var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
         foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
         return labels;
+    }
+
+    // SCRUM-1250 (wave 2, P6): the label (a template or a name), the extra columns and the visible flag of one lookup, from one read of the target rows
+    private static async Task WideAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject lookup, string column, string label, IReadOnlyList<int> ids,
+        IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    {
+        var columns = (lookup["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => EntityJson.Str(c.Value)!, StringComparer.Ordinal) ?? [];
+        var visibleAs = EntityJson.Str(lookup["visibleAs"]);
+        var labelNames = Names(label);
+        Dictionary<int, Dictionary<string, object?>>? labelRows, columnRows;   // null: the reader may not read them
+        HashSet<int>? existing = null;                                        // the target rows that exist, visible or not (only for the flag)
+        if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
+        {
+            // the label under the entity's rights, or the model's when the lookup's own targetLabel covers what it reads; the columns always under the entity's rights
+            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, labelNames));
+            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct);
+            if (visibleAs is not null) existing = labelRows is null ? [.. ids] : [.. labelRows.Keys];   // an entity has no row rule here: what the reader may not read is not visible
+        }
+        else
+        {
+            var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
+            if (target is null || labelNames.Concat(columns.Values).Any(n => RecordFields.Of(target, n) is null)) throw new GridQueryException($"The lookup '{column}' is not set up.");
+            target = await RecordRowAccess.BindAsync(services, target, roles, ct);
+            var readable = await RecordAccess.CanReadAsync(services, target, roles, ct);
+            bool Can(string name) => target.Field(name)?.CanRead(roles) != false;
+            var all = readable ? await ValuesAsync(db, target, labelNames.Concat(columns.Values).Where(Can).Distinct(StringComparer.Ordinal).ToList(), ids, roles, userName, culture, ct) : null;
+            labelRows = all is not null && labelNames.All(Can) ? all : null;
+            columnRows = all;
+            if (visibleAs is not null) existing = await ExistingAsync(db, target, ids, ct);
+        }
+        Fill(rows, source.Name, column, label, columns, visibleAs, labelRows, columnRows, existing);
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P6): writes the columns of one lookup into the rows. <paramref name="labelRows"/> and <paramref name="columnRows"/> hold the target rows the reader may see (null: the
+    /// reader may not read them at all), <paramref name="existing"/> the target rows that exist. A target the reader may not see gives no label and no column, and false in the visible column;
+    /// a row without a target, or with one that does not exist, has nothing hidden (true). Pure.
+    /// </summary>
+    public static void Fill(IReadOnlyList<Dictionary<string, object?>> rows, string field, string column, string label, IReadOnlyDictionary<string, string> columns, string? visibleAs,
+        IReadOnlyDictionary<int, Dictionary<string, object?>>? labelRows, IReadOnlyDictionary<int, Dictionary<string, object?>>? columnRows, IReadOnlySet<int>? existing)
+    {
+        foreach (var row in rows)
+        {
+            var id = Id(row.GetValueOrDefault(field));
+            var found = id is { } key ? labelRows?.GetValueOrDefault(key) : null;
+            row[column] = found is null ? null : EntityLabel.IsTemplate(label) ? Compose(label, n => found.GetValueOrDefault(n)) : found.GetValueOrDefault(label);
+            var extra = id is { } columnKey ? columnRows?.GetValueOrDefault(columnKey) : null;
+            foreach (var (name, from) in columns) row[name] = extra?.GetValueOrDefault(from);
+            if (visibleAs is not null) row[visibleAs] = !(id is { } seen && existing?.Contains(seen) == true && labelRows?.ContainsKey(seen) != true);
+        }
+    }
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the read of several fields of the target rows the reader may see (the row access of the target, as a plain label).</summary>
+    public static (string Sql, List<object?> Parameters) ValuesSql(RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture)
+    {
+        var p = ids.Cast<object?>().ToList();
+        var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+        var visible = RecordRowAccess.Condition(target, roles, userName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
+        var id = RecordSql.Sys(target, "id");
+        return ($"SELECT {string.Join(", ", names.Select(n => RecordFields.Shown(target, n, culture)).Prepend(id))} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p);
+    }
+
+    private static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
+        IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    {
+        var values = new Dictionary<int, Dictionary<string, object?>>();
+        if (ids.Count == 0) return values;
+        var (sql, p) = ValuesSql(target, names, ids, roles, userName, culture);
+        foreach (var f in await RecordDb.RowsAsync(db, sql, p, [.. names.Prepend("\u0001id")], ct))
+            values[(int)f["\u0001id"]!] = names.ToDictionary(n => n, n => RecordValues.Shown(f[n]), StringComparer.Ordinal);
+        return values;
+    }
+
+    private static async Task<HashSet<int>> ExistingAsync(PEMSDbContext db, RecordType target, IReadOnlyList<int> ids, CancellationToken ct)
+    {
+        if (ids.Count == 0) return [];
+        var id = RecordSql.Sys(target, "id");
+        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", ids.Cast<object?>().ToList(), ["id"], ct);
+        return [.. found.Select(f => (int)f["id"]!)];
     }
 
     private static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)

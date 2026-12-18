@@ -24,7 +24,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
         ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property };   // SCRUM-1250 (E6, E6c, T3, E7)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property };   // SCRUM-1250 (E6b): labelWith
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property, "twin" };   // SCRUM-1250 (E6b): labelWith; (wave 2, P6): twin
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -90,8 +90,14 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (entityTarget && f["targetLabel"] is null)
                 errors.Add(new(at + "/targetLabel", "required", "Def_Err_Required", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel).")));
             else if (f["targetLabel"] is { } targetLabel && (!(entityTarget || ModelReferences.TargetsOf(f)?.Any(t => RecordEntityLookups.EntityName(t) is not null) == true)   // SCRUM-1302 (A8): or a reference with an entity target
-                         || !RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")))
-                errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}).", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند.")));
+                         || !(RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")
+                              // SCRUM-1250 (wave 2, P6): or a template of property names ("{FirstName} {LastName}"), on a lookup
+                              || type == "lookup" && EntityLabel.IsTemplate(KindChecks.Str(targetLabel)) && RecordLookups.IsLabel(KindChecks.Str(targetLabel)) && RecordLookups.Names(KindChecks.Str(targetLabel)!).All(RecordLookups.Label.IsMatch))))
+                errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\".")));
+            // SCRUM-1250 (wave 2, P6): the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
+            if (f["twin"] is { } twin && (type != "text" || !Slug.IsValid(KindChecks.Str(twin)) || KindChecks.Str(twin) == slug
+                    || !fields.OfType<JsonObject>().Any(o => KindChecks.Str(o["slug"]) == KindChecks.Str(twin) && KindChecks.Str(o["type"]) == "text" && o["twin"] is null)))
+                errors.Add(new(at + "/twin", "wrong-type", "Def_Err_Type", Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد.")));
             // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
             if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));
             // SCRUM-1263: the engine works the formula out on every write (root values: the row; a slug with a dash is read as values['due-date']), so it compiles and fits a field it can fill
