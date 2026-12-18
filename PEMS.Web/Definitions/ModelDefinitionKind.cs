@@ -141,7 +141,13 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         {
             if (fields[i] is JsonObject lf && lf["filter"] is { } filterNode) ValidateFilter(lf, filterNode, $"/fields/{i}/filter", slugs, errors);
             // SCRUM-1302 (A9): a numbering token {field:x.y} starts with a lookup x of the model (its target's field y is read at the save)
-            if (fields[i] is JsonObject nf && KindChecks.Str(nf["numbering"]) is { } numberingPattern)
+            // SCRUM-1250 (wave 2, P11): a composed pattern reads own fields and, through any lookup, the fields of a model or the properties of a platform entity
+            if (fields[i] is JsonObject cf && KindChecks.Str(cf["numbering"]) is { } composed && RecordNumbers.IsComposed(composed))
+            {
+                if (RecordNumbers.Problem(composed, n => KindChecks.Str(fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == n)?["type"]), withId: false) is { } numberProblem)
+                    errors.Add(new($"/fields/{i}/numbering", "unknown-field", "Def_Err_UnknownField", numberProblem));
+            }
+            else if (fields[i] is JsonObject nf && KindChecks.Str(nf["numbering"]) is { } numberingPattern)
                 foreach (var path in RecordNumbering.Tokens(numberingPattern))
                     if (fields.OfType<JsonObject>().FirstOrDefault(o => KindChecks.Str(o["slug"]) == path.Split('.')[0]) is not { } tokenField || KindChecks.Str(tokenField["type"]) != "lookup"
                         || (RecordEntityLookups.EntityName(KindChecks.Str(tokenField["target"])) is not null && path.Split('.')[1] != RecordNumbering.IdToken))   // SCRUM-1250 (E10): {field:x.id} on any lookup

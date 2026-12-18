@@ -414,6 +414,13 @@ public static class RecordWrites
             row[numbered.Name] = number;
             return (null, null);
         }
+        if (RecordNumbers.IsComposed(numbered.Numbering))   // SCRUM-1250 (wave 2, P11): a composed pattern (platform counter, tails, codes) is worked out whole, before the insert
+        {
+            var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct);
+            if (refusal is not null || composed is null) return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
+            row[numbered.Name] = composed;
+            return (null, null);
+        }
         var paths = RecordNumbering.Tokens(numbered.Numbering);
         if (paths.Count == 0) return (null, null);
         var values = new Dictionary<string, string>(StringComparer.Ordinal);

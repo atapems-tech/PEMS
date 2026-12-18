@@ -383,7 +383,8 @@ public sealed class RecordTypeKind : IDefinitionKind
     internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors, bool tokens = false)
     {
         if (field["numbering"] is not { } numbering) return;
-        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !(tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern))
+        // SCRUM-1250 (wave 2, P11): a model's pattern may also be a composed one (NumberTokens: {counter:..}, {tail:..}, {code:..}, {field:x:int}), checked against the fields by the model kind
+        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !((tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern) || tokens && RecordNumbers.IsComposed(pattern)))
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
     }
@@ -764,7 +765,7 @@ public static class ModelRecords
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
-                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.ModelPattern.IsMatch(numbering) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
+                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && (RecordNumbering.ModelPattern.IsMatch(numbering) || RecordNumbers.IsComposed(numbering)) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
                     Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,

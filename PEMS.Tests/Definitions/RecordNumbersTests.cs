@@ -1,0 +1,157 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Application.Numbering;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1250 (wave 2, batch A; P11): composed number patterns: the platform counter, a field of an own or looked-up row (also as a whole number), a tail, a code a named matcher finds,
+/// and the handler <c>record.number</c>. A pattern that ends with <c>{seq:N}</c> is read as before.
+/// </summary>
+public sealed class RecordNumbersTests
+{
+    [Theory]
+    [InlineData("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}")]
+    [InlineData("{field:project.PlantCode}-{field:project.UnitCode}-{field:vendor.VendorCode}-{code:discipline}-{code:document-type}-{field:material-code}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}")]
+    [InlineData("{tail:equipment.TagNo:6:upper}/{yyyy}{mm}")]
+    [InlineData("{code:typology:document-kind}.{id}")]
+    [InlineData("INV-{jyyyy}-{seq:4}")]
+    public void A_pattern_of_the_tokens_is_accepted(string pattern) => Assert.Null(NumberTokens.Check(pattern));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("FIXED-ONLY")]                                   // nothing that differs per record
+    [InlineData("{yyyy}-{mm}")]
+    [InlineData("A {field:x}")]                                  // a space
+    [InlineData("{field:x")]                                     // not closed
+    [InlineData("{field:a.b.c}")]                                // one level only
+    [InlineData("{field:x:text}")]
+    [InlineData("{tail:x:0:digits}")]
+    [InlineData("{tail:x:4:lower}")]
+    [InlineData("{tail:x:4}")]
+    [InlineData("{counter:WorkItem}")]                           // a counter has a scope
+    [InlineData("{counter:Work-Item:x}")]
+    [InlineData("{counter:WorkItem:{tail:x:4:digits}}")]         // a scope holds fixed text, {id} and {field:..}
+    [InlineData("{counter:WorkItem:{counter:A:b}}")]
+    [InlineData("{seq:4}-{field:x}")]                            // the sequence stands at the end
+    [InlineData("{seq:0}")]
+    [InlineData("{code:}")]
+    [InlineData("{nope:x}")]
+    public void A_wrong_pattern_is_refused(string pattern) => Assert.NotNull(NumberTokens.Check(pattern));
+
+    [Theory]
+    [InlineData("MR-2026-000123", 4, "digits", "0123")]
+    [InlineData("MR-12", 4, "digits", "0012")]
+    [InlineData(null, 4, "digits", "0000")]
+    [InlineData("no digits", 3, "digits", "000")]
+    [InlineData("p-101 a", 6, "upper", "P-101A")]
+    [InlineData("ab", 6, "upper", "0000AB")]
+    [InlineData("", 2, "upper", "00")]
+    public void A_tail_is_the_last_characters_left_padded_with_zero(string? text, int width, string mode, string expected) => Assert.Equal(expected, NumberTokens.Tail(text, width, mode));
+
+    [Theory]
+    [InlineData("03", "3")]
+    [InlineData(" 12 ", "12")]
+    [InlineData("", "0")]
+    [InlineData(null, "0")]
+    [InlineData("A1", "A1")]
+    [InlineData(" B ", "B")]
+    public void A_field_read_as_a_whole_number(string? text, string expected) => Assert.Equal(expected, NumberTokens.Int(text));
+
+    [Fact]
+    public void A_number_is_composed_from_its_parts_and_a_counter_scope_is_its_own_text()
+    {
+        var parts = NumberTokens.Parse("{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}/{jyyyy}", out _)!;
+        Assert.Equal(new[] { "project.PlantCode", "discipline", "mr.MRNumber", "revision-no" }, NumberTokens.Paths(parts));
+        var values = new Dictionary<string, string?> { ["project.PlantCode"] = "P1", ["mr.MRNumber"] = "MR-2026-000123", ["revision-no"] = "02" };
+        var counter = parts.Single(p => p.Kind == "counter");
+        Assert.Equal("VdrDocument", counter.Text);
+        Assert.Equal("VDRItem:42", NumberTokens.Compose(counter.Scope!, DateTime.Today, "42", values.GetValueOrDefault, _ => null));   // the scope text the product's counter already has
+        Assert.Equal("007", NumberTokens.Counter(counter, 7));
+        Assert.Equal("1234", NumberTokens.Counter(counter, 1234));
+        var number = NumberTokens.Compose(parts, new DateTime(2026, 12, 18), "42", values.GetValueOrDefault, p => p.Kind == "counter" ? NumberTokens.Counter(p, 7) : "EL");
+        Assert.Equal("P1-EL-0123-007-2/1405", number);
+
+        // an unpadded counter per value of a lookup (the item key of a space)
+        var item = NumberTokens.Parse("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}", out _)!;
+        var space = new Dictionary<string, string?> { ["work-space.key"] = "TSK" };
+        Assert.Equal("TSK", NumberTokens.Compose(item.Single(p => p.Kind == "counter").Scope!, DateTime.Today, null, space.GetValueOrDefault, _ => null));
+        Assert.Equal("TSK-58", NumberTokens.Compose(item, DateTime.Today, null, space.GetValueOrDefault, p => NumberTokens.Counter(p, 58)));
+    }
+
+    private static string Model(string numbering, string more = "") => $$"""
+        { "fields": [
+            { "slug": "item-key", "type": "text", "numbering": "{{numbering}}", "title": { "fa": "کلید", "en": "Key" } },
+            { "slug": "revision-no", "type": "text", "title": { "fa": "بازنگری", "en": "Revision" } },
+            { "slug": "work-space", "type": "lookup", "target": "wq.space", "title": { "fa": "فضا", "en": "Space" } },
+            { "slug": "owner", "type": "lookup", "target": "entity:W2Owner", "targetLabel": "Name", "title": { "fa": "مالک", "en": "Owner" } } {{more}} ] }
+        """;
+
+    public class W2Owner { public int W2OwnerId { get; set; } public string Name { get; set; } = ""; public string Code { get; set; } = ""; }
+
+    private static IReadOnlyList<DefinitionFieldError> Validate(string numbering)
+        => new ModelDefinitionKind(new EntityCatalog().Add<W2Owner>("W2OwnerId", b => b.Read("W2.Read").Readable("Name", "Code"))).Validate(Model(numbering), new DefinitionLimits());
+
+    [Fact]
+    public void A_model_field_takes_a_composed_pattern_and_an_old_pattern_is_unchanged()
+    {
+        Assert.Empty(Validate("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"));
+        Assert.Empty(Validate("{field:owner.Code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a property of a platform entity, through its lookup
+        Assert.Empty(Validate("WI-{jyyyy}-{seq:4}"));
+        Assert.Empty(Validate("{field:work-space.key}-{seq:3}"));
+        // the old rule stays for a {seq:N} pattern: its token reads a model, or the id of any lookup
+        Assert.Contains(Validate("{field:owner.Code}-{seq:3}"), e => e.Pointer == "/fields/0/numbering");
+        Assert.Contains(Validate("{field:nope.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("'nope'", StringComparison.Ordinal));
+        Assert.Contains(Validate("{field:revision-no.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("not a lookup", StringComparison.Ordinal));
+        Assert.Contains(Validate("{counter:WorkItem:{id}}"), e => e.Pointer == "/fields/0/numbering");   // a new record has no id yet
+        Assert.Contains(Validate("{field:work-space.key} {seq:3}"), e => e.Pointer == "/fields/0/numbering");
+
+        var type = ModelRecords.Parse("wq", "item", Model("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"));
+        Assert.Equal("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}", type.Field("item-key")!.Numbering);
+        Assert.True(RecordNumbers.IsComposed(type.Field("item-key")!.Numbering));
+        Assert.False(RecordNumbers.IsComposed("{field:work-space.key}-{seq:3}"));   // the insert's own counter by prefix, as before
+        Assert.False(RecordNumbers.IsComposed("WI-{seq:4}"));
+        Assert.False(RecordNumbers.IsComposed("not a pattern"));
+        Assert.Null(ModelRecords.Parse("wq", "item", Model("not a pattern")).Field("item-key")!.Numbering);   // a pattern that does not validate is never read
+    }
+
+    [Fact]
+    public void The_record_number_handler_checks_its_parameters()
+    {
+        var handler = new RecordNumberAction(null!);
+        Assert.Equal("record.number", handler.Key);
+        JsonObject P(string more) => JsonNode.Parse($$"""{ "recordType": "vdr.item" {{more}} }""")!.AsObject();
+        Assert.Empty(handler.ValidateParameters(P("""
+            , "into": ["document-number", "document-no"],
+              "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
+              "require": { "mr": { "fa": "این مدرک به MR وصل نیست.", "en": "This document is not linked to an MR." }, "project.PlantCode": { "fa": "پروژه کد پلنت ندارد.", "en": "The project has no plant code." } }
+            """)));
+        Assert.Contains(handler.ValidateParameters(P(""", "pattern": "{id}" """)), e => e.Pointer == "/into");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a", "a"], "pattern": "{id}" """)), e => e.Pointer == "/into");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"] """)), e => e.Pointer == "/pattern");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "X-{seq:4}" """)), e => e.Pointer == "/pattern");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "{nope}" """)), e => e.Pointer == "/pattern");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "{id}", "require": { "mr": "text" } """)), e => e.Pointer == "/require");
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "{id}", "require": { "a.b.c": { "fa": "x", "en": "y" } } """)), e => e.Pointer == "/require");
+    }
+
+    [Fact]
+    public void The_code_matchers_are_named_parts_found_by_key()
+    {
+        var keys = typeof(PEMS.Persistence.Services.DisciplineNumberCodeMatcher).Assembly.GetTypes()
+            .Where(t => typeof(INumberCodeMatcher).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
+            .Select(t => ((INumberCodeMatcher)Activator.CreateInstance(t, [null])!).Key).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(new[] { "discipline", "document-type", "typology" }, keys);
+        // the engine registers each of them, so a pattern's {code:key} finds its matcher
+        var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
+        foreach (var name in new[] { "DisciplineNumberCodeMatcher", "DocumentTypeNumberCodeMatcher", "TypologyNumberCodeMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("repository root not found");
+    }
+}
