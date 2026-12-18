@@ -255,4 +255,37 @@ public static class RecordWhere
         }
         return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
     }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P7): the distinct values of the member field of a one-pair <c>match</c> over the member rows that hold the <c>where</c> values (an option list leaves the rows
+    /// with these values out, <see cref="OptionInputs"/>); null for a membership that is not set up.
+    /// </summary>
+    public static string? MemberValuesSql(JsonObject? exclude, Func<object?, string> param)
+    {
+        if (exclude?["match"] is not JsonObject { Count: 1 } match) return null;
+        string table;
+        Func<string?, string?> memberColumn;
+        if (EntityJson.Str(exclude["entity"]) is { } entityName)
+        {
+            if (EntityTable(entityName) is not { } entityTable) return null;
+            table = entityTable.Table;
+            memberColumn = n => n is null ? null : entityTable.Columns.GetValueOrDefault(n);
+        }
+        else
+        {
+            if (EntityJson.Str(exclude["model"]) is not { } modelKey || !RecordSql.IsModelKey(modelKey, out _, out _)) return null;
+            table = RecordSql.Quoted(modelKey);
+            var adopted = ModelAdoptions.TableOf(modelKey);
+            memberColumn = n => !Slug.IsValid(n) ? null : adopted is not null ? adopted.Columns.GetValueOrDefault(n!) : ModelSql.Name(n!);
+        }
+        if (memberColumn(match.First().Key) is not { } valueColumn) return null;
+        var conditions = new List<string> { $"w_m.{valueColumn} IS NOT NULL" };
+        foreach (var (member, value) in exclude["where"] as JsonObject ?? [])
+        {
+            if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return null;
+            object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
+        }
+        return $"SELECT DISTINCT w_m.{valueColumn} FROM {table} w_m WHERE {string.Join(" AND ", conditions)};";
+    }
 }
