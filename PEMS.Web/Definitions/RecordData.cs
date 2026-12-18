@@ -360,6 +360,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
         RecordLookups.Check(parameters, fields, "fields", errors);
+        // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
+        RecordReadColumns.Check(parameters, fields.Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
+            .SelectMany(l => new[] { EntityJson.Str(l["name"]), EntityJson.Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
+            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []), errors);
         // SCRUM-1250 (MOC pilot): "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
         if (parameters?[AliasParameter] is { } aliasNode)
         {
@@ -413,6 +417,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }, ct);
         filter.Fixed(fixedWhere, request.UserName);
         var pageFilters = consumed.Count == 0 ? request.Grid.Filters : request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList();
+        // SCRUM-1250 (wave 2, P5): "limit" caps the rows under the fixed conditions; what the user adds (filters, search, a tree level) then filters within them
+        var cap = RecordReadColumns.Limit(request.Parameters.GetValueOrDefault("limit"));
+        var fixedSql = filter.Sql;
+        if (cap is not null) filter = new RecordFilter(type, parameters) { Targets = filter.Targets };
         // SCRUM-1250: a sort or filter may name the second name ("as") of a field
         var aliases = (JsonNode.Parse(request.Parameters.GetValueOrDefault(AliasParameter) ?? "{}") as JsonObject ?? []).Select(a => (Name: a.Key, Source: EntityJson.Str(a.Value))).Where(a => a.Source is not null).ToList();
         string Source(string name) => aliases.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)).Source ?? name;
@@ -437,7 +445,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
         order.Add(RecordSql.Sys(type, "id") + " ASC");   // deterministic paging: a page never repeats a row
 
-        var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
+        var from = cap is { } capRows
+            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
+                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), request.Culture) + (s.StartsWith('-') ? " DESC" : " ASC")).Append(RecordSql.Sys(type, "id") + " ASC")), filter.Sql)
+            : $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
         List<Dictionary<string, object?>> rows;
         if (nodeParent is null && JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
@@ -467,6 +478,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) row[aliasName] = row.GetValueOrDefault(aliasSource!);   // SCRUM-1250: the second names
+        // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
+        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
         var valueField = request.Parameters.GetValueOrDefault("value");
         var labelField = request.Parameters.GetValueOrDefault("label");
@@ -966,6 +979,7 @@ public static class RecordSchemaApplier
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
+        foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;   // SCRUM-1250 (wave 2, P5): the child of each count
     }
 
     /// <summary>SCRUM-1004: the names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>

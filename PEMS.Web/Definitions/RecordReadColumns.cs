@@ -1,0 +1,245 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
+using PEMS.Persistence.Context;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1250 (wave 2, P5): the read-time columns of a record grid (data source <c>provider: record</c>), worked out for the rows of the page after they are read, in this order:
+/// <c>"counts": [ { "name": "subtaskCount", "recordType": "tasks.item", "parent": "parent", "where": { "is-active": true } },
+/// { "name": "latestCategory", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "latest", "field": "review-category", "order": "revision-no" } ]</c>: a total of the child rows of each
+/// row (the words of a stored rollup, <see cref="RecordRollups"/>: measure count (default), sum, min, max or latest), one grouped read for the ids of the page, under the child's read right and row access
+/// (a child the reader may not read gives 0 for a count and nothing for the others); a model on an adopted table has no column to keep a stored rollup in.
+/// <c>"labels": [ { "name": "assigneeName", "template": "{assigneeFirst} {assigneeLast}" } ]</c>: a text composed from the row's own columns (fields, lookup columns, counts).
+/// <c>"computed": [ { "name": "isOverdue", "expression": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']" } ]</c>: an expression over <c>row</c> (every column so far)
+/// and <c>user</c> (name, roles, employee, department, discipline, id); an expression that fails on a row leaves that cell empty. A column made here is not sorted or filtered by
+/// (<c>sortable</c> is refused: a record read has no database form of an expression).
+/// <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000): the first rows under the fixed where and the default sort; the user's filters, sort and paging work within them.
+/// A field the reader may not read is read empty before any of this, so a template or an expression sees nothing of it.
+/// </summary>
+public static class RecordReadColumns
+{
+    public const int MaxColumns = 20, MaxLimit = 5000;
+    public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest" };
+    public static readonly string[] Roots = ["row", "user"];
+    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where" };
+
+    /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
+    public static void Check(JsonObject? parameters, IEnumerable<string> taken, List<DefinitionFieldError> errors)
+    {
+        if (parameters is null) return;
+        var names = new HashSet<string>(taken, StringComparer.Ordinal) { "id" };
+        bool New(JsonObject o, string at)
+        {
+            var name = EntityJson.Str(o["name"]);
+            if (name is not null && RecordLookups.ColumnName.IsMatch(name) && names.Add(name)) return true;
+            errors.Add(new(at + "/name", "wrong-type", "Def_Err_Type", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another added column."));
+            return false;
+        }
+        IEnumerable<(JsonObject Item, string At)> List(string key)
+        {
+            if (parameters[key] is not { } node) yield break;
+            if (node is not JsonArray list || list.Count is 0 or > MaxColumns || list.Any(x => x is not JsonObject))
+            { errors.Add(new("/" + key, "wrong-type", "Def_Err_Type", $"{key} is a list of 1 to {MaxColumns} objects.")); yield break; }
+            for (var i = 0; i < list.Count; i++) yield return ((JsonObject)list[i]!, $"/{key}/{i}");
+        }
+
+        foreach (var (c, at) in List("counts"))
+        {
+            New(c, at);
+            foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
+            if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A count names the child record type or model it totals (recordType)."));
+            if (!RecordSql.IsName(EntityJson.Str(c["parent"]))) errors.Add(new(at + "/parent", "required", "Def_Err_Required", "A count names the child's lookup field to this record (parent)."));
+            var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);
+            if (measure is null || !Measures.Contains(measure)) errors.Add(new(at + "/measure", "wrong-type", "Def_Err_Type", $"measure is one of: {string.Join(", ", Measures)} (count when left out)."));
+            else if (measure == "count" && c["field"] is not null) errors.Add(new(at + "/field", "wrong-type", "Def_Err_Type", "A count has no field."));
+            else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
+            if (c["order"] is { } order && (measure != "latest" || !RecordSql.IsName(EntityJson.Str(order))))
+                errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
+            if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        }
+        foreach (var (l, at) in List("labels"))
+        {
+            // the names before this one are what a template may read
+            var readable = names.ToHashSet(StringComparer.Ordinal);
+            New(l, at);
+            var template = EntityJson.Str(l["template"]);
+            if (!EntityLabel.IsTemplate(template) || !RecordLookups.IsLabel(template)) errors.Add(new(at + "/template", "wrong-type", "Def_Err_Type", "template is a text with {column} placeholders, such as \"{firstName} {lastName}\"."));
+            else if (RecordLookups.Names(template!).FirstOrDefault(n => !readable.Contains(n)) is { } unknown)
+                errors.Add(new(at + "/template", "not-exposed", "Def_Err_NotReadable", $"'{unknown}' of the template is not a column of the rows (a field, a lookup column or a count)."));
+        }
+        foreach (var (c, at) in List("computed"))
+        {
+            New(c, at);
+            if (c["gate"] is not null)
+                errors.Add(new(at + "/gate", "not-available", "Def_Err_Type", "A gate column needs the named row gates of a model, which this engine does not have yet; use an expression."));
+            else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Add(new(at + "/expression", "required", "Def_Err_Required", "A computed column has an expression over row and user."));
+            else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
+            if (c["sortable"] is { } sortable && !(sortable is JsonValue sv && sv.TryGetValue<bool>(out var sorted) && !sorted))
+                errors.Add(new(at + "/sortable", "not-exposed", "Def_Err_NotReadable", "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out)."));
+        }
+        if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
+            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach."));
+    }
+
+    /// <summary>The names of the columns the three lists add, in order.</summary>
+    public static IReadOnlyList<string> Added(JsonObject? parameters)
+        => new[] { "counts", "labels", "computed" }.SelectMany(k => (parameters?[k] as JsonArray ?? []).OfType<JsonObject>()).Select(o => EntityJson.Str(o["name"])).OfType<string>().ToList();
+
+    /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this record type, and the named fields are its fields.</summary>
+    public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordType parent, IReadOnlyDictionary<string, RecordType> types)
+    {
+        foreach (var c in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var at = $"{what}: the count '{EntityJson.Str(c["name"])}'";
+            if (!types.TryGetValue(EntityJson.Str(c["recordType"]) ?? "", out var child)) { yield return $"{at}: the record type '{EntityJson.Str(c["recordType"])}' does not exist."; continue; }
+            if (child.Field(EntityJson.Str(c["parent"])) is not { Type: "lookup" } lookup || lookup.Target != parent.Key) yield return $"{at}: '{EntityJson.Str(c["parent"])}' is not a lookup of {child.Key} to {parent.Key}.";
+            var measure = EntityJson.Str(c["measure"]) ?? "count";
+            if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure == "sum" && totalled.Type is not ("number" or "decimal")))
+                yield return $"{at}: '{field}' is not a {(measure == "sum" ? "number or decimal " : "")}field of {child.Key}.";
+            if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
+            foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
+        }
+    }
+
+    /// <summary>
+    /// The one read of a count for the parents <paramref name="ids"/>: a row per parent that has child rows (<c>k</c> the parent id, <c>v</c> the value), under the fixed where and the row access of the
+    /// child. The values go into <paramref name="parameters"/>.
+    /// </summary>
+    public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters,
+        IReadOnlyDictionary<string, RecordType>? targets = null)
+    {
+        var filter = new RecordFilter(child, parameters) { Targets = targets };
+        RecordRowAccess.Apply(filter, child, roles, userName);
+        filter.Fixed(count["where"] as JsonObject, userName);
+        var parent = RecordSql.Column(child, EntityJson.Str(count["parent"])!);
+        filter.Add($"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
+        var column = EntityJson.Str(count["field"]) is { } field ? RecordSql.Column(child, field) : null;
+        var measure = EntityJson.Str(count["measure"]) ?? "count";
+        if (measure == "latest")   // the field of the newest child row by order, then by id (as the stored rollup)
+        {
+            var order = EntityJson.Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
+            return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{RecordSql.Sys(child, "id")} DESC) AS [n] FROM {RecordSql.Quoted(child.Key)}{filter.Sql}) x WHERE x.[n] = 1;";
+        }
+        var aggregate = measure switch { "count" => "COUNT(*)", "sum" => $"COALESCE(SUM({column}), 0)", "min" => $"MIN({column})", _ => $"MAX({column})" };
+        return $"SELECT {parent} AS [k], {aggregate} AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
+    }
+
+    /// <summary>Writes a count into the rows: the value read for the row's id, else 0 for a count or a sum and nothing for the others; <paramref name="values"/> null (the reader may not read the child) gives 0 for a count and nothing else.</summary>
+    public static void FillCount(IReadOnlyList<Dictionary<string, object?>> rows, string name, string measure, IReadOnlyDictionary<int, object?>? values)
+    {
+        foreach (var row in rows)
+            row[name] = values is not null && RecordLookups.Id(row.GetValueOrDefault("id")) is { } id && values.TryGetValue(id, out var value) ? value
+                : measure == "count" || measure == "sum" && values is not null ? 0 : null;
+    }
+
+    /// <summary>Writes the composed text columns into the rows (an empty text reads as nothing).</summary>
+    public static void FillLabels(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? labels)
+    {
+        foreach (var l in (labels ?? []).OfType<JsonObject>())
+            if (EntityJson.Str(l["name"]) is { } name && EntityJson.Str(l["template"]) is { } template)
+                foreach (var row in rows) row[name] = RecordLookups.Compose(template, n => row.GetValueOrDefault(n));
+    }
+
+    /// <summary>
+    /// Writes the computed columns into the rows, in order (a later one may read an earlier one). <paramref name="user"/> is the <c>user</c> root, <paramref name="permissions"/> the permissions
+    /// the caller resolved for the names the expressions ask. An expression that does not compile or fails on a row leaves the cell empty.
+    /// </summary>
+    public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user, IReadOnlyCollection<string> permissions, DateTime now)
+    {
+        foreach (var c in (computed ?? []).OfType<JsonObject>())
+        {
+            if (EntityJson.Str(c["name"]) is not { } name) continue;
+            var compiled = ExpressionCompiler.TryCompile(EntityJson.Str(c["expression"]) ?? "", out var e, out _, Roots) ? e : null;
+            foreach (var row in rows)
+            {
+                object? value = null;
+                if (compiled is not null)
+                    try
+                    {
+                        value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?>(row, StringComparer.Ordinal), ["user"] = user }, now) { Permissions = permissions }) switch
+                        {
+                            double n when double.IsFinite(n) => n == Math.Floor(n) && Math.Abs(n) < 1e15 ? (object)(long)n : Math.Round((decimal)n, 6),
+                            bool b => b,
+                            string t => t,
+                            _ => null,
+                        };
+                    }
+                    catch (ExpressionException) { value = null; }
+                    catch (OverflowException) { value = null; }
+                row[name] = value;
+            }
+        }
+    }
+
+    /// <summary>The cap of a source (<c>limit</c>), or null.</summary>
+    public static int? Limit(string? limit) => int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : null;
+
+    /// <summary>
+    /// The FROM of a capped read: the first <paramref name="cap"/> rows under the fixed conditions (<paramref name="fixedSql"/>: row access and the fixed where) in the default order, as a
+    /// table of the same name parts, so the user's filters, search, sort and paging (<paramref name="userSql"/>) work within them.
+    /// </summary>
+    public static string CappedFrom(RecordType type, int cap, string fixedSql, string defaultOrder, string userSql)
+        => $" FROM (SELECT TOP ({cap.ToString(CultureInfo.InvariantCulture)}) * FROM {RecordSql.Quoted(type.Key)}{fixedSql} ORDER BY {defaultOrder}) AS [capped]{userSql}";
+
+    /// <summary>Adds the counts, labels and computed columns of the request to the rows of the page.</summary>
+    internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> parameters,
+        IReadOnlyCollection<string> roles, string? userName, Func<string, string?> parameter, CancellationToken ct)
+    {
+        JsonArray? List(string key) => parameters.GetValueOrDefault(key) is { } json ? JsonNode.Parse(json) as JsonArray : null;
+        var counts = List("counts"); var labels = List("labels"); var computed = List("computed");
+        if (rows.Count == 0 || counts is null && labels is null && computed is null) return;
+
+        var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().Distinct().ToList();
+        foreach (var c in (counts ?? []).OfType<JsonObject>())
+        {
+            var name = EntityJson.Str(c["name"])!;
+            var measure = EntityJson.Str(c["measure"]) ?? "count";
+            var child = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(c["recordType"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
+            Dictionary<int, object?>? values = null;
+            // the child's own read right, row grant and field rights: a reader without them sees no total of it
+            if (await RecordAccess.CanReadAsync(services, child, roles, ct) && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false))
+            {
+                child = await RecordRowAccess.BindAsync(services, child, roles, ct);
+                values = [];
+                if (ids.Count > 0 && RecordRowAccess.Reaches(child, roles))
+                {
+                    // the where of a count is bound as the where of the source (param:name from the request; a missing required one reads no row)
+                    var probe = new RecordFilter(child, []);
+                    var where = await RecordWhere.PrepareAsync(services, probe, child, c["where"] as JsonObject, parameter, ct);
+                    if (probe.Sql.Length == 0)
+                    {
+                        var bound = new JsonObject(c.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = where?.DeepClone() };
+                        var p = new List<object?>();
+                        foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, ids, roles, userName, p, probe.Targets), p, ["k", "v"], ct))
+                            if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(found["v"]);
+                    }
+                }
+            }
+            FillCount(rows, name, measure, values);
+        }
+        FillLabels(rows, labels);
+        if (computed is null) return;
+        var expressions = computed.OfType<JsonObject>().Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
+        var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
+        var permissions = new List<string>();
+        foreach (var permission in asked) if (await access!.CanOpenAsync(permission, roles, ct)) permissions.Add(permission);
+        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now);
+    }
+
+    /// <summary>The <c>user</c> root of a computed column: name and roles, and the user's id, employee, department and discipline when an expression names one of them (one read).</summary>
+    internal static async Task<Dictionary<string, object?>> UserAsync(PEMSDbContext db, string? userName, IReadOnlyCollection<string> roles, IReadOnlyList<string> expressions, CancellationToken ct)
+    {
+        var user = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = userName, ["roles"] = roles.ToList(), ["id"] = null, ["employee"] = null, ["department"] = null, ["discipline"] = null };
+        if (userName is null || !expressions.Any(x => x.Contains("user.id", StringComparison.Ordinal) || x.Contains("employee", StringComparison.Ordinal) || x.Contains("department", StringComparison.Ordinal) || x.Contains("discipline", StringComparison.Ordinal)))
+            return user;
+        var found = await RecordDb.RowsAsync(db, "SELECT TOP (1) u.[Id], u.[EmployeeId], e.[DepartmentId], e.[DisciplineId] FROM [AspNetUsers] u LEFT JOIN [Employees] e ON e.[EmployeeId] = u.[EmployeeId] WHERE u.[UserName] = @p0;",
+            [userName], ["id", "employee", "department", "discipline"], ct);
+        if (found.Count == 1) foreach (var (k, v) in found[0]) user[k] = RecordValues.Shown(v);
+        return user;
+    }
+}
