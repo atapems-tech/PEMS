@@ -322,7 +322,8 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
+        // SCRUM-1250 (E5): a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
+        if (await FlowUser.DeniedAsync(db, p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a changed owner the user may edit

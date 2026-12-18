@@ -49,6 +49,12 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
 /// <summary>SCRUM-1304 (E1-B11): a status's parallel vote: participants (roles, a field of user names, or a function), strategy (all, any, minimum), and the steps the votes take.</summary>
 public sealed record FlowVote(string Strategy, int? Minimum, string Approve, string Reject, IReadOnlyList<string> Roles, string? Field, string? Function)
 {
+    /// <summary>SCRUM-1250 (MOC fix round): <c>perRole</c>: a user who holds several participant roles casts one vote for each (the old parallel stage's line per role), not one in all.</summary>
+    public bool PerRole { get; init; }
+
+    /// <summary>SCRUM-1250 (MOC fix round): <c>eachVote</c>: the effects of the approve or reject step run with every vote cast for it (as the old services wrote on each click), not once when decided.</summary>
+    public bool EachVote { get; init; }
+
     /// <summary>The old ApprovalStrategy of <see cref="Strategy"/>.</summary>
     public string OldStrategy => Strategy switch
     {
@@ -131,11 +137,20 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1304 (E1-B11): the approve or reject step of a vote status it leaves: a participant taking it casts that vote, and the votes take it.</summary>
     public bool ByVote { get; init; }
 
+    /// <summary>SCRUM-1250 (MOC fix round): a vote step whose vote is <see cref="FlowVote.PerRole"/>.</summary>
+    public bool PerRoleVote { get; init; }
+
     /// <summary>
     /// SCRUM-1323 (G-2LEG, one flow from two old lifecycles): <c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its
     /// Start row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance) may; null for every record.
     /// </summary>
     public string? Lifecycle { get; init; }
+
+    /// <summary>
+    /// SCRUM-1250 (E4): <c>"inbox": false</c> keeps the step out of My Work (<see cref="ModelInbox"/>): a record whose only steps for the user are such steps is no row of their inbox, as the old
+    /// engine listed no stage whose candidates it could not resolve ahead (a dynamic role). The step is still offered on the record and taken as any other.
+    /// </summary>
+    public bool Inbox { get; init; } = true;
 
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
@@ -169,6 +184,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 Vote = s["vote"] is JsonObject voting && KindChecks.Str(voting["approve"]) is { } approve && KindChecks.Str(voting["reject"]) is { } reject
                     ? new FlowVote(KindChecks.Str(voting["strategy"]) ?? "all", voting["minimum"] is JsonValue least && least.TryGetValue<int>(out var minimum) ? (int?)minimum : null, approve, reject,
                         Names(voting["participants"]?["roles"]), KindChecks.Str(voting["participants"]?["field"]), KindChecks.Str(voting["participants"]?["function"]))
+                    { PerRole = Flag(voting["perRole"]), EachVote = Flag(voting["eachVote"]) }
                     : null,
                 Actors = (s["responsible"] is JsonArray list ? list.OfType<JsonObject>() : s["responsible"] is JsonObject one ? new[] { one } : Array.Empty<JsonObject>())
                     .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", r["level"] is JsonValue lv && lv.TryGetValue<int>(out var level) ? (int?)level : null, KindChecks.Str(r["field"]),
@@ -196,8 +212,10 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             {
                 ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
                 ByVote = from.Any(f => statuses.Any(x => x.Slug == f && x.Vote is { } vote && (vote.Approve == slug || vote.Reject == slug))),
+                PerRoleVote = from.Any(f => statuses.Any(x => x.Slug == f && x.Vote is { PerRole: true } vote && (vote.Approve == slug || vote.Reject == slug))),
                 RequirePermission = Flag(t["requirePermission"]),
                 Lifecycle = KindChecks.Str(t["lifecycle"]),   // SCRUM-1323 (G-2LEG)
+                Inbox = t["inbox"] is not JsonValue inboxFlag || !inboxFlag.TryGetValue<bool>(out var listedInInbox) || listedInInbox,   // SCRUM-1250 (E4)
                 Guards = RecordRules.Parse(t["guards"]) ?? [],
                 CheckFunction = KindChecks.Str(t["check"]),
             });
@@ -273,8 +291,19 @@ public static class ModelFlows
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 
-    public const int MaxComment = 2000;
+    public const int MaxComment = 4000;   // SCRUM-1250 (E4): the old engine's comment length
     public const int MaxNotified = 200;
+
+    /// <summary>SCRUM-1250 (E4): the most transitions one posted list (<c>a,b,c</c>) names.</summary>
+    public const int MaxListed = 30;
+
+    /// <summary>SCRUM-1250 (E4): the transitions a posted value names, in order: one slug, or a comma list (trimmed, empty and repeated names dropped, at most <see cref="MaxListed"/>).</summary>
+    public static IReadOnlyList<string> Listed(string? posted)
+    {
+        if (string.IsNullOrWhiteSpace(posted)) return [];
+        if (!posted.Contains(',')) return [posted.Trim()];
+        return posted.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).Take(MaxListed).ToList();
+    }
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
@@ -349,7 +378,9 @@ public static class ModelFlows
         {
             // SCRUM-1304 (E1-B10): the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false (WorkflowRuntimeService.cs:523-524)
             if (status.Actors.Count == 0) return new(FlowResolutionKind.Failed, PEMS.Application.ActorResolution.ActorResolutionStates.NoConfiguration, []);
-            if (ModelFlowActors.Pick(status.Actors, row, invocation.UserName, invocation.Roles) is not { } owner)
+            // SCRUM-1250 (E5): a when may read user.employee and user.discipline (read only when one names them)
+            var whenUser = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, status.Actors.Select(a => a.When), ct);
+            if (ModelFlowActors.Pick(status.Actors, row, invocation.UserName, invocation.Roles, whenUser) is not { } owner)
                 return new(FlowResolutionKind.Skipped, "EntryCondition", [], "EntryCondition", null, status.Actors[0].Skip);
             if (owner.Kind == SlugWorkflowShape.FunctionKind) return await FunctionAsync(status, owner, ct);
             // no resolver configured: fail closed, as the old engine (WorkflowRuntimeService.cs:513)
@@ -424,8 +455,7 @@ public static class ModelFlows
             return Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد.");
         // SCRUM-1304: on a responsible status only its candidates act (CheckAsync); the permission is checked there only when the step asks for it (the old RequiredPermission)
         if (transition.FromResponsible && !transition.RequirePermission) return null;
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
+        if (!await RecordAccess.CanWriteAsync(services, type, ModelOpenAccess.StepPermission(type, transition.Slug, transition.RequirePermission), roles, ct))   // SCRUM-1250 (E6): none when everyone takes steps
             return Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
         return null;
     }
@@ -454,7 +484,10 @@ public static class ModelFlows
             if (transition.FromResponsible && ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) is { } candidate) return candidate;
             if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
         }
-        if (transition.Condition is { Length: > 0 } condition && Unmet(condition, row, roles, userName) is { } unmet) return unmet;
+        // SCRUM-1250 (E5): the condition reads user.employee and user.discipline too (read only when it names them)
+        if (transition.Condition is { Length: > 0 } condition
+            && Unmet(condition, row, FlowUser.Needs(condition) ? await FlowUser.OfAsync(services.GetRequiredService<PEMSDbContext>(), userName, roles, ct, parties?.Actor) : FlowUser.Of(userName, roles)) is { } unmet)
+            return unmet;
         // SCRUM-1304 (E1-B5): the guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); one that holds refuses the step with its message
         if (transition.Guards.Count > 0
             && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(), type with { Rules = transition.Guards }, row, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, ct) is { } guard)
@@ -508,18 +541,18 @@ public static class ModelFlows
         if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id || ModelFlow.StatusField(type) is not { } field || row.GetValueOrDefault(field.Name) is not string status)
             return new(false, false, ModelFlowActors.NoVote);
         var slots = await ModelFlowActors.SlotsAsync(db, type, id, status, ct);
-        return ModelFlowActors.Slot(slots, userName, roles, await ModelFlowActors.EmployeeOfAsync(db, userName, ct)) is null ? new(false, false, ModelFlowActors.NoVote) : FlowCheck.Yes;
+        return ModelFlowActors.Slot(slots, userName, roles, await ModelFlowActors.EmployeeOfAsync(db, userName, ct), transition.PerRoleVote) is null ? new(false, false, ModelFlowActors.NoVote) : FlowCheck.Yes;
     }
 
     /// <summary>The refusal of a transition's condition over record and user, or null when it holds.</summary>
-    private static FlowCheck? Unmet(string condition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, string? userName)
+    private static FlowCheck? Unmet(string condition, IReadOnlyDictionary<string, object?> row, FlowUser user)
     {
         try
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-                ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+                ["user"] = user.Root(),
             }, DateTime.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
                 ? null
@@ -531,8 +564,13 @@ public static class ModelFlows
     /// <summary>
     /// Takes the transition <paramref name="transitionSlug"/> on the record <paramref name="id"/>: the checks, then in one transaction (the running one, else its own) the status move, the effects in
     /// their order and the history row. Returns the new status as <c>status</c> and the record as <c>id</c>.
+    /// SCRUM-1250 (E4): <paramref name="transitionSlug"/> may be a list (<c>a,b,c</c>, at most <see cref="MaxListed"/>): the first that leaves the current status and that the user may take now (the
+    /// same <see cref="CheckAsync"/>) is taken; when none may, the reason of the first one offered (its condition, guard or check), else the old engine's refusal
+    /// (<see cref="ModelFlowActors.NotACandidate"/>). <paramref name="deny"/> are the action's deny rules (<c>[{ when, message }]</c> over <c>row</c>, <c>values</c> and <c>user</c>), checked on
+    /// the record as it is shown before a step is chosen; the first that holds refuses with its message.
     /// </summary>
-    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordType type, int id, string? transitionSlug, string? comment, ActionInvocation invocation, CancellationToken ct)
+    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordType type, int id, string? transitionSlug, string? comment, ActionInvocation invocation, CancellationToken ct,
+        JsonNode? deny = null)
     {
         var flow = await ForAsync(services, type, ct);
         var field = ModelFlow.StatusField(type);
@@ -544,22 +582,41 @@ public static class ModelFlows
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         var stored = row.GetValueOrDefault(field.Name) as string;
         var current = flow.Current(stored);
-        if (flow.Leaving(current, transitionSlug) is not { } transition)
-            return ActionOutcome.Refused(Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
+        // SCRUM-1250 (E4): the action's deny rules over the record as shown, first
+        if (deny is not null
+            && await FlowUser.DeniedAsync(db, deny, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied)
+            return ActionOutcome.Refused(denied);
+        var listed = Listed(transitionSlug);
         // SCRUM-1287: the actor's employee goes on the history row; the initiator is read only for a step with separation of duties
-        var actor = await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct);
-        // SCRUM-1304: the initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves one
-        var initiator = ModelFlowActors.Needs(transition) || flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
-        var parties = new FlowParties(actor, initiator) { Task = transition.FromResponsible ? await ModelFlowActors.OpenTaskAsync(db, type, id, ct) : null };
-        var check = await CheckAsync(services, type, transition, row, invocation.Roles, invocation.UserName, ct, parties);
-        if (!check.Allowed) return ActionOutcome.Refused(check.Reason ?? Msg("You may not take this step.", "اجازه‌ی این گام را ندارید."));
+        int? actor = null, initiator = null;
+        FlowTransition? transition = null;
+        TranslatableText? firstReason = null;
+        var actorRead = false;
+        foreach (var name in listed)
+        {
+            if (flow.Leaving(current, name) is not { } candidate) continue;
+            if (!actorRead) { actor = await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct); actorRead = true; }
+            // SCRUM-1304: the initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves one
+            var candidateInitiator = ModelFlowActors.Needs(candidate) || flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
+            var parties = new FlowParties(actor, candidateInitiator) { Task = candidate.FromResponsible ? await ModelFlowActors.OpenTaskAsync(db, type, id, ct) : null };
+            var check = await CheckAsync(services, type, candidate, row, invocation.Roles, invocation.UserName, ct, parties);
+            if (check.Allowed) { transition = candidate; initiator = candidateInitiator; break; }
+            var reason = check.Reason ?? Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
+            if (listed.Count == 1) return ActionOutcome.Refused(reason);
+            if (check.Offered) firstReason ??= reason;
+        }
+        if (transition is null)
+            return listed.Count <= 1
+                ? ActionOutcome.Refused(Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست."))
+                : ActionOutcome.Refused(firstReason ?? ModelFlowActors.NotACandidate);
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > MaxComment }) return ActionOutcome.Refused("comment", Msg($"The comment has at most {MaxComment} characters.", $"توضیح حداکثر {MaxComment} نویسه است."));
 
         // a refusal is not committed: the whole step is undone
-        return await RecordTransaction.RunAsync(db, () => transition.ByVote && flow.Status(current)?.Vote is { } vote
-            ? VoteAsync(services, db, flow, type, id, row, field, stored, current, transition, vote, comment, actor, initiator, invocation, ct)
-            : TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, comment, actor, initiator, invocation, ct), ct);
+        FlowTransition step = transition;
+        return await RecordTransaction.RunAsync(db, () => step.ByVote && flow.Status(current)?.Vote is { } vote
+            ? VoteAsync(services, db, flow, type, id, row, field, stored, current, step, vote, comment, actor, initiator, invocation, ct)
+            : TakeAsync(services, db, flow, type, id, row, field, stored, current, step, comment, actor, initiator, invocation, ct), ct);
     }
 
     /// <summary>
@@ -588,13 +645,16 @@ public static class ModelFlows
         string? stored, string? current, FlowTransition transition, FlowVote vote, string? comment, int? actor, int? initiator, ActionInvocation invocation, CancellationToken ct)
     {
         var slots = await ModelFlowActors.SlotsAsync(db, type, id, current ?? "", ct);
-        if (ModelFlowActors.Slot(slots, invocation.UserName, invocation.Roles, actor) is not { } slot) return ActionOutcome.Refused(ModelFlowActors.NoVote);
+        if (ModelFlowActors.Slot(slots, invocation.UserName, invocation.Roles, actor, vote.PerRole) is not { } slot) return ActionOutcome.Refused(ModelFlowActors.NoVote);
         var decision = transition.Slug == vote.Approve ? "Approve" : "Reject";
         if (await RecordDb.ExecuteAsync(db, ModelFlowActors.VoteCast, [slot.Id, decision, comment, invocation.UserName], ct) == 0) return ActionOutcome.Refused(ModelFlowActors.NoVote);
+        if (vote.EachVote)   // SCRUM-1250 (MOC fix round): the step's effects with this vote (the deciding vote does not run them twice)
+            foreach (var effect in transition.Effects)
+                if (await RunEffectAsync(services, db, type, id, row, field, transition, current, effect, invocation, ct) is { } refused) return refused;
         var next = ModelFlowActors.Next(vote, await ModelFlowActors.SlotsAsync(db, type, id, current ?? "", ct));
         if (next is null || flow.Leaving(current, next) is not { } decided)
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = stored });
-        return await TakeAsync(services, db, flow, type, id, row, field, stored, current, decided, comment, actor, initiator, invocation, ct);
+        return await TakeAsync(services, db, flow, type, id, row, field, stored, current, decided, comment, actor, initiator, invocation, ct, effects: !(vote.EachVote && decided.Slug == transition.Slug));
     }
 
     /// <summary>
@@ -602,7 +662,7 @@ public static class ModelFlows
     /// leaves the transaction for the caller to undo.
     /// </summary>
     private static async Task<ActionOutcome> TakeAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id, Dictionary<string, object?> row, RecordField field,
-        string? stored, string? current, FlowTransition transition, string? comment, int? actor, int? initiator, ActionInvocation invocation, CancellationToken ct)
+        string? stored, string? current, FlowTransition transition, string? comment, int? actor, int? initiator, ActionInvocation invocation, CancellationToken ct, bool effects = true)
     {
         // the move, only from the status that was read (a second click or another user in between changes nothing)
         // SCRUM-1323 (G-WA): the status column as the table stores it (an adopted entity's own values), and only the stamp columns the table has
@@ -618,7 +678,7 @@ public static class ModelFlows
         // SCRUM-1304 (E1-B4): the computed fields and the parents' rollups follow the move (RecordWrites, no save rule, as a move never ran them)
         if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
 
-        foreach (var effect in transition.Effects)
+        foreach (var effect in effects ? transition.Effects : Array.Empty<FlowEffect>())
             if (await RunEffectAsync(services, db, type, id, row, field, transition, current, effect, invocation, ct) is { } refused) return refused;   // the transaction is undone (own is disposed uncommitted)
 
         var role = transition.Roles.FirstOrDefault(r => invocation.Roles.Contains(r, StringComparer.OrdinalIgnoreCase));
@@ -627,6 +687,14 @@ public static class ModelFlows
         if (await EnterAsync(services, db, flow, type, row, current, transition.To, initiator, invocation, ct) is { } unentered) return unentered;
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = row.GetValueOrDefault(field.Name) as string ?? transition.To });
     }
+
+    /// <summary>SCRUM-1250 (E5): the value of a set-field effect on a number or lookup field that stores the actor's employee id.</summary>
+    public const string ActorEmployee = "employee";
+
+    /// <summary>SCRUM-1250 (E5): the user the expressions of an effect (values, set) read: with the employee and discipline when one of them names them.</summary>
+    private static Task<FlowUser> EffectUserAsync(PEMSDbContext db, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
+        => FlowUser.ForAsync(db, invocation.UserName, invocation.Roles,
+            new[] { effect.Values, effect.Set }.OfType<JsonObject>().SelectMany(o => o.Select(p => KindChecks.Str(p.Value))), ct);
 
     /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction (SCRUM-1304 B7: a call gets the move's services, which its tests show).</summary>
     public static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
@@ -639,6 +707,9 @@ public static class ModelFlows
                 // a field of the model (never the status, which is the transition's); "now" for a date, "user" for a user field; no value clears it
                 if (type.Field(effect.Field) is not { } field || field.Name == statusField.Name || field.Rollup is not null) return NotSetUp();
                 var text = effect.Value is null ? null : KindChecks.Str(effect.Value) ?? effect.Value.ToJsonString();
+                // SCRUM-1250 (E5): "employee" for a number or lookup field is the actor's employee id (none clears it, as the old services stored a missing actor)
+                if (text == ActorEmployee && field.Type is "number" or "lookup")
+                    text = (await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct))?.ToString(CultureInfo.InvariantCulture);
                 text = (text, field.Type) switch
                 {
                     ("now", "date" or "datetime") => "$now",
@@ -684,7 +755,7 @@ public static class ModelFlows
         ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
-        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles);
+        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct));
         if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
         return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
     }
@@ -705,11 +776,11 @@ public static class ModelFlows
     /// when a value of <c>set</c> cannot be worked out or does not fit. Pure.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) CloneOf(RecordType type, int id, IReadOnlyDictionary<string, object?> source, FlowEffect effect, string? userName,
-        IReadOnlyCollection<string> roles)
+        IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
         var row = Copied(type, source);
         if (effect.Link is { } link) row[link] = id;
-        return Worked(effect.Set, source, type, row, userName, roles) is { } problem ? (null, problem) : (row, null);
+        return Worked(effect.Set, source, type, row, userName, roles, user) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>
@@ -719,7 +790,7 @@ public static class ModelFlows
     private static async Task<ActionOutcome?> CloneRecordAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> row, FlowEffect effect,
         ActionInvocation invocation, CancellationToken ct)
     {
-        var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles);
+        var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct));
         if (copy is null) return ActionOutcome.Refused(problem!);
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
@@ -792,7 +863,7 @@ public static class ModelFlows
             }
             if (await RecordFields.RowAsync(db, target, matched, ct) is not { } current) continue;
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles) is { } problem) return ActionOutcome.Refused(problem);
+            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct)) is { } problem) return ActionOutcome.Refused(problem);
             if (await RecordWrites.UpdateAsync(services, db, target, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
         }
         return null;
@@ -803,13 +874,13 @@ public static class ModelFlows
     /// the reason when one cannot be worked out or does not fit its field, null when all fit.
     /// </summary>
     internal static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into, string? userName,
-        IReadOnlyCollection<string> roles)
+        IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
         if (values is null) return null;
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+            ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5): one user root for every flow expression
         }, DateTime.Now);
         foreach (var (slug, node) in values)
         {
@@ -831,7 +902,7 @@ public static class ModelFlows
     /// worked out or does not fit its field. Pure, so it is tested without a database.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect,
-        string? userName, IReadOnlyCollection<string> roles)
+        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in target.Fields.Where(f => f.Default is not null))
@@ -842,7 +913,7 @@ public static class ModelFlows
         var back = effect.Field is not null ? target.Field(effect.Field) : target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == type.Key);
         if (effect.Field is not null && back is not { Type: "lookup" }) return (null, null);
         if (back is not null) row[back.Name] = id;
-        return Worked(effect.Values, record, target, row, userName, roles) is { } problem ? (null, problem) : (row, null);
+        return Worked(effect.Values, record, target, row, userName, roles, user) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>
@@ -879,16 +950,20 @@ public static class ModelFlows
 /// SCRUM-1264: <c>workflow.transition</c> takes a transition of a model's workflow. Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c> (or <c>instanceId</c>, as the
 /// <c>workflow-action-bar</c> posts it), <c>transition</c> (or <c>actionType</c>), <c>comment</c>. The checks and the move are <see cref="ModelFlows.MoveAsync"/>. Derived for every model with a workflow
 /// as the action <c>m.x.transition</c>; the API posts it as <c>POST /api/m/x/{id}/{transition}</c>.
+/// SCRUM-1250 (E4): <c>transition</c> may be a comma list, of which the first the user may take now is taken (<see cref="ModelFlows.MoveAsync"/>); the parameter <c>deny</c>
+/// (<c>[{ "when": "row.status == 'closed'", "message": { "en", "fa" } }]</c>, over <c>row</c>, <c>values</c> and <c>user</c> with <c>user.employee</c> and <c>user.discipline</c>) refuses
+/// before a step is chosen, with its own message.
 /// </summary>
 public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>
     /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is named (the run refuses that
-    /// for another reason).
+    /// for another reason). SCRUM-1250 (E4): true for a list too: the run checks each listed step with the same check, and refuses one the user may take none of with the old engine's text.
     /// </summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var slug = (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } t ? t : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
+        if (ModelFlows.Listed(slug).Count > 1) return true;
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
         if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
@@ -903,7 +978,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     {
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
             return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the action runs.")];
-        return [];
+        return EntityJson.CheckDeny(parameters?["deny"]);   // SCRUM-1250 (E4)
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -915,7 +990,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
         if (type is not { IsModel: true }) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
-        return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct);
+        return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct, invocation.Parameters?["deny"]);
     }
 }
 

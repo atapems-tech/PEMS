@@ -542,7 +542,6 @@ builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspa
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DocumentRevisionSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.TechnicalQuerySearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.PartCatalogueRequestSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.MOCSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.SparePartSearchProvider>();
 
 // طبق فاز F: Abstraction کاربر جاری برای Providerهایی که نیاز به فیلتر بر اساس کاربر
@@ -898,9 +897,6 @@ using (var scope = app.Services.CreateScope())
 
     // فاز ۱ نقشه‌راه معماری: TQ/TSR/RFI مستقل
     await PEMS.Persistence.Seed.TechnicalQueryWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // فاز ۲ نقشه‌راه معماری: MOC مستقل
-    await PEMS.Persistence.Seed.MOCWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
     // بازنگری CMMS: نقش‌های پیش‌فرض تعمیرونگهداری
     await PEMS.Persistence.Seed.MaintenanceRoleSeeder.SeedAsync(scope.ServiceProvider);

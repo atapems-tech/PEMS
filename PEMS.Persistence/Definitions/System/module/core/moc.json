@@ -2,18 +2,85 @@
   "kind": "module",
   "key": "moc",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Management of change",
     "fa": "مدیریت تغییر"
   },
   "description": {
-    "en": "The definitions of management of change, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مدیریت تغییر، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "fa": "مدیریت تغییر: مدل moc.change با صفحه‌ها، فرم‌ها و دستورها، گردش‌کار آن، و نشانی‌های قدیمی که به صفحه‌های تازه می‌رسند.",
+    "en": "Management of change: the model moc.change with its pages, forms and commands, its workflow, and the old addresses that lead to the new pages."
   },
   "payload": {
     "module": {
       "slug": "moc"
+    },
+    "contents": {
+      "models": [
+        "moc.change"
+      ],
+      "flows": [
+        "moc.change"
+      ]
+    },
+    "routes": {
+      "moc-old-addresses": {
+        "version": 1,
+        "title": {
+          "fa": "نشانی‌های قدیمی MOC",
+          "en": "Old MOC addresses"
+        },
+        "description": {
+          "fa": "نشانی‌های صفحه‌ها و فرم‌های قدیمی MOC، هر کدام به صفحه‌ی خود در مدل moc.change.",
+          "en": "The addresses of the old MOC pages and forms, each sent to its page of the model moc.change."
+        },
+        "payload": {
+          "routes": [
+            {
+              "pattern": "MOC",
+              "target": "/moc/change"
+            },
+            {
+              "pattern": "MOC/Index",
+              "target": "/moc/change"
+            },
+            {
+              "pattern": "MOC/Raise",
+              "target": "/moc/change/new"
+            },
+            {
+              "pattern": "MOC/Details/{id}",
+              "target": "/moc/change/{id}"
+            },
+            {
+              "pattern": "mocs",
+              "target": "/moc/change"
+            },
+            {
+              "pattern": "moc-details",
+              "target": "/moc/change/{id}",
+              "fromQuery": [
+                "id"
+              ]
+            },
+            {
+              "pattern": "p/mocs",
+              "target": "/moc/change"
+            },
+            {
+              "pattern": "p/moc-details",
+              "target": "/moc/change/{id}",
+              "fromQuery": [
+                "id"
+              ]
+            },
+            {
+              "pattern": "f/moc-raise",
+              "target": "/moc/change/new"
+            }
+          ]
+        }
+      }
     }
   }
 }

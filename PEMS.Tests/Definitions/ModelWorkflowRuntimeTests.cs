@@ -136,6 +136,21 @@ public sealed class ModelWorkflowRuntimeTests
     }
 
     [Fact]
+    public async Task SCRUM_1250_derivedOff_transition_serves_no_derived_step_action_so_the_flow_moves_only_through_the_models_own_actions()
+    {
+        var off = new PublishedDefinition("model", "desk.ticket", "core", 2, ModelPayload.Replace("{ \"fields\": [", "{ \"derivedOff\": [\"transition\"], \"fields\": [", StringComparison.Ordinal), "h2",
+            """{ "fa": "تیکت", "en": "Ticket" }""");
+        var store = new DerivedModelStore(new Store(off, new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")));
+
+        Assert.DoesNotContain(new ModelDefinitionKind().Validate(off.PayloadJson, new DefinitionLimits()), e => e.Pointer == "/derivedOff");
+        Assert.Null(await store.GetPublishedAsync("action", "desk.ticket.transition"));
+        Assert.NotNull(await store.GetPublishedAsync("data-source", "desk.ticket.workflow"));   // the statuses and history are still read
+        var args = JsonNode.Parse((await store.GetPublishedAsync("page", "desk.ticket._detail"))!.PayloadJson)!["args"]!;
+        Assert.NotNull(args["workflowUrl"]);
+        Assert.Null(args["workflowAction"]);
+    }
+
+    [Fact]
     public void The_platform_applier_leaves_model_workflows_to_the_model_runtime()
     {
         Assert.True(WorkflowDefinitionApplier.IsModelWorkflow(Workflow));

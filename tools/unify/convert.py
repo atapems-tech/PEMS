@@ -71,7 +71,10 @@ HEAD_MAP = {
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
-              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None)},   # SCRUM-1250 (N4)
+              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
+              "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"),   # SCRUM-1250 (E11, E6, E6c)
+              "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
+              "attachments": ("storage", "attachments")},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None)},   # SCRUM-1250 (N4): flow timers

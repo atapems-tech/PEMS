@@ -112,11 +112,11 @@ public static class ModelFlowActors
 
     /// <summary>
     /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
-    /// already voted on this entry (a participant votes once).
+    /// already voted on this entry (a participant votes once). SCRUM-1250: with <paramref name="perRole"/> a user votes once for each pending role slot it holds (the old line per role).
     /// </summary>
-    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee)
+    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false)
     {
-        if (userName is null || slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
+        if (userName is null || !perRole && slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
         return slots.FirstOrDefault(s => s.Decision == "Pending" && (
             s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
             || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)
@@ -148,12 +148,12 @@ public static class ModelFlowActors
     /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
     /// out does not hold); null when none holds.
     /// </summary>
-    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles)
+    public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+            ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5)
         }, DateTime.Now);
         foreach (var actor in actors)
         {

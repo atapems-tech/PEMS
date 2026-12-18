@@ -301,7 +301,7 @@ public static partial class RegisteredDefinitions
                   "titleKey": "MOC",
                   "icon": "bi-arrow-repeat",
                   "rule": "Always",
-                  "page": "mocs"
+                  "url": "/moc/change"
                 },
                 {
                   "key": "sec.procurement",

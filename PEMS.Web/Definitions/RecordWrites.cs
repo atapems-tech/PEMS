@@ -84,7 +84,7 @@ public static class RecordWrites
             }
             var refused = step switch
             {
-                Defaults => ApplyDefaults(type, parameters, row, userName),
+                Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null),   // SCRUM-1250 (E5)
                 InitialStatus => SetInitial(flow, type, row),
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
@@ -189,16 +189,22 @@ public static class RecordWrites
     }
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's (SCRUM-1233), then each field's.</summary>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName)
+    /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
+    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null)
     {
         foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName));
+            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName));
+            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
-            if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName));
+            if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
+
+    /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
+    public static bool AsksEmployee(RecordType type, JsonObject? parameters)
+        => (parameters?["defaults"] as JsonObject ?? []).Select(p => p.Value).Concat((type.Defaults ?? []).Select(p => p.Value)).Concat(type.Fields.Select(f => f.Default))
+            .Any(v => EntityJson.Str(v) == RecordValues.EmployeeDefault);
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
@@ -267,10 +273,12 @@ public static class RecordWrites
     {
         var map = parameters?["map"] as JsonObject ?? [];
         // a numbered field is filled by the engine at insert (SCRUM-35), so it is not required of the form (SCRUM-1017: this comment once cut the statement off)
-        var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(EntityJson.Names(parameters?["required"])).Distinct(StringComparer.Ordinal);
+        var named = EntityJson.Names(parameters?["required"]).ToHashSet(StringComparer.Ordinal);
+        var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(named).Distinct(StringComparer.Ordinal);
         foreach (var name in required)
         {
-            if (onlyMapped && !row.ContainsKey(name)) continue;
+            // SCRUM-1250: an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or not
+            if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
             return formField is null ? ActionOutcome.Refused(Msg($"'{name}' is required.", $"«{name}» الزامی است.")) : ActionOutcome.Refused(formField, Msg("This field is required.", "این فیلد الزامی است."));
@@ -403,9 +411,15 @@ public static class RecordWrites
         {
             var parts = path.Split('.');
             var lookup = type.Field(parts[0]);
-            var target = lookup?.Target is { } targetKey ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) : null;
-            var targetRow = target is not null && RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } id && RecordFields.Of(target, parts[1]) is not null ? await RecordFields.RowAsync(db, target, id, ct) : null;
-            var value = targetRow?.GetValueOrDefault(parts[1]) is { } v ? EntityJson.Show(v).Trim() : "";
+            string value;
+            if (parts[1] == RecordNumbering.IdToken && lookup?.Type == "lookup")   // SCRUM-1250 (E10): the id of the looked-up row is the lookup's own value (a model or a platform entity)
+                value = RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } ownId ? ownId.ToString(CultureInfo.InvariantCulture) : "";
+            else
+            {
+                var target = lookup?.Target is { } targetKey ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) : null;
+                var targetRow = target is not null && RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } id && RecordFields.Of(target, parts[1]) is not null ? await RecordFields.RowAsync(db, target, id, ct) : null;
+                value = targetRow?.GetValueOrDefault(parts[1]) is { } v ? EntityJson.Show(v).Trim() : "";
+            }
             if (value.Length == 0)
             {
                 var text = Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");

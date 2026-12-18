@@ -34,7 +34,7 @@ public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService 
             var result = await myWork.GetApprovalsAsync(employeeId ?? 0, roles ?? [], null, false, false, page, PageSize);
             foreach (var t in result.Page.Items)
                 rows.Add(new MyWorkRow(t.WorkflowInstanceStageId, t.Module, Module(t, fa, culture), Stage(t, fa, culture), t.IsPersonal, t.BusinessObjectId,
-                    WorkflowTaskLinks.TryGetPath(t.Module, t.BusinessObjectType, t.BusinessObjectId) ?? "", t.AssignedDate, t.DueDate, t.IsOverdue));
+                    t.RecordPath ?? WorkflowTaskLinks.TryGetPath(t.Module, t.BusinessObjectType, t.BusinessObjectId) ?? "", t.AssignedDate, t.DueDate, t.IsOverdue));   // SCRUM-1250 (T3)
             if (result.Page.Items.Count == 0 || rows.Count >= result.Page.TotalCount) break;
         }
         return rows;

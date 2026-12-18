@@ -27,7 +27,7 @@ sec.correspondence | section |  | bi-envelope-paper | CorrespondenceDocControl |
   corr.tq | link | /p/technical-queries | bi-question-circle | TQ / TSR / RFI | Always
 sec.quality | section |  | bi-patch-check | QualityControl | Module:QualityControl
   quality.qc | link | /p/qc | bi-patch-check | QC / QA | Always
-  quality.moc | link | /p/mocs | bi-arrow-repeat | MOC | Always
+  quality.moc | link | /moc/change | bi-arrow-repeat | MOC | Always
 sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports
   proc.vendors | link | /p/vendors | bi-building | Vendors | Module:ContractManagement&Perm:Vendors.View
   proc.sub.avl | subheading |  |  | Nav_Proc_Avl | Perm:Avl.View

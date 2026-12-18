@@ -44,12 +44,15 @@ public static class RecordEntityLookups
     }
 
     /// <summary>The labels of the given ids, read with the entity's own read rights; null when the user may not read the entity (the column stays empty).</summary>
-    public static async Task<Dictionary<int, object?>?> LabelsAsync(IServiceProvider scope, string entityName, string label, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, CancellationToken ct)
+    /// <param name="byModel">SCRUM-1250 (E6b): the label is the targetLabel of a model's lookup with <c>"labelWith": "model"</c> (<see cref="ModelLabelWith.Covers"/>) and the caller has checked the
+    /// model's read right: the entity's own rights are not asked for this one property.</param>
+    public static async Task<Dictionary<int, object?>?> LabelsAsync(IServiceProvider scope, string entityName, string label, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, CancellationToken ct,
+        bool byModel = false)
     {
         var catalog = scope.GetRequiredService<EntityCatalog>();
         if (Problem(catalog, entityName, label) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
         var entity = catalog.Get(entityName)!;
-        if (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, [label])) return null;   // SCRUM-1171: a read grant may cover the label
+        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, [label]))) return null;   // SCRUM-1171: a read grant may cover the label
         if (ids.Count == 0) return new Dictionary<int, object?>();
         var db = scope.GetRequiredService<PEMSDbContext>();
         var method = typeof(RecordEntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);

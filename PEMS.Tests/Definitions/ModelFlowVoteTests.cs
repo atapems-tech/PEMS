@@ -77,4 +77,20 @@ public sealed class ModelFlowVoteTests
         Assert.Equal(4, ModelFlowActors.Slot(slots, "someone", [], 7)!.Id);
         Assert.Null(ModelFlowActors.Slot(slots, "outsider", ["Docs.Civil"], 8));   // the civil vote is cast
     }
+
+    [Fact]
+    public void SCRUM_1250_perRole_lets_a_user_with_two_participant_roles_vote_once_for_each_and_eachVote_is_read()
+    {
+        var json = Workflow.Replace("\"strategy\": \"all\"", "\"strategy\": \"all\", \"perRole\": true, \"eachVote\": true", StringComparison.Ordinal);
+        Assert.Empty(Validate(json));
+        Assert.Equal((true, true), (Vote(json).PerRole, Vote(json).EachVote));
+        Assert.All(ModelFlow.Parse("docs.document", json)!.Transitions, t => Assert.True(t.PerRoleVote));
+        Assert.Equal((false, false), (Vote().PerRole, Vote().EachVote));
+        Assert.Equal("/statuses/0/vote/perRole", Assert.Single(Validate(Workflow.Replace("\"strategy\": \"all\"", "\"strategy\": \"all\", \"perRole\": \"yes\"", StringComparison.Ordinal))).Pointer);
+
+        var slots = Slots(("role:Docs.Civil", "Approve", "lead"), ("role:Docs.Mechanical", "Pending", null), ("role:Docs.Electrical", "Pending", null));
+        Assert.Equal(2, ModelFlowActors.Slot(slots, "lead", ["Docs.Civil", "Docs.Mechanical"], null, perRole: true)!.Id);   // the second role's line
+        Assert.Null(ModelFlowActors.Slot(slots, "lead", ["Docs.Civil", "Docs.Mechanical"], null));                          // one vote in all without it
+        Assert.Null(ModelFlowActors.Slot(slots, "lead", ["Docs.Civil"], null, perRole: true));                              // its only role has voted
+    }
 }

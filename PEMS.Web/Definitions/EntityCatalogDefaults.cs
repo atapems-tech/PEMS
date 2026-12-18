@@ -269,6 +269,11 @@ internal static class EntityCatalogDefaults
             "Description", "CreatedBy", "CreatedDate"))
         .Add<EquipmentCriticality>("EquipmentCriticalityId", e => e.Read("EquipmentCriticality.View").Readable("EquipmentId", "CriticalityClass", "RiskLevel", "SafetyImpact", "ProductionImpact",
             "EnvironmentImpact", "Description", "CreatedDate", "IsActive"))
+        // SCRUM-1250 (E1 of the MOC pilot): the management-of-change table, so the model moc.change can adopt it with write (ModelAdoption: one writer per table, so the catalog writes nothing
+        // here: no writable property and no create, edit or delete permission); the entity providers read it for the system administrator only
+        .Add<MOC>("MOCId", e => e.Roles(AdminRoles, null))
+        // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
+        .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
         // Robust DEC B1, meetings (SCRUM-1100): the meeting operations had no permission beyond signing in; lists, create and edit are the generic entity grid and actions, the action items stay operations (they notify the assignee)
         .Add<Meeting>("MeetingId", e => e.Readable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status", "IsActive", "CreatedDate")
             .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))

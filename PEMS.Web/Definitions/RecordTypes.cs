@@ -73,6 +73,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public string? TargetLabel { get; init; }
 
+    /// <summary>SCRUM-1250 (E6b): a model's lookup to a platform entity whose <see cref="TargetLabel"/> and choices are read with the model's read right (<c>"labelWith": "model"</c>, <see cref="ModelLabelWith"/>).</summary>
+    public bool LabelByModel { get; init; }
+
     /// <summary>
     /// SCRUM-1302 (E1-A1, "parent exists and is active"): a model lookup with <c>"requireActive": true</c> must point to a row that exists and is active when its value is set or changed
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
@@ -145,6 +148,12 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1233: the address of the list page of the record type (a path of this site, e.g. <c>/p/km-category-list</c>); null = <c>/p/{key}</c>.</summary>
     public string? ListPage { get; init; }
 
+    /// <summary>SCRUM-1250 (T3): the page a model names as its detail page (<c>detailPage</c>, a path of this site with <c>{id}</c>, e.g. <c>/p/x-details?id={id}</c>); null = <c>/m/x/{id}</c>.</summary>
+    public string? DetailPage { get; init; }
+
+    /// <summary>SCRUM-1250 (T3): the address of one record: the model's detail page with its id, else null (the caller's own address).</summary>
+    public string? DetailOf(int id) => DetailPage?.Replace(ModelAddresses.IdSlot, id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
     /// <summary>SCRUM-1233: unique rules of the record type, the shape of an action's <c>unique</c> (<c>{ fields, message, ignoreEmpty, where }</c>); every record write checks them, after the field-level unique.</summary>
     public IReadOnlyList<JsonObject>? UniqueRules { get; init; }
 
@@ -156,6 +165,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// the field slugs and the system columns the slugs <c>id</c>, <c>is-active</c>, <c>created-at</c>, <c>created-by</c>, <c>updated-at</c>, <c>updated-by</c>. Null for a record type of schema <c>mod</c>.
     /// </summary>
     public string? Module { get; init; }
+
+    /// <summary>SCRUM-1250 (E6): the verbs of a model any signed-in user may use without a permission (<see cref="ModelOpenAccess"/>); empty for a record type and most models.</summary>
+    public IReadOnlySet<string> Everyone { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
     public ModelAdoption? Adopt { get; init; }
@@ -435,6 +447,12 @@ public static class RecordNumbering
     public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
 
     private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
+
+    /// <summary>
+    /// SCRUM-1250 (E10 of the MOC pilot): the token <c>{field:x.id}</c> is the id of the row the lookup <c>x</c> points to, that is the lookup's own value, so it works for a lookup to a model
+    /// and to a platform entity alike (<c>MOC-{field:project.id}-{seq:4}</c>: a sequence per project).
+    /// </summary>
+    public const string IdToken = "id";
 
     /// <summary>SCRUM-1302 (A9): the token paths of a pattern (<c>space.key</c>), in order.</summary>
     public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? [] : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
@@ -725,6 +743,7 @@ public static class ModelRecords
                     Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
+                    LabelByModel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
                     Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
                     TreeDepth = type == "lookup" && f["tree"] is JsonValue tv && tv.TryGetValue<bool>(out var tree) && tree
                         ? (f["maxDepth"] is JsonValue dv && dv.TryGetValue<int>(out var depth) ? depth : RecordTrees.DefaultDepth) : null,   // SCRUM-1302 (A11)
@@ -748,15 +767,22 @@ public static class ModelRecords
         var read = Permission(module, model, "read");
         var write = Permission(module, model, "write");
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
-        var detail = Address(module, model) + "/{id}";
+        // SCRUM-1250 (T3): or the page the model names as its detailPage
+        var detailPage = EntityJson.Str(root["detailPage"]);
+        var detail = detailPage ?? Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
         var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
-        return new RecordType(Slug.Address(module, model), fields, titleField, read, ModelRights.Permission(module, model, ModelRights.Create, rights), ModelRights.Permission(module, model, ModelRights.Edit, rights),
+        var everyone = ModelOpenAccess.Of(root);   // SCRUM-1250 (E6): the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
+        return new RecordType(Slug.Address(module, model), fields, titleField, everyone.Contains(ModelOpenAccess.Read) ? null : read,
+            everyone.Contains(ModelOpenAccess.Create) ? null : ModelRights.Permission(module, model, ModelRights.Create, rights),
+            everyone.Contains(ModelOpenAccess.Edit) ? null : ModelRights.Permission(module, model, ModelRights.Edit, rights),
             Permission(module, model, "delete"), null, null)
         {
+            Everyone = everyone,
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
             Singleton = ModelSingletons.IsSingleton(root),   // SCRUM-1302 (A12)
+            DetailPage = detailPage,   // SCRUM-1250 (T3)
             System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (SCRUM-1292)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
@@ -813,6 +839,15 @@ public static class RecordValues
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null ? null : Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
+
+    /// <summary>SCRUM-1250 (E5): the default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
+    public const string EmployeeDefault = "$employee";
+
+    /// <summary>SCRUM-1250 (E5): <see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
+    public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
+        => EntityJson.Str(node) == EmployeeDefault
+            ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
+            : Default(field, node, userName);
 
     public static object? Shown(object? v) => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
 }

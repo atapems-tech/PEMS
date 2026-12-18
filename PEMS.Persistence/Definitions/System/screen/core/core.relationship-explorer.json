@@ -1814,7 +1814,7 @@
                       "actions": [
                         {
                           "key": "open",
-                          "url": "/MOC/Details/{id}",
+                          "url": "/moc/change/{id}",
                           "method": "get"
                         }
                       ]

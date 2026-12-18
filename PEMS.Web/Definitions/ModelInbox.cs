@@ -43,6 +43,10 @@ public static class ModelInbox
 
     /// <summary>The condition of a step over the record and the user, as the move works it out (ModelFlows.CheckAsync); a condition that cannot be worked out does not hold.</summary>
     public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, IReadOnlyCollection<string> roles, string? userName)
+        => Holds(transition, record, FlowUser.Of(userName, roles));
+
+    /// <summary>SCRUM-1250 (E5): the same with the user of <see cref="FlowUser"/> (its employee and discipline when they were read).</summary>
+    public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, FlowUser user)
     {
         if (transition.Condition is not { Length: > 0 } condition) return true;
         try
@@ -50,7 +54,7 @@ public static class ModelInbox
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-                ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
+                ["user"] = user.Root(),
             }, DateTime.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
         }
@@ -60,6 +64,7 @@ public static class ModelInbox
     /// <summary>
     /// The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take: in <paramref name="open"/> (the gate), on a
     /// responsible status a selected candidate who is not the initiator, separation of duties, then <paramref name="condition"/>. <paramref name="now"/> is the local time the due date is compared with.
+    /// SCRUM-1250 (E4): a step marked <c>"inbox": false</c> never makes a row.
     /// </summary>
     public static IReadOnlyList<MyApprovalItemDto> Items(RecordType type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
         Func<FlowTransition, IReadOnlyDictionary<string, object?>, bool> condition, string? moduleEn, string? moduleFa, DateTime now)
@@ -77,7 +82,7 @@ public static class ModelInbox
             {
                 Task = new FlowTask(row.Task, row.TaskStatus ?? status.Slug, row.EnteredAt, row.Selected && actor is { } a ? new[] { new FlowCandidate(a, true, null) } : Array.Empty<FlowCandidate>()),
             };
-            if (!flow.Leaving(status.Slug).Any(t => open.Contains(t.Slug) && MayAct(t, parties) && condition(t, row.Record))) continue;
+            if (!flow.Leaving(status.Slug).Any(t => t.Inbox && open.Contains(t.Slug) && MayAct(t, parties) && condition(t, row.Record))) continue;
             var due = ModelFlow.Due(status, [row.EnteredAt]);
             items.Add(new MyApprovalItemDto
             {
@@ -94,6 +99,7 @@ public static class ModelInbox
                 DueDate = due,
                 IsOverdue = ModelFlow.Overdue(due, now),
                 IsPersonal = status.Responsible,
+                RecordPath = type.DetailOf(id),   // SCRUM-1250 (T3): the page the model names as its detail page
             });
         }
         return items;
@@ -142,8 +148,9 @@ public static class ModelInbox
         if (starts.Length > 0) starts += ")";
 
         var names = RecordFields.All(type);
+        // SCRUM-1250: the columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*] columns, so no name is ambiguous
         var sql = $"""
-            SELECT TOP (@p2) {string.Join(", ", names.Select(n => "r." + RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
+            SELECT TOP (@p2) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
             FROM {RecordSql.Quoted(type.Key)} AS r
             CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
                 WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
@@ -186,11 +193,12 @@ public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserCont
         var store = services.GetRequiredService<IDefinitionStore>();
         var titles = new Dictionary<string, (string? En, string? Fa)>(StringComparer.Ordinal);
         var items = new List<MyApprovalItemDto>();
+        FlowUser? flowUser = null;
         foreach (var (type, flow) in flows)
         {
             RecordSql.IsModelKey(type.Key, out var module, out var model);
             var open = await ModelInbox.GateAsync(services, type, flow, roles, ct);
-            var roleStatuses = flow.Statuses.Where(s => !s.Responsible && !s.Final && !s.Retired && flow.Leaving(s.Slug).Any(t => open.Contains(t.Slug))).Select(s => s.Slug).ToList();
+            var roleStatuses = flow.Statuses.Where(s => !s.Responsible && !s.Final && !s.Retired && flow.Leaving(s.Slug).Any(t => t.Inbox && open.Contains(t.Slug))).Select(s => s.Slug).ToList();   // SCRUM-1250 (E4)
             var mine = tasks.Where(t => t.Module == module && t.Model == model).Select(t => t.Record).Distinct().ToList();
             var rows = await ModelInbox.RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, ct);
             if (rows.Count == 0) continue;
@@ -199,7 +207,10 @@ public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserCont
                 var node = (await store.GetPublishedAsync(SlugKinds.Module, module, "core", ct))?.TitleJson is { } json ? JsonNode.Parse(json) : null;
                 title = titles[module] = node is JsonObject o ? (EntityJson.Str(o["en"]), EntityJson.Str(o["fa"])) : (EntityJson.Str(node), EntityJson.Str(node));
             }
-            items.AddRange(ModelInbox.Items(type, flow, rows, open, actor, (t, record) => ModelInbox.Holds(t, record, roles, userName), title.En, title.Fa, DateTime.Now));
+            // SCRUM-1250 (E5): the conditions read user.employee and user.discipline too; read once per request, and only when a condition names them
+            if (flowUser is null && flow.Transitions.Any(t => t.Inbox && FlowUser.Needs(t.Condition))) flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor);
+            var conditionUser = flowUser ?? FlowUser.Of(userName, roles);
+            items.AddRange(ModelInbox.Items(type, flow, rows, open, actor, (t, record) => ModelInbox.Holds(t, record, conditionUser), title.En, title.Fa, DateTime.Now));
         }
         return items;
     }

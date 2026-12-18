@@ -40,12 +40,6 @@ public static class PemsWorkflowContracts
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
-        // MOCService: Assess records the risk assessment; Approve at Approval passes the senior approvers; Close ends it.
-        new WorkflowModuleContract(MOCWorkflowSeeder.Module, MOCWorkflowSeeder.Category, "MOC",
-            new[] { "Assess", "Approve", "Reject", "Close" },
-            new[] { S("RiskAssessment"), S("Approval"), S("SeniorApproval") },
-            new[] { T(null, "Start", "RiskAssessment"), T("Approval", "Approve", "SeniorApproval") }),
-
         // TechnicalQueryService: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
         new WorkflowModuleContract(TechnicalQueryWorkflowSeeder.Module, TechnicalQueryWorkflowSeeder.Category, "TechnicalQuery",
             new[] { "Respond", "Confirm", "Reopen" },
@@ -129,7 +123,6 @@ public static class PemsWorkflowContracts
         var legacy = new (string Module, string[] Actions)[]
         {
             (EngineeringDocumentWorkflowSeeder.Module, new[] { "Issue" }),
-            (MOCWorkflowSeeder.Module, new[] { "Assess", "Close" }),
             (TechnicalQueryWorkflowSeeder.Module, new[] { "Confirm", "Reopen", "Respond" }),
             (VdrWorkflowSeeder.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
         };

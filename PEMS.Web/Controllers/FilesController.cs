@@ -29,19 +29,22 @@ public class FilesController : Controller
     private readonly IAccessControlService _accessControlService;
     private readonly IFileStorageService _fileStorage;
     private readonly PEMS.Application.Uploads.IProtectedImageStore? _images;
+    private readonly PEMS.Web.Definitions.ModelAttachmentAccess? _modelFiles;
 
     public FilesController(
         PEMSDbContext context,
         ICurrentUserService currentUser,
         IAccessControlService accessControlService,
         IFileStorageService fileStorage,
-        PEMS.Application.Uploads.IProtectedImageStore? images = null)
+        PEMS.Application.Uploads.IProtectedImageStore? images = null,
+        PEMS.Web.Definitions.ModelAttachmentAccess? modelFiles = null)
     {
         _context = context;
         _currentUser = currentUser;
         _accessControlService = accessControlService;
         _fileStorage = fileStorage;
         _images = images;
+        _modelFiles = modelFiles;
     }
 
     // GET /Files/Download/{id} - always a download (Content-Disposition: attachment)
@@ -115,6 +118,10 @@ public class FilesController : Controller
 
     private async Task<(bool Allowed, string? Reason)> CheckAccessAsync(PEMS.Domain.Entities.DocumentAttachment attachment)
     {
+        // SCRUM-1250 (E7): a file whose link column a model declares (attachments.link) is the model's: it opens for whoever may read that record (read right, then row access)
+        if (_modelFiles is not null && await _modelFiles.MayReadAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default) is { } byModel)
+            return byModel ? (true, null) : (false, "The record of the file is not visible to this user");
+
         // پیوست مرتبط با یک Document (EngineeringDocument یا VDRItem - هر دو از پایه‌ی Document
         // مشترک TPT هستند)
         if (attachment.DocumentId.HasValue)
@@ -144,13 +151,6 @@ public class FilesController : Controller
             var exists = await _context.Set<PEMS.Domain.Entities.TechnicalQuery>()
                 .AnyAsync(x => x.TechnicalQueryId == attachment.TechnicalQueryId.Value);
             return exists ? (true, null) : (false, "Parent technical query not found");
-        }
-
-        if (attachment.MOCId.HasValue)
-        {
-            var exists = await _context.Set<PEMS.Domain.Entities.MOC>()
-                .AnyAsync(x => x.MOCId == attachment.MOCId.Value);
-            return exists ? (true, null) : (false, "Parent MOC not found");
         }
 
         if (attachment.IntakeProjectId.HasValue)

@@ -72,7 +72,10 @@ public static class DefinitionSections
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"), ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights"),
                 ("adopt", "storage", "adopt"),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null)),
+                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null),
+                ("everyone", "access", "everyone"), ("derivedOff", "access", "derivedOff"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
+                ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
+                ("attachments", "storage", "attachments")),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null)),
             ["screen"] = null,
@@ -89,7 +92,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 

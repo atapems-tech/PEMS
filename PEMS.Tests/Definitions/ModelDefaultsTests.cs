@@ -464,6 +464,22 @@ public sealed class ModelDefaultsTests
         Assert.Equal(expected, target);
     }
 
+    [Theory]   // SCRUM-1250: a model that names its detail page opens it at /m/x/{id}; its other addresses do not change
+    [InlineData("/moc/change/12", "/p/moc.change-details?id=12")]
+    [InlineData("/moc/change/12?tab=files", "/p/moc.change-details?id=12&tab=files")]
+    [InlineData("/moc/change", "/p/moc.change")]
+    [InlineData("/moc/change/12/edit", "/f/moc.change/12")]
+    public async Task A_model_that_names_its_detail_page_opens_it_at_its_record_address(string path, string expected)
+    {
+        var at = path.IndexOf('?');
+        var segments = ModelAddresses.Segments(at < 0 ? path : path[..at]);
+        var target = await ModelAddresses.RewriteAsync(segments!, key => Task.FromResult(key == "moc.change"), _ => Task.FromResult((false, false)),
+            at < 0 ? null : path[at..], detailPage: key => Task.FromResult<string?>(key == "moc.change" ? "/p/moc.change-details?id={id}" : null));
+        Assert.Equal(expected, target);
+        Assert.Equal("/p/moc.change-details?id={id}", ModelAddresses.DetailPageOf("""{ "detailPage": "/p/moc.change-details?id={id}" }"""));
+        Assert.Null(ModelAddresses.DetailPageOf("""{ "fields": [] }"""));
+    }
+
     [Theory]
     [InlineData("/p/survey.question")]
     [InlineData("/api/survey/question")]
