@@ -59,15 +59,15 @@ public class PemsWorkflowContractTests : IDisposable
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
-        await NcrApprovalWorkflowSeeder.SeedAsync(sp);
-        await IrnDispositionWorkflowSeeder.SeedAsync(sp);
-        await MaintenanceStrategyWorkflowSeeder.SeedAsync(sp);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.NcrApproval);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.IrnDisposition);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.MaintenanceStrategy);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.Contract);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.Permit);
-        await WarehouseIntakeWorkflowSeeder.SeedAsync(sp);
-        await PreProcurementWorkflowSeeder.SeedAsync(sp);
-        await PurchaseOrderApprovalWorkflowSeeder.SeedAsync(sp);
-        await IrnHoldResolutionWorkflowSeeder.SeedAsync(sp);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.WarehouseIntake);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.PreProcurement);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.PurchaseOrderApproval);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.IrnHoldResolution);
         await WorkflowBindingBackfillSeeder.SeedAsync(sp);
     }
 

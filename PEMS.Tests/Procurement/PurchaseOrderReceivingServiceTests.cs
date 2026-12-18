@@ -4,7 +4,7 @@ using PEMS.Application.Inventory;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Persistence.Services;
 using PEMS.Web.Functions.Warehouse;
 using PEMS.Web.Functions.Supply;
@@ -311,7 +311,7 @@ public class PurchaseOrderReceivingServiceTests
         var lineId = await DispositionAsync(e, irnId, accepted: 9, rejected: 1, hold: 2);
 
         Assert.True((await e.Service.StartHoldResolutionAsync(irnId, 2)).Success);
-        var task = await e.Runtime.GetInstanceAsync(IrnHoldResolutionWorkflowSeeder.BusinessObjectType, irnId);
+        var task = await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId);
         Assert.Equal("Running", task?.Status);
 
         Assert.Equal("Rcv_Err_NotWarehouseManager", (await e.Service.ResolveHoldAsync(lineId, 2, 0, null, Clerk)).Error);
@@ -336,7 +336,7 @@ public class PurchaseOrderReceivingServiceTests
         await DispositionAsync(e, irnId, accepted: 12, rejected: 0, hold: 0);
 
         Assert.True((await e.Service.StartHoldResolutionAsync(irnId, 2)).Success);
-        Assert.Null(await e.Runtime.GetInstanceAsync(IrnHoldResolutionWorkflowSeeder.BusinessObjectType, irnId));
+        Assert.Null(await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId));
     }
 
     // ================================================================== OS&D and PO view

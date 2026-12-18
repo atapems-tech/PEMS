@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Web.Security;
 using PEMS.WorkflowPlatform.Interfaces;
 
@@ -15,7 +15,7 @@ namespace PEMS.Web.Functions.Quality;
 /// </summary>
 public sealed class QualityControl(PEMSDbContext context, IWorkflowRuntime runtime, ICurrentUserService currentUser, IHttpContextAccessor http)
 {
-    private const string NcrModule = NcrApprovalWorkflowSeeder.Module;
+    private const string NcrModule = NcrApprovalFlow.Module;
     private const string NcrBusinessObjectType = "NonConformanceReport";
 
     private async Task<int?> EmployeeIdAsync()
@@ -199,7 +199,7 @@ public sealed class QualityControl(PEMSDbContext context, IWorkflowRuntime runti
         // a Critical NCR cannot be closed on the word of whoever recorded the disposition: it goes to the independent QA manager approval workflow; Minor and Major are dispositioned directly
         if (ncr.Severity == "Critical")
         {
-            await runtime.StartInstanceAsync(NcrModule, NcrBusinessObjectType, ncr.NonConformanceReportId, NcrApprovalWorkflowSeeder.Category, ncr.ProjectId, ncr.DispositionedById);
+            await runtime.StartInstanceAsync(NcrModule, NcrBusinessObjectType, ncr.NonConformanceReportId, NcrApprovalFlow.Category, ncr.ProjectId, ncr.DispositionedById);
             ncr.Status = "PendingApproval";
         }
         else

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -25,7 +24,7 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         services.AddSingleton(_ctx);
         var provider = services.BuildServiceProvider();
         await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
-        await NcrApprovalWorkflowSeeder.SeedAsync(provider);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.NcrApproval);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.Permit);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.Vdr);

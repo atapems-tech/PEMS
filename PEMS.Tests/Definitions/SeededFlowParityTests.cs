@@ -26,6 +26,13 @@ public sealed class SeededFlowParityTests
         [ShippedFlows.Contract, new Expected("Contract", "Finalization", "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)", [new("DisciplineReview", 1, "Parallel", null, true, null), new("FinalApproval", 2, "Sequential", "ContractManager,EngineeringManager", true, null)], [new(null, "DisciplineReview", "Start"), new("DisciplineReview", "FinalApproval", "Approve"), new("DisciplineReview", null, "Reject"), new("FinalApproval", null, "Approve"), new("FinalApproval", null, "Reject")])],
         [ShippedFlows.Permit, new Expected("Permit", "PermitApproval", "تایید Permit to Work", [new("HSEReview", 1, "Sequential", "SystemAdmin,QAManager", true, null), new("MaintenanceApproval", 2, "Sequential", "SystemAdmin,MaintenanceEngineer", true, null), new("OperationsApproval", 3, "Sequential", "SystemAdmin,EngineeringManager", true, null)], [new(null, "HSEReview", "Start"), new("HSEReview", "MaintenanceApproval", "Approve"), new("HSEReview", null, "Reject"), new("MaintenanceApproval", "OperationsApproval", "Approve"), new("MaintenanceApproval", null, "Reject"), new("OperationsApproval", null, "Approve"), new("OperationsApproval", null, "Reject")])],
         [ShippedFlows.WorkOrderReview, new Expected("WorkOrder", "MultiDisciplineReview", "بازبینی چند-دیسیپلینه WorkOrder", [new("DisciplineReview", 1, "Parallel", null, false, null)], [new(null, "DisciplineReview", "Start"), new("DisciplineReview", null, "Approve"), new("DisciplineReview", null, "Reject")])],
+        [ShippedFlows.IrnDisposition, new Expected("IRN", "DispositionApproval", "تایید Disposition دریافت مادی (IRN)", [new("QADispositionApproval", 1, "Sequential", "SystemAdmin,QAManager", true, null)], [new(null, "QADispositionApproval", "Start"), new("QADispositionApproval", null, "Approve"), new("QADispositionApproval", null, "Reject")])],
+        [ShippedFlows.IrnHoldResolution, new Expected("IRN", "HoldResolution", "Goods receipt - Hold resolution", [new("HoldResolution", 1, "Sequential", "WH.Manager", true, null)], [new(null, "HoldResolution", "Start"), new("HoldResolution", null, "Complete"), new("HoldResolution", null, "Cancel")])],
+        [ShippedFlows.MaintenanceStrategy, new Expected("CMMS", "StrategyApproval", "تایید استراتژی نگهداری (RCM)", [new("StrategyReview", 1, "Sequential", "SystemAdmin,EngineeringSupervisor,EngineeringManager", true, null)], [new(null, "StrategyReview", "Start"), new("StrategyReview", null, "Approve"), new("StrategyReview", null, "Reject")])],
+        [ShippedFlows.NcrApproval, new Expected("NCR", "CriticalApproval", "تایید NCR بحرانی", [new("QAApproval", 1, "Sequential", "SystemAdmin,QAManager", true, null)], [new(null, "QAApproval", "Start"), new("QAApproval", null, "Approve"), new("QAApproval", null, "Reject")])],
+        [ShippedFlows.PreProcurement, new Expected("PreProcurement", "PreProcurement", "Pre-procurement review", [new("BuyerReview", 1, "Sequential", "PRC.Buyer,PRC.Manager", true, null)], [new(null, "BuyerReview", "Start"), new("BuyerReview", null, "Complete"), new("BuyerReview", null, "Cancel")])],
+        [ShippedFlows.PurchaseOrderApproval, new Expected("PurchaseOrder", "PurchaseOrderApproval", "Purchase order approval", [new("Approval", 1, "Parallel", null, true, null)], [new(null, "Approval", "Start"), new("Approval", null, "Approve"), new("Approval", null, "Reject")])],
+        [ShippedFlows.WarehouseIntake, new Expected("WarehouseIntake", "WarehouseIntake", "Warehouse intake of work-order materials", [new("WarehouseIntake", 1, "Sequential", "WH.Manager,WH.Storekeeper", true, null)], [new(null, "WarehouseIntake", "Start"), new("WarehouseIntake", null, "Complete"), new("WarehouseIntake", null, "Cancel")])],
     ];
 
     private static ShippedWorkflow Parse(string flow)
@@ -67,6 +74,37 @@ public sealed class SeededFlowParityTests
         var names = stages.ToDictionary(s => s.WorkflowStageId, s => s.Name);
         var transitions = await db.WorkflowTransitions.OrderBy(t => t.WorkflowTransitionId).ToListAsync();
         Assert.Equal(expected.Transitions, transitions.Select(t => new Step(t.FromStageId is { } f ? names[f] : null, t.ToStageId is { } to ? names[to] : null, t.ActionType)).ToArray());
+    }
+
+    [Fact]
+    public async Task A_workflow_the_customer_renamed_is_left_alone()
+    {
+        var db = PemsDbContextFactory.CreateInMemory("seeded-flow-" + Guid.NewGuid());
+        var services = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
+        await ShippedFlows.ShipAsync(services, ShippedFlows.PreProcurement);
+        (await db.WorkflowDefinitions.SingleAsync()).Name = "Our buyer review";
+        await db.SaveChangesAsync();
+
+        await ShippedFlows.ShipAsync(services, ShippedFlows.PreProcurement);
+
+        Assert.Equal(("Our buyer review", 1), ((await db.WorkflowDefinitions.SingleAsync()).Name, await db.WorkflowVersions.CountAsync()));
+    }
+
+    [Fact]
+    public async Task A_changed_flow_is_stored_as_an_upstream_draft_and_the_active_version_stays()
+    {
+        var db = PemsDbContextFactory.CreateInMemory("seeded-flow-" + Guid.NewGuid());
+        await ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(db).BuildServiceProvider(), ShippedFlows.PreProcurement);
+        var changed = Parse(ShippedFlows.PreProcurement);
+        changed.Stages[0].ResponsibleRole = "PRC.Manager";   // the next release ships another responsible role
+
+        var result = await new WorkflowShipper(db, new PEMS.WorkflowPlatform.Services.WorkflowDefinitionService(db)).ShipAsync(changed, ShippedWorkflowCatalog.SystemActor);
+
+        Assert.Equal(ShipOutcome.UpstreamStored, result.Outcome);
+        Assert.Single(result.Changes);
+        var versions = await db.WorkflowVersions.OrderBy(v => v.VersionNumber).ToListAsync();
+        Assert.Equal(new[] { ("Published", 1), ("Draft", 2) }, versions.Select(v => (v.Status, v.VersionNumber)).ToArray());
+        Assert.EndsWith(WorkflowShipper.UpstreamNote, versions[1].ChangeSummary);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ using PEMS.Application.Inventory;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Supply;
@@ -154,11 +154,11 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
             && l.HoldQuantity > 0m && l.HoldResolvedAt == null && l.IrnReceipt!.Status == "Closed");
         if (!hasOpenHold) return PoReceivingResult.Ok();
 
-        var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionWorkflowSeeder.BusinessObjectType, irnReceiptId);
+        var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId);
         if (instance?.Status == Running) return PoReceivingResult.Ok();
 
-        await _runtime.StartInstanceAsync(IrnHoldResolutionWorkflowSeeder.Module, IrnHoldResolutionWorkflowSeeder.BusinessObjectType, irnReceiptId,
-            IrnHoldResolutionWorkflowSeeder.Category, null, employeeId);
+        await _runtime.StartInstanceAsync(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId,
+            IrnHoldResolutionFlow.Category, null, employeeId);
         return PoReceivingResult.Ok();
     }
 
@@ -177,7 +177,7 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
         // the last Hold of the IRN is resolved: the task in My Work is done (stock is already posted, so a failure here is only a warning)
         try
         {
-            var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionWorkflowSeeder.BusinessObjectType, irnId!.Value);
+            var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId!.Value);
             if (instance?.Status == Running)
                 await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles, "Hold resolved", null, null);
         }

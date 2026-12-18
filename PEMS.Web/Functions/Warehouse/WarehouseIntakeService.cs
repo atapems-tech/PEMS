@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
 
@@ -70,8 +70,8 @@ public class WarehouseIntakeService : IWarehouseIntakeService
         await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             await using var tx = await _context.Database.BeginTransactionAsync();
-            await _runtime.StartInstanceAsync(WarehouseIntakeWorkflowSeeder.Module, WarehouseIntakeWorkflowSeeder.BusinessObjectType, workOrderId,
-                WarehouseIntakeWorkflowSeeder.Category, null, actor.EmployeeId);
+            await _runtime.StartInstanceAsync(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.BusinessObjectType, workOrderId,
+                WarehouseIntakeFlow.Category, null, actor.EmployeeId);
             Audit(nameof(WorkOrder), workOrderId, "RequestMaterials",
                 $"WorkOrder: {wo.WorkOrderNumber}\nStock lines: {string.Join(", ", open.Select(l => $"{l.MaterialCode} x {Qty(l.UnsourcedQuantity)}"))}", actor);
             await _context.SaveChangesAsync();
@@ -123,7 +123,7 @@ public class WarehouseIntakeService : IWarehouseIntakeService
                 m.RequiredQuantity, sourced, unsourced, refs);
         }).ToList();
 
-        var instance = await _runtime.GetInstanceAsync(WarehouseIntakeWorkflowSeeder.BusinessObjectType, workOrderId);
+        var instance = await _runtime.GetInstanceAsync(WarehouseIntakeFlow.BusinessObjectType, workOrderId);
         return new WarehouseIntakeDto(wo.WorkOrderId, wo.WorkOrderNumber, wo.Status, instance?.Status, instance?.StartDate, lines);
     }
 
@@ -200,7 +200,7 @@ public class WarehouseIntakeService : IWarehouseIntakeService
 
             if (completes)
             {
-                var instance = await _runtime.GetInstanceAsync(WarehouseIntakeWorkflowSeeder.BusinessObjectType, workOrderId);
+                var instance = await _runtime.GetInstanceAsync(WarehouseIntakeFlow.BusinessObjectType, workOrderId);
                 if (instance?.Status == RunningInstance)
                     await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles,
                         $"All stock lines sourced ({requisition.RequisitionNumber})", null, null);

@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
 
@@ -157,8 +157,8 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         try
         {
             await _runtime.StartInstanceAsync(
-                MaintenanceStrategyWorkflowSeeder.Module, MaintenanceStrategyWorkflowSeeder.BusinessObjectType,
-                s.MaintenanceStrategyId, MaintenanceStrategyWorkflowSeeder.Category, null, actor.EmployeeId);
+                MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.BusinessObjectType,
+                s.MaintenanceStrategyId, MaintenanceStrategyFlow.Category, null, actor.EmployeeId);
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
         {
@@ -187,7 +187,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         if (!approve && string.IsNullOrWhiteSpace(comment))
             return OpResult.Fail(new RuleError("Rcm_Err_RejectCommentRequired", "comment"));
 
-        var instance = await _runtime.GetInstanceAsync(MaintenanceStrategyWorkflowSeeder.BusinessObjectType, s.MaintenanceStrategyId);
+        var instance = await _runtime.GetInstanceAsync(MaintenanceStrategyFlow.BusinessObjectType, s.MaintenanceStrategyId);
         if (instance == null) return OpResult.Fail(new RuleError("Rcm_Err_WorkflowUnavailable"));
 
         try

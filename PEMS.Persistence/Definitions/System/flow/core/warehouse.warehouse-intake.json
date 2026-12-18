@@ -1,0 +1,62 @@
+{
+  "kind": "flow",
+  "key": "warehouse.warehouse-intake",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دریافت انبار مواد دستور کار",
+    "en": "Warehouse intake of work-order materials"
+  },
+  "payload": {
+    "flow": {
+      "module": "WarehouseIntake",
+      "context": "WarehouseIntake",
+      "name": "Warehouse intake of work-order materials",
+      "description": "Stock lines of a work order wait for the storekeeper to pick the supplying warehouse (SCRUM-472).",
+      "origin": {
+        "kind": "workflow",
+        "key": "warehouse-warehouse-intake",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "warehouseintake",
+        "name": "WarehouseIntake",
+        "nameFa": "تأمین از انبار",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "WH.Manager,WH.Storekeeper",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "warehouseintake",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "warehouseintake",
+        "to": null,
+        "action": "Complete",
+        "priority": 0
+      },
+      {
+        "from": "warehouseintake",
+        "to": null,
+        "action": "Cancel",
+        "priority": 0
+      }
+    ]
+  }
+}

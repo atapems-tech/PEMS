@@ -18,6 +18,13 @@ public static class ShippedFlows
     public const string Contract = "supply.contract-finalization";
     public const string Permit = "permits.permit-approval";
     public const string WorkOrderReview = "work.work-order-review";
+    public const string IrnDisposition = "warehouse.irn-disposition";
+    public const string IrnHoldResolution = "warehouse.irn-hold-resolution";
+    public const string MaintenanceStrategy = "maintenance.strategy-approval";
+    public const string NcrApproval = "quality.ncr-critical-approval";
+    public const string PreProcurement = "supply.pre-procurement";
+    public const string PurchaseOrderApproval = "supply.purchase-order-approval";
+    public const string WarehouseIntake = "warehouse.warehouse-intake";
 
     /// <summary>Ships the flows into the database of <paramref name="services"/>; a flow the applier refuses fails the test.</summary>
     public static async Task ShipAsync(IServiceProvider services, params string[] flows)

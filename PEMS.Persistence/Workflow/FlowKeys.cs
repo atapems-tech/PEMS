@@ -51,3 +51,62 @@ public static class WorkOrderReviewFlow
     public const string Module = "WorkOrder";
     public const string Category = "MultiDisciplineReview";
 }
+
+/// <summary>flow warehouse.irn-disposition.</summary>
+public static class IrnDispositionFlow
+{
+    public const string Module = "IRN";
+    public const string Category = "DispositionApproval";
+    public const string BusinessObjectType = "IrnReceiptDisposition";
+}
+
+/// <summary>flow warehouse.irn-hold-resolution.</summary>
+public static class IrnHoldResolutionFlow
+{
+    public const string Module = "IRN";
+    public const string Category = "HoldResolution";
+    public const string BusinessObjectType = "IrnHold";
+    public const string StageName = "HoldResolution";
+}
+
+/// <summary>flow maintenance.strategy-approval.</summary>
+public static class MaintenanceStrategyFlow
+{
+    public const string Module = "CMMS";
+    public const string Category = "StrategyApproval";
+    public const string BusinessObjectType = "MaintenanceStrategy";
+}
+
+/// <summary>flow quality.ncr-critical-approval.</summary>
+public static class NcrApprovalFlow
+{
+    public const string Module = "NCR";
+    public const string Category = "CriticalApproval";
+}
+
+/// <summary>flow supply.pre-procurement.</summary>
+public static class PreProcurementFlow
+{
+    public const string Module = "PreProcurement";
+    public const string Category = "PreProcurement";
+    public const string BusinessObjectType = "ProcurementDemand";
+    public const string StageName = "BuyerReview";
+}
+
+/// <summary>flow supply.purchase-order-approval.</summary>
+public static class PurchaseOrderApprovalFlow
+{
+    public const string Module = "PurchaseOrder";
+    public const string Category = "PurchaseOrderApproval";
+    public const string BusinessObjectType = "PurchaseOrder";
+    public const string StageName = "Approval";
+}
+
+/// <summary>flow warehouse.warehouse-intake.</summary>
+public static class WarehouseIntakeFlow
+{
+    public const string Module = "WarehouseIntake";
+    public const string Category = "WarehouseIntake";
+    public const string BusinessObjectType = "WorkOrderMaterialIntake";
+    public const string StageName = "WarehouseIntake";
+}

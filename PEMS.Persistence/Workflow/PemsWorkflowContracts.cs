@@ -1,4 +1,3 @@
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
@@ -51,15 +50,15 @@ public static class PemsWorkflowContracts
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // QCController (NCR disposition).
-        new WorkflowModuleContract(NcrApprovalWorkflowSeeder.Module, NcrApprovalWorkflowSeeder.Category, "NonConformanceReport",
+        new WorkflowModuleContract(NcrApprovalFlow.Module, NcrApprovalFlow.Category, "NonConformanceReport",
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // IrnReceiptController (IRN disposition).
-        new WorkflowModuleContract(IrnDispositionWorkflowSeeder.Module, IrnDispositionWorkflowSeeder.Category, IrnDispositionWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(IrnDispositionFlow.Module, IrnDispositionFlow.Category, IrnDispositionFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // MaintenanceStrategyCommandService.
-        new WorkflowModuleContract(MaintenanceStrategyWorkflowSeeder.Module, MaintenanceStrategyWorkflowSeeder.Category, MaintenanceStrategyWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PartCatalogueService: Approve or Return on the current stage; status follows the instance outcome.
@@ -78,21 +77,21 @@ public static class PemsWorkflowContracts
             RequiresBusinessStatus: true),
 
         // WarehouseIntakeService (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
-        new WorkflowModuleContract(WarehouseIntakeWorkflowSeeder.Module, WarehouseIntakeWorkflowSeeder.Category, WarehouseIntakeWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PreProcurementService (SCRUM-471): Complete when the buyer converts or accepts the demand; Cancel when dismissed or returned.
-        new WorkflowModuleContract(PreProcurementWorkflowSeeder.Module, PreProcurementWorkflowSeeder.Category, PreProcurementWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PurchaseOrderApprovalService (SCRUM-470): the approver role of the PO authority rule is passed at start; Approve or Reject.
-        new WorkflowModuleContract(PurchaseOrderApprovalWorkflowSeeder.Module, PurchaseOrderApprovalWorkflowSeeder.Category, PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
-            new[] { S(PurchaseOrderApprovalWorkflowSeeder.StageName, Parallel) },
-            new[] { T(null, "Start", PurchaseOrderApprovalWorkflowSeeder.StageName) }),
+            new[] { S(PurchaseOrderApprovalFlow.StageName, Parallel) },
+            new[] { T(null, "Start", PurchaseOrderApprovalFlow.StageName) }),
 
         // PurchaseOrderReceivingService (SCRUM-473, D7): Complete when every Hold of the IRN is resolved; Cancel is not used by the service.
-        new WorkflowModuleContract(IrnHoldResolutionWorkflowSeeder.Module, IrnHoldResolutionWorkflowSeeder.Category, IrnHoldResolutionWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // WorkRequestService: the request status is the stage's BusinessStatus; Complete converts it to a Work Order.
