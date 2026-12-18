@@ -152,7 +152,7 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     public string? DetailPage { get; init; }
 
     /// <summary>SCRUM-1250 (T3): the address of one record: the model's detail page with its id, else null (the caller's own address).</summary>
-    public string? DetailOf(int id) => DetailPage?.Replace(ModelAddresses.IdSlot, id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    public string? DetailOf(int id) => DetailPage?.Replace(ModelAddresses.IdSlot, id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>SCRUM-1233: unique rules of the record type, the shape of an action's <c>unique</c> (<c>{ fields, message, ignoreEmpty, where }</c>); every record write checks them, after the field-level unique.</summary>
     public IReadOnlyList<JsonObject>? UniqueRules { get; init; }
