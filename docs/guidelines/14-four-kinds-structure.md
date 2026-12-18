@@ -22,7 +22,7 @@ The other names the engines still know (page, form, data-source, action, route, 
 1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
 2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
 3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
-4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`.
+4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`. A converted module may carry its old page, form, source and action payloads as members of its model, once they call no module C#; turning them into list, form and detail is the later definition optimization (owner 2026-12-18: definitions first, optimize after).
 5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
 6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
 7. **Behaviour stays.** A conversion keeps today's access, steps and texts. A behaviour change is a backlog issue, not part of the conversion.
@@ -38,7 +38,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 - Storage is explicit: an own table for a new model, `adopt` with a column map for an old table. No new EF entity, configuration or migration for a module.
 - Rules, numbering, search, reminders and attachments are model sections, not C#.
 - `access` is explicit. It gives exactly today's access, no wider and no narrower. `everyone` is used only where every signed-in user has that access today.
-- `list`, `form` and `detail` sections carry the pages. No `pages`, `forms`, `sources` or `actions` member is added.
+- `list`, `form` and `detail` sections carry the pages. No `pages`, `forms`, `sources` or `actions` member is added. A converted module may carry its old page, form, source and action payloads as members of its model, once they call no module C#; turning them into list, form and detail is the later definition optimization (owner 2026-12-18: definitions first, optimize after).
 - It calls no module C#.
 
 **Flow**
@@ -425,13 +425,17 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   candidates, separation of duties, conditions and guards still decide. Delete is never opened this way (`ModelOpenAccess`).
 - **`access.derivedOff`**: `["create", "edit", "delete", "export", "toggle"]`. The derived parts offer none of them: no derived delete, export or toggle action (`DELETE /api/m/x/{id}` and
   `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
-  (`ModelDerivedOff`).
+  (`ModelDerivedOff`). **`"transition"`** turns off the derived step action `m.x.transition` (and `POST /api/m/x/{id}/{transition}`) and the step buttons of the derived detail page, so the
+  flow moves only through the model's own actions with their writes and checks (moc.change).
 - **A field's `"labelWith": "model"`**, on a lookup to a platform entity with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the model's read right
   instead of the entity's (`ModelLabelWith`; `entity-options` takes `model` and `field` for it).
 - **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup to a model or an entity: `MOC-{field:project.id}-{seq:4}` counts per project.
 - **`search.project`** (a lookup or number field the search's project narrows by) and **`search.subLabel` as a list** of up to 5 fields (joined by ` — `, a choice or status by its title).
 - **A record-aggregate measure's `where`** (and any record `where`) takes the operator form of the entity grammar: `{ "status": { "notIn": ["closed", "rejected"] } }`.
 - **A record grid's `as`**: `{ "mocNumber": "moc-number", "mocId": "id" }` copies a field, `id` or a lookup name to a second column name; sort and filters may use the second name.
+- **A field default `"$employee"`**: the signed-in user's employee id, on a number or lookup field (read only when asked).
+- **A vote's `perRole`** (a user with several participant roles casts one vote for each, the old line per role) and **`eachVote`** (the approve or reject step's effects run with every vote
+  cast, not once when decided). The entity cut-over carries the old parallel stage's lines over as votes.
 
 ## 13. The files of a record (SCRUM-1250 E7)
 
