@@ -34,7 +34,7 @@ public static class ModelAddresses
     /// <param name="singleton">SCRUM-1302 (A12): whether a model is a singleton and its newest active row (<see cref="ModelSingletons.NewestAsync"/>): its address <c>/m/x</c> opens that row's edit
     /// form, or the create form when there is none.</param>
     public static async Task<string?> RewriteAsync(string[] segments, Func<string, Task<bool>> modelExists, Func<string, Task<(bool Exists, bool IsForm)>> screenOf, string? query = null,
-        Func<string, Task<(bool Singleton, int? Row)>>? singleton = null)
+        Func<string, Task<(bool Singleton, int? Row)>>? singleton = null, Func<string, Task<string?>>? detailPage = null)
     {
         var (m, x) = (segments[0], segments[1]);
         var key = Slug.Address(m, x);
@@ -52,6 +52,12 @@ public static class ModelAddresses
                 4 when id is not null && segments[3] == "edit" => "/" + IdSlot + "/edit",
                 _ => null,
             };
+            // SCRUM-1250: a model that names its detail page (detailPage / detail.page, a path with {id}) opens it at /m/x/{id}, as My Work and the search do
+            if (shape == "/" + IdSlot && detailPage is not null && await detailPage(key) is { Length: > 0 } page)
+            {
+                var named = page.Replace(IdSlot, id!, StringComparison.Ordinal);
+                return string.IsNullOrEmpty(query) ? named : named + (named.Contains('?') ? "&" + query.TrimStart('?') : query);
+            }
             if (shape is not null)
             {
                 var host = OfModel(m, x).First(a => a.Slug == "/" + m + "/" + x + shape).Host.Replace(IdSlot, id ?? "", StringComparison.Ordinal);
@@ -107,6 +113,13 @@ public static class ModelAddresses
         catch (System.Text.Json.JsonException) { return false; }
     }
 
+    /// <summary>SCRUM-1250: the detail page a model payload names (<c>detailPage</c>), or null.</summary>
+    public static string? DetailPageOf(string? payloadJson)
+    {
+        try { return JsonNode.Parse(payloadJson ?? "") is JsonObject o ? EntityJson.Str(o["detailPage"]) : null; }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
     /// <summary>
     /// The middleware, before routing: a GET or HEAD of a slug address of a published model or screen is served by the generic host it maps to (the address in the browser stays the slug address).
     /// Everything else passes on untouched.
@@ -121,7 +134,8 @@ public static class ModelAddresses
             var target = await RewriteAsync(segments,
                 async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is not null,
                 async key => await store.GetPublishedAsync(SlugKinds.Screen, key, "core", ct) is { } s ? (true, IsForm(s.PayloadJson)) : (false, false),
-                request.QueryString.Value, key => ModelSingletons.NewestAsync(context.RequestServices, key, ct));   // SCRUM-1302 (A12)
+                request.QueryString.Value, key => ModelSingletons.NewestAsync(context.RequestServices, key, ct),   // SCRUM-1302 (A12)
+                async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is { } model ? DetailPageOf(model.PayloadJson) : null);   // SCRUM-1250
             if (target is not null)
             {
                 var at = target.IndexOf('?');

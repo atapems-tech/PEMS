@@ -441,7 +441,7 @@
       ]
     },
     "detail": {
-      "page": "/moc/change/{id}"
+      "page": "/p/moc.change-details?id={id}"
     },
     "search": {
       "fields": [
@@ -736,7 +736,7 @@
           }
         }
       },
-      "moc.change._detail": {
+      "moc.change-details": {
         "version": 1,
         "title": {
           "en": "Management of change",
