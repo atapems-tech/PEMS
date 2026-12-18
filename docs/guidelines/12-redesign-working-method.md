@@ -53,3 +53,20 @@ The redesign no longer runs in waves over one layer of all modules. It goes modu
 - **An engine part is built with the first module that needs it**, only as far as that module needs it, and shaped so that the next ones can use it.
 - **The pull request says what it deleted**: the module code lines before and after. A pull request that only moves module code is not accepted.
 - Merge trains, the one fix round and the light tests of the sections above stay as they are. The heavy tests still run once at the end, on the owner's go.
+
+## 6. Two steps: definitions first, deep improvements last (owner 2026-12-18)
+
+The redesign has two steps. Step 1 brings every module onto definitions in the database as fast as the pattern allows. Step 2, planned after the last module, improves the engines and the definitions in depth.
+
+**Step 1 (now), per module job:**
+
+- The job is finished when the module's C# is deleted and `main` runs the module from its definitions. Finishing it in a way that does not harm the pattern is enough; it need not be elegant.
+- **Light improvement only**: improve the closest engine part or component once, with the one input this module needs ([chapter 10](10-module-development-pattern.md) section 0.2 rule 5), and move on. A special behaviour goes into the engine as chapter 10 section 0.2a rule 4 says.
+- A model may sit on the module's existing table. Moving data, renaming tables and shrinking definitions wait for step 2.
+- **The engine change rides in the module's pull request**, declared with `engine-change: SCRUM-n`. This replaces, for step 1, "its own branch and pull request" (chapter 10 section 4 point 5) and the separate Jira issue per gap (section 4 point 3): one line in the pull request names the gap and its input.
+- **One build and one light test run per wave**, at its end, with the before/after scenario run on the test copy. A module job runs only the Python guards. This replaces "once per train" in section 2 for step 1.
+- Behaviour stays as it is. A difference is listed for the owner; a wanted change is a backlog issue.
+
+**Still refused in step 1** (this harms the pattern): a definition that calls module C#, module code outside the engines, components and controllers, and old module C# moved under a new name.
+
+**Step 2 (after all modules), not before:** merging duplicate engines, splitting large engine files, merging renderers, normalising and shrinking definitions, moving old tables to model tables, removing unused engine parts, making special behaviours standard. A builder who sees such a need in step 1 adds one line to the step 2 list and continues.
