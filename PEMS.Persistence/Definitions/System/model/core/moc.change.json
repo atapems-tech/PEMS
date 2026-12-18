@@ -1816,7 +1816,7 @@
             ],
             "sort": [
               "-requested-date",
-              "-id"
+              "-moc-number"
             ],
             "where": {
               "is-active": true

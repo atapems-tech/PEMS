@@ -14,7 +14,18 @@
   "payload": {
     "flow": {
       "slug": "change",
-      "model": "change"
+      "model": "change",
+      "origin": {
+        "kind": "workflow",
+        "key": "moc.change",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions",
+          "legacy"
+        ]
+      }
     },
     "statuses": [
       {

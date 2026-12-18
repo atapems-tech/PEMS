@@ -91,9 +91,9 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public void There_is_one_contract_per_module_workflow_and_sixteen_in_all()
     {
-        Assert.Equal(17, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold
-        Assert.Equal(17, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(17, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(16, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(16, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(16, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
