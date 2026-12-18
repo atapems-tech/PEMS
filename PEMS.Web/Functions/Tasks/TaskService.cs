@@ -120,37 +120,6 @@ public class TaskService : ITaskService
         return Map(tasks);
     }
 
-    /// <summary>
-    /// تغییر وضعیت سطح سیستم (بدون کاربر؛ مسیرهای کاربر از ITaskManagerService.TransitionAsync با کنترل سطح-شیء
-    /// استفاده می‌کنند). فقط وظیفه‌ی شخصی/قدیمی و فقط گذارهای مجاز TaskItemStatuses؛ وضعیت نامعتبر نادیده گرفته می‌شود.
-    /// </summary>
-    public async Task UpdateStatusAsync(int taskItemId, string status, string? completionNote = null)
-    {
-        var task = await _context.TaskItems.FirstOrDefaultAsync(x => x.TaskItemId == taskItemId);
-        if (task == null || task.WorkSpaceId != null || !task.IsActive) return;
-        if (task.Status == status || !TaskItemStatuses.IsAllowed(task.Status, status)) return;
-
-        task.Status = status;
-        task.ModifiedDate = DateTime.Now;
-
-        if (TaskItemStatuses.IsClosed(status))
-        {
-            task.CompletedDate = DateTime.Now;
-            task.CompletionNote = completionNote;
-        }
-        else
-        {
-            task.CompletedDate = null;
-        }
-
-        await _context.SaveChangesAsync();
-
-        // کار پایان یافت (Completed/Cancelled) → اعلان‌های فعال مرتبط Resolve می‌شوند؛ باز کردن
-        // صرفِ صفحه‌ی وظایف عمداً اعلان را حذف نمی‌کند. (تست‌های موجود سرویس را null می‌سازند)
-        if (_notificationService != null && (status == "Completed" || status == "Cancelled"))
-            await _notificationService.ResolveRelatedAsync(null, "TaskItem", taskItemId);
-    }
-
     public async Task<int> GetOpenActionItemCountAsync(int applicationUserId)
     {
         var employeeId = await _context.Users

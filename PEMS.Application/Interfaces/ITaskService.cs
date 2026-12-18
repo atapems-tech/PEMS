@@ -20,7 +20,5 @@ public interface ITaskService
 
     Task<List<TaskItemDto>> GetForRelatedAsync(string relatedType, int relatedId);
 
-    Task UpdateStatusAsync(int taskItemId, string status, string? completionNote = null);
-
     Task<int> GetOpenActionItemCountAsync(int applicationUserId);
 }

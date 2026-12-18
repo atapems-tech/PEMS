@@ -430,7 +430,6 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
         public Task<PagedResult<TaskItemDto>> GetMyActionItemsAsync(int applicationUserId, bool openOnly = true, int page = 1, int pageSize = 50) => throw new NotSupportedException();
         public Task<PagedResult<TaskItemDto>> GetAssignedByMeAsync(int applicationUserId, bool openOnly = true, int page = 1, int pageSize = 50) => throw new NotSupportedException();
         public Task<List<TaskItemDto>> GetForRelatedAsync(string relatedType, int relatedId) => throw new NotSupportedException();
-        public Task UpdateStatusAsync(int taskItemId, string status, string? completionNote = null) => throw new NotSupportedException();
     }
 
 }

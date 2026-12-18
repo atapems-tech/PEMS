@@ -241,11 +241,6 @@ public class TaskManagerServiceTests
         Assert.Equal("Tm_Err_InvalidTransition", (await env.Tasks.TransitionAsync(id, null, "InProgress", null, null, B)).ErrorKey);
         Assert.True((await env.Tasks.TransitionAsync(id, null, "Open", null, null, B)).Success);
         Assert.Null((await env.Ctx.TaskItems.SingleAsync()).CompletedDate);
-
-        // مسیر سیستمی TaskService هم گذار نامعتبر را نادیده می‌گیرد
-        var service = new TaskService(env.Ctx, null!);
-        await service.UpdateStatusAsync(id, "Bogus");
-        Assert.Equal("Open", (await env.Ctx.TaskItems.SingleAsync()).Status);
     }
 
     // ============================================================================ assignees
