@@ -186,8 +186,8 @@ public class FirstPassApprovalPrototypeTests
 
     private static async Task<Project> SeedProjectAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string tag)
     {
-        // طبق مشاهده: ShippedFlows.ShipAsync Idempotent است (چک AnyAsync
-        // قبل از درج) - صدا زدنش این‌جا اگر دیتابیس واقعی از قبل Seed شده باشد بی‌اثر است،
+        // ShippedFlows.ShipAsync جریان را مثل شروع برنامه نصب می‌کند (WorkflowDefinitionApplier): اگر همین گردش‌کار
+        // از قبل نصب شده باشد چیزی نمی‌نویسد (Unchanged)،
         // و اگر نشده باشد، SubmitAsync بدون آن با خطای "تعریف گردش‌کار یافت نشد" شکست می‌خورد.
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

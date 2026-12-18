@@ -5,7 +5,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Web.Functions.Quality;
 
 // SCRUM-1321 (W1-S): the QC operations as named queries and named functions of the quality module over the moved QualityControl code. QCController checked no module permission, so none of
-// them needs one (any signed-in user), as before; the NCR approval still runs the platform workflow of the NCR (NcrApprovalWorkflowSeeder) inside QualityControl.
+// them needs one (any signed-in user), as before; the NCR approval still runs the platform workflow of the NCR (flow quality.ncr-critical-approval) inside QualityControl.
 
 public sealed class QcSummaryQuery : NamedListQuery
 {

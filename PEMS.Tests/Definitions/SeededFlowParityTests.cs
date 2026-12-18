@@ -56,6 +56,33 @@ public sealed class SeededFlowParityTests
         Assert.All(w.Transitions, t => Assert.Equal((0, (string?)null, (string?)null, false), (t.Priority, t.Condition, t.Permission, t.ForbidInitiator)));
     }
 
+    public static IEnumerable<object?[]> Keys() =>
+    [
+        [ShippedFlows.EngineeringDocument, EngineeringDocumentFlow.Module, EngineeringDocumentFlow.Category, null],
+        [ShippedFlows.Vdr, VdrFlow.Module, VdrFlow.Category, null],
+        [ShippedFlows.TechnicalQuery, TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, null],
+        [ShippedFlows.Contract, ContractFlow.Module, ContractFlow.Category, null],
+        [ShippedFlows.Permit, PermitFlow.Module, PermitFlow.Category, null],
+        [ShippedFlows.WorkOrderReview, WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, null],
+        [ShippedFlows.IrnDisposition, IrnDispositionFlow.Module, IrnDispositionFlow.Category, null],
+        [ShippedFlows.IrnHoldResolution, IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.StageName],
+        [ShippedFlows.MaintenanceStrategy, MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, null],
+        [ShippedFlows.NcrApproval, NcrApprovalFlow.Module, NcrApprovalFlow.Category, null],
+        [ShippedFlows.PreProcurement, PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.StageName],
+        [ShippedFlows.PurchaseOrderApproval, PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.StageName],
+        [ShippedFlows.WarehouseIntake, WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.StageName],
+    ];
+
+    /// <summary>The keys the module code finds a workflow by (FlowKeys.cs) are the flow's own: the flow stays the one truth.</summary>
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void The_keys_the_module_code_uses_are_the_flow_s_own(string flow, string module, string category, string? stage)
+    {
+        var w = Parse(flow);
+        Assert.Equal((module, category), (w.Module, w.Context));
+        if (stage is not null) Assert.Contains(w.Stages, s => s.Name == stage);
+    }
+
     [Theory]
     [MemberData(nameof(Flows))]
     public async Task A_clean_install_publishes_it_once_and_a_second_start_changes_nothing(string flow, Expected expected)
@@ -96,6 +123,7 @@ public sealed class SeededFlowParityTests
         var db = PemsDbContextFactory.CreateInMemory("seeded-flow-" + Guid.NewGuid());
         await ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(db).BuildServiceProvider(), ShippedFlows.PreProcurement);
         var changed = Parse(ShippedFlows.PreProcurement);
+        foreach (var s in changed.Stages) s.BusinessStatus ??= s.Key;   // as the applier ships it
         changed.Stages[0].ResponsibleRole = "PRC.Manager";   // the next release ships another responsible role
 
         var result = await new WorkflowShipper(db, new PEMS.WorkflowPlatform.Services.WorkflowDefinitionService(db)).ShipAsync(changed, ShippedWorkflowCatalog.SystemActor);
@@ -108,22 +136,41 @@ public sealed class SeededFlowParityTests
     }
 
     [Fact]
-    public void A_stage_the_old_seeder_stored_without_a_persian_name_is_no_change()
+    public async Task A_stage_the_old_seeder_stored_without_a_persian_name_is_no_change_at_start()
+    {
+        var db = PemsDbContextFactory.CreateInMemory("seeded-flow-" + Guid.NewGuid());
+        var services = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
+        await ShippedFlows.ShipAsync(services, ShippedFlows.Permit);
+        foreach (var stage in await db.WorkflowStages.ToListAsync()) stage.NameFa = null;   // as the old seeder stored it
+        (await db.WorkflowVersions.SingleAsync()).ChangeSummary = null;                     // the seeder's version has no shipped marker
+        await db.SaveChangesAsync();
+
+        await ShippedFlows.ShipAsync(services, ShippedFlows.Permit);
+
+        Assert.Equal(1, await db.WorkflowVersions.CountAsync());
+        Assert.All(await db.WorkflowStages.ToListAsync(), s => Assert.Null(s.NameFa));
+    }
+
+    [Fact]
+    public void Diff_still_compares_the_persian_name_and_only_the_start_filter_drops_an_added_one()
     {
         var w = Parse(ShippedFlows.Permit);
+        foreach (var s in w.Stages) s.BusinessStatus ??= s.Key;
         var stored = w.Stages.Select((s, i) => new PEMS.WorkflowPlatform.Entities.WorkflowStage
         {
             WorkflowStageId = i + 1, Name = s.Name, NameFa = null, StageOrder = s.Order, StageType = s.StageType, ResponsibleRole = s.ResponsibleRole,
-            ApprovalStrategy = s.ApprovalStrategy, IsMandatory = s.IsMandatory, Description = s.Description,
+            ApprovalStrategy = s.ApprovalStrategy, IsMandatory = s.IsMandatory, Description = s.Description, BusinessStatus = s.BusinessStatus,
         }).ToList();
         var ids = w.Stages.Select((s, i) => (s.Key, Id: i + 1)).ToDictionary(x => x.Key, x => x.Id);
         var transitions = w.Transitions.Select(t => new PEMS.WorkflowPlatform.Entities.WorkflowTransition
         {
             FromStageId = t.From is null ? null : ids[t.From], ToStageId = t.To is null ? null : ids[t.To], ActionType = t.Action, Priority = t.Priority,
         }).ToList();
-        Assert.Empty(WorkflowShipper.Diff(w, stored, transitions));
+        var changes = WorkflowShipper.Diff(w, stored, transitions);
+        Assert.Equal(w.Stages.Count, changes.Count);
+        Assert.All(changes, c => Assert.True(WorkflowShipper.IsPersianNameAdded(c), c));
 
-        stored[0].NameFa = "نام دیگر";   // a Persian name an administrator gave is still compared
-        Assert.Single(WorkflowShipper.Diff(w, stored, transitions));
+        stored[0].NameFa = "نام دیگر";   // a Persian name an administrator gave is a change, also at start
+        Assert.Single(WorkflowShipper.Diff(w, stored, transitions), c => !WorkflowShipper.IsPersianNameAdded(c));
     }
 }

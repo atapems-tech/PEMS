@@ -407,7 +407,7 @@ public class DocumentWorkflowService
     //
     // اصلاح: (۱) نتیجه‌ی این دیسیپلین به‌صورت دائمی روی DocumentIdcReferral خودش ثبت می‌شود -
     // نه فقط روی جدول گذرای موتور - تا سازنده‌ی مدرک بتواند همه‌ی نظرات را واقعاً تجمیع کند.
-    // (۲) از نسخه‌ی ۳ گردش‌کار (EngineeringDocumentFlow.SeedVersion3Async) به بعد،
+    // (۲) از نسخه‌ی ۳ گردش‌کار (flow documents.engineering-document-approval) به بعد،
     // خروجی مرحله‌ی IDC - چه Approve چه Reject - همیشه به مرحله‌ی Approval می‌رود، نه به پایان
     // مدرک؛ یعنی موتور دیگر instance.Status="Rejected" را از خروجی IDC تولید نمی‌کند. با این‌
     // حال، اگر مدرکی هنوز با نسخه‌ی ۲ (قدیمی) در حال اجراست، این متد صراحتاً از رد شدنِ کل
