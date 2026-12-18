@@ -404,4 +404,74 @@ public sealed class FileActionsTests
         Assert.False((await download(new Rows(1), false)).Ok);                             // the user may not open the data source of the record
         Assert.False((await new FileDownloadAction(DownloadScopes(new Rows(1), true)).ExecuteAsync(Invocation(P(DownloadJson), null, ("key", "vdr/other/ab12.pdf")), default)).Ok);   // outside the folder
     }
+
+    // ---- SCRUM-1250 (use train 1): a column's own date format, and an export a link downloads (GET), for the letter compliance CSV ----
+
+    [Fact]
+    public void A_column_with_a_date_format_writes_the_gregorian_date_in_both_languages()
+    {
+        var en = System.Globalization.CultureInfo.GetCultureInfo("en");
+        var fa = System.Globalization.CultureInfo.GetCultureInfo("fa");
+        Assert.Equal("2026-12-18 14:05:09", FileExportAction.CellText(JsonValue.Create("2026-12-18T14:05:09.123"), en, "yyyy-MM-dd HH:mm:ss"));
+        // the old CSV wrote DateTime.ToString with the request culture, which keeps the Gregorian calendar for Persian (Program.cs): never the Jalali year of the cached "fa" culture
+        Assert.Equal("2026-12-18 14:05:09", FileExportAction.CellText(JsonValue.Create("2026-12-18T14:05:09"), fa, "yyyy-MM-dd HH:mm:ss"));
+        Assert.Equal("Row 1", FileExportAction.CellText(JsonValue.Create("Row 1"), en, "yyyy-MM-dd"));
+    }
+
+    [Fact]
+    public void The_date_format_of_a_column_and_get_are_checked()
+    {
+        var action = new FileExportAction(null!);
+        string[] Codes(string json) => action.ValidateParameters(P(json)).Select(e => e.Pointer).ToArray();
+        Assert.Empty(Codes("""{ "dataSource": "x", "format": "csv", "get": true, "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" }, "format": "yyyy-MM-dd HH:mm:ss" } ] }"""));
+        Assert.Equal(["/columns/0/format"], Codes("""{ "dataSource": "x", "format": "csv", "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" }, "format": "{0}" } ] }"""));
+        Assert.Equal(["/get"], Codes("""{ "dataSource": "x", "format": "csv", "get": "yes", "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" } } ] }"""));
+        Assert.Empty(Codes("""{ "dataSource": "x", "format": "csv", "fileNameFrom": { "dataSource": "h", "field": "number", "suffix": "-compliance" }, "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" } } ] }"""));
+        Assert.Equal(["/fileNameFrom"], Codes("""{ "dataSource": "x", "format": "csv", "fileNameFrom": { "dataSource": "h", "field": "a.b" }, "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" } } ] }"""));
+        Assert.Equal(["/fileNameFrom"], Codes("""{ "dataSource": "x", "format": "csv", "fileNameFrom": { "dataSource": "h", "field": "n", "suffix": "/x" }, "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" } } ] }"""));
+        Assert.Equal(["/fileNameFrom"], Codes("""{ "dataSource": "x", "format": "csv", "fileNameFrom": { "field": "n" }, "columns": [ { "field": "when", "header": { "en": "When", "fa": "زمان" } } ] }"""));
+    }
+
+    [Fact]
+    public async Task An_export_named_from_a_record_takes_its_name_from_the_first_row_and_is_refused_without_one()
+    {
+        var json = ExportJson.Replace("\"fileName\": \"stock\",", "\"fileName\": \"stock\", \"fileNameFrom\": { \"dataSource\": \"rows-grid\", \"field\": \"qty\", \"suffix\": \"-compliance\" },");
+        var named = await new FileExportAction(Scopes(rows: new Rows(3))).ExecuteAsync(Invocation(P(json)), default);
+        Assert.True(named.Ok);
+        Assert.Equal("0-compliance.csv", named.File!.FileName);                                   // no date: the record names the file
+        var none = await new FileExportAction(Scopes(rows: new Rows(0))).ExecuteAsync(Invocation(P(json)), default);
+        Assert.False(none.Ok);                                                                      // no record (or one the user may not read): no file, a GET answers not found
+        Assert.Null(none.File);
+        Assert.Equal("1405_001_A_B", FileExportAction.FileNamePart(" 1405/001\\A:B "));
+    }
+
+    [Fact]
+    public void Only_an_export_that_declares_get_is_downloaded_by_a_link()
+    {
+        Assert.True(PEMS.Web.Controllers.ActionHostController.ExportByGet(P("""{ "kind": "handler", "handler": "file.export", "parameters": { "dataSource": "x", "get": true } }""")));
+        Assert.False(PEMS.Web.Controllers.ActionHostController.ExportByGet(P("""{ "kind": "handler", "handler": "file.export", "parameters": { "dataSource": "x" } }""")));
+        Assert.False(PEMS.Web.Controllers.ActionHostController.ExportByGet(P("""{ "kind": "handler", "handler": "record.delete", "parameters": { "get": true } }""")));
+        Assert.False(PEMS.Web.Controllers.ActionHostController.ExportByGet(null));
+    }
+
+    [Fact]
+    public void The_letter_compliance_csv_is_a_link_export_of_the_letter_audit_rows_with_the_old_columns()
+    {
+        var action = ShippedDefinitions.Payload("action", "letter-compliance-csv");
+        Assert.Equal(FileExportAction.HandlerKey, (string?)action["handler"]);
+        var p = action["parameters"]!.AsObject();
+        Assert.Empty(new FileExportAction(null!).ValidateParameters(p));
+        Assert.True(FileExportAction.IsGet(p));
+        Assert.Equal("csv", (string?)p["format"]);
+        Assert.Equal("letter-history-audit", (string?)p["dataSource"]);
+        Assert.Equal("letter-history-head", (string?)p["fileNameFrom"]!["dataSource"]);           // {letter number}-compliance.csv, as the old operation named it
+        Assert.Equal("number", (string?)p["fileNameFrom"]!["field"]);
+        Assert.Equal("-compliance", (string?)p["fileNameFrom"]!["suffix"]);
+        Assert.Equal("HistoryHead", (string?)ShippedDefinitions.Payload("data-source", "letter-history-head")["parameters"]!["action"]);
+        Assert.Equal(["Timestamp", "Actor", "Category", "Event", "Detail"], p["columns"]!.AsArray().Select(c => (string?)c!["header"]!["en"]).ToArray());
+        Assert.Equal("yyyy-MM-dd HH:mm:ss", (string?)p["columns"]![0]!["format"]);
+        Assert.Equal("Audit", (string?)ShippedDefinitions.Payload("data-source", "letter-history-audit")["parameters"]!["action"]);   // the rows the history page shows, under the same check
+        Assert.False(ShippedDefinitions.Exists("data-source", "letter-compliance-csv"));
+        Assert.Contains("/a/letter-compliance-csv?f.id=", ShippedDefinitions.Text("page", "letter-history"));
+    }
 }

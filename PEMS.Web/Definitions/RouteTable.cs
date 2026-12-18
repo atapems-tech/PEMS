@@ -29,7 +29,7 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 {
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent", "fromQuery", "oldAddress" };
     private static readonly HashSet<string> ListAllowed = new(StringComparer.Ordinal) { "routes" };
-    public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/Files/Download/"];
+    public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/a/", "/Files/Download/"];   // SCRUM-1250: /a/ for an action a GET may run (an inline download, an export by link)
     private static readonly Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
 
     /// <summary>SCRUM-1270: the slug address of a model or module screen, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/{id}/edit</c>, <c>/m/s</c> (slugs or placeholders after the module).</summary>

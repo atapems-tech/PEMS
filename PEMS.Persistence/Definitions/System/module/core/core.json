@@ -1348,7 +1348,10 @@
             },
             {
               "pattern": "LetterCompose/ComplianceExport",
-              "target": "/x/letter-compliance-csv"
+              "fromQuery": [
+                "id"
+              ],
+              "target": "/a/letter-compliance-csv?f.id={id}"
             },
             {
               "pattern": "LetterCompose/Compose",

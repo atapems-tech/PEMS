@@ -252,4 +252,56 @@ public sealed partial class StagedImportFilesTests
         Assert.Empty(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""")));
         Assert.Contains(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket", "redirect": "/p/x" }""")), e => e.Pointer == "/redirect");
     }
+
+    // ---- SCRUM-1250 (use train 1): a template of its own columns with no record type (the strategy import); the action definition's own permission decides ----
+
+    [Fact]
+    public async Task A_template_without_a_record_type_downloads_its_own_columns_and_example_under_its_file_name()
+    {
+        using var services = Services();
+        var action = new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>());
+        var call = Call("""{ "columns": { "Tag": "tag", "StrategyId": "strategyId" }, "sheets": { "name": "Export" }, "template": { "example": { "tag": "80-P-101A", "strategyId": "" } }, "fileName": "rcm-assignments-template" }""", "Clerk");
+
+        Assert.True(await action.MayAsync(call, CancellationToken.None));
+        var outcome = await action.ExecuteAsync(call, CancellationToken.None);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal("rcm-assignments-template.xlsx", outcome.File!.FileName);
+        Assert.Equal(StagedImportTemplateAction.XlsxType, outcome.File.ContentType);
+        using var wb = Open(outcome.File.Bytes);
+        var ws = Assert.Single(wb.Worksheets);
+        Assert.Equal("Export", ws.Name);
+        Assert.Equal(["Tag", "StrategyId"], new[] { ws.Cell(1, 1).GetString(), ws.Cell(1, 2).GetString() });
+        Assert.Equal(["80-P-101A", ""], new[] { ws.Cell(2, 1).GetString(), ws.Cell(2, 2).GetString() });
+    }
+
+    [Fact]
+    public void A_template_without_a_record_type_needs_its_columns_and_a_plain_file_name_and_a_profile_still_needs_its_record_type()
+    {
+        var action = new StagedImportTemplateAction(null!);
+        Assert.Empty(action.ValidateParameters(Profile("""{ "columns": { "Tag": "tag" }, "fileName": "rcm-template" }""")));
+        Assert.Contains(action.ValidateParameters(Profile("""{ "fileName": "rcm-template" }""")), e => e.Pointer == "/columns");
+        Assert.Contains(action.ValidateParameters(Profile("""{ "columns": { "Tag": "tag" }, "fileName": "../x.xlsx" }""")), e => e.Pointer == "/fileName");
+        Assert.Contains(action.ValidateParameters(Profile("""{ "profile": "desk-ticket-stage" }""")), e => e.Pointer == "/recordType");
+    }
+
+    [Theory]
+    [InlineData("strategy-import-strategies-template", "MaintenanceStrategy.Create", "rcm-strategies-template", "EquipmentClassCode", "ReviewDate", "PUMP_CENT")]
+    [InlineData("strategy-import-assignments-template", "MaintenanceStrategy.Approve", "rcm-assignments-template", "StrategyId", "Tag", "")]
+    public void The_strategy_import_templates_are_import_templates_under_the_permissions_of_the_old_operations(string key, string permission, string fileName, string first, string last, string firstExample)
+    {
+        var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key);
+        Assert.Equal(StagedImportTemplateAction.HandlerKey, (string?)payload["handler"]);
+        Assert.Equal(permission, (string?)payload["permission"]);
+        var p = payload["parameters"]!.AsObject();
+        Assert.Empty(new StagedImportTemplateAction(null!).ValidateParameters(p));
+        Assert.Equal(fileName, (string?)p["fileName"]);
+
+        using var wb = Open(StagedImportFiles.Template(p)!);
+        var ws = Assert.Single(wb.Worksheets);
+        Assert.Equal("Export", ws.Name);
+        Assert.Equal(first, ws.Cell(1, 1).GetString());
+        Assert.Equal(last, ws.Row(1).LastCellUsed()!.GetString());
+        Assert.Equal(firstExample, ws.Cell(2, 1).GetString());
+    }
 }

@@ -176,46 +176,6 @@
         }
       }
     },
-    "sources": {
-      "assignment-template": {
-        "version": 1,
-        "title": {
-          "en": "assignment-template",
-          "fa": "assignment-template"
-        },
-        "description": {
-          "en": "assignment-template",
-          "fa": "assignment-template"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "StrategyImport",
-            "action": "AssignmentTemplate"
-          }
-        }
-      },
-      "strategy-template": {
-        "version": 1,
-        "title": {
-          "en": "strategy-template",
-          "fa": "strategy-template"
-        },
-        "description": {
-          "en": "strategy-template",
-          "fa": "strategy-template"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "StrategyImport",
-            "action": "StrategyTemplate"
-          }
-        }
-      }
-    },
     "actions": {
       "strategy-import-assignments": {
         "version": 1,
@@ -257,48 +217,29 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "file.export",
+          "handler": "record.import.template",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "dataSource": "assignment-template",
-            "format": "xlsx",
-            "fileName": "rcm-assignments-template",
-            "columns": [
-              {
-                "field": "strategyId",
-                "header": {
-                  "en": "StrategyId",
-                  "fa": "StrategyId"
-                }
-              },
-              {
-                "field": "equipmentClassCode",
-                "header": {
-                  "en": "EquipmentClassCode",
-                  "fa": "EquipmentClassCode"
-                }
-              },
-              {
-                "field": "strategyType",
-                "header": {
-                  "en": "StrategyType",
-                  "fa": "StrategyType"
-                }
-              },
-              {
-                "field": "failureModeCode",
-                "header": {
-                  "en": "FailureModeCode",
-                  "fa": "FailureModeCode"
-                }
-              },
-              {
-                "field": "tag",
-                "header": {
-                  "en": "Tag",
-                  "fa": "Tag"
-                }
+            "columns": {
+              "StrategyId": "strategyId",
+              "EquipmentClassCode": "equipmentClassCode",
+              "StrategyType": "strategyType",
+              "FailureModeCode": "failureModeCode",
+              "Tag": "tag"
+            },
+            "sheets": {
+              "name": "Export"
+            },
+            "template": {
+              "example": {
+                "strategyId": "",
+                "equipmentClassCode": "PUMP_CENT",
+                "strategyType": "CBM",
+                "failureModeCode": "PUMP_EXCESSIVE_VIBRATION",
+                "tag": "80-P-101A"
               }
-            ]
+            },
+            "fileName": "rcm-assignments-template"
           }
         }
       },
@@ -342,174 +283,65 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "file.export",
+          "handler": "record.import.template",
+          "permission": "MaintenanceStrategy.Create",
           "parameters": {
-            "dataSource": "strategy-template",
-            "format": "xlsx",
-            "fileName": "rcm-strategies-template",
-            "columns": [
-              {
-                "field": "equipmentClassCode",
-                "header": {
-                  "en": "EquipmentClassCode",
-                  "fa": "EquipmentClassCode"
-                }
-              },
-              {
-                "field": "strategyType",
-                "header": {
-                  "en": "StrategyType",
-                  "fa": "StrategyType"
-                }
-              },
-              {
-                "field": "failureModeCode",
-                "header": {
-                  "en": "FailureModeCode",
-                  "fa": "FailureModeCode"
-                }
-              },
-              {
-                "field": "consequenceCategory",
-                "header": {
-                  "en": "ConsequenceCategory",
-                  "fa": "ConsequenceCategory"
-                }
-              },
-              {
-                "field": "isHiddenFailure",
-                "header": {
-                  "en": "IsHiddenFailure",
-                  "fa": "IsHiddenFailure"
-                }
-              },
-              {
-                "field": "justification",
-                "header": {
-                  "en": "Justification",
-                  "fa": "Justification"
-                }
-              },
-              {
-                "field": "frequency",
-                "header": {
-                  "en": "Frequency",
-                  "fa": "Frequency"
-                }
-              },
-              {
-                "field": "defaultIntervalDays",
-                "header": {
-                  "en": "DefaultIntervalDays",
-                  "fa": "DefaultIntervalDays"
-                }
-              },
-              {
-                "field": "taskType",
-                "header": {
-                  "en": "TaskType",
-                  "fa": "TaskType"
-                }
-              },
-              {
-                "field": "ownerDisciplineCode",
-                "header": {
-                  "en": "OwnerDisciplineCode",
-                  "fa": "OwnerDisciplineCode"
-                }
-              },
-              {
-                "field": "cbmParameter",
-                "header": {
-                  "en": "CbmParameter",
-                  "fa": "CbmParameter"
-                }
-              },
-              {
-                "field": "thresholdUnit",
-                "header": {
-                  "en": "ThresholdUnit",
-                  "fa": "ThresholdUnit"
-                }
-              },
-              {
-                "field": "alarmThreshold",
-                "header": {
-                  "en": "AlarmThreshold",
-                  "fa": "AlarmThreshold"
-                }
-              },
-              {
-                "field": "tripThreshold",
-                "header": {
-                  "en": "TripThreshold",
-                  "fa": "TripThreshold"
-                }
-              },
-              {
-                "field": "pfIntervalDays",
-                "header": {
-                  "en": "PfIntervalDays",
-                  "fa": "PfIntervalDays"
-                }
-              },
-              {
-                "field": "inspectionIntervalDays",
-                "header": {
-                  "en": "InspectionIntervalDays",
-                  "fa": "InspectionIntervalDays"
-                }
-              },
-              {
-                "field": "source",
-                "header": {
-                  "en": "Source",
-                  "fa": "Source"
-                }
-              },
-              {
-                "field": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "Title"
-                }
-              },
-              {
-                "field": "functionalFailure",
-                "header": {
-                  "en": "FunctionalFailure",
-                  "fa": "FunctionalFailure"
-                }
-              },
-              {
-                "field": "failureEffect",
-                "header": {
-                  "en": "FailureEffect",
-                  "fa": "FailureEffect"
-                }
-              },
-              {
-                "field": "requiredSkills",
-                "header": {
-                  "en": "RequiredSkills",
-                  "fa": "RequiredSkills"
-                }
-              },
-              {
-                "field": "estimatedDurationHours",
-                "header": {
-                  "en": "EstimatedDurationHours",
-                  "fa": "EstimatedDurationHours"
-                }
-              },
-              {
-                "field": "reviewDate",
-                "header": {
-                  "en": "ReviewDate",
-                  "fa": "ReviewDate"
-                }
+            "columns": {
+              "EquipmentClassCode": "equipmentClassCode",
+              "StrategyType": "strategyType",
+              "FailureModeCode": "failureModeCode",
+              "ConsequenceCategory": "consequenceCategory",
+              "IsHiddenFailure": "isHiddenFailure",
+              "Justification": "justification",
+              "Frequency": "frequency",
+              "DefaultIntervalDays": "defaultIntervalDays",
+              "TaskType": "taskType",
+              "OwnerDisciplineCode": "ownerDisciplineCode",
+              "CbmParameter": "cbmParameter",
+              "ThresholdUnit": "thresholdUnit",
+              "AlarmThreshold": "alarmThreshold",
+              "TripThreshold": "tripThreshold",
+              "PfIntervalDays": "pfIntervalDays",
+              "InspectionIntervalDays": "inspectionIntervalDays",
+              "Source": "source",
+              "Title": "title",
+              "FunctionalFailure": "functionalFailure",
+              "FailureEffect": "failureEffect",
+              "RequiredSkills": "requiredSkills",
+              "EstimatedDurationHours": "estimatedDurationHours",
+              "ReviewDate": "reviewDate"
+            },
+            "sheets": {
+              "name": "Export"
+            },
+            "template": {
+              "example": {
+                "equipmentClassCode": "PUMP_CENT",
+                "strategyType": "CBM",
+                "failureModeCode": "PUMP_EXCESSIVE_VIBRATION",
+                "consequenceCategory": "Operational",
+                "isHiddenFailure": "",
+                "justification": "Vibration trend shows bearing wear before functional failure (OEM manual §7).",
+                "frequency": "Monthly",
+                "defaultIntervalDays": "30",
+                "taskType": "ConditionMonitoring",
+                "ownerDisciplineCode": "MECH",
+                "cbmParameter": "Vibration velocity",
+                "thresholdUnit": "mm/s",
+                "alarmThreshold": "4.5",
+                "tripThreshold": "7.1",
+                "pfIntervalDays": "90",
+                "inspectionIntervalDays": "30",
+                "source": "OEM",
+                "title": "Centrifugal pump - vibration - CBM",
+                "functionalFailure": "Pump cannot deliver rated flow",
+                "failureEffect": "Bearing failure, seal damage",
+                "requiredSkills": "Vibration analyst",
+                "estimatedDurationHours": "2",
+                "reviewDate": ""
               }
-            ]
+            },
+            "fileName": "rcm-strategies-template"
           }
         }
       }

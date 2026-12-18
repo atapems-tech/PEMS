@@ -61,7 +61,7 @@
                     "en": "Export CSV",
                     "fa": "خروجی CSV"
                   },
-                  "href": "/x/letter-compliance-csv?id={{params.id|url}}"
+                  "href": "/a/letter-compliance-csv?f.id={{params.id|url}}"
                 }
               },
               {
@@ -402,6 +402,73 @@
             "args": {
               "id": "param:id"
             }
+          }
+        }
+      }
+    },
+    "actions": {
+      "letter-compliance-csv": {
+        "version": 1,
+        "title": {
+          "en": "Letter compliance CSV",
+          "fa": "CSV انطباق نامه"
+        },
+        "description": {
+          "en": "Letter compliance CSV",
+          "fa": "CSV انطباق نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "letter-history-audit",
+            "format": "csv",
+            "fileName": "letter-compliance",
+            "fileNameFrom": {
+              "dataSource": "letter-history-head",
+              "field": "number",
+              "suffix": "-compliance"
+            },
+            "maxRows": 50000,
+            "get": true,
+            "columns": [
+              {
+                "field": "when",
+                "header": {
+                  "en": "Timestamp",
+                  "fa": "Timestamp"
+                },
+                "format": "yyyy-MM-dd HH:mm:ss"
+              },
+              {
+                "field": "actor",
+                "header": {
+                  "en": "Actor",
+                  "fa": "Actor"
+                }
+              },
+              {
+                "field": "category",
+                "header": {
+                  "en": "Category",
+                  "fa": "Category"
+                }
+              },
+              {
+                "field": "event",
+                "header": {
+                  "en": "Event",
+                  "fa": "Event"
+                }
+              },
+              {
+                "field": "detail",
+                "header": {
+                  "en": "Detail",
+                  "fa": "Detail"
+                }
+              }
+            ]
           }
         }
       }

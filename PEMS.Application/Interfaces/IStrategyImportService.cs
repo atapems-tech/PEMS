@@ -13,10 +13,6 @@ public interface IStrategyImportService
 
     Task<StrategyImportResultDto> ImportAssignmentsAsync(Stream xlsx, bool commit, StrategyActor actor);
 
-    byte[] BuildStrategyTemplate();
-
-    byte[] BuildAssignmentTemplate();
-
     /// <summary>گزارش خطا (Excel) شامل ردیف، مرجع و پیام خطا برای ردیف‌های ردشده.</summary>
     byte[] BuildErrorReport(StrategyImportResultDto result, Func<PEMS.Application.Common.RuleError, string> localize);
 }
