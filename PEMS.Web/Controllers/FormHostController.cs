@@ -204,6 +204,10 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     public static bool Servable(System.Text.Json.Nodes.JsonObject? action)
         => action is not null && DataSourceDefinitionKind.Str(action["handler"]) == FileDownloadAction.HandlerKey && FileDownloadAction.IsInline(action["parameters"] as System.Text.Json.Nodes.JsonObject);
 
+    /// <summary>SCRUM-1250 (use train 1): a <c>file.export</c> that declares <c>"get": true</c>, a read only export a link downloads (saved under its name, as a function download is).</summary>
+    public static bool ExportByGet(System.Text.Json.Nodes.JsonObject? action)
+        => action is not null && DataSourceDefinitionKind.Str(action["handler"]) == FileExportAction.HandlerKey && FileExportAction.IsGet(action["parameters"] as System.Text.Json.Nodes.JsonObject);
+
     /// <summary>
     /// SCRUM-1294 (E2 IB4): <c>GET /a/{key}?key=...&amp;id=...</c> shows a stored file of an inline <c>file.download</c> action in the page, under the rule of <c>/Files/Preview</c> (PDF, images and
     /// text inline, every other type as an attachment); signed-in only (the global filter), the action's permission and row check as on POST. Anything else is not found, and a refusal (outside
@@ -214,7 +218,8 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         var action = await actions.ResolveAsync(key, "core", ct);
-        var download = FunctionCallAction.ServableByGet(action, HttpContext.RequestServices);   // SCRUM-1324 (G-DL): a function that only answers a file (a document, a PDF)
+        var download = FunctionCallAction.ServableByGet(action, HttpContext.RequestServices)   // SCRUM-1324 (G-DL): a function that only answers a file (a document, a PDF)
+            || ExportByGet(action);                                                           // SCRUM-1250: an export a link downloads
         if (!download && !Servable(action)) return NotFound();
         // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
         var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);

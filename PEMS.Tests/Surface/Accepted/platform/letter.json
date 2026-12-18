@@ -1,1 +1,906 @@
-[]
+[
+  {
+    "pointer": "/addresses/~1d~1letter-compliance-csv",
+    "old": {
+      "key": "letter-compliance-csv",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ComplianceCsv",
+        "args": {
+          "id": "param:id"
+        },
+        "disposition": "attachment",
+        "model": "LetterCompose"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "reason": "The CSV is no longer a C# operation (LetterCompose.ComplianceCsv) served by the file host: it is the file.export action /a/letter-compliance-csv over the letter's audit rows (the history page's own source), downloaded by the same button and by the old address LetterCompose/ComplianceExport?id=.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/(nothing)/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Admin/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Avl.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Avl.Specialist/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Avl.Viewer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/ContractManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.Committee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.Council/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.Office/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.UnitManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.UnitRep/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/CorpStrategy.Viewer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Definitions.Editor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/DisciplineEngineer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/DocumentController/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/EngineeringManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/EngineeringSupervisor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Erm.Auditor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Erm.Committee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Erm.RiskExpert/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Erm.RiskManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Erm.RiskOwner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Finance/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/HSE/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Indicators.BankKeeper/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Indicators.Owner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.Committee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.Contributor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.ExpertReviewer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.Hr/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.ProcessOwner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.Specialist/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.SuggestionCommittee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.SuggestionSecretary/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Knowledge.UnitManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Legal/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.DisciplineHead/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.Expert/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.PlanningExpert/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.PlanningHead/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MNT.SeniorExpert/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/MaintenanceEngineer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Maturity.Assessor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Maturity.ProcessOwner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/OPS.IssueAuthority/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/PRC.Buyer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/PRC.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.Assessor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.Committee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.FinanceReviewer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.ProcessOwner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.ProjectLeader/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.Specialist/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Productivity.UnitManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/QAManager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.AccommodationOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.Analyst/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.CateringSupervisor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.GeneralServicesOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.GroundsOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.NutritionOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.Requester/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.Security/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.SportOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.TravelOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Services.VehicleOfficer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Buyer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Committee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Evaluator/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Expeditor/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.FinanceGuarantee/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.Planner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Supply.ProcessOwner/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Survey.Analyst/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Survey.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Survey.Respondent/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/SystemAdmin/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/Viewer/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/WH.Manager/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/roles/WH.Storekeeper/may/~1d~1letter-compliance-csv",
+    "old": true,
+    "reason": "The address /d/letter-compliance-csv is removed with its operation; the surface showed every role here because the file host has no gate, while the operation refused a role without Correspondence.View and a letter the user may not audit.",
+    "jira": "SCRUM-1250",
+    "kind": "removal"
+  },
+  {
+    "pointer": "/definitions/data-source",
+    "old": [
+      "letter-approvers-opts",
+      "letter-attachments",
+      "letter-attention",
+      "letter-compliance-csv",
+      "letter-compose-approvers-opts",
+      "letter-compose-contracts-opts",
+      "letter-compose-disciplines-opts",
+      "letter-compose-documents-opts",
+      "letter-compose-employees-opts",
+      "letter-compose-groups-opts",
+      "letter-compose-parties-opts",
+      "letter-compose-projects-opts",
+      "letter-compose-requisitions-opts",
+      "letter-compose-templates-opts",
+      "letter-conversation",
+      "letter-counts",
+      "letter-dashboard",
+      "letter-dashboard-aging",
+      "letter-dashboard-priority",
+      "letter-dashboard-status",
+      "letter-dashboard-type",
+      "letter-departments-opts",
+      "letter-employee-picker",
+      "letter-export",
+      "letter-head",
+      "letter-head-actions",
+      "letter-history-audit",
+      "letter-history-head",
+      "letter-history-versions",
+      "letter-history-viewed",
+      "letter-list",
+      "letter-my-referrals",
+      "letter-pdf",
+      "letter-recipients",
+      "letter-referrals",
+      "letter-report",
+      "letter-report-disciplines",
+      "letter-report-months",
+      "letter-report-sla",
+      "letter-report-subordinates",
+      "letter-reviews",
+      "letter-steps",
+      "letter-tag-options-opts",
+      "letter-tags",
+      "letter-template-preview",
+      "letter-templates",
+      "letter-thread-members",
+      "letter-timeline"
+    ],
+    "new": [
+      "letter-approvers-opts",
+      "letter-attachments",
+      "letter-attention",
+      "letter-compose-approvers-opts",
+      "letter-compose-contracts-opts",
+      "letter-compose-disciplines-opts",
+      "letter-compose-documents-opts",
+      "letter-compose-employees-opts",
+      "letter-compose-groups-opts",
+      "letter-compose-parties-opts",
+      "letter-compose-projects-opts",
+      "letter-compose-requisitions-opts",
+      "letter-compose-templates-opts",
+      "letter-conversation",
+      "letter-counts",
+      "letter-dashboard",
+      "letter-dashboard-aging",
+      "letter-dashboard-priority",
+      "letter-dashboard-status",
+      "letter-dashboard-type",
+      "letter-departments-opts",
+      "letter-employee-picker",
+      "letter-export",
+      "letter-head",
+      "letter-head-actions",
+      "letter-history-audit",
+      "letter-history-head",
+      "letter-history-versions",
+      "letter-history-viewed",
+      "letter-list",
+      "letter-my-referrals",
+      "letter-pdf",
+      "letter-recipients",
+      "letter-referrals",
+      "letter-report",
+      "letter-report-disciplines",
+      "letter-report-months",
+      "letter-report-sla",
+      "letter-report-subordinates",
+      "letter-reviews",
+      "letter-steps",
+      "letter-tag-options-opts",
+      "letter-tags",
+      "letter-template-preview",
+      "letter-templates",
+      "letter-thread-members",
+      "letter-timeline"
+    ],
+    "reason": "The data source letter-compliance-csv is removed (now the action letter-compliance-csv).",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/definitions/action",
+    "old": [
+      "letter-add-recipient",
+      "letter-approve",
+      "letter-archive",
+      "letter-attach-tag",
+      "letter-bulk",
+      "letter-close",
+      "letter-complete-referral",
+      "letter-compose-preview",
+      "letter-compose-save",
+      "letter-compose-submit",
+      "letter-detach-tag",
+      "letter-discard",
+      "letter-editor-image",
+      "letter-empty-trash",
+      "letter-issue",
+      "letter-mark-recipient-read",
+      "letter-mark-referral-read",
+      "letter-reassign-approver",
+      "letter-refer",
+      "letter-register-incoming",
+      "letter-reject",
+      "letter-remove-attachment",
+      "letter-response-due",
+      "letter-resubmit",
+      "letter-return-revision",
+      "letter-row-archive-me",
+      "letter-row-read",
+      "letter-row-star",
+      "letter-row-trash",
+      "letter-save-draft",
+      "letter-send",
+      "letter-send-reminders",
+      "letter-sign",
+      "letter-submit-review",
+      "letter-template-activate",
+      "letter-template-create",
+      "letter-template-deactivate",
+      "letter-template-save",
+      "letter-toggle-star",
+      "letter-upload-attachment"
+    ],
+    "new": [
+      "letter-add-recipient",
+      "letter-approve",
+      "letter-archive",
+      "letter-attach-tag",
+      "letter-bulk",
+      "letter-close",
+      "letter-complete-referral",
+      "letter-compliance-csv",
+      "letter-compose-preview",
+      "letter-compose-save",
+      "letter-compose-submit",
+      "letter-detach-tag",
+      "letter-discard",
+      "letter-editor-image",
+      "letter-empty-trash",
+      "letter-issue",
+      "letter-mark-recipient-read",
+      "letter-mark-referral-read",
+      "letter-reassign-approver",
+      "letter-refer",
+      "letter-register-incoming",
+      "letter-reject",
+      "letter-remove-attachment",
+      "letter-response-due",
+      "letter-resubmit",
+      "letter-return-revision",
+      "letter-row-archive-me",
+      "letter-row-read",
+      "letter-row-star",
+      "letter-row-trash",
+      "letter-save-draft",
+      "letter-send",
+      "letter-send-reminders",
+      "letter-sign",
+      "letter-submit-review",
+      "letter-template-activate",
+      "letter-template-create",
+      "letter-template-deactivate",
+      "letter-template-save",
+      "letter-toggle-star",
+      "letter-upload-attachment"
+    ],
+    "reason": "The action letter-compliance-csv (file.export, get) replaces the data source of the same name.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1letter-compliance-csv",
+    "new": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "letter-compliance-csv",
+      "kind": "action",
+      "parameters": {
+        "dataSource": "letter-history-audit",
+        "format": "csv",
+        "fileName": "letter-compliance",
+        "maxRows": 50000,
+        "get": true,
+        "columns": [
+          {
+            "field": "when",
+            "header": {
+              "en": "Timestamp",
+              "fa": "Timestamp"
+            },
+            "format": "yyyy-MM-dd HH:mm:ss"
+          },
+          {
+            "field": "actor",
+            "header": {
+              "en": "Actor",
+              "fa": "Actor"
+            }
+          },
+          {
+            "field": "category",
+            "header": {
+              "en": "Category",
+              "fa": "Category"
+            }
+          },
+          {
+            "field": "event",
+            "header": {
+              "en": "Event",
+              "fa": "Event"
+            }
+          },
+          {
+            "field": "detail",
+            "header": {
+              "en": "Detail",
+              "fa": "Detail"
+            }
+          }
+        ]
+      }
+    },
+    "reason": "The letter compliance CSV as a generic export of the history page's audit rows (same columns, the timestamp with seconds, a BOM); its gate is the audit source's.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/ContractManager/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/DisciplineEngineer/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/DocumentController/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/EngineeringManager/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/EngineeringSupervisor/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/roles/SystemAdmin/may/~1a~1letter-compliance-csv",
+    "new": true,
+    "reason": "Not a widening: the role reads the same rows today on /d/letter-history-audit (Correspondence.View), and the removed /d/letter-compliance-csv served it the same CSV under the same operation check.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1p~1letter-history/parts/csv/links/href",
+    "old": "/x/letter-compliance-csv?id={{params.id|url}}",
+    "new": "/a/letter-compliance-csv?f.id={{params.id|url}}",
+    "reason": "The Export CSV button links to the export action (GET) instead of the removed file-host data source.",
+    "jira": "SCRUM-1250",
+    "kind": "change"
+  }
+]

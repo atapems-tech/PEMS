@@ -315,26 +315,6 @@ public sealed class LetterComposeFormFunctions(ILetterComposeService compose, IL
         return report is null ? [] : report.Rows.Select((r, i) => new LetterAuditRow(i + 1, r.Timestamp, r.Actor, r.Category, r.Event, r.Detail)).ToList();
     }
 
-    // a cell that starts with = + - @ would run as a formula in Excel
-    private static string Csv(string? value)
-    {
-        var text = value ?? "";
-        if (text.Length > 0 && "=+-@\t\r".Contains(text[0])) text = "'" + text;
-        return "\"" + text.Replace("\"", "\"\"") + "\"";
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "ComplianceCsv", "Correspondence.View")]
-    public async Task<BarcodeFileResult> ComplianceCsvAsync(int id)
-    {
-        if (!await MayAuditAsync(id) || await compliance.BuildComplianceReportAsync(id) is not { } report) return new(false, "Not found.", [], "", "text/plain");
-        var sb = new StringBuilder();
-        sb.AppendLine("Timestamp,Actor,Category,Event,Detail");
-        foreach (var row in report.Rows)
-            sb.AppendLine(string.Join(",", Csv(row.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")), Csv(row.Actor), Csv(row.Category), Csv(row.Event), Csv(row.Detail)));
-        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();   // a BOM so Excel reads Persian text
-        return new(true, null, bytes, $"{report.LetterNumber}-compliance.csv", "text/csv");
-    }
-
     // ------------------------------------------------------------------ register an incoming letter, the editor image
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "IncomingRecord", "Correspondence.Create")]

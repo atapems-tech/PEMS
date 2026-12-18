@@ -160,4 +160,11 @@ public sealed class RouteTableTests
         Assert.NotNull(match);
         Assert.DoesNotContain("&admin", match!.Location);
     }
+
+    [Fact]
+    public void A_redirect_may_send_an_old_export_address_to_an_action_a_link_runs()   // SCRUM-1250: the letter compliance CSV is a file.export with get
+    {
+        Assert.Empty(Validate("""{ "pattern": "LetterCompose/ComplianceExport", "fromQuery": ["id"], "target": "/a/letter-compliance-csv?f.id={id}" }"""));
+        Assert.Contains(Validate("""{ "pattern": "LetterCompose/ComplianceExport", "target": "/a/letter-compliance-csv?f.id={id}" }"""), e => e.Pointer == "/target");   // id is not read
+    }
 }

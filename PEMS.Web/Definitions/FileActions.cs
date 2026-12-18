@@ -233,6 +233,8 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// <c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file (SCRUM-615, SCRUM-800). Parameters: <c>dataSource</c> (key of a grid data source), <c>format</c> (csv, xlsx or pdf), <c>fileName</c> (without extension), <c>title</c> (pdf: the heading, a text in both languages), <c>landscape</c> (pdf, default true),
 /// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (default 5000, at most 50000). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
+/// SCRUM-1250 (use train 1): a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, in the language of the request) for a date value; <c>get</c> (true or false, default
+/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST).
 /// </summary>
 public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -248,7 +250,11 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     public const int DefaultMaxRows = 5000;
     public const int AbsoluteMaxRows = 50000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "dataSource", "format", "fileName", "columns", "maxRows", "title", "landscape" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "dataSource", "format", "fileName", "columns", "maxRows", "title", "landscape", "get" };
+    private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1250: whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
+    public static bool IsGet(JsonObject? parameters) => parameters?["get"] is JsonValue v && v.TryGetValue<bool>(out var get) && get;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public string Key => HandlerKey;
@@ -262,6 +268,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (EntityJson.Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf")) errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["landscape"] is { } land && !(land is JsonValue lv && lv.TryGetValue<bool>(out _))) errors.Add(new("/landscape", "wrong-type", "Def_Err_Type", "landscape is true or false."));
+        if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
         if (parameters?["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !Name.IsMatch(name))) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var rows) && rows is >= 1 and <= AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}."));
         if (parameters?["columns"] is not JsonArray columns || columns.Count == 0 || columns.Count > 60) errors.Add(new("/columns", "required", "Def_Err_Required", "columns is a list of 1 to 60 columns."));
@@ -270,6 +277,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             {
                 if (columns[i] is not JsonObject c || string.IsNullOrWhiteSpace(EntityJson.Str(c["field"]))) { errors.Add(new($"/columns/{i}/field", "required", "Def_Err_Required", "A column names its field.")); continue; }
                 DataSourceDefinitionKind.CheckLabel(c["header"], $"/columns/{i}/header", errors);
+                if (c["format"] is { } f && (EntityJson.Str(f) is not { } fs || !DateFormat.IsMatch(fs))) errors.Add(new($"/columns/{i}/format", "wrong-type", "Def_Err_Type", "format is a date format of y M d H h m s f t : / . - and space."));
             }
         return errors;
     }
@@ -284,13 +292,17 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 
     /// <summary>The text of one exported cell in the language of the request. A date (no time, or midnight) is <c>yyyy-MM-dd</c>, and in Persian the Jalali <c>yyyy/MM/dd</c> as the grid shows it;
     /// a date with a time is <c>yyyy-MM-dd HH:mm</c> as the grid's date-time column; the clock time is kept as written (no time-zone shift). Any other value is its text.</summary>
-    public static string CellText(JsonNode? value, CultureInfo culture) => value switch
+    public static string CellText(JsonNode? value, CultureInfo culture, string? format = null) => value switch
     {
         null => "",
-        JsonValue v when v.TryGetValue<string>(out var s) => DateText(s, culture) ?? s,
+        JsonValue v when v.TryGetValue<string>(out var s) => (format is null ? DateText(s, culture) : FormattedDate(s, format, culture)) ?? s,
         JsonValue v when v.TryGetValue<bool>(out var b) => b ? "true" : "false",
         _ => value.ToJsonString().Trim('"'),
     };
+
+    /// <summary>SCRUM-1250: an ISO date or date-time in a column's own <paramref name="format"/> and the request's language (its calendar); null when <paramref name="text"/> is not one.</summary>
+    public static string? FormattedDate(string text, string format, CultureInfo culture)
+        => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed.DateTime.ToString(format, culture) : null;
 
     /// <summary>The display text of an ISO date or date-time; null when <paramref name="text"/> is not one.</summary>
     public static string? DateText(string text, CultureInfo culture)
@@ -388,7 +400,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             foreach (var item in result.Items ?? [])
             {
                 var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
-                rows.Add(columns.Select(c => CellText(node[EntityJson.Str(c["field"])!], culture)).ToList());
+                rows.Add(columns.Select(c => CellText(node[EntityJson.Str(c["field"])!], culture, EntityJson.Str(c["format"]))).ToList());
                 if (rows.Count >= maxRows) break;
             }
             if ((result.Items?.Count ?? 0) < int.Parse(GridRequestPageSize(), CultureInfo.InvariantCulture) || rows.Count >= result.Total) break;
