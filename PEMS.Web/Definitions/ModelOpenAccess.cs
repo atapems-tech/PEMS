@@ -77,7 +77,12 @@ public static class ModelDerivedOff
 
     /// <summary>The verbs a model payload turns off (none when it declares no <c>derivedOff</c>).</summary>
     public static IReadOnlySet<string> Of(JsonObject? root)
-        => root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+    {
+        var off = root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+        // SCRUM-1250 (wave 2, P2): a model on a table without an active column ("is-active": null) offers no active switch
+        return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null && !off.Contains(Toggle)
+            ? off.Append(Toggle).ToHashSet(StringComparer.Ordinal) : off;
+    }
 
     /// <summary>The definition check: <c>derivedOff</c> lists create, edit, delete, export and/or toggle, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)

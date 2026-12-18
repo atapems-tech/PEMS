@@ -616,6 +616,31 @@ public static class RecordSql
         _ => type,
     };
 
+    /// <summary>SCRUM-1250 (P1): the table a write of <paramref name="column"/> (bracketed) goes to: the real table that owns it for a table-per-type adoption, else <see cref="Quoted"/>.</summary>
+    public static string WriteTable(RecordType type, string column) => type.Adopt is null ? Quoted(type.Key) : ModelAdoptions.WriteTable(type, column);
+
+    /// <summary>
+    /// SCRUM-1250 (P1): the items of a SET list (<c>[A] = @p0, [B] = CASE WHEN [B] = 1 THEN 0 ELSE 1 END</c>), split at the commas outside parentheses and text literals; each item trimmed. Pure.
+    /// </summary>
+    public static IReadOnlyList<string> SplitSet(string set)
+    {
+        var items = new List<string>();
+        var depth = 0;
+        var inText = false;
+        var start = 0;
+        for (var i = 0; i < set.Length; i++)
+        {
+            var c = set[i];
+            if (inText) { if (c == '\'') { if (i + 1 < set.Length && set[i + 1] == '\'') i++; else inText = false; } continue; }
+            if (c == '\'') inText = true;
+            else if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == ',' && depth == 0) { items.Add(set[start..i].Trim()); start = i + 1; }
+        }
+        if (set[start..].Trim() is { Length: > 0 } last) items.Add(last);
+        return items.Where(i => i.Length > 0).ToList();
+    }
+
     /// <summary>The ESCAPE form of a LIKE pattern: the user's text is a literal, never a wildcard.</summary>
     public static string Like(string text, bool start, bool end)
         => (start ? "%" : "") + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_").Replace("[", "\\[") + (end ? "%" : "");

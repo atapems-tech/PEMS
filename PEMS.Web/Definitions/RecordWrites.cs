@@ -350,6 +350,9 @@ public static class RecordWrites
     internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, string>? tokens = null, bool audit = true)
     {
+        // SCRUM-1250 (P3, P4): a field stored in a side row or in link rows is written after the record's own row, in one transaction with it
+        if (RecordSideRows.Any(type, row) && db.Database.CurrentTransaction is null)
+            return await RecordTransaction.RunAsync(db, () => InsertAsync(db, type, row, userName, ct, tokens, audit), _ => true, ct);
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
@@ -368,9 +371,13 @@ public static class RecordWrites
             }
         if (type.Adopt is { Write: true })   // SCRUM-1302 (A7): the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
         {
-            if (!row.ContainsKey(RecordSql.SystemName(type, "isActive"))) { columns.Add(RecordSql.Sys(type, "isActive")); values.Add("1"); }
-            columns.Add(RecordSql.Sys(type, "createdAtUtc"));
-            values.Add(ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
+            // SCRUM-1250 (P2): only the columns the table has
+            if (ModelAdoptions.HasSystem(type, "isActive") && !row.ContainsKey(RecordSql.SystemName(type, "isActive"))) { columns.Add(RecordSql.Sys(type, "isActive")); values.Add("1"); }
+            if (ModelAdoptions.HasSystem(type, "createdAtUtc"))
+            {
+                columns.Add(RecordSql.Sys(type, "createdAtUtc"));
+                values.Add(ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
+            }
         }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
@@ -383,9 +390,12 @@ public static class RecordWrites
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
         var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
-        var inserted = audit ? await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct) : (await RecordDb.RowsAsync(db, sql, parameters, names, ct))[0];
+        var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split   // SCRUM-1250 (P1): the base row, then the child row
+            ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null : RecordSql.Column(type, numbered.Name), numbered?.Name, audit, userName, ct)
+            : audit ? await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct) : (await RecordDb.RowsAsync(db, sql, parameters, names, ct))[0];
         row["id"] = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
         if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
+        await RecordSideRows.WriteAsync(db, type, (int)row["id"]!, row, userName, ct);   // SCRUM-1250 (P3, P4)
         return null;
     }
 
@@ -482,7 +492,19 @@ public static class RecordWrites
         return null;
     }
 
-    private static Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
+    private static async Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
+    {
+        // SCRUM-1250 (P3, P4): the record's own row, then its side rows and link rows, in one transaction
+        if (!RecordSideRows.Any(type, changes)) return await UpdateOwnRowAsync(db, type, id, changes, userName, ct, version);
+        return await RecordTransaction.RunAsync(db, async () =>
+        {
+            var met = await UpdateOwnRowAsync(db, type, id, changes.Where(c => !type.Adopt!.IsSide(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal), userName, ct, version);
+            if (met > 0) await RecordSideRows.WriteAsync(db, type, id, changes, userName, ct);
+            return met;
+        }, _ => true, ct);
+    }
+
+    private static Task<int> UpdateOwnRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
     {
         var parameters = new List<object?> { userName, id };
         var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
