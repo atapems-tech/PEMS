@@ -1,0 +1,106 @@
+{
+  "kind": "flow",
+  "key": "permits.permit-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تایید Permit to Work",
+    "en": "Permit to work approval"
+  },
+  "payload": {
+    "flow": {
+      "module": "Permit",
+      "context": "PermitApproval",
+      "name": "تایید Permit to Work",
+      "description": "HSE Review → Maintenance Approval → Operations Approval",
+      "origin": {
+        "kind": "workflow",
+        "key": "permits-permit-approval",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "hse-review",
+        "name": "HSEReview",
+        "nameFa": "بازبینی HSE",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,QAManager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "maintenance-approval",
+        "name": "MaintenanceApproval",
+        "nameFa": "تأیید نگهداری",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,MaintenanceEngineer",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "operations-approval",
+        "name": "OperationsApproval",
+        "nameFa": "تأیید عملیات",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,EngineeringManager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "hse-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "hse-review",
+        "to": "maintenance-approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "hse-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "maintenance-approval",
+        "to": "operations-approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "maintenance-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "operations-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "operations-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

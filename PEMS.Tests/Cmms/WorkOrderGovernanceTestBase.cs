@@ -66,7 +66,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         if (seedWorkflow)
         {
             var sp = new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider();
-            WorkOrderReviewWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();      // تعریف قدیمی بازبینی (Legacy)
+            ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview).GetAwaiter().GetResult();      // تعریف قدیمی بازبینی (Legacy)
             WorkOrderGovernanceSeeder.SeedAsync(sp).GetAwaiter().GetResult();
             WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();
             // طبق «PEMS — Work Order Governance Remediation» F2: نسخه‌ی ۲ (جداسازی Issue/Release از

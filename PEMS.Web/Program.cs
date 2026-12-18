@@ -887,16 +887,9 @@ using (var scope = app.Services.CreateScope())
     var routingRuleService = scope.ServiceProvider.GetRequiredService<IRoutingRuleService>();
     await routingRuleService.SeedDefaultsAsync();
 
-    // فاز C - Workflow Platform: تعریف گردش‌کار «تایید مدرک مهندسی» را Seed می‌کند
-    // (Idempotent) و مدارک از‌قبل‌درجریان را که هنوز Instance ندارند منتقل می‌کند.
-    await PEMS.Persistence.Seed.EngineeringDocumentWorkflowSeeder.SeedAsync(scope.ServiceProvider);
+    // Phase C: documents already in progress that have no workflow instance get one. SCRUM-1250 (U2): the workflow is the flow
+    // documents.engineering-document-approval, installed before this by ModuleDataAppliers (the C# seeder is deleted).
     await PEMS.Web.Functions.Documents.EngineeringDocumentWorkflowBackfillService.BackfillAsync(scope.ServiceProvider);
-
-    // گردش‌کار بازبینی VDR (طبق استاندارد جهانی مکاتبات وندور)
-    await PEMS.Persistence.Seed.VdrWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // فاز ۱ نقشه‌راه معماری: TQ/TSR/RFI مستقل
-    await PEMS.Persistence.Seed.TechnicalQueryWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
     // بازنگری CMMS: نقش‌های پیش‌فرض تعمیرونگهداری
     await PEMS.Persistence.Seed.MaintenanceRoleSeeder.SeedAsync(scope.ServiceProvider);
@@ -934,9 +927,6 @@ using (var scope = app.Services.CreateScope())
         await classificationService.BackfillAsync();
     }
 
-    // طبق درخواست: گردش‌کار بازبینی چند-دیسیپلینه WorkOrder
-    await PEMS.Persistence.Seed.WorkOrderReviewWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
     // Phase 2 (Workflow Platform): گردش‌کار Work Request روی پلتفرم مرکزی + Binding صریح (Idempotent؛ Instance های موجود دست نمی‌خورند)
     await PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
@@ -962,28 +952,6 @@ using (var scope = app.Services.CreateScope())
 
     // بخش QC/QA - دیسیپلین‌های استاندارد بازرسی
     await PEMS.Persistence.Seed.QCDisciplineSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.NcrApprovalWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق ممیزی Material Management (Gap B) + Step 3: زنجیره‌ی تایید Disposition دریافت مادی (IRN)
-    await PEMS.Persistence.Seed.IrnDispositionWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // RCM: گردش‌کار تایید استراتژی نگهداری (Draft → InReview → Approved) روی همان موتور مرکزی
-    await PEMS.Persistence.Seed.MaintenanceStrategyWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق ممیزی Package Procurement Contract Finalization §D: گردش‌کار نهایی‌سازی قرارداد
-    await PEMS.Persistence.Seed.ContractWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق CMMS-10b: زنجیره‌ی تایید Permit to Work
-    await PEMS.Persistence.Seed.PermitApprovalWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // SCRUM-472: warehouse intake of work-order materials (task in the warehouse role queue of My Work)
-    await PEMS.Persistence.Seed.WarehouseIntakeWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-    // SCRUM-471: pre-procurement review (task in the procurement role queue of My Work)
-    await PEMS.Persistence.Seed.PreProcurementWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-    // SCRUM-470: purchase-order approval by the PO authority table
-    await PEMS.Persistence.Seed.PurchaseOrderApprovalWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-    // SCRUM-473: Hold resolution of goods receipts (task in the Warehouse Manager queue of My Work)
-    await PEMS.Persistence.Seed.IrnHoldResolutionWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);

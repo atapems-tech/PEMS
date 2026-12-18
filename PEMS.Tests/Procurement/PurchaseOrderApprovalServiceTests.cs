@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Persistence.Services;
 using PEMS.Web.Functions.Supply;
 using PEMS.Tests.TestSupport;
@@ -229,7 +229,7 @@ public class PurchaseOrderApprovalServiceTests
         var view = (await e.Service.GetAsync(poId))!;
         Assert.Equal((PurchaseOrderStatuses.Submitted, role, (int?)level, 4 * bearing + service), (view.Status, view.ApproverRole, view.AuthorityRuleLevel, view.Total));
         Assert.Equal(4 * bearing + service, (await e.Db.PurchaseOrders.SingleAsync()).Value);
-        Assert.Equal("Running", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, poId))!.Status);
+        Assert.Equal("Running", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId))!.Status);
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public class PurchaseOrderApprovalServiceTests
         Assert.True(submitted.Success);
         Assert.Equal("Po_ResponsibleNotSet", submitted.Error);
         Assert.True((await e.Service.GetAsync(poId))!.ResponsibleNotSet);
-        Assert.Null(await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, poId));
+        Assert.Null(await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId));
         Assert.Equal("Po_ResponsibleNotSet", (await e.Service.ApproveAsync(poId, Manager)).Error);
 
         await RulesAsync(e);
@@ -290,7 +290,7 @@ public class PurchaseOrderApprovalServiceTests
         Assert.True(r.Success, r.Error);
         var view = (await e.Service.GetAsync(poId))!;
         Assert.Equal((PurchaseOrderStatuses.Approved, "manager2"), (view.Status, view.ApprovedBy));
-        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, poId))!.Status);
+        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId))!.Status);
     }
 
     [Fact]
@@ -399,7 +399,7 @@ public class PurchaseOrderApprovalServiceTests
         Assert.True((await e.Service.SubmitAsync(poId, Buyer)).Success);
         Assert.False((await e.Service.GetAsync(poId))!.RouteInvalid);
         Assert.Equal("Po_Err_AlreadyRouted", (await e.Service.RouteAsync(poId, Buyer)).Error);   // a valid route stays
-        var oldInstance = await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, poId);
+        var oldInstance = await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId);
 
         // the admin moves level 2 to PRC.Manager: the PO still waits for DIR
         var level2 = (await e.Service.GetRulesAsync()).Single(r => r.Level == 2);
@@ -413,7 +413,7 @@ public class PurchaseOrderApprovalServiceTests
         Assert.Equal("Cancelled", oldInstance!.Status);
         var view = (await e.Service.GetAsync(poId))!;
         Assert.Equal(("PRC.Manager", false), (view.ApproverRole, view.RouteInvalid));
-        Assert.Equal("Running", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, poId))!.Status);
+        Assert.Equal("Running", (await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId))!.Status);
         Assert.Contains(e.Db.AuditLogs, a => a.EntityName == nameof(PurchaseOrder) && a.Action == "Reroute");
     }
 

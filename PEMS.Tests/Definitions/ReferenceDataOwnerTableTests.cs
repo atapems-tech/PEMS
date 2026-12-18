@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using PEMS.Persistence.Definitions;
-using PEMS.Persistence.Workflow;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
@@ -32,10 +32,12 @@ public sealed class ReferenceDataOwnerTableTests
     [Fact]
     public void The_rows_marked_moved_match_the_shipped_lists_and_documents()
     {
-        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => Regex.Match(r.Status, @"(reference-data/core|Workflow/Shipped)/([a-z-]+)\.").Groups).ToList();
+        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => Regex.Match(r.Status, @"(reference-data/core|flow/core)/([a-z.-]+)\.json").Groups).ToList();
         var lists = moved.Where(g => g[1].Value == "reference-data/core").Select(g => g[2].Value).OrderBy(n => n, StringComparer.Ordinal);
-        var documents = moved.Where(g => g[1].Value == "Workflow/Shipped").Select(g => g[2].Value).OrderBy(n => n, StringComparer.Ordinal);
         Assert.Equal(ReferenceDataCatalog.ListKeys.OrderBy(n => n, StringComparer.Ordinal), lists);
-        Assert.Equal(ShippedWorkflowCatalog.Names(), documents);
+        // SCRUM-1250 (U2): the workflow seeders moved to flows; every flow a row names is shipped
+        var flows = moved.Where(g => g[1].Value == "flow/core").Select(g => g[2].Value).ToList();
+        Assert.Equal(13, flows.Count);
+        Assert.All(flows, f => Assert.True(File.Exists(Path.Combine(ShippedDefinitions.Folder, "flow", "core", f + ".json")), f));
     }
 }

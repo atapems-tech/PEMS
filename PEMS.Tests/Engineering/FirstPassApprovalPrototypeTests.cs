@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Services;
@@ -186,12 +186,12 @@ public class FirstPassApprovalPrototypeTests
 
     private static async Task<Project> SeedProjectAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string tag)
     {
-        // طبق مشاهده: EngineeringDocumentWorkflowSeeder.SeedAsync Idempotent است (چک AnyAsync
-        // قبل از درج) - صدا زدنش این‌جا اگر دیتابیس واقعی از قبل Seed شده باشد بی‌اثر است،
+        // ShippedFlows.ShipAsync جریان را مثل شروع برنامه نصب می‌کند (WorkflowDefinitionApplier): اگر همین گردش‌کار
+        // از قبل نصب شده باشد چیزی نمی‌نویسد (Unchanged)،
         // و اگر نشده باشد، SubmitAsync بدون آن با خطای "تعریف گردش‌کار یافت نشد" شکست می‌خورد.
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await EngineeringDocumentWorkflowSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedFlows.ShipAsync(services.BuildServiceProvider(), ShippedFlows.EngineeringDocument);
 
         var project = new Project { ProjectName = $"FPA Test {tag}", ProjectCode = $"FPA{tag}{Guid.NewGuid():N}".Substring(0, 10) };
         ctx.Projects.Add(project);

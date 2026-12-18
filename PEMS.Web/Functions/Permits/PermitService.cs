@@ -3,7 +3,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Permits;
@@ -284,8 +284,8 @@ public class PermitService : IPermitService
         if (!success) return (success, error);
 
         await _runtime.StartInstanceAsync(
-            PermitApprovalWorkflowSeeder.Module, PermitApprovalWorkflowSeeder.BusinessObjectType, permitId,
-            PermitApprovalWorkflowSeeder.Category, null, actorEmployeeId);
+            PermitFlow.Module, PermitFlow.BusinessObjectType, permitId,
+            PermitFlow.Category, null, actorEmployeeId);
 
         return (true, null);
     }
@@ -307,7 +307,7 @@ public class PermitService : IPermitService
         if (permit.Status != "UnderReview")
             return (false, $"این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{permit.Status}»).");
 
-        var instance = await _runtime.GetInstanceAsync(PermitApprovalWorkflowSeeder.BusinessObjectType, permitId);
+        var instance = await _runtime.GetInstanceAsync(PermitFlow.BusinessObjectType, permitId);
         if (instance == null || instance.Status != "Running")
             return (false, "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.");
 
@@ -355,7 +355,7 @@ public class PermitService : IPermitService
         if (permit.Status != "UnderReview")
             return (false, $"این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{permit.Status}»).");
 
-        var instance = await _runtime.GetInstanceAsync(PermitApprovalWorkflowSeeder.BusinessObjectType, permitId);
+        var instance = await _runtime.GetInstanceAsync(PermitFlow.BusinessObjectType, permitId);
         if (instance == null || instance.Status != "Running")
             return (false, "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.");
 
@@ -379,7 +379,7 @@ public class PermitService : IPermitService
 
     public async Task<bool> HasPendingApprovalAsync(int permitId)
     {
-        var instance = await _runtime.GetInstanceAsync(PermitApprovalWorkflowSeeder.BusinessObjectType, permitId);
+        var instance = await _runtime.GetInstanceAsync(PermitFlow.BusinessObjectType, permitId);
         return instance != null && instance.Status == "Running";
     }
 }

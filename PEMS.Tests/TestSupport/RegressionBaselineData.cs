@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -16,7 +15,7 @@ internal static class RegressionBaselineData
     {
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        EngineeringDocumentWorkflowSeeder.SeedAsync(services.BuildServiceProvider()).GetAwaiter().GetResult();
+        ShippedFlows.ShipAsync(services.BuildServiceProvider(), ShippedFlows.EngineeringDocument).GetAwaiter().GetResult();
 
         var project = new Project { ProjectName = "Regression Baseline Project", ProjectCode = "RB-PROJ" };
         var discipline = new Discipline { Name = "Regression Baseline Discipline", Code = "RBD" };

@@ -1,0 +1,62 @@
+{
+  "kind": "flow",
+  "key": "warehouse.irn-disposition",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تایید Disposition دریافت مادی (IRN)",
+    "en": "Goods receipt (IRN) disposition approval"
+  },
+  "payload": {
+    "flow": {
+      "module": "IRN",
+      "context": "DispositionApproval",
+      "name": "تایید Disposition دریافت مادی (IRN)",
+      "description": "پیش از تبدیل مقدار پذیرفته‌شده‌ی یک IRN به موجودی قابل‌استفاده، تایید مستقل QA الزامی است",
+      "origin": {
+        "kind": "workflow",
+        "key": "warehouse-irn-disposition",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "qadispositionapproval",
+        "name": "QADispositionApproval",
+        "nameFa": "تأیید Disposition توسط QA",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,QAManager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "qadispositionapproval",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "qadispositionapproval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "qadispositionapproval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

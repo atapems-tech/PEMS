@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Warehouse;
@@ -36,8 +36,8 @@ public sealed record IrnOsdRow(int IrnReceiptLineId, int? PoLineNo, string Mater
 public sealed class IrnReceiptFunctions(PEMSDbContext context, IIrnReceiptService lifecycle, IPurchaseOrderReceivingService receiving, INumberingService numbering, IWorkflowRuntime runtime)
 {
     private const int ListLimit = 2000;
-    private const string IrnModule = IrnDispositionWorkflowSeeder.Module;
-    private const string IrnBusinessObjectType = IrnDispositionWorkflowSeeder.BusinessObjectType;
+    private const string IrnModule = IrnDispositionFlow.Module;
+    private const string IrnBusinessObjectType = IrnDispositionFlow.BusinessObjectType;
 
     private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
     private static string Name(Employee? e) => e is null ? "" : $"{e.FirstName} {e.LastName}".Trim();
@@ -181,7 +181,7 @@ public sealed class IrnReceiptFunctions(PEMSDbContext context, IIrnReceiptServic
         var existing = await runtime.GetInstanceAsync(IrnBusinessObjectType, id);
         if (existing == null || existing.Status != "Running")
         {
-            try { await runtime.StartInstanceAsync(IrnModule, IrnBusinessObjectType, id, IrnDispositionWorkflowSeeder.Category, null, employeeId); }
+            try { await runtime.StartInstanceAsync(IrnModule, IrnBusinessObjectType, id, IrnDispositionFlow.Category, null, employeeId); }
             catch (Exception ex)
             {
                 var (compensated, compensationError) = await lifecycle.CompleteDispositionAsync(id, false, employeeId);

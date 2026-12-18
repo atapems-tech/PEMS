@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
 
@@ -98,8 +98,8 @@ public class ContractWorkflowService : IContractWorkflowService
         }
 
         await _runtime.StartInstanceAsync(
-            ContractWorkflowSeeder.Module, ContractWorkflowSeeder.BusinessObjectType, contractId,
-            ContractWorkflowSeeder.Category, contract.ProjectId, actorEmployeeId, participantRoles);
+            ContractFlow.Module, ContractFlow.BusinessObjectType, contractId,
+            ContractFlow.Category, contract.ProjectId, actorEmployeeId, participantRoles);
 
         contract.Status = "UnderReview";
         ContractEditorEvents.Add(_context, contractId, editorUserId, ipAddress, "Submitted the contract for review");
@@ -129,7 +129,7 @@ public class ContractWorkflowService : IContractWorkflowService
         if (review == null) return (false, "ردیف بازبینی این رشته یافت نشد.");
         if (review.Decision != "Pending") return (false, "این رشته قبلاً تصمیم خود را ثبت کرده است.");
 
-        var instance = await _runtime.GetInstanceAsync(ContractWorkflowSeeder.BusinessObjectType, contractId);
+        var instance = await _runtime.GetInstanceAsync(ContractFlow.BusinessObjectType, contractId);
         if (instance == null) return (false, "Instance گردش‌کار یافت نشد.");
 
         await _runtime.ExecuteActionAsync(
@@ -164,7 +164,7 @@ public class ContractWorkflowService : IContractWorkflowService
         // منبع مرجع کامل‌بودن بازبینی، همین ContractDisciplineReviews است (بالا چک شد)؛ اینجا
         // فقط باید Instance فعالی وجود داشته باشد تا بشود روی آن ExecuteActionAsync("Approve") زد -
         // به نام دقیق مرحله‌ی جاری در موتور وابسته نیستیم (که برای Fake های تست شکننده می‌شد).
-        var instance = await _runtime.GetInstanceAsync(ContractWorkflowSeeder.BusinessObjectType, contractId);
+        var instance = await _runtime.GetInstanceAsync(ContractFlow.BusinessObjectType, contractId);
         if (instance == null)
             return (false, "Instance گردش‌کار یافت نشد.");
 
@@ -230,7 +230,7 @@ public class ContractWorkflowService : IContractWorkflowService
         if (contract.Status != "UnderReview")
             return (false, $"رد فقط از وضعیت UnderReview مجاز است (وضعیت فعلی: {contract.Status}).");
 
-        var instance = await _runtime.GetInstanceAsync(ContractWorkflowSeeder.BusinessObjectType, contractId);
+        var instance = await _runtime.GetInstanceAsync(ContractFlow.BusinessObjectType, contractId);
         if (instance == null) return (false, "Instance گردش‌کار یافت نشد.");
 
         await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Reject", actorEmployeeId, actorRoles, comment, null, null);

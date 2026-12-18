@@ -31,7 +31,8 @@ public static class WorkflowDefinitionApplier
             if (renamed) continue;
             try
             {
-                var result = await new WorkflowShipper(db, new WorkflowDefinitionService(db)).ShipAsync(shipped, ShippedWorkflowCatalog.SystemActor, ct, known);
+                // SCRUM-1250 (U2): the module action names (Issue, Respond, AP, ...) are known to the check, as the old C# seeders' own check knew them
+                var result = await new WorkflowShipper(db, new WorkflowDefinitionService(db, new WorkflowVersionValidator(db, PemsWorkflowContracts.CreateActionRegistry()))).ShipAsync(shipped, ShippedWorkflowCatalog.SystemActor, ct, known);
                 outcomes[result.Outcome] = outcomes.GetValueOrDefault(result.Outcome) + 1;
                 // SCRUM-1250 (X3): told once, the draft carries the marker of this content and the next start finds it
                 if (result.Outcome == ShipOutcome.UpstreamStored) log?.LogWarning("Workflow {Key}: its definition differs from the active version and is stored as a draft for review: {Changes}.", definition.Key, string.Join("; ", result.Changes));

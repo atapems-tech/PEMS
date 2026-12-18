@@ -2,16 +2,16 @@
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
 public class TechnicalQueryService : ITechnicalQueryService
 {
-    private const string Module = TechnicalQueryWorkflowSeeder.Module;
+    private const string Module = TechnicalQueryFlow.Module;
     private const string BusinessObjectType = "TechnicalQuery";
-    private const string Category = TechnicalQueryWorkflowSeeder.Category;
+    private const string Category = TechnicalQueryFlow.Category;
 
     private static readonly string[] ValidTypes = { "TQ", "TSR", "RFI" };
 
@@ -63,7 +63,7 @@ public class TechnicalQueryService : ITechnicalQueryService
         await _context.SaveChangesAsync();
 
         // اولین مرحله (PendingResponse) با اعضای پویا: همون دیسیپلین مسئولی که در ثبت مشخص شد
-        var firstStageParticipants = new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(disciplineId) };
+        var firstStageParticipants = new[] { EngineeringDocumentFlow.DisciplineRole(disciplineId) };
 
         await _runtime.StartInstanceAsync(
             Module, BusinessObjectType, tq.TechnicalQueryId, Category, projectId, raisedByEmployeeId, firstStageParticipants);
@@ -90,10 +90,10 @@ public class TechnicalQueryService : ITechnicalQueryService
             : null;
 
         var nextStageParticipants = raiserDisciplineId.HasValue
-            ? new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(raiserDisciplineId.Value) }
+            ? new[] { EngineeringDocumentFlow.DisciplineRole(raiserDisciplineId.Value) }
             : null;
 
-        var actorRoles = new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(actorDisciplineId) };
+        var actorRoles = new[] { EngineeringDocumentFlow.DisciplineRole(actorDisciplineId) };
 
         await _runtime.ExecuteActionAsync(
             instanceId, "Respond", actorEmployeeId, actorRoles, responseText, ipAddress, userAgent, nextStageParticipants);

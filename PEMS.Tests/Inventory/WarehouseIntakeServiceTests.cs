@@ -4,7 +4,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Warehouse;
@@ -92,9 +92,9 @@ public class WarehouseIntakeServiceTests
         var r = await e.Service.RequestMaterialsAsync(wo.WorkOrderId, Planner);
 
         Assert.True(r.Success, r.Error);
-        var instance = await e.Runtime.GetInstanceAsync(WarehouseIntakeWorkflowSeeder.BusinessObjectType, wo.WorkOrderId);
+        var instance = await e.Runtime.GetInstanceAsync(WarehouseIntakeFlow.BusinessObjectType, wo.WorkOrderId);
         Assert.Equal("Running", instance!.Status);
-        Assert.Equal(WarehouseIntakeWorkflowSeeder.Module, instance.Module);
+        Assert.Equal(WarehouseIntakeFlow.Module, instance.Module);
         Assert.Single(e.Db.AuditLogs.Where(a => a.Action == "RequestMaterials" && a.EntityKeyValue == wo.WorkOrderId.ToString()));
         Assert.True((await e.Service.GetAsync(wo.WorkOrderId))!.IsOpen);
     }
@@ -123,7 +123,7 @@ public class WarehouseIntakeServiceTests
         var r = await e.Service.RequestMaterialsAsync(wo.WorkOrderId, Planner);
 
         Assert.Equal("Whi_Err_NotReleased", r.Error);
-        Assert.Null(await e.Runtime.GetInstanceAsync(WarehouseIntakeWorkflowSeeder.BusinessObjectType, wo.WorkOrderId));
+        Assert.Null(await e.Runtime.GetInstanceAsync(WarehouseIntakeFlow.BusinessObjectType, wo.WorkOrderId));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class WarehouseIntakeServiceTests
         Assert.Equal("StoreRequisition-1", sr.RequisitionNumber);
         Assert.Contains(sr.Lines, l => l.WorkOrderMaterialId == line1 && l.MaterialItemId == e.Item && l.RequestedQuantity == 8);
         Assert.Contains(sr.Lines, l => l.WorkOrderMaterialId == line2 && l.MaterialItemId == e.Item2 && l.RequestedQuantity == 3);
-        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(WarehouseIntakeWorkflowSeeder.BusinessObjectType, wo.WorkOrderId))!.Status);
+        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(WarehouseIntakeFlow.BusinessObjectType, wo.WorkOrderId))!.Status);
         Assert.Equal("Complete", e.Runtime.LastExecutedActionType);
         Assert.Single(e.Db.AuditLogs.Where(a => a.Action == "WarehouseIntakeSource"));
     }

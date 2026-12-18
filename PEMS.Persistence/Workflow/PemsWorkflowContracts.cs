@@ -1,4 +1,3 @@
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
@@ -23,43 +22,43 @@ public static class PemsWorkflowContracts
     public static readonly IReadOnlyList<WorkflowModuleContract> All = new[]
     {
         // DocumentWorkflowService: Approve at Check passes the IDC disciplines; status is mapped from Check/IDC/Approval/Issue.
-        new WorkflowModuleContract(EngineeringDocumentWorkflowSeeder.Module, EngineeringDocumentWorkflowSeeder.Category, "Document",
+        new WorkflowModuleContract(EngineeringDocumentFlow.Module, EngineeringDocumentFlow.Category, "Document",
             new[] { "Approve", "Reject", "Issue" },
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
         // VdrWorkflowService: disciplines are passed at start; the review sheet reads the "DisciplineReview" stage; lead codes and Issue.
-        new WorkflowModuleContract(VdrWorkflowSeeder.Module, VdrWorkflowSeeder.Category, "VDRItem",
+        new WorkflowModuleContract(VdrFlow.Module, VdrFlow.Category, "VDRItem",
             new[] { "Approve", "Reject", "AP", "NC", "AC", "CO", "RE", "Issue" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
         // ContractWorkflowService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(ContractWorkflowSeeder.Module, ContractWorkflowSeeder.Category, ContractWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
         // TechnicalQueryService: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
-        new WorkflowModuleContract(TechnicalQueryWorkflowSeeder.Module, TechnicalQueryWorkflowSeeder.Category, "TechnicalQuery",
+        new WorkflowModuleContract(TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, "TechnicalQuery",
             new[] { "Respond", "Confirm", "Reopen" },
             new[] { S("PendingResponse"), S("PendingConfirmation") },
             new[] { T(null, "Start", "PendingResponse"), T("PendingResponse", "Respond", "PendingConfirmation") }),
 
         // PermitService: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
-        new WorkflowModuleContract(PermitApprovalWorkflowSeeder.Module, PermitApprovalWorkflowSeeder.Category, PermitApprovalWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // QCController (NCR disposition).
-        new WorkflowModuleContract(NcrApprovalWorkflowSeeder.Module, NcrApprovalWorkflowSeeder.Category, "NonConformanceReport",
+        new WorkflowModuleContract(NcrApprovalFlow.Module, NcrApprovalFlow.Category, "NonConformanceReport",
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // IrnReceiptController (IRN disposition).
-        new WorkflowModuleContract(IrnDispositionWorkflowSeeder.Module, IrnDispositionWorkflowSeeder.Category, IrnDispositionWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(IrnDispositionFlow.Module, IrnDispositionFlow.Category, IrnDispositionFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // MaintenanceStrategyCommandService.
-        new WorkflowModuleContract(MaintenanceStrategyWorkflowSeeder.Module, MaintenanceStrategyWorkflowSeeder.Category, MaintenanceStrategyWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PartCatalogueService: Approve or Return on the current stage; status follows the instance outcome.
@@ -67,7 +66,7 @@ public static class PemsWorkflowContracts
             new[] { "Approve", "Return" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // WorkOrderReviewService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(WorkOrderReviewWorkflowSeeder.Module, WorkOrderReviewWorkflowSeeder.Category, WorkOrderWorkflow.ReviewEntityType,
+        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, WorkOrderWorkflow.ReviewEntityType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
@@ -78,21 +77,21 @@ public static class PemsWorkflowContracts
             RequiresBusinessStatus: true),
 
         // WarehouseIntakeService (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
-        new WorkflowModuleContract(WarehouseIntakeWorkflowSeeder.Module, WarehouseIntakeWorkflowSeeder.Category, WarehouseIntakeWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PreProcurementService (SCRUM-471): Complete when the buyer converts or accepts the demand; Cancel when dismissed or returned.
-        new WorkflowModuleContract(PreProcurementWorkflowSeeder.Module, PreProcurementWorkflowSeeder.Category, PreProcurementWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // PurchaseOrderApprovalService (SCRUM-470): the approver role of the PO authority rule is passed at start; Approve or Reject.
-        new WorkflowModuleContract(PurchaseOrderApprovalWorkflowSeeder.Module, PurchaseOrderApprovalWorkflowSeeder.Category, PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
-            new[] { S(PurchaseOrderApprovalWorkflowSeeder.StageName, Parallel) },
-            new[] { T(null, "Start", PurchaseOrderApprovalWorkflowSeeder.StageName) }),
+            new[] { S(PurchaseOrderApprovalFlow.StageName, Parallel) },
+            new[] { T(null, "Start", PurchaseOrderApprovalFlow.StageName) }),
 
         // PurchaseOrderReceivingService (SCRUM-473, D7): Complete when every Hold of the IRN is resolved; Cancel is not used by the service.
-        new WorkflowModuleContract(IrnHoldResolutionWorkflowSeeder.Module, IrnHoldResolutionWorkflowSeeder.Category, IrnHoldResolutionWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // WorkRequestService: the request status is the stage's BusinessStatus; Complete converts it to a Work Order.
@@ -122,9 +121,9 @@ public static class PemsWorkflowContracts
         var registry = new WorkflowActionRegistry();
         var legacy = new (string Module, string[] Actions)[]
         {
-            (EngineeringDocumentWorkflowSeeder.Module, new[] { "Issue" }),
-            (TechnicalQueryWorkflowSeeder.Module, new[] { "Confirm", "Reopen", "Respond" }),
-            (VdrWorkflowSeeder.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
+            (EngineeringDocumentFlow.Module, new[] { "Issue" }),
+            (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
+            (VdrFlow.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
         };
         foreach (var (module, actions) in legacy)
             foreach (var a in actions)

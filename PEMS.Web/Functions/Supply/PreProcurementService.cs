@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Web.Functions.Warehouse;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
@@ -140,8 +140,8 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
                 _context.ProcurementDemands.AddRange(demands);
                 await _context.SaveChangesAsync();
                 foreach (var d in demands)
-                    await _runtime.StartInstanceAsync(PreProcurementWorkflowSeeder.Module, PreProcurementWorkflowSeeder.BusinessObjectType,
-                        d.ProcurementDemandId, PreProcurementWorkflowSeeder.Category, d.ProjectId, actor.EmployeeId);
+                    await _runtime.StartInstanceAsync(PreProcurementFlow.Module, PreProcurementFlow.BusinessObjectType,
+                        d.ProcurementDemandId, PreProcurementFlow.Category, d.ProjectId, actor.EmployeeId);
                 Audit(demands[0].ProcurementDemandId, "Raise",
                     $"{what}\nSource: {demands[0].SourceType}\nItems: {string.Join(", ", demands.Select(d => $"#{d.ProcurementDemandId} {d.Description} x {Qty(d.Quantity)}"))}", actor);
                 await _context.SaveChangesAsync();
@@ -298,7 +298,7 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
                 await using var tx = await _context.Database.BeginTransactionAsync();
                 mrId = await prepare();
                 await _context.SaveChangesAsync();
-                var instance = await _runtime.GetInstanceAsync(PreProcurementWorkflowSeeder.BusinessObjectType, demand.ProcurementDemandId);
+                var instance = await _runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demand.ProcurementDemandId);
                 if (instance?.Status == RunningInstance)
                     await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, workflowAction, actor.EmployeeId, actor.Roles,
                         demand.DecisionReason ?? demand.Status, null, null);

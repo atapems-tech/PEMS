@@ -1,0 +1,83 @@
+{
+  "kind": "flow",
+  "key": "supply.contract-finalization",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
+    "en": "Contract finalization"
+  },
+  "payload": {
+    "flow": {
+      "module": "Contract",
+      "context": "Finalization",
+      "name": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
+      "description": "بازبینی مستقل هر رشته‌ی الزامی، سپس تصمیم نهایی - پیش از امضا/اثربخشی قرارداد",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply-contract-finalization",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "discipline-review",
+        "name": "DisciplineReview",
+        "nameFa": "بازبینی دیسیپلین‌ها",
+        "order": 1,
+        "stageType": "Parallel",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "final-approval",
+        "name": "FinalApproval",
+        "nameFa": "تأیید نهایی",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "ContractManager,EngineeringManager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "discipline-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "discipline-review",
+        "to": "final-approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "discipline-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "final-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "final-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

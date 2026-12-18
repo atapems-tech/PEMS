@@ -1,0 +1,62 @@
+{
+  "kind": "flow",
+  "key": "warehouse.irn-hold-resolution",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رفع Hold دریافت کالا",
+    "en": "Goods receipt - Hold resolution"
+  },
+  "payload": {
+    "flow": {
+      "module": "IRN",
+      "context": "HoldResolution",
+      "name": "Goods receipt - Hold resolution",
+      "description": "Hold quantity of an approved goods receipt waits for the Warehouse Manager to accept or reject it (SCRUM-473).",
+      "origin": {
+        "kind": "workflow",
+        "key": "warehouse-irn-hold-resolution",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "holdresolution",
+        "name": "HoldResolution",
+        "nameFa": "تعیین تکلیف کالای نگه‌داشته",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "WH.Manager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "holdresolution",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "holdresolution",
+        "to": null,
+        "action": "Complete",
+        "priority": 0
+      },
+      {
+        "from": "holdresolution",
+        "to": null,
+        "action": "Cancel",
+        "priority": 0
+      }
+    ]
+  }
+}

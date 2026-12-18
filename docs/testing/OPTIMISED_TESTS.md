@@ -228,7 +228,7 @@ The largest SQL classes:
 ./tools/tests/Run-OptimisedTests.ps1 -Tier 0 -Filter "FullyQualifiedName~PEMS.Tests.Definitions.SlugTests."
 
 # narrow a tier: -Filter is ANDed onto every step
-./tools/tests/Run-OptimisedTests.ps1 -Tier 2 -Filter "FullyQualifiedName!~ShippedWorkflowParityTests"
+./tools/tests/Run-OptimisedTests.ps1 -Tier 2 -Filter "FullyQualifiedName!~SeededFlowParityTests"
 ```
 
 Parameters:

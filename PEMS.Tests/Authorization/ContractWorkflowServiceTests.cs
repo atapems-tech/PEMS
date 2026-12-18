@@ -32,7 +32,7 @@ public class ContractWorkflowServiceTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
 
-        await ContractWorkflowSeeder.SeedAsync(provider);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.Contract);
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);

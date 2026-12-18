@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Supply;
@@ -286,7 +286,7 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
         // SCRUM-546 (owner decision 2026-11-09): a routed PO is routed again only when its route is no longer valid. The open approval
         // task of the old role is cancelled first, then the current authority table decides.
         if (!await RouteInvalidAsync(po)) return PoResult.Fail("Po_Err_AlreadyRouted");
-        var instance = await _runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, po.PoId);
+        var instance = await _runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, po.PoId);
         if (instance?.Status == RunningInstance)
         {
             if (_control == null) return PoResult.Fail("Po_Err_Concurrent");
@@ -350,8 +350,8 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
             await using var tx = await _context.Database.BeginTransactionAsync();
             await _context.SaveChangesAsync();
             if (rule != null)
-                await _runtime.StartInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.Module, PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, po.PoId,
-                    PurchaseOrderApprovalWorkflowSeeder.Category, po.ProjectId, actor.EmployeeId, new[] { rule.ApproverRole });
+                await _runtime.StartInstanceAsync(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.BusinessObjectType, po.PoId,
+                    PurchaseOrderApprovalFlow.Category, po.ProjectId, actor.EmployeeId, new[] { rule.ApproverRole });
             await tx.CommitAsync();
         });
         return rule == null ? new PoResult(true, "Po_ResponsibleNotSet", po.PoId) : new PoResult(true, null, po.PoId);
@@ -400,7 +400,7 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
             {
                 await using var tx = await _context.Database.BeginTransactionAsync();
                 await _context.SaveChangesAsync();
-                var instance = await _runtime.GetInstanceAsync(PurchaseOrderApprovalWorkflowSeeder.BusinessObjectType, po.PoId);
+                var instance = await _runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, po.PoId);
                 if (instance?.Status == RunningInstance)
                     await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, action, actor.EmployeeId, actor.Roles, comment, null, null);
                 await tx.CommitAsync();

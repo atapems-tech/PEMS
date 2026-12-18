@@ -33,7 +33,7 @@ public sealed record PermitGateDecisionRow(int Id, string FromStatus, string ToS
 public sealed class PermitDetailsFunctions(IPermitService permits, IRoleModuleActionService actions, ICurrentUserService currentUser, IWorkflowRuntime runtime, IIsolationService isolation,
     IGasTestService gasTests, ISimopsService simops, IExecutionGateService gate, IPermitAuthorityService authority, PEMSDbContext context)
 {
-    private const string BusinessObjectType = PEMS.Persistence.Seed.PermitApprovalWorkflowSeeder.BusinessObjectType;
+    private const string BusinessObjectType = PEMS.Persistence.Workflow.PermitFlow.BusinessObjectType;
 
     // Draft to Submitted and Approved to Issued; the step to Active only goes through the execution gate
     private static readonly Dictionary<string, string> NextStatusMap = new() { ["Draft"] = "Submitted", ["Approved"] = "Issued", ["Issued"] = "Active", ["Suspended"] = "Active" };

@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Replenishment;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Supply;
@@ -107,7 +107,7 @@ public class PreProcurementServiceTests
         var rec = await e.Db.ReplenishmentRecommendations.Include(x => x.History).SingleAsync(x => x.ReplenishmentRecommendationId == recId);
         Assert.Equal(ReplenishmentStatuses.Converted, rec.Status);
         Assert.Contains(rec.History, h => h.Action == ReplenishmentHistoryActions.SentToProcurement && h.ToStatus == ReplenishmentStatuses.Converted);
-        var instance = await e.Runtime.GetInstanceAsync(PreProcurementWorkflowSeeder.BusinessObjectType, demand.ProcurementDemandId);
+        var instance = await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demand.ProcurementDemandId);
         Assert.Equal("Running", instance!.Status);
         Assert.Single(e.Db.AuditLogs.Where(a => a.EntityName == nameof(ProcurementDemand) && a.Action == "Raise"));
     }
@@ -157,7 +157,7 @@ public class PreProcurementServiceTests
         var e = await NewAsync();
         var demandId = await SentDemandAsync(e);
         Assert.True((await e.Service.DismissAsync(demandId, "stock arrives from the other site", Buyer)).Success);
-        Assert.Equal("Cancelled", (await e.Runtime.GetInstanceAsync(PreProcurementWorkflowSeeder.BusinessObjectType, demandId))!.Status);
+        Assert.Equal("Cancelled", (await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demandId))!.Status);
 
         var run = await RunAsync(e);
 
@@ -222,7 +222,7 @@ public class PreProcurementServiceTests
         Assert.Equal((demandId, (int?)e.Item, 5d, "M-1", "Each"), (line.ProcurementDemandId!.Value, line.MaterialItemId, line.Quantity, line.PartNumber, line.Unit));
         var demand = await e.Db.ProcurementDemands.SingleAsync();
         Assert.Equal((ProcurementDemandStatuses.Converted, (int?)mr.MRId, "buyer"), (demand.Status, demand.MaterialRequisitionId, demand.DecidedByUserName));
-        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(PreProcurementWorkflowSeeder.BusinessObjectType, demandId))!.Status);
+        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demandId))!.Status);
     }
 
     [Fact]

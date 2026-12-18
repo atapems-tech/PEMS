@@ -181,6 +181,7 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
 
         var active = versions.Where(v => v.Status == "Published").OrderByDescending(v => v.VersionNumber).FirstOrDefault();
         List<string> changes = active is null ? [] : (await DiffAsync(shipped, active.WorkflowVersionId, ct)).ToList();
+        changes.RemoveAll(IsPersianNameAdded);   // SCRUM-1250 (U2): only at start; a publish compares the Persian names too
         if (!string.Equals(definition.Name, shipped.Name, StringComparison.OrdinalIgnoreCase)) changes.Insert(0, $"name {definition.Name} -> {shipped.Name}");
         else if (active is not null && changes.Count == 0) return new ShipResult(ShipOutcome.Unchanged, []);   // an install made by the old C# seeder already has this structure: no review draft for nothing
         else
@@ -235,6 +236,12 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
         else if (published is null) return new ShipResult(ShipOutcome.Unchanged, []);
         return new ShipResult(ShipOutcome.Published, changes, published);
     }
+
+    /// <summary>
+    /// SCRUM-1250 (U2): a stage the old C# seeders stored has no Persian name and the flow that replaced the seeder gives one; at start that alone is no change of the installed workflow.
+    /// </summary>
+    public static bool IsPersianNameAdded(string change)
+        => change.StartsWith("stage ", StringComparison.Ordinal) && change.Contains(": name (fa) (none) -> ", StringComparison.Ordinal);
 
     /// <summary>True for a version the shipper stored (its marker is in the change summary).</summary>
     private static bool IsShipped(WorkflowVersion version) => version.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) == true;

@@ -26,7 +26,7 @@
 .EXAMPLE
     ./tools/tests/Run-OptimisedTests.ps1 -Tier 1
 .EXAMPLE
-    ./tools/tests/Run-OptimisedTests.ps1 -Tier 2 -Filter "FullyQualifiedName!~ShippedWorkflowParityTests"
+    ./tools/tests/Run-OptimisedTests.ps1 -Tier 2 -Filter "FullyQualifiedName!~SeededFlowParityTests"
 .EXAMPLE
     ./tools/tests/Run-OptimisedTests.ps1 -Tier 0 -Filter "FullyQualifiedName~PEMS.Tests.Definitions.SlugTests."
 .EXAMPLE

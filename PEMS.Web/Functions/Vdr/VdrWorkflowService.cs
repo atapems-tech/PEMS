@@ -2,7 +2,7 @@
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Dtos;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
@@ -21,9 +21,9 @@ namespace PEMS.Web.Functions.Vdr;
 // ==============================================================================
 public class VdrWorkflowService : IVdrWorkflowService
 {
-    private const string Module = VdrWorkflowSeeder.Module;
+    private const string Module = VdrFlow.Module;
     private const string BusinessObjectType = "VDRItem";
-    private const string Category = VdrWorkflowSeeder.Category;
+    private const string Category = VdrFlow.Category;
 
     private static readonly string[] ValidReviewCategories = { "AP", "NC", "AC", "CO", "RE" };
 
@@ -93,7 +93,7 @@ public class VdrWorkflowService : IVdrWorkflowService
 
         await _context.SaveChangesAsync();
 
-        var participantRoles = disciplineIds?.Select(EngineeringDocumentWorkflowSeeder.DisciplineRole).ToList();
+        var participantRoles = disciplineIds?.Select(EngineeringDocumentFlow.DisciplineRole).ToList();
 
         await _runtime.StartInstanceAsync(
             Module, BusinessObjectType, vdrItemId, Category, item.ProjectId, actionByEmployeeId, participantRoles);
@@ -119,7 +119,7 @@ public class VdrWorkflowService : IVdrWorkflowService
 
         await GetItemOrThrowAsync(vdrItemId);   // SCRUM-559: refuses a held or inactive item
         var instanceId = await GetActiveInstanceIdOrThrowAsync(vdrItemId);
-        var actorRoles = new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(actorDisciplineId) };
+        var actorRoles = new[] { EngineeringDocumentFlow.DisciplineRole(actorDisciplineId) };
 
         await _runtime.ExecuteActionAsync(
             instanceId, normalizedDecision, actorEmployeeId, actorRoles, comment, ipAddress, userAgent);
@@ -276,8 +276,8 @@ public class VdrWorkflowService : IVdrWorkflowService
 
     private static int? ParseDisciplineId(string? role)
     {
-        if (role == null || !role.StartsWith(EngineeringDocumentWorkflowSeeder.DisciplineRolePrefix)) return null;
-        var idPart = role[EngineeringDocumentWorkflowSeeder.DisciplineRolePrefix.Length..];
+        if (role == null || !role.StartsWith(EngineeringDocumentFlow.DisciplineRolePrefix)) return null;
+        var idPart = role[EngineeringDocumentFlow.DisciplineRolePrefix.Length..];
         return int.TryParse(idPart, out var id) ? id : null;
     }
 
