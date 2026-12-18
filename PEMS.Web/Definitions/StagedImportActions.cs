@@ -1355,7 +1355,7 @@ public static class StagedImportProfile
                     if (!StagedImportGate.Verbs.Contains(verb)) errors.Add(new("/permissions/" + verb, "unknown-property", "Def_Err_UnknownProperty", $"'{verb}' is not a verb: stage, commit, discard, reject or read."));
                     else if (EntityJson.Str(permission) is not { Length: > 0 } name || name.Any(char.IsWhiteSpace)) Bad("/permissions/" + verb, "A permission is a permission name.");
         }
-        if (p["template"] is { } template && (template is not JsonObject t || (t["example"] is { } example && example is not JsonObject))) Bad("/template", "template is { example: { field: value } }.");
+        if (p["template"] is { } template && (template is not JsonObject t || (t["example"] is { } example && example is not JsonObject) || (t["order"] is { } order && order is not JsonArray))) Bad("/template", "template is { example: { field: value } }.");
         if (p["statuses"] is { } statuses && !TextMap(statuses)) Bad("/statuses", "statuses maps an outcome to its status text.");
         if (p["actions"] is { } actions && !TextMap(actions)) Bad("/actions", "actions maps an outcome to its action text.");
     }

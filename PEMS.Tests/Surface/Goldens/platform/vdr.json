@@ -9961,10 +9961,96 @@
       "vdr",
       "vdr-import",
       "vdr-import-review"
+    ],
+    "workflow": [
+      "vdr-vendor-document-review"
     ]
   },
   "facts": {
-    "flows": {},
+    "flows": {
+      "vdr-vendor-document-review": {
+        "statuses": {
+          "discipline-review": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "lead-review": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+              ]
+            }
+          },
+          "return-to-vendor": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager,DocumentController"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > discipline-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "discipline-review"
+          },
+          "discipline-review > lead-review": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "lead-review"
+          },
+          "discipline-review > lead-review#2": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "lead-review"
+          },
+          "lead-review > return-to-vendor": {
+            "from": "lead-review",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "return-to-vendor"
+          },
+          "lead-review > return-to-vendor#2": {
+            "from": "lead-review",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "return-to-vendor"
+          },
+          "lead-review > return-to-vendor#3": {
+            "from": "lead-review",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "return-to-vendor"
+          },
+          "lead-review > return-to-vendor#4": {
+            "from": "lead-review",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "return-to-vendor"
+          },
+          "lead-review > return-to-vendor#5": {
+            "from": "lead-review",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "return-to-vendor"
+          },
+          "return-to-vendor > (completed)": {
+            "from": "return-to-vendor",
+            "roles": [
+              "SystemAdmin,EngineeringManager,DocumentController"
+            ],
+            "to": "(completed)"
+          }
+        }
+      }
+    },
     "records": {}
   },
   "group": "platform/vdr",
@@ -15203,5 +15289,54 @@
       "shows": {}
     }
   },
-  "workflows": {}
+  "workflows": {
+    "vdr-vendor-document-review": {
+      "context": "Review",
+      "kind": "platform",
+      "module": "VendorDocument",
+      "name": "بازبینی مدارک وندور (VDR)",
+      "statuses": {
+        "discipline-review": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "title": {
+            "en": "DisciplineReview",
+            "fa": "بازبینی دیسیپلین‌ها"
+          },
+          "type": "Parallel"
+        },
+        "lead-review": {
+          "approval": "AllApprovalsRequired",
+          "order": 2,
+          "role": "SystemAdmin,EngineeringManager,EngineeringSupervisor",
+          "title": {
+            "en": "LeadReview",
+            "fa": "بازبینی سرپرست"
+          },
+          "type": "Sequential"
+        },
+        "return-to-vendor": {
+          "approval": "AllApprovalsRequired",
+          "order": 3,
+          "role": "SystemAdmin,EngineeringManager,DocumentController",
+          "title": {
+            "en": "ReturnToVendor",
+            "fa": "بازگشت به وندور"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > discipline-review : Start": {},
+        "discipline-review > lead-review : Approve": {},
+        "discipline-review > lead-review : Reject": {},
+        "lead-review > return-to-vendor : AC": {},
+        "lead-review > return-to-vendor : AP": {},
+        "lead-review > return-to-vendor : CO": {},
+        "lead-review > return-to-vendor : NC": {},
+        "lead-review > return-to-vendor : RE": {},
+        "return-to-vendor > (end) : Issue": {}
+      }
+    }
+  }
 }

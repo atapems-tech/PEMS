@@ -1,0 +1,227 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "workflow": [
+      "documents-engineering-document-approval",
+      "documents-technical-query-response"
+    ]
+  },
+  "facts": {
+    "flows": {
+      "documents-engineering-document-approval": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager"
+              ]
+            }
+          },
+          "check": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+              ]
+            }
+          },
+          "idc": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "issue": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager,DocumentController"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > check": {
+            "from": "(start)",
+            "roles": [],
+            "to": "check"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "SystemAdmin,EngineeringManager"
+            ],
+            "to": "(rejected)"
+          },
+          "approval > issue": {
+            "from": "approval",
+            "roles": [
+              "SystemAdmin,EngineeringManager"
+            ],
+            "to": "issue"
+          },
+          "check > (rejected)": {
+            "from": "check",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "(rejected)"
+          },
+          "check > idc": {
+            "from": "check",
+            "roles": [
+              "SystemAdmin,EngineeringManager,EngineeringSupervisor"
+            ],
+            "to": "idc"
+          },
+          "idc > approval": {
+            "from": "idc",
+            "roles": [],
+            "to": "approval"
+          },
+          "idc > approval#2": {
+            "from": "idc",
+            "roles": [],
+            "to": "approval"
+          },
+          "issue > (completed)": {
+            "from": "issue",
+            "roles": [
+              "SystemAdmin,EngineeringManager,DocumentController"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "documents-technical-query-response": {
+        "statuses": {
+          "pending-confirmation": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "pending-response": {
+            "actors": {
+              "roles": []
+            }
+          }
+        },
+        "transitions": {
+          "(start) > pending-response": {
+            "from": "(start)",
+            "roles": [],
+            "to": "pending-response"
+          },
+          "pending-confirmation > (completed)": {
+            "from": "pending-confirmation",
+            "roles": [],
+            "to": "(completed)"
+          },
+          "pending-confirmation > pending-response": {
+            "from": "pending-confirmation",
+            "roles": [],
+            "to": "pending-response"
+          },
+          "pending-response > pending-confirmation": {
+            "from": "pending-response",
+            "roles": [],
+            "to": "pending-confirmation"
+          }
+        }
+      }
+    },
+    "records": {}
+  },
+  "group": "platform/documents",
+  "menus": {},
+  "roles": {},
+  "workflows": {
+    "documents-engineering-document-approval": {
+      "context": "Approval",
+      "kind": "platform",
+      "module": "EngineeringDocument",
+      "name": "تایید مدرک مهندسی",
+      "statuses": {
+        "approval": {
+          "approval": "AllApprovalsRequired",
+          "order": 3,
+          "role": "SystemAdmin,EngineeringManager",
+          "title": {
+            "en": "Approval",
+            "fa": "تأیید"
+          },
+          "type": "Sequential"
+        },
+        "check": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "SystemAdmin,EngineeringManager,EngineeringSupervisor",
+          "title": {
+            "en": "Check",
+            "fa": "بررسی"
+          },
+          "type": "Sequential"
+        },
+        "idc": {
+          "approval": "AllApprovalsRequired",
+          "order": 2,
+          "title": {
+            "en": "IDC",
+            "fa": "بازبینی بین‌دیسیپلینی (IDC)"
+          },
+          "type": "Parallel"
+        },
+        "issue": {
+          "approval": "AllApprovalsRequired",
+          "order": 4,
+          "role": "SystemAdmin,EngineeringManager,DocumentController",
+          "title": {
+            "en": "Issue",
+            "fa": "صدور"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > check : Start": {},
+        "approval > (end) : Reject": {},
+        "approval > issue : Approve": {},
+        "check > (end) : Reject": {},
+        "check > idc : Approve": {},
+        "idc > approval : Approve": {},
+        "idc > approval : Reject": {},
+        "issue > (end) : Issue": {}
+      }
+    },
+    "documents-technical-query-response": {
+      "context": "Response",
+      "kind": "platform",
+      "module": "TechnicalQuery",
+      "name": "پاسخ‌دهی TQ/TSR/RFI",
+      "statuses": {
+        "pending-confirmation": {
+          "approval": "AllApprovalsRequired",
+          "order": 2,
+          "title": {
+            "en": "PendingConfirmation",
+            "fa": "در انتظار تأیید ثبت‌کننده"
+          },
+          "type": "Sequential"
+        },
+        "pending-response": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "title": {
+            "en": "PendingResponse",
+            "fa": "در انتظار پاسخ"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > pending-response : Start": {},
+        "pending-confirmation > (end) : Confirm": {},
+        "pending-confirmation > pending-response : Reopen": {},
+        "pending-response > pending-confirmation : Respond": {}
+      }
+    }
+  }
+}

@@ -732,10 +732,112 @@
     ],
     "page": [
       "warehouse-intake"
+    ],
+    "workflow": [
+      "warehouse-irn-disposition",
+      "warehouse-irn-hold-resolution",
+      "warehouse-warehouse-intake"
     ]
   },
   "facts": {
-    "flows": {},
+    "flows": {
+      "warehouse-irn-disposition": {
+        "statuses": {
+          "qadispositionapproval": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,QAManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > qadispositionapproval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "qadispositionapproval"
+          },
+          "qadispositionapproval > (completed)": {
+            "from": "qadispositionapproval",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "(completed)"
+          },
+          "qadispositionapproval > (rejected)": {
+            "from": "qadispositionapproval",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
+      "warehouse-irn-hold-resolution": {
+        "statuses": {
+          "holdresolution": {
+            "actors": {
+              "roles": [
+                "WH.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > holdresolution": {
+            "from": "(start)",
+            "roles": [],
+            "to": "holdresolution"
+          },
+          "holdresolution > (cancelled)": {
+            "from": "holdresolution",
+            "roles": [
+              "WH.Manager"
+            ],
+            "to": "(cancelled)"
+          },
+          "holdresolution > (completed)": {
+            "from": "holdresolution",
+            "roles": [
+              "WH.Manager"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "warehouse-warehouse-intake": {
+        "statuses": {
+          "warehouseintake": {
+            "actors": {
+              "roles": [
+                "WH.Manager,WH.Storekeeper"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > warehouseintake": {
+            "from": "(start)",
+            "roles": [],
+            "to": "warehouseintake"
+          },
+          "warehouseintake > (cancelled)": {
+            "from": "warehouseintake",
+            "roles": [
+              "WH.Manager,WH.Storekeeper"
+            ],
+            "to": "(cancelled)"
+          },
+          "warehouseintake > (completed)": {
+            "from": "warehouseintake",
+            "roles": [
+              "WH.Manager,WH.Storekeeper"
+            ],
+            "to": "(completed)"
+          }
+        }
+      }
+    },
     "records": {}
   },
   "group": "platform/warehouse",
@@ -1710,5 +1812,75 @@
       }
     }
   },
-  "workflows": {}
+  "workflows": {
+    "warehouse-irn-disposition": {
+      "context": "DispositionApproval",
+      "kind": "platform",
+      "module": "IRN",
+      "name": "تایید Disposition دریافت مادی (IRN)",
+      "statuses": {
+        "qadispositionapproval": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "SystemAdmin,QAManager",
+          "title": {
+            "en": "QADispositionApproval",
+            "fa": "تأیید Disposition توسط QA"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > qadispositionapproval : Start": {},
+        "qadispositionapproval > (end) : Approve": {},
+        "qadispositionapproval > (end) : Reject": {}
+      }
+    },
+    "warehouse-irn-hold-resolution": {
+      "context": "HoldResolution",
+      "kind": "platform",
+      "module": "IRN",
+      "name": "Goods receipt - Hold resolution",
+      "statuses": {
+        "holdresolution": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "WH.Manager",
+          "title": {
+            "en": "HoldResolution",
+            "fa": "تعیین تکلیف کالای نگه‌داشته"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > holdresolution : Start": {},
+        "holdresolution > (end) : Cancel": {},
+        "holdresolution > (end) : Complete": {}
+      }
+    },
+    "warehouse-warehouse-intake": {
+      "context": "WarehouseIntake",
+      "kind": "platform",
+      "module": "WarehouseIntake",
+      "name": "Warehouse intake of work-order materials",
+      "statuses": {
+        "warehouseintake": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "WH.Manager,WH.Storekeeper",
+          "title": {
+            "en": "WarehouseIntake",
+            "fa": "تأمین از انبار"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > warehouseintake : Start": {},
+        "warehouseintake > (end) : Cancel": {},
+        "warehouseintake > (end) : Complete": {}
+      }
+    }
+  }
 }

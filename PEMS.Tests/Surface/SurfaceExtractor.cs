@@ -588,7 +588,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
         {
             if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson)) { foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles); continue; }
-            if (ShippedWorkflow.Parse(d.PayloadJson).Workflow is { } shipped) foreach (var s in shipped.Stages) { Add(s.ResponsibleRole); Add(s.EscalationRole); }
+            if (ShippedWorkflow.Parse(d.PayloadJson).Workflow is { } shipped) foreach (var s in shipped.Stages) { AddAll(s.ResponsibleRole?.Split(',')); AddAll(s.EscalationRole?.Split(',')); }   // a stage names its roles as one comma-separated text
         }
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
