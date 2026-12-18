@@ -424,6 +424,11 @@
             "dataSource": "letter-history-audit",
             "format": "csv",
             "fileName": "letter-compliance",
+            "fileNameFrom": {
+              "dataSource": "letter-history-head",
+              "field": "number",
+              "suffix": "-compliance"
+            },
             "maxRows": 50000,
             "get": true,
             "columns": [

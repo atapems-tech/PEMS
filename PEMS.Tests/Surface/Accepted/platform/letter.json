@@ -807,6 +807,11 @@
         "dataSource": "letter-history-audit",
         "format": "csv",
         "fileName": "letter-compliance",
+        "fileNameFrom": {
+          "dataSource": "letter-history-head",
+          "field": "number",
+          "suffix": "-compliance"
+        },
         "maxRows": 50000,
         "get": true,
         "columns": [
@@ -849,7 +854,7 @@
         ]
       }
     },
-    "reason": "The letter compliance CSV as a generic export of the history page's audit rows (same columns, the timestamp with seconds, a BOM); its gate is the audit source's.",
+    "reason": "The letter compliance CSV as a generic export of the history page's audit rows (same columns, the timestamp with seconds, a BOM), named {letter number}-compliance.csv after the history head as before (no head row: not found, as before); its gate is the audit source's.",
     "jira": "SCRUM-1250",
     "kind": "change"
   },

@@ -209,7 +209,8 @@ public static class StagedImportFiles
 /// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and <c>template</c> are the profile.
 /// The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the gate call the same check.
 /// SCRUM-1250 (use train 1): without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its own columns and example
-/// are the template, and the action definition's own permission decides who may download it. <c>fileName</c> (without extension) names the file; default the profile's name.
+/// are the template, and the action definition's own permission decides who may download it (an action that declares none serves the template, which holds no data, to every
+/// signed-in user, so a definition gives the permission of the import it belongs to). <c>fileName</c> (without extension) names the file; default the profile's name.
 /// </summary>
 public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
