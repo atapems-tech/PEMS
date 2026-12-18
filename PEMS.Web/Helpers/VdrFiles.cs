@@ -10,9 +10,6 @@ public sealed record VdrFile(int AttachmentId, string FileName, int RevisionNo, 
 /// <summary>SCRUM-530: the files of every submission of a VDR item (main file, comment sheet, reply sheet), newest revision first.</summary>
 public static class VdrFiles
 {
-    /// <summary>SCRUM-531: the kinds a file can be uploaded as in the Files tab, in the order of the kind list.</summary>
-    public static readonly string[] Kinds = ["Main", "CommentSheet", "ReplySheet"];
-
     /// <summary>SCRUM-531: the storage folder under vdr/ for an upload kind; null for an unknown kind.</summary>
     public static string? FolderOf(string? kind) => kind switch
     {
@@ -33,10 +30,6 @@ public static class VdrFiles
         }
         return files;
     }
-
-    /// <summary>The file to show: the requested one when it belongs to the item and can be previewed, else the newest previewable file.</summary>
-    public static VdrFile? Selected(IReadOnlyList<VdrFile> files, int? requestedId) =>
-        files.FirstOrDefault(f => f.AttachmentId == requestedId && f.CanPreview) ?? files.FirstOrDefault(f => f.CanPreview);
 
     private static void Add(List<VdrFile> files, int? id, string name, int revision, string kind)
     {
