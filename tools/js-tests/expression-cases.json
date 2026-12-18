@@ -551,6 +551,262 @@
   {
    "expr": "a ? b",
    "error": "syntax"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-16', 10)",
+   "expect": "2026-11-28"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-19', 1)",
+   "expect": "2026-11-21"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-20', 0)",
+   "expect": "2026-11-20"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-21', 1, 'sunday')",
+   "expect": "2026-11-23"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-21', 1, 'Sunday')",
+   "expect": "2026-11-23"
+  },
+  {
+   "expr": "addWorkingDays(null, 3)",
+   "expect": null
+  },
+  {
+   "expr": "addWorkingDays('2026-11-16', null)",
+   "expect": null
+  },
+  {
+   "expr": "addWorkingDays('garbage', 3)",
+   "expect": null
+  },
+  {
+   "expr": "addWorkingDays(values.date, 15)",
+   "expect": "2026-04-06"
+  },
+  {
+   "expr": "now()",
+   "expect": "2026-11-16T00:00:00"
+  },
+  {
+   "expr": "now() > values.date",
+   "expect": true
+  },
+  {
+   "expr": "left('PUMP-101', 4)",
+   "expect": "PUMP"
+  },
+  {
+   "expr": "left('ab', 5)",
+   "expect": "ab"
+  },
+  {
+   "expr": "left('ab', -1)",
+   "expect": ""
+  },
+  {
+   "expr": "left(null, 2)",
+   "expect": null
+  },
+  {
+   "expr": "right('MR-2026-000123', 4)",
+   "expect": "0123"
+  },
+  {
+   "expr": "right('ab', 5)",
+   "expect": "ab"
+  },
+  {
+   "expr": "right(null, 2)",
+   "expect": null
+  },
+  {
+   "expr": "padLeft('7', 3, '0')",
+   "expect": "007"
+  },
+  {
+   "expr": "padLeft('1234', 3, '0')",
+   "expect": "1234"
+  },
+  {
+   "expr": "padLeft('a', 3)",
+   "expect": "  a"
+  },
+  {
+   "expr": "padLeft(null, 3, '0')",
+   "expect": null
+  },
+  {
+   "expr": "digits('MR-20/26 a1')",
+   "expect": "20261"
+  },
+  {
+   "expr": "digits('abc')",
+   "expect": ""
+  },
+  {
+   "expr": "digits(null)",
+   "expect": null
+  },
+  {
+   "expr": "collapse('  ISO   9001 :  2015 ')",
+   "expect": "ISO 9001 : 2015"
+  },
+  {
+   "expr": "collapse('')",
+   "expect": ""
+  },
+  {
+   "expr": "collapse(null)",
+   "expect": null
+  },
+  {
+   "expr": "before('hr|leave', '|')",
+   "expect": "hr"
+  },
+  {
+   "expr": "after('hr|leave|x', '|')",
+   "expect": "leave|x"
+  },
+  {
+   "expr": "before('plain', '|')",
+   "expect": "plain"
+  },
+  {
+   "expr": "after('plain', '|')",
+   "expect": ""
+  },
+  {
+   "expr": "before(null, '|')",
+   "expect": null
+  },
+  {
+   "expr": "after(null, '|')",
+   "expect": null
+  },
+  {
+   "expr": "matches('TSK', '[A-Z][A-Z0-9]{1,9}')",
+   "expect": true
+  },
+  {
+   "expr": "matches('tsk', '[A-Z][A-Z0-9]{1,9}')",
+   "expect": false
+  },
+  {
+   "expr": "matches('TSK1 x', '[A-Z][A-Z0-9]{1,9}')",
+   "expect": false
+  },
+  {
+   "expr": "matches('bi-kanban', 'bi-[a-z0-9-]{1,40}')",
+   "expect": true
+  },
+  {
+   "expr": "matches('a12', 'a\\\\d+')",
+   "expect": true
+  },
+  {
+   "expr": "matches(null, 'a')",
+   "expect": null
+  },
+  {
+   "expr": "isUrl('https://www.iso.org/standard/1.html')",
+   "expect": true
+  },
+  {
+   "expr": "isUrl('http://example.com')",
+   "expect": true
+  },
+  {
+   "expr": "isUrl('ftp://example.com/a')",
+   "expect": false
+  },
+  {
+   "expr": "isUrl('www.example.com')",
+   "expect": false
+  },
+  {
+   "expr": "isUrl('javascript:alert(1)')",
+   "expect": false
+  },
+  {
+   "expr": "isUrl(' https://example.com')",
+   "expect": false
+  },
+  {
+   "expr": "isUrl('')",
+   "expect": false
+  },
+  {
+   "expr": "isUrl(null)",
+   "expect": false
+  },
+  {
+   "expr": "hasRole('Planner')",
+   "expect": true
+  },
+  {
+   "expr": "hasRole('planner')",
+   "expect": false
+  },
+  {
+   "expr": "hasRole('Nobody')",
+   "expect": false
+  },
+  {
+   "expr": "hasRole(null)",
+   "expect": false
+  },
+  {
+   "expr": "hasPermission('MOC.View')",
+   "expect": false
+  },
+  {
+   "expr": "addWorkingDays('2026-11-16', 1.5)",
+   "error": "type"
+  },
+  {
+   "expr": "addWorkingDays('2026-11-16', 1, 'someday')",
+   "error": "type"
+  },
+  {
+   "expr": "padLeft('a', 3, 'ab')",
+   "error": "type"
+  },
+  {
+   "expr": "padLeft('a', 500, '0')",
+   "error": "type"
+  },
+  {
+   "expr": "matches('a', '(')",
+   "error": "type"
+  },
+  {
+   "expr": "matches('a', '')",
+   "error": "type"
+  },
+  {
+   "expr": "left(5, 1)",
+   "error": "type"
+  },
+  {
+   "expr": "hasPermission(values.name)",
+   "error": "syntax"
+  },
+  {
+   "expr": "hasPermission('')",
+   "error": "syntax"
+  },
+  {
+   "expr": "now(1)",
+   "error": "arity"
+  },
+  {
+   "expr": "digits()",
+   "error": "arity"
   }
  ]
 }

@@ -74,6 +74,34 @@ public sealed class ExpressionEngineTests
         Assert.Equal("unknown-function", Assert.Throws<ExpressionException>(() => ExpressionCompiler.Compile("while(true)")).Code);
     }
 
+    // SCRUM-1250 (wave 2, P10): the parts of the new functions the shared cases cannot hold (the caller's permissions, the clock with its time, the time limit of a pattern)
+    [Fact]
+    public void P10_hasPermission_is_answered_from_the_permissions_the_caller_resolved_and_its_names_are_known_before_it_runs()
+    {
+        var e = ExpressionCompiler.Compile("hasPermission('Tasks.Manage') || (hasRole('Planner') && hasPermission('Tasks.View'))");
+        Assert.Equal(new[] { "Tasks.Manage", "Tasks.View" }, e.Permissions);
+        Assert.Empty(ExpressionCompiler.Compile("1 + 1").Permissions);
+        var roots = new Dictionary<string, object?> { ["user"] = new Dictionary<string, object?> { ["roles"] = new List<string> { "Planner" } } };
+        Assert.Equal(false, e.Evaluate(new ExpressionContext(roots, DateTime.Today)));
+        Assert.Equal(true, e.Evaluate(new ExpressionContext(roots, DateTime.Today) { Permissions = ["Tasks.View"] }));
+        Assert.Equal(true, e.Evaluate(new ExpressionContext(new Dictionary<string, object?>(), DateTime.Today) { Permissions = ["Tasks.Manage"] }));
+        Assert.Equal(false, e.Evaluate(new ExpressionContext(new Dictionary<string, object?>(), DateTime.Today) { Permissions = ["Tasks.View"] }));   // no role without a user
+        // without resolved permissions the list user.permissions answers
+        roots["user"] = new Dictionary<string, object?> { ["permissions"] = new List<string> { "Tasks.Manage" } };
+        Assert.Equal(true, e.Evaluate(new ExpressionContext(roots, DateTime.Today)));
+    }
+
+    [Fact]
+    public void P10_now_is_the_time_of_the_evaluation_and_a_slow_pattern_is_stopped()
+    {
+        var at = new DateTime(2026, 12, 18, 14, 5, 9);
+        var ctx = new ExpressionContext(new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?> { ["due"] = "2026-12-18", ["text"] = new string('a', 40) + "!" } }, at);
+        Assert.Equal("2026-12-18T14:05:09", ExpressionCompiler.Compile("now()").Evaluate(ctx));
+        Assert.Equal("2026-12-18", ExpressionCompiler.Compile("today()").Evaluate(ctx));
+        Assert.Equal(true, ExpressionCompiler.Compile("now() > values.due").Evaluate(ctx));   // a day that has begun is passed
+        Assert.Equal("limit-steps", Assert.Throws<ExpressionException>(() => ExpressionCompiler.Compile("matches(values.text, '(a+)+')").Evaluate(ctx)).Code);
+    }
+
     [Fact]
     public void A_condition_gives_true_false_or_nothing_and_nothing_else()
     {

@@ -31,6 +31,11 @@ public sealed class ExpressionContext(IReadOnlyDictionary<string, object?> roots
     /// <summary>The roots in the value model of the language (converted once here, not at every read).</summary>
     public IReadOnlyDictionary<string, object?> Roots { get; } = roots.ToDictionary(p => p.Key, p => ExpressionValues.Normalize(p.Value), StringComparer.Ordinal);
     public DateTime Now { get; } = now;
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P10): the permissions the caller resolved for the user, for <c>hasPermission('X.Y')</c> (the names an expression asks are <see cref="CompiledExpression.Permissions"/>, so
+    /// they are resolved once). Not given: the list <c>user.permissions</c> of the roots answers, and without it the answer is false.
+    /// </summary>
+    public IReadOnlyCollection<string>? Permissions { get; init; }
 }
 
 /// <summary>Turns JSON and .NET values into the value model of the language: null, bool, double, string, list, dictionary.</summary>
@@ -80,7 +85,27 @@ public static class ExpressionCompiler
         if (allowedRoots is not null)
             foreach (var r in roots)
                 if (!allowedRoots.Contains(r)) throw new ExpressionException("unknown-variable", $"\"{r}\" is not a variable here (available: {string.Join(", ", allowedRoots.OrderBy(x => x, StringComparer.Ordinal))}).");
-        return new CompiledExpression(source, root, roots, limits);
+        var permissions = new SortedSet<string>(StringComparer.Ordinal);
+        Asked(root, permissions);
+        return new CompiledExpression(source, root, roots, limits) { Permissions = permissions };
+    }
+
+    // SCRUM-1250 (wave 2, P10): the permission names hasPermission('X.Y') asks (a literal, checked by the parser)
+    private static void Asked(Node n, SortedSet<string> permissions)
+    {
+        switch (n)
+        {
+            case Member m: Asked(m.Target, permissions); break;
+            case Index x: Asked(x.Target, permissions); Asked(x.At, permissions); break;
+            case Unary u: Asked(u.Operand, permissions); break;
+            case Binary b: Asked(b.Left, permissions); Asked(b.Right, permissions); break;
+            case Ternary t: Asked(t.Test, permissions); Asked(t.Then, permissions); Asked(t.Else, permissions); break;
+            case ArrayLit a: foreach (var e in a.Items) Asked(e, permissions); break;
+            case Call c:
+                if (c.Name == "hasPermission" && c.Args[0] is Literal { Value: string name }) permissions.Add(name);
+                foreach (var a in c.Args) Asked(a, permissions);
+                break;
+        }
     }
 
     public static bool TryCompile(string source, out CompiledExpression? compiled, out ExpressionException? error, IReadOnlyCollection<string>? allowedRoots = null, ExpressionLimits? limits = null)
@@ -305,6 +330,8 @@ public static class ExpressionCompiler
                         Expect(")");
                         if (!Functions.Arity.TryGetValue(t.Text, out var ar)) throw new ExpressionException("unknown-function", $"\"{t.Text}\" is not a function.", t.Pos);
                         if (args.Count < ar.Min || args.Count > ar.Max) throw new ExpressionException("arity", $"{t.Text} takes {(ar.Min == ar.Max ? ar.Min.ToString() : ar.Min + " to " + (ar.Max == int.MaxValue ? "any number of" : ar.Max.ToString()))} argument(s).", t.Pos);
+                        // SCRUM-1250 (wave 2, P10): the permission is a fixed name, so the caller can resolve every asked one before the expression runs
+                        if (t.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } }) throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", t.Pos);
                         return Count(new Call(t.Text, args));
                     }
                     return Count(new Ident(t.Text));
@@ -333,7 +360,10 @@ public static class ExpressionCompiler
             ["coalesce"] = (1, int.MaxValue), ["if"] = (3, 3),
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
-            ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2)   // SCRUM-1145
+            ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
+            // SCRUM-1250 (wave 2, P10)
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
+            ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1)
         };
     }
 
@@ -538,9 +568,63 @@ public static class ExpressionCompiler
                     if (!TryDate(args[0], out var jd)) return null;
                     var cal = new PersianCalendar();
                     return c.Name == "jalaliYear" ? cal.GetYear(jd) : c.Name == "jalaliMonth" ? cal.GetMonth(jd) : (double)cal.GetDayOfMonth(jd);
+                // SCRUM-1250 (wave 2, P10): pure and culture-invariant; nothing in gives nothing out unless said
+                case "addWorkingDays":
+                {
+                    // every day counts but the weekly day off (the third argument, 'friday' when left out); the day itself is not counted
+                    var off = args.Count > 2 && args[2] is not null ? Str(args[2], "addWorkingDays") : "friday";
+                    if (!Enum.TryParse<DayOfWeek>(off, true, out var dayOff) || !Enum.IsDefined(dayOff) || off.Any(char.IsDigit)) throw new ExpressionException("type", $"addWorkingDays needs a day of the week as its day off, not '{off}'.");
+                    if (!TryDate(args[0], out var from) || args[1] is not double count) return null;
+                    if (count != Math.Floor(count) || count < 0 || count > 3660) throw new ExpressionException("type", "addWorkingDays takes a whole number of days from 0 to 3660.");
+                    for (var added = 0; added < (int)count;) { from = from.AddDays(1); if (from.DayOfWeek != dayOff) added++; }
+                    return Iso(from);
+                }
+                case "now": return r.Ctx.Now.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+                case "left" or "right":
+                {
+                    if (args[0] is null) return null;
+                    var cut = Str(args[0], c.Name); var take = (int)Math.Clamp(Math.Floor(Num(args[1], c.Name)), 0, cut.Length);
+                    return c.Name == "left" ? cut[..take] : cut[^take..];
+                }
+                case "padLeft":
+                {
+                    if (args[0] is null) return null;
+                    var width = Num(args[1], "padLeft");
+                    var pad = args.Count > 2 ? Str(args[2], "padLeft") : " ";
+                    if (width != Math.Floor(width) || width < 0 || width > 200 || pad.Length != 1) throw new ExpressionException("type", "padLeft takes a width from 0 to 200 and one character.");
+                    return Str(args[0], "padLeft").PadLeft((int)width, pad[0]);
+                }
+                case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
+                case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                case "before" or "after":
+                {
+                    // the text before, or after, the first separator; a text without it is all "before" and has no "after"
+                    if (args[0] is null) return null;
+                    var whole = Str(args[0], c.Name); var sep = Str(args[1], c.Name);
+                    var at = sep.Length == 0 ? -1 : whole.IndexOf(sep, StringComparison.Ordinal);
+                    return c.Name == "before" ? (at < 0 ? whole : whole[..at]) : (at < 0 ? "" : whole[(at + sep.Length)..]);
+                }
+                case "matches":
+                {
+                    // the whole text against the pattern (anchored); the plain pattern language the browser has too (\d and \w are ASCII), 100 ms at most
+                    var pattern = Str(args[1], "matches");
+                    if (pattern.Length is 0 or > 200) throw new ExpressionException("type", "matches takes a pattern of 1 to 200 characters.");
+                    if (args[0] is null) return null;
+                    try { return System.Text.RegularExpressions.Regex.IsMatch(Str(args[0], "matches"), "^(?:" + pattern + ")$", System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)); }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of matches took too long."); }
+                    catch (ArgumentException) { throw new ExpressionException("type", "The pattern of matches is not a valid pattern."); }
+                }
+                case "isUrl": return args[0] is string url && url.Length > 0 && url == url.Trim() && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0
+                    && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+                case "hasRole": return args[0] is string role && UserList(r, "roles").Contains(role, StringComparer.Ordinal);
+                case "hasPermission": return args[0] is string permission && (r.Ctx.Permissions ?? UserList(r, "permissions")).Contains(permission, StringComparer.Ordinal);
             }
             throw new ExpressionException("unknown-function", $"\"{c.Name}\" is not a function.");
         }
+
+        // SCRUM-1250 (wave 2, P10): a list of texts of the user root (user.roles, user.permissions); empty when the context has none
+        private static IEnumerable<string> UserList(Run r, string name)
+            => r.Ctx.Roots.GetValueOrDefault("user") is IReadOnlyDictionary<string, object?> user && user.GetValueOrDefault(name) is System.Collections.IList list ? list.OfType<string>() : [];
     }
 
     // SCRUM-1177 (B9): the database form of an expression, for a filter over a table ("OnHandQuantity - ReservedQuantity <= ReorderPoint"). It gives what Eval gives, part for part:
@@ -755,6 +839,8 @@ public sealed class CompiledExpression
     public string Source { get; }
     /// <summary>The variable names the expression reads (the first part of <c>values.status</c> is <c>values</c>); used for the references of a definition.</summary>
     public IReadOnlyCollection<string> Roots { get; }
+    /// <summary>SCRUM-1250 (wave 2, P10): the permission names the expression asks with <c>hasPermission('X.Y')</c>, so a caller resolves them once and gives them in <see cref="ExpressionContext.Permissions"/>.</summary>
+    public IReadOnlyCollection<string> Permissions { get; init; } = [];
 
     /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)
