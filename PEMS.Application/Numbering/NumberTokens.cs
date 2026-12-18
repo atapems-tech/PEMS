@@ -17,7 +17,7 @@ public interface INumberCodeMatcher
 /// <param name="Kind">text, date, id, field, tail, counter, code or seq.</param>
 /// <param name="Text">The fixed text, the date part (yyyy, mm, jyyyy, jmm), the path of a field or tail, the counter type, or the matcher key.</param>
 /// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence.</param>
-/// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads.</param>
+/// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads (alternatives joined by |).</param>
 /// <param name="Scope">The parts of a counter's scope.</param>
 public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null);
 
@@ -26,7 +26,8 @@ public sealed record NumberPart(string Kind, string Text, int Width = 0, string?
 /// <c>{id}</c> (the id of the record), <c>{field:path}</c> (an own field, or <c>lookup.field</c> of the row a lookup points to; <c>{field:path:int}</c> reads a text as a whole number when
 /// it is one, an empty one as 0), <c>{tail:path:N:digits|upper}</c> (the last N characters of the digits, or of the upper-cased text, left-padded with 0; empty gives N zeros),
 /// <c>{counter:Type:scope}</c> (the next value of the platform counter <c>Type</c> for the scope, itself fixed text with <c>{id}</c> and <c>{field:..}</c>; <c>:N</c> at its end pads it to N
-/// digits), <c>{code:matcher}</c> (the code a named matcher finds for the own field of the same name, or <c>{code:matcher:path}</c> for another path) and, only at the end,
+/// digits), <c>{code:matcher}</c> (the code a named matcher finds for the own field of the same name, or <c>{code:matcher:path}</c> for another path; <c>path|path</c>: the first
+/// that has a value, up to four) and, only at the end,
 /// <c>{seq:N}</c> (the next number among the rows of the same prefix). Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
@@ -95,7 +96,7 @@ public static class NumberTokens
                 return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
             case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
                 return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
-            case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || IsPath(args[1])):
+            case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || args[1].Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath)):
                 return new NumberPart("code", args[0], Mode: args.Length == 2 ? args[1] : args[0]);
             case "seq" when !inScope && rest is [>= '1' and <= '9']:
                 return new NumberPart("seq", "seq", rest[0] - '0');
@@ -115,7 +116,7 @@ public static class NumberTokens
 
     /// <summary>The paths the parts read (fields, tails, codes and the scopes of counters), in order, each once.</summary>
     public static IReadOnlyList<string> Paths(IEnumerable<NumberPart> parts)
-        => parts.SelectMany(p => p.Kind switch { "field" or "tail" => [p.Text], "code" => [p.Mode!], "counter" => Paths(p.Scope!), _ => (IEnumerable<string>)[] }).Distinct(StringComparer.Ordinal).ToList();
+        => parts.SelectMany(p => p.Kind switch { "field" or "tail" => [p.Text], "code" => p.Mode!.Split('|'), "counter" => Paths(p.Scope!), _ => (IEnumerable<string>)[] }).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>A text read as a whole number when it is one (<c>"03"</c> gives <c>"3"</c>), an empty one as <c>"0"</c>, any other text trimmed.</summary>
     public static string Int(string? text)

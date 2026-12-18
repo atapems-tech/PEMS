@@ -90,8 +90,9 @@ public static class RecordNumbers
         foreach (var part in parts.Where(p => p.Kind == "code"))
         {
             if (matchers.FirstOrDefault(m => m.Key == part.Text) is not { } matcher) return (null, NotSetUp);
-            if (await matcher.CodeAsync(values.GetValueOrDefault(part.Mode!), ct) is not { Length: > 0 } code)
-                return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{values.GetValueOrDefault(part.Mode!)}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{values.GetValueOrDefault(part.Mode!)}» جور نیست.")));
+            var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));   // the first path that has a value
+            if (await matcher.CodeAsync(raw, ct) is not { Length: > 0 } code)
+                return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{raw}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.")));
             resolved[part] = code;
         }
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;

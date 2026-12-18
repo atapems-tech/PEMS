@@ -16,6 +16,7 @@ public sealed class RecordNumbersTests
     [InlineData("{field:project.PlantCode}-{field:project.UnitCode}-{field:vendor.VendorCode}-{code:discipline}-{code:document-type}-{field:material-code}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}")]
     [InlineData("{tail:equipment.TagNo:6:upper}/{yyyy}{mm}")]
     [InlineData("{code:typology:document-kind}.{id}")]
+    [InlineData("{code:discipline:discipline.Code|discipline-code-raw}-{id}")]   // the linked row's code, else the raw text
     [InlineData("INV-{jyyyy}-{seq:4}")]
     public void A_pattern_of_the_tokens_is_accepted(string pattern) => Assert.Null(NumberTokens.Check(pattern));
 
@@ -37,6 +38,8 @@ public sealed class RecordNumbersTests
     [InlineData("{seq:4}-{field:x}")]                            // the sequence stands at the end
     [InlineData("{seq:0}")]
     [InlineData("{code:}")]
+    [InlineData("{code:discipline:a|b|c|d|e}")]
+    [InlineData("{code:discipline:a|}")]
     [InlineData("{nope:x}")]
     public void A_wrong_pattern_is_refused(string pattern) => Assert.NotNull(NumberTokens.Check(pattern));
 
@@ -72,6 +75,8 @@ public sealed class RecordNumbersTests
         Assert.Equal("1234", NumberTokens.Counter(counter, 1234));
         var number = NumberTokens.Compose(parts, new DateTime(2026, 12, 18), "42", values.GetValueOrDefault, p => p.Kind == "counter" ? NumberTokens.Counter(p, 7) : "EL");
         Assert.Equal("P1-EL-0123-007-2/1405", number);
+
+        Assert.Equal(new[] { "discipline.Code", "discipline-code-raw" }, NumberTokens.Paths(NumberTokens.Parse("{code:discipline:discipline.Code|discipline-code-raw}-{id}", out _)!));
 
         // an unpadded counter per value of a lookup (the item key of a space)
         var item = NumberTokens.Parse("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}", out _)!;
