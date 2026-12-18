@@ -48,7 +48,9 @@
           "strategy": "minimum",
           "minimum": 2,
           "approve": "senior-approve",
-          "reject": "senior-reject"
+          "reject": "senior-reject",
+          "perRole": true,
+          "eachVote": true
         }
       },
       {

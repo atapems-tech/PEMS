@@ -226,7 +226,7 @@ public static class SlugWorkflowShape
         }
     }
 
-    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject" };
+    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject", "perRole", "eachVote" };   // SCRUM-1250: perRole, eachVote
 
     /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount).</summary>
     public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
@@ -249,6 +249,8 @@ public static class SlugWorkflowShape
         int? minimum = v["minimum"] is JsonValue mv && mv.TryGetValue<int>(out var m) ? m : null;
         if (strategy == "minimum" && minimum is not (>= 1 and <= 100)) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is a whole number from 1 to 100."));
         else if (minimum is { } min && roles is { } count && min > count) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is at most the number of participants."));
+        foreach (var flag in new[] { "perRole", "eachVote" })   // SCRUM-1250 (MOC fix round)
+            if (v[flag] is { } given && !(given is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
         foreach (var name in new[] { "approve", "reject" })
             if (KindChecks.Str(v[name]) is { Length: > 0 } step) steps.Add((status, step, $"{at}/{name}"));
             else errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));

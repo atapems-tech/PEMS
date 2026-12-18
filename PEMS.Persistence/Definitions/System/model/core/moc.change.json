@@ -436,7 +436,8 @@
         "edit",
         "delete",
         "export",
-        "toggle"
+        "toggle",
+        "transition"
       ]
     },
     "detail": {
@@ -774,6 +775,13 @@
                       "label": {
                         "en": "Status",
                         "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "workflowStage",
+                      "label": {
+                        "en": "Workflow stage",
+                        "fa": "مرحله‌ی گردش کار"
                       }
                     },
                     {
@@ -1771,7 +1779,8 @@
               }
             ],
             "as": {
-              "mocId": "id"
+              "mocId": "id",
+              "workflowStage": "statusName"
             }
           }
         }

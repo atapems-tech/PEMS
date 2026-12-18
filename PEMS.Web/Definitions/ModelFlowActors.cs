@@ -112,11 +112,11 @@ public static class ModelFlowActors
 
     /// <summary>
     /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
-    /// already voted on this entry (a participant votes once).
+    /// already voted on this entry (a participant votes once). SCRUM-1250: with <paramref name="perRole"/> a user votes once for each pending role slot it holds (the old line per role).
     /// </summary>
-    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee)
+    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false)
     {
-        if (userName is null || slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
+        if (userName is null || !perRole && slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
         return slots.FirstOrDefault(s => s.Decision == "Pending" && (
             s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
             || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)

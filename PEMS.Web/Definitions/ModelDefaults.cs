@@ -546,7 +546,7 @@ public static class ModelDefaults
         if (workflow && result["args"] is JsonObject args)
         {
             args["workflowUrl"] = "/d/" + model.Key + "." + WorkflowSuffix + "?f.id={{params.id|url}}";
-            args["workflowAction"] = "/a/" + model.Key + "." + TransitionSuffix;
+            if (!model.DerivedOff.Contains(ModelDerivedOff.Transition)) args["workflowAction"] = "/a/" + model.Key + "." + TransitionSuffix;   // SCRUM-1250: turned off, no step buttons
         }
         return result;
     }
@@ -946,8 +946,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
                 return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model), model, model.Title) : null;
-            case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
-                return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
+            case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264; SCRUM-1250: not served when the model turns it off (derivedOff transition)
+                return !model.DerivedOff.Contains(ModelDerivedOff.Transition) && await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
             case "action" when last is "save" && model.System:   // SCRUM-1302 (SCRUM-1292): users only read a system model
             case "action" when last is "delete" && model.System:
             case "form" when last is null && model.System:
