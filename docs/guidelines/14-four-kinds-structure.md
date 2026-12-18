@@ -4,6 +4,84 @@ Owner decision 2026-12-14 (SCRUM-1313). Every definition is one of four kinds: *
 them was a mechanical move only: no payload, address, permission name or text changed. The converter is `tools/unify/convert.py`; this
 chapter is its spec, and every later agent reads and writes definitions by it.
 
+## 0. Only four kinds (owner 2026-12-18)
+
+A definition is a **module**, a **model**, a **flow** (workflow) or a **screen**. Nothing else is accepted: no fifth kind of file, store table, C# list or JSON written inside C#.
+
+| Kind | Holds | Never holds |
+|---|---|---|
+| module | name, order, switch, menu, permissions, seed rows, help, contents of the module | a model's list, form or rules |
+| model | fields, storage (own table or adopted), rules, numbering, access, list, form, detail, views, pdf, attachments, search, reminders, import | a page that joins other models |
+| flow | statuses, transitions, actors, votes, timers, effects, the cut-over of running approvals (`legacy`) | fields, pages |
+| screen | only a page that joins several models or none (home, dashboards, reports across modules) | anything one model can carry |
+
+The other names the engines still know (page, form, data-source, action, route, menu, component, layout, help-article, permission-set, reference-data, record-type) are **member types inside the four kinds**, never their own definitions. `record-type` is only read to convert; nothing new is written as one.
+
+## 0a. Rules for every new piece of work
+
+1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
+2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
+3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
+4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`.
+5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
+6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
+7. **Behaviour stays.** A conversion keeps today's access, steps and texts. A behaviour change is a backlog issue, not part of the conversion.
+8. **Each module leaves the engines better.** At the end of a module, its pull request lists the engine parts and components it improved, and the inputs it now uses. The next module starts from them. Engines grow more reusable module by module; they do not grow a part per module.
+9. **Touch a piece of code once per module.** Plan all engine changes a module needs first (`plan_check.py <module>`), then make them together, one engine file once, before the definitions. Do not refactor or optimize code that a later step deletes (the old entity engine, the old workflow platform, cut-over code). Do not reopen a part another module just finished unless the new need cannot be carried another way, and then extend it, do not rewrite it.
+
+## 0b. Quality bar for a new or converted model, flow and module (owner 2026-12-18)
+
+A new or converted definition is merged only when every line holds. Nothing that broke before may break again: each line below exists because it went wrong once ([chapter 13](13-known-pitfalls.md)).
+
+**Model**
+- Key `<module>.<slug>`. Every field has a type and a title in fa and en. `titleField` is set.
+- Storage is explicit: an own table for a new model, `adopt` with a column map for an old table. No new EF entity, configuration or migration for a module.
+- Rules, numbering, search, reminders and attachments are model sections, not C#.
+- `access` is explicit. It gives exactly today's access, no wider and no narrower. `everyone` is used only where every signed-in user has that access today.
+- `list`, `form` and `detail` sections carry the pages. No `pages`, `forms`, `sources` or `actions` member is added.
+- It calls no module C#.
+
+**Flow**
+- Uses the statuses and transitions shape. No `stageType`.
+- Every transition names who may take it: a permission, actors or roles. Separation of duties stays on unless it is off today.
+- Guards and conditions are expressions. Every text, including success and refusal messages, is in fa and en.
+- A flow that replaces an old one has a `legacy` block, so running approvals are cut over. Their count before and after is recorded.
+
+**Module**
+- Has its menu, permissions, seed rows, help and order.
+- Has no folder in `PEMS.Web/Functions`, no seeder, no resource texts and no menu in C#.
+- A converted module deletes all of these in the same train.
+
+**Screen**
+- Only for a page that joins several models or none. The pull request says why one model cannot carry it.
+
+**Checks before push**
+- Run `guard.py`, `module_code.py --explain`, `plan_check.py <module>` and `tools/unify/convert.py --check`. Every JSON file must parse.
+- Light spec tests: the definition validates, round-trips and does what the old one did (the surface parity test for a converted page).
+- The train builds once. Heavy tests wait for the owner.
+
+**Done**
+- The definitions are used in a running main on a converted database, the old C# is deleted, and only then is the issue moved to In Review.
+- A new engine input is merged only together with the definition that uses it.
+
+**Keep it from coming back**
+- Every bug found in review or after a merge gets a numbered line in [chapter 13](13-known-pitfalls.md). Where a script can check it (guard, lock, convert check), the check is added in the same pull request.
+
+## 0c. Fixing the past (state at main `d7cc7ca9`, 2026-12-18)
+
+| What is not yet in the four-kind target | Count | Fixed by |
+|---|---|---|
+| Old-style members in screens: pages, forms, sources, actions | 364 / 557 / 839 / 762 | the module conversion of their module: each becomes a model section, or the screen stays for a cross-model page |
+| Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail` |
+| Old-style members in modules | forms 70, sources 162, actions 100 | the same |
+| Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
+| Flows still in the old stage shape | 32 of 46 | each moves to statuses and transitions with a `legacy` cut-over, with its module |
+| Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
+| Kinds kept in C#: platform menu (`RegisteredDefinitions.Menus.cs`), shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (menu, seed) and component definitions read by the engine |
+| Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
+
+The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
+
 ## 1. Rules
 
 - **Model first** (owner 2026-12-16, [chapter 10 section 0.2a](10-module-development-pattern.md)): the architecture is based on the model and its flow. Forms, lists, the

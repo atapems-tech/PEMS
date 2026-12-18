@@ -37,3 +37,12 @@ Known bugs and gaps from earlier rounds. Each line cost at least one fix round a
 19. Never loosen an existing assertion. Heavy (SQL) tests are written but not run until after R17.
 20. A test step longer than about 5 minutes gets its own timeout in `Run-OptimisedTests.ps1`.
 21. Tests assert behaviour (input, then the expected output); they do not restate the implementation or build the expected value with the code under test.
+
+## Definitions (owner 2026-12-18)
+
+22. An engine input built for a conversion that did not happen stays unused (about 30 inputs in main on 2026-12-18). Merge a new input only together with the shipped definition that uses it.
+23. Moving module code into `PEMS.Web/Functions` or a named function is not progress (waves W1-W5 deleted 0 lines). A conversion counts only when the old C# is deleted in the same train.
+24. A definition that calls module C# (`operation.invoke`, `operation`, `function.call`, `computed` ...) is module code in JSON. New definitions never do it; the lock refuses it.
+25. A fifth definition kind or a list kept in C# (menus, shipped data, reference lists) splits the truth. Everything is one of the four kinds of [chapter 14](14-four-kinds-structure.md) and lives in the database.
+26. Old-style members (`pages`, `forms`, `sources`, `actions`) inside a model are a step, not the target. New work fills `list`, `form` and `detail`.
+27. The same engine file was reworked in many rounds (fix rounds, waves, trains). Plan a module's engine changes once and make them together; never rewrite a part another module just finished, extend it.
