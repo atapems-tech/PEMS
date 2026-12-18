@@ -39,8 +39,6 @@ public sealed class HelpPageService(IHelpService help, IHelpVisualService visual
         return entries.Select(a => new HelpHistoryRowDto { ArticleId = articleId, Timestamp = a.Timestamp, EntityName = a.EntityName, Action = a.Action, ChangedFieldsSummary = a.ChangedFieldsSummary, UserName = a.UserName }).ToList();
     }
 
-    public async Task<List<HelpOptionRowDto>> CategoryOptionsAsync() => (await context.HelpCategories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder).ToListAsync()).Select(c => new HelpOptionRowDto { Value = c.HelpCategoryId.ToString(), Label = c.NameEn }).ToList();
-
     public async Task<List<HelpOptionRowDto>> WorkflowSourceOptionsAsync() => (await workflows.GetAvailableWorkflowSourcesAsync()).Select(s => new HelpOptionRowDto { Value = s.Module + "|" + s.Category, Label = s.Module + " / " + s.Category + " (" + s.Name + ")" }).ToList();
 
     public Task<HelpResultDto> SaveArticleAsync(int articleId, HelpArticleAdminEditDto dto, string? relatedArticleIds)

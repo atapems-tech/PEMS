@@ -77,38 +77,6 @@ public class HelpStandardReferenceService : IHelpStandardReferenceService
         }).ToList();
     }
 
-    public async Task<HelpStandardReferenceMatrixRowDto?> GetByArticleIdAsync(int helpArticleId)
-    {
-        var s = await _context.HelpStandardReferences
-            .Include(x => x.Article!).ThenInclude(a => a.Translations)
-            .FirstOrDefaultAsync(x => x.HelpArticleId == helpArticleId);
-
-        if (s == null) return null;
-
-        var en = s.Article!.Translations.FirstOrDefault(t => t.LanguageCode == "en");
-        var fa = s.Article!.Translations.FirstOrDefault(t => t.LanguageCode == "fa");
-
-        return new HelpStandardReferenceMatrixRowDto
-        {
-            HelpStandardReferenceId = s.HelpStandardReferenceId,
-            HelpArticleId = s.HelpArticleId,
-            ArticleCode = s.Article.Code,
-            IsPublished = s.Article.IsPublished,
-            Identifier = s.Identifier,
-            TitleEn = en?.Title ?? "",
-            TitleFa = fa?.Title ?? "",
-            IssuingOrganization = s.IssuingOrganization,
-            EditionOrYear = s.EditionOrYear,
-            OfficialReferenceUrl = s.OfficialReferenceUrl,
-            RelatedModule = s.RelatedModule,
-            ApplicabilityStatus = s.ApplicabilityStatus,
-            VerificationStatus = s.VerificationStatus,
-            PEMSImplementationStatus = s.PEMSImplementationStatus,
-            EvidencePath = s.EvidencePath,
-            Notes = s.Notes
-        };
-    }
-
     public async Task<HelpStandardReferenceAdminEditDto?> GetForEditAsync(int helpStandardReferenceId)
     {
         var standard = await _context.HelpStandardReferences

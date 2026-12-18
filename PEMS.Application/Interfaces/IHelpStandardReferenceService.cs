@@ -11,9 +11,6 @@ public interface IHelpStandardReferenceService
 {
     Task<IReadOnlyList<HelpStandardReferenceMatrixRowDto>> GetMatrixAsync(bool includeUnpublished = true);
 
-    // طبق الگوی IHelpVisualService.GetVisualsForArticleAsync - برای رندر صفحه‌ی عمومی مقاله
-    Task<HelpStandardReferenceMatrixRowDto?> GetByArticleIdAsync(int helpArticleId);
-
     Task<HelpStandardReferenceAdminEditDto?> GetForEditAsync(int helpStandardReferenceId);
 
     Task<int> CreateAsync(HelpStandardReferenceAdminEditDto dto, int? actorEmployeeId);

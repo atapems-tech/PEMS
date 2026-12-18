@@ -93,7 +93,6 @@ public class ImportsAiHelpHomeTests
     [InlineData("StandardMatrix")]
     [InlineData("StandardOf")]
     [InlineData("History")]
-    [InlineData("CategoryOptions")]
     [InlineData("WorkflowSourceOptions")]
     [InlineData("SaveArticle")]
     [InlineData("ArticleSetPublished")]

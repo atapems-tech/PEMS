@@ -40,9 +40,6 @@ public interface IHelpPageService
     [PEMS.Application.Common.PemsOperation("Help", "History", Roles = "SystemAdmin,EngineeringManager")]
     Task<List<HelpHistoryRowDto>> HistoryAsync(int articleId);
 
-    [PEMS.Application.Common.PemsOperation("Help", "CategoryOptions", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<HelpOptionRowDto>> CategoryOptionsAsync();
-
     [PEMS.Application.Common.PemsOperation("Help", "WorkflowSourceOptions", Roles = "SystemAdmin,EngineeringManager")]
     Task<List<HelpOptionRowDto>> WorkflowSourceOptionsAsync();
 
