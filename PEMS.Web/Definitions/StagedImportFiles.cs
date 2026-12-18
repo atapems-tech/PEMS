@@ -208,42 +208,58 @@ public static class StagedImportFiles
 /// <c>record.import.template</c> (SCRUM-1305, E2-A IA4b): downloads the template workbook of an import profile (<see cref="StagedImportFiles.Template"/>). With <c>profile</c> it reads
 /// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and <c>template</c> are the profile.
 /// The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the gate call the same check.
+/// SCRUM-1250 (use train 1): without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its own columns and example
+/// are the template, and the action definition's own permission decides who may download it. <c>fileName</c> (without extension) names the file; default the profile's name.
 /// </summary>
 public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.import.template";
     public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template", "fileName" };
+    private static readonly Regex FileName = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    /// <summary>SCRUM-1250: a template of its own columns with no record type and no profile (the definition's permission decides).</summary>
+    private static bool Standalone(JsonObject? p) => p is not null && p["recordType"] is null && p["profile"] is null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) { errors.Add(new("", "required", "Def_Err_Required", "parameters is required.")); return errors; }
         foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of {HandlerKey}."));
-        RecordFields.CheckKey(parameters, errors);
+        if (!Standalone(parameters)) RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
         if (parameters["profile"] is null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // its own columns are the profile
+        if (parameters["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !FileName.IsMatch(name)))
+            errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         return errors;
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
+        if (Standalone(invocation.Parameters)) return true;
         using var scope = ActionScope.Open(scopes);
         return (await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct)).May;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
+        var p = invocation.Parameters;
+        if (Standalone(p)) return Download(p!, p!, null);
         using var scope = ActionScope.Open(scopes);
         var (target, profile, refusal, may) = await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (!may) return ActionOutcome.Refused(StagedImportFileActions.Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
-        if (StagedImportFiles.Template(profile!) is not { } bytes)
+        return Download(p!, profile!, target!.Key);
+    }
+
+    private static ActionOutcome Download(JsonObject p, JsonObject profile, string? targetKey)
+    {
+        if (StagedImportFiles.Template(profile) is not { } bytes)
             return ActionOutcome.Refused(StagedImportFileActions.Msg("The import has no columns for a template.", "ایمپورت ستونی برای قالب ندارد."));
-        var name = (EntityJson.Str(invocation.Parameters!["profile"]) ?? target!.Key) + "-template.xlsx";
+        var name = EntityJson.Str(p["fileName"]) is { } fileName ? fileName + ".xlsx" : (EntityJson.Str(p["profile"]) ?? targetKey ?? "import") + "-template.xlsx";
         return ActionOutcome.Download(new FileResult(bytes, name, XlsxType));
     }
 }

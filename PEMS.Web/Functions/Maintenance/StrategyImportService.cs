@@ -259,16 +259,7 @@ public class StrategyImportService : IStrategyImportService
         return null;
     }
 
-    // ==================== Templates / error report ====================
-
-    public byte[] BuildStrategyTemplate() => BuildTemplate("Strategies", StrategyHeaders, new[]
-    {
-        "PUMP_CENT", "CBM", "PUMP_EXCESSIVE_VIBRATION", "Operational", "", "Vibration trend shows bearing wear before functional failure (OEM manual §7).",
-        "Monthly", "30", "ConditionMonitoring", "MECH", "Vibration velocity", "mm/s", "4.5", "7.1", "90", "30", "OEM",
-        "Centrifugal pump - vibration - CBM", "Pump cannot deliver rated flow", "Bearing failure, seal damage", "Vibration analyst", "2", ""
-    });
-
-    public byte[] BuildAssignmentTemplate() => BuildTemplate("Assignments", AssignmentHeaders, new[] { "", "PUMP_CENT", "CBM", "PUMP_EXCESSIVE_VIBRATION", "80-P-101A" });
+    // ==================== Error report ====================
 
     public byte[] BuildErrorReport(StrategyImportResultDto result, Func<RuleError, string> localize)
     {
@@ -288,22 +279,6 @@ public class StrategyImportService : IStrategyImportService
                 r++;
             }
         }
-        ws.Columns().AdjustToContents();
-        using var ms = new MemoryStream();
-        wb.SaveAs(ms);
-        return ms.ToArray();
-    }
-
-    private static byte[] BuildTemplate(string sheet, string[] headers, string[] example)
-    {
-        using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet(sheet);
-        for (var i = 0; i < headers.Length; i++)
-        {
-            ws.Cell(1, i + 1).Value = headers[i];
-            ws.Cell(2, i + 1).Value = i < example.Length ? example[i] : "";
-        }
-        ws.Row(1).Style.Font.Bold = true;
         ws.Columns().AdjustToContents();
         using var ms = new MemoryStream();
         wb.SaveAs(ms);
