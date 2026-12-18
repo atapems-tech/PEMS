@@ -84,7 +84,7 @@ public static class RecordWrites
             }
             var refused = step switch
             {
-                Defaults => ApplyDefaults(type, parameters, row, userName),
+                Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null),   // SCRUM-1250 (E5)
                 InitialStatus => SetInitial(flow, type, row),
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
@@ -189,16 +189,22 @@ public static class RecordWrites
     }
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's (SCRUM-1233), then each field's.</summary>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName)
+    /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
+    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null)
     {
         foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName));
+            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName));
+            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
-            if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName));
+            if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
+
+    /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
+    public static bool AsksEmployee(RecordType type, JsonObject? parameters)
+        => (parameters?["defaults"] as JsonObject ?? []).Select(p => p.Value).Concat((type.Defaults ?? []).Select(p => p.Value)).Concat(type.Fields.Select(f => f.Default))
+            .Any(v => EntityJson.Str(v) == RecordValues.EmployeeDefault);
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;

@@ -66,12 +66,12 @@ namespace PEMS.Tests.Definitions
         }
 
         [Fact]
-        public void SCRUM_1319_the_moc_page_operations_keep_their_open_permission_and_the_moc_commands_stay_on_their_contract()
+        public void SCRUM_1250_the_moc_operations_are_gone_with_their_code_the_model_moc_change_serves_them()
         {
             var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
 
-            Assert.Null(catalog.Get("MocPage", "List")!.Permission);
-            Assert.True(catalog.Get("MOC", "Raise")!.ServiceType.IsInterface);
+            Assert.Null(catalog.Get("MocPage", "List"));
+            Assert.Null(catalog.Get("MOC", "Raise"));
         }
 
         [Fact]
@@ -88,7 +88,7 @@ namespace PEMS.Tests.Definitions
             var types = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
 
             Assert.Contains(types, t => t.Name == "TeamFunctions");
-            Assert.Contains(types, t => t.Name == "MOCService");
+            Assert.DoesNotContain(types, t => t.Name == "MOCService");      // SCRUM-1250: MOC is the model moc.change, its class is gone
             Assert.DoesNotContain(types, t => t.Name == "TeamRow");          // a record of rows is no module class
             foreach (var type in types)
             {

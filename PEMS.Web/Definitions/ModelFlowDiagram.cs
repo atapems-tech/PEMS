@@ -25,6 +25,10 @@ public static class ModelFlowDiagram
         return found;
     }
 
+    /// <summary>The picture of the one model flow of <paramref name="module"/> (<see cref="FindAsync"/>); null with no store or no such flow, so the old workflow tables answer.</summary>
+    public static async Task<HelpVisualRenderDto?> DrawAsync(IDefinitionStore? store, string module, string category, string languageCode, CancellationToken ct = default)
+        => store is not null && await FindAsync(store, module, ct) is { } found ? Build(found.Flow, module, category, found.Version, languageCode) : null;
+
     /// <summary>The picture of <paramref name="flow"/> in <paramref name="languageCode"/> (fa, else en).</summary>
     public static HelpVisualRenderDto Build(ModelFlow flow, string module, string category, int version, string languageCode)
     {

@@ -23,8 +23,6 @@ namespace PEMS.Web.Functions.Help;
 /// <remarks>SCRUM-1250 (E12): with the definition store, a module that has a model flow is drawn from that flow (<see cref="PEMS.Web.Definitions.ModelFlowDiagram"/>).</remarks>
 public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.Definitions.IDefinitionStore? store = null) : IHelpWorkflowDiagramService
 {
-    private readonly PEMSDbContext _context = context;
-
     // طبق ممیزی مستقیمِ این فاز روی PEMSDB واقعی (۷ WorkflowDefinition موجود) - نام مرحله‌ها
     private static readonly Dictionary<string, string> StageNameFa = new()
     {
@@ -32,9 +30,6 @@ public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.
         ["IDC"] = "بازبینی بین‌دیسیپلینی (IDC)",
         ["Approval"] = "تایید",
         ["Issue"] = "ابلاغ/صدور",
-        ["RiskAssessment"] = "ارزیابی ریسک",
-        ["SeniorApproval"] = "تایید مدیریت ارشد",
-        ["Closure"] = "بستن",
         ["QAApproval"] = "تایید تضمین کیفیت",
         ["HSEReview"] = "بازبینی HSE",
         ["MaintenanceApproval"] = "تایید نگهداری‌وتعمیرات",
@@ -51,7 +46,6 @@ public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.
         ["Start"] = "شروع",
         ["Approve"] = "تایید",
         ["Reject"] = "رد",
-        ["Assess"] = "ارزیابی",
         ["Close"] = "بستن",
         ["Respond"] = "پاسخ",
         ["Reopen"] = "بازگشایی",
@@ -69,30 +63,29 @@ public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.
     {
         var lang = languageCode == "fa" ? "fa" : "en";
 
-        if (store is not null && await PEMS.Web.Definitions.ModelFlowDiagram.FindAsync(store, module) is { } modelFlow)   // SCRUM-1250 (E12): the model flow first
-            return PEMS.Web.Definitions.ModelFlowDiagram.Build(modelFlow.Flow, module, category, modelFlow.Version, lang);
+        if (await PEMS.Web.Definitions.ModelFlowDiagram.DrawAsync(store, module, category, lang) is { } drawn) return drawn;   // SCRUM-1250 (E12): the model flow first
 
-        var definition = await _context.WorkflowDefinitions
+        var definition = await context.WorkflowDefinitions
             .Where(d => d.Module == module && d.Category == category && d.IsActive)
             .FirstOrDefaultAsync();
 
         if (definition == null) return null;
 
-        var version = await _context.WorkflowVersions
+        var version = await context.WorkflowVersions
             .Where(v => v.WorkflowDefinitionId == definition.WorkflowDefinitionId && v.Status == "Published")
             .OrderByDescending(v => v.VersionNumber)
             .FirstOrDefaultAsync();
 
         if (version == null) return null;
 
-        var stages = await _context.WorkflowStages
+        var stages = await context.WorkflowStages
             .Where(s => s.WorkflowVersionId == version.WorkflowVersionId)
             .OrderBy(s => s.StageOrder)
             .ToListAsync();
 
         if (stages.Count == 0) return null;
 
-        var transitions = await _context.WorkflowTransitions
+        var transitions = await context.WorkflowTransitions
             .Where(t => t.WorkflowVersionId == version.WorkflowVersionId)
             .ToListAsync();
 
@@ -132,7 +125,7 @@ public class HelpWorkflowDiagramService(PEMSDbContext context, PEMS.Application.
 
     public async Task<IReadOnlyList<(string Module, string Category, string Name)>> GetAvailableWorkflowSourcesAsync()
     {
-        var rows = await _context.WorkflowDefinitions
+        var rows = await context.WorkflowDefinitions
             .Where(d => d.IsActive)
             .Select(d => new { d.Module, d.Category, d.Name })
             .ToListAsync();

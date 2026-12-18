@@ -24,7 +24,6 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         services.AddSingleton(_ctx);
         var provider = services.BuildServiceProvider();
         await EngineeringDocumentWorkflowSeeder.SeedAsync(provider);
-        await MOCWorkflowSeeder.SeedAsync(provider);
         await NcrApprovalWorkflowSeeder.SeedAsync(provider);
         await PermitApprovalWorkflowSeeder.SeedAsync(provider);
         await TechnicalQueryWorkflowSeeder.SeedAsync(provider);
@@ -37,7 +36,7 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         var r = new WorkflowActionRegistry();
         foreach (var (m, actions) in new (string, string[])[]
         {
-            ("EngineeringDocument", new[] { "Issue" }), ("MOC", new[] { "Assess", "Close" }),
+            ("EngineeringDocument", new[] { "Issue" }),
             ("TechnicalQuery", new[] { "Confirm", "Reopen", "Respond" }), ("VendorDocument", new[] { "AC", "AP", "CO", "NC", "RE", "Issue" })
         })
             foreach (var a in actions) r.RegisterModuleAction(m, a, WorkflowActionKind.Outcome, "legacy");

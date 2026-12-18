@@ -206,4 +206,45 @@ public sealed class ModelFlowInputsTests
     {
         Assert.Equal(("detail", "page"), DefinitionSections.Heads["model"]!["detailPage"]);
     }
+
+    [Fact]
+    public void A_carried_vote_status_gets_the_votes_of_the_old_lines_and_keeps_a_vote_already_given()
+    {
+        var when = new DateTime(2026, 12, 1, 10, 0, 0);
+        var votes = EntityFlowCutover.Votes([
+            new OldLine("Desk.Admin", null, "Approved", "Approve", when),
+            new OldLine("Desk.Manager", null, "Pending", null, null),
+            new OldLine(null, 42, "Rejected", null, when),
+            new OldLine(null, null, "Pending", null, null) ]);   // a line of no role and no employee has no participant
+        Assert.Equal(3, votes.Count);
+        Assert.Equal(new CarriedVote("role:Desk.Admin", "Approve", when), votes[0]);
+        Assert.Equal(new CarriedVote("role:Desk.Manager", "Pending", null), votes[1]);
+        Assert.Equal(new CarriedVote("employee:42", "Reject", when), votes[2]);
+        // the old outcome over the carried votes: all must approve, so the open one still decides
+        var vote = new FlowVote("all", null, "approve", "reject", ["Desk.Admin", "Desk.Manager"], null, null);
+        Assert.Null(ModelFlowActors.Next(vote, [new VoteSlot(1, "role:Desk.Admin", "Approve", null, when), new VoteSlot(2, "role:Desk.Manager", "Pending", null, null)]));
+    }
+
+    private const string Requested = """
+        { "fields": [
+            { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "default": "$employee", "title": { "en": "Requested by", "fa": "درخواست‌کننده" } },
+            { "slug": "owner", "type": "number", "title": { "en": "Owner", "fa": "مالک" } },
+            { "slug": "note", "type": "text", "maxLength": 50, "title": { "en": "Note", "fa": "یادداشت" } } ] }
+        """;
+
+    [Fact]
+    public void The_employee_default_is_the_users_employee_on_a_number_or_lookup_field_and_read_only_when_asked()
+    {
+        var type = ModelRecords.Parse("desk", "request", Requested);
+        var token = JsonValue.Create(RecordValues.EmployeeDefault);
+        Assert.Equal(17, RecordValues.Default(type.Field("requested-by")!, token, "ali", 17));
+        Assert.Equal(17, RecordValues.Default(type.Field("owner")!, token, "ali", 17));
+        Assert.Null(RecordValues.Default(type.Field("requested-by")!, token, "ali", null));   // no employee: the field stays empty, as the old services stored it
+        Assert.Equal("NotConvertible", RecordValues.Default(type.Field("note")!, token, "ali", 17)?.GetType().Name);   // a text field: the token does not fit (EntityJson is internal)
+        Assert.Equal("x", RecordValues.Default(type.Field("note")!, JsonValue.Create("x"), "ali", 17));   // any other default as before
+        Assert.True(RecordWrites.AsksEmployee(type, null));
+        var plain = ModelRecords.Parse("desk", "request", Requested.Replace("\"default\": \"$employee\", ", ""));
+        Assert.False(RecordWrites.AsksEmployee(plain, null));
+        Assert.True(RecordWrites.AsksEmployee(plain, new JsonObject { ["defaults"] = new JsonObject { ["owner"] = RecordValues.EmployeeDefault } }));
+    }
 }

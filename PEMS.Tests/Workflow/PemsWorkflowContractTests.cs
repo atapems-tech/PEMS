@@ -7,7 +7,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Moc;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
@@ -55,7 +54,6 @@ public class PemsWorkflowContractTests : IDisposable
         await EngineeringDocumentWorkflowSeeder.SeedAsync(sp);
         await VdrWorkflowSeeder.SeedAsync(sp);
         await TechnicalQueryWorkflowSeeder.SeedAsync(sp);
-        await MOCWorkflowSeeder.SeedAsync(sp);
         await WorkOrderReviewWorkflowSeeder.SeedAsync(sp);
         await WorkRequestWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
@@ -129,14 +127,14 @@ public class PemsWorkflowContractTests : IDisposable
     public async Task Binding_backfill_is_idempotent_and_never_recreates_a_binding_an_administrator_turned_off()
     {
         var before = await _ctx.WorkflowBindings.CountAsync();
-        var moc = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == MOCWorkflowSeeder.Module);
-        moc.IsActive = false;
+        var tq = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryWorkflowSeeder.Module);   // SCRUM-1250: MOC no longer seeds an old workflow
+        tq.IsActive = false;
         await _ctx.SaveChangesAsync();
 
         await WorkflowBindingBackfillSeeder.SeedAsync(_sp);
 
         Assert.Equal(before, await _ctx.WorkflowBindings.CountAsync());
-        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == MOCWorkflowSeeder.Module)).IsActive);
+        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryWorkflowSeeder.Module)).IsActive);
     }
 
     [Fact]
@@ -145,7 +143,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(17, moduleRows.Count);
+        Assert.Equal(16, moduleRows.Count);   // SCRUM-1250: MOC's workflow is the model flow moc.change
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentWorkflowSeeder.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
@@ -158,7 +156,6 @@ public class PemsWorkflowContractTests : IDisposable
 
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
         Assert.Equal(Const(typeof(VdrWorkflowService), "BusinessObjectType"), Contract("VendorDocument", "Review").EntityType);
-        Assert.Equal(Const(typeof(MOCService), "BusinessObjectType"), Contract("MOC", "ChangeApproval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
         Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
@@ -220,17 +217,17 @@ public class PemsWorkflowContractTests : IDisposable
         Assert.True((await _admin.RemoveTransitionAsync(_actor, doc, null, issue.WorkflowTransitionId)).Success);
         Assert.Contains("CONTRACT_ACTION_MISSING", await ContractErrorsAsync(doc));
 
-        var moc = await CloneAsync("MOC", "ChangeApproval");
-        var approval = await StageAsync(moc, "Approval");
-        var senior = await StageAsync(moc, "SeniorApproval");
+        // SCRUM-1250: the hand-over Check -> IDC of the same clone (MOC's old workflow, used here before, is gone)
+        var check = await StageAsync(doc, "Check");
+        var idc = await StageAsync(doc, "IDC");
         var handOver = await _ctx.WorkflowTransitions.AsNoTracking()
-            .SingleAsync(t => t.WorkflowVersionId == moc && t.FromStageId == approval.WorkflowStageId && t.ToStageId == senior.WorkflowStageId);
-        Assert.True((await _admin.UpdateTransitionAsync(_actor, moc, null, new WorkflowTransitionEditModel
+            .SingleAsync(t => t.WorkflowVersionId == doc && t.FromStageId == check.WorkflowStageId && t.ToStageId == idc.WorkflowStageId);
+        Assert.True((await _admin.UpdateTransitionAsync(_actor, doc, null, new WorkflowTransitionEditModel
         {
-            TransitionId = handOver.WorkflowTransitionId, FromStageId = approval.WorkflowStageId, ToStageId = (await StageAsync(moc, "Closure")).WorkflowStageId,
+            TransitionId = handOver.WorkflowTransitionId, FromStageId = check.WorkflowStageId, ToStageId = (await StageAsync(doc, "Approval")).WorkflowStageId,
             ActionType = "Approve", Priority = handOver.Priority
         })).Success);
-        Assert.Contains("CONTRACT_TRANSITION_MISSING", await ContractErrorsAsync(moc));
+        Assert.Contains("CONTRACT_TRANSITION_MISSING", await ContractErrorsAsync(doc));
     }
 
     [Fact]

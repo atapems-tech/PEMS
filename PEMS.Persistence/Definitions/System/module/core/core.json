@@ -180,8 +180,6 @@
         "core.meeting-details",
         "core.meetings",
         "core.migrator-history",
-        "core.moc-details",
-        "core.mocs",
         "core.mr-details",
         "core.mr-quotations",
         "core.mrs-import",
@@ -1439,10 +1437,6 @@
             {
               "pattern": "MechanicalEquipment/Passport/{id}",
               "target": "/p/mechanical-equipment-passport?id={id}"
-            },
-            {
-              "pattern": "MOC/Raise",
-              "target": "/f/moc-raise"
             },
             {
               "pattern": "MaterialRequisition/Create",

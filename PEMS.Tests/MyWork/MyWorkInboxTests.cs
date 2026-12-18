@@ -361,7 +361,6 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
 
     [Theory]
     [InlineData("Permit", "Permit", 7, "/Permit/Details/7")]
-    [InlineData("MOC", "MOC", 8, "/p/moc-details?id=8")]
     [InlineData("TechnicalQuery", "TechnicalQuery", 9, "/p/technical-query-details?id=9")]
     [InlineData("VendorDocument", "VDRItem", 10, "/VDR/Details/10")]
     [InlineData("EngineeringDocument", "Document", 11, "/EngineeringDocuments/Details/11")]

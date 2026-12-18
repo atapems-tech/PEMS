@@ -34,6 +34,12 @@ public sealed record EntityHistoryInsert(int Record, string? Transition, string?
 /// <summary>SCRUM-1300 (IC1b): the open task an agreeing running instance carries over: entered at the earliest pending assignment (UTC), its resolution state and details, and its candidates unchanged.</summary>
 public sealed record CarriedTask(DateTime EnteredAt, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
 
+/// <summary>SCRUM-1250 (E9): one line of an old parallel stage, as the vote carry-over reads it (<see cref="EntityFlowCutover.Votes"/>).</summary>
+public sealed record OldLine(string? Role, int? Employee, string Status, string? Decision, DateTime? ActionDate);
+
+/// <summary>SCRUM-1250 (E9): one vote a carried task of a vote status starts with: its participant, its decision (Pending, Approve or Reject) and when it was given.</summary>
+public sealed record CarriedVote(string Participant, string Decision, DateTime? When);
+
 /// <summary>SCRUM-1300 (IC1b): one pending stage of an old instance, as the carry-over reads it.</summary>
 public sealed record PendingStage(DateTime Assigned, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
 
@@ -326,6 +332,19 @@ public static class EntityFlowCutover
         return new CarriedTask(Time(first.Assigned), first.State, first.Details, pending.SelectMany(p => p.Candidates).ToList());
     }
 
+    /// <summary>
+    /// SCRUM-1250 (E9, E8): the votes a carried task of a vote status starts with, from every line of the old parallel stage: a line of a role is the participant <c>role:{role}</c>, a line of
+    /// one employee <c>employee:{id}</c> (a line with neither is left out); a pending line is a pending vote, a decided one keeps its decision (a reject stays a reject, anything else approves,
+    /// as a comment counts as an approval in the old outcome) and its time. Who decided is not known from the line, so a carried decided vote blocks nobody from the votes still open.
+    /// </summary>
+    public static IReadOnlyList<CarriedVote> Votes(IEnumerable<OldLine> lines)
+        => lines.Select(l => (Line: l, Participant: !string.IsNullOrWhiteSpace(l.Role) ? "role:" + l.Role : l.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null))
+            .Where(x => x.Participant is not null)
+            .Select(x => x.Line.Status == "Pending"
+                ? new CarriedVote(x.Participant!, "Pending", null)
+                : new CarriedVote(x.Participant!, (x.Line.Decision ?? x.Line.Status).StartsWith("Reject", StringComparison.OrdinalIgnoreCase) ? "Reject" : "Approve", x.Line.ActionDate))
+            .ToList();
+
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
     /// <summary>
@@ -400,6 +419,24 @@ public static class EntityFlowCutoverRun
     public const string TaskInsert = """
         INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
         """;
+
+    /// <summary>SCRUM-1250 (E9): a carried vote of a vote status, with its decision and time as the old line holds them.</summary>
+    public const string VoteCarry = """
+        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [when], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+        """;
+
+    /// <summary>
+    /// SCRUM-1250 (E9): a task carried into a status with a vote gets the votes of the old stage's lines (<see cref="EntityFlowCutover.Votes"/>), so its participants vote on, and a vote already
+    /// given counts; a status without a vote gets none.
+    /// </summary>
+    private static async Task CarryVotesAsync(PEMSDbContext db, ModelFlow flow, string status, int task, int instance, int stage, string module, string model, int record, CancellationToken ct)
+    {
+        if (flow.Status(status)?.Vote is null) return;
+        var lines = await db.WorkflowInstanceStages.AsNoTracking().Where(s => s.WorkflowInstanceId == instance && s.WorkflowStageId == stage)
+            .OrderBy(s => s.WorkflowInstanceStageId).Select(s => new OldLine(s.AssignedToRole, s.AssignedToEmployeeId, s.Status, s.Decision, s.ActionDate)).ToListAsync(ct);
+        foreach (var vote in EntityFlowCutover.Votes(lines))
+            await RecordDb.ExecuteAsync(db, VoteCarry, [task, module, model, record, status, vote.Participant, vote.Decision, vote.When, Change], ct);
+    }
 
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct)
     {
@@ -505,6 +542,7 @@ public static class EntityFlowCutoverRun
                 {
                     var carriedId = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, matched.Status, carried.EnteredAt, carried.State, carried.Details, Change], ct), CultureInfo.InvariantCulture);
                     foreach (var candidate in carried.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [carriedId, candidate.Employee, candidate.Selected, candidate.Reason, Change], ct);
+                    await CarryVotesAsync(db, flow, matched.Status, carriedId, instance!.WorkflowInstanceId, instance.CurrentStageId!.Value, module, model, id, ct);   // SCRUM-1250 (E9)
                 }
                 continue;
             }
@@ -526,6 +564,7 @@ public static class EntityFlowCutoverRun
                 {
                     var taskId = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, open, task.EnteredAt, task.State, task.Details, Change], ct), CultureInfo.InvariantCulture);
                     foreach (var c in task.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [taskId, c.Employee, c.Selected, c.Reason, Change], ct);
+                    await CarryVotesAsync(db, flow, open, taskId, instance!.WorkflowInstanceId, stageId, module, model, id, ct);   // SCRUM-1250 (E9)
                 }
             }
         }

@@ -840,5 +840,14 @@ public static class RecordValues
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null ? null : Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
 
+    /// <summary>SCRUM-1250 (E5): the default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
+    public const string EmployeeDefault = "$employee";
+
+    /// <summary>SCRUM-1250 (E5): <see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
+    public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
+        => EntityJson.Str(node) == EmployeeDefault
+            ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
+            : Default(field, node, userName);
+
     public static object? Shown(object? v) => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
 }
