@@ -1,0 +1,76 @@
+{
+  "kind": "flow",
+  "key": "documents.technical-query-response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ‌دهی TQ/TSR/RFI",
+    "en": "TQ/TSR/RFI response"
+  },
+  "payload": {
+    "flow": {
+      "module": "TechnicalQuery",
+      "context": "Response",
+      "name": "پاسخ‌دهی TQ/TSR/RFI",
+      "description": "ارجاع به دیسیپلین مسئول → پاسخ → تایید ثبت‌کننده یا بازگشت",
+      "origin": {
+        "kind": "workflow",
+        "key": "documents-technical-query-response",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "pending-response",
+        "name": "PendingResponse",
+        "nameFa": "در انتظار پاسخ",
+        "order": 1,
+        "stageType": "Sequential",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "pending-confirmation",
+        "name": "PendingConfirmation",
+        "nameFa": "در انتظار تأیید ثبت‌کننده",
+        "order": 2,
+        "stageType": "Sequential",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "pending-response",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "pending-response",
+        "to": "pending-confirmation",
+        "action": "Respond",
+        "priority": 0
+      },
+      {
+        "from": "pending-confirmation",
+        "to": null,
+        "action": "Confirm",
+        "priority": 0
+      },
+      {
+        "from": "pending-confirmation",
+        "to": "pending-response",
+        "action": "Reopen",
+        "priority": 0
+      }
+    ]
+  }
+}

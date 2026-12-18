@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.WorkflowPlatform.Services;
 using PEMS.Web.Functions.Documents;
@@ -38,7 +37,7 @@ public abstract class EngineeringWorkflowTestBase
         var services = new ServiceCollection();
         services.AddSingleton(Ctx);
         var provider = services.BuildServiceProvider();
-        EngineeringDocumentWorkflowSeeder.SeedAsync(provider).GetAwaiter().GetResult();
+        ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument).GetAwaiter().GetResult();
         SeedAccessControlPermissions();
 
         var runtime = new WorkflowRuntimeService(Ctx);

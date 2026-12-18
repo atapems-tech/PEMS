@@ -77,7 +77,7 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
         _equipment = (await ctx.Equipments.FirstAsync()).EquipmentId;
 
         var sp = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
-        await WorkOrderReviewWorkflowSeeder.SeedAsync(sp);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
         await WorkOrderGovernanceSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         _creatorA = new WorkOrderActor(a.EmployeeId, new[] { "MNT.PlanningExpert" });

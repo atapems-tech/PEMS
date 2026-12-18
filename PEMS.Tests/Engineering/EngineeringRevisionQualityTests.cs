@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Web.Functions.Documents;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Services;
@@ -25,7 +24,7 @@ public class EngineeringRevisionQualityTests
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await EngineeringDocumentWorkflowSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedFlows.ShipAsync(services.BuildServiceProvider(), ShippedFlows.EngineeringDocument);
 
         // SCRUM-558: the random part must survive the cut (it was cut off, so every run left a repeating code in the shared database)
         var project = new Project { ProjectName = $"RQ Test {tag}", ProjectCode = $"RQ{Guid.NewGuid():N}".Substring(0, 10) };

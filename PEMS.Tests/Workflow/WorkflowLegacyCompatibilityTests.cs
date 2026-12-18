@@ -6,6 +6,7 @@ using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Persistence.Workflow;
 
 namespace PEMS.Tests.Workflow;
 
@@ -23,12 +24,12 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         var services = new ServiceCollection();
         services.AddSingleton(_ctx);
         var provider = services.BuildServiceProvider();
-        await EngineeringDocumentWorkflowSeeder.SeedAsync(provider);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
         await NcrApprovalWorkflowSeeder.SeedAsync(provider);
-        await PermitApprovalWorkflowSeeder.SeedAsync(provider);
-        await TechnicalQueryWorkflowSeeder.SeedAsync(provider);
-        await VdrWorkflowSeeder.SeedAsync(provider);
-        await WorkOrderReviewWorkflowSeeder.SeedAsync(provider);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.Permit);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.TechnicalQuery);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.Vdr);
+        await ShippedFlows.ShipAsync(provider, ShippedFlows.WorkOrderReview);
     }
 
     private static WorkflowActionRegistry LegacyRegistry()
@@ -77,7 +78,7 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
     {
         await SeedAllAsync();
         var runtime = new WorkflowRuntimeService(_ctx);
-        var id = await runtime.StartInstanceAsync("WorkOrder", "WorkOrder", 1, WorkOrderReviewWorkflowSeeder.Category, null, 1, new[] { "Discipline:1" });
+        var id = await runtime.StartInstanceAsync("WorkOrder", "WorkOrder", 1, WorkOrderReviewFlow.Category, null, 1, new[] { "Discipline:1" });
         var inst = await _ctx.WorkflowInstances.FirstAsync(i => i.WorkflowInstanceId == id);
         Assert.Null(inst.WorkflowBindingId);
         Assert.Equal("Running", inst.Status);

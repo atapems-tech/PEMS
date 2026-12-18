@@ -1,0 +1,122 @@
+{
+  "kind": "flow",
+  "key": "documents.engineering-document-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تایید مدرک مهندسی",
+    "en": "Engineering document approval"
+  },
+  "payload": {
+    "flow": {
+      "module": "EngineeringDocument",
+      "context": "Approval",
+      "name": "تایید مدرک مهندسی",
+      "description": "گردش‌کار Check → IDC → Approve → Issue برای مدارک مهندسی",
+      "origin": {
+        "kind": "workflow",
+        "key": "documents-engineering-document-approval",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "check",
+        "name": "Check",
+        "nameFa": "بررسی",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,EngineeringManager,EngineeringSupervisor",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "idc",
+        "name": "IDC",
+        "nameFa": "بازبینی بین‌دیسیپلینی (IDC)",
+        "order": 2,
+        "stageType": "Parallel",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": false,
+        "description": "بازبینی بین‌دیسیپلینی موازی - صرفاً مشورتی؛ نتیجه‌اش (Approve/Comment/Reject هر دیسیپلین) هرگز به‌تنهایی وضعیت رسمی مدرک را تعیین نمی‌کند - همیشه به مرحله‌ی Approval (تصمیم سازنده/تأییدکننده‌ی مدرک) می‌رود"
+      },
+      {
+        "key": "approval",
+        "name": "Approval",
+        "nameFa": "تأیید",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,EngineeringManager",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      },
+      {
+        "key": "issue",
+        "name": "Issue",
+        "nameFa": "صدور",
+        "order": 4,
+        "stageType": "Sequential",
+        "responsibleRole": "SystemAdmin,EngineeringManager,DocumentController",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "check",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "check",
+        "to": "idc",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "idc",
+        "to": "approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "idc",
+        "to": "approval",
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": "issue",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "issue",
+        "to": null,
+        "action": "Issue",
+        "priority": 0
+      }
+    ]
+  }
+}

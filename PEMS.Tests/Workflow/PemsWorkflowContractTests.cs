@@ -51,10 +51,10 @@ public class PemsWorkflowContractTests : IDisposable
     {
         await PartCatalogueSeeder.SeedAsync(sp.GetRequiredService<PEMSDbContext>(), importExcel: false);   // the workflow steps the next seeder reads
         await PartCatalogueWorkflowSeeder.SeedAsync(sp);
-        await EngineeringDocumentWorkflowSeeder.SeedAsync(sp);
-        await VdrWorkflowSeeder.SeedAsync(sp);
-        await TechnicalQueryWorkflowSeeder.SeedAsync(sp);
-        await WorkOrderReviewWorkflowSeeder.SeedAsync(sp);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.Vdr);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
         await WorkRequestWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
@@ -62,8 +62,8 @@ public class PemsWorkflowContractTests : IDisposable
         await NcrApprovalWorkflowSeeder.SeedAsync(sp);
         await IrnDispositionWorkflowSeeder.SeedAsync(sp);
         await MaintenanceStrategyWorkflowSeeder.SeedAsync(sp);
-        await ContractWorkflowSeeder.SeedAsync(sp);
-        await PermitApprovalWorkflowSeeder.SeedAsync(sp);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.Contract);
+        await ShippedFlows.ShipAsync(sp, ShippedFlows.Permit);
         await WarehouseIntakeWorkflowSeeder.SeedAsync(sp);
         await PreProcurementWorkflowSeeder.SeedAsync(sp);
         await PurchaseOrderApprovalWorkflowSeeder.SeedAsync(sp);
@@ -127,14 +127,14 @@ public class PemsWorkflowContractTests : IDisposable
     public async Task Binding_backfill_is_idempotent_and_never_recreates_a_binding_an_administrator_turned_off()
     {
         var before = await _ctx.WorkflowBindings.CountAsync();
-        var tq = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryWorkflowSeeder.Module);   // SCRUM-1250: MOC no longer seeds an old workflow
+        var tq = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryFlow.Module);   // SCRUM-1250: MOC no longer seeds an old workflow
         tq.IsActive = false;
         await _ctx.SaveChangesAsync();
 
         await WorkflowBindingBackfillSeeder.SeedAsync(_sp);
 
         Assert.Equal(before, await _ctx.WorkflowBindings.CountAsync());
-        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryWorkflowSeeder.Module)).IsActive);
+        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryFlow.Module)).IsActive);
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class PemsWorkflowContractTests : IDisposable
 
         Assert.Equal(16, moduleRows.Count);   // SCRUM-1250: MOC's workflow is the model flow moc.change
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
-        var doc = moduleRows.Single(r => r.Module == EngineeringDocumentWorkflowSeeder.Module);
+        var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
     }
 

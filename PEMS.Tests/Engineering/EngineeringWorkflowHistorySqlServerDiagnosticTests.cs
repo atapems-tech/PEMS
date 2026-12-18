@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Services;
@@ -48,7 +47,7 @@ public class EngineeringWorkflowHistorySqlServerDiagnosticTests
             var services = new ServiceCollection();
             services.AddSingleton(ctx);
             var provider = services.BuildServiceProvider();
-            await EngineeringDocumentWorkflowSeeder.SeedAsync(provider);
+            await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
 
             var runtime = new WorkflowRuntimeService(ctx);
             var letters = new FakeLetterService();

@@ -23,31 +23,31 @@ public static class PemsWorkflowContracts
     public static readonly IReadOnlyList<WorkflowModuleContract> All = new[]
     {
         // DocumentWorkflowService: Approve at Check passes the IDC disciplines; status is mapped from Check/IDC/Approval/Issue.
-        new WorkflowModuleContract(EngineeringDocumentWorkflowSeeder.Module, EngineeringDocumentWorkflowSeeder.Category, "Document",
+        new WorkflowModuleContract(EngineeringDocumentFlow.Module, EngineeringDocumentFlow.Category, "Document",
             new[] { "Approve", "Reject", "Issue" },
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
         // VdrWorkflowService: disciplines are passed at start; the review sheet reads the "DisciplineReview" stage; lead codes and Issue.
-        new WorkflowModuleContract(VdrWorkflowSeeder.Module, VdrWorkflowSeeder.Category, "VDRItem",
+        new WorkflowModuleContract(VdrFlow.Module, VdrFlow.Category, "VDRItem",
             new[] { "Approve", "Reject", "AP", "NC", "AC", "CO", "RE", "Issue" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
         // ContractWorkflowService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(ContractWorkflowSeeder.Module, ContractWorkflowSeeder.Category, ContractWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
         // TechnicalQueryService: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
-        new WorkflowModuleContract(TechnicalQueryWorkflowSeeder.Module, TechnicalQueryWorkflowSeeder.Category, "TechnicalQuery",
+        new WorkflowModuleContract(TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, "TechnicalQuery",
             new[] { "Respond", "Confirm", "Reopen" },
             new[] { S("PendingResponse"), S("PendingConfirmation") },
             new[] { T(null, "Start", "PendingResponse"), T("PendingResponse", "Respond", "PendingConfirmation") }),
 
         // PermitService: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
-        new WorkflowModuleContract(PermitApprovalWorkflowSeeder.Module, PermitApprovalWorkflowSeeder.Category, PermitApprovalWorkflowSeeder.BusinessObjectType,
+        new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // QCController (NCR disposition).
@@ -67,7 +67,7 @@ public static class PemsWorkflowContracts
             new[] { "Approve", "Return" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // WorkOrderReviewService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(WorkOrderReviewWorkflowSeeder.Module, WorkOrderReviewWorkflowSeeder.Category, WorkOrderWorkflow.ReviewEntityType,
+        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, WorkOrderWorkflow.ReviewEntityType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
@@ -122,9 +122,9 @@ public static class PemsWorkflowContracts
         var registry = new WorkflowActionRegistry();
         var legacy = new (string Module, string[] Actions)[]
         {
-            (EngineeringDocumentWorkflowSeeder.Module, new[] { "Issue" }),
-            (TechnicalQueryWorkflowSeeder.Module, new[] { "Confirm", "Reopen", "Respond" }),
-            (VdrWorkflowSeeder.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
+            (EngineeringDocumentFlow.Module, new[] { "Issue" }),
+            (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
+            (VdrFlow.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
         };
         foreach (var (module, actions) in legacy)
             foreach (var a in actions)

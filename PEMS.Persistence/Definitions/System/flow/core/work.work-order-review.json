@@ -1,0 +1,61 @@
+{
+  "kind": "flow",
+  "key": "work.work-order-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازبینی چند-دیسیپلینه WorkOrder",
+    "en": "Work order multi-discipline review"
+  },
+  "payload": {
+    "flow": {
+      "module": "WorkOrder",
+      "context": "MultiDisciplineReview",
+      "name": "بازبینی چند-دیسیپلینه WorkOrder",
+      "description": "دیسیپلین‌های تعمیراتی ارجاع‌شده، یافته/نظر خودشان را روی همین WorkOrder ثبت می‌کنند",
+      "origin": {
+        "kind": "workflow",
+        "key": "work-work-order-review",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "description",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "discipline-review",
+        "name": "DisciplineReview",
+        "nameFa": "بازبینی دیسیپلین‌ها",
+        "order": 1,
+        "stageType": "Parallel",
+        "approvalStrategy": "AllApprovalsRequired",
+        "isMandatory": false
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "discipline-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "discipline-review",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "discipline-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

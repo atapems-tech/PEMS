@@ -314,7 +314,8 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
             Compare("type", Text(c.StageType) ?? "Sequential", Text(s.StageType) ?? "Sequential");
             Compare("responsible", Roles(c.ResponsibleRole), Roles(s.ResponsibleRole));
             Compare("order", Number(c.StageOrder), Number(s.Order));
-            Compare("name (fa)", Text(c.NameFa), Text(s.NameFa));
+            // SCRUM-1250 (U2): a stage the old C# seeders stored has no Persian name; the flow that replaced the seeder gives one, which is no change of the installed workflow
+            if (Text(c.NameFa) is not null) Compare("name (fa)", Text(c.NameFa), Text(s.NameFa));
             Compare("approval strategy", Text(c.ApprovalStrategy) ?? "AllApprovalsRequired", Text(s.ApprovalStrategy) ?? "AllApprovalsRequired");
             Compare("minimum approvals", c.MinimumApprovalCount is > 0 ? Number(c.MinimumApprovalCount) : null, s.MinimumApprovalCount is > 0 ? Number(s.MinimumApprovalCount) : null);
             Compare("mandatory", Flag(c.IsMandatory), Flag(s.IsMandatory));

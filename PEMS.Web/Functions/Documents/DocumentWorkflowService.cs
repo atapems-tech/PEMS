@@ -2,7 +2,7 @@
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Dtos;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
@@ -21,9 +21,9 @@ namespace PEMS.Web.Functions.Documents;
 public class DocumentWorkflowService
     : IDocumentWorkflowService
 {
-    private const string Module = EngineeringDocumentWorkflowSeeder.Module;
+    private const string Module = EngineeringDocumentFlow.Module;
     private const string BusinessObjectType = "Document";
-    private const string Category = EngineeringDocumentWorkflowSeeder.Category;
+    private const string Category = EngineeringDocumentFlow.Category;
 
     public const string DeliveryUnitInternalDcc = "InternalDCC";
     public const string DeliveryUnitInternalDepartment = "InternalDepartment";
@@ -103,7 +103,7 @@ public class DocumentWorkflowService
             .Select(r => r.DisciplineId)
             .ToListAsync();
 
-        var idcParticipantRoles = idcDisciplineIds.Select(EngineeringDocumentWorkflowSeeder.DisciplineRole).ToList();
+        var idcParticipantRoles = idcDisciplineIds.Select(EngineeringDocumentFlow.DisciplineRole).ToList();
 
         await _runtime.ExecuteActionAsync(
             instanceId, "Approve", actionByEmployeeId, actorRoles, comment, ipAddress, userAgent, idcParticipantRoles);
@@ -407,7 +407,7 @@ public class DocumentWorkflowService
     //
     // اصلاح: (۱) نتیجه‌ی این دیسیپلین به‌صورت دائمی روی DocumentIdcReferral خودش ثبت می‌شود -
     // نه فقط روی جدول گذرای موتور - تا سازنده‌ی مدرک بتواند همه‌ی نظرات را واقعاً تجمیع کند.
-    // (۲) از نسخه‌ی ۳ گردش‌کار (EngineeringDocumentWorkflowSeeder.SeedVersion3Async) به بعد،
+    // (۲) از نسخه‌ی ۳ گردش‌کار (EngineeringDocumentFlow.SeedVersion3Async) به بعد،
     // خروجی مرحله‌ی IDC - چه Approve چه Reject - همیشه به مرحله‌ی Approval می‌رود، نه به پایان
     // مدرک؛ یعنی موتور دیگر instance.Status="Rejected" را از خروجی IDC تولید نمی‌کند. با این‌
     // حال، اگر مدرکی هنوز با نسخه‌ی ۲ (قدیمی) در حال اجراست، این متد صراحتاً از رد شدنِ کل
@@ -436,7 +436,7 @@ public class DocumentWorkflowService
         if (referral == null)
             throw new UnauthorizedAccessException("دیسیپلین شما برای بازبینی IDC این مدرک ارجاع نشده است.");
 
-        var actorRoles = new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(actorDisciplineId) };
+        var actorRoles = new[] { EngineeringDocumentFlow.DisciplineRole(actorDisciplineId) };
 
         await _runtime.ExecuteActionAsync(instanceId, normalizedDecision, actorEmployeeId, actorRoles, comment, ipAddress, userAgent);
 

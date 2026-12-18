@@ -2,7 +2,6 @@
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
@@ -12,9 +11,9 @@ public class WorkOrderReviewService : IWorkOrderReviewService
 {
     // Phase 3B (Architecture A): بازبینی، فرآیند جدا با هویت جدا از چرخه‌عمر است (EntityType اختصاصی). Instance های قدیمی
     // (BusinessObjectType="WorkOrder"، بدون Binding) با تعریفشان (Category) شناسایی می‌شوند، نه با «جدیدترین Instance این نوع».
-    private const string Module = WorkOrderReviewWorkflowSeeder.Module;
+    private const string Module = WorkOrderReviewFlow.Module;
     private const string BusinessObjectType = WorkOrderWorkflow.ReviewEntityType;
-    private const string Category = WorkOrderReviewWorkflowSeeder.Category;
+    private const string Category = WorkOrderReviewFlow.Category;
 
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
@@ -60,7 +59,7 @@ public class WorkOrderReviewService : IWorkOrderReviewService
 
         await _context.SaveChangesAsync();
 
-        var participantRoles = disciplineIds.Select(EngineeringDocumentWorkflowSeeder.DisciplineRole).ToList();
+        var participantRoles = disciplineIds.Select(EngineeringDocumentFlow.DisciplineRole).ToList();
 
         await _runtime.StartInstanceAsync(
             Module, BusinessObjectType, workOrderId, Category, null, actionByEmployeeId, participantRoles);
@@ -87,7 +86,7 @@ public class WorkOrderReviewService : IWorkOrderReviewService
         if (instance == null)
             throw new Exception("این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره.");
 
-        var actorRoles = new[] { EngineeringDocumentWorkflowSeeder.DisciplineRole(actorDisciplineId) };
+        var actorRoles = new[] { EngineeringDocumentFlow.DisciplineRole(actorDisciplineId) };
 
         await _runtime.ExecuteActionAsync(
             instance.WorkflowInstanceId, normalizedDecision, actorEmployeeId, actorRoles, findings, ipAddress, userAgent);
@@ -159,8 +158,8 @@ public class WorkOrderReviewService : IWorkOrderReviewService
 
     private static int? ParseDisciplineId(string? role)
     {
-        if (role == null || !role.StartsWith(EngineeringDocumentWorkflowSeeder.DisciplineRolePrefix)) return null;
-        var idPart = role[EngineeringDocumentWorkflowSeeder.DisciplineRolePrefix.Length..];
+        if (role == null || !role.StartsWith(EngineeringDocumentFlow.DisciplineRolePrefix)) return null;
+        var idPart = role[EngineeringDocumentFlow.DisciplineRolePrefix.Length..];
         return int.TryParse(idPart, out var id) ? id : null;
     }
 }

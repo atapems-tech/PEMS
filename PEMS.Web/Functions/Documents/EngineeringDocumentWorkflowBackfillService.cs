@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Entities;
-using PEMS.Persistence.Seed;
+using PEMS.Persistence.Workflow;
 
 namespace PEMS.Web.Functions.Documents;
 
@@ -30,8 +30,8 @@ public static class EngineeringDocumentWorkflowBackfillService
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var definition = await db.WorkflowDefinitions
-            .FirstOrDefaultAsync(x => x.Module == EngineeringDocumentWorkflowSeeder.Module
-                                       && x.Category == EngineeringDocumentWorkflowSeeder.Category);
+            .FirstOrDefaultAsync(x => x.Module == EngineeringDocumentFlow.Module
+                                       && x.Category == EngineeringDocumentFlow.Category);
 
         if (definition == null) return 0; // Seeder هنوز اجرا نشده - چیزی برای Backfill نیست
 
@@ -62,7 +62,7 @@ public static class EngineeringDocumentWorkflowBackfillService
         var candidateIds = candidates.Select(d => d.DocumentId).ToList();
 
         var alreadyMigratedIds = new HashSet<int>((await db.WorkflowInstances
-            .Where(x => x.Module == EngineeringDocumentWorkflowSeeder.Module
+            .Where(x => x.Module == EngineeringDocumentFlow.Module
                         && x.BusinessObjectType == "Document"
                         && x.Status == "Running"
                         && candidateIds.Contains(x.BusinessObjectId))
@@ -80,7 +80,7 @@ public static class EngineeringDocumentWorkflowBackfillService
             var instance = new WorkflowInstance
             {
                 WorkflowVersionId = version.WorkflowVersionId,
-                Module = EngineeringDocumentWorkflowSeeder.Module,
+                Module = EngineeringDocumentFlow.Module,
                 BusinessObjectType = "Document",
                 BusinessObjectId = document.DocumentId,
                 ProjectId = document.ProjectId,

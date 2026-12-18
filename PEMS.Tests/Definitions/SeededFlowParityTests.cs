@@ -1,0 +1,91 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Workflow;
+using PEMS.Tests.TestSupport;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1250 (U2): the platform workflows the C# seeders built (and the Shipped/*.workflow.json documents) are flow definitions now. Each flow gives exactly the
+/// workflow the old seeder made: module, context, name, every stage (name, order, type, responsible roles, strategy, mandatory, description) and every transition.
+/// The expected rows below are the old seeders' values at 4f407bc8, written down, not read from the flows. The flows add a Persian stage name (nameFa) where the
+/// seeder had none; an installed stage without one is no change for the shipper (see the last test).
+/// </summary>
+public sealed class SeededFlowParityTests
+{
+    public sealed record Stage(string Name, int Order, string Type, string? Roles, bool Mandatory, string? Description);
+    public sealed record Step(string? From, string? To, string Action);
+    public sealed record Expected(string Module, string Context, string Name, Stage[] Stages, Step[] Transitions);
+
+    public static IEnumerable<object[]> Flows() =>
+    [
+        [ShippedFlows.EngineeringDocument, new Expected("EngineeringDocument", "Approval", "تایید مدرک مهندسی", [new("Check", 1, "Sequential", "SystemAdmin,EngineeringManager,EngineeringSupervisor", true, null), new("IDC", 2, "Parallel", null, false, "بازبینی بین‌دیسیپلینی موازی - صرفاً مشورتی؛ نتیجه‌اش (Approve/Comment/Reject هر دیسیپلین) هرگز به‌تنهایی وضعیت رسمی مدرک را تعیین نمی‌کند - همیشه به مرحله‌ی Approval (تصمیم سازنده/تأییدکننده‌ی مدرک) می‌رود"), new("Approval", 3, "Sequential", "SystemAdmin,EngineeringManager", true, null), new("Issue", 4, "Sequential", "SystemAdmin,EngineeringManager,DocumentController", true, null)], [new(null, "Check", "Start"), new("Check", "IDC", "Approve"), new("Check", null, "Reject"), new("IDC", "Approval", "Approve"), new("IDC", "Approval", "Reject"), new("Approval", "Issue", "Approve"), new("Approval", null, "Reject"), new("Issue", null, "Issue")])],
+        [ShippedFlows.Vdr, new Expected("VendorDocument", "Review", "بازبینی مدارک وندور (VDR)", [new("DisciplineReview", 1, "Parallel", null, false, "بازبینی موازی دیسیپلین‌های مرتبط - نظرات ورودی برای تصمیم نهایی"), new("LeadReview", 2, "Sequential", "SystemAdmin,EngineeringManager,EngineeringSupervisor", true, null), new("ReturnToVendor", 3, "Sequential", "SystemAdmin,EngineeringManager,DocumentController", true, null)], [new(null, "DisciplineReview", "Start"), new("DisciplineReview", "LeadReview", "Approve"), new("DisciplineReview", "LeadReview", "Reject"), new("LeadReview", "ReturnToVendor", "AP"), new("LeadReview", "ReturnToVendor", "NC"), new("LeadReview", "ReturnToVendor", "AC"), new("LeadReview", "ReturnToVendor", "CO"), new("LeadReview", "ReturnToVendor", "RE"), new("ReturnToVendor", null, "Issue")])],
+        [ShippedFlows.TechnicalQuery, new Expected("TechnicalQuery", "Response", "پاسخ‌دهی TQ/TSR/RFI", [new("PendingResponse", 1, "Sequential", null, true, null), new("PendingConfirmation", 2, "Sequential", null, true, null)], [new(null, "PendingResponse", "Start"), new("PendingResponse", "PendingConfirmation", "Respond"), new("PendingConfirmation", null, "Confirm"), new("PendingConfirmation", "PendingResponse", "Reopen")])],
+        [ShippedFlows.Contract, new Expected("Contract", "Finalization", "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)", [new("DisciplineReview", 1, "Parallel", null, true, null), new("FinalApproval", 2, "Sequential", "ContractManager,EngineeringManager", true, null)], [new(null, "DisciplineReview", "Start"), new("DisciplineReview", "FinalApproval", "Approve"), new("DisciplineReview", null, "Reject"), new("FinalApproval", null, "Approve"), new("FinalApproval", null, "Reject")])],
+        [ShippedFlows.Permit, new Expected("Permit", "PermitApproval", "تایید Permit to Work", [new("HSEReview", 1, "Sequential", "SystemAdmin,QAManager", true, null), new("MaintenanceApproval", 2, "Sequential", "SystemAdmin,MaintenanceEngineer", true, null), new("OperationsApproval", 3, "Sequential", "SystemAdmin,EngineeringManager", true, null)], [new(null, "HSEReview", "Start"), new("HSEReview", "MaintenanceApproval", "Approve"), new("HSEReview", null, "Reject"), new("MaintenanceApproval", "OperationsApproval", "Approve"), new("MaintenanceApproval", null, "Reject"), new("OperationsApproval", null, "Approve"), new("OperationsApproval", null, "Reject")])],
+        [ShippedFlows.WorkOrderReview, new Expected("WorkOrder", "MultiDisciplineReview", "بازبینی چند-دیسیپلینه WorkOrder", [new("DisciplineReview", 1, "Parallel", null, false, null)], [new(null, "DisciplineReview", "Start"), new("DisciplineReview", null, "Approve"), new("DisciplineReview", null, "Reject")])],
+    ];
+
+    private static ShippedWorkflow Parse(string flow)
+    {
+        var (workflow, problems) = ShippedWorkflow.Parse(ShippedFlows.Head(flow).PayloadJson);
+        Assert.True(workflow is not null, string.Join("; ", problems));
+        return workflow!;
+    }
+
+    [Theory]
+    [MemberData(nameof(Flows))]
+    public void The_flow_gives_the_workflow_the_seeder_made(string flow, Expected expected)
+    {
+        var w = Parse(flow);
+        Assert.Equal((expected.Module, expected.Context, expected.Name), (w.Module, w.Context, w.Name));
+        Assert.Equal(expected.Stages, w.Stages.Select(s => new Stage(s.Name, s.Order, s.StageType, s.ResponsibleRole, s.IsMandatory, s.Description)).ToArray());
+        Assert.All(w.Stages, s => Assert.Equal(("AllApprovalsRequired", (int?)null, false, true, false), (s.ApprovalStrategy, s.MinimumApprovalCount, s.IsSkippable, s.IsDelegatable, s.IsEscalatable)));
+        Assert.All(w.Stages, s => Assert.False(string.IsNullOrWhiteSpace(s.NameFa)));
+        var names = w.Stages.ToDictionary(s => s.Key, s => s.Name);
+        Assert.Equal(expected.Transitions, w.Transitions.Select(t => new Step(t.From is null ? null : names[t.From], t.To is null ? null : names[t.To], t.Action)).ToArray());
+        Assert.All(w.Transitions, t => Assert.Equal((0, (string?)null, (string?)null, false), (t.Priority, t.Condition, t.Permission, t.ForbidInitiator)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Flows))]
+    public async Task A_clean_install_publishes_it_once_and_a_second_start_changes_nothing(string flow, Expected expected)
+    {
+        var db = PemsDbContextFactory.CreateInMemory("seeded-flow-" + Guid.NewGuid());
+        var services = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
+        await ShippedFlows.ShipAsync(services, flow);
+        await ShippedFlows.ShipAsync(services, flow);
+
+        var definition = await db.WorkflowDefinitions.SingleAsync();
+        Assert.Equal((expected.Module, expected.Context, expected.Name, true), (definition.Module, definition.Category, definition.Name, definition.IsActive));
+        var version = await db.WorkflowVersions.SingleAsync();
+        Assert.Equal("Published", version.Status);
+        var stages = await db.WorkflowStages.OrderBy(s => s.StageOrder).ToListAsync();
+        Assert.Equal(expected.Stages, stages.Select(s => new Stage(s.Name, s.StageOrder, s.StageType, s.ResponsibleRole, s.IsMandatory, s.Description)).ToArray());
+        var names = stages.ToDictionary(s => s.WorkflowStageId, s => s.Name);
+        var transitions = await db.WorkflowTransitions.OrderBy(t => t.WorkflowTransitionId).ToListAsync();
+        Assert.Equal(expected.Transitions, transitions.Select(t => new Step(t.FromStageId is { } f ? names[f] : null, t.ToStageId is { } to ? names[to] : null, t.ActionType)).ToArray());
+    }
+
+    [Fact]
+    public void A_stage_the_old_seeder_stored_without_a_persian_name_is_no_change()
+    {
+        var w = Parse(ShippedFlows.Permit);
+        var stored = w.Stages.Select((s, i) => new PEMS.WorkflowPlatform.Entities.WorkflowStage
+        {
+            WorkflowStageId = i + 1, Name = s.Name, NameFa = null, StageOrder = s.Order, StageType = s.StageType, ResponsibleRole = s.ResponsibleRole,
+            ApprovalStrategy = s.ApprovalStrategy, IsMandatory = s.IsMandatory, Description = s.Description,
+        }).ToList();
+        var ids = w.Stages.Select((s, i) => (s.Key, Id: i + 1)).ToDictionary(x => x.Key, x => x.Id);
+        var transitions = w.Transitions.Select(t => new PEMS.WorkflowPlatform.Entities.WorkflowTransition
+        {
+            FromStageId = t.From is null ? null : ids[t.From], ToStageId = t.To is null ? null : ids[t.To], ActionType = t.Action, Priority = t.Priority,
+        }).ToList();
+        Assert.Empty(WorkflowShipper.Diff(w, stored, transitions));
+
+        stored[0].NameFa = "نام دیگر";   // a Persian name an administrator gave is still compared
+        Assert.Single(WorkflowShipper.Diff(w, stored, transitions));
+    }
+}
