@@ -5046,10 +5046,46 @@
       "maintenance-master-data",
       "maintenance-plan-assignments",
       "maintenance-plans"
+    ],
+    "workflow": [
+      "maintenance-strategy-approval"
     ]
   },
   "facts": {
-    "flows": {},
+    "flows": {
+      "maintenance-strategy-approval": {
+        "statuses": {
+          "strategyreview": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > strategyreview": {
+            "from": "(start)",
+            "roles": [],
+            "to": "strategyreview"
+          },
+          "strategyreview > (completed)": {
+            "from": "strategyreview",
+            "roles": [
+              "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+            ],
+            "to": "(completed)"
+          },
+          "strategyreview > (rejected)": {
+            "from": "strategyreview",
+            "roles": [
+              "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
     "records": {}
   },
   "group": "platform/maintenance",
@@ -8736,5 +8772,29 @@
       }
     }
   },
-  "workflows": {}
+  "workflows": {
+    "maintenance-strategy-approval": {
+      "context": "StrategyApproval",
+      "kind": "platform",
+      "module": "CMMS",
+      "name": "تایید استراتژی نگهداری (RCM)",
+      "statuses": {
+        "strategyreview": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "SystemAdmin,EngineeringSupervisor,EngineeringManager",
+          "title": {
+            "en": "StrategyReview",
+            "fa": "بازبینی استراتژی"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > strategyreview : Start": {},
+        "strategyreview > (end) : Approve": {},
+        "strategyreview > (end) : Reject": {}
+      }
+    }
+  }
 }

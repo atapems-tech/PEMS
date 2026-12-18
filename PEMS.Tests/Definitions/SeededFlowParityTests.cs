@@ -142,7 +142,9 @@ public sealed class SeededFlowParityTests
         var services = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
         await ShippedFlows.ShipAsync(services, ShippedFlows.Permit);
         foreach (var stage in await db.WorkflowStages.ToListAsync()) stage.NameFa = null;   // as the old seeder stored it
-        (await db.WorkflowVersions.SingleAsync()).ChangeSummary = null;                     // the seeder's version has no shipped marker
+        var version = await db.WorkflowVersions.SingleAsync();
+        version.ChangeSummary = null;                                                       // the seeder's version has no shipped marker
+        db.Entry(version).Property(v => v.Status).OriginalValue = "Draft";                   // set-up only: lets the test rewrite the published version as the old seeder stored it
         await db.SaveChangesAsync();
 
         await ShippedFlows.ShipAsync(services, ShippedFlows.Permit);

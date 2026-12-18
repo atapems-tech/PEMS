@@ -15575,9 +15575,12 @@
     "workflow": [
       "supply-award-approval",
       "supply-blocking",
+      "supply-contract-finalization",
       "supply-evaluation-approval",
       "supply-opening-signoff",
       "supply-plan-approval",
+      "supply-pre-procurement",
+      "supply-purchase-order-approval",
       "supply-route-approval"
     ]
   },
@@ -15710,6 +15713,53 @@
           }
         }
       },
+      "supply-contract-finalization": {
+        "statuses": {
+          "discipline-review": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "final-approval": {
+            "actors": {
+              "roles": [
+                "ContractManager,EngineeringManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > discipline-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "discipline-review"
+          },
+          "discipline-review > (rejected)": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "(rejected)"
+          },
+          "discipline-review > final-approval": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "final-approval"
+          },
+          "final-approval > (completed)": {
+            "from": "final-approval",
+            "roles": [
+              "ContractManager,EngineeringManager"
+            ],
+            "to": "(completed)"
+          },
+          "final-approval > (rejected)": {
+            "from": "final-approval",
+            "roles": [
+              "ContractManager,EngineeringManager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      },
       "supply-evaluation-approval": {
         "statuses": {
           "submitted": {
@@ -15824,6 +15874,64 @@
               "Supply.Manager"
             ],
             "to": "approval"
+          }
+        }
+      },
+      "supply-pre-procurement": {
+        "statuses": {
+          "buyerreview": {
+            "actors": {
+              "roles": [
+                "PRC.Buyer,PRC.Manager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > buyerreview": {
+            "from": "(start)",
+            "roles": [],
+            "to": "buyerreview"
+          },
+          "buyerreview > (cancelled)": {
+            "from": "buyerreview",
+            "roles": [
+              "PRC.Buyer,PRC.Manager"
+            ],
+            "to": "(cancelled)"
+          },
+          "buyerreview > (completed)": {
+            "from": "buyerreview",
+            "roles": [
+              "PRC.Buyer,PRC.Manager"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "supply-purchase-order-approval": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": []
+            }
+          }
+        },
+        "transitions": {
+          "(start) > approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "approval"
+          },
+          "approval > (completed)": {
+            "from": "approval",
+            "roles": [],
+            "to": "(completed)"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [],
+            "to": "(rejected)"
           }
         }
       },
@@ -22919,6 +23027,40 @@
         "proposed > active : Approve": {}
       }
     },
+    "supply-contract-finalization": {
+      "context": "Finalization",
+      "kind": "platform",
+      "module": "Contract",
+      "name": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
+      "statuses": {
+        "discipline-review": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "title": {
+            "en": "DisciplineReview",
+            "fa": "بازبینی دیسیپلین‌ها"
+          },
+          "type": "Parallel"
+        },
+        "final-approval": {
+          "approval": "AllApprovalsRequired",
+          "order": 2,
+          "role": "ContractManager,EngineeringManager",
+          "title": {
+            "en": "FinalApproval",
+            "fa": "تأیید نهایی"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > discipline-review : Start": {},
+        "discipline-review > (end) : Reject": {},
+        "discipline-review > final-approval : Approve": {},
+        "final-approval > (end) : Approve": {},
+        "final-approval > (end) : Reject": {}
+      }
+    },
     "supply-evaluation-approval": {
       "context": "SupplierEvaluation",
       "kind": "platform",
@@ -22998,6 +23140,51 @@
         "approval > (end) : Reject": {},
         "draft > (end) : Reject": {},
         "draft > approval : Approve": {}
+      }
+    },
+    "supply-pre-procurement": {
+      "context": "PreProcurement",
+      "kind": "platform",
+      "module": "PreProcurement",
+      "name": "Pre-procurement review",
+      "statuses": {
+        "buyerreview": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "PRC.Buyer,PRC.Manager",
+          "title": {
+            "en": "BuyerReview",
+            "fa": "بررسی کارشناس خرید"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > buyerreview : Start": {},
+        "buyerreview > (end) : Cancel": {},
+        "buyerreview > (end) : Complete": {}
+      }
+    },
+    "supply-purchase-order-approval": {
+      "context": "PurchaseOrderApproval",
+      "kind": "platform",
+      "module": "PurchaseOrder",
+      "name": "Purchase order approval",
+      "statuses": {
+        "approval": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "title": {
+            "en": "Approval",
+            "fa": "تأیید سفارش خرید"
+          },
+          "type": "Parallel"
+        }
+      },
+      "transitions": {
+        "(start) > approval : Start": {},
+        "approval > (end) : Approve": {},
+        "approval > (end) : Reject": {}
       }
     },
     "supply-route-approval": {

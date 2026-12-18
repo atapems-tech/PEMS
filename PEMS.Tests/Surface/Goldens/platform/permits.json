@@ -425,10 +425,88 @@
   "definitions": {
     "page": [
       "permits"
+    ],
+    "workflow": [
+      "permits-permit-approval"
     ]
   },
   "facts": {
-    "flows": {},
+    "flows": {
+      "permits-permit-approval": {
+        "statuses": {
+          "hse-review": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,QAManager"
+              ]
+            }
+          },
+          "maintenance-approval": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,MaintenanceEngineer"
+              ]
+            }
+          },
+          "operations-approval": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,EngineeringManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > hse-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "hse-review"
+          },
+          "hse-review > (rejected)": {
+            "from": "hse-review",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "(rejected)"
+          },
+          "hse-review > maintenance-approval": {
+            "from": "hse-review",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "maintenance-approval"
+          },
+          "maintenance-approval > (rejected)": {
+            "from": "maintenance-approval",
+            "roles": [
+              "SystemAdmin,MaintenanceEngineer"
+            ],
+            "to": "(rejected)"
+          },
+          "maintenance-approval > operations-approval": {
+            "from": "maintenance-approval",
+            "roles": [
+              "SystemAdmin,MaintenanceEngineer"
+            ],
+            "to": "operations-approval"
+          },
+          "operations-approval > (completed)": {
+            "from": "operations-approval",
+            "roles": [
+              "SystemAdmin,EngineeringManager"
+            ],
+            "to": "(completed)"
+          },
+          "operations-approval > (rejected)": {
+            "from": "operations-approval",
+            "roles": [
+              "SystemAdmin,EngineeringManager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
     "records": {}
   },
   "group": "platform/permits",
@@ -542,5 +620,53 @@
       }
     }
   },
-  "workflows": {}
+  "workflows": {
+    "permits-permit-approval": {
+      "context": "PermitApproval",
+      "kind": "platform",
+      "module": "Permit",
+      "name": "تایید Permit to Work",
+      "statuses": {
+        "hse-review": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "SystemAdmin,QAManager",
+          "title": {
+            "en": "HSEReview",
+            "fa": "بازبینی HSE"
+          },
+          "type": "Sequential"
+        },
+        "maintenance-approval": {
+          "approval": "AllApprovalsRequired",
+          "order": 2,
+          "role": "SystemAdmin,MaintenanceEngineer",
+          "title": {
+            "en": "MaintenanceApproval",
+            "fa": "تأیید نگهداری"
+          },
+          "type": "Sequential"
+        },
+        "operations-approval": {
+          "approval": "AllApprovalsRequired",
+          "order": 3,
+          "role": "SystemAdmin,EngineeringManager",
+          "title": {
+            "en": "OperationsApproval",
+            "fa": "تأیید عملیات"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > hse-review : Start": {},
+        "hse-review > (end) : Reject": {},
+        "hse-review > maintenance-approval : Approve": {},
+        "maintenance-approval > (end) : Reject": {},
+        "maintenance-approval > operations-approval : Approve": {},
+        "operations-approval > (end) : Approve": {},
+        "operations-approval > (end) : Reject": {}
+      }
+    }
+  }
 }

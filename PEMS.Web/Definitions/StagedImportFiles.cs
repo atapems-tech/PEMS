@@ -52,7 +52,7 @@ public static class StagedImportFiles
     /// <summary>
     /// The template workbook of a profile: the headers on the row the profile reads them from (<c>header.row</c>, else <c>skipRows</c>, else 1),
     /// then the <c>template.example</c> row (field to value) when given. A column fixed by position goes to that column; the others fill the
-    /// free columns in order. The sheet is named by <c>sheets.name</c>, else "Import". Null when the profile has no usable column.
+    /// free columns in order (the order of <c>template.order</c> when given, a list of fields or headers). The sheet is named by <c>sheets.name</c>, else "Import". Null when the profile has no usable column.
     /// </summary>
     public static byte[]? Template(JsonObject parameters)
     {
@@ -62,7 +62,10 @@ public static class StagedImportFiles
         var placed = new Dictionary<int, TemplateColumn>();
         foreach (var c in columns.Where(c => c.Position is not null)) placed.TryAdd(c.Position!.Value, c);
         var next = 1;
-        foreach (var c in columns.Where(c => c.Position is null))
+        // SCRUM-1250 (use train 1): template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of columns
+        var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => EntityJson.Str(o)).Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o!.Trim()).ToList() ?? [];
+        int Rank(TemplateColumn c) { var at = order.FindIndex(o => string.Equals(o, c.Field, StringComparison.Ordinal) || string.Equals(o, c.Header, StringComparison.Ordinal)); return at < 0 ? int.MaxValue : at; }
+        foreach (var c in columns.Where(c => c.Position is null).OrderBy(Rank))
         {
             while (placed.ContainsKey(next)) next++;
             placed[next] = c;

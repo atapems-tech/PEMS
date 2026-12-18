@@ -237,7 +237,14 @@
                 "strategyType": "CBM",
                 "failureModeCode": "PUMP_EXCESSIVE_VIBRATION",
                 "tag": "80-P-101A"
-              }
+              },
+              "order": [
+                "strategyId",
+                "equipmentClassCode",
+                "strategyType",
+                "failureModeCode",
+                "tag"
+              ]
             },
             "fileName": "rcm-assignments-template"
           }
@@ -339,7 +346,32 @@
                 "requiredSkills": "Vibration analyst",
                 "estimatedDurationHours": "2",
                 "reviewDate": ""
-              }
+              },
+              "order": [
+                "equipmentClassCode",
+                "strategyType",
+                "failureModeCode",
+                "consequenceCategory",
+                "isHiddenFailure",
+                "justification",
+                "frequency",
+                "defaultIntervalDays",
+                "taskType",
+                "ownerDisciplineCode",
+                "cbmParameter",
+                "thresholdUnit",
+                "alarmThreshold",
+                "tripThreshold",
+                "pfIntervalDays",
+                "inspectionIntervalDays",
+                "source",
+                "title",
+                "functionalFailure",
+                "failureEffect",
+                "requiredSkills",
+                "estimatedDurationHours",
+                "reviewDate"
+              ]
             },
             "fileName": "rcm-strategies-template"
           }

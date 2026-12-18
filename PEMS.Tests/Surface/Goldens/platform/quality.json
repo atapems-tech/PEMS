@@ -1,0 +1,74 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "workflow": [
+      "quality-ncr-critical-approval"
+    ]
+  },
+  "facts": {
+    "flows": {
+      "quality-ncr-critical-approval": {
+        "statuses": {
+          "qaapproval": {
+            "actors": {
+              "roles": [
+                "SystemAdmin,QAManager"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > qaapproval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "qaapproval"
+          },
+          "qaapproval > (completed)": {
+            "from": "qaapproval",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "(completed)"
+          },
+          "qaapproval > (rejected)": {
+            "from": "qaapproval",
+            "roles": [
+              "SystemAdmin,QAManager"
+            ],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
+    "records": {}
+  },
+  "group": "platform/quality",
+  "menus": {},
+  "roles": {},
+  "workflows": {
+    "quality-ncr-critical-approval": {
+      "context": "CriticalApproval",
+      "kind": "platform",
+      "module": "NCR",
+      "name": "تایید NCR بحرانی",
+      "statuses": {
+        "qaapproval": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "role": "SystemAdmin,QAManager",
+          "title": {
+            "en": "QAApproval",
+            "fa": "تأیید QA"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > qaapproval : Start": {},
+        "qaapproval > (end) : Approve": {},
+        "qaapproval > (end) : Reject": {}
+      }
+    }
+  }
+}

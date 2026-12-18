@@ -181,7 +181,7 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
 
         var active = versions.Where(v => v.Status == "Published").OrderByDescending(v => v.VersionNumber).FirstOrDefault();
         List<string> changes = active is null ? [] : (await DiffAsync(shipped, active.WorkflowVersionId, ct)).ToList();
-        changes.RemoveAll(IsPersianNameAdded);   // SCRUM-1250 (U2): only at start; a publish compares the Persian names too
+        if (active is not null && !IsShipped(active)) changes.RemoveAll(IsPersianNameAdded);   // SCRUM-1250 (U2): only at start and only over a version the old C# seeder stored; a shipped version and a publish compare the Persian names too
         if (!string.Equals(definition.Name, shipped.Name, StringComparison.OrdinalIgnoreCase)) changes.Insert(0, $"name {definition.Name} -> {shipped.Name}");
         else if (active is not null && changes.Count == 0) return new ShipResult(ShipOutcome.Unchanged, []);   // an install made by the old C# seeder already has this structure: no review draft for nothing
         else

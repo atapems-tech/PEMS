@@ -304,4 +304,16 @@ public sealed partial class StagedImportFilesTests
         Assert.Equal(last, ws.Row(1).LastCellUsed()!.GetString());
         Assert.Equal(firstExample, ws.Cell(2, 1).GetString());
     }
+
+    // SCRUM-1250 (use train 1): a stored definition does not keep the order of the keys of columns; template.order fixes the order of the template
+    [Fact]
+    public void The_template_follows_template_order_whatever_the_order_of_the_columns()
+    {
+        var p = Profile("""{ "columns": { "Alpha": "alpha", "Beta": "beta", "Gamma": "gamma" }, "template": { "order": ["gamma", "alpha", "beta"], "example": { "gamma": "g" } } }""");
+
+        using var wb = Open(StagedImportFiles.Template(p)!);
+        var ws = wb.Worksheets.First();
+        Assert.Equal(new[] { "Gamma", "Alpha", "Beta" }, new[] { ws.Cell(1, 1).GetString(), ws.Cell(1, 2).GetString(), ws.Cell(1, 3).GetString() });
+        Assert.Equal("g", ws.Cell(2, 1).GetString());
+    }
 }

@@ -16182,10 +16182,40 @@
     ],
     "permission-set": [
       "work-order-governance"
+    ],
+    "workflow": [
+      "work-work-order-review"
     ]
   },
   "facts": {
-    "flows": {},
+    "flows": {
+      "work-work-order-review": {
+        "statuses": {
+          "discipline-review": {
+            "actors": {
+              "roles": []
+            }
+          }
+        },
+        "transitions": {
+          "(start) > discipline-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "discipline-review"
+          },
+          "discipline-review > (completed)": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "(completed)"
+          },
+          "discipline-review > (rejected)": {
+            "from": "discipline-review",
+            "roles": [],
+            "to": "(rejected)"
+          }
+        }
+      }
+    },
     "records": {}
   },
   "group": "platform/work",
@@ -23694,7 +23724,6 @@
     "QAManager": {
       "may": {
         "/a/work-request-advance": true,
-        "/d/work-order-material-item-options-opts": true,
         "/f/work-order-add-labor": true,
         "/f/work-order-add-labor/{id}": true,
         "/f/work-order-add-required-material": true,
@@ -26939,5 +26968,28 @@
       }
     }
   },
-  "workflows": {}
+  "workflows": {
+    "work-work-order-review": {
+      "context": "MultiDisciplineReview",
+      "kind": "platform",
+      "module": "WorkOrder",
+      "name": "بازبینی چند-دیسیپلینه WorkOrder",
+      "statuses": {
+        "discipline-review": {
+          "approval": "AllApprovalsRequired",
+          "order": 1,
+          "title": {
+            "en": "DisciplineReview",
+            "fa": "بازبینی دیسیپلین‌ها"
+          },
+          "type": "Parallel"
+        }
+      },
+      "transitions": {
+        "(start) > discipline-review : Start": {},
+        "discipline-review > (end) : Approve": {},
+        "discipline-review > (end) : Reject": {}
+      }
+    }
+  }
 }
