@@ -121,7 +121,44 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}"
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Planned",
+                          "label": {
+                            "fa": "برنامه‌ریزی‌شده",
+                            "en": "Planned"
+                          }
+                        },
+                        {
+                          "value": "Submitted",
+                          "label": {
+                            "fa": "ارسال‌شده",
+                            "en": "Submitted"
+                          }
+                        },
+                        {
+                          "value": "UnderReview",
+                          "label": {
+                            "fa": "در حال بازبینی",
+                            "en": "Under Review"
+                          }
+                        },
+                        {
+                          "value": "PendingResubmission",
+                          "label": {
+                            "fa": "در انتظار ارسال مجدد",
+                            "en": "Pending Resubmission"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "fa": "بسته‌شده",
+                            "en": "Closed"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -138,11 +175,6 @@
                       "source": "/d/vdr-vendors",
                       "valueField": "vendorId",
                       "labelField": "name"
-                    },
-                    {
-                      "field": "status",
-                      "source": "/d/vdr-statuses",
-                      "valueField": "value"
                     }
                   ]
                 },
@@ -254,7 +286,7 @@
                 "component": "def:entity-list",
                 "inputs": {
                   "id": "vdr",
-                  "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}",
+                  "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
                   "idField": "id",
                   "viewsKey": "vdr",
                   "rowToneField": "overdue",
@@ -263,7 +295,7 @@
                     "en": "New vendor document",
                     "fa": "مدرک فروشنده جدید"
                   },
-                  "exportUrl": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
+                  "exportUrl": "/a/vdr-export?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
                   "dockLinks": {
                     "from": "actions",
                     "to": "toolbar",
@@ -294,15 +326,15 @@
                       "width": 100
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "width": 160
                     },
                     {
-                      "key": "project",
+                      "key": "projectName",
                       "width": 170
                     },
                     {
-                      "key": "discipline",
+                      "key": "disciplineText",
                       "width": 130
                     },
                     {
@@ -1070,7 +1102,7 @@
                     "inputs": {
                       "id": "files",
                       "url": "/d/vdr-files?f.id={{params.id|url}}",
-                      "idField": "id",
+                      "idField": "value",
                       "columns": [
                         {
                           "key": "fileName",
@@ -1106,7 +1138,7 @@
                           "actions": [
                             {
                               "key": "preview",
-                              "url": "{raw.previewUrl}",
+                              "url": "/Files/Preview/{raw.value}",
                               "method": "get",
                               "showWhen": "row.canPreview == true",
                               "label": {
@@ -1116,7 +1148,7 @@
                             },
                             {
                               "key": "download",
-                              "url": "{raw.downloadUrl}",
+                              "url": "/Files/Download/{raw.value}",
                               "method": "get",
                               "label": {
                                 "en": "Download",
@@ -1168,7 +1200,7 @@
                     "inputs": {
                       "id": "vdr-viewer",
                       "url": "/d/vdr-preview?f.id={{params.id|url}}",
-                      "idField": "id",
+                      "idField": "fileId",
                       "srcField": "src",
                       "titleField": "title",
                       "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
@@ -3121,28 +3153,6 @@
           "permission": "VDR.View"
         }
       },
-      "vdr-files": {
-        "version": 1,
-        "title": {
-          "en": "Files",
-          "fa": "فایل‌ها"
-        },
-        "description": {
-          "en": "Files",
-          "fa": "فایل‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "Files",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "vdr-head": {
         "version": 1,
         "title": {
@@ -3209,31 +3219,6 @@
           }
         }
       },
-      "vdr-list": {
-        "version": 1,
-        "title": {
-          "en": "Vendor documents",
-          "fa": "مدارک فروشندگان"
-        },
-        "description": {
-          "en": "Vendor documents",
-          "fa": "مدارک فروشندگان"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "VdrList",
-            "args": {
-              "projectId": "param:projectId",
-              "vendorId": "param:vendorId",
-              "status": "param:status",
-              "search": "param:search"
-            }
-          }
-        }
-      },
       "vdr-pins": {
         "version": 1,
         "title": {
@@ -3250,28 +3235,6 @@
           "parameters": {
             "model": "VdrDetail",
             "action": "Pins",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "vdr-preview": {
-        "version": 1,
-        "title": {
-          "en": "Viewer file",
-          "fa": "فایل نمایش"
-        },
-        "description": {
-          "en": "Viewer file",
-          "fa": "فایل نمایش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "Preview",
             "args": {
               "id": "param:id"
             }
@@ -3341,49 +3304,6 @@
           "parameters": {
             "model": "VdrDetail",
             "action": "Stages",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "vdr-statuses": {
-        "version": 1,
-        "title": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "description": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "VdrStatuses"
-          }
-        }
-      },
-      "vdr-submission-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Submissions of the item",
-          "fa": "ارسال‌های مدرک"
-        },
-        "description": {
-          "en": "Submissions of the item",
-          "fa": "ارسال‌های مدرک"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "SubmissionOptions",
-            "value": "value",
-            "label": "label",
             "args": {
               "id": "param:id"
             }

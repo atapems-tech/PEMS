@@ -1801,7 +1801,7 @@
             },
             {
               "pattern": "VDR/Export",
-              "target": "/x/vdr-export"
+              "target": "/a/vdr-export"
             },
             {
               "pattern": "VDRImport/Review",
