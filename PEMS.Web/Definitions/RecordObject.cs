@@ -21,8 +21,11 @@ namespace PEMS.Web.Definitions;
 // It is served by GET /x/{key} (the file host). No matching row answers { "found": false }; else found is true, with the fields, the added texts, each list as an array of objects
 // (the rows a link-list field of the record points to, read with their own read right and row access) and each flag as a bool (a child row exists). Gate: the model's read right.
 
-public sealed class RecordObjectProvider : IDataSourceProvider
+public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
+    /// <summary>The gate the surface asks: the read right of the model the parameters name (the read itself checks it again with the row access).</summary>
+    public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => scopes is null ? Task.FromResult(true) : RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
     public const string ProviderKey = "record-object";
     public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
     public string Key => ProviderKey;

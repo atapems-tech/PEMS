@@ -24,8 +24,16 @@ namespace PEMS.Web.Definitions;
 // The context row is read under the model's read right and row access (a row the reader may not see is "missing"); without a posted match value the context is "none".
 // The answer is shown once on the result page of an action (as a revealed value), with the way back.
 
-public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>The gate the surface asks: the read right of the model the context names (the run checks the same, then the row access).</summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        if (EntityJson.Str((invocation.Parameters?["context"] as JsonObject)?["recordType"]) is not { } key) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } type || await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
+    }
+
     public const string HandlerKey = "answer.ask";
     public const int DefaultMaxQuestion = 1000, MaxPrompt = 8000, MaxContext = 12000;
     public string Key => HandlerKey;

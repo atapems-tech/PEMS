@@ -70,3 +70,23 @@ The redesign has two steps. Step 1 brings every module onto definitions in the d
 **Still refused in step 1** (this harms the pattern): a definition that calls module C#, module code outside the engines, components and controllers, and old module C# moved under a new name.
 
 **Step 2 (after all modules), not before:** merging duplicate engines, splitting large engine files, merging renderers, normalising and shrinking definitions, moving old tables to model tables, removing unused engine parts, making special behaviours standard. A builder who sees such a need in step 1 adds one line to the step 2 list and continues.
+
+## 7. Refactoring by translating (owner 2026-12-19)
+
+This is one type of work: moving an existing module off its C# onto the four definition kinds (module, model, flow, screen) and deleting the old code. It is the method for the rest of step 1 (section 6). It does not change the other types of work: rebaselining (restore what drifted from the baseline), creating a new definition or module (guideline 10 and 14), bug fixes, and step 2 deep improvements each keep their own rules. If a job is not "an old module leaves C#", this section does not apply.
+
+**Why.** Wave 2 converted operation by operation. That copied the shape of the old code into the definitions (one model of 2,992 lines), produced many narrow engine inputs (24 parts for three small modules), and builders stopped half-way at each missing part: Help was converted, Tasks reached 18 of 61 operations, Vdr 4 of 18.
+
+**The steps.**
+1. **Extract.** Read-only, for all remaining modules at once: one translation sheet per module that says what the module does, not how its C# is cut. Sections: models and fields, lists and reads, forms and writes, flow, special logic, addresses, used by / uses, and a mapping of each item to a definition kind and the engine input that covers it, or GAP.
+2. **One gap list.** All sheets are merged into one list of missing engine inputs, checked against guideline 15, with one conversion order: a module comes after the modules it calls.
+3. **Build a gap once.** A gap is built with the first module that needs it, as a generic optional input with a spec test, and added to guideline 15.
+4. **Rebuild from the sheet.** The module's definitions are written from its sheet, model first. The sheet is also the test list.
+5. **Delete the old.** When the lists, forms and flow of the sheet work on the running test copy, the module C# is deleted from main in the same PR. Git history keeps the old code; nothing is archived in the tree.
+
+**Limits.**
+- Only work that brings a module closer to "runs on definitions, C# deleted" is done.
+- Overall look and function must be right. A small difference (an extra column, a changed refusal text, a 500 that became a 400) is listed in one line and not chased.
+- Light engine improvement in each step; deep improvements wait for step 2 and the owner's go.
+- One builder at a time for code, builds through the lock, each module committed only when it builds and works. A part that cannot be finished is reported, not left half-done in the tree.
+- What stays as code on purpose (a seeder with outside addresses, a piece owned by a module not yet converted) is named in the PR.

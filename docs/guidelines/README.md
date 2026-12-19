@@ -38,6 +38,7 @@ Every task: chapters **0, 1 (section "Definition of done"), 6**. Then add by tas
 | [12 Redesign working method](12-redesign-working-method.md) | **any redesign work (SCRUM-1250)** - streams (one agent per set of files), the merge train (one build, PRs merged in order by the main session), acceptance and reviews, learn once |
 | [13 Known pitfalls](13-known-pitfalls.md) | **before every push in the redesign** - the numbered list of known bug classes; add one line after every train failure or review finding |
 | [14 Four kinds, sectioned](14-four-kinds-structure.md) | **before reading or writing any definition** - the four kinds (module, model, flow, screen), their sections, the mapping of the old kinds, the ownership rules and the converter (SCRUM-1313) |
+| [15 Engine inputs, wave 2](15-engine-inputs-wave2.md) | **before asking for a new engine part** - the record, flow, access and numbering inputs added in wave 2 (P1-P24), so nothing is built twice |
 | [Learnings log](learnings-log.md) | skim the last entries at the start; append at the end |
 
 ## 3. How this guideline reaches every task (enforcement layers)
