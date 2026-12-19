@@ -383,8 +383,9 @@ public static class ModelAdoptions
                 if (part.Key is not ("child" or "key" or "where" or "column")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column)."));
             if (!IsName(EntityJson.Str(map["child"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["column"])))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است.")));
-            if (map["where"] is not JsonObject { Count: >= 1 and <= 3 } fixedValues || fixedValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is not { Length: > 0 and <= 100 }))
-                errors.Add(new(mapAt + "/where", "required", "Def_Err_Required", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row.", "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند.")));
+            // SCRUM-1250 (wave 2, Help): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
+            if (map["where"] is { } whereNode && (whereNode is not JsonObject { Count: >= 1 and <= 3 } fixedValues || fixedValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is not { Length: > 0 and <= 100 })))
+                errors.Add(new(mapAt + "/where", "required", "Def_Err_Required", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when the side table holds one row per record.", "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید.")));
             if (type is not ("text" or "number" or "decimal" or "date" or "datetime" or "bool" or "choice"))
                 errors.Add(new(mapAt, "not-allowed", "Def_Err_Type", Both($"A {type} field cannot be stored in a side row.", $"فیلدِ {type} در ردیفِ جانبی ذخیره نمی‌شود.")));
             SideUse(slug, mapAt);

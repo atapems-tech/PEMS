@@ -349,4 +349,20 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal("""{"code":"A B/1","title":"Pumps","order":2,"missing":null}""", RecordObjectProvider.Mapped(Obj("""{ "code": "code", "title": "title", "order": "display-order", "missing": "nothing" }"""), row).ToJsonString(
             new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     }
+
+    [Fact]
+    public void A_refusal_text_of_a_rule_or_a_unique_rule_shows_the_value_of_a_field_of_the_saved_record()
+    {
+        // SCRUM-1250 (wave 2, Help): "The article code «{code}» is already in use."
+        var text = PEMS.UI.Abstractions.TranslatableText.Of(("en", "The code «{code}» of {order-no} is in use; {nothing} stays."), ("fa", "کد «{code}» استفاده شده است."));
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = "A-1", ["order-no"] = 7, ["empty"] = null };
+        var filled = RecordWrites.Fill(text, row);
+        Assert.Equal("The code «A-1» of 7 is in use; {nothing} stays.", filled.Texts["en"]);
+        Assert.Equal("کد «A-1» استفاده شده است.", filled.Texts["fa"]);
+        Assert.Equal("It is «».", RecordWrites.Fill(PEMS.UI.Abstractions.TranslatableText.Of(("en", "It is «{empty}».")), row).Texts["en"]);
+        // a text without a slot, and a save without a row, read as before
+        var plain = PEMS.UI.Abstractions.TranslatableText.Of(("en", "This already exists."));
+        Assert.Same(plain, RecordWrites.Fill(plain, row));
+        Assert.Same(text, RecordWrites.Fill(text, null));
+    }
 }

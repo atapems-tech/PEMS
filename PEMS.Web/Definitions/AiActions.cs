@@ -144,8 +144,10 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, content, question, invocation.Culture),
             p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, p["maxTokens"] is JsonValue mt && mt.TryGetValue<int>(out var tokens) ? tokens : 300), ct);
 
-        TranslatableText Label(string name, string en, string fa) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg(en, fa);
-        return ActionOutcome.Revealed(new ActionSecret(Label("title", "Answer", "پاسخ"), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
-            [new SecretItem(Label("label", "Answer", "پاسخ"), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values), Label("backLabel", "Back", "بازگشت")));
+        TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
+        var answerText = TranslatableText.Of(("en", "Answer"), ("fa", "پاسخ"));
+        var backText = TranslatableText.Of(("en", "Back"), ("fa", "بازگشت"));
+        return ActionOutcome.Revealed(new ActionSecret(Label("title", answerText), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
+            [new SecretItem(Label("label", answerText), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values), Label("backLabel", backText)));
     }
 }

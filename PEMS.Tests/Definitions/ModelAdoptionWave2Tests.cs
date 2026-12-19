@@ -317,7 +317,7 @@ public sealed class ModelAdoptionWave2Tests
     {
         { Paper.Replace("{ \"slug\": \"title\", \"type\": \"text\",", "{ \"slug\": \"title\", \"type\": \"text\", \"unique\": true,", StringComparison.Ordinal), "/adopt/columns/title" },
         { Paper.Replace("{ \"slug\": \"title\", \"type\": \"text\",", "{ \"slug\": \"title\", \"type\": \"text\", \"numbering\": \"P-{seq:4}\",", StringComparison.Ordinal), "/adopt/columns/title" },
-        { Paper.Replace("\"where\": { \"LanguageCode\": \"fa\" }, ", "", StringComparison.Ordinal), "/adopt/columns/title-fa/where" },
+        { Paper.Replace("\"where\": { \"LanguageCode\": \"fa\" }, ", "\"where\": { }, ", StringComparison.Ordinal), "/adopt/columns/title-fa/where" },   // a where that is given names 1 to 3 values
         { Paper.Replace("\"column\": \"Summary\" }", "\"column\": \"Summary\", \"values\": { } }", StringComparison.Ordinal), "/adopt/columns/summary/values" },
         { Paper.Replace("{ \"slug\": \"related\", \"type\": \"text\",", "{ \"slug\": \"related\", \"type\": \"number\",", StringComparison.Ordinal), "/adopt/columns/related" },
         { Paper.Replace("\"value\": \"OtherPaperId\"", "\"value\": \"W2PaperId\"", StringComparison.Ordinal), "/adopt/columns/related" },
@@ -390,5 +390,22 @@ public sealed class ModelAdoptionWave2Tests
         // a model without that link list, or an id that is no whole number, keeps no row
         Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "nope", "id": "9" }""")!.AsObject(), true, _ => "@p"));
         Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "related", "id": "nine" }""")!.AsObject(), true, _ => "@p"));
+    }
+
+    [Fact]
+    public void P3_a_side_table_with_one_row_per_record_names_no_where_and_the_key_alone_picks_the_row()
+    {
+        // SCRUM-1250 (wave 2, Help): a one-to-one extension table (the standard record of a help article)
+        var json = Paper.Replace("\"summary\":  { \"child\": \"W2PaperText\", \"key\": \"W2PaperId\", \"where\": { \"LanguageCode\": \"en\" }, \"column\": \"Summary\" }",
+            "\"summary\":  { \"child\": \"W2PaperText\", \"key\": \"W2PaperId\", \"column\": \"Summary\" }", StringComparison.Ordinal);
+        Assert.NotEqual(Paper, json);
+        Assert.Empty(Check(json));
+        var type = ModelRecords.Parse("w2help", "single", json);
+        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Equal("(SELECT TOP (1) c.[v] FROM (SELECT [W2PaperId] AS [k], [Summary] AS [v] FROM [dbo].[W2PaperTexts]) c WHERE c.[k] = [W2PaperId])", RecordSql.Column(type, "summary"));
+        var statements = RecordSideRows.ChildStatements(type, ModelAdoptions.TableOf(type.Key)!, 7, new Dictionary<string, object?>(StringComparer.Ordinal) { ["summary"] = "About pumps" });
+        Assert.Equal(2, statements.Count);   // its own row: an update, and the insert when there was none
+        Assert.EndsWith("WHERE [W2PaperId] = @p0;", statements[0].Sql, StringComparison.Ordinal);
+        Assert.StartsWith("INSERT INTO [dbo].[W2PaperTexts] ([W2PaperId], [Summary]", statements[1].Sql, StringComparison.Ordinal);
     }
 }

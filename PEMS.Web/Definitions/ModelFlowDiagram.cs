@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
-using PEMS.Application.DTOs;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -29,17 +28,17 @@ public static class ModelFlowDiagram
     }
 
     /// <summary>The picture of the one model flow of <paramref name="module"/> (<see cref="FindAsync"/>); null with no store or no such flow, so the old workflow tables answer.</summary>
-    public static async Task<HelpVisualRenderDto?> DrawAsync(IDefinitionStore? store, string module, string category, string languageCode, CancellationToken ct = default)
+    public static async Task<FlowPicture?> DrawAsync(IDefinitionStore? store, string module, string category, string languageCode, CancellationToken ct = default)
         => store is not null && await FindAsync(store, module, ct) is { } found ? Build(found.Flow, module, category, found.Version, languageCode) : null;
 
     /// <summary>The picture of <paramref name="flow"/> in <paramref name="languageCode"/> (fa, else en).</summary>
-    public static HelpVisualRenderDto Build(ModelFlow flow, string module, string category, int version, string languageCode)
+    public static FlowPicture Build(ModelFlow flow, string module, string category, int version, string languageCode)
     {
         var lang = languageCode == "fa" ? "fa" : "en";
         var live = flow.Statuses.Where(s => !s.Retired).ToList();
-        var nodes = live.Select(s => new HelpVisualRenderNode { Id = s.Slug, Label = s.Title(lang), IconCssClass = s.Vote is not null ? "bi-diagram-3" : "bi-arrow-right-circle" }).ToList();
+        var nodes = live.Select(s => new FlowPictureNode { Id = s.Slug, Label = s.Title(lang), IconCssClass = s.Vote is not null ? "bi-diagram-3" : "bi-arrow-right-circle" }).ToList();
         var edges = flow.Transitions.Where(t => !t.Retired && flow.Status(t.To) is { Retired: false })
-            .SelectMany(t => t.From.Where(f => live.Any(s => s.Slug == f)).Select(f => new HelpVisualRenderEdge
+            .SelectMany(t => t.From.Where(f => live.Any(s => s.Slug == f)).Select(f => new FlowPictureEdge
             {
                 FromNodeId = f,
                 ToNodeId = t.To,
@@ -47,7 +46,7 @@ public static class ModelFlowDiagram
                 Kind = flow.Status(t.To) is { Final: true } ? "terminal" : "normal",
             }))
             .ToList();
-        return new HelpVisualRenderDto
+        return new FlowPicture
         {
             VisualType = "WorkflowDiagram",
             LanguageCode = lang,
@@ -96,4 +95,33 @@ public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         var old = await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().WorkflowDefinitions.AsNoTracking().Where(d => d.IsActive).Select(d => new { d.Module, d.Category, d.Name }).ToListAsync(ct);
         return Options(flows, old.Select(d => (d.Module, d.Category, d.Name)));
     }
+}
+
+/// <summary>SCRUM-1250 (wave 2): the picture of a flow as <see cref="ModelFlowDiagram.Build"/> draws it: its nodes and edges in one language, and the flow it was drawn from.</summary>
+public sealed class FlowPicture
+{
+    public string VisualType { get; set; } = "";
+    public string LanguageCode { get; set; } = "en";
+    public List<FlowPictureNode> Nodes { get; set; } = new();
+    public List<FlowPictureEdge> Edges { get; set; } = new();
+    public string? SourceWorkflowModule { get; set; }
+    public string? SourceWorkflowCategory { get; set; }
+    public int? SourceWorkflowVersion { get; set; }
+}
+
+/// <summary>One node of a <see cref="FlowPicture"/>: a status.</summary>
+public sealed class FlowPictureNode
+{
+    public string Id { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string? IconCssClass { get; set; }
+}
+
+/// <summary>One edge of a <see cref="FlowPicture"/>: a transition from one status (terminal when it reaches a final one).</summary>
+public sealed class FlowPictureEdge
+{
+    public string FromNodeId { get; set; } = "";
+    public string? ToNodeId { get; set; }
+    public string Label { get; set; } = "";
+    public string Kind { get; set; } = "normal";
 }

@@ -153,12 +153,15 @@ public class HelpVisualSeederTests
             .Include(v => v.Article)
             .FirstAsync(v => v.Article!.Code == "permit-details" && v.VisualType == "LifecycleDiagram");
 
-        var def = System.Text.Json.JsonSerializer.Deserialize<PEMS.Application.DTOs.HelpVisualDefinition>(permitVisual.DefinitionJson!)!;
+        // the stored picture as the codec of the visual's definition writes it: { Nodes: [ { Id, ... } ], Edges: [ { FromNodeId, ToNodeId, Kind, ... } ] }
+        var def = System.Text.Json.Nodes.JsonNode.Parse(permitVisual.DefinitionJson!)!;
+        var edges = def["Edges"]!.AsArray().Select(e => ((string?)e!["FromNodeId"], (string?)e["ToNodeId"], (string?)e["Kind"])).ToList();
+        var nodes = def["Nodes"]!.AsArray().Select(n => (string?)n!["Id"]).ToList();
 
-        Assert.Contains(def.Edges, e => e.FromNodeId == "review" && e.ToNodeId == "rejected" && e.Kind == "reject");
-        Assert.Contains(def.Edges, e => e.FromNodeId == "review" && e.ToNodeId == "draft" && e.Kind == "normal");
-        Assert.Contains(def.Nodes, n => n.Id == "suspended");
-        Assert.Contains(def.Nodes, n => n.Id == "revoked");
+        Assert.Contains(("review", "rejected", "reject"), edges);
+        Assert.Contains(("review", "draft", "normal"), edges);
+        Assert.Contains("suspended", nodes);
+        Assert.Contains("revoked", nodes);
     }
 
     [Fact]

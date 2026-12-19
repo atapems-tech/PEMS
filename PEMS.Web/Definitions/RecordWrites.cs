@@ -308,13 +308,27 @@ public static class RecordWrites
     /// <summary>SCRUM-1007: the first broken save rule, refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
-        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored) is { } broken ? Refusal(parameters, broken) : null;
+        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored) is { } broken ? Refusal(parameters, broken, row) : null;
 
     /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
-    internal static ActionOutcome Refusal(JsonObject? parameters, RecordRule rule)
+    internal static ActionOutcome Refusal(JsonObject? parameters, RecordRule rule, IReadOnlyDictionary<string, object?>? row = null)
     {
         var formField = rule.Field is null ? null : (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == rule.Field).Key;
-        return formField is null ? ActionOutcome.Refused(RecordRules.MessageOf(rule)) : ActionOutcome.Refused(formField, RecordRules.MessageOf(rule));
+        var message = Fill(RecordRules.MessageOf(rule), row);
+        return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex MessageSlot = new(@"\{([a-z][a-z0-9-]{0,63})\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, Help): the refusal text of a save rule or a unique rule may show a value of the record being saved: <c>{code}</c> is the value of the field <c>code</c> (as the
+    /// rows show it; an empty one shows nothing). A brace that names no field of the row stays as it is, so a text without such a slot reads as before.
+    /// </summary>
+    public static TranslatableText Fill(TranslatableText message, IReadOnlyDictionary<string, object?>? row)
+    {
+        if (row is null || !message.Texts.Any(t => t.Value.Contains('{'))) return message;
+        return TranslatableText.From(message.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)MessageSlot.Replace(t.Value,
+            m => row.TryGetValue(m.Groups[1].Value, out var value) ? EntityJson.Show(RecordValues.Shown(value)) ?? "" : m.Value))));
     }
 
     /// <summary>SCRUM-1250 (wave 2, P22): the value orders a unique rule compares: the values, and for <c>"symmetric": true</c> over two fields also the two the other way round ((A, B) is (B, A)).</summary>
@@ -361,7 +375,7 @@ public static class RecordWrites
                 if (exists) break;
             }
             if (!exists) continue;
-            var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+            var message = Fill(rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد."), row);   // SCRUM-1250 (wave 2, Help): {field}
             var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
             return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
         }
