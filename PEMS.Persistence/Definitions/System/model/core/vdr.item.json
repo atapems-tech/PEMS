@@ -663,6 +663,306 @@
           },
           "redirect": "/p/vdr"
         }
+      },
+      "vdr-export": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی مدارک فروشندگان",
+          "en": "Export the vendor documents"
+        },
+        "description": {
+          "fa": "خروجی مدارک فروشندگان",
+          "en": "Vendor documents export"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "parameters": {
+            "dataSource": "vdr-list",
+            "format": "xlsx",
+            "fileName": "VDR",
+            "get": true,
+            "maxRows": 20000,
+            "columns": [
+              {
+                "field": "documentNumber",
+                "header": {
+                  "fa": "شماره مدرک",
+                  "en": "Document No"
+                }
+              },
+              {
+                "field": "description",
+                "header": {
+                  "fa": "شرح",
+                  "en": "Description"
+                }
+              },
+              {
+                "field": "type",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                }
+              },
+              {
+                "field": "vendorName",
+                "header": {
+                  "fa": "فروشنده",
+                  "en": "Vendor"
+                }
+              },
+              {
+                "field": "projectName",
+                "header": {
+                  "fa": "پروژه",
+                  "en": "Project"
+                }
+              },
+              {
+                "field": "disciplineText",
+                "header": {
+                  "fa": "دیسیپلین",
+                  "en": "Discipline"
+                }
+              },
+              {
+                "field": "revision",
+                "header": {
+                  "fa": "ویرایش",
+                  "en": "Revision"
+                }
+              },
+              {
+                "field": "latestCategory",
+                "header": {
+                  "fa": "آخرین دسته",
+                  "en": "Latest Category"
+                }
+              },
+              {
+                "field": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              },
+              {
+                "field": "overdueText",
+                "header": {
+                  "fa": "تأخیر",
+                  "en": "Overdue"
+                }
+              }
+            ],
+            "dateSeparator": "_"
+          }
+        }
+      }
+    },
+    "sources": {
+      "vdr-list": {
+        "version": 1,
+        "title": {
+          "fa": "مدارک فروشندگان",
+          "en": "Vendor documents"
+        },
+        "description": {
+          "fa": "مدارک فعال فروشندگان با آخرین ویرایش و دسته، فیلتر شده با پروژه، فروشنده، وضعیت و متن جستجو.",
+          "en": "The active vendor documents with the latest revision and category, filtered by project, vendor, status and a search text."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "document-number",
+              "document-description",
+              "document-type-code",
+              "workflow-status",
+              "planned-first-issue-date",
+              "discipline-code",
+              {
+                "name": "vendor",
+                "hidden": true
+              },
+              {
+                "name": "project",
+                "hidden": true
+              },
+              {
+                "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "search": [
+              "document-number",
+              "document-description",
+              "vendor.Name"
+            ],
+            "searchParam": "search",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "vendor": "param:vendorId?",
+              "workflow-status": "param:status?"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "submissionCount",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item"
+              },
+              {
+                "name": "revision",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item",
+                "measure": "max",
+                "field": "revision-no"
+              },
+              {
+                "name": "latestCategory",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item",
+                "measure": "latest",
+                "field": "review-category",
+                "order": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "disciplineText",
+                "expression": "coalesce(row.disciplineName, row['discipline-code'])"
+              },
+              {
+                "name": "status",
+                "expression": "row['workflow-status']",
+                "texts": {
+                  "Planned": {
+                    "fa": "برنامه‌ریزی‌شده",
+                    "en": "Planned"
+                  },
+                  "Submitted": {
+                    "fa": "ارسال‌شده",
+                    "en": "Submitted"
+                  },
+                  "UnderReview": {
+                    "fa": "در حال بازبینی",
+                    "en": "Under Review"
+                  },
+                  "PendingResubmission": {
+                    "fa": "در انتظار ارسال مجدد",
+                    "en": "Pending Resubmission"
+                  },
+                  "Closed": {
+                    "fa": "بسته‌شده",
+                    "en": "Closed"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              },
+              {
+                "name": "overdueText",
+                "expression": "row.overdue ? 'x' : null",
+                "texts": {
+                  "x": {
+                    "fa": "بله",
+                    "en": "Yes"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "documentNumber": "document-number",
+              "description": "document-description",
+              "type": "document-type-code"
+            }
+          }
+        }
+      },
+      "numbering-vdr-rows": {
+        "version": 1,
+        "title": {
+          "fa": "مدارک VDR برای شماره‌گذاری",
+          "en": "VDR items for numbering"
+        },
+        "description": {
+          "fa": "مدارک یافت‌شده",
+          "en": "VDR items found by the search"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.Edit",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "document-number",
+              "document-description",
+              {
+                "name": "vendor",
+                "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "search": [
+              "document-number",
+              "document-description",
+              "vendor.Name"
+            ],
+            "searchParam": "search",
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "vdrItemId": "id",
+              "documentNumber": "document-number",
+              "documentDescription": "document-description"
+            }
+          }
+        }
       }
     }
   }

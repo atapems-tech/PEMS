@@ -164,4 +164,29 @@ public sealed class EngineGapsWave2bTests
         Assert.Equal("lead", ModelFlowActors.Next(vote, [new VoteSlot(1, "each:12", "Comment", "ali", when), new VoteSlot(2, "each:15", "Approve", "reza", when)]));
         Assert.Null(ModelFlowActors.Next(vote, [new VoteSlot(1, "each:12", "Comment", "ali", when), new VoteSlot(2, "each:15", "Pending", null, null)]));
     }
+
+    // ---- wave 2b, Vdr: rowsFrom "with" and file.export "dateSeparator"
+    [Fact]
+    public void Rows_from_may_carry_a_companion_value_per_column()
+    {
+        var rows = new List<Dictionary<string, object?>> { new() { ["id"] = 1, ["a"] = 10, ["b"] = 11, ["aName"] = "x.pdf", ["bName"] = "y.pdf" } };
+        var made = RecordRowsFrom.Apply(rows, J("""{ "columns": [ "a", "b" ], "name": "column", "value": "value", "with": { "fileName": [ "aName", "bName" ] } }"""));
+        Assert.Equal(["x.pdf", "y.pdf"], made.Select(r => (string)r["fileName"]!));
+        Assert.Equal([10, 11], made.Select(r => (int)r["value"]!));
+        var errors = new List<DefinitionFieldError>();
+        RecordRowsFrom.Check(J("""{ "rowsFrom": { "columns": [ "a", "b" ], "with": { "fileName": [ "aName" ] } } }"""), ["a", "b"], errors);
+        Assert.Contains("/rowsFrom/with", errors.Select(e => e.Pointer));
+        errors.Clear();
+        RecordRowsFrom.Check(J("""{ "rowsFrom": { "columns": [ "a", "b" ], "with": { "fileName": [ "aName", "bName" ] } } }"""), ["a", "b"], errors);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public void An_export_may_name_the_character_between_its_file_name_and_date()
+    {
+        var export = new FileExportAction(null!);
+        var ok = export.ValidateParameters(J("""{ "dataSource": "x", "format": "xlsx", "dateSeparator": "_", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }"""));
+        Assert.DoesNotContain(ok, e => e.Pointer == "/dateSeparator");
+        Assert.Contains("/dateSeparator", export.ValidateParameters(J("""{ "dataSource": "x", "format": "xlsx", "dateSeparator": "+", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }""")).Select(e => e.Pointer));
+    }
 }

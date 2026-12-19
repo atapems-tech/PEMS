@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
-public sealed class NumberingPageService(INumberingSchemeService schemes, IVDRService vdr, IVdrDocumentNumberingService vdrNumbers, PEMSDbContext context) : INumberingPageService
+public sealed class NumberingPageService(INumberingSchemeService schemes, IVdrDocumentNumberingService vdrNumbers, PEMSDbContext context) : INumberingPageService
 {
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
 
@@ -27,13 +27,6 @@ public sealed class NumberingPageService(INumberingSchemeService schemes, IVDRSe
     {
         var (number, error) = schemes.Preview(new NumberingSchemeInput(documentType, pattern, padWidth, calendar, resetPeriod, true, false, null), new NumberingContext("PRJ", "MEC"));
         return Task.FromResult(new List<NumberingPreviewRowDto> { new() { DocumentType = documentType, Pattern = pattern, PadWidth = padWidth, Calendar = calendar, ResetPeriod = resetPeriod, Number = number, Error = error } });
-    }
-
-    public async Task<List<VdrNumberSearchRowDto>> VdrSearchAsync(string search)
-    {
-        if (string.IsNullOrWhiteSpace(search)) return [];
-        var found = await vdr.GetPagedAsync(null, null, null, 1, 20, search.Trim());
-        return found.Items.Select(i => new VdrNumberSearchRowDto { VDRItemId = i.VDRItemId, Search = search.Trim(), DocumentNumber = i.DocumentNumber, DocumentDescription = i.DocumentDescription, VendorName = i.VendorName }).ToList();
     }
 
     // The two generators below are the logic of VDRController.GenerateContractorNumber / GenerateVendorNumber (the reference fields that are filled are saved on the vendor, project and item, then the number is built); the VDR conversion (batch 9) removes the controller copy.

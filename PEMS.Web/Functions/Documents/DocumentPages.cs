@@ -138,13 +138,6 @@ public sealed class DocumentPagesFunctions(
     }
 
     // ---------------------------------------------------------------- vendor document register
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrList", "VDR.View")]
-    public async Task<List<VdrListRow>> VdrListAsync(string? projectId = null, string? vendorId = null, string? status = null, string? search = null)
-    {
-        var (items, _) = await vdr.GetAllMatchingAsync(Int(projectId), Int(vendorId), string.IsNullOrWhiteSpace(status) ? null : status, string.IsNullOrWhiteSpace(search) ? null : search, MaxExportRows);
-        return items.Select(i => new VdrListRow(i.VDRItemId, i.DocumentNumber, i.DocumentDescription, i.DocumentTypeCode, i.VendorName, i.ProjectName, i.DisciplineName, i.LatestRevisionNo, i.LatestReviewCategory, Loc("St_", i.WorkflowStatus), i.IsOverdue)).ToList();
-    }
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrDashboard", "VDR.View")]
     public async Task<List<VdrDashboardRow>> VdrDashboardAsync(string? projectId = null)
     {
@@ -159,18 +152,6 @@ public sealed class DocumentPagesFunctions(
         var names = d.TopDelayedVendors.Select(v => v.VendorName).ToList();
         var ids = await context.Vendors.AsNoTracking().Where(x => names.Contains(x.Name)).Select(x => new { x.Name, x.VendorId }).ToListAsync();
         return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrStatuses", "VDR.View")]
-    public Task<List<DocChoice>> VdrStatusesAsync()
-        => Task.FromResult(new[] { "Planned", "Submitted", "UnderReview", "PendingResubmission", "Closed" }.Select(s => new DocChoice(s, Loc("St_", s))).ToList());
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrExport", "VDR.View")]
-    public async Task<DocFileResult> VdrExportAsync(string? projectId = null, string? vendorId = null, string? status = null, string? search = null)
-    {
-        var (items, total) = await vdr.GetAllMatchingAsync(Int(projectId), Int(vendorId), string.IsNullOrWhiteSpace(status) ? null : status, string.IsNullOrWhiteSpace(search) ? null : search, MaxExportRows);
-        if (total > MaxExportRows) return new(false, $"Export limited to {MaxExportRows:N0} rows; the current filter matches {total:N0}. Narrow the filter and try again.", [], "", "");
-        return new(true, null, VdrListExport.Build(items), $"VDR_{DateTime.Now:yyyyMMdd}.xlsx", Xlsx);
     }
 
     // ---------------------------------------------------------------- manufacturer data books
