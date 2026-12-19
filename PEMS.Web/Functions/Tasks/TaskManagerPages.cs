@@ -222,7 +222,7 @@ public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, ICurren
     {
         var d = await DetailAsync(id);
         if (d == null) return [];
-        return d.IsLegacy ? d.AllowedTransitions.Select(o => new TaskChoice(o.Value, TaskManagerUi.LegacyStatus(localizer, o.Value))).ToList()
+        return d.IsLegacy ? d.AllowedTransitions.Select(o => new TaskChoice("to-" + (o.Value == TaskItemStatuses.InProgress ? "in-progress" : o.Value.ToLowerInvariant()), TaskManagerUi.LegacyStatus(localizer, o.Value))).ToList()   // SCRUM-1250: the value is the step of the personal task flow
             : d.AllowedTransitions.Select(o => new TaskChoice((o.StatusId ?? 0).ToString(), TaskManagerUi.Name(o.Name, o.NameFa))).ToList();
     }
 }

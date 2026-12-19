@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record"];   // SCRUM-1304 B8: update-records; B9: clone-record
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record", "resolve-notifications"];   // SCRUM-1304 B8: update-records; B9: clone-record
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
@@ -33,7 +33,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "gate", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title", "types" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -474,6 +474,9 @@ public static class SlugWorkflowShape
                     if (effect["roles"] is null && effect["to"] is null) errors.Add(new(e + "/roles", "required", "Def_Err_Required", "A notify effect names the roles it tells."));
                     RecordNotify.Check(effect, e, errors);   // SCRUM-1250 (wave 2, P21)
                     if (effect["text"] is { } text && !KindChecks.IsText(text)) errors.Add(new(e + "/text", "wrong-type", "Def_Err_Type", "text is a text in fa and en."));
+                    break;
+                case "resolve-notifications":   // SCRUM-1250 (Tasks): marks the notifications linked to the record (these related types) as resolved
+                    if (!RecordNotify.CheckTypes(effect["types"])) errors.Add(new(e + "/types", "required", "Def_Err_Required", "types is a list of 1 to 5 related types of notifications."));
                     break;
                 case "call":
                     if (KindChecks.Str(effect["function"]) is not { } fn || !FunctionName.IsMatch(fn)) errors.Add(new(e + "/function", "required", "Def_Err_Required", "A call effect names the function (lowercase slugs joined by dots, for example shop.close-order)."));

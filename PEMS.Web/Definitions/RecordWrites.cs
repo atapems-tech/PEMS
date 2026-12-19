@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -86,7 +87,8 @@ public static class RecordWrites
             }
             var refused = step switch
             {
-                Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null),   // SCRUM-1250 (E5)
+                Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null,
+                    AsksUserId(parameters) && !string.IsNullOrEmpty(userName) ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct) : null),   // SCRUM-1250 (E5)
                 InitialStatus => SetInitial(flow, type, row) ?? (flow?.Rows is null ? null : await ModelFlowRows.SetInitialAsync(services, db, flow, type, row, userName, ct)),   // SCRUM-1250 (wave 2, P17)
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
@@ -155,9 +157,10 @@ public static class RecordWrites
                 case Update:
                     // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
                     var version = expectedVersion is null ? null : Version(expectedVersion);
-                    refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(Stale)   // SCRUM-1311: no version column, nothing to check against
+                    var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
+                    refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(stale)   // SCRUM-1311: no version column, nothing to check against
                         : await UpdateRowAsync(db, type, id, changes, userName, ct, version) == 0
-                        ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : Stale)
+                        ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : stale)
                         : null;
                     break;
                 case Rollups:
@@ -197,13 +200,13 @@ public static class RecordWrites
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's (SCRUM-1233), then each field's.</summary>
     /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null)
+    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null)
     {
         foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
             if (row.GetValueOrDefault(name) is null or "")
                 row[name] = FieldDefault(EntityJson.Str(v)) is { } others   // SCRUM-1250 (wave 2, Vdr): "$field:a|b", the first of the row's own fields a, b that has a value
                     ? others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""))
-                    : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
+                    : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
@@ -220,6 +223,10 @@ public static class RecordWrites
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
         => (parameters?["defaults"] as JsonObject ?? []).Select(p => p.Value).Concat((type.Defaults ?? []).Select(p => p.Value)).Concat(type.Fields.Select(f => f.Default))
             .Any(v => EntityJson.Str(v) == RecordValues.EmployeeDefault);
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): whether an action default is <c>"$userId"</c>, so the user id is read once, and only then.</summary>
+    public static bool AsksUserId(JsonObject? parameters)
+        => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == RecordValues.UserIdDefault);
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
@@ -532,8 +539,9 @@ public static class RecordWrites
     /// <summary>SCRUM-1302 (A13): the bytes of a row version sent as hex text; null when it is not one.</summary>
     public static byte[]? Version(string? hex)
     {
-        if (string.IsNullOrEmpty(hex) || hex.Length % 2 != 0) return null;
-        try { return Convert.FromHexString(hex); }
+        if (string.IsNullOrEmpty(hex)) return null;
+        if (hex.Length % 2 == 0) { try { return Convert.FromHexString(hex); } catch (FormatException) { } }
+        try { return Convert.FromBase64String(hex); }   // SCRUM-1250 (Tasks): a version a page shows as base64 text
         catch (FormatException) { return null; }
     }
 

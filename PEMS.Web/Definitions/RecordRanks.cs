@@ -457,7 +457,7 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
         if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return NotFound();
         var (id, row) = visible;
         var posted = invocation.Values.GetValueOrDefault(scopeName);
-        var value = string.IsNullOrWhiteSpace(posted) ? null : RecordValues.Convert(scopeField, posted, invocation.UserName);
+        var value = string.IsNullOrWhiteSpace(posted) || posted == "0" ? null : RecordValues.Convert(scopeField, posted, invocation.UserName);
         if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(scopeName, Msg("The value is not valid.", "مقدار معتبر نیست."));
         var moved = new Dictionary<string, object?>(row, StringComparer.Ordinal) { [scopeName] = value };
         var may = await MayRankAsync(db, type, spec, id, invocation.UserName, ct);

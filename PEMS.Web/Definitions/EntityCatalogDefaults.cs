@@ -284,6 +284,8 @@ internal static class EntityCatalogDefaults
         .Add<WorkItemStatusTransition>("WorkItemStatusTransitionId", e => e.Roles(AdminRoles, null))
         .Add<WorkItemType>("WorkItemTypeId", e => e.Roles(AdminRoles, null))
         .Add<WorkItemWatcher>("WorkItemWatcherId", e => e.Roles(AdminRoles, null))
+        .Add<WorkItemComment>("WorkItemCommentId", e => e.Roles(AdminRoles, null))   // SCRUM-1250: the model tasks.comment adopts this table
+        .Add<WorkItemLink>("WorkItemLinkId", e => e.Roles(AdminRoles, null))   // SCRUM-1250: the model tasks.link adopts this table
         .Add<Sprint>("SprintId", e => e.Roles(AdminRoles, null))   // SCRUM-1250: the model tasks.sprint adopts this table
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
         .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))

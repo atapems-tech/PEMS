@@ -178,6 +178,9 @@
           "any": [
             "lead"
           ],
+          "where": {
+            "status": "future"
+          },
           "message": {
             "fa": "شما مجاز به انجام این کار نیستید.",
             "en": "You are not allowed to do this."
@@ -575,7 +578,7 @@
                 "parent": "sprint",
                 "where": {
                   "is-active": true,
-                  "status": "Open"
+                  "status": "open"
                 }
               },
               {
@@ -584,7 +587,7 @@
                 "parent": "sprint",
                 "where": {
                   "is-active": true,
-                  "status": "InProgress"
+                  "status": "in-progress"
                 }
               },
               {
@@ -595,8 +598,8 @@
                   "is-active": true,
                   "status": {
                     "in": [
-                      "Completed",
-                      "Cancelled"
+                      "completed",
+                      "cancelled"
                     ]
                   }
                 }

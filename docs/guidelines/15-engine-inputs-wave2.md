@@ -548,3 +548,13 @@ Where this section and a part above differ, this section is what the engine does
 - **G8** record grid `fields` entries may be `{ "name": "helper", "hidden": true }` (also for any field list read by `EntityJson.Names`): read for lookups, aliases, computed columns and `rowsFrom`, removed from the rows before they are sent.
 
 - **update-records `set` from a posted value (wave 2b, tasks sprints)**: a `set` value of an update-records effect (and of create-record `values`) may be `"param:name"`: the value the step's request posted under `name` (blank = none, a value that does not fit the field refuses). Used by a sprint's completion to move the unfinished tasks to the posted sprint. A flow step reads the row under the row access of the type bound to the user (`from` and grants work for a flow step too).
+
+### Tasks (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/TasksInputsWave2Tests.cs`)
+- Rule `"missing": true` (with `lookups`): the rule holds when a named lookup field has a value but its row is not there (a typo of an id is a refusal, not a database error); the `when` is not read (use `"true"`). Without it a missing row still does not apply the rule.
+- Create gate branch `{ "blank": "field" }` inside `values` / `$or`: holds when the posted value of the field is empty (a record without the scope the other branches name, like a personal task).
+- Step value sources `context:employeeId` and `context:userId` in `action.steps` `values`: the signed-in user's employee id / user id (a key of a `record.save` that is the actor).
+- Membership `exists` with a user word in its `where` (`$userEmployee`, `$userId`, `$userDepartment`) needs no `user` field: the member row is picked by the user's own value (a space whose owner department is the user's).
+- Field default `$userId` (a number or lookup field takes the user id); `access.everyone` may list `delete` (the delete permission is then not asked).
+- `record.update` `version` (the posted name of the row version the page was built on) and `stale` (the refusal text of a changed row); `rank.set-scope` reads a posted `0` as none; `record.bulk` needs no `recordType`.
+- Flow effect `{ "kind": "resolve-notifications", "types": [...] }` and `set-field` value `"param:name"` (the posted value, blank = unchanged); flow `rows` takes `notify` (notify effects after a move) and `resolve` (related types whose notifications are resolved when the move closes the record).
+- Flow container section `rows` (the P17 rows part sits in the flow file as its own section, beside `statuses` and `transitions`).

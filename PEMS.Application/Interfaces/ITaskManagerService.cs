@@ -23,25 +23,4 @@ public interface ITaskManagerService
 
     /// <summary>مسئولان مجاز: وظیفه‌ی شخصی = کارمندان فعال؛ وظیفه‌ی فضا = اعضای فعال همان فضا.</summary>
     Task<AssigneeResolutionDto> GetEligibleAssigneesAsync(int? workSpaceId, TaskActor actor);
-
-    Task<TmResult> CreateAsync(WorkItemCreateInput input, TaskActor actor);
-    Task<TmResult> UpdateAsync(WorkItemUpdateInput input, TaskActor actor);
-    Task<TmResult> AssignAsync(int id, int? assigneeEmployeeId, string? rowVersion, TaskActor actor);
-
-    /// <summary>وظیفه‌ی فضا: statusId؛ وظیفه‌ی شخصی: legacyStatus. گذار باید در طرح وضعیت مجاز باشد.</summary>
-    Task<TmResult> TransitionAsync(int id, int? statusId, string? legacyStatus, string? note, string? rowVersion, TaskActor actor);
-
-    Task<TmResult> SetArchivedAsync(int id, bool archived, TaskActor actor);
-    Task<TmResult> MoveRankAsync(int id, bool up, TaskActor actor);
-    Task<TmResult> ReorderAsync(int workSpaceId, int? sprintId, IReadOnlyList<int> orderedIds, TaskActor actor);
-    Task<TmResult> SetSprintAsync(int id, int? sprintId, TaskActor actor);
-
-    /// <summary>action: assign | status | sprint | archive. هر مورد جداگانه مجوز می‌گیرد.</summary>
-    Task<BulkResultDto> BulkAsync(IReadOnlyList<int> ids, string action, string? value, TaskActor actor);
-
-    Task<TmResult> AddCommentAsync(int id, string body, TaskActor actor);
-    Task<TmResult> DeleteCommentAsync(int commentId, TaskActor actor);
-    Task<TmResult> AddLinkAsync(int sourceId, string linkType, string targetKeyOrId, TaskActor actor);
-    Task<TmResult> RemoveLinkAsync(int linkId, TaskActor actor);
-    Task<TmResult> SetWatchingAsync(int id, bool watch, TaskActor actor);
 }

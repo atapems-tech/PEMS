@@ -118,8 +118,8 @@
               "is-active": true,
               "status": {
                 "notIn": [
-                  "Completed",
-                  "Cancelled"
+                  "completed",
+                  "cancelled"
                 ]
               }
             },

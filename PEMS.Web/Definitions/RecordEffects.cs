@@ -99,6 +99,16 @@ public static class RecordNotify
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
     }
 
+    /// <summary>SCRUM-1250 (Tasks): a list of 1 to 5 related types of notifications.</summary>
+    public static bool CheckTypes(JsonNode? types) => types is JsonArray { Count: > 0 and <= 5 } list && list.All(t => EntityJson.Str(t) is { Length: > 0 and <= 60 });
+
+    /// <summary>SCRUM-1250 (Tasks): marks the notifications of every user that are linked to the record (each related type, its id) as resolved.</summary>
+    internal static async Task ResolveAsync(IServiceProvider services, int id, IEnumerable<string> relatedTypes)
+    {
+        var notifications = services.GetRequiredService<INotificationService>();
+        foreach (var related in relatedTypes) await notifications.ResolveRelatedAsync(null, related, id);
+    }
+
     /// <summary>The users told: the found ones without doubles, without the actor when the effect says so, at most <paramref name="max"/>.</summary>
     public static IReadOnlyList<int> Pick(IEnumerable<(int Id, string? UserName)> users, string? actor, bool exceptActor, int max)
         => users.Where(u => !exceptActor || !string.Equals(u.UserName, actor, StringComparison.OrdinalIgnoreCase)).Select(u => u.Id).Distinct().Take(max).ToList();

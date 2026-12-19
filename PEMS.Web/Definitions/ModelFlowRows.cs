@@ -24,7 +24,7 @@ public sealed record FlowStatusRow(int Id, string? Title, bool Active, IReadOnly
 
 public static class ModelFlowRows
 {
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "scope", "statuses", "transitions", "field", "mirror", "onFinal", "onReopen", "gate" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "scope", "statuses", "transitions", "field", "mirror", "onFinal", "onReopen", "gate", "notify", "resolve" };
     private static readonly HashSet<string> StatusProperties = new(StringComparer.Ordinal) { "model", "match", "title", "active", "order", "initial", "final" };
     private static readonly HashSet<string> TransitionProperties = new(StringComparer.Ordinal) { "model", "match", "from", "to" };
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
@@ -69,6 +69,9 @@ public static class ModelFlowRows
         if (rows["mirror"] is { } mirror && (mirror is not JsonObject mo || mo.Count != 3 || !RecordSql.IsName(EntityJson.Str(mo["field"])) || !RecordSql.IsName(EntityJson.Str(mo["by"]))
             || mo["values"] is not JsonObject { Count: > 0 } mv || mv.Any(e => EntityJson.Str(e.Value) is not { Length: > 0 })))
             Bad("/mirror", "mirror is { field, by, values }: the record's text field, the status row's field and the text for each of its values.");
+        if (rows["notify"] is { } told && (told is not JsonArray { Count: > 0 and <= 5 } toldList || toldList.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "notify")))
+            Bad("/notify", "notify lists notify effects (to, exceptActor, when, title, text, link) told after each step.");
+        if (rows["resolve"] is { } resolve && !RecordNotify.CheckTypes(resolve)) Bad("/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
         foreach (var name in new[] { "onFinal", "onReopen" })
             if (rows[name] is { } list && (list is not JsonArray effects || effects.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "set-field" || !RecordSql.IsName(EntityJson.Str(o["field"]))
                 || o.Any(p => p.Key is not ("kind" or "field" or "value")) || (o["value"] is not null && o["value"] is not JsonValue))))
@@ -224,6 +227,11 @@ public static class ModelFlowRows
             foreach (var (name, value) in changes) row[name] = value;
             if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
             await ModelFlows.WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, null, invocation.UserName, await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct), ct);
+            // SCRUM-1250 (Tasks): the notifications linked to a record that is closed are resolved; the effects of "notify" tell the people the step concerns
+            if (rows["resolve"] is JsonArray && changes.Count > 0 && resolved.Flow.Status(transition.To) is { Final: true } && !(resolved.Flow.Status(current) is { Final: true }))
+                await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
+            foreach (var told in (rows["notify"] as JsonArray ?? []).OfType<JsonObject>())
+                await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct);
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = toId.Value.ToString(CultureInfo.InvariantCulture) });
         }, ct);
     }

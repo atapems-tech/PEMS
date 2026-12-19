@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 //   "everyone": ["read", "create", "edit", "steps"]   (section access.everyone)
 //       the listed verbs need no permission: the model's read, create and edit permissions are none (RecordType, ModelInfo), the derived parts name none, and a step of its flow needs no
 //       m.x.{transition} permission. Everything else still decides: the definition grants (a deny wins), field read/write roles, rowAccess, and in the flow the transition's roles, the
-//       responsible candidates, separation of duties, conditions and guards. Delete is never opened this way.
+//       responsible candidates, separation of duties, conditions and guards. Delete is opened only when listed (SCRUM-1250, Tasks: the gate of the action then decides).
 //   "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]   (section access.derivedOff)
 //       the derived parts (DerivedModelStore) offer none of the listed verbs: no derived delete, export or toggle action (so DELETE /api/m/x/{id} and GET /api/m/x/export are 404), the derived
 //       save and form offer no listed mode (POST or PUT /api/m/x is refused), and the derived list and detail pages show no button for them. Stored definitions are not touched.
@@ -20,8 +20,8 @@ namespace PEMS.Web.Definitions;
 public static class ModelOpenAccess
 {
     public const string Property = "everyone";
-    public const string Read = "read", Create = "create", Edit = "edit", Steps = "steps";
-    public static readonly IReadOnlyList<string> Verbs = [Read, Create, Edit, Steps];
+    public const string Read = "read", Create = "create", Edit = "edit", Steps = "steps", Delete = "delete";
+    public static readonly IReadOnlyList<string> Verbs = [Read, Create, Edit, Steps, Delete];
 
     private static readonly IReadOnlySet<string> None = new HashSet<string>(StringComparer.Ordinal);
 

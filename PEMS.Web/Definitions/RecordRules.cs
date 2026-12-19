@@ -33,6 +33,9 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 
     /// <summary>SCRUM-1250 (wave 2, P13): <c>create</c> or <c>update</c> = the rule is checked only on that kind of save; null = on both.</summary>
     public string? On { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2): <c>"missing": true</c> = the rule holds (refuses) when a lookup field it names holds a value whose row does not exist (the <c>when</c> is not read then).</summary>
+    public bool Missing { get; init; }
 }
 
 public static class RecordRules
@@ -41,7 +44,7 @@ public static class RecordRules
     public const int MaxCounts = 5;
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row"];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups", "on" };
+    private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups", "on", "missing" };
     private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "recordType", "parent", "match", "where" };
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
@@ -50,7 +53,8 @@ public static class RecordRules
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
                     c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
-                  On = EntityJson.Str(r["on"]) is "create" or "update" ? EntityJson.Str(r["on"]) : null }).ToList()
+                  On = EntityJson.Str(r["on"]) is "create" or "update" ? EntityJson.Str(r["on"]) : null,
+                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
             : null;
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
@@ -69,6 +73,7 @@ public static class RecordRules
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
+            if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
             if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\" or \"update\": the kind of save the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
@@ -139,7 +144,13 @@ public static class RecordRules
             if (rule.Settings is { } key && !settings.ContainsKey(key)) continue;
             // SCRUM-1027: a rule whose looked-up row is missing does not apply
             var looked = lookups?.GetValueOrDefault(rule);
-            if (rule.Lookups.Count > 0 && (looked is null || rule.Lookups.Keys.Any(n => !looked.ContainsKey(n)))) continue;
+            if (rule.Missing && rule.Lookups.Count > 0 && looked is not null && rule.Lookups.Keys.All(looked.ContainsKey)) continue;   // SCRUM-1250 (wave 2): every named row is there: nothing is missing
+            if (rule.Lookups.Count > 0 && (looked is null || rule.Lookups.Keys.Any(n => !looked.ContainsKey(n))))
+            {
+                // SCRUM-1250 (wave 2): "missing": a named lookup field holds a value but its row is not there: the rule holds
+                if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(l.Value), CultureInfo.InvariantCulture)))) return rule;
+                continue;
+            }
             var ctx = new ExpressionContext(new Dictionary<string, object?>
             {
                 ["values"] = Shown(values),

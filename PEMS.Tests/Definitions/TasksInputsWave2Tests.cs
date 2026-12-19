@@ -1,0 +1,74 @@
+using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1250 (wave 2, Tasks): the optional inputs the module Tasks needed: a save rule's <c>missing</c>, a create gate's <c>blank</c> branch, the step sources
+/// <c>context:employeeId</c> and <c>context:userId</c>, a membership with a user word in its where, and the rows flow's <c>notify</c> / <c>resolve</c>. Without them everything runs as before.
+/// </summary>
+public sealed class TasksInputsWave2Tests
+{
+    private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> None = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
+    private static readonly IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> NoCounts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
+
+    private static IReadOnlyList<DefinitionFieldError> Steps(JsonObject parameters)
+        => new StepsAction(new ServiceCollection().BuildServiceProvider(), null!).ValidateParameters(parameters);
+
+    [Fact]
+    public void A_rule_with_missing_holds_for_a_lookup_value_whose_row_is_not_there()
+    {
+        var rules = RecordRules.Parse(JsonNode.Parse("""[ { "when": "true", "missing": true, "lookups": { "typeRow": "type" }, "message": { "fa": "نوع", "en": "Type" } } ]"""))!;
+        var looked = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> { [rules[0]] = new Dictionary<string, IReadOnlyDictionary<string, object?>>() };
+        // a value without a row refuses; no value and a found row do not
+        Assert.Same(rules[0], RecordRules.Broken(rules, new Dictionary<string, object?> { ["type"] = 99 }, None, NoCounts, DateTime.Today, looked));
+        Assert.Null(RecordRules.Broken(rules, new Dictionary<string, object?> { ["type"] = null }, None, NoCounts, DateTime.Today, looked));
+        var found = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>
+            { [rules[0]] = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["typeRow"] = new Dictionary<string, object?> { ["name"] = "Task" } } };
+        Assert.Null(RecordRules.Broken(rules, new Dictionary<string, object?> { ["type"] = 4 }, None, NoCounts, DateTime.Today, found));
+        // a rule without missing keeps today's meaning: a missing row does not apply it
+        var plain = RecordRules.Parse(JsonNode.Parse("""[ { "when": "true", "lookups": { "typeRow": "type" }, "message": { "fa": "نوع", "en": "Type" } } ]"""))!;
+        Assert.Null(RecordRules.Broken(plain, new Dictionary<string, object?> { ["type"] = 99 }, None, NoCounts, DateTime.Today, new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> { [plain[0]] = new Dictionary<string, IReadOnlyDictionary<string, object?>>() }));
+    }
+
+    [Fact]
+    public void A_step_value_may_be_the_employee_or_the_user_id_of_the_actor()
+    {
+        var steps = JsonNode.Parse("""
+            { "steps": [ { "handler": "record.save", "parameters": { "recordType": "x.y", "map": { "a": "a" } }, "values": { "employeeId": "context:employeeId", "userId": "context:userId" } } ] }
+            """)!.AsObject();
+        Assert.DoesNotContain(Steps(steps), e => e.Pointer.Contains("/values/"));
+        var wrong = JsonNode.Parse("""{ "steps": [ { "handler": "record.save", "parameters": { "recordType": "x.y" }, "values": { "a": "context:roles" } } ] }""")!.AsObject();
+        Assert.Contains(Steps(wrong), e => e.Pointer.EndsWith("/values/a", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_membership_may_name_a_user_word_in_its_where_instead_of_a_user_field()
+    {
+        var type = ModelRecords.Parse("wq", "item", """{ "fields": [ { "slug": "work-space", "type": "number", "title": { "fa": "فضا", "en": "Space" } } ] }""");
+        var errors = new List<DefinitionFieldError>();
+        RecordRowAccess.ValidateWhere(JsonNode.Parse("""{ "exists": { "entity": "WorkSpace", "match": { "WorkSpaceId": "work-space" }, "where": { "OwnerDepartmentId": "$userDepartment" } } }"""), type, "/w", errors);
+        Assert.Empty(errors);
+        // neither a user field nor a user word: refused as before
+        RecordRowAccess.ValidateWhere(JsonNode.Parse("""{ "exists": { "entity": "WorkSpace", "match": { "WorkSpaceId": "work-space" }, "where": { "IsActive": true } } }"""), type, "/w", errors);
+        Assert.Contains(errors, e => e.Pointer.EndsWith("/user", StringComparison.Ordinal));
+        var sql = RecordRowAccess.ExistsCondition(type, JsonNode.Parse("""{ "entity": "WorkSpace", "match": { "WorkSpaceId": "work-space" }, "where": { "OwnerDepartmentId": "$userDepartment" } }""")!.AsObject(), "ann", v => "@p", null);
+        Assert.Equal("1 = 0", sql);   // not bound to the entity here: fails closed, never an error
+    }
+
+    [Fact]
+    public void A_create_gate_may_let_a_post_without_the_scope_through_with_a_blank_branch()
+    {
+        var type = ModelRecords.Parse("wq", "item", """
+            { "fields": [ { "slug": "work-space", "type": "number", "title": { "fa": "فضا", "en": "Space" } } ],
+              "access": { "gates": { "create": { "permission": "Task.Create", "values": { "$or": [
+                  { "exists": { "model": "wq.member", "match": { "work-space": "work-space" }, "employee": "employee" } }, { "blank": "work-space" } ] } } } } }
+            """);
+        var parameters = new List<object?>();
+        string P(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1); }
+        // no bound permission here: the gate stays closed whatever the branches say (the blank branch never opens a gate by itself)
+        Assert.Equal("1 = 0", RecordGates.ValuesSql(type, "create", new Dictionary<string, object?>(), "ann", P));
+    }
+}

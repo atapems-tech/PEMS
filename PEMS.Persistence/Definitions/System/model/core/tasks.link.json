@@ -1,0 +1,419 @@
+{
+  "kind": "model",
+  "key": "tasks.link",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند وظیفه",
+    "en": "Task link"
+  },
+  "description": {
+    "fa": "پیوند نوع‌دار بین دو وظیفه روی جدول WorkItemLinks؛ از هر دو سمت دیده و با حق ویرایش یکی از دو سمت حذف می‌شود.",
+    "en": "A typed link between two tasks on the WorkItemLinks table; seen from both sides and removed by whoever may edit either side."
+  },
+  "payload": {
+    "model": {
+      "module": "tasks",
+      "slug": "link"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkItemLink",
+        "columns": {
+          "source": "SourceTaskItemId",
+          "link-type": "LinkType",
+          "target": "TargetTaskItemId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "source",
+        "type": "lookup",
+        "title": {
+          "fa": "وظیفه‌ی مبدأ",
+          "en": "Source task"
+        },
+        "target": "tasks.item",
+        "required": true
+      },
+      {
+        "slug": "link-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع پیوند",
+          "en": "Link type"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "target",
+        "type": "lookup",
+        "title": {
+          "fa": "وظیفه‌ی مقصد",
+          "en": "Target task"
+        },
+        "target": "tasks.item",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Task.View",
+            "from": "source"
+          },
+          {
+            "permission": "Task.View",
+            "from": "target"
+          }
+        ]
+      },
+      "gates": {
+        "add": {
+          "permission": "Task.Edit",
+          "values": {
+            "$or": [
+              {
+                "exists": {
+                  "model": "tasks.item",
+                  "match": {
+                    "id": "source"
+                  },
+                  "employee": "assigned-to",
+                  "where": {
+                    "is-active": true
+                  }
+                }
+              },
+              {
+                "exists": {
+                  "model": "tasks.item",
+                  "match": {
+                    "id": "source"
+                  },
+                  "employee": "reporter",
+                  "where": {
+                    "is-active": true
+                  }
+                }
+              },
+              {
+                "exists": {
+                  "model": "tasks.item",
+                  "match": {
+                    "id": "source"
+                  },
+                  "userId": "assigned-by-user",
+                  "where": {
+                    "is-active": true
+                  }
+                }
+              }
+            ]
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "remove": {
+          "anyOf": [
+            {
+              "on": "source",
+              "gate": "edit"
+            },
+            {
+              "on": "target",
+              "gate": "edit"
+            }
+          ],
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "forms": {
+      "tm-add-link": {
+        "version": 1,
+        "title": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "description": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "payload": {
+          "id": "tm-add-link",
+          "title": {
+            "en": "Add a link",
+            "fa": "افزودن پیوند"
+          },
+          "submitLabel": {
+            "en": "Add a link",
+            "fa": "افزودن پیوند"
+          },
+          "actionKey": "tm-add-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "linkType",
+              "label": {
+                "en": "Link type",
+                "fa": "نوع پیوند"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Blocks",
+                  "label": {
+                    "en": "blocks",
+                    "fa": "مانع است برای"
+                  }
+                },
+                {
+                  "value": "RelatesTo",
+                  "label": {
+                    "en": "relates to",
+                    "fa": "مرتبط با"
+                  }
+                },
+                {
+                  "value": "Duplicates",
+                  "label": {
+                    "en": "duplicates",
+                    "fa": "تکرار"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "target",
+              "label": {
+                "en": "Target (key or #id)",
+                "fa": "مقصد (کلید یا #شناسه)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 30
+            }
+          ]
+        }
+      },
+      "tm-remove-link": {
+        "version": 1,
+        "title": {
+          "en": "Remove the link",
+          "fa": "حذف پیوند"
+        },
+        "description": {
+          "en": "Remove the link",
+          "fa": "حذف پیوند"
+        },
+        "payload": {
+          "id": "tm-remove-link",
+          "title": {
+            "en": "Remove the link",
+            "fa": "حذف پیوند"
+          },
+          "submitLabel": {
+            "en": "Remove the link",
+            "fa": "حذف پیوند"
+          },
+          "actionKey": "tm-remove-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "linkId",
+              "label": {
+                "en": "Link id",
+                "fa": "شناسه پیوند"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "tm-add-link": {
+        "version": 1,
+        "title": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "description": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "tasks.item"
+                }
+              },
+              {
+                "as": "other",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "match": {
+                    "item-key": "target"
+                  },
+                  "missing": {
+                    "fa": "وظیفه‌ی مقصد یافت نشد.",
+                    "en": "Target task not found."
+                  }
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "tasks.link",
+                  "gate": "add",
+                  "map": {
+                    "sourceId": "source",
+                    "linkType": "link-type",
+                    "targetId": "target"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.linkType != 'Blocks' and values.linkType != 'RelatesTo' and values.linkType != 'Duplicates'",
+                      "message": {
+                        "fa": "نوع پیوند نامعتبر است.",
+                        "en": "Invalid link type."
+                      }
+                    },
+                    {
+                      "when": "values.sourceId == values.targetId",
+                      "message": {
+                        "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.",
+                        "en": "A task cannot link to itself."
+                      }
+                    }
+                  ],
+                  "unique": [
+                    {
+                      "fields": [
+                        "source",
+                        "link-type",
+                        "target"
+                      ],
+                      "message": {
+                        "fa": "این پیوند از قبل وجود دارد.",
+                        "en": "This link already exists."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "sourceId": "field:id",
+                  "targetId": "step:other.id",
+                  "linkType": "field:linkType",
+                  "id": "literal:"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-remove-link": {
+        "version": 1,
+        "title": {
+          "en": "Remove a link",
+          "fa": "حذف پیوند"
+        },
+        "description": {
+          "en": "Remove a link",
+          "fa": "حذف پیوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "tasks.link",
+                  "gate": "remove"
+                },
+                "values": {
+                  "id": "field:linkId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

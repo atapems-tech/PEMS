@@ -1067,7 +1067,7 @@ public static class RecordSchemaApplier
             var steps = new List<JsonObject> { root };
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)
-                if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal))
+                if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)   // SCRUM-1250: record.bulk names no record type of its own
                 {
                     problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
                     if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable) problems.Add($"action {d.Key}: {notApplicable}");   // SCRUM-1250 (P2)

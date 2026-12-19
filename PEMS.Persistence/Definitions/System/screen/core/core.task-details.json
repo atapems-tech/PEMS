@@ -759,83 +759,6 @@
       }
     },
     "forms": {
-      "tm-add-link": {
-        "version": 1,
-        "title": {
-          "en": "Add a link",
-          "fa": "افزودن پیوند"
-        },
-        "description": {
-          "en": "Add a link",
-          "fa": "افزودن پیوند"
-        },
-        "payload": {
-          "id": "tm-add-link",
-          "title": {
-            "en": "Add a link",
-            "fa": "افزودن پیوند"
-          },
-          "submitLabel": {
-            "en": "Add a link",
-            "fa": "افزودن پیوند"
-          },
-          "actionKey": "tm-add-link",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "linkType",
-              "label": {
-                "en": "Link type",
-                "fa": "نوع پیوند"
-              },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "Blocks",
-                  "label": {
-                    "en": "blocks",
-                    "fa": "مانع است برای"
-                  }
-                },
-                {
-                  "value": "RelatesTo",
-                  "label": {
-                    "en": "relates to",
-                    "fa": "مرتبط با"
-                  }
-                },
-                {
-                  "value": "Duplicates",
-                  "label": {
-                    "en": "duplicates",
-                    "fa": "تکرار"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "target",
-              "label": {
-                "en": "Target (key or #id)",
-                "fa": "مقصد (کلید یا #شناسه)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 30
-            }
-          ]
-        }
-      },
       "tm-archive": {
         "version": 1,
         "title": {
@@ -936,52 +859,6 @@
           ]
         }
       },
-      "tm-comment": {
-        "version": 1,
-        "title": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "description": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "payload": {
-          "id": "tm-comment",
-          "title": {
-            "en": "Add a comment",
-            "fa": "افزودن نظر"
-          },
-          "submitLabel": {
-            "en": "Add a comment",
-            "fa": "افزودن نظر"
-          },
-          "actionKey": "tm-comment",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "body",
-              "label": {
-                "en": "Comment",
-                "fa": "نظر"
-              },
-              "kind": "textarea",
-              "required": true,
-              "maxLength": 5000,
-              "span": 2
-            }
-          ]
-        }
-      },
       "tm-create-subtask": {
         "version": 1,
         "title": {
@@ -1050,94 +927,6 @@
               "required": true,
               "maxLength": 300,
               "span": 2
-            }
-          ]
-        }
-      },
-      "tm-delete-comment": {
-        "version": 1,
-        "title": {
-          "en": "Delete the comment",
-          "fa": "حذف نظر"
-        },
-        "description": {
-          "en": "Delete the comment",
-          "fa": "حذف نظر"
-        },
-        "payload": {
-          "id": "tm-delete-comment",
-          "title": {
-            "en": "Delete the comment",
-            "fa": "حذف نظر"
-          },
-          "submitLabel": {
-            "en": "Delete the comment",
-            "fa": "حذف نظر"
-          },
-          "actionKey": "tm-delete-comment",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "commentId",
-              "label": {
-                "en": "Comment id",
-                "fa": "شناسه نظر"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "tm-remove-link": {
-        "version": 1,
-        "title": {
-          "en": "Remove the link",
-          "fa": "حذف پیوند"
-        },
-        "description": {
-          "en": "Remove the link",
-          "fa": "حذف پیوند"
-        },
-        "payload": {
-          "id": "tm-remove-link",
-          "title": {
-            "en": "Remove the link",
-            "fa": "حذف پیوند"
-          },
-          "submitLabel": {
-            "en": "Remove the link",
-            "fa": "حذف پیوند"
-          },
-          "actionKey": "tm-remove-link",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "linkId",
-              "label": {
-                "en": "Link id",
-                "fa": "شناسه پیوند"
-              },
-              "kind": "number",
-              "required": true
             }
           ]
         }
@@ -1288,50 +1077,6 @@
                 "fa": "سررسید"
               },
               "kind": "date"
-            }
-          ]
-        }
-      },
-      "tm-watch": {
-        "version": 1,
-        "title": {
-          "en": "Watch or stop watching",
-          "fa": "پیگیری یا توقف پیگیری"
-        },
-        "description": {
-          "en": "Watch or stop watching",
-          "fa": "پیگیری یا توقف پیگیری"
-        },
-        "payload": {
-          "id": "tm-watch",
-          "title": {
-            "en": "Watch or stop watching",
-            "fa": "پیگیری یا توقف پیگیری"
-          },
-          "submitLabel": {
-            "en": "Watch or stop watching",
-            "fa": "پیگیری یا توقف پیگیری"
-          },
-          "actionKey": "tm-watch",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "watch",
-              "label": {
-                "en": "Watch (true) or stop (false)",
-                "fa": "پیگیری (true) یا توقف (false)"
-              },
-              "kind": "text",
-              "required": true
             }
           ]
         }
@@ -1498,36 +1243,6 @@
       }
     },
     "actions": {
-      "tm-add-link": {
-        "version": 1,
-        "title": {
-          "en": "Add a link",
-          "fa": "افزودن پیوند"
-        },
-        "description": {
-          "en": "Add a link",
-          "fa": "افزودن پیوند"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "AddLink",
-            "args": {
-              "id": "field:id",
-              "linkType": "field:linkType",
-              "target": "field:target"
-            }
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
-      },
       "tm-archive": {
         "version": 1,
         "title": {
@@ -1540,14 +1255,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Archive",
-            "args": {
-              "id": "field:id",
-              "archived": "field:archived"
-            }
+            "steps": [
+              {
+                "handler": "record.toggle",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "gate": "archive"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The change was saved.",
@@ -1569,48 +1290,77 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Assign",
-            "args": {
-              "id": "field:id",
-              "assigneeEmployeeId": "field:assigneeEmployeeId",
-              "rowVersion": "field:rowVersion"
-            }
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "gate": "assign",
+                  "map": {
+                    "assigneeEmployeeId": "assigned-to"
+                  },
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
+                    "en": "Someone else changed this task. Reload and try again."
+                  },
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "assigned-to"
+                        }
+                      ],
+                      "exceptActor": true,
+                      "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']",
+                      "title": {
+                        "fa": "وظیفه‌ای به شما محول شد",
+                        "en": "A task was assigned to you"
+                      },
+                      "text": {
+                        "fa": "{title}",
+                        "en": "{title}"
+                      },
+                      "link": "/Task/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "assigneeEmployeeId": "field:assigneeEmployeeId"
+                }
+              },
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.watcher",
+                  "gate": "watch",
+                  "key": [
+                    "item",
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "itemId": "item",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "itemId": "field:id",
+                  "employeeId": "field:assigneeEmployeeId",
+                  "id": "literal:"
+                },
+                "when": "not isEmpty(values.assigneeEmployeeId)"
+              }
+            ]
           },
           "success": {
             "en": "The change was saved.",
             "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
-      },
-      "tm-comment": {
-        "version": 1,
-        "title": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "description": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "Comment",
-            "args": {
-              "id": "field:id",
-              "body": "field:body"
-            }
-          },
-          "success": {
-            "en": "The comment was added.",
-            "fa": "نظر افزوده شد."
           },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true
@@ -1628,79 +1378,132 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "CreateItem",
-            "args": {
-              "workSpaceId": "field:workSpaceId",
-              "parentId": "field:parentId",
-              "typeId": "field:typeId",
-              "sprintId": "field:sprintId",
-              "title": "field:title"
-            }
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "gate": "create",
+                  "map": {
+                    "workSpaceId": "work-space",
+                    "title": "title",
+                    "description": "description",
+                    "typeId": "type",
+                    "priority": "priority",
+                    "assigneeEmployeeId": "assigned-to",
+                    "dueDate": "due-date",
+                    "startDate": "start-date",
+                    "parentId": "parent",
+                    "sprintId": "sprint",
+                    "storyPoints": "story-points"
+                  },
+                  "defaults": {
+                    "reporter": "$employee",
+                    "assigned-by-user": "$userId",
+                    "assigned-by-name": "$user"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.title))",
+                      "message": {
+                        "fa": "عنوان الزامی است.",
+                        "en": "Title is required."
+                      }
+                    }
+                  ],
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "assigned-to"
+                        }
+                      ],
+                      "exceptActor": true,
+                      "when": "values['assigned-to'] != null",
+                      "title": {
+                        "fa": "وظیفه‌ی جدید به شما محول شد",
+                        "en": "A task was assigned to you"
+                      },
+                      "text": {
+                        "fa": "{title}",
+                        "en": "{title}"
+                      },
+                      "link": "/Task/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              },
+              {
+                "handler": "record.number",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "into": [
+                    "item-key"
+                  ],
+                  "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"
+                },
+                "values": {
+                  "id": "step:item.id"
+                },
+                "when": "not isEmpty(values.workSpaceId)"
+              },
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.watcher",
+                  "gate": "watch",
+                  "key": [
+                    "item",
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "itemId": "item",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "itemId": "step:item.id",
+                  "id": "literal:",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.watcher",
+                  "gate": "watch",
+                  "key": [
+                    "item",
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "itemId": "item",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "itemId": "step:item.id",
+                  "id": "literal:",
+                  "employeeId": "field:assigneeEmployeeId"
+                },
+                "when": "not isEmpty(values.assigneeEmployeeId)"
+              }
+            ]
           },
           "success": {
             "en": "The task was created.",
             "fa": "وظیفه ایجاد شد."
           },
           "redirect": "/p/task-details?id={parentId}"
-        }
-      },
-      "tm-delete-comment": {
-        "version": 1,
-        "title": {
-          "en": "Delete a comment",
-          "fa": "حذف نظر"
-        },
-        "description": {
-          "en": "Delete a comment",
-          "fa": "حذف نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "DeleteComment",
-            "args": {
-              "commentId": "field:commentId"
-            }
-          },
-          "success": {
-            "en": "The comment was deleted.",
-            "fa": "نظر حذف شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
-      },
-      "tm-remove-link": {
-        "version": 1,
-        "title": {
-          "en": "Remove a link",
-          "fa": "حذف پیوند"
-        },
-        "description": {
-          "en": "Remove a link",
-          "fa": "حذف پیوند"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "RemoveLink",
-            "args": {
-              "linkId": "field:linkId"
-            }
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
         }
       },
       "tm-update-item": {
@@ -1715,57 +1518,50 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "UpdateItem",
-            "args": {
-              "id": "field:id",
-              "title": "field:title",
-              "description": "field:description",
-              "typeId": "field:typeId",
-              "priority": "field:priority",
-              "dueDate": "field:dueDate",
-              "startDate": "field:startDate",
-              "parentId": "field:parentId",
-              "storyPoints": "field:storyPoints",
-              "rowVersion": "field:rowVersion"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "gate": "edit",
+                  "map": {
+                    "title": "title",
+                    "description": "description",
+                    "typeId": "type",
+                    "priority": "priority",
+                    "dueDate": "due-date",
+                    "startDate": "start-date",
+                    "parentId": "parent",
+                    "storyPoints": "story-points"
+                  },
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
+                    "en": "Someone else changed this task. Reload and try again."
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.title))",
+                      "message": {
+                        "fa": "عنوان الزامی است.",
+                        "en": "Title is required."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The change was saved.",
             "fa": "تغییر ذخیره شد."
           },
           "redirect": "/p/task-details?id={id}"
-        }
-      },
-      "tm-watch": {
-        "version": 1,
-        "title": {
-          "en": "Watch or unwatch a task",
-          "fa": "دنبال‌کردن وظیفه"
-        },
-        "description": {
-          "en": "Watch or unwatch a task",
-          "fa": "دنبال‌کردن وظیفه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "Watch",
-            "args": {
-              "id": "field:id",
-              "watch": "field:watch"
-            }
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
         }
       }
     }

@@ -1,0 +1,311 @@
+{
+  "kind": "flow",
+  "key": "tasks.item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی وظیفه",
+    "en": "Task lifecycle"
+  },
+  "description": {
+    "fa": "وضعیت‌ها و گذارهای وظیفه‌ی یک فضا ردیف‌های همان فضا هستند؛ وظیفه‌ی شخصی (بدون فضا) باز، در حال انجام، تکمیل‌شده یا لغوشده است.",
+    "en": "The statuses and transitions of a task of a space are the rows of that space; a personal task (no space) is open, in progress, completed or cancelled."
+  },
+  "payload": {
+    "flow": {
+      "slug": "item",
+      "model": "item",
+      "origin": {
+        "kind": "workflow",
+        "key": "tasks.item",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "rows": {
+      "scope": "work-space",
+      "statuses": {
+        "model": "tasks.status",
+        "match": {
+          "work-space": "work-space"
+        },
+        "title": "name",
+        "active": "is-active",
+        "order": "sort-order",
+        "initial": {
+          "category": "ToDo"
+        },
+        "final": {
+          "category": "Done"
+        }
+      },
+      "transitions": {
+        "model": "tasks.transition",
+        "match": {
+          "work-space": "work-space"
+        },
+        "from": "from-status",
+        "to": "to-status"
+      },
+      "field": "work-item-status",
+      "mirror": {
+        "field": "status",
+        "by": "category",
+        "values": {
+          "ToDo": "open",
+          "InProgress": "in-progress",
+          "Done": "completed"
+        }
+      },
+      "onFinal": [
+        {
+          "kind": "set-field",
+          "field": "completed-date",
+          "value": "now"
+        }
+      ],
+      "onReopen": [
+        {
+          "kind": "set-field",
+          "field": "completed-date",
+          "value": null
+        }
+      ],
+      "gate": "transition",
+      "resolve": [
+        "TaskItem",
+        "model:tasks.item"
+      ],
+      "notify": [
+        {
+          "kind": "notify",
+          "to": [
+            {
+              "employee": "reporter"
+            }
+          ],
+          "exceptActor": true,
+          "title": {
+            "fa": "وضعیت وظیفه تغییر کرد",
+            "en": "Task status changed"
+          },
+          "text": {
+            "fa": "{title}",
+            "en": "{title}"
+          },
+          "link": "/Task/Details/{id}"
+        }
+      ]
+    },
+    "statuses": [
+      {
+        "slug": "open",
+        "title": {
+          "fa": "باز",
+          "en": "Open"
+        },
+        "initial": true
+      },
+      {
+        "slug": "in-progress",
+        "title": {
+          "fa": "در حال انجام",
+          "en": "In progress"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "to-open",
+        "title": {
+          "fa": "بازگشایی",
+          "en": "Reopen"
+        },
+        "from": [
+          "in-progress",
+          "completed",
+          "cancelled"
+        ],
+        "to": "open",
+        "gate": "transition",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": null
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "reporter"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "وضعیت وظیفه تغییر کرد",
+              "en": "Task status changed"
+            },
+            "text": {
+              "fa": "{title}",
+              "en": "{title}"
+            },
+            "link": "/Task/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "to-in-progress",
+        "title": {
+          "fa": "شروع کار",
+          "en": "In progress"
+        },
+        "from": [
+          "open"
+        ],
+        "to": "in-progress",
+        "gate": "transition",
+        "effects": [
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "reporter"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "وضعیت وظیفه تغییر کرد",
+              "en": "Task status changed"
+            },
+            "text": {
+              "fa": "{title}",
+              "en": "{title}"
+            },
+            "link": "/Task/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "to-completed",
+        "title": {
+          "fa": "تکمیل",
+          "en": "Complete"
+        },
+        "from": [
+          "open",
+          "in-progress"
+        ],
+        "to": "completed",
+        "gate": "transition",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "completion-note",
+            "value": "param:comment"
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "TaskItem",
+              "model:tasks.item"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "reporter"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "وضعیت وظیفه تغییر کرد",
+              "en": "Task status changed"
+            },
+            "text": {
+              "fa": "{title}",
+              "en": "{title}"
+            },
+            "link": "/Task/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "to-cancelled",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "open",
+          "in-progress"
+        ],
+        "to": "cancelled",
+        "gate": "transition",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "completion-note",
+            "value": "param:comment"
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "TaskItem",
+              "model:tasks.item"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "reporter"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "وضعیت وظیفه تغییر کرد",
+              "en": "Task status changed"
+            },
+            "text": {
+              "fa": "{title}",
+              "en": "{title}"
+            },
+            "link": "/Task/Details/{id}"
+          }
+        ]
+      }
+    ]
+  }
+}

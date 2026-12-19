@@ -129,6 +129,9 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the copy's lookup back to this record (a lookup of the model to itself); null for none.</summary>
     public string? Link { get; init; }
 
+    /// <summary>SCRUM-1250 (Tasks): resolve-notifications, the related types of the notifications marked as resolved.</summary>
+    public IReadOnlyList<string> Types { get; init; } = [];
+
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the child models copied under the copy, each with its lookup to this model.</summary>
     public IReadOnlyList<(string Model, string Parent)> Children { get; init; } = [];
 }
@@ -227,7 +230,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 {
                     Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
-                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]),
+                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]),
                     Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
                         .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "")).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
@@ -772,6 +775,12 @@ public static class ModelFlows
                 // a field of the model (never the status, which is the transition's); "now" for a date, "user" for a user field; no value clears it
                 if (type.Field(effect.Field) is not { } field || field.Name == statusField.Name || field.Rollup is not null) return NotSetUp();
                 var text = effect.Value is null ? null : KindChecks.Str(effect.Value) ?? effect.Value.ToJsonString();
+                if (text is { } posted && posted.StartsWith("param:", StringComparison.Ordinal))   // SCRUM-1250 (Tasks): the value the step's request posted under that name; blank leaves the field as it is
+                {
+                    text = invocation.Values.GetValueOrDefault(posted[6..]);
+                    if (string.IsNullOrWhiteSpace(text)) return null;
+                    text = text.Trim();
+                }
                 // SCRUM-1250 (E5): "employee" for a number or lookup field is the actor's employee id (none clears it, as the old services stored a missing actor)
                 if (text == ActorEmployee && field.Type is "number" or "lookup")
                     text = (await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct))?.ToString(CultureInfo.InvariantCulture);
@@ -795,6 +804,9 @@ public static class ModelFlows
                 return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct);
             case "clone-record":
                 return await CloneRecordAsync(services, db, type, id, row, effect, invocation, ct);
+            case "resolve-notifications":
+                await RecordNotify.ResolveAsync(services, id, effect.Types);
+                return null;
             case "notify":
                 await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
                 return null;
@@ -1068,7 +1080,10 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     {
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
             return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the action runs.")];
-        return EntityJson.CheckDeny(parameters?["deny"]);   // SCRUM-1250 (E4)
+        var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();   // SCRUM-1250 (E4)
+        if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.Add(new("/version", "wrong-type", "Def_Err_Type", "version is the name of the posted row version."));
+        if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
+        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -1081,6 +1096,17 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
         if (type is not { IsModel: true }) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        // SCRUM-1250 (Tasks): "version" = the posted name of the row version the page was built on, "stale" = the refusal text; a changed row is refused before the move
+        if (EntityJson.Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
+        {
+            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RecordWrites.Stale;
+            var column = ModelViews.VersionColumnOf(type);
+            var bytes = RecordWrites.Version(postedVersion);
+            var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            if (bytes is null || column is null
+                || Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {column} = @p1;", [id, bytes], ct), CultureInfo.InvariantCulture) == 0)
+                return ActionOutcome.Refused(stale);
+        }
         return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct, invocation.Parameters?["deny"]);
     }
 }

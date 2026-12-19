@@ -16,39 +16,6 @@ namespace PEMS.Web.Functions.Tasks;
 /// <summary>One row of the two task lists; the status step is offered only when <c>CanMove</c>.</summary>
 public sealed record TaskListRow(int Id, string? Key, string Title, string? Description, string? AssignedTo, DateTime? Due, string Priority, string PriorityCode, string Status, string StatusCode, bool Overdue, string? Related, bool CanMove, string? CompletionNote);
 
-/// <summary>The create and status commands over the task manager (same service, same messages).</summary>
-public sealed class TaskItemCommands(ITaskManagerService manager, ICurrentUserService currentUser, IStringLocalizer<SharedResource> localizer)
-{
-    public static TaskItemCommands Of(IServiceProvider services)
-        => new(services.GetRequiredService<ITaskManagerService>(), services.GetRequiredService<ICurrentUserService>(), services.GetRequiredService<IStringLocalizer<SharedResource>>());
-
-    private Task<TaskActor> ActorAsync() => manager.ResolveActorAsync(currentUser.UserId, currentUser.Roles, currentUser.FullName);
-
-    private NamedFunctionResult Error(string key) { var text = localizer[key].Value; return NamedFunctionResult.Refused(text, text); }
-
-    public async Task<NamedFunctionResult> CreateAsync(string? title, string? description = null, int? assignedToEmployeeId = null, DateTime? dueDate = null, string? priority = null)
-    {
-        var result = await manager.CreateAsync(new WorkItemCreateInput
-        {
-            Title = title ?? "",
-            Description = description,
-            AssigneeEmployeeId = assignedToEmployeeId,
-            DueDate = dueDate,
-            Priority = string.IsNullOrWhiteSpace(priority) ? null : priority
-        }, await ActorAsync());
-        return result.Success ? NamedFunctionResult.Done : Error(result.ErrorKey!);
-    }
-
-    /// <summary>The status step; a task the user may not touch is refused (the task manager decides per object), a missing one a message.</summary>
-    public async Task<NamedFunctionResult> UpdateStatusAsync(int taskItemId, string? status, string? completionNote = null, string? rowVersion = null)
-    {
-        var result = await manager.TransitionAsync(taskItemId, null, status ?? "", completionNote, rowVersion, await ActorAsync());
-        if (result.Success) return NamedFunctionResult.Done;
-        if (result.ErrorKey == "Tm_Err_NotAuthorized") throw new UnauthorizedAccessException();
-        return Error(result.ErrorKey!);
-    }
-}
-
 public static class TaskPageReads
 {
     private const int Take = 500;
@@ -78,25 +45,6 @@ public static class TaskPageReads
     }
 
     internal static (IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total) Answer(object list) { var rows = NamedRows.Rows(list); return (rows, rows.Count); }
-}
-
-/// <summary>A new personal task (old TaskItem.Create).</summary>
-public sealed class CreateTaskAction : NamedCommand
-{
-    public override string Name => "tasks.create-task";
-    protected override string? Right => "Task.Create";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => TaskItemCommands.Of(call.Services).CreateAsync(Texts(call).GetValueOrDefault("title"), Texts(call).GetValueOrDefault("description"), NamedArgs.Value<int?>(Texts(call), "assignedToEmployeeId"),
-            NamedArgs.Value<DateTime?>(Texts(call), "dueDate"), Texts(call).GetValueOrDefault("priority"));
-}
-
-/// <summary>The status step of a task (old TaskItem.UpdateStatus).</summary>
-public sealed class UpdateTaskStatusAction : NamedCommand
-{
-    public override string Name => "tasks.update-task-status";
-    protected override string? Right => "Task.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => TaskItemCommands.Of(call.Services).UpdateStatusAsync(NamedArgs.Value<int>(Texts(call), "taskItemId"), Texts(call).GetValueOrDefault("status"), Texts(call).GetValueOrDefault("completionNote"), Texts(call).GetValueOrDefault("rowVersion"));
 }
 
 /// <summary>The tasks assigned to me (old TaskPage.ActionItems).</summary>

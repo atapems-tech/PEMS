@@ -24,6 +24,21 @@ public class TaskManagerViewRenderTests
 
     private sealed record World(PEMSDbContext Ctx, int SpaceId, int ItemId, int PersonalId, int LegacyId);
 
+    private static async Task<int> AddItemAsync(PEMSDbContext ctx, int? spaceId, string title, int actorUser, int actorEmployee, int? assignee = null, int? sprint = null, string? description = null, DateTime? due = null)
+    {
+        var n = await ctx.TaskItems.CountAsync() + 1;
+        var item = new TaskItem { Title = title, Description = description, Priority = "Normal", Status = TaskItemStatuses.Open, IsActive = true, CreatedDate = DateTime.Now, DueDate = due, WorkSpaceId = spaceId, SprintId = sprint, AssignedToEmployeeId = assignee, ReporterEmployeeId = actorEmployee, AssignedByApplicationUserId = actorUser };
+        if (spaceId != null)
+        {
+            item.WorkItemTypeId = (await ctx.WorkItemTypes.Where(t => t.WorkSpaceId == spaceId && !t.IsSubtask).OrderBy(t => t.SortOrder).FirstAsync()).WorkItemTypeId;
+            item.WorkItemStatusId = (await ctx.WorkItemStatuses.Where(x => x.WorkSpaceId == spaceId && x.Category == WorkItemStatusCategories.ToDo).OrderBy(x => x.SortOrder).FirstAsync()).WorkItemStatusId;
+            item.ItemKey = "MNT-" + n; item.Rank = n;
+        }
+        ctx.TaskItems.Add(item);
+        await ctx.SaveChangesAsync();
+        return item.TaskItemId;
+    }
+
     private static async Task<World> SeedAsync(string name)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"TMV_{name}");
@@ -51,11 +66,12 @@ public class TaskManagerViewRenderTests
         await ctx.SaveChangesAsync();
         var sprint = sprintRow.SprintId;
 
-        var item = (await tasks.CreateAsync(new WorkItemCreateInput { WorkSpaceId = spaceId, Title = "Pump <b>P-101</b> overhaul", Description = "Line1\nLine2", AssigneeEmployeeId = Bob, DueDate = DateTime.Today.AddDays(-1), SprintId = sprint }, alice)).Id!.Value;
-        await tasks.CreateAsync(new WorkItemCreateInput { WorkSpaceId = spaceId, Title = "Backlog item" }, alice);
-        var personal = (await tasks.CreateAsync(new WorkItemCreateInput { Title = "Private prep", AssigneeEmployeeId = Alice }, carol)).Id!.Value;
-        await tasks.AddLinkAsync(item, WorkItemLinkTypes.Blocks, "#" + personal, alice);
-        await tasks.AddCommentAsync(item, "<img src=x onerror=alert(1)>", alice);
+        var item = await AddItemAsync(ctx, spaceId, "Pump <b>P-101</b> overhaul", 1, Alice, Bob, sprint, "Line1\nLine2", DateTime.Today.AddDays(-1));
+        await AddItemAsync(ctx, spaceId, "Backlog item", 1, Alice);
+        var personal = await AddItemAsync(ctx, null, "Private prep", 3, Carol, Alice);
+        ctx.WorkItemLinks.Add(new WorkItemLink { SourceTaskItemId = item, LinkType = WorkItemLinkTypes.Blocks, TargetTaskItemId = personal });   // SCRUM-1250: written by the models tasks.link and tasks.comment now
+        ctx.WorkItemComments.Add(new WorkItemComment { TaskItemId = item, AuthorUserId = 1, AuthorName = "Alice A", Body = "<img src=x onerror=alert(1)>" });
+        await ctx.SaveChangesAsync();
         var legacy = await new TaskService(ctx, null!).CreateAsync("Minutes follow-up", null, Bob, null, "High", "Meeting", 3, 1, "Alice A");
         return new World(ctx, spaceId, item, personal, legacy);
     }
@@ -99,8 +115,7 @@ public class TaskManagerViewRenderTests
     {
         var w = await SeedAsync(nameof(BoardCards_HaveNoTargets_ForAMemberWhoIsNotInvolved));
         // Bob مسئول MNT-1 است ولی MNT-2 را نه؛ Sprint فعال فقط MNT-1 را دارد
-        var other = (await new TaskManagerService(w.Ctx, new FakePermissionService(), new FakeNumberingService())
-            .CreateAsync(new WorkItemCreateInput { WorkSpaceId = w.SpaceId, Title = "Not Bobs", SprintId = w.Ctx.Sprints.Single().SprintId }, new TaskActor(1, Alice, new[] { "Engineer" }, "Alice A"))).Id!.Value;
+        var other = await AddItemAsync(w.Ctx, w.SpaceId, "Not Bobs", 1, Alice, null, w.Ctx.Sprints.Single().SprintId);
         var user = new FakeCurrentUserService { UserId = 2, UserName = "u2", FullName = "User 2", Roles = new List<string> { "Engineer" } };
         var ops = new PEMS.Web.Functions.Tasks.TaskManagerPagesFunctions(new TaskManagerService(w.Ctx, new FakePermissionService(), new FakeNumberingService()), user, new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider().GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource>>());
         var cards = await ops.BoardCardsAsync("MNT");
