@@ -158,8 +158,11 @@ public static class RecordGates
     /// </summary>
     public static string ValuesSql(RecordType type, string gateName, IReadOnlyDictionary<string, object?> values, string? userName, Func<object?, string> param)
     {
-        if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate) || gate.Values is not { } shape) return "1 = 0";
+        if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
+        // SCRUM-1250 (wave 2, Vdr): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
+        if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
+        if (gate.Values is not { } shape) return "1 = 0";
         string Of(JsonObject v)
             => v[RecordRowAccess.Exists] is JsonObject exists
                 ? RecordRowAccess.ExistsCondition(type, exists, userName, param, own => values.GetValueOrDefault(own) is { } value and not "" ? param(value) : null)

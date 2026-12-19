@@ -43,75 +43,6 @@ public class VdrMoreActionsTests
         return (db, new VDRService(db), item.DocumentId);
     }
 
-    // ------------------------------------------------------------ edit item details
-
-    [Fact]
-    public async Task Edit_saves_the_fields_resolves_the_equipment_tag_and_writes_one_audit_line()
-    {
-        var (db, service, id) = await NewAsync();
-
-        var r = await service.UpdateDetailsAsync(id, new VdrItemEditInput(" New description ", 2, new DateTime(2026, 12, 1), "p-101a", " hv ", "VF-77"), "qa.doc");
-
-        Assert.True(r.Success, r.Error);
-        var item = await db.VDRItems.AsNoTracking().SingleAsync();
-        Assert.Equal(("New description", (int?)2, "2", "HV", "VF-77"), (item.DocumentDescription, item.DocumentClass, item.DocumentClassRaw, item.DisciplineCodeRaw, item.VendorFormatDocumentNumber));
-        Assert.Equal(db.Equipments.Single(e => e.TagNumber == "P-101A").EquipmentId, item.EquipmentId);
-        Assert.Equal(new DateTime(2026, 12, 1), item.PlannedFirstIssueDate);
-        // the context also writes its own change rows; count only this action's line
-        IQueryable<AuditLog> Mine() => db.AuditLogs.Where(a => a.EntityName == nameof(VDRItem) && a.Action == "Update" && a.UserName == "qa.doc");
-        var audit = Mine().Single();
-        Assert.Equal(("Update", "qa.doc"), (audit.Action, audit.UserName));
-        Assert.Contains("Equipment: - -> ", audit.ChangedFieldsSummary);
-
-        // the same values again change nothing and write no second line; an empty tag clears the equipment
-        Assert.True((await service.UpdateDetailsAsync(id, new VdrItemEditInput("New description", 2, new DateTime(2026, 12, 1), "P-101A", "HV", "VF-77"), "qa.doc")).Success);
-        Assert.Single(Mine());
-        Assert.True((await service.UpdateDetailsAsync(id, new VdrItemEditInput("New description", 2, new DateTime(2026, 12, 1), "", "HV", "VF-77"), "qa.doc")).Success);
-        Assert.Null((await db.VDRItems.AsNoTracking().SingleAsync()).EquipmentId);
-    }
-
-    [Fact]
-    public async Task Edit_refuses_an_unknown_tag_a_bad_class_and_an_inactive_item()
-    {
-        var (db, service, id) = await NewAsync();
-
-        Assert.Equal("Vdr_Err_Equipment", (await service.UpdateDetailsAsync(id, new VdrItemEditInput("x", null, null, "NO-SUCH-TAG", null, null), "u")).Error);
-        Assert.Equal("Vdr_Err_Class", (await service.UpdateDetailsAsync(id, new VdrItemEditInput("x", 0, null, null, null, null), "u")).Error);
-        Assert.Equal("Vdr_Err_NotFound", (await service.UpdateDetailsAsync(id + 99, new VdrItemEditInput("x", null, null, null, null, null), "u")).Error);
-        Assert.Equal("Sub-Vendor List for Exhaust Fan", (await db.VDRItems.AsNoTracking().SingleAsync()).DocumentDescription);
-
-        Assert.True((await service.DeactivateAsync(id, "duplicate of 0144-012", "u")).Success);
-        Assert.Equal("Vdr_Err_Inactive", (await service.UpdateDetailsAsync(id, new VdrItemEditInput("x", null, null, null, null, null), "u")).Error);
-    }
-
-    // ------------------------------------------------------------ deactivate
-
-    [Fact]
-    public async Task Deactivate_needs_a_reason_is_refused_while_a_review_runs_and_hides_the_item_from_the_lists()
-    {
-        var (db, service, id) = await NewAsync();
-        Assert.Equal("Vdr_Err_ReasonRequired", (await service.DeactivateAsync(id, "  ", "u")).Error);
-
-        var running = new WorkflowInstance { Module = "VDR", BusinessObjectType = "VDRItem", BusinessObjectId = id, Status = "Running" };
-        db.WorkflowInstances.Add(running);
-        await db.SaveChangesAsync();
-        Assert.Equal("Vdr_Err_ReviewRunning", (await service.DeactivateAsync(id, "wrong item", "u")).Error);
-        running.Status = "Completed";
-        await db.SaveChangesAsync();
-
-        Assert.Equal(1, (await service.GetPagedAsync(null, null, null, 1, 20)).TotalCount);
-        var r = await service.DeactivateAsync(id, "wrong item", "qa.doc");
-
-        Assert.True(r.Success, r.Error);
-        Assert.Equal(0, (await service.GetPagedAsync(null, null, null, 1, 20)).TotalCount);
-        var dto = (await service.GetByIdAsync(id))!;   // the details page still opens and shows the inactive banner
-        Assert.False(dto.IsActive);
-        Assert.Contains(db.AuditLogs, a => a.Action == "Deactivate" && a.ChangedFieldsSummary == "Reason: wrong item");
-        Assert.Equal("Vdr_Err_Inactive", (await service.DeactivateAsync(id, "again", "u")).Error);
-    }
-
-    // ------------------------------------------------------------ hold
-
     [Fact]
     public async Task A_held_item_shows_the_open_hold_and_takes_no_review_step_until_it_is_released()
     {
@@ -134,9 +65,10 @@ public class VdrMoreActionsTests
     [Fact]
     public async Task A_deactivated_item_takes_no_review_step()
     {
-        var (db, service, id) = await NewAsync();
+        var (db, _, id) = await NewAsync();
         var workflow = new VdrWorkflowService(db, new FakeWorkflowRuntime(), new FakeLetterService());
-        await service.DeactivateAsync(id, "wrong item", "u");
+        (await db.VDRItems.SingleAsync(x => x.DocumentId == id)).IsActive = false;   // deactivated (SCRUM-1250: the action is the definition vdr-deactivate now)
+        await db.SaveChangesAsync();
 
         var ex = await Assert.ThrowsAnyAsync<Exception>(() => workflow.SubmitForReviewAsync(id, 1, "VT-1", null, "IFA", null, null, new[] { "DocumentController" }));
         Assert.Contains("غیرفعال", ex.Message);

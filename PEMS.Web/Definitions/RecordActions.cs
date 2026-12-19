@@ -59,6 +59,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         RecordEffects.Check(parameters, errors);   // SCRUM-1250 (wave 2, P21): "after"
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (wave 2, P19): "gate" names a row gate of the model
+        RecordResolve.Check(parameters, errors);   // SCRUM-1250 (wave 2, Vdr): "resolve", a typed text to the id of the entity row it names
+        RecordAuditNote.Check(parameters, errors);   // SCRUM-1250 (wave 2, Vdr): "note", the audit row of a deactivation
         return errors;
     }
 
@@ -171,6 +173,9 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, null, ct);   // SCRUM-1250 (wave 2, Vdr)
+        if (unresolved is not null) return unresolved;
+        invocation = resolvedInvocation;
         if (Apply(type, p, invocation, row) is { } invalid) return invalid;
         if (await RecordGates.RefusalAsync(services, db, type, p, row, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19): the create gate over the posted values
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, row, null, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a preset owner the user may edit
@@ -339,6 +344,9 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         // SCRUM-1250 (E5): a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
         if (await FlowUser.DeniedAsync(db, p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, current, ct);   // SCRUM-1250 (wave 2, Vdr): after deny, before the values are read
+        if (unresolved is not null) return unresolved;
+        invocation = resolvedInvocation;
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a changed owner the user may edit
         // SCRUM-1302 (E1-A5): the steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups)
@@ -467,6 +475,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
             if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);   // SCRUM-1250 (P2)
             await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
                 new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, invocation.UserName, ct);
+            await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // SCRUM-1250 (wave 2, Vdr): why, as one more audit row
             await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
             return ActionOutcome.Done();
         }
@@ -523,6 +532,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         var column = RecordSql.Column(type, name);
         await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
             new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);
+        await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // SCRUM-1250 (wave 2, Vdr): why, as one more audit row
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35: a where on the toggled field changes the total
         return ActionOutcome.Done();
     }

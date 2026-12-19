@@ -1,0 +1,669 @@
+{
+  "kind": "model",
+  "key": "vdr.item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدرک فروشنده",
+    "en": "Vendor document"
+  },
+  "description": {
+    "fa": "یک ردیف رجیستر مدارک فروشنده (VDR) روی جدول‌های Documents و VDRItems.",
+    "en": "One row of the vendor document register (VDR), on the tables Documents and VDRItems."
+  },
+  "payload": {
+    "model": {
+      "module": "vdr",
+      "slug": "item",
+      "titleField": "document-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "VDRItem",
+        "base": "Document",
+        "write": true,
+        "columns": {
+          "document-number": "DocumentNumber",
+          "document-description": "DocumentDescription",
+          "document-type-code": "DocumentTypeCode",
+          "vendor": "VendorId",
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "discipline-code": "DisciplineCodeRaw",
+          "multi-discipline": "IsMultiDiscipline",
+          "sequence-no": "SequenceNo",
+          "mr-number": "MRNumber",
+          "mr": "MRId",
+          "equipment": "EquipmentId",
+          "po": "PoId",
+          "package-description": "PackageDescription",
+          "material-code": "MaterialCode",
+          "typology-code": "TypologyCode",
+          "vendor-format-number": "VendorFormatDocumentNumber",
+          "responsible-party-code": "ResponsiblePartyCode",
+          "document-class": "DocumentClass",
+          "document-class-raw": "DocumentClassRaw",
+          "planned-first-issue-date": "PlannedFirstIssueDate",
+          "workflow-status": "WorkflowStatus",
+          "document-kind": "DocumentKind",
+          "document-no": "DocumentNo",
+          "title": "Title",
+          "document-type": "DocumentType",
+          "revision-no": "RevisionNo",
+          "status": "Status",
+          "comment-status": "CommentStatus",
+          "on-hold": "IsOnHold",
+          "frozen": "IsFrozen",
+          "planned-date": "PlannedDate",
+          "actual-date": "ActualDate",
+          "ai-stage": "AIWorkflowStage"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": "ModifiedDate",
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره مدرک",
+          "en": "Document number"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "document-description",
+        "type": "text",
+        "title": {
+          "fa": "شرح مدرک",
+          "en": "Description"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "document-type-code",
+        "type": "text",
+        "title": {
+          "fa": "نوع مدرک",
+          "en": "Document type"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "fa": "پروژه",
+          "en": "Project"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "discipline-code",
+        "type": "text",
+        "title": {
+          "fa": "کد دیسیپلین",
+          "en": "Discipline code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "multi-discipline",
+        "type": "bool",
+        "title": {
+          "fa": "چنددیسیپلینی",
+          "en": "Multi-discipline"
+        }
+      },
+      {
+        "slug": "sequence-no",
+        "type": "number",
+        "title": {
+          "fa": "ردیف",
+          "en": "Sequence"
+        }
+      },
+      {
+        "slug": "mr-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره MR",
+          "en": "MR number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "mr",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست کالا",
+          "en": "Material requisition"
+        },
+        "target": "entity:MaterialRequisition",
+        "targetLabel": "MRNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "po",
+        "type": "lookup",
+        "title": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "target": "entity:PurchaseOrder",
+        "targetLabel": "PoNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "package-description",
+        "type": "text",
+        "title": {
+          "fa": "شرح بسته",
+          "en": "Package description"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "material-code",
+        "type": "text",
+        "title": {
+          "fa": "کد متریال",
+          "en": "Material code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "typology-code",
+        "type": "text",
+        "title": {
+          "fa": "کد تیپولوژی",
+          "en": "Typology code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "vendor-format-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره فرمت فروشنده",
+          "en": "Vendor-format number"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "responsible-party-code",
+        "type": "text",
+        "title": {
+          "fa": "کد مسئول",
+          "en": "Responsible party code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "document-class",
+        "type": "number",
+        "title": {
+          "fa": "کلاس مدرک",
+          "en": "Document class"
+        }
+      },
+      {
+        "slug": "document-class-raw",
+        "type": "text",
+        "title": {
+          "fa": "کلاس مدرک (متن)",
+          "en": "Document class (text)"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "planned-first-issue-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ برنامه‌ای اولین صدور",
+          "en": "Planned first issue"
+        }
+      },
+      {
+        "slug": "workflow-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "document-kind",
+        "type": "text",
+        "title": {
+          "fa": "گونه مدرک",
+          "en": "Document kind"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "document-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره در رجیستر مدارک",
+          "en": "Number in the document register"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "document-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع در رجیستر مدارک",
+          "en": "Type in the document register"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "revision-no",
+        "type": "text",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Revision"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت در رجیستر مدارک",
+          "en": "Status in the document register"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "comment-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت نظر",
+          "en": "Comment status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "on-hold",
+        "type": "bool",
+        "title": {
+          "fa": "نگه‌داشته",
+          "en": "On hold"
+        }
+      },
+      {
+        "slug": "frozen",
+        "type": "bool",
+        "title": {
+          "fa": "منجمد",
+          "en": "Frozen"
+        }
+      },
+      {
+        "slug": "planned-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ برنامه‌ای",
+          "en": "Planned date"
+        }
+      },
+      {
+        "slug": "actual-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ واقعی",
+          "en": "Actual date"
+        }
+      },
+      {
+        "slug": "ai-stage",
+        "type": "text",
+        "title": {
+          "fa": "مرحله پردازش",
+          "en": "Processing stage"
+        },
+        "maxLength": 50
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "VDR.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "VDR.Create"
+        },
+        "edit": {
+          "permission": "VDR.Edit"
+        },
+        "deactivate": {
+          "permission": "VDR.Delete"
+        }
+      }
+    },
+    "actions": {
+      "vdr-create": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت مدرک فروشنده",
+          "en": "Register a vendor document"
+        },
+        "description": {
+          "fa": "ثبت مدرک فروشنده",
+          "en": "Register a vendor document"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "create",
+                  "map": {
+                    "sequenceNo": "sequence-no",
+                    "projectId": "project",
+                    "vendorId": "vendor",
+                    "disciplineCodeRaw": "discipline-code",
+                    "equipmentId": "equipment",
+                    "documentTypeCode": "document-type-code",
+                    "documentNumber": "document-number",
+                    "mrNumber": "mr-number",
+                    "materialCode": "material-code",
+                    "typologyCode": "typology-code",
+                    "documentDescription": "document-description",
+                    "responsiblePartyCode": "responsible-party-code",
+                    "documentClass": "document-class",
+                    "plannedFirstIssueDate": "planned-first-issue-date"
+                  },
+                  "defaults": {
+                    "sequence-no": 1,
+                    "workflow-status": "Planned",
+                    "multi-discipline": false,
+                    "document-kind": "Vendor",
+                    "document-no": "$field:document-number",
+                    "title": "$field:document-description|document-number",
+                    "document-type": "$field:document-type-code",
+                    "status": "Planned",
+                    "planned-date": "$field:planned-first-issue-date",
+                    "frozen": false,
+                    "on-hold": false,
+                    "ai-stage": "Uploaded"
+                  }
+                },
+                "values": {
+                  "sequenceNo": "field:sequenceNo",
+                  "projectId": "field:projectId",
+                  "vendorId": "field:vendorId",
+                  "disciplineCodeRaw": "field:disciplineCodeRaw",
+                  "equipmentId": "field:equipmentId",
+                  "documentTypeCode": "field:documentTypeCode",
+                  "documentNumber": "field:documentNumber",
+                  "mrNumber": "field:mrNumber",
+                  "materialCode": "field:materialCode",
+                  "typologyCode": "field:typologyCode",
+                  "documentDescription": "field:documentDescription",
+                  "responsiblePartyCode": "field:responsiblePartyCode",
+                  "documentClass": "field:documentClass",
+                  "plannedFirstIssueDate": "field:plannedFirstIssueDate"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "VDR item created",
+            "fa": "مدرک VDR ثبت شد."
+          },
+          "redirect": "/p/vdr-details?id={item.id}"
+        }
+      },
+      "vdr-update-details": {
+        "version": 1,
+        "title": {
+          "fa": "ویرایش جزئیات مدرک فروشنده",
+          "en": "Edit the details of a vendor document"
+        },
+        "description": {
+          "fa": "ویرایش جزئیات مدرک فروشنده",
+          "en": "Edit the details of a vendor document"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "edit",
+                  "map": {
+                    "documentDescription": "document-description",
+                    "documentClass": "document-class",
+                    "documentClassRaw": "document-class-raw",
+                    "plannedFirstIssueDate": "planned-first-issue-date",
+                    "equipmentId": "equipment",
+                    "disciplineCodeRaw": "discipline-code",
+                    "vendorFormatDocumentNumber": "vendor-format-number"
+                  },
+                  "deny": [
+                    {
+                      "when": "row['is-active'] == false",
+                      "message": {
+                        "fa": "این مدرک VDR غیرفعال است.",
+                        "en": "This VDR item is deactivated."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.documentClass) and number(values.documentClass) <= 0",
+                      "message": {
+                        "fa": "کلاس مدرک باید عدد مثبت باشد.",
+                        "en": "The document class must be a positive number."
+                      }
+                    }
+                  ],
+                  "resolve": {
+                    "equipmentId": {
+                      "from": "equipmentTag",
+                      "field": "equipment",
+                      "by": "TagNumber",
+                      "prefer": {
+                        "ProjectId": "project"
+                      },
+                      "message": {
+                        "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد.",
+                        "en": "No equipment has this tag number."
+                      }
+                    }
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "documentDescription": "field:documentDescription",
+                  "documentClass": "field:documentClass",
+                  "documentClassRaw": "field:documentClass",
+                  "plannedFirstIssueDate": "field:plannedFirstIssueDate",
+                  "equipmentTag": "field:equipmentTag",
+                  "disciplineCodeRaw": "field:disciplineCodeRaw",
+                  "vendorFormatDocumentNumber": "field:vendorFormatDocumentNumber"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-deactivate": {
+        "version": 1,
+        "title": {
+          "fa": "غیرفعال‌سازی مدرک فروشنده",
+          "en": "Deactivate a vendor document"
+        },
+        "description": {
+          "fa": "غیرفعال‌سازی مدرک فروشنده",
+          "en": "Deactivate a vendor document"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "idle",
+                "handler": "record.read",
+                "when": "!isEmpty(values.reason)",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "notExists": {
+                      "entity": "WorkflowInstance",
+                      "match": {
+                        "BusinessObjectId": "id"
+                      },
+                      "where": {
+                        "BusinessObjectType": "VDRItem",
+                        "Status": "Running"
+                      }
+                    }
+                  },
+                  "missing": {
+                    "fa": "بازبینی این مدرک در جریان است؛ اول آن را تمام کنید.",
+                    "en": "A review is running on this item; finish it first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "item",
+                "handler": "record.toggle",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "deactivate",
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.reason)",
+                      "message": {
+                        "fa": "دلیل الزامی است.",
+                        "en": "A reason is required."
+                      }
+                    },
+                    {
+                      "when": "row['is-active'] == false",
+                      "message": {
+                        "fa": "این مدرک VDR غیرفعال است.",
+                        "en": "This VDR item is deactivated."
+                      }
+                    }
+                  ],
+                  "note": {
+                    "action": "Deactivate",
+                    "text": "Reason: {reason}",
+                    "max": 1000
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "reason": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The document was deactivated.",
+            "fa": "مدرک غیرفعال شد."
+          },
+          "redirect": "/p/vdr"
+        }
+      }
+    }
+  }
+}

@@ -5,8 +5,6 @@ public sealed record VdrHeadRow(int Id, string DocumentNumber, string Status, bo
     bool CanAddComment, string PlannedIso, string EditDescription, string EditClass, string EditEquipment, string EditDiscipline, bool CanNumbers = false, string? VendorHref = null);
 public sealed record VdrStageRow(string Stage, string Step, string StepLabel, string StepName = "", string StepRole = "");
 public sealed record VdrDisciplineReviewRow(int Id, string Discipline, string Status);
-public sealed record VdrSubmissionRow(int Id, int Revision, string? VendorTransmittal, string? ClientTransmittal, DateTime? VendorIssued, string? Purpose, string? Due, string? Ftp, string? CommentSheetNo, DateTime? CommentDate, string? Category, bool Resubmission, bool CanCommentSheet, bool CanReplySheet,
-    int? CommentSheetFile, int? ReplySheetFile, int? ClientTransmittalId = null);
 public sealed record VdrFileRow(int Id, string FileName, int Revision, string Kind, string PreviewUrl, string DownloadUrl, bool CanPreview);
 public sealed record VdrCommentRow(int Id, string No, int Revision, string? Category, string? Severity, string? Location, string Comment, string? RequiredAction, string? RaisedBy, DateTime Raised, string Status, string? Response, bool CanReply, string? AttachmentUrl, string? ReplyAttachmentUrl);
 public sealed record VdrHistoryRow(int Id, DateTime When, string Action, string? From, string? To, string? Decision, string? Comment);

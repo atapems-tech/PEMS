@@ -23,7 +23,7 @@ namespace PEMS.Web.Definitions;
 //
 // record.read (a step):   { "recordType": "vdr.submission", "match": { "vdr-item": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
-//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists.").
+//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; with a match, the text of "missing": { fa, en } when given).
 
 public static class RecordUpserts
 {
@@ -213,7 +213,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     public const string HandlerKey = "record.read";
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "match", "where", "order", "desc" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "match", "where", "order", "desc", "missing" };
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -231,6 +231,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
+        // SCRUM-1250 (wave 2, Vdr): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
+        if (parameters["missing"] is { } missing) { if (parameters["match"] is null) errors.Add(new("/missing", "required", "Def_Err_Required", "missing is the refusal of a match that finds no row.")); else DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors); }
         return errors;
     }
 
@@ -277,6 +279,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         {
             if (PickSql(type, p, invocation.Values, invocation.Roles, invocation.UserName) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
+            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2, Vdr)
         }
         else
         {

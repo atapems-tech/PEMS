@@ -200,13 +200,21 @@ public static class RecordWrites
     internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null)
     {
         foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
-            if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
+            if (row.GetValueOrDefault(name) is null or "")
+                row[name] = FieldDefault(EntityJson.Str(v)) is { } others   // SCRUM-1250 (wave 2, Vdr): "$field:a|b", the first of the row's own fields a, b that has a value
+                    ? others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""))
+                    : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
+
+    /// <summary>SCRUM-1250 (wave 2, Vdr): the field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
+    /// the action's defaults); null for any other default.</summary>
+    public static string[]? FieldDefault(string? value)
+        => value is not null && value.StartsWith("$field:", StringComparison.Ordinal) && value.Length > 7 ? value[7..].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
 
     /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)

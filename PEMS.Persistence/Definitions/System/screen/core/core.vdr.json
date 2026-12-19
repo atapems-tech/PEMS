@@ -3390,28 +3390,6 @@
           }
         }
       },
-      "vdr-submissions": {
-        "version": 1,
-        "title": {
-          "en": "Submissions",
-          "fa": "ارسال‌ها"
-        },
-        "description": {
-          "en": "Submissions",
-          "fa": "ارسال‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "Submissions",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "vdr-vendors": {
         "version": 1,
         "title": {
@@ -3628,75 +3606,6 @@
             "fa": "انجام شد."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-create": {
-        "version": 1,
-        "title": {
-          "en": "Register a VDR item",
-          "fa": "ثبت مدرک VDR"
-        },
-        "description": {
-          "en": "Register a VDR item",
-          "fa": "ثبت مدرک VDR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "Create",
-            "args": {
-              "sequenceNo": "field:sequenceNo",
-              "projectId": "field:projectId",
-              "vendorId": "field:vendorId",
-              "disciplineCodeRaw": "field:disciplineCodeRaw",
-              "equipmentId": "field:equipmentId",
-              "documentTypeCode": "field:documentTypeCode",
-              "documentNumber": "field:documentNumber",
-              "mrNumber": "field:mrNumber",
-              "materialCode": "field:materialCode",
-              "typologyCode": "field:typologyCode",
-              "documentDescription": "field:documentDescription",
-              "responsiblePartyCode": "field:responsiblePartyCode",
-              "documentClass": "field:documentClass",
-              "plannedFirstIssueDate": "field:plannedFirstIssueDate"
-            }
-          },
-          "success": {
-            "en": "VDR item created",
-            "fa": "مدرک VDR ثبت شد."
-          },
-          "redirect": "/p/vdr-details?id={result}"
-        }
-      },
-      "vdr-deactivate": {
-        "version": 1,
-        "title": {
-          "en": "Deactivate the document",
-          "fa": "غیرفعال‌سازی مدرک"
-        },
-        "description": {
-          "en": "Deactivate the document",
-          "fa": "غیرفعال‌سازی مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "Deactivate",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "reason": "field:reason",
-              "userName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The document was deactivated.",
-            "fa": "مدرک غیرفعال شد."
-          },
-          "redirect": "/p/vdr"
         }
       },
       "vdr-discipline-respond": {
@@ -3955,40 +3864,6 @@
           "success": {
             "en": "The review cycle started.",
             "fa": "چرخه‌ی بازبینی شروع شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-update-details": {
-        "version": 1,
-        "title": {
-          "en": "Save the details of the document",
-          "fa": "ذخیره‌ی مشخصات مدرک"
-        },
-        "description": {
-          "en": "Save the details of the document",
-          "fa": "ذخیره‌ی مشخصات مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "UpdateDetails",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "documentDescription": "field:documentDescription",
-              "documentClass": "field:documentClass",
-              "plannedFirstIssueDate": "field:plannedFirstIssueDate",
-              "equipmentTag": "field:equipmentTag",
-              "disciplineCodeRaw": "field:disciplineCodeRaw",
-              "vendorFormatDocumentNumber": "field:vendorFormatDocumentNumber",
-              "userName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "Saved.",
-            "fa": "ذخیره شد."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
