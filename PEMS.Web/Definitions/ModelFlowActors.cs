@@ -114,13 +114,31 @@ public static class ModelFlowActors
     /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
     /// already voted on this entry (a participant votes once). SCRUM-1250: with <paramref name="perRole"/> a user votes once for each pending role slot it holds (the old line per role).
     /// </summary>
-    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false)
+    public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false, string? member = null)
     {
         if (userName is null || !perRole && slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
         return slots.FirstOrDefault(s => s.Decision == "Pending" && (
             s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
             || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)
-            || employee is { } e && s.Participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)));
+            || employee is { } e && s.Participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)
+            || member is not null && string.Equals(s.Participant, FlowVoteEach.Prefix + member, StringComparison.OrdinalIgnoreCase)));   // SCRUM-1250 (G1): the group of the employee's value
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (G1): the value of the <see cref="FlowVoteEach.Match"/> property of the actor's employee (an active one when the voters name an <see cref="FlowVoteEach.Active"/> property), which names the
+    /// voter group the actor belongs to; null for no employee, an unknown entity or property, or an inactive employee (fail closed). The entity is read through the database model, never as free text.
+    /// </summary>
+    public static async Task<string?> MemberAsync(PEMSDbContext db, FlowVoteEach each, int? employee, CancellationToken ct)
+    {
+        if (employee is not { } id || RecordWhere.EntityKeyTable(each.Entity) is not { } table || !table.Columns.TryGetValue(each.Match, out var column)) return null;
+        var active = "";
+        if (each.Active is { } flag)
+        {
+            if (!table.Columns.TryGetValue(flag, out var activeColumn)) return null;
+            active = $" AND {activeColumn} = 1";
+        }
+        var value = await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {column} FROM {table.Table} WHERE {table.Key} = @p0{active};", [id], ct);
+        return value is null or DBNull ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
     /// <summary>SCRUM-1304 (E1-B11): the step the votes take (the vote's approve or reject), by the old rule (ApprovalOutcome.Decide on a parallel stage); null while they wait.</summary>
@@ -131,6 +149,36 @@ public static class ModelFlowActors
             "Reject" => vote.Reject,
             _ => null,
         };
+
+    /// <summary>
+    /// SCRUM-1250 (G1): the review list of a record: the lines of the newest task of the flow's first vote status (open or closed, as the old review list kept its lines), as rows
+    /// <c>value</c> (the voter group's value, a role or user), <c>title</c> (the label of the title entity's row for the value, else the value), <c>status</c> (Pending, Approve, Comment, Reject),
+    /// <c>by</c> and <c>at</c>. Empty when the flow has no vote or none was opened.
+    /// </summary>
+    public static async Task<List<object>> VoteLinesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    {
+        if (flow.Statuses.FirstOrDefault(s => s.Vote is not null) is not { } status || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return [];
+        var lines = await RecordDb.RowsAsync(db, """
+            SELECT v.[participant], v.[decision], v.[who], v.[when] FROM [admin].[workflow-vote] v JOIN [admin].[workflow-task] t ON t.[id] = v.[task]
+            WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3
+              AND t.[id] = (SELECT MAX(t2.[id]) FROM [admin].[workflow-task] t2 WHERE t2.[module] = @p0 AND t2.[model] = @p1 AND t2.[record] = @p2 AND t2.[status] = @p3) ORDER BY v.[id];
+            """, [module, model, id, status.Slug], ["participant", "decision", "who", "when"], ct);
+        var each = status.Vote!.Each;
+        string? titleFrom = null, titleKey = null, titleColumn = null;
+        if (each?.TitleEntity is { } entity && each.TitleLabel is { } label && RecordWhere.EntityKeyTable(entity) is { } table && table.Columns.TryGetValue(label, out var found)) (titleFrom, titleKey, titleColumn) = (table.Table, table.Key, found);
+        var rows = new List<object>();
+        foreach (var line in lines)
+        {
+            var participant = line["participant"] as string ?? "";
+            var value = participant.Contains(':') ? participant[(participant.IndexOf(':') + 1)..] : participant;
+            var title = value;
+            if (each is not null && participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal) && titleFrom is not null && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var key)
+                && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {titleColumn} FROM {titleFrom} WHERE {titleKey} = @p0;", [key], ct) is string text && text.Length > 0)
+                title = text;
+            rows.Add(new Dictionary<string, object?> { ["value"] = value, ["title"] = title, ["status"] = line["decision"], ["by"] = line["who"], ["at"] = line["when"] });
+        }
+        return rows;
+    }
 
     /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
     public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
@@ -312,6 +360,12 @@ public static class ModelFlowActors
             if (s.Vote is not null)   // SCRUM-1304 (E1-B11): a vote status, its task and one pending vote per participant
             {
                 var voters = await entry.VotersAsync(s, ct);
+                if (voters.Count == 0 && s.Vote.EmptyApproves && flow.Leaving(s.Slug, s.Vote.Approve) is { } approved)   // SCRUM-1250 (G1): empty: approve, as the old stage with no participant was skipped
+                {
+                    if (await entry.SkipAsync(s, approved, NoParticipants, ct) is { } failed) return failed;
+                    status = approved.To;
+                    continue;
+                }
                 if (voters.Count == 0) return ActionOutcome.Refused(NoOneCanTakeThisStep(NoParticipants));
                 await entry.OpenAsync(s, null, ct);
                 await entry.OpenVoteAsync(s, voters, ct);

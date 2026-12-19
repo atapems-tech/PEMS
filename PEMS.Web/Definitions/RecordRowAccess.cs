@@ -48,6 +48,11 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
     /// <summary>SCRUM-1324 (G-RA): the rule is for every signed-in user. Not written when false (the default, as a rule without "everyone" reads), so a described rule of roles stays as it was.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Everyone { get; init; }
+
+    /// <summary>SCRUM-1250 (G3): a lookup field of the type to a model: the rule lets through the rows whose lookup points to a row the user may see by that model's own row access (a child reads what its
+    /// parent shows). One level; alone it is the whole rule, with a where both must hold.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public string? From { get; init; }
 }
 
 // SCRUM-1250 (wave 2, batch B; P19): a where of a row access rule, of a named gate and of a named condition (RecordGates) also takes
@@ -111,7 +116,7 @@ public static class RecordRowAccess
     public static IReadOnlyList<RowAccessRule>? Parse(JsonNode? node)
         => RulesNode(node) is JsonArray rules
             ? rules.OfType<JsonObject>().Select(r => new RowAccessRule(EntityJson.Names(r["roles"]).ToList(), WhereOf(r))
-                { Permission = EntityJson.Str(r["permission"]), Everyone = r["everyone"] is JsonValue ev && ev.TryGetValue<bool>(out var every) && every }).ToList()   // SCRUM-1324 (G-RA)
+                { Permission = EntityJson.Str(r["permission"]), Everyone = r["everyone"] is JsonValue ev && ev.TryGetValue<bool>(out var every) && every, From = EntityJson.Str(r["from"]) }).ToList()   // SCRUM-1324 (G-RA)
             : null;
 
     /// <summary>SCRUM-1310: the grant of the object form (<c>{ field, source, through }</c>), or null.</summary>
@@ -183,7 +188,9 @@ public static class RecordRowAccess
         {
             var at = $"{root}/{i}";
             if (rules[i] is not JsonObject rule) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A rule is { roles, where }.")); continue; }
-            foreach (var p in rule) if (p.Key is not ("roles" or "where" or "permission" or "everyone" or ActiveEmployee)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a row access rule."));
+            foreach (var p in rule) if (p.Key is not ("roles" or "where" or "permission" or "everyone" or "from" or ActiveEmployee)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a row access rule."));
+            if (rule["from"] is { } fromNode && !(EntityJson.Str(fromNode) is { } fromName && RecordFields.Of(type, fromName) is { Type: "lookup", Target: { } fromTarget } && fromTarget != type.Key && Slug.TryParseKey(SlugKinds.Model, fromTarget, out _, out _, out _)))
+                errors.Add(new($"{at}/from", "wrong-type", "Def_Err_Type", "from names a lookup field of this record to another model: the rows whose lookup points to a row the user may see there."));   // SCRUM-1250 (G3)
             // SCRUM-1324 (G-RA): a rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three
             var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);
             if (forWhom > 1) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A rule names one of roles, permission or everyone."));
@@ -381,12 +388,13 @@ public static class RecordRowAccess
         if (type.RowAccess is not { } rules) return null;
         var mine = rules.Where(r => IsFor(type, r, roles)).ToList();
         if (mine.Count == 0) return type.RowAccessDefaultAll ? null : GrantCondition(type, param) ?? "1 = 0";   // SCRUM-1032: default all opens every row; SCRUM-1310: else the granted rows
-        if (mine.Any(r => r.Where is null || r.Where.Count == 0)) return null;
+        if (mine.Any(r => (r.Where is null || r.Where.Count == 0) && r.From is null)) return null;
         var any = new List<string>();
         foreach (var rule in mine)
         {
             var all = new List<string>();
-            foreach (var (name, value) in rule.Where!)
+            if (rule.From is { } from) all.Add(FromCondition(type, from, roles, userName, param));   // SCRUM-1250 (G3)
+            foreach (var (name, value) in rule.Where ?? [])
             {
                 if (name == Exists) { all.Add(ExistsCondition(type, value as JsonObject, userName, param)); continue; }   // SCRUM-1302 (E1-A2): a membership
                 // SCRUM-1250 (wave 2, P19): one of several wheres, the user's active employee, the field of a looked-up row
@@ -431,6 +439,14 @@ public static class RecordRowAccess
         }
         if (GrantCondition(type, param) is { } granted) any.Add(granted);   // SCRUM-1310: or a granted row
         return "(" + string.Join(" OR ", any) + ")";
+    }
+
+    /// <summary>SCRUM-1250 (G3): the lookup <paramref name="from"/> points to a row the user may see by the target's own row access (the target is bound with the type; else no row).</summary>
+    private static string FromCondition(RecordType type, string from, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
+    {
+        if (type.Field(from) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
+        var inner = Condition(target, roles, userName, param);
+        return $"{RecordSql.Column(type, from)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{(inner is null ? "" : " WHERE " + inner)})";
     }
 
     /// <summary>
@@ -505,7 +521,7 @@ public static class RecordRowAccess
         var wheres = rules.Select(r => r.Where).Concat(RecordGates.Wheres(type)).SelectMany(Branches).ToList();
         var permissions = rules.Select(r => r.Permission).Concat(RecordGates.Permissions(type)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         var entityNames = wheres.Select(w => w[Exists] is JsonObject e ? EntityJson.Str(e["entity"]) : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-        var targetKeys = wheres.SelectMany(w => w.Select(e => e.Key)).Where(k => k.Contains('.')).Select(k => k.Split('.')[0]).Concat(RecordGates.Lookups(type))
+        var targetKeys = wheres.SelectMany(w => w.Select(e => e.Key)).Where(k => k.Contains('.')).Select(k => k.Split('.')[0]).Concat(RecordGates.Lookups(type)).Concat(rules.Select(r => r.From).OfType<string>())
             .Select(f => type.Field(f) is { Type: "lookup", Target: { } target } && target != type.Key ? target : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         if (permissions.Count == 0 && entityNames.Count == 0 && targetKeys.Count == 0) return type;
         var held = new HashSet<string>(StringComparer.Ordinal);

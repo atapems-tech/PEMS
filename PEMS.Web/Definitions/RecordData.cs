@@ -214,11 +214,11 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     }
 
     /// <summary>The quick search: any of the searched text names contains the text.</summary>
-    public void Search(string? q, IReadOnlyList<string> searched)
+    public void Search(string? q, IReadOnlyList<string> searched, IReadOnlyList<string>? expressions = null)
     {
-        if (string.IsNullOrWhiteSpace(q) || searched.Count == 0) return;
+        if (string.IsNullOrWhiteSpace(q) || searched.Count + (expressions?.Count ?? 0) == 0) return;
         var p = Param(RecordSql.Like(q.Trim(), true, true));
-        Add("(" + string.Join(" OR ", searched.Select(s => $"{RecordSql.Column(type, s)} LIKE {p} ESCAPE '\\'")) + ")");
+        Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'")) + ")");   // SCRUM-1250 (G5): expressions = a property of a looked-up row
     }
 }
 
@@ -352,7 +352,9 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var fields = EntityJson.Names(parameters?["fields"]);
         if (fields.Count == 0) errors.Add(new("/fields", "required", "Def_Err_Required", "A grid needs the list of fields it exposes."));
         RecordFields.CheckNames(fields, "/fields", errors);
-        foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s)) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields."));
+        foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s) && !(LabelSort(s) is { } sl && fields.Contains(sl.Lookup))) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them."));   // SCRUM-1250 (G5)
+        if (parameters?["searchParam"] is { } sparam && !(EntityJson.Str(sparam) is { } spn && RecordLookups.Label.IsMatch(spn))) errors.Add(new("/searchParam", "wrong-type", "Def_Err_Type", "searchParam names the request parameter whose text searches the grid (letters and digits)."));
+        RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
         // SCRUM-1250 (wave 2, Help): "category.name" orders by a field of the record a lookup field (one of the fields) points to
         foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
@@ -422,9 +424,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
+        string[] Names(string key) => EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]")).ToArray();
+        var sentHidden = EntityJson.HiddenNames(JsonNode.Parse(request.Parameters.GetValueOrDefault("fields") ?? "[]"));   // SCRUM-1250 (G8)
         var fields = Names("fields").Append("id").Distinct(StringComparer.Ordinal).ToList();
-        if (RecordFields.Unknown(type, fields.Concat(Names("search"))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, fields.Concat(Names("search").Where(n => !n.Contains('.')))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         // SCRUM-1263: a field the reader may not read (its read roles) is read as empty and is never filtered, searched or sorted by, so no value of it leaks (grid, detail, export, API)
         var hidden = type.HiddenFrom(request.Roles);
         var open = hidden.Count == 0 ? fields : fields.Where(n => !hidden.Contains(n)).ToList();
@@ -452,7 +455,18 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var aliases = (JsonNode.Parse(request.Parameters.GetValueOrDefault(AliasParameter) ?? "{}") as JsonObject ?? []).Select(a => (Name: a.Key, Source: EntityJson.Str(a.Value))).Where(a => a.Source is not null).ToList();
         string Source(string name) => aliases.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)).Source ?? name;
         foreach (var f in pageFilters) filter.Column(f with { Field = Source(f.Field) }, open);
-        filter.Search(request.Grid.Search, Names("search").Where(s => !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList());
+        // SCRUM-1250 (G5): the text may come from a named request parameter, and "lookup.property" searches a property of the row a lookup points to
+        var searchText = string.IsNullOrWhiteSpace(request.Grid.Search) && request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchParam ? request.Query?.GetValueOrDefault(searchParam) : request.Grid.Search;
+        var searchedVia = new List<string>();
+        foreach (var dotted in Names("search").Where(n => n.Contains('.')))
+        {
+            if (LabelSort(dotted) is not { } via || hidden.Contains(via.Lookup) || !fields.Contains(via.Lookup)) continue;
+            if (EntityLabelOrderSql(type, via.Lookup, via.Field) is { } viaEntity) searchedVia.Add(viaEntity);
+            else if (type.Field(via.Lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
+                && await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, via.Field) is { IsText: true } && !viaTarget.HiddenFrom(request.Roles).Contains(via.Field))
+                searchedVia.Add(LabelOrderSql(type, via.Lookup, viaTarget, via.Field, null));
+        }
+        filter.Search(searchText, Names("search").Where(s => !s.Contains('.') && !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList(), searchedVia);
         // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
         var nodes = JsonNode.Parse(request.Parameters.GetValueOrDefault("nodes") ?? "null") as JsonObject;
         var nodeParent = EntityJson.Str(nodes?["parent"]) is { } np && fields.Contains(np) ? np : null;
@@ -550,6 +564,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             var nodeLabel = EntityJson.Str(nodes!["label"]) is { } nl && fields.Contains(nl) ? nl : type.TitleField is { } ntf && fields.Contains(ntf) ? ntf : "id";
             await NodesAsync(db, type, request, rows, nodeParent, nodeLabel, fixedWhere, filter.Targets, ct);
         }
+        if (request.Parameters.GetValueOrDefault("rowsFrom") is { } rowsFromText) rows = RecordRowsFrom.Apply(rows, JsonNode.Parse(rowsFromText) as JsonObject);   // SCRUM-1250 (G7)
+        if (sentHidden.Count > 0) foreach (var row in rows) foreach (var h in sentHidden) row.Remove(h);   // SCRUM-1250 (G8): helper columns are read, not sent
         return (rows.Cast<object>().ToList(), total);
     }
 
@@ -1079,8 +1095,9 @@ public static class RecordSchemaApplier
         if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
         var names = new List<string>();
         names.AddRange(EntityJson.Names(parameters!["fields"]));
-        names.AddRange(EntityJson.Names(parameters["search"]));
+        names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
         names.AddRange(EntityJson.Names(parameters["required"]));
+        if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
         foreach (var k in new[] { "value", "label", "field", "order" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
         if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields

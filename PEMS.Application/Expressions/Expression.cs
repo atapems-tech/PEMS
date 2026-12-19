@@ -71,7 +71,7 @@ public static class ExpressionValues
     };
 }
 
-public static class ExpressionCompiler
+public static partial class ExpressionCompiler
 {
     /// <summary>Parses and checks an expression. <paramref name="allowedRoots"/> are the variable names the place of use provides; an unknown one is an error at load, not at run time.</summary>
     public static CompiledExpression Compile(string source, IReadOnlyCollection<string>? allowedRoots = null, ExpressionLimits? limits = null)
@@ -857,6 +857,18 @@ public sealed class CompiledExpression
 
     /// <summary>SCRUM-1177: <c>ToLinq(property)</c> with the clock of <c>today()</c> given, the <c>now</c> an <see cref="ExpressionContext"/> of the same request would have.</summary>
     public Lx.Expression ToLinq(Func<string, Lx.Expression?> property, DateTime today) => ExpressionCompiler.Linq.Translate(_root, property, today);
+
+    /// <summary>
+    /// SCRUM-1250 (G6): the expression as T-SQL over the columns of a row, for a read that filters in the database. A name <c>row['field']</c> or <c>row.field</c> is the column <paramref name="column"/> gives
+    /// (the SQL of the column and whether it is a yes/no column), or null when there is none. <c>IsCondition</c> says the text is a predicate (true or false) and not a value. The subset: literals,
+    /// null, the row's columns, not, minus, and, or, ==, !=, the four comparisons, + - * /, ?:, if, coalesce, today, now, isEmpty, len, lower, upper, abs, year, month, day, addDays. Anything else throws
+    /// <see cref="ExpressionException"/> with the code <c>not-translatable</c> (call it when the definition is checked). <paramref name="now"/> is the clock of <c>today()</c> and <c>now()</c>.
+    /// </summary>
+    public (string Sql, bool IsCondition) ToSql(Func<string, (string Sql, bool IsBool)?> column, DateTime now)
+    {
+        var part = ExpressionCompiler.Sql.Of(_root, column, now);
+        return (part.Sql, part.Cond);
+    }
 
     /// <summary>For conditions (visible, required, readonly): true, false or nothing (= false); any other result is an error.</summary>
     public bool EvaluateCondition(ExpressionContext context)

@@ -337,13 +337,22 @@ public static class EntityFlowCutover
     /// one employee <c>employee:{id}</c> (a line with neither is left out); a pending line is a pending vote, a decided one keeps its decision (a reject stays a reject, anything else approves,
     /// as a comment counts as an approval in the old outcome) and its time. Who decided is not known from the line, so a carried decided vote blocks nobody from the votes still open.
     /// </summary>
-    public static IReadOnlyList<CarriedVote> Votes(IEnumerable<OldLine> lines)
-        => lines.Select(l => (Line: l, Participant: !string.IsNullOrWhiteSpace(l.Role) ? "role:" + l.Role : l.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null))
+    public static IReadOnlyList<CarriedVote> Votes(IEnumerable<OldLine> lines, string? legacyRole = null)
+        => lines.Select(l => (Line: l, Participant: !string.IsNullOrWhiteSpace(l.Role) && EachValue(legacyRole, l.Role) is { } each ? FlowVoteEach.Prefix + each   // SCRUM-1250 (G1): a line of a voter group
+            : !string.IsNullOrWhiteSpace(l.Role) ? "role:" + l.Role : l.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null))
             .Where(x => x.Participant is not null)
             .Select(x => x.Line.Status == "Pending"
                 ? new CarriedVote(x.Participant!, "Pending", null)
                 : new CarriedVote(x.Participant!, (x.Line.Decision ?? x.Line.Status).StartsWith("Reject", StringComparison.OrdinalIgnoreCase) ? "Reject" : "Approve", x.Line.ActionDate))
             .ToList();
+
+    /// <summary>SCRUM-1250 (G1): the value of an old line's role by the <c>legacyRole</c> pattern (<c>Discipline:{value}</c>); null when there is no pattern or the role does not fit it.</summary>
+    public static string? EachValue(string? legacyRole, string? role)
+    {
+        if (legacyRole is null || role is null || legacyRole.IndexOf("{value}", StringComparison.Ordinal) is not (>= 0 and var at)) return null;
+        var (before, after) = (legacyRole[..at], legacyRole[(at + 7)..]);
+        return role.Length > before.Length + after.Length && role.StartsWith(before, StringComparison.Ordinal) && role.EndsWith(after, StringComparison.Ordinal) ? role[before.Length..^after.Length] : null;
+    }
 
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
@@ -434,7 +443,7 @@ public static class EntityFlowCutoverRun
         if (flow.Status(status)?.Vote is null) return;
         var lines = await db.WorkflowInstanceStages.AsNoTracking().Where(s => s.WorkflowInstanceId == instance && s.WorkflowStageId == stage)
             .OrderBy(s => s.WorkflowInstanceStageId).Select(s => new OldLine(s.AssignedToRole, s.AssignedToEmployeeId, s.Status, s.Decision, s.ActionDate)).ToListAsync(ct);
-        foreach (var vote in EntityFlowCutover.Votes(lines))
+        foreach (var vote in EntityFlowCutover.Votes(lines, flow.Status(status)!.Vote!.Each?.LegacyRole))
             await RecordDb.ExecuteAsync(db, VoteCarry, [task, module, model, record, status, vote.Participant, vote.Decision, vote.When, Change], ct);
     }
 
