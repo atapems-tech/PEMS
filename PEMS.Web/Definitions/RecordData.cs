@@ -359,9 +359,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
-        RecordLookups.Check(parameters, fields, "fields", errors);
+        RecordOtherSide.Check(parameters, fields, errors);   // SCRUM-1250 (wave 2, P22): the other side of a two-sided link row
+        RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
         // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
-        RecordReadColumns.Check(parameters, fields.Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
+        RecordReadColumns.Check(parameters, fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
             .SelectMany(l => new[] { EntityJson.Str(l["name"]), EntityJson.Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
             .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []), errors);
         // SCRUM-1250 (MOC pilot): "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
@@ -476,7 +477,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
         }
 
-        await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
+        // SCRUM-1250 (wave 2, P22): the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
+        var lookupType = RecordOtherSide.Apply(type, rows, request.Parameters.GetValueOrDefault(RecordOtherSide.Parameter),
+            name => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value);
+        await RecordLookups.ApplyAsync(scope.ServiceProvider, db, lookupType, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) row[aliasName] = row.GetValueOrDefault(aliasSource!);   // SCRUM-1250: the second names
         // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
         await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);

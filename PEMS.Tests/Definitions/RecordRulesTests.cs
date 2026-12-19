@@ -56,7 +56,7 @@ public sealed class RecordRulesTests
     [Theory]
     [InlineData("[]", "/rules")]
     [InlineData("[ { \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/when")]
-    [InlineData("[ { \"when\": \"row.visits > 1\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/when")]
+    [InlineData("[ { \"when\": \"record.visits > 1\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/when")]
     [InlineData("[ { \"when\": \"values.visits > 1\" } ]", "/rules/0/message")]
     [InlineData("[ { \"when\": \"values.visits > 1\", \"message\": { \"en\": \"m\" } } ]", "/rules/0/message")]
     [InlineData("[ { \"when\": \"values.visits > 1\", \"field\": \"nope\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/field")]

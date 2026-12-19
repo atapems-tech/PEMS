@@ -52,9 +52,13 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 RecordFields.CheckNames(EntityJson.Names(rule["fields"]), $"/unique/{i}/fields", errors);
                 if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
                 if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
+                if (rule["symmetric"] is { } sym && (!(sym is JsonValue sv && sv.TryGetValue<bool>(out _)) || EntityJson.Names(rule["fields"]).Count != 2))   // SCRUM-1250 (wave 2, P22)
+                    errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", "symmetric is true or false, on a rule of exactly two fields: (A, B) is the same pair as (B, A)."));
             }
         }
+        RecordEffects.Check(parameters, errors);   // SCRUM-1250 (wave 2, P21): "after"
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
+        RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (wave 2, P19): "gate" names a row gate of the model
         return errors;
     }
 
@@ -160,6 +164,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters?["redirect"] is { } r && (EntityJson.Str(r) is not { } s || !s.StartsWith('/') || s.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
+        RecordSeeds.Check(parameters, errors);   // SCRUM-1250 (wave 2, P13): seed, seedPairs
         return errors;
     }
 
@@ -167,11 +172,18 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (Apply(type, p, invocation, row) is { } invalid) return invalid;
+        if (await RecordGates.RefusalAsync(services, db, type, p, row, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19): the create gate over the posted values
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, row, null, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a preset owner the user may edit
         // SCRUM-1302 (E1-A5): the steps of the write in RecordWrites; deny is the gate, after required and before the rules, where it ran here
-        if (await RecordWrites.CreateAsync(services, db, type, row, invocation.UserName, invocation.Roles,
+        Task<ActionOutcome?> Create() => RecordWrites.CreateAsync(services, db, type, row, invocation.UserName, invocation.Roles,
                 () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied ? ActionOutcome.Refused(denied) : null,
-                ct, p) is { } refused) return refused;
+                ct, p);
+        // SCRUM-1250 (wave 2, P13, P21): the seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
+        var more = RecordSeeds.Has(p) || RecordEffects.Has(p);
+        if (await (more
+                ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct)
+                    ?? await RecordEffects.AfterAsync(services, db, type, p, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct), done => done is null, ct)
+                : Create()) is { } refused) return refused;
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
@@ -323,6 +335,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19): found first, then the named gate
         // SCRUM-1250 (E5): a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
         if (await FlowUser.DeniedAsync(db, p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -330,7 +343,14 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a changed owner the user may edit
         // SCRUM-1302 (E1-A5): the steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups)
         if (await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct, p) is { } refused) return refused;
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture) });
+        // SCRUM-1250 (wave 2, P14): the saved row reaches the next steps (step:{as}.field): the stored values with the changes, without the fields the user may not read
+        var saved = new Dictionary<string, object?>(current, StringComparer.Ordinal);
+        foreach (var (name, value) in changes) saved[name] = value;
+        var hidden = type.HiddenFrom(invocation.Roles);
+        var returned = Shown(saved).Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
+        returned["id"] = id.ToString(CultureInfo.InvariantCulture);
+        if (await RecordEffects.AfterAsync(services, db, type, p, id, current, saved, invocation, ct) is { } afterRefused) return afterRefused;   // SCRUM-1250 (wave 2, P21)
+        return ActionOutcome.Done(null, null, returned);
     }
 }
 
@@ -356,6 +376,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
         var shared = (JsonObject)parameters.DeepClone();
         foreach (var mode in Modes) shared.Remove(mode);
         var errors = _create.ValidateParameters(shared).ToList();
+        RecordUpserts.Check(parameters, errors);   // SCRUM-1250 (wave 2, P13): key, onExisting, remove
         foreach (var mode in Modes)
         {
             switch (parameters[mode])
@@ -374,9 +395,34 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
         return errors;
     }
 
-    public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    private readonly RecordDeleteAction _delete = new(scopes);
+    private readonly IServiceScopeFactory _scopes = scopes;
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var update = int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0;
+        // SCRUM-1250 (wave 2, P13): with "key" and no posted id, the row whose key fields hold the posted values is the row of the save
+        if (!update && RecordUpserts.Has(invocation.Parameters))
+        {
+            using var scope = ActionScope.Open(_scopes);
+            var (decided, found) = await RecordUpserts.FindAsync(scope.ServiceProvider, invocation, ct);
+            if (decided is not null) return decided;
+            if (RecordUpserts.Removes(invocation))
+                return found is null ? ActionOutcome.Done() : await _delete.ExecuteAsync(RecordUpserts.ForDelete(invocation, found.Value), ct);
+            if (found is { } existing)
+            {
+                var mode = EntityJson.Str(invocation.Parameters!["onExisting"]) ?? "update";
+                if (mode == "keep") return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = existing.ToString(CultureInfo.InvariantCulture) });
+                if (mode == "refuse") return ActionOutcome.Refused(RecordUpserts.ExistsMessage(invocation.Parameters));
+                invocation = invocation with { Values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal) { ["id"] = existing.ToString(CultureInfo.InvariantCulture) } };
+                update = true;
+            }
+        }
+        return await SaveAsync(invocation, update, ct);
+    }
+
+    private Task<ActionOutcome> SaveAsync(ActionInvocation invocation, bool update, CancellationToken ct)
+    {
         var p = invocation.Parameters;
         var own = p?[update ? "update" : "create"];
         if (own is JsonValue v && v.TryGetValue<bool>(out var offered) && !offered)
@@ -387,6 +433,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
         {
             var effective = (JsonObject)p.DeepClone();
             foreach (var mode in Modes) effective.Remove(mode);
+            if (update) { effective.Remove("seed"); effective.Remove("seedPairs"); }   // SCRUM-1250 (wave 2, P13): rows are seeded by the create only
             if (own is JsonObject o && o["map"] is JsonObject map) effective["map"] = map.DeepClone();
             invocation = invocation with { Parameters = effective };
         }
@@ -403,14 +450,17 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters?["deactivate"] is { } d && !(d is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/deactivate", "wrong-type", "Def_Err_Type", "deactivate is true or false."));
+        RecordCascade.Check(parameters, errors);   // SCRUM-1250 (wave 2, P12)
         return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
+        // SCRUM-1250 (wave 2, P12): with missing: "ok", an id that does not exist (or is no id) answers success, as a delete that found nothing to do
+        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return RecordCascade.MissingOk(p) ? ActionOutcome.Done() : NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19)
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
@@ -421,16 +471,29 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
             return ActionOutcome.Done();
         }
         // a row another record type points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks (SCRUM-1258: a model's lookups too)
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));   // SCRUM-1302 (G-LK): a record type may point to a model, and a model to a record type
-        foreach (var other in pointing)
-            foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key))
-                if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;", [id], ct), CultureInfo.InvariantCulture) == 1)
-                    return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
-        try { await RecordAudit.DeleteAsync(db, type, id, invocation.UserName, ct); }
-        catch (DbException) { return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود.")); }
-        await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
-        return ActionOutcome.Done();
+        var inUse = ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+        var cascade = RecordCascade.Of(p);   // SCRUM-1250 (wave 2, P12): the lookups the cascade empties itself are not "in use"
+        if (await RecordCascade.InUseAsync(services, db, type, id, RecordCascade.Covered(cascade), ct)) return inUse;
+        if (cascade.Count == 0)
+        {
+            try { await RecordAudit.DeleteAsync(db, type, id, invocation.UserName, ct); }
+            catch (DbException) { return inUse; }
+            await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
+            return ActionOutcome.Done();
+        }
+        // SCRUM-1250 (wave 2, P12): the parts and the row in one transaction (the steps' one, else its own); a part that fails rolls everything back
+        try
+        {
+            return await RecordTransaction.RunAsync(db, async () =>
+            {
+                if (!await RecordCascade.BeforeAsync(services, db, type, id, cascade, invocation.UserName, ct)) return inUse;
+                await RecordAudit.DeleteAsync(db, type, id, invocation.UserName, ct);
+                if (!await RecordCascade.AfterAsync(services, db, type, current, cascade, invocation.UserName, ct)) return inUse;
+                await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);
+                return ActionOutcome.Done();
+            }, ct);
+        }
+        catch (DbException) { return inUse; }
     }
 }
 
@@ -455,6 +518,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19)
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
         await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
@@ -478,6 +542,8 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAc
         var row = await RecordFields.RowAsync(db, type, rowId, ct);
         if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, rowId, roles, http?.HttpContext?.User.Identity?.Name, ct)) return null;   // SCRUM-1005
         var hidden = type.HiddenFrom(roles);   // SCRUM-1263: a field the user may not read loads empty (the form hides it)
-        return map.ToDictionary(m => m.Key, m => hidden.Contains(EntityJson.Str(m.Value) ?? "") ? null : (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(m.Value) ?? ""))), StringComparer.Ordinal);
+        // SCRUM-1250 (wave 2, P15): a field with a codec loads as the text the user edits
+        return map.ToDictionary(m => m.Key, m => hidden.Contains(EntityJson.Str(m.Value) ?? "") ? null
+            : FieldCodecs.Decode(scope.ServiceProvider, type.Field(EntityJson.Str(m.Value)), (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(m.Value) ?? "")))), StringComparer.Ordinal);
     }
 }

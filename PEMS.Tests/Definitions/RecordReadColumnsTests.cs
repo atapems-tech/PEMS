@@ -76,7 +76,7 @@ public sealed class RecordReadColumnsTests
     [InlineData(""", "computed": [ { "name": "c", "expression": "values.title" } ]""", "/computed/0/expression")]                               // only row and user
     [InlineData(""", "computed": [ { "name": "c", "expression": "row.title +" } ]""", "/computed/0/expression")]
     [InlineData(""", "computed": [ { "name": "c", "expression": "row.points > 3", "sortable": true } ]""", "/computed/0/sortable")]
-    [InlineData(""", "computed": [ { "name": "canMove", "gate": "transition" } ]""", "/computed/0/gate")]                                        // needs the named row gates (not in this engine yet)
+    [InlineData(""", "computed": [ { "name": "canMove", "gate": "transition", "expression": "1 == 1" } ]""", "/computed/0/gate")]               // a gate column (P19) has no expression
     [InlineData(""", "limit": 0""", "/limit")]
     [InlineData(""", "limit": 5001""", "/limit")]
     [InlineData(""", "limit": "20" """, "/limit")]

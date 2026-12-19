@@ -74,8 +74,11 @@ public static class RecordReadColumns
         foreach (var (c, at) in List("computed"))
         {
             New(c, at);
-            if (c["gate"] is not null)
-                errors.Add(new(at + "/gate", "not-available", "Def_Err_Type", "A gate column needs the named row gates of a model, which this engine does not have yet; use an expression."));
+            // SCRUM-1250 (wave 2, P19): { name, gate }: the answer of the model's named row gate for the row (one query for the page)
+            if (c["gate"] is { } gate)
+            {
+                if (EntityJson.Str(gate) is not { Length: > 0 } || c["expression"] is not null) errors.Add(new(at + "/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model; a gate column has no expression."));
+            }
             else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Add(new(at + "/expression", "required", "Def_Err_Required", "A computed column has an expression over row and user."));
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
             if (c["sortable"] is { } sortable && !(sortable is JsonValue sv && sv.TryGetValue<bool>(out var sorted) && !sorted))
@@ -223,6 +226,18 @@ public static class RecordReadColumns
         }
         FillLabels(rows, labels);
         if (computed is null) return;
+        // SCRUM-1250 (wave 2, P19): a gate column asks the model's named gate for the page's rows in one query, the same question an action with that gate asks
+        var gateColumns = computed.OfType<JsonObject>().Where(c => EntityJson.Str(c["gate"]) is not null).ToList();
+        if (gateColumns.Count > 0)
+        {
+            var own = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+            foreach (var c in gateColumns)
+            {
+                var allowed = own is null ? new HashSet<int>() : await RecordGates.AllowedAsync(services, db, own, EntityJson.Str(c["gate"])!, ids, roles, userName, ct);
+                foreach (var row in rows) row[EntityJson.Str(c["name"])!] = RecordLookups.Id(row.GetValueOrDefault("id")) is { } rowId && allowed.Contains(rowId);
+            }
+            computed = new JsonArray(computed.OfType<JsonObject>().Where(c => c["gate"] is null).Select(c => c.DeepClone()).ToArray());
+        }
         var expressions = computed.OfType<JsonObject>().Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
         var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
         var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
