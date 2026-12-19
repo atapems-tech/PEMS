@@ -228,11 +228,12 @@
       },
       {
         "slug": "sprint",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "اسپرینت",
           "en": "Sprint"
-        }
+        },
+        "target": "tasks.sprint"
       },
       {
         "slug": "rank",
@@ -251,6 +252,21 @@
         }
       }
     ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
+          "field": "sprint",
+          "lookups": {
+            "sprintRow": "sprint"
+          },
+          "message": {
+            "fa": "اسپرینت نامعتبر است.",
+            "en": "Invalid sprint."
+          }
+        }
+      ]
+    },
     "access": {
       "everyone": [
         "read"

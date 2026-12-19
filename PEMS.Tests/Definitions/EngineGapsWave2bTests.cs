@@ -118,6 +118,28 @@ public sealed class EngineGapsWave2bTests
         Assert.Contains("1 = 0", ModelFlows.UpdateRecordsFilter(type, 7, new Dictionary<string, object?> { ["id"] = 7 }, type, effect, "planner", new List<object?>(), new Dictionary<string, string?>()), StringComparison.Ordinal);
     }
 
+    // ---- wave 2b: an update-records set value may be a posted value
+    [Fact]
+    public void An_update_records_set_value_may_be_a_posted_value()
+    {
+        var json = """
+            { "slug": "strategy", "model": "strategy",
+              "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام" }, "final": true } ],
+              "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done",
+                "effects": [ { "kind": "update-records", "model": "plan.strategy", "match": { "parent": "id" }, "set": { "note": "param:moveTo" } } ] } ] }
+            """;
+        Assert.Empty(SlugWorkflowShape.Validate(J(json)));
+        Assert.NotEmpty(SlugWorkflowShape.Validate(J(json.Replace("param:moveTo", "param:"))));
+        var type = ModelRecords.Parse("plan", "strategy", """{ "fields": [ { "slug": "note", "type": "text", "maxLength": 20, "title": { "en": "Note", "fa": "یادداشت" } } ] }""");
+        var set = ((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse("""{ "note": "param:moveTo" }""")!);
+        var into = new Dictionary<string, object?>();
+        Assert.Null(ModelFlows.Worked(set, new Dictionary<string, object?>(), type, into, "planner", [], null, new Dictionary<string, string?> { ["moveTo"] = "abc" }));
+        Assert.Equal("abc", into["note"]);
+        into.Clear();
+        Assert.Null(ModelFlows.Worked(set, new Dictionary<string, object?>(), type, into, "planner", [], null, new Dictionary<string, string?> { ["moveTo"] = "" }));
+        Assert.Null(into["note"]);
+    }
+
     // ---- G1: vote participants from the record's values
     private const string EachFlow = """
         { "slug": "item", "model": "item",

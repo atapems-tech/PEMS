@@ -317,6 +317,7 @@ public static class SlugWorkflowShape
         {
             if (!Slug.IsValid(slug)) { errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field of the new record by its slug.")); continue; }
             if (KindChecks.Str(value) is not { Length: > 0 and <= 2000 } text) { errors.Add(new($"{at}/{slug}", "wrong-type", "Def_Err_Type", "A value is an expression of at most 2000 characters.")); continue; }
+            if (text.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)) { if (text.Length == ModelFlows.PostedPrefix.Length || !text[ModelFlows.PostedPrefix.Length..].All(char.IsAsciiLetterOrDigit)) errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "param: names a value the step's request posts.")); continue; }   // SCRUM-1250 (wave 2b)
             try { ExpressionCompiler.Compile(text, ConditionRoots); }
             catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record and user: " + ex.Message)); }
         }

@@ -15,16 +15,14 @@ namespace PEMS.Web.Controllers;
 public class TaskManagerController : Controller
 {
     private readonly ITaskManagerService _tasks;
-    private readonly IWorkSpaceService _spaces;
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionService _permissions;
     private readonly IStringLocalizer<SharedResource>? _l;
 
-    public TaskManagerController(ITaskManagerService tasks, IWorkSpaceService spaces, ICurrentUserService currentUser,
+    public TaskManagerController(ITaskManagerService tasks, ICurrentUserService currentUser,
         IPermissionService permissions, IStringLocalizer<SharedResource>? localizer = null)
     {
         _tasks = tasks;
-        _spaces = spaces;
         _currentUser = currentUser;
         _permissions = permissions;
         _l = localizer;

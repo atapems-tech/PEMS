@@ -632,8 +632,9 @@ public static class ModelFlows
         if (flow is null || field is null) return NotSetUp();
         var db = services.GetRequiredService<PEMSDbContext>();
         // ruling 3 (SCRUM-1304): a selected candidate of the record's open task passes row access, as the old workflow.execute applied none to the stage's candidates
+        var seeing = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);   // SCRUM-1250 (wave 2b): a row access rule that reads the user's grant or another model's row access (from) needs the type bound to the user
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row
-            || (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct) && !await ModelFlowActors.IsSelectedCandidateAsync(db, type, id, invocation.UserName, ct)))
+            || (!await RecordRowAccess.CanSeeAsync(db, seeing, id, invocation.Roles, invocation.UserName, ct) && !await ModelFlowActors.IsSelectedCandidateAsync(db, type, id, invocation.UserName, ct)))
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         var stored = row.GetValueOrDefault(field.Name) as string;
         var current = flow.Current(stored);
@@ -938,7 +939,7 @@ public static class ModelFlows
             }
             if (await RecordFields.RowAsync(db, target, matched, ct) is not { } current) continue;
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct)) is { } problem) return ActionOutcome.Refused(problem);
+            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values) is { } problem) return ActionOutcome.Refused(problem);
             if (await RecordWrites.UpdateAsync(services, db, target, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
         }
         return null;
@@ -948,8 +949,8 @@ public static class ModelFlows
     /// SCRUM-1304 (E1-B4, B8): works out <paramref name="values"/> (a field of <paramref name="target"/> to an expression over <paramref name="record"/> and the user) into <paramref name="into"/>;
     /// the reason when one cannot be worked out or does not fit its field, null when all fit.
     /// </summary>
-    internal static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into, string? userName,
-        IReadOnlyCollection<string> roles, FlowUser? user = null)
+    public static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into, string? userName,
+        IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null)
     {
         if (values is null) return null;
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -960,6 +961,14 @@ public static class ModelFlows
         foreach (var (slug, node) in values)
         {
             if (target.Field(slug) is not { } field || KindChecks.Str(node) is not { } expression) return Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است.");
+            if (expression.StartsWith(PostedPrefix, StringComparison.Ordinal))   // SCRUM-1250 (wave 2b): "param:name" = the value the step's request posted under that name (blank = none)
+            {
+                var given = posted?.GetValueOrDefault(expression[PostedPrefix.Length..]);
+                var convertedValue = string.IsNullOrWhiteSpace(given) ? null : RecordValues.Convert(field, given, userName);
+                if (convertedValue is EntityJson.NotConvertible) return Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست.");
+                into[slug] = convertedValue;
+                continue;
+            }
             object? result;
             try { result = ExpressionCompiler.Compile(expression, SlugWorkflowShape.ConditionRoots).Evaluate(context); }
             catch (ExpressionException) { return Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود."); }

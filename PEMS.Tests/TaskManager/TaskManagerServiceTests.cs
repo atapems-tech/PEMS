@@ -24,7 +24,6 @@ public class TaskManagerServiceTests
         public required PEMSDbContext Ctx { get; init; }
         public required FakePermissionService Permissions { get; init; }
         public required TaskManagerService Tasks { get; init; }
-        public required WorkSpaceService Spaces { get; init; }
         public int SpaceId { get; set; }
     }
 
@@ -57,8 +56,7 @@ public class TaskManagerServiceTests
         {
             Ctx = ctx,
             Permissions = permissions,
-            Tasks = new TaskManagerService(ctx, permissions, new FakeNumberingService()),
-            Spaces = new WorkSpaceService(ctx, permissions)
+            Tasks = new TaskManagerService(ctx, permissions, new FakeNumberingService())
         };
         if (withSpace)
         {
@@ -246,12 +244,12 @@ public class TaskManagerServiceTests
     // ============================================================================ sprints, rank, bulk
 
     [Fact]
-    public async Task Sprints_OneActivePerSpace_LeadOnly_AndCompletionMovesUnfinishedWork()
+    public async Task Sprints_SetSprintIsLeadOnly_AndTheBoardShowsTheActiveSprint()
     {
-        var env = await CreateAsync(nameof(Sprints_OneActivePerSpace_LeadOnly_AndCompletionMovesUnfinishedWork));
-        Assert.Equal("Tm_Err_NotAuthorized", (await env.Spaces.CreateSprintAsync(env.SpaceId, "S1", null, null, null, A)).ErrorKey);
-        var s1 = (await env.Spaces.CreateSprintAsync(env.SpaceId, "S1", "goal", DateTime.Today, DateTime.Today.AddDays(14), C)).Id!.Value;
-        var s2 = (await env.Spaces.CreateSprintAsync(env.SpaceId, "S2", null, null, null, C)).Id!.Value;
+        var env = await CreateAsync(nameof(Sprints_SetSprintIsLeadOnly_AndTheBoardShowsTheActiveSprint));
+        // SCRUM-1250: sprints are the model tasks.sprint now (create, start, complete are definitions); the sprints are seeded here
+        var s1 = await AddSprintAsync(env, "S1", SprintStates.Future);
+        var s2 = await AddSprintAsync(env, "S2", SprintStates.Future);
 
         var open = await CreateItemAsync(env, A, "open");
         var finished = await CreateItemAsync(env, A, "finished");
@@ -260,17 +258,21 @@ public class TaskManagerServiceTests
         Assert.True((await env.Tasks.SetSprintAsync(finished, s1, C)).Success);
         Assert.True((await env.Tasks.TransitionAsync(finished, await StatusIdAsync(env, "Done"), null, null, null, A)).Success);
 
-        Assert.True((await env.Spaces.StartSprintAsync(s1, C)).Success);
-        Assert.Equal("Tm_Err_ActiveSprintExists", (await env.Spaces.StartSprintAsync(s2, C)).ErrorKey);
+        (await env.Ctx.Sprints.SingleAsync(s => s.SprintId == s1)).State = SprintStates.Active;
+        await env.Ctx.SaveChangesAsync();
 
         var board = (await env.Tasks.GetBoardAsync("MNT", A))!;
         Assert.Equal(s1, board.ActiveSprint!.Id);
         Assert.Equal(2, board.Columns.Sum(c => c.Items.Count));
 
-        Assert.True((await env.Spaces.CompleteSprintAsync(s1, s2, C)).Success);
-        Assert.Equal(s2, (await env.Ctx.TaskItems.SingleAsync(t => t.TaskItemId == open)).SprintId);
-        Assert.Equal(s1, (await env.Ctx.TaskItems.SingleAsync(t => t.TaskItemId == finished)).SprintId);
-        Assert.Equal(SprintStates.Closed, (await env.Ctx.Sprints.SingleAsync(s => s.SprintId == s1)).State);
+    }
+
+    private static async Task<int> AddSprintAsync(Env env, string name, string state)
+    {
+        var sprint = new Sprint { WorkSpaceId = env.SpaceId, Name = name, State = state, CreatedDate = DateTime.Now };
+        env.Ctx.Sprints.Add(sprint);
+        await env.Ctx.SaveChangesAsync();
+        return sprint.SprintId;
     }
 
     [Fact]

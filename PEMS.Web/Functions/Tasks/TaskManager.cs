@@ -8,7 +8,7 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Tasks;
 
 /// <summary>SCRUM-756: the scalar commands of TaskManagerController (same services, same messages). The permission floor (Task.Edit) is the operation's; the object-level rules are the services'.</summary>
-public sealed class TaskManagerFunctions(ITaskManagerService tasks, IWorkSpaceService spaces, ICurrentUserService currentUser, IStringLocalizer<SharedResource> localizer)
+public sealed class TaskManagerFunctions(ITaskManagerService tasks, ICurrentUserService currentUser, IStringLocalizer<SharedResource> localizer)
 {
     private Task<TaskActor> ActorAsync() => tasks.ResolveActorAsync(currentUser.UserId, currentUser.Roles, currentUser.FullName);
 
@@ -49,14 +49,6 @@ public sealed class TaskManagerFunctions(ITaskManagerService tasks, IWorkSpaceSe
     [PEMS.Application.Common.PemsOperation("TaskManager", "Watch", "Task.Edit")]
     public async Task<(bool Success, string? Error)> WatchAsync(int id, bool watch) => Outcome(await tasks.SetWatchingAsync(id, watch, await ActorAsync()));
 
-    [PEMS.Application.Common.PemsOperation("TaskManager", "CreateSprint", "Task.Edit")]
-    public async Task<(bool Success, string? Error)> CreateSprintAsync(int workSpaceId, string name, string? goal = null, DateTime? startDate = null, DateTime? endDate = null) => Outcome(await spaces.CreateSprintAsync(workSpaceId, name ?? "", goal, startDate, endDate, await ActorAsync()));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "UpdateSprint", "Task.Edit")]
-    public async Task<(bool Success, string? Error)> UpdateSprintAsync(int sprintId, string name, string? goal = null, DateTime? startDate = null, DateTime? endDate = null) => Outcome(await spaces.UpdateSprintAsync(sprintId, name ?? "", goal, startDate, endDate, await ActorAsync()));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "StartSprint", "Task.Edit")]
-    public async Task<(bool Success, string? Error)> StartSprintAsync(int sprintId) => Outcome(await spaces.StartSprintAsync(sprintId, await ActorAsync()));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "CompleteSprint", "Task.Edit")]
-    public async Task<(bool Success, string? Error)> CompleteSprintAsync(int sprintId, int? moveTo = null) => Outcome(await spaces.CompleteSprintAsync(sprintId, moveTo > 0 ? moveTo : null, await ActorAsync()));
 
 
     [PEMS.Application.Common.PemsOperation("TaskManager", "CreateItem", "Task.Create")]

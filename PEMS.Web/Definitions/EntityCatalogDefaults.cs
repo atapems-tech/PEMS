@@ -284,6 +284,7 @@ internal static class EntityCatalogDefaults
         .Add<WorkItemStatusTransition>("WorkItemStatusTransitionId", e => e.Roles(AdminRoles, null))
         .Add<WorkItemType>("WorkItemTypeId", e => e.Roles(AdminRoles, null))
         .Add<WorkItemWatcher>("WorkItemWatcherId", e => e.Roles(AdminRoles, null))
+        .Add<Sprint>("SprintId", e => e.Roles(AdminRoles, null))   // SCRUM-1250: the model tasks.sprint adopts this table
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
         .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
         // Robust DEC B1, meetings (SCRUM-1100): the meeting operations had no permission beyond signing in; lists, create and edit are the generic entity grid and actions, the action items stay operations (they notify the assignee)

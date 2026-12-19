@@ -23,7 +23,8 @@
         "tasks.type",
         "tasks.transition",
         "tasks.item",
-        "tasks.watcher"
+        "tasks.watcher",
+        "tasks.sprint"
       ]
     },
     "permissions": {
@@ -547,54 +548,6 @@
           "parameters": {
             "model": "TaskManagerPage",
             "action": "TaskTransitionOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "tm-sprint-key-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Sprints of a space (with the backlog)",
-          "fa": "اسپرینت‌های فضا (با بک‌لاگ)"
-        },
-        "description": {
-          "en": "Sprints of a space (with the backlog)",
-          "fa": "اسپرینت‌های فضا (با بک‌لاگ)"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "TaskManagerPage",
-            "action": "SprintOptionsByKey",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "key": "param:key"
-            }
-          }
-        }
-      },
-      "tm-sprint-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Sprints of a space",
-          "fa": "اسپرینت‌های فضا"
-        },
-        "description": {
-          "en": "Sprints of a space",
-          "fa": "اسپرینت‌های فضا"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "TaskManagerPage",
-            "action": "SprintOptions",
             "value": "value",
             "label": "label",
             "args": {

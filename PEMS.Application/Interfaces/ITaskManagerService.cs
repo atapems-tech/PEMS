@@ -45,16 +45,3 @@ public interface ITaskManagerService
     Task<TmResult> RemoveLinkAsync(int linkId, TaskActor actor);
     Task<TmResult> SetWatchingAsync(int id, bool watch, TaskActor actor);
 }
-
-/// <summary>
-/// پیکربندی فضاها (فقط SystemAdmin: فضا، اعضا، وضعیت‌ها، گذارها، انواع) و Sprintها (فقط Lead همان فضا).
-/// </summary>
-public interface IWorkSpaceService
-{
-
-    Task<TmResult> CreateSprintAsync(int workSpaceId, string name, string? goal, DateTime? start, DateTime? end, TaskActor actor);
-    Task<TmResult> UpdateSprintAsync(int sprintId, string name, string? goal, DateTime? start, DateTime? end, TaskActor actor);
-    Task<TmResult> StartSprintAsync(int sprintId, TaskActor actor);
-    /// <summary>وظایف ناتمام به Sprint مقصد (Future همان فضا) یا Backlog (null) منتقل می‌شوند.</summary>
-    Task<TmResult> CompleteSprintAsync(int sprintId, int? moveUnfinishedToSprintId, TaskActor actor);
-}
