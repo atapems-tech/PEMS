@@ -1,11 +1,5 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>The one-row head of the task manager start page: whether the user is a system administrator (the admin link) and the notice shown when the account has no employee record.</summary>
-public sealed record TaskManagerHeadRow(int Id, bool IsAdmin, string? Notice);
-
-/// <summary>One work space of the start page: <c>Role</c> is "Lead" for a lead of the space.</summary>
-public sealed record TaskSpaceRow(int Id, string Key, string Name, string? OwnerDepartment, string? Role, int OpenItems, int Members);
-
 public sealed record TaskBoardHeadRow(int Id, string Key, string Name, string? Role, string? Description, string Sprint, string Hint, bool CanCreate);
 public sealed record TaskBoardGroupRow(string Value, string Label, string Tone);
 public sealed record TaskBoardCardRow(int Id, string Title, string Subtitle, string? Badge, string Status, string Allowed, string? RowVersion);
@@ -16,12 +10,6 @@ public sealed record TaskBacklogItemRow(int Id, string Key, string Title, string
 
 public sealed record TaskWorkRow(int Id, string Key, string Space, string Title, string? Type, string Status, string Priority, string Assignee, DateTime? DueDate, bool Overdue, decimal? Points, bool Archived);
 
-public sealed record TaskAdminSpaceRow(int Id, string Key, string Name, string? Department, int Members, int OpenItems, bool Active);
-public sealed record TaskAdminSpaceHeadRow(int Id, string Key, string Name, string? NameFa, string? Description, int? OwnerDepartmentId, bool IsActive);
-public sealed record TaskAdminMemberRow(int Id, string Name, string Role, string RoleCode, bool Active);
-public sealed record TaskAdminTypeRow(int Id, string Name, string Icon, bool Subtask, bool Active, bool NextActive);
-public sealed record TaskAdminStatusRow(int Id, string Name, string? NameFa, string Category, string CategoryCode, int SortOrder, bool Active);
-public sealed record TaskAdminTransitionRow(int Id, string From, string FromLabel, string To, string ToLabel, string Allowed);
 
 public sealed record TaskHeadRow(int Id, string Key, string Title, string? Type, string Space, string SpaceKey, string Status, string StatusCategory, bool Overdue, bool Archived, string? Description, string Priority, decimal? Points, DateTime? StartDate, DateTime? DueDate,
     DateTime Created, DateTime? Completed, string Sprint, string Assignee, string Reporter, string? AssignedBy, string? Related, string? RelatedUrl, string Watchers, string? CompletionNote, string? RowVersion, int? TypeId, string PriorityCode, int? WorkSpaceId, int? SprintId, int? ParentId,

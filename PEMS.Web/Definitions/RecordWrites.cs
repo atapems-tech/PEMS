@@ -48,7 +48,7 @@ public static class RecordWrites
     public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
 
     /// <summary>SCRUM-1302 (E1-A1): the <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
-    private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive) ? [LookupsExist] : [];
+    private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
     /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran them).</summary>
     public static IReadOnlyList<string> AfterStatusMoveSteps(RecordType type) => [Compute, Rollups];
@@ -271,7 +271,36 @@ public static class RecordWrites
             var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == field.Name).Key;
             return formField is null ? ActionOutcome.Refused(problem) : ActionOutcome.Refused(formField, problem);
         }
+        // SCRUM-1250 (wave 2, Tasks): a lookup to an entity that must exist; its own message, for the form (as the check it replaces answered)
+        foreach (var field in type.Fields.Where(f => f.MustExist is not null && row.ContainsKey(f.Name)))
+            if (await EntityLookupProblemAsync(db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing) return ActionOutcome.Refused(missing);
         return null;
+    }
+
+    /// <summary>The select that finds the row of a <c>mustExist</c> lookup: the entity's row with the key <paramref name="id"/> that holds the where values; null when the entity or one of
+    /// the named properties is unknown (then nothing is found: fail closed).</summary>
+    public static string? EntityLookupSql((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? entity, JsonObject mustExist, int id, List<object?> parameters)
+    {
+        if (entity is not { } e) return null;
+        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        var conditions = new List<string> { $"{e.Key} = {Param(id)}" };
+        foreach (var (property, value) in mustExist["where"] as JsonObject ?? [])
+        {
+            if (!e.Columns.TryGetValue(property, out var column) || value is not JsonValue v) return null;
+            conditions.Add($"{column} = {Param(v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v))}");
+        }
+        return $"SELECT TOP (1) {e.Key} FROM {e.Table} WHERE {string.Join(" AND ", conditions)};";
+    }
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): what is wrong with the new value of a <c>mustExist</c> lookup: nothing for an empty or unchanged value; else its message unless the row is found.</summary>
+    public static async Task<TranslatableText?> EntityLookupProblemAsync(PEMSDbContext db, RecordField field, object? newValue, object? oldValue, CancellationToken ct)
+    {
+        if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
+        var message = mustExist["message"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa ? Msg(en, fa) : Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
+        if (RecordLookups.Id(newValue) is not { } id || RecordEntityLookups.EntityName(field.Target) is not { } entityName) return message;
+        var parameters = new List<object?>();
+        if (EntityLookupSql(RecordWhere.EntityKeyTable(entityName), mustExist, id, parameters) is not { } sql) return message;
+        return (await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct)).Count == 0 ? message : null;
     }
 
     /// <summary>

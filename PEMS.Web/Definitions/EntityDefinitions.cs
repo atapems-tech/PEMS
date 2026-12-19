@@ -1586,8 +1586,16 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var label = p.GetValueOrDefault("label") ?? "";
         if (!ModelLabelWith.Covers(model.Field(fieldName), entity.Name, label) || p.GetValueOrDefault("value") != entity.KeyProperty) return null;
         if (!await RecordAccess.CanReadAsync(services, model, request.Roles, ct)) return null;
-        var through = new HashSet<string>(StringComparer.Ordinal) { entity.KeyProperty, label };
-        if (p.GetValueOrDefault("active") is { Length: > 0 } active) through.Add(active);
+        return ThroughModel(entity.KeyProperty, label, p.GetValueOrDefault("active"));
+    }
+
+    /// <summary>What a reader of the model reads of the entity: its key, the label (SCRUM-1250, wave 2, Tasks: and each plain property of a label template such as
+    /// <c>"{FirstName} {LastName}"</c>, which the gate asks one by one) and the active property.</summary>
+    public static IReadOnlySet<string> ThroughModel(string keyProperty, string label, string? active)
+    {
+        var through = new HashSet<string>(StringComparer.Ordinal) { keyProperty, label };
+        through.UnionWith(EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)));
+        if (active is { Length: > 0 }) through.Add(active);
         return through;
     }
 

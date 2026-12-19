@@ -14,14 +14,6 @@ public sealed class TaskManagerFunctions(ITaskManagerService tasks, IWorkSpaceSe
 
     private (bool Success, string? Error) Outcome(TmResult r) => r.Success ? (true, null) : (false, localizer[r.ErrorKey!].Value);
 
-    // a space administration command: system administrators only
-    private async Task<(bool Success, string? Error)> AdminAsync(Func<TaskActor, Task<TmResult>> run)
-    {
-        var actor = await ActorAsync();
-        if (!actor.IsSystemAdmin) throw new UnauthorizedAccessException();
-        return Outcome(await run(actor));
-    }
-
     [PEMS.Application.Common.PemsOperation("TaskManager", "Assign", "Task.Edit")]
     public async Task<(bool Success, string? Error)> AssignAsync(int id, int? assigneeEmployeeId = null, string? rowVersion = null) => Outcome(await tasks.AssignAsync(id, assigneeEmployeeId, rowVersion, await ActorAsync()));
     [PEMS.Application.Common.PemsOperation("TaskManager", "Transition", "Task.Edit")]
@@ -66,20 +58,6 @@ public sealed class TaskManagerFunctions(ITaskManagerService tasks, IWorkSpaceSe
     [PEMS.Application.Common.PemsOperation("TaskManager", "CompleteSprint", "Task.Edit")]
     public async Task<(bool Success, string? Error)> CompleteSprintAsync(int sprintId, int? moveTo = null) => Outcome(await spaces.CompleteSprintAsync(sprintId, moveTo > 0 ? moveTo : null, await ActorAsync()));
 
-    [PEMS.Application.Common.PemsOperation("TaskManager", "AddMember")]
-    public Task<(bool Success, string? Error)> AddMemberAsync(int workSpaceId, int employeeId, string role) => AdminAsync(a => spaces.AddMemberAsync(workSpaceId, employeeId, role ?? "", a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "SetMember")]
-    public Task<(bool Success, string? Error)> SetMemberAsync(int memberId, string role, bool isActive = false) => AdminAsync(a => spaces.SetMemberAsync(memberId, role ?? "", isActive, a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "AddStatus")]
-    public Task<(bool Success, string? Error)> AddStatusAsync(int workSpaceId, string name, string category, string? nameFa = null) => AdminAsync(a => spaces.AddStatusAsync(workSpaceId, name ?? "", nameFa, category ?? "", a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "EditStatus")]
-    public Task<(bool Success, string? Error)> EditStatusAsync(int statusId, string name, string category, int sortOrder, string? nameFa = null, bool isActive = false) => AdminAsync(a => spaces.UpdateStatusAsync(statusId, name ?? "", nameFa, category ?? "", sortOrder, isActive, a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "SetTransition")]
-    public Task<(bool Success, string? Error)> SetTransitionAsync(int workSpaceId, int fromStatusId, int toStatusId, bool allowed = false) => AdminAsync(a => spaces.SetTransitionAsync(workSpaceId, fromStatusId, toStatusId, allowed, a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "AddType")]
-    public Task<(bool Success, string? Error)> AddTypeAsync(int workSpaceId, string name, string icon, string? nameFa = null, bool isSubtask = false) => AdminAsync(a => spaces.AddTypeAsync(workSpaceId, name ?? "", nameFa, icon ?? "", isSubtask, a));
-    [PEMS.Application.Common.PemsOperation("TaskManager", "SetTypeActive")]
-    public Task<(bool Success, string? Error)> SetTypeActiveAsync(int typeId, bool isActive = false) => AdminAsync(a => spaces.SetTypeActiveAsync(typeId, isActive, a));
 
     [PEMS.Application.Common.PemsOperation("TaskManager", "CreateItem", "Task.Create")]
     public async Task<TaskManagerCreateAnswer> CreateItemAsync(int? workSpaceId, string title, string? description = null, int? typeId = null, string? priority = null, int? assigneeEmployeeId = null, DateTime? dueDate = null, DateTime? startDate = null,
@@ -90,14 +68,6 @@ public sealed class TaskManagerFunctions(ITaskManagerService tasks, IWorkSpaceSe
         return r.Success && r.Id.HasValue ? new(true, null, r.Id.Value) : new(false, localizer[r.ErrorKey ?? "Tm_Err_SaveFailed"].Value, 0);
     }
 
-    [PEMS.Application.Common.PemsOperation("TaskManager", "SaveSpace")]
-    public async Task<TaskManagerCreateAnswer> SaveSpaceAsync(int? id, string key, string name, string? nameFa = null, string? description = null, int? ownerDepartmentId = null, bool isActive = true)
-    {
-        var actor = await ActorAsync();
-        if (!actor.IsSystemAdmin) throw new UnauthorizedAccessException();
-        var r = await spaces.SaveSpaceAsync(new WorkSpaceInput { Id = id, Key = key ?? "", Name = name ?? "", NameFa = nameFa, Description = description, OwnerDepartmentId = ownerDepartmentId, IsActive = isActive }, actor);
-        return r.Success ? new(true, null, r.Id ?? id ?? 0) : new(false, localizer[r.ErrorKey ?? "Tm_Err_SaveFailed"].Value, 0);
-    }
 
     [PEMS.Application.Common.PemsOperation("TaskManager", "UpdateItem", "Task.Edit")]
     public async Task<(bool Success, string? Error)> UpdateItemAsync(int id, string title, string? description = null, int? typeId = null, string? priority = null, DateTime? dueDate = null, DateTime? startDate = null, int? parentId = null, decimal? storyPoints = null, string? rowVersion = null)

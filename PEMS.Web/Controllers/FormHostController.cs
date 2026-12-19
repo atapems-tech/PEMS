@@ -39,7 +39,19 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         }
         try   // SCRUM-840: a load that refuses the user (a letter he may not see) is a refusal, not a crash
         {
-            if (loaded.Form.Load is { Query: { } queryName } queryLoad)
+            if (loaded.Form.Load is { Source: { } sourceKey } sourceLoad)
+            {
+                // SCRUM-1250 (wave 2): the saved values come from a grid data source (with its permission and the user's row rights): the first row fills the fields of the same name
+                var given = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
+                if (id is not null) given["id"] = id;
+                var result = await FormSourceLoad.ReadAsync(HttpContext.RequestServices, sourceKey, sourceLoad.Args, given, loaded.Context.Culture, loaded.Context.Roles, loaded.Context.UserName, ct);
+                if (result.Status == DataStatus.Forbidden) return Forbid();
+                if (result.Status != DataStatus.Ok) return NotFound();
+                var first = FormSourceLoad.FirstRow(result);
+                if (first is null && given.GetValueOrDefault("id") is not null) return NotFound();
+                if (first is not null) foreach (var (name, v) in first) if (values.ContainsKey(name)) values[name] = ShowLoaded(v, loaded.Form.Fields.First(f => f.Name == name).Kind);
+            }
+            else if (loaded.Form.Load is { Query: { } queryName } queryLoad)
             {
                 // SCRUM-1321: the saved values come from a named query (with its permission), as from a read operation: the first row fills the fields of the same name
                 var given = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
@@ -327,4 +339,28 @@ public static class ActionValues
         }
         return values;
     }
+}
+
+/// <summary>SCRUM-1250 (wave 2): the read of a form's <c>load.source</c>: the source is asked as its address asks it, each argument as the parameter <c>f.name</c>.</summary>
+public static class FormSourceLoad
+{
+    /// <summary>The query of the source: an argument <c>param:name</c> takes the request's value, any other text is the value itself; a missing value leaves the parameter out.</summary>
+    public static List<KeyValuePair<string, string?>> Query(IReadOnlyDictionary<string, string>? args, IReadOnlyDictionary<string, string?> given)
+    {
+        var query = new List<KeyValuePair<string, string?>>();
+        foreach (var (name, from) in args ?? new Dictionary<string, string> { ["id"] = "param:id" })
+        {
+            var value = from.StartsWith("param:", StringComparison.Ordinal) ? given.GetValueOrDefault(from["param:".Length..]) : from;
+            if (!string.IsNullOrWhiteSpace(value)) query.Add(new("f." + name, value));
+        }
+        return query;
+    }
+
+    public static Task<DataResult> ReadAsync(IServiceProvider services, string source, IReadOnlyDictionary<string, string>? args, IReadOnlyDictionary<string, string?> given, string culture,
+        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+        => services.GetRequiredService<DataSourceExecutor>().QueryAsync(source, Query(args, given), culture, roles, userName, "core", ct);
+
+    public static IEnumerable<KeyValuePair<string, object?>>? FirstRow(DataResult result) => result.Items is { Count: > 0 } items
+        ? items[0] as IEnumerable<KeyValuePair<string, object?>> ?? (items[0] as System.Text.Json.Nodes.JsonObject)?.Select(p => new KeyValuePair<string, object?>(p.Key, p.Value is System.Text.Json.Nodes.JsonValue v ? v.ToString() : null))
+        : null;
 }

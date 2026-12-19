@@ -160,6 +160,10 @@ public sealed class OptionInputsTests
         Assert.Equal("SELECT DISTINCT w_m.[employee] FROM [wq].[member] w_m WHERE w_m.[employee] IS NOT NULL AND w_m.[work-space] = @p0 AND w_m.[left] IS NULL;",
             RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "employee": "W2WorkerId" }, "where": { "work-space": 7, "left": null } }""")!.AsObject(), Param));
         Assert.Equal(7m, Assert.Single(p));
+        // a request parameter of the where arrives bound as { "eq": value } and reads as the plain value
+        Assert.Equal("SELECT DISTINCT w_m.[employee] FROM [wq].[member] w_m WHERE w_m.[employee] IS NOT NULL AND w_m.[work-space] = @p1;",
+            RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "employee": "W2WorkerId" }, "where": { "work-space": { "eq": "7" } } }""")!.AsObject(), Param));
+        Assert.Equal("7", p[1]);
         Assert.Null(RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "Not A Slug": "W2WorkerId" } }""")!.AsObject(), Param));   // not set up
         Assert.Null(RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "a": "x", "b": "y" } }""")!.AsObject(), Param));
     }

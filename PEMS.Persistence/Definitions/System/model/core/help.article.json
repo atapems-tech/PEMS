@@ -2623,8 +2623,8 @@
               {
                 "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
                 "message": {
-                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http:// یا https:// معتبر باشد.",
-                  "en": "The official reference URL must be a valid absolute http:// or https:// URL."
+                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
+                  "en": "The official reference URL must be a valid absolute http or https URL."
                 }
               },
               {
@@ -2752,8 +2752,8 @@
               {
                 "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
                 "message": {
-                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http:// یا https:// معتبر باشد.",
-                  "en": "The official reference URL must be a valid absolute http:// or https:// URL."
+                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
+                  "en": "The official reference URL must be a valid absolute http or https URL."
                 }
               },
               {

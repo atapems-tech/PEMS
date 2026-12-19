@@ -25,7 +25,7 @@ public static class RecordReadColumns
     public const int MaxColumns = 20, MaxLimit = 5000;
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest" };
     public static readonly string[] Roots = ["row", "user"];
-    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where" };
+    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where", "everyRow" };
 
     /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
     public static void Check(JsonObject? parameters, IEnumerable<string> taken, List<DefinitionFieldError> errors)
@@ -60,6 +60,7 @@ public static class RecordReadColumns
             if (c["order"] is { } order && (measure != "latest" || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
             if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            if (c["everyRow"] is { } every && !(every is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(at + "/everyRow", "wrong-type", "Def_Err_Type", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right)."));
         }
         foreach (var (l, at) in List("labels"))
         {
@@ -81,11 +82,30 @@ public static class RecordReadColumns
             }
             else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Add(new(at + "/expression", "required", "Def_Err_Required", "A computed column has an expression over row and user."));
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
+            if (c["texts"] is { } texts && (texts is not JsonObject map || map.Count is 0 or > 40 || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null && EntityJson.Str(o["en"]) is null)))
+                errors.Add(new(at + "/texts", "wrong-type", "Def_Err_Type", "texts maps a value of the column to its text: { \"value\": { \"fa\": \"...\", \"en\": \"...\" } } (1 to 40 values)."));
             if (c["sortable"] is { } sortable && !(sortable is JsonValue sv && sv.TryGetValue<bool>(out var sorted) && !sorted))
                 errors.Add(new(at + "/sortable", "not-exposed", "Def_Err_NotReadable", "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out)."));
         }
         if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
             errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach."));
+    }
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): <c>"everyRow": true</c> on a count: the total is of every child row under its where, not only of the rows the reader may see (how many open tasks a space
+    /// has, for who administers the spaces and sees none of the tasks). The child's read right is still asked; the number is all that is shown.</summary>
+    public static bool EveryRow(JsonObject count) => count["everyRow"] is JsonValue v && v.TryGetValue<bool>(out var every) && every;
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, Tasks): <c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's language
+    /// (a code as its name, a flag as a word). A value without an entry is shown as it is; a flag that is off and has no entry shows nothing.
+    /// </summary>
+    public static object? Text(JsonObject column, object? value, string? culture)
+    {
+        if (value is null || column["texts"] is not JsonObject texts) return value;
+        var key = value switch { bool b => b ? "true" : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => value.ToString() ?? "" };
+        if (texts[key] is not JsonObject text) return value is false ? null : value;   // a flag that is off and has no text shows nothing
+        var fa = culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
+        return EntityJson.Str(text[fa ? "fa" : "en"]) ?? EntityJson.Str(text[fa ? "en" : "fa"]) ?? value;
     }
 
     /// <summary>The names of the columns the three lists add, in order.</summary>
@@ -116,7 +136,7 @@ public static class RecordReadColumns
         IReadOnlyDictionary<string, RecordType>? targets = null)
     {
         var filter = new RecordFilter(child, parameters) { Targets = targets };
-        RecordRowAccess.Apply(filter, child, roles, userName);
+        if (!EveryRow(count)) RecordRowAccess.Apply(filter, child, roles, userName);   // SCRUM-1250 (wave 2, Tasks): a total of every child row shows a number, never a row
         filter.Fixed(count["where"] as JsonObject, userName);
         var parent = RecordSql.Column(child, EntityJson.Str(count["parent"])!);
         filter.Add($"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
@@ -151,7 +171,7 @@ public static class RecordReadColumns
     /// Writes the computed columns into the rows, in order (a later one may read an earlier one). <paramref name="user"/> is the <c>user</c> root, <paramref name="permissions"/> the permissions
     /// the caller resolved for the names the expressions ask. An expression that does not compile or fails on a row leaves the cell empty.
     /// </summary>
-    public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user, IReadOnlyCollection<string> permissions, DateTime now)
+    public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user, IReadOnlyCollection<string> permissions, DateTime now, string? culture = null)
     {
         foreach (var c in (computed ?? []).OfType<JsonObject>())
         {
@@ -173,7 +193,7 @@ public static class RecordReadColumns
                     }
                     catch (ExpressionException) { value = null; }
                     catch (OverflowException) { value = null; }
-                row[name] = value;
+                row[name] = Text(c, value, culture);
             }
         }
     }
@@ -208,7 +228,7 @@ public static class RecordReadColumns
             {
                 child = await RecordRowAccess.BindAsync(services, child, roles, ct);
                 values = [];
-                if (ids.Count > 0 && RecordRowAccess.Reaches(child, roles))
+                if (ids.Count > 0 && (EveryRow(c) || RecordRowAccess.Reaches(child, roles)))
                 {
                     // the where of a count is bound as the where of the source (param:name from the request; a missing required one reads no row)
                     var probe = new RecordFilter(child, []);
@@ -234,7 +254,7 @@ public static class RecordReadColumns
             foreach (var c in gateColumns)
             {
                 var allowed = own is null ? new HashSet<int>() : await RecordGates.AllowedAsync(services, db, own, EntityJson.Str(c["gate"])!, ids, roles, userName, ct);
-                foreach (var row in rows) row[EntityJson.Str(c["name"])!] = RecordLookups.Id(row.GetValueOrDefault("id")) is { } rowId && allowed.Contains(rowId);
+                foreach (var row in rows) row[EntityJson.Str(c["name"])!] = Text(c, RecordLookups.Id(row.GetValueOrDefault("id")) is { } rowId && allowed.Contains(rowId), CultureInfo.CurrentUICulture.Name);
             }
             computed = new JsonArray(computed.OfType<JsonObject>().Where(c => c["gate"] is null).Select(c => c.DeepClone()).ToArray());
         }
@@ -243,7 +263,7 @@ public static class RecordReadColumns
         var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
         var permissions = new List<string>();
         foreach (var permission in asked) if (await access!.CanOpenAsync(permission, roles, ct)) permissions.Add(permission);
-        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now);
+        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now, CultureInfo.CurrentUICulture.Name);
     }
 
     /// <summary>The <c>user</c> root of a computed column: name and roles, and the user's id, employee, department and discipline when an expression names one of them (one read).</summary>

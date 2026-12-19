@@ -667,7 +667,7 @@ internal static class SpecSections
             ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
             ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
-            ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["detailPage"] = ("detail", "page"),   // rows added by SCRUM-1250 (MOC pilot, sections 12)
+            ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["detailPage"] = ("detail", "page"),   // rows added by SCRUM-1250 (MOC pilot, sections 12)
         },
         ["workflow"] = new()
         {

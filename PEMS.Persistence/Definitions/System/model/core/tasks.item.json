@@ -1,0 +1,328 @@
+{
+  "kind": "model",
+  "key": "tasks.item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وظیفه",
+    "en": "Task"
+  },
+  "description": {
+    "fa": "وظایف روی جدول TaskItems: وظیفه‌ی یک فضا (با کلید، نوع، وضعیت، اسپرینت و رتبه) یا وظیفه‌ی شخصی؛ اعضای فضا، افراد درگیر و ناظران آن را می‌بینند.",
+    "en": "The tasks on the TaskItems table: a task of a space (with key, type, status, sprint and rank) or a personal task; seen by the members of its space, by who is involved in it and by its watchers."
+  },
+  "payload": {
+    "model": {
+      "module": "tasks",
+      "slug": "item",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TaskItem",
+        "columns": {
+          "title": "Title",
+          "description": "Description",
+          "assigned-to": "AssignedToEmployeeId",
+          "assigned-by-user": "AssignedByApplicationUserId",
+          "assigned-by-name": "AssignedByName",
+          "due-date": "DueDate",
+          "priority": "Priority",
+          "status": "Status",
+          "related-type": "RelatedType",
+          "related-id": "RelatedId",
+          "completed-date": "CompletedDate",
+          "completion-note": "CompletionNote",
+          "work-space": "WorkSpaceId",
+          "item-key": "ItemKey",
+          "type": "WorkItemTypeId",
+          "work-item-status": "WorkItemStatusId",
+          "reporter": "ReporterEmployeeId",
+          "start-date": "StartDate",
+          "parent": "ParentTaskItemId",
+          "sprint": "SprintId",
+          "rank": "Rank",
+          "story-points": "StoryPoints"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": "ModifiedDate",
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true
+      },
+      {
+        "type": "lookup",
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "slug": "assigned-to",
+        "title": {
+          "fa": "مسئول",
+          "en": "Assignee"
+        }
+      },
+      {
+        "slug": "assigned-by-user",
+        "type": "number",
+        "title": {
+          "fa": "محول‌کننده (کاربر)",
+          "en": "Assigned by (user)"
+        }
+      },
+      {
+        "slug": "assigned-by-name",
+        "type": "text",
+        "title": {
+          "fa": "محول‌کننده",
+          "en": "Assigned by"
+        },
+        "maxLength": 256
+      },
+      {
+        "slug": "due-date",
+        "type": "date",
+        "title": {
+          "fa": "سررسید",
+          "en": "Due date"
+        }
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "related-type",
+        "type": "text",
+        "title": {
+          "fa": "مرتبط با",
+          "en": "Related to"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "related-id",
+        "type": "number",
+        "title": {
+          "fa": "رکورد مرتبط",
+          "en": "Related record"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان تکمیل",
+          "en": "Completed at"
+        }
+      },
+      {
+        "slug": "completion-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت تکمیل",
+          "en": "Completion note"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "work-space",
+        "type": "lookup",
+        "title": {
+          "fa": "فضا",
+          "en": "Space"
+        },
+        "target": "tasks.work-space"
+      },
+      {
+        "slug": "item-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید",
+          "en": "Key"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "type",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "target": "tasks.type"
+      },
+      {
+        "slug": "work-item-status",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "target": "tasks.status"
+      },
+      {
+        "type": "lookup",
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "slug": "reporter",
+        "title": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        }
+      },
+      {
+        "slug": "start-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ شروع",
+          "en": "Start date"
+        }
+      },
+      {
+        "slug": "parent",
+        "type": "lookup",
+        "title": {
+          "fa": "وظیفه‌ی والد",
+          "en": "Parent task"
+        },
+        "target": "tasks.item"
+      },
+      {
+        "slug": "sprint",
+        "type": "number",
+        "title": {
+          "fa": "اسپرینت",
+          "en": "Sprint"
+        }
+      },
+      {
+        "slug": "rank",
+        "type": "decimal",
+        "title": {
+          "fa": "رتبه",
+          "en": "Rank"
+        }
+      },
+      {
+        "slug": "story-points",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز تخمین",
+          "en": "Story points"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Task.View",
+            "where": {
+              "work-space.is-active": true,
+              "exists": {
+                "model": "tasks.member",
+                "match": {
+                  "work-space": "work-space"
+                },
+                "employee": "employee",
+                "where": {
+                  "is-active": true
+                },
+                "activeEmployee": true
+              }
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "work-space.is-active": true,
+              "work-space.owner-department": "$userDepartment",
+              "activeEmployee": true
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "assigned-to": "$userEmployee"
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "reporter": "$userEmployee"
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "assigned-by-user": "$userId"
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "exists": {
+                "model": "tasks.watcher",
+                "match": {
+                  "item": "id"
+                },
+                "employee": "employee"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

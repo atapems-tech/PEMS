@@ -81,6 +81,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
     /// </summary>
     public bool RequireActive { get; init; }
+    /// <summary>SCRUM-1250 (wave 2, Tasks): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
+    /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.EntityLookupProblemAsync"/>). A value left as it is is kept.</summary>
+    public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
     /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
@@ -801,6 +804,7 @@ public static class ModelRecords
                     ClampToRange = type is "number" or "decimal" && Bool(f["clampInsteadOfRefuse"]) == true,
                     NextScope = type is "number" or "decimal" ? FieldNormalize.NextScope(f["default"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
+                    MustExist = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && f["mustExist"] is JsonObject mustExist ? (JsonObject)mustExist.DeepClone() : null,
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
                     LabelByModel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
                     Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)

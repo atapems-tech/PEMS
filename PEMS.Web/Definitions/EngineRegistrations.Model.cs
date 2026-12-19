@@ -26,6 +26,8 @@ public static partial class EngineRegistrations
         // SCRUM-1250 (wave 2): engine parts of batch A
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.FlowOptionsProvider>();   // P7: the flows a help picture can be drawn from
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAuditProvider>();   // P9: the audit history of one record
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2, Tasks): the cells of a matrix of pairs
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2, Tasks): one row about the reader
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNumberAction>();   // P11: a composed number for an existing record
         // P11: the named code matchers of a number pattern ({code:discipline}, {code:document-type}, {code:typology}); the engine finds them by key
         services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.DisciplineNumberCodeMatcher>();

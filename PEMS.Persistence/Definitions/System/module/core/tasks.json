@@ -8,12 +8,101 @@
     "fa": "کارها"
   },
   "description": {
-    "en": "The definitions of tasks, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های کارها، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "fa": "مدیریت وظایف: فضاها با اعضا، وضعیت‌ها، گذارها و انواع، و وظایف.",
+    "en": "The task manager: spaces with their members, statuses, transitions and types, and the tasks."
   },
   "payload": {
     "module": {
       "slug": "tasks"
+    },
+    "contents": {
+      "models": [
+        "tasks.work-space",
+        "tasks.member",
+        "tasks.status",
+        "tasks.type",
+        "tasks.transition",
+        "tasks.item",
+        "tasks.watcher"
+      ]
+    },
+    "permissions": {
+      "tasks-access": {
+        "version": 1,
+        "title": {
+          "fa": "مدیران فضاهای کاری",
+          "en": "Task space administrators"
+        },
+        "description": {
+          "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه، مانند قبل.",
+          "en": "Who sets up the task spaces, their members, statuses, transitions and types: the system administrator, as before."
+        },
+        "payload": {
+          "module": "Tasks",
+          "grants": [
+            {
+              "permission": "tasks.work-space.write",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.work-space.delete",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.member.write",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.member.delete",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.status.write",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.status.delete",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.type.write",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.type.delete",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.transition.write",
+              "roles": [
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "tasks.transition.delete",
+              "roles": [
+                "SystemAdmin"
+              ]
+            }
+          ]
+        }
+      }
     },
     "forms": {
       "task-update-status": {
@@ -442,27 +531,6 @@
           }
         }
       },
-      "tm-department-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Departments",
-          "fa": "دپارتمان‌ها"
-        },
-        "description": {
-          "en": "Departments",
-          "fa": "دپارتمان‌ها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "TaskManagerPage",
-            "action": "DepartmentOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "tm-item-transition-options-opts": {
         "version": 1,
         "title": {
@@ -737,36 +805,6 @@
           },
           "redirect": "/TaskManager/Index",
           "redirectBack": true
-        }
-      },
-      "tm-set-transition": {
-        "version": 1,
-        "title": {
-          "en": "Allow or forbid a status step",
-          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
-        },
-        "description": {
-          "en": "Allow or forbid a status step",
-          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "TaskManager",
-            "action": "SetTransition",
-            "args": {
-              "workSpaceId": "field:workSpaceId",
-              "fromStatusId": "field:fromStatusId",
-              "toStatusId": "field:toStatusId",
-              "allowed": "field:allowed"
-            }
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
         }
       },
       "tm-transition": {

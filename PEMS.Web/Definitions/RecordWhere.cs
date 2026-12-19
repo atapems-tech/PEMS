@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
@@ -14,7 +15,7 @@ namespace PEMS.Web.Definitions;
 //   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
 //   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department of the user's employee (the row-access words)
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
-//   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value } }
+//   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
@@ -38,6 +39,14 @@ public static class RecordWhere
     }
 
     private static AdoptedTable? EntityTable(string name) => _model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(_model, n));
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): the table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
+    internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
+    {
+        if (_model is null || EntityTable(name) is not { } table) return null;
+        var key = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
+        return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
+    }
 
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>
     public static IEnumerable<string> FieldNames(JsonObject? where)
@@ -70,7 +79,8 @@ public static class RecordWhere
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
-                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where"))) return false;
+                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2, Tasks)
                 if (new[] { "user", "userId", "employee" }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee" }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !(p.Value is null || Plain(p.Value))))) return false;
                 continue;
@@ -253,6 +263,8 @@ public static class RecordWhere
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
             conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
         }
+        // SCRUM-1250 (wave 2, Tasks): "activeEmployee": true, as in a row access rule: only while the user's employee is active
+        if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
         return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
     }
 
@@ -280,8 +292,9 @@ public static class RecordWhere
         }
         if (memberColumn(match.First().Key) is not { } valueColumn) return null;
         var conditions = new List<string> { $"w_m.{valueColumn} IS NOT NULL" };
-        foreach (var (member, value) in exclude["where"] as JsonObject ?? [])
+        foreach (var (member, given) in exclude["where"] as JsonObject ?? [])
         {
+            var value = given is JsonObject { Count: 1 } bound && bound.ContainsKey("eq") ? bound["eq"] : given;   // a request parameter arrives bound as { "eq": value } (EntityFilters.BindParams)
             if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return null;
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
             conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
