@@ -10,39 +10,6 @@ namespace PEMS.Web.Helpers;
 /// </summary>
 public static class VdrUi
 {
-    public static string WorkflowTone(string? status) => status switch
-    {
-        "Closed" => "vs-pill--success",
-        "PendingResubmission" => "vs-pill--warning",
-        "UnderReview" => "vs-pill--info",
-        _ => "vs-pill--neutral"
-    };
-
-    public static string RiskTone(string? risk) => risk switch
-    {
-        "Low" => "vs-pill--success",
-        "Medium" => "vs-pill--warning",
-        "High" => "vs-pill--danger",
-        _ => "vs-pill--neutral"
-    };
-
-    public static string TransmittalTone(string? status) => status switch
-    {
-        "Sent" => "vs-pill--success",
-        "Acknowledged" => "vs-pill--info",
-        "Cancelled" => "vs-pill--danger",
-        _ => "vs-pill--neutral"
-    };
-
-    public static string CommentActionTone(string? status) => status switch
-    {
-        "Closed" => "vs-pill--success",
-        "Verified" => "vs-pill--info",
-        "VendorResponsePending" => "vs-pill--warning",
-        "NoActionRequired" => "vs-pill--neutral",
-        _ => "vs-pill--danger"
-    };
-
     /// <summary>فقط ترجمه‌ی نمایشی مقدار ذخیره‌شده (Status/Risk/...)؛ مقدار پایگاه‌داده هرگز تغییر نمی‌کند. اگر کلید نبود همان مقدار خام برمی‌گردد.</summary>
     public static string Loc(IStringLocalizer<SharedResource> localizer, string prefix, string? value)
     {

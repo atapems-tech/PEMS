@@ -109,7 +109,30 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     public const string HandlerKey = "action.steps";
     public const int MaxSteps = 20;
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
-    private static readonly HashSet<string> StepProperties = new(StringComparer.Ordinal) { "as", "handler", "parameters", "values" };
+    private static readonly HashSet<string> StepProperties = new(StringComparer.Ordinal) { "as", "handler", "parameters", "values", "when" };
+
+    /// <summary>SCRUM-1250 (wave 2, P14): the roots of a step's <c>when</c>: the posted values, and what the earlier steps returned (<c>steps.name.key</c>).</summary>
+    public static readonly IReadOnlyCollection<string> WhenRoots = ["values", "steps"];
+
+    /// <summary>SCRUM-1250 (wave 2, P14): whether a step with <paramref name="when"/> runs: no when = yes; a when that does not hold, or cannot be worked out, skips the step (never a refusal).</summary>
+    public static bool Runs(string? when, IReadOnlyDictionary<string, string?> posted, IReadOnlyDictionary<string, string?> returned)
+    {
+        if (when is null) return true;
+        var steps = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var (key, value) in returned)
+        {
+            var dot = key.IndexOf('.');
+            if (dot <= 0) continue;
+            if (!steps.TryGetValue(key[..dot], out var of)) steps[key[..dot]] = of = new Dictionary<string, object?>(StringComparer.Ordinal);
+            ((Dictionary<string, object?>)of!)[key[(dot + 1)..]] = value;
+        }
+        try
+        {
+            return PEMS.Application.Expressions.ExpressionCompiler.Compile(when, WhenRoots).EvaluateCondition(new PEMS.Application.Expressions.ExpressionContext(
+                new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
+        }
+        catch (PEMS.Application.Expressions.ExpressionException) { return false; }
+    }
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -159,6 +182,12 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                         errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or step:name.key."));
                 }
             else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
+            // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
+            if (step["when"] is { } when)
+            {
+                if (DataSourceDefinitionKind.Str(when) is not { Length: > 0 and <= 2000 } expression) errors.Add(new($"{at}/when", "wrong-type", "Def_Err_Type", "when is an expression over values and steps."));
+                else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots)) errors.Add(new($"{at}/when", whenError!.Code, "Def_Err_Expression", whenError.Message));
+            }
 
             if (step["as"] is { } alias)
             {
@@ -183,6 +212,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
+                if (!Runs(DataSourceDefinitionKind.Str(node["when"]), invocation.Values, returned)) continue;   // SCRUM-1250 (wave 2, P14): skipped, not refused
                 if (!StepAllowed(handler, invocation.Roles))
                     return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
 

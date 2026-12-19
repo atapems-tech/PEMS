@@ -51,18 +51,6 @@ public interface ITaskManagerService
 /// </summary>
 public interface IWorkSpaceService
 {
-    Task<List<WorkSpaceDto>> GetAllForAdminAsync(TaskActor actor);
-    Task<WorkSpaceAdminDto?> GetAdminAsync(int id, TaskActor actor);
-    Task<TmResult> SaveSpaceAsync(WorkSpaceInput input, TaskActor actor);
-    Task<TmResult> AddMemberAsync(int workSpaceId, int employeeId, string role, TaskActor actor);
-    Task<TmResult> SetMemberAsync(int memberId, string role, bool isActive, TaskActor actor);
-    Task<TmResult> AddStatusAsync(int workSpaceId, string name, string? nameFa, string category, TaskActor actor);
-    Task<TmResult> UpdateStatusAsync(int statusId, string name, string? nameFa, string category, int sortOrder, bool isActive, TaskActor actor);
-    Task<TmResult> SetTransitionAsync(int workSpaceId, int fromStatusId, int toStatusId, bool allowed, TaskActor actor);
-    Task<TmResult> AddTypeAsync(int workSpaceId, string name, string? nameFa, string icon, bool isSubtask, TaskActor actor);
-    Task<TmResult> SetTypeActiveAsync(int typeId, bool isActive, TaskActor actor);
-    Task<List<(int Id, string Name)>> GetDepartmentsAsync();
-    Task<List<EligibleAssigneeDto>> GetActiveEmployeesAsync();
 
     Task<TmResult> CreateSprintAsync(int workSpaceId, string name, string? goal, DateTime? start, DateTime? end, TaskActor actor);
     Task<TmResult> UpdateSprintAsync(int sprintId, string name, string? goal, DateTime? start, DateTime? end, TaskActor actor);

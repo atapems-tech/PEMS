@@ -242,6 +242,8 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
     {
         ["ChangeSetAction"] = "the owner of the change set or Definitions.Approve",
         ["ChangeSetsGridProvider"] = "Definitions.Approve only marks the rows the user may act on",
+        ["RecordBulkAction"] = "each row runs the chosen action with that action's own gate; the read here only labels the failed rows",
+        ["UserRowProvider"] = "reports the reader's own permissions as columns; it decides no access",
         ["DefinitionSodGridProvider"] = "reports the grants of each role; it decides no access",
         ["WorkflowExecuteAction"] = "the actions the current stage of the instance allows",
     };

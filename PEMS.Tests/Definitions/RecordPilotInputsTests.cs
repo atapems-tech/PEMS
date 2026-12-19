@@ -89,6 +89,38 @@ public sealed class RecordPilotInputsTests
     }
 
     [Fact]
+    public void A_sort_by_a_second_name_of_a_looked_up_label_is_the_order_of_the_field_of_that_name()
+    {
+        // SCRUM-1250 (wave 2, Help): "as": { "category": "categoryName" } keeps the sort "category" (the field); a second name of a field sorts by that field; an unknown name by none
+        string[] fields = ["number", "category", "id"];
+        Assert.Equal("category", RecordGridProvider.SortField(fields, "categoryName", "category"));
+        Assert.Equal("number", RecordGridProvider.SortField(fields, "number", "changeNumber"));
+        Assert.Equal("id", RecordGridProvider.SortField(fields, "id", "changeId"));
+        Assert.Null(RecordGridProvider.SortField(fields, "categoryName", "categoryLabel"));
+    }
+
+    [Fact]
+    public void A_default_sort_names_a_field_of_the_record_a_lookup_of_the_grid_points_to()
+    {
+        // SCRUM-1250 (wave 2, Help): the list of help articles is ordered by the name of the category (as the reader sees it), then by the order of the article
+        var provider = new RecordGridProvider(null!);
+        JsonObject P(string sort) => JsonNode.Parse("""{ "recordType": "desk.change", "fields": ["number", "project"], "sort": """ + sort + " }")!.AsObject();
+        Assert.DoesNotContain(provider.ValidateParameters(P("""["project.name", "-number"]""")), e => e.Pointer == "/sort");
+        Assert.DoesNotContain(provider.ValidateParameters(P("""["-project.name"]""")), e => e.Pointer == "/sort");
+        Assert.Contains(provider.ValidateParameters(P("""["owner.name"]""")), e => e.Pointer == "/sort");     // the lookup is one of the fields
+        Assert.Contains(provider.ValidateParameters(P("""["project.a.b"]""")), e => e.Pointer == "/sort");    // one step only
+        Assert.Equal(("project", "name"), RecordGridProvider.LabelSort("-project.name"));
+        Assert.Null(RecordGridProvider.LabelSort("number"));
+
+        var group = ModelRecords.Parse("wq", "group", """{ "fields": [ { "slug": "name", "type": "text", "twin": "name-fa", "title": { "fa": "ن", "en": "N" } }, { "slug": "name-fa", "type": "text", "title": { "fa": "ن", "en": "N" } } ] }""");
+        var item = ModelRecords.Parse("wq", "item", """{ "fields": [ { "slug": "group", "type": "lookup", "target": "wq.group", "title": { "fa": "گ", "en": "G" } } ] }""");
+        var en = RecordGridProvider.LabelOrderSql(item, "group", group, "name", "en");
+        Assert.StartsWith("(SELECT TOP (1) t.[v] FROM (SELECT ", en, StringComparison.Ordinal);
+        Assert.Contains(RecordSql.Column(group, "name") + " AS [v] FROM " + RecordSql.Quoted(group.Key) + ") t WHERE t.[k] = " + RecordSql.Column(item, "group") + ")", en, StringComparison.Ordinal);
+        Assert.Contains("COALESCE(NULLIF(" + RecordSql.Column(group, "name-fa") + ", N''), " + RecordSql.Column(group, "name") + ") AS [v]", RecordGridProvider.LabelOrderSql(item, "group", group, "name", "fa"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_grid_names_a_second_column_for_a_field_the_id_or_a_lookup()
     {
         var provider = new RecordGridProvider(null!);

@@ -1,0 +1,304 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1250 (wave 2, P8): what a record where says beyond "field: value" and the operator form (RecordFilter.Fixed, RecordFilter.Operators), in the words the entity grid and the row
+// access already use. Every part is optional: a where without them reads exactly as before.
+//   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (EntityFilters.BindParams): a missing required one reads no row,
+//   "sprint": "param:sprintId?"         a missing optional one drops only its condition
+//   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
+//   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department of the user's employee (the row-access words)
+//   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
+//   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
+//                                       a membership sub-select; without a user column a plain existence
+//   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
+// SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
+//   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
+//   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
+
+public static class RecordWhere
+{
+    public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
+    public const string Today = "$today";
+    public const int MaxOr = 10;
+
+    private static IModel? _model;
+    private static readonly ConcurrentDictionary<string, AdoptedTable?> Entities = new(StringComparer.Ordinal);
+
+    /// <summary>The EF model the <c>entity</c> of an <c>exists</c> is resolved from (given once at start; a test may give its own).</summary>
+    public static void UseModel(IModel model)
+    {
+        _model = model;
+        Entities.Clear();
+    }
+
+    private static AdoptedTable? EntityTable(string name) => _model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(_model, n));
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): the table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
+    internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
+    {
+        if (_model is null || EntityTable(name) is not { } table) return null;
+        var key = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
+        return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
+    }
+
+    /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>
+    public static IEnumerable<string> FieldNames(JsonObject? where)
+    {
+        foreach (var (name, value) in where ?? [])
+        {
+            if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
+            else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
+            else yield return name.Split('.')[0];
+        }
+    }
+
+    /// <summary>The shape of a where (see <see cref="RecordFilter.IsWhere"/>, which asks this): the plain and operator forms, and the parts of this file.</summary>
+    public static bool IsWhere(JsonNode? node, bool requireEntry, bool inOr = false)
+    {
+        static bool Plain(JsonNode? v) => v is JsonValue;
+        static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
+        if (node is not JsonObject where || requireEntry && where.Count == 0) return false;
+        foreach (var (name, value) in where)
+        {
+            if (name == EntityFilters.OrKey)
+            {
+                if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
+                continue;
+            }
+            if (name is Exists or NotExists)
+            {
+                if (value is not JsonObject e || e["match"] is not JsonObject { Count: >= 1 and <= RecordRowAccess.MaxMatch } match) return false;
+                var entity = e["entity"] is not null;
+                bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
+                if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
+                if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
+                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2, Tasks)
+                if (new[] { "user", "userId", "employee" }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee" }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;
+                if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !(p.Value is null || Plain(p.Value))))) return false;
+                continue;
+            }
+            var path = name.Split('.');
+            if (path.Length > 2 || path.Any(part => !RecordSql.IsName(part))) return false;
+            if (value is null || Plain(value)) continue;
+            if (value is not JsonObject ops || ops.Count == 0) return false;
+            foreach (var (op, operand) in ops)
+            {
+                var fits = op switch
+                {
+                    "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain),
+                    EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
+                    LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
+                        && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
+                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
+                };
+                if (!fits) return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The where a read applies: its parameters bound from the request (<paramref name="parameter"/> gives a value by name; null: the read has no request) and the target models of its
+    /// paths given to <paramref name="filter"/>. A missing required parameter makes the filter keep no row and answers null. A where without these parts is answered as it is.
+    /// </summary>
+    public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
+    {
+        if (where is null) return null;
+        if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
+        {
+            filter.Add("1 = 0");
+            return null;
+        }
+        var paths = where.Select(w => w.Key).Concat((where[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key))).Where(k => k.Contains('.')).ToList();
+        if (paths.Count == 0) return where;
+        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        foreach (var lookup in paths.Select(p => p.Split('.')[0]).Distinct(StringComparer.Ordinal))
+            if (type.Field(lookup) is { Type: "lookup", Target: { } targetKey } && RecordSql.IsModelKey(targetKey, out _, out _)
+                && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is { } target) targets[lookup] = target;
+        filter.Targets = targets;
+        return where;
+    }
+
+    /// <summary>The value a where entry holds with <c>"$today"</c> replaced by the day of the read (a plain value or the operand of an operator), so the type conversion of the field reads it.</summary>
+    internal static JsonNode? Dated(JsonNode? value)
+    {
+        static string Day() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (EntityJson.Str(value) == Today && value is JsonValue) return JsonValue.Create(Day());
+        if (value is not JsonObject ops || !ops.Any(o => o.Value is JsonValue && EntityJson.Str(o.Value) == Today)) return value;
+        var dated = new JsonObject();
+        foreach (var (op, operand) in ops) dated[op] = operand is JsonValue && EntityJson.Str(operand) == Today ? JsonValue.Create(Day()) : operand?.DeepClone();
+        return dated;
+    }
+
+    /// <summary>
+    /// Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which <see cref="RecordFilter.Fixed"/> then reads as before.
+    /// A part that is not set up (an unknown member, a path that is not a lookup to a model) keeps no row or is refused: it never widens the read.
+    /// </summary>
+    internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
+    {
+        if (name == EntityFilters.OrKey)
+        {
+            var groups = (value as JsonArray ?? []).OfType<JsonObject>().Select(branch =>
+            {
+                var inner = filter.Branch();
+                inner.Fixed(branch, userName);
+                return "(" + inner.Condition + ")";
+            }).ToList();
+            filter.Add(groups.Count == 0 ? "1 = 0" : "(" + string.Join(" OR ", groups) + ")");
+            return true;
+        }
+        if (name is Exists or NotExists)
+        {
+            filter.Add((name == NotExists ? "NOT " : "") + ExistsSql(type, value as JsonObject, userName, filter.Param));
+            return true;
+        }
+        if (name.Contains('.'))
+        {
+            var parts = name.Split('.');
+            if (parts.Length != 2 || type.Field(parts[0]) is not { Type: "lookup" } || filter.Targets?.GetValueOrDefault(parts[0]) is not { } target)
+                throw new GridQueryException($"'{name}' is not a field of a model the lookup '{parts[0]}' of {type.Key} points to.");
+            var inner = filter.Branch(target);
+            inner.Fixed(new JsonObject { [parts[1]] = value?.DeepClone() }, userName);
+            filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
+            return true;
+        }
+        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment)
+        {
+            if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            var column = RecordSql.Column(type, name);
+            filter.Add(userName is null ? "1 = 0" : EntityJson.Str(value) switch   // the sub-selects of the row access, word for word
+            {
+                RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",
+                RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
+                _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
+            });
+            return true;
+        }
+        if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
+        {
+            if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            filter.Add(LinkedSql(RecordSql.Column(type, name), link, from: linked[LinkedFrom] is not null, filter.Param));
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (P4): the rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows that link to the
+    /// record). "1 = 0" when the model has no such link list or the id is not a whole number.
+    /// </summary>
+    public static string LinkedSql(string column, JsonObject link, bool from, Func<object?, string> param)
+    {
+        if (EntityJson.Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source || source.Links.GetValueOrDefault(EntityJson.Str(link["field"]) ?? "") is not { } links) return "1 = 0";
+        string id;
+        if (link["id"] is JsonObject by)
+        {
+            var conditions = new List<string>();
+            foreach (var (field, value) in by["match"] as JsonObject ?? [])
+            {
+                if (source.Columns.GetValueOrDefault(field) is not { } matched || value is not JsonValue) return "1 = 0";
+                conditions.Add($"{matched} = {param(EntityJson.Str(value) ?? value.ToJsonString())}");
+            }
+            if (conditions.Count == 0 || !source.Columns.TryGetValue("id", out var sourceId)) return "1 = 0";
+            id = $"(SELECT TOP (1) {sourceId} FROM {source.Table} WHERE {string.Join(" AND ", conditions)})";
+        }
+        else if (RecordLookups.Id(EntityJson.Str(link["id"]) ?? link["id"]?.ToJsonString()) is { } given) id = param(given);
+        else return "1 = 0";
+        return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id})";
+    }
+
+    /// <summary>
+    /// The membership sub-select of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias): a row of the member model or entity matches the row, holds the
+    /// <c>where</c> values and, when a user column is named, names the user (the forms of <see cref="RecordRowAccess.ExistsCondition"/>). "1 = 0" for a membership that is not set up, or
+    /// names a user column while there is no user (fail closed; under <c>notExists</c> it then keeps every row the rest of the where keeps, as "no such member row" says).
+    /// </summary>
+    public static string ExistsSql(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
+    {
+        if (exists?["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
+        var userKey = new[] { "user", "userId", "employee" }.FirstOrDefault(k => exists[k] is not null);
+        if (userKey is not null && userName is null) return "1 = 0";
+        string table;
+        Func<string?, string?> memberColumn;
+        if (EntityJson.Str(exists["entity"]) is { } entityName)
+        {
+            if (EntityTable(entityName) is not { } entityTable) return "1 = 0";
+            table = entityTable.Table;
+            memberColumn = n => n is null ? null : entityTable.Columns.GetValueOrDefault(n);
+        }
+        else
+        {
+            if (EntityJson.Str(exists["model"]) is not { } modelKey || !RecordSql.IsModelKey(modelKey, out _, out _)) return "1 = 0";
+            table = RecordSql.Quoted(modelKey);
+            var adopted = ModelAdoptions.TableOf(modelKey);
+            memberColumn = n => !Slug.IsValid(n) ? null : adopted is not null ? adopted.Columns.GetValueOrDefault(n!) : ModelSql.Name(n!);
+        }
+        var conditions = new List<string>();
+        foreach (var (member, own) in match)
+        {
+            if (memberColumn(member) is not { } memberCol || EntityJson.Str(own) is not { } ownName || RecordFields.Of(type, ownName) is null) return "1 = 0";
+            var ownColumn = RecordSql.Column(type, ownName);
+            conditions.Add($"w_m.{memberCol} = {(ownColumn.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{ownColumn}");
+        }
+        if (userKey is not null)
+        {
+            if (memberColumn(EntityJson.Str(exists[userKey])) is not { } userCol) return "1 = 0";
+            conditions.Add(userKey switch
+            {
+                "userId" => $"w_m.{userCol} IN (SELECT w_u.[Id] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)})",
+                "employee" => $"w_m.{userCol} IN (SELECT w_u.[EmployeeId] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)} AND w_u.[EmployeeId] IS NOT NULL)",
+                _ => $"w_m.{userCol} = {param(userName)}",
+            });
+        }
+        foreach (var (member, value) in exists["where"] as JsonObject ?? [])
+        {
+            if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return "1 = 0";
+            object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
+        }
+        // SCRUM-1250 (wave 2, Tasks): "activeEmployee": true, as in a row access rule: only while the user's employee is active
+        if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
+        return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P7): the distinct values of the member field of a one-pair <c>match</c> over the member rows that hold the <c>where</c> values (an option list leaves the rows
+    /// with these values out, <see cref="OptionInputs"/>); null for a membership that is not set up.
+    /// </summary>
+    public static string? MemberValuesSql(JsonObject? exclude, Func<object?, string> param)
+    {
+        if (exclude?["match"] is not JsonObject { Count: 1 } match) return null;
+        string table;
+        Func<string?, string?> memberColumn;
+        if (EntityJson.Str(exclude["entity"]) is { } entityName)
+        {
+            if (EntityTable(entityName) is not { } entityTable) return null;
+            table = entityTable.Table;
+            memberColumn = n => n is null ? null : entityTable.Columns.GetValueOrDefault(n);
+        }
+        else
+        {
+            if (EntityJson.Str(exclude["model"]) is not { } modelKey || !RecordSql.IsModelKey(modelKey, out _, out _)) return null;
+            table = RecordSql.Quoted(modelKey);
+            var adopted = ModelAdoptions.TableOf(modelKey);
+            memberColumn = n => !Slug.IsValid(n) ? null : adopted is not null ? adopted.Columns.GetValueOrDefault(n!) : ModelSql.Name(n!);
+        }
+        if (memberColumn(match.First().Key) is not { } valueColumn) return null;
+        var conditions = new List<string> { $"w_m.{valueColumn} IS NOT NULL" };
+        foreach (var (member, given) in exclude["where"] as JsonObject ?? [])
+        {
+            var value = given is JsonObject { Count: 1 } bound && bound.ContainsKey("eq") ? bound["eq"] : given;   // a request parameter arrives bound as { "eq": value } (EntityFilters.BindParams)
+            if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return null;
+            object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
+        }
+        return $"SELECT DISTINCT w_m.{valueColumn} FROM {table} w_m WHERE {string.Join(" AND ", conditions)};";
+    }
+}

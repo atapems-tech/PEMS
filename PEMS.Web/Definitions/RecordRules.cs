@@ -30,15 +30,18 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 {
     /// <summary>SCRUM-1027: name to a lookup field of this record; the root <c>lookups.{name}</c> is the row it points to.</summary>
     public IReadOnlyDictionary<string, string> Lookups { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1250 (wave 2, P13): <c>create</c> or <c>update</c> = the rule is checked only on that kind of save; null = on both.</summary>
+    public string? On { get; init; }
 }
 
 public static class RecordRules
 {
     public const int MaxRules = 50;
     public const int MaxCounts = 5;
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups"];
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row"];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups" };
+    private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups", "on" };
     private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "recordType", "parent", "match", "where" };
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
@@ -46,7 +49,8 @@ public static class RecordRules
             ? rules.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(r => new RecordRule(EntityJson.Str(r["when"])!, r["message"]?.DeepClone(), EntityJson.Str(r["field"]), EntityJson.Str(r["settings"]),
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
                     c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)).ToList())
-                { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal) }).ToList()
+                { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
+                  On = EntityJson.Str(r["on"]) is "create" or "update" ? EntityJson.Str(r["on"]) : null }).ToList()
             : null;
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
@@ -65,6 +69,7 @@ public static class RecordRules
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
+            if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\" or \"update\": the kind of save the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
             if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
@@ -125,10 +130,12 @@ public static class RecordRules
 
     /// <summary>The first rule that holds for the given roots, or null. A rule that names a settings row the caller could not find (<paramref name="settings"/> has no entry) does not apply.</summary>
     public static RecordRule? Broken(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings,
-        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups = null)
+        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups = null,
+        IReadOnlyDictionary<string, object?>? stored = null)
     {
         foreach (var rule in rules)
         {
+            if (rule.On is { } on && on == "update" != stored is not null) continue;   // SCRUM-1250 (wave 2, P13): a rule of the other kind of save
             if (rule.Settings is { } key && !settings.ContainsKey(key)) continue;
             // SCRUM-1027: a rule whose looked-up row is missing does not apply
             var looked = lookups?.GetValueOrDefault(rule);
@@ -139,6 +146,7 @@ public static class RecordRules
                 ["settings"] = rule.Settings is { } k ? Shown(settings[k]) : new Dictionary<string, object?>(),
                 ["counts"] = counts.GetValueOrDefault(rule) is { } c ? c.ToDictionary(x => x.Key, x => x.Value) : new Dictionary<string, object?>(),
                 ["lookups"] = looked is null ? new Dictionary<string, object?>() : looked.ToDictionary(x => x.Key, x => (object?)Shown(x.Value), StringComparer.Ordinal),
+                ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
             }, now);
             try { if (ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx)) return rule; }
             catch (ExpressionException) { }   // a value the condition cannot compare (an empty setting): the rule does not hold
@@ -150,7 +158,8 @@ public static class RecordRules
         => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "This breaks a rule of the record."), ("fa", "این مقدار با قاعده‌ی رکورد جور نیست."));
 
     /// <summary>Reads the settings rows and counts the rules need and returns the first rule the row breaks, or null. <paramref name="id"/> is the record's id (null while it is new).</summary>
-    internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct)
+    internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
+        IReadOnlyDictionary<string, object?>? stored = null)
     {
         // SCRUM-1302 (E1-A7, A11): a tree lookup's parent never sits under the record itself, and the chain stays within its depth
         foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null))
@@ -192,7 +201,7 @@ public static class RecordRules
             }
             counts[rule] = named;
         }
-        return Broken(rules, row, settings, counts, DateTime.Today, lookups);
+        return Broken(rules, row, settings, counts, DateTime.Today, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
     }
 
     /// <summary>The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules and the computed fields (SCRUM-1027).</summary>

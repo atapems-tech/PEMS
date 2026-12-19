@@ -152,6 +152,11 @@ public sealed record FormLoad
     /// (<c>param:id</c> the id of the address, <c>param:name</c> a value of the query string, else a literal value). One of <see cref="Model"/> and <see cref="Action"/>, or this, is given.
     /// </summary>
     public string? Query { get; init; }
+    /// <summary>
+    /// SCRUM-1250 (wave 2): a grid data source instead of an operation or a query: the form's values are the first row of the source, read as <c>/d/{source}</c> reads it (with its
+    /// permission and the row rights of the user); the args name the source's parameters (<c>param:id</c> the id of the address or of the query string, else a literal value).
+    /// </summary>
+    public string? Source { get; init; }
     public IReadOnlyDictionary<string, string>? Args { get; init; }
 }
 

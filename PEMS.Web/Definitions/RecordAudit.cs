@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -101,7 +104,7 @@ public static class RecordAudit
             + $"FROM (VALUES {string.Join(", ", values)}) v ([entity], [key], [action], [changes]);";
     }
 
-    private static async Task WriteAsync(PEMSDbContext db, IReadOnlyList<RecordAuditRow> entries, string? userName, CancellationToken ct)
+    internal static async Task WriteAsync(PEMSDbContext db, IReadOnlyList<RecordAuditRow> entries, string? userName, CancellationToken ct)
     {
         foreach (var part in entries.Chunk(MaxRows))
         {
@@ -137,8 +140,97 @@ public static class RecordAudit
     internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
         var columns = Columns(type, changes);
+        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split) return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);   // SCRUM-1250 (P1)
         return RunAsync(db, type, columns, $"UPDATE {RecordSql.Quoted(type.Key)} SET {set}{Output(type, columns)} WHERE {where};", parameters, userName, ct);
     }
+
+    /// <summary>One UPDATE of a table-per-type write: the real table, its SQL without the id list (<c>... WHERE [Key] IN (</c>) and the positions of the audit columns its OUTPUT carries.</summary>
+    public sealed record SplitUpdate(string Table, string Sql, IReadOnlyList<int> Columns);
+
+    /// <summary>
+    /// SCRUM-1250 (P1): the UPDATEs of a SET list over the two real tables of a table-per-type adoption: the items (<see cref="RecordSql.SplitSet"/>) grouped by the table that owns their
+    /// column, the child first; each statement outputs its key and the old and new value of its own audit columns and ends with <c>WHERE key IN (</c>, where the ids follow. Pure.
+    /// </summary>
+    public static IReadOnlyList<SplitUpdate> SplitPlan(AdoptedTable table, string set, IReadOnlyList<RecordAuditColumn> columns)
+    {
+        var parts = table.Parts ?? throw new ArgumentException("The table is not a table-per-type adoption.", nameof(table));
+        static string ColumnOf(string item) => item[..item.IndexOf('=', StringComparison.Ordinal)].Trim();
+        var plan = new List<SplitUpdate>();
+        foreach (var inBase in new[] { false, true })
+        {
+            var items = RecordSql.SplitSet(set).Where(i => table.BaseColumns.Contains(ColumnOf(i)) == inBase).ToList();
+            if (items.Count == 0) continue;
+            var own = Enumerable.Range(0, columns.Count).Where(i => table.BaseColumns.Contains(columns[i].Column) == inBase).ToList();
+            var (real, key) = inBase ? (parts.Base, parts.BaseKey) : (parts.Child, parts.Key);
+            plan.Add(new SplitUpdate(real, $"UPDATE {real} SET {string.Join(", ", items)} OUTPUT INSERTED.{key}{string.Concat(own.Select(i => $", DELETED.{columns[i].Column}, INSERTED.{columns[i].Column}"))} WHERE {key} IN (", own));
+        }
+        return plan;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (P1): an audited UPDATE of a table-per-type adoption. The rows the WHERE meets are read from the view under an update lock, then each real table is updated for those ids
+    /// (<see cref="SplitPlan"/>); the old and new values of the two statements make ONE audit row per record, under the adopted entity's name. Returns the number of rows met.
+    /// </summary>
+    private static Task<int> UpdateSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyList<RecordAuditColumn> columns,
+        string? userName, CancellationToken ct)
+        => TogetherAsync(db, async () =>
+        {
+            var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};", parameters, ["id"], ct);
+            var ids = met.Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+            if (ids.Count == 0) return 0;
+            var values = ids.ToDictionary(id => id, _ => new (object? Old, object? New)[columns.Count]);
+            foreach (var update in SplitPlan(table, set, columns))
+            {
+                var names = new List<string> { "id" };
+                foreach (var i in update.Columns) { names.Add("old" + i.ToString(CultureInfo.InvariantCulture)); names.Add("new" + i.ToString(CultureInfo.InvariantCulture)); }
+                foreach (var row in await RecordDb.RowsAsync(db, update.Sql + string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture))) + ");", parameters, names, ct))
+                    if (values.TryGetValue(Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), out var held))
+                        foreach (var i in update.Columns) held[i] = (row["old" + i.ToString(CultureInfo.InvariantCulture)], row["new" + i.ToString(CultureInfo.InvariantCulture)]);
+            }
+            var entries = new List<RecordAuditRow>();
+            foreach (var id in ids)
+                if (Summary(columns, values[id]) is { } changed) entries.Add(new RecordAuditRow(EntityOf(type), Text(id), "Update", changed));
+            await WriteAsync(db, entries, userName, ct);
+            return ids.Count;
+        }, ct);
+
+    /// <summary>The two INSERTs of a new row of a table-per-type adoption: the base row (its OUTPUT gives the key), then the child row with that key in <c>IdParam</c>; <c>NumberFrom</c> says which OUTPUT carries the number.</summary>
+    public sealed record SplitInsert(string BaseSql, string ChildSql, string? NumberFrom);
+
+    /// <summary>
+    /// SCRUM-1250 (P1): the INSERT of a new row split over the two real tables: <paramref name="columns"/> and <paramref name="values"/> (pairwise) go to the table that owns each column;
+    /// the base row is inserted first and gives the key, which the child row takes from the parameter <paramref name="idParam"/>. <paramref name="numberColumn"/>: the column of a numbered
+    /// field, whose value the owning statement outputs after the key. Pure.
+    /// </summary>
+    public static SplitInsert SplitInsertPlan(AdoptedTable table, IReadOnlyList<string> columns, IReadOnlyList<string> values, string idParam, string? numberColumn = null)
+    {
+        var parts = table.Parts ?? throw new ArgumentException("The table is not a table-per-type adoption.", nameof(table));
+        var inBase = Enumerable.Range(0, columns.Count).Where(i => table.BaseColumns.Contains(columns[i])).ToList();
+        var inChild = Enumerable.Range(0, columns.Count).Except(inBase).ToList();
+        var numberInBase = numberColumn is not null && table.BaseColumns.Contains(numberColumn);
+        var baseOutput = $"OUTPUT INSERTED.{parts.BaseKey}{(numberInBase ? ", INSERTED." + numberColumn : "")}";
+        var baseSql = inBase.Count == 0 ? $"INSERT INTO {parts.Base} {baseOutput} DEFAULT VALUES;"
+            : $"INSERT INTO {parts.Base} ({string.Join(", ", inBase.Select(i => columns[i]))}) {baseOutput} VALUES ({string.Join(", ", inBase.Select(i => values[i]))});";
+        var childOutput = numberColumn is not null && !numberInBase ? $" OUTPUT INSERTED.{numberColumn}" : "";
+        var childSql = $"INSERT INTO {parts.Child} ({string.Join(", ", inChild.Select(i => columns[i]).Prepend(parts.Key))}){childOutput} VALUES ({string.Join(", ", inChild.Select(i => values[i]).Prepend(idParam))});";
+        return new SplitInsert(baseSql, childSql, numberColumn is null ? null : numberInBase ? "base" : "child");
+    }
+
+    /// <summary>SCRUM-1250 (P1): runs <see cref="SplitInsertPlan"/> and writes ONE audit row (unless <paramref name="audit"/> is false); the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the number).</summary>
+    internal static Task<Dictionary<string, object?>> InsertSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, IReadOnlyList<string> columns, IReadOnlyList<string> values, IReadOnlyList<object?> parameters,
+        string? numberColumn, string? numberName, bool audit, string? userName, CancellationToken ct)
+        => TogetherAsync(db, async () =>
+        {
+            var plan = SplitInsertPlan(table, columns, values, "@p" + parameters.Count.ToString(CultureInfo.InvariantCulture), numberColumn);
+            var first = (await RecordDb.RowsAsync(db, plan.BaseSql, parameters, plan.NumberFrom == "base" ? ["id", "number"] : ["id"], ct))[0];
+            var inserted = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = first["id"] };
+            var withId = new List<object?>(parameters) { first["id"] };
+            if (plan.NumberFrom == "child") inserted[numberName!] = (await RecordDb.RowsAsync(db, plan.ChildSql, withId, ["number"], ct))[0]["number"];
+            else await RecordDb.ExecuteAsync(db, plan.ChildSql, withId, ct);
+            if (plan.NumberFrom == "base") inserted[numberName!] = first["number"];
+            if (audit) await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(inserted["id"]), "Insert", null)], userName, ct);
+            return inserted;
+        }, ct);
 
     /// <summary>Runs an UPDATE that carries <see cref="Output"/> of <paramref name="columns"/> and writes its audit rows; the number of rows it met.</summary>
     internal static Task<int> RunAsync(PEMSDbContext db, RecordType type, IReadOnlyList<RecordAuditColumn> columns, string sql, IReadOnlyList<object?> parameters, string? userName, CancellationToken ct)
@@ -161,8 +253,103 @@ public static class RecordAudit
     internal static Task<int> DeleteAsync(PEMSDbContext db, RecordType type, int id, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
-            var deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct);
+            int deleted;
+            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: { } parts })   // SCRUM-1250 (P1): the child row first, then its base row
+            {
+                deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Child} WHERE {parts.Key} = @p0;", [id], ct);
+                if (deleted > 0) await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Base} WHERE {parts.BaseKey} = @p0;", [id], ct);
+            }
+            else deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct);
             if (deleted > 0) await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(id), "Delete", null)], userName, ct);
             return deleted;
         }, ct);
+}
+
+/// <summary>
+/// SCRUM-1250 (wave 2, P9): the audit history of one record as a grid source:
+/// <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article", "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin"] } }</c>, asked as
+/// <c>/d/{key}?f.id={id}</c>. The rows of the audit log whose entity is the record type's (<see cref="RecordAudit.EntityOf"/>) or one of <c>also</c> and whose key is the id, newest first
+/// (then the highest log id): <c>timestamp</c>, <c>entityName</c>, <c>action</c>, <c>changes</c> (the summary as it was written: a masked value stays <c>[changed]</c>), <c>userName</c>, <c>id</c>.
+/// <c>limit</c> is 1 to 500 (100 when left out). The reader needs the read right of the record type, the record must exist and pass row access (a record the reader may not see has no
+/// history), and <c>roles</c>, when given, names who may read the history. Read only: the log feeds no decision.
+/// </summary>
+public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+{
+    public const int DefaultLimit = 100, MaxLimit = 500, MaxAlso = 5;
+    public string Key => "record-audit";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static readonly System.Text.RegularExpressions.Regex EntityName = new("^[A-Za-z][A-Za-z0-9.-]{0,127}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordFields.CheckKey(parameters, errors);
+        if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
+            errors.Add(new("/also", "wrong-type", "Def_Err_Type", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table)."));
+        if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
+            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
+        if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
+            errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: who may read the history beside the read right of the record."));
+        return errors;
+    }
+
+    /// <summary>The roles the definition names (null: none named) hold one of the reader's.</summary>
+    public static bool RoleAllows(string? rolesJson, IReadOnlyCollection<string> roles)
+    {
+        if (rolesJson is null) return true;
+        JsonNode? node;
+        try { node = JsonNode.Parse(rolesJson); }
+        catch (System.Text.Json.JsonException) { return false; }
+        return node is JsonArray named && named.Select(EntityJson.Str).OfType<string>().Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The entity names the history reads: the record type's own, then <c>also</c>.</summary>
+    public static IReadOnlyList<string> Entities(RecordType type, string? alsoJson)
+    {
+        JsonNode? node;
+        try { node = alsoJson is null ? null : JsonNode.Parse(alsoJson); }
+        catch (System.Text.Json.JsonException) { node = null; }
+        return (node as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().Where(n => EntityName.IsMatch(n)).Take(MaxAlso).Prepend(RecordAudit.EntityOf(type)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>The cap of a source (<c>limit</c>, else <see cref="DefaultLimit"/>).</summary>
+    public static int Limit(string? limit) => int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+
+    /// <summary>The read of the history of the record <paramref name="id"/>; the values go into <paramref name="parameters"/>.</summary>
+    public static string Sql(IReadOnlyList<string> entities, int id, int limit, List<object?> parameters)
+    {
+        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        var top = Param(limit);
+        var names = string.Join(", ", entities.Select(e => Param(e)));
+        return $"SELECT TOP ({top}) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN ({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";
+    }
+
+    /// <summary>SCRUM-1283: the read of the record type and the named roles, as the run asks them first.</summary>
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+        => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct) && RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles);
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        var asked = request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
+        if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ([], 0);
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        // the gate, in order: the read right of the record type, the record (it exists and the reader may see it), then the named roles
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
+        var type = gated ?? throw new GridQueryException("unknown record type");
+        if (!may) throw new UnauthorizedAccessException();
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
+        if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();
+        var parameters = new List<object?>();
+        var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);
+        foreach (var row in rows)
+        {
+            foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+            row["id"] = id;
+        }
+        return (rows.Cast<object>().ToList(), rows.Count);
+    }
 }

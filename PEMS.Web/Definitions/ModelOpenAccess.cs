@@ -77,7 +77,12 @@ public static class ModelDerivedOff
 
     /// <summary>The verbs a model payload turns off (none when it declares no <c>derivedOff</c>).</summary>
     public static IReadOnlySet<string> Of(JsonObject? root)
-        => root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+    {
+        var off = root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+        // SCRUM-1250 (wave 2, P2): a model on a table without an active column ("is-active": null) offers no active switch
+        return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null && !off.Contains(Toggle)
+            ? off.Append(Toggle).ToHashSet(StringComparer.Ordinal) : off;
+    }
 
     /// <summary>The definition check: <c>derivedOff</c> lists create, edit, delete, export and/or toggle, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
@@ -142,4 +147,12 @@ public static class ModelLabelWith
     /// </summary>
     public static bool Covers(RecordField? field, string entityName, string label)
         => field is { Type: "lookup", LabelByModel: true } && RecordEntityLookups.EntityName(field.Target) == entityName && string.Equals(field.TargetLabel, label, StringComparison.Ordinal);
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P6): the same for a label that reads several properties (a template, or one template per language): covered when each property is one the field's own targetLabel
+    /// reads, so a lookup never reads more of the entity than the model's definition names.
+    /// </summary>
+    public static bool Covers(RecordField? field, string entityName, IReadOnlyList<string> properties)
+        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && RecordEntityLookups.EntityName(field.Target) == entityName
+           && properties.Count > 0 && properties.All(RecordLookups.Names(own).Contains);
 }

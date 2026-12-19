@@ -62,10 +62,7 @@ public class TaskManagerServiceTests
         };
         if (withSpace)
         {
-            var r = await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "mnt", Name = "Maintenance", OwnerDepartmentId = 1 }, Admin);
-            Assert.True(r.Success, r.ErrorKey);
-            env.SpaceId = r.Id!.Value;
-            Assert.True((await env.Spaces.AddMemberAsync(env.SpaceId, Carol, WorkSpaceMemberRoles.Lead, Admin)).Success);
+            env.SpaceId = await TaskSpaceSeed.AddAsync(ctx, "MNT", "Maintenance", ownerDepartmentId: 1, leadEmployeeId: Carol);   // SCRUM-1250: the spaces are set up through the model tasks.work-space
         }
         return env;
     }
@@ -102,23 +99,6 @@ public class TaskManagerServiceTests
         Assert.Equal("Task", (await env.Ctx.WorkItemTypes.SingleAsync(x => x.WorkItemTypeId == t1.WorkItemTypeId)).Name);
         Assert.True(t2.Rank > t1.Rank);
         Assert.True(await env.Ctx.WorkItemWatchers.AnyAsync(w => w.TaskItemId == first && w.EmployeeId == Alice));
-    }
-
-    [Fact]
-    public async Task OnlySystemAdmin_ConfiguresSpaces_AndKeysAreValidatedAndUnique()
-    {
-        var env = await CreateAsync(nameof(OnlySystemAdmin_ConfiguresSpaces_AndKeysAreValidatedAndUnique));
-        Assert.Equal("Tm_Err_NotAuthorized", (await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "OPS", Name = "Ops" }, C)).ErrorKey);
-        Assert.Equal("Tm_Err_NotAuthorized", (await env.Spaces.AddMemberAsync(env.SpaceId, Erin, "Member", C)).ErrorKey);
-        Assert.Empty(await env.Spaces.GetAllForAdminAsync(C));
-        Assert.Equal("Tm_Err_KeyExists", (await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "MNT", Name = "Again" }, Admin)).ErrorKey);
-        Assert.Equal("Tm_Err_InvalidKey", (await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "A-B", Name = "Dash" }, Admin)).ErrorKey);
-        Assert.Equal("Tm_Err_InvalidEmployee", (await env.Spaces.AddMemberAsync(env.SpaceId, Dan, "Member", Admin)).ErrorKey);   // کارمند غیرفعال
-        Assert.Equal("Tm_Err_InvalidDepartment", (await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "XY", Name = "X", OwnerDepartmentId = 99 }, Admin)).ErrorKey);
-
-        // کلید پس از ساخت تغییرناپذیر است
-        await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Id = env.SpaceId, Key = "ZZZ", Name = "Renamed", OwnerDepartmentId = 1 }, Admin);
-        Assert.Equal("MNT", (await env.Ctx.WorkSpaces.SingleAsync()).Key);
     }
 
     // ============================================================================ object-level access
@@ -213,7 +193,8 @@ public class TaskManagerServiceTests
         var id = await CreateItemAsync(env, A);
         int todo = await StatusIdAsync(env, "To Do"), doing = await StatusIdAsync(env, "In Progress"), done = await StatusIdAsync(env, "Done");
 
-        Assert.True((await env.Spaces.SetTransitionAsync(env.SpaceId, todo, done, false, Admin)).Success);
+        env.Ctx.WorkItemStatusTransitions.Remove(await env.Ctx.WorkItemStatusTransitions.SingleAsync(x => x.FromStatusId == todo && x.ToStatusId == done));
+        await env.Ctx.SaveChangesAsync();
         Assert.Equal("Tm_Err_InvalidTransition", (await env.Tasks.TransitionAsync(id, done, null, null, null, A)).ErrorKey);
         Assert.Equal("Tm_Err_InvalidTransition", (await env.Tasks.TransitionAsync(id, null, "Completed", null, null, A)).ErrorKey);   // رشته‌ی قدیمی برای وظیفه‌ی فضا پذیرفته نیست
 
@@ -226,8 +207,6 @@ public class TaskManagerServiceTests
         Assert.NotNull(t.CompletedDate);
         Assert.Equal("fixed", t.CompletionNote);
 
-        // وضعیت در حال استفاده غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند
-        Assert.Equal("Tm_Err_StatusInUse", (await env.Spaces.UpdateStatusAsync(done, "Done", null, "InProgress", 4, true, Admin)).ErrorKey);
     }
 
     [Fact]
@@ -241,11 +220,6 @@ public class TaskManagerServiceTests
         Assert.Equal("Tm_Err_InvalidTransition", (await env.Tasks.TransitionAsync(id, null, "InProgress", null, null, B)).ErrorKey);
         Assert.True((await env.Tasks.TransitionAsync(id, null, "Open", null, null, B)).Success);
         Assert.Null((await env.Ctx.TaskItems.SingleAsync()).CompletedDate);
-
-        // مسیر سیستمی TaskService هم گذار نامعتبر را نادیده می‌گیرد
-        var service = new TaskService(env.Ctx, null!);
-        await service.UpdateStatusAsync(id, "Bogus");
-        Assert.Equal("Open", (await env.Ctx.TaskItems.SingleAsync()).Status);
     }
 
     // ============================================================================ assignees
@@ -263,8 +237,8 @@ public class TaskManagerServiceTests
         Assert.Equal(0, await env.Ctx.TaskItems.CountAsync());
 
         // فضای بدون واحد و عضو: NO_CONFIGURATION، هیچ کاندیدای پیش‌فرضی نیست
-        var bare = await env.Spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "BARE", Name = "Bare" }, Admin);
-        var diag = await env.Tasks.GetEligibleAssigneesAsync(bare.Id, A);
+        var bare = await TaskSpaceSeed.AddAsync(env.Ctx, "BARE", "Bare");
+        var diag = await env.Tasks.GetEligibleAssigneesAsync(bare, A);
         Assert.Equal("NO_CONFIGURATION", diag.State);
         Assert.Empty(diag.Candidates);
     }

@@ -224,6 +224,7 @@ the platform permission sets.
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
+| model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
 | workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
 | workflow | `stages` | `statuses` |

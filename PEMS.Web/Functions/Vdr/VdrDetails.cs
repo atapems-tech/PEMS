@@ -82,18 +82,6 @@ public sealed class VdrDetailsFunctions(IVDRService vdr, IDocumentCommentService
     public async Task<List<VdrDisciplineReviewRow>> ReviewAsync(int id)
         => (await workflow.GetDisciplineReviewStatusAsync(id)).Select(r => new VdrDisciplineReviewRow(r.DisciplineId, r.DisciplineName, Loc("St_", r.Status))).ToList();
 
-    [PEMS.Application.Common.PemsOperation("VdrDetail", "Submissions", "VDR.View")]
-    public async Task<List<VdrSubmissionRow>> SubmissionsAsync(int id)
-    {
-        var m = await vdr.GetByIdAsync(id);
-        if (m == null) return [];
-        return m.Submissions.OrderBy(s => s.RevisionNo).Select(s => new VdrSubmissionRow(s.VDRSubmissionId, s.RevisionNo, s.VendorTransmittalNo, s.ClientTransmittalNo, s.VendorActualIssuedDate, s.PurposeOfIssueCode,
-            s.ClientCommentDate == null && s.ContractorCommentDueDate.HasValue ? $"{localizer["Vd_ContractorDue"].Value} {s.ContractorCommentDueDate:yyyy-MM-dd}{(s.IsContractorCommentOverdue ? " " + localizer["Vd_OverdueParen"].Value : "")}"
-                : s.ReplySheetDate == null && s.VendorReturnDueDate.HasValue ? $"{localizer["Vd_ReturnDue"].Value} {s.VendorReturnDueDate:yyyy-MM-dd}{(s.IsVendorReturnOverdue ? " " + localizer["Vd_OverdueParen"].Value : "")}" : null,
-            s.FtpUploadedDate.HasValue ? s.FtpUploadedDate.Value.ToString("yyyy-MM-dd") : null, s.ClientCommentSheetNo, s.ClientCommentDate, s.ReviewCategory, s.RequiresResubmission,
-            string.IsNullOrEmpty(s.CommentSheetFilePath), string.IsNullOrEmpty(s.ReplySheetFilePath), s.CommentSheetAttachmentId, s.ReplySheetAttachmentId, s.ClientTransmittalId)).ToList();
-    }
-
     [PEMS.Application.Common.PemsOperation("VdrDetail", "Files", "VDR.View")]
     public async Task<List<VdrFileRow>> FilesAsync(int id)
     {

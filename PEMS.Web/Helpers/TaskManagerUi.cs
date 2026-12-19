@@ -20,22 +20,6 @@ public static class TaskManagerUi
         _ => "neutral"
     };
 
-    public static string PriorityBadge(string? priority) => priority switch
-    {
-        "Urgent" => "danger",
-        "High" => "warning",
-        "Low" => "light",
-        _ => "neutral"
-    };
-
-    public static string PriorityIcon(string? priority) => priority switch
-    {
-        "Urgent" => "bi-chevron-double-up",
-        "High" => "bi-chevron-up",
-        "Low" => "bi-chevron-down",
-        _ => "bi-dash"
-    };
-
     /// <summary>برچسب وضعیت یک ردیف: نام وضعیت فضا یا رشته‌ی وضعیت قدیمی (کلید Tm_Status_*).</summary>
     public static string StatusLabel(IStringLocalizer l, WorkItemListItemDto i) =>
         i.StatusId != null ? Name(i.StatusName, i.StatusNameFa) : Localized(l, "Tm_Status_" + i.Status, i.Status);
@@ -53,5 +37,4 @@ public static class TaskManagerUi
 
     /// <summary>تاریخ میلادی (ذخیره و نمایش میلادی طبق قرارداد پروژه).</summary>
     public static string Date(DateTime? d) => d?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
-    public static string DateInput(DateTime? d) => d?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
 }

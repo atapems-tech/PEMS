@@ -21,18 +21,47 @@
       }
     },
     "/a/tm-add-member": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-add-member",
       "kind": "action",
       "parameters": {
-        "action": "AddMember",
-        "args": {
-          "employeeId": "field:employeeId",
-          "role": "field:role",
-          "workSpaceId": "field:workSpaceId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "member",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Invalid role.",
+                    "fa": "نقش نامعتبر است."
+                  },
+                  "when": "values.role != 'Member' and values.role != 'Lead'"
+                }
+              ],
+              "key": [
+                "work-space",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "isActive": "is-active",
+                "role": "role",
+                "workSpaceId": "work-space"
+              },
+              "onExisting": "update",
+              "recordType": "tasks.member"
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "id": "literal:",
+              "isActive": "literal:true",
+              "role": "field:role",
+              "workSpaceId": "field:workSpaceId"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -41,19 +70,53 @@
       }
     },
     "/a/tm-add-status": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "tm-add-status",
       "kind": "action",
       "parameters": {
-        "action": "AddStatus",
-        "args": {
-          "category": "field:category",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "workSpaceId": "field:workSpaceId"
+        "deny": [
+          {
+            "message": {
+              "en": "Name is required (max 150).",
+              "fa": "نام الزامی است (حداکثر ۱۵۰)."
+            },
+            "when": "isEmpty(values.name)"
+          },
+          {
+            "message": {
+              "en": "A value is too long.",
+              "fa": "یکی از مقادیر بیش از حد طولانی است."
+            },
+            "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
+          },
+          {
+            "message": {
+              "en": "Invalid status category.",
+              "fa": "دسته‌ی وضعیت نامعتبر است."
+            },
+            "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'"
+          }
+        ],
+        "map": {
+          "category": "category",
+          "name": "name",
+          "nameFa": "name-fa",
+          "workSpaceId": "work-space"
         },
-        "model": "TaskManager"
+        "recordType": "tasks.status",
+        "unique": [
+          {
+            "fields": [
+              "work-space",
+              "name"
+            ],
+            "message": {
+              "en": "This name already exists in the space.",
+              "fa": "این نام در فضا وجود دارد."
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -62,20 +125,54 @@
       }
     },
     "/a/tm-add-type": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "tm-add-type",
       "kind": "action",
       "parameters": {
-        "action": "AddType",
-        "args": {
-          "icon": "field:icon",
-          "isSubtask": "field:isSubtask",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "workSpaceId": "field:workSpaceId"
+        "deny": [
+          {
+            "message": {
+              "en": "Name is required (max 150).",
+              "fa": "نام الزامی است (حداکثر ۱۵۰)."
+            },
+            "when": "isEmpty(values.name)"
+          },
+          {
+            "message": {
+              "en": "A value is too long.",
+              "fa": "یکی از مقادیر بیش از حد طولانی است."
+            },
+            "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
+          },
+          {
+            "message": {
+              "en": "Icon must be a Bootstrap Icons class such as bi-bug.",
+              "fa": "آیکن باید کلاس Bootstrap Icons باشد، مثلاً bi-bug."
+            },
+            "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')"
+          }
+        ],
+        "map": {
+          "icon": "icon",
+          "isSubtask": "is-subtask",
+          "name": "name",
+          "nameFa": "name-fa",
+          "workSpaceId": "work-space"
         },
-        "model": "TaskManager"
+        "recordType": "tasks.type",
+        "unique": [
+          {
+            "fields": [
+              "work-space",
+              "name"
+            ],
+            "message": {
+              "en": "This name already exists in the space.",
+              "fa": "این نام در فضا وجود دارد."
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -368,24 +465,169 @@
       }
     },
     "/a/tm-create-space": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "tm-create-space",
       "kind": "action",
       "parameters": {
-        "action": "SaveSpace",
-        "args": {
-          "description": "field:description",
-          "id": "literal:",
-          "isActive": "field:isActive",
-          "key": "field:key",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "ownerDepartmentId": "field:ownerDepartmentId"
+        "deny": [
+          {
+            "message": {
+              "en": "Name is required (max 150).",
+              "fa": "نام الزامی است (حداکثر ۱۵۰)."
+            },
+            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
+          },
+          {
+            "message": {
+              "en": "A value is too long.",
+              "fa": "یکی از مقادیر بیش از حد طولانی است."
+            },
+            "when": "len(values.nameFa) > 150 or len(values.description) > 1000"
+          },
+          {
+            "message": {
+              "en": "Key must be 2–10 letters/digits starting with a letter.",
+              "fa": "کلید باید ۲ تا ۱۰ حرف یا رقم و با حرف شروع شود."
+            },
+            "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')"
+          }
+        ],
+        "map": {
+          "description": "description",
+          "isActive": "is-active",
+          "key": "key",
+          "name": "name",
+          "nameFa": "name-fa",
+          "ownerDepartmentId": "owner-department"
         },
-        "model": "TaskManager"
+        "recordType": "tasks.work-space",
+        "seed": [
+          {
+            "as": "todo",
+            "parent": "work-space",
+            "recordType": "tasks.status",
+            "values": {
+              "category": "ToDo",
+              "name": "To Do",
+              "name-fa": "برای انجام",
+              "sort-order": 1
+            }
+          },
+          {
+            "as": "doing",
+            "parent": "work-space",
+            "recordType": "tasks.status",
+            "values": {
+              "category": "InProgress",
+              "name": "In Progress",
+              "name-fa": "در حال انجام",
+              "sort-order": 2
+            }
+          },
+          {
+            "as": "review",
+            "parent": "work-space",
+            "recordType": "tasks.status",
+            "values": {
+              "category": "InProgress",
+              "name": "In Review",
+              "name-fa": "در حال بررسی",
+              "sort-order": 3
+            }
+          },
+          {
+            "as": "done",
+            "parent": "work-space",
+            "recordType": "tasks.status",
+            "values": {
+              "category": "Done",
+              "name": "Done",
+              "name-fa": "انجام‌شده",
+              "sort-order": 4
+            }
+          },
+          {
+            "parent": "work-space",
+            "recordType": "tasks.type",
+            "values": {
+              "icon": "bi-check2-square",
+              "is-subtask": false,
+              "name": "Task",
+              "name-fa": "وظیفه",
+              "sort-order": 1
+            }
+          },
+          {
+            "parent": "work-space",
+            "recordType": "tasks.type",
+            "values": {
+              "icon": "bi-bookmark",
+              "is-subtask": false,
+              "name": "Story",
+              "name-fa": "داستان کاربر",
+              "sort-order": 2
+            }
+          },
+          {
+            "parent": "work-space",
+            "recordType": "tasks.type",
+            "values": {
+              "icon": "bi-bug",
+              "is-subtask": false,
+              "name": "Bug",
+              "name-fa": "اشکال",
+              "sort-order": 3
+            }
+          },
+          {
+            "parent": "work-space",
+            "recordType": "tasks.type",
+            "values": {
+              "icon": "bi-lightning",
+              "is-subtask": false,
+              "name": "Epic",
+              "name-fa": "اپیک",
+              "sort-order": 4
+            }
+          },
+          {
+            "parent": "work-space",
+            "recordType": "tasks.type",
+            "values": {
+              "icon": "bi-diagram-2",
+              "is-subtask": true,
+              "name": "Subtask",
+              "name-fa": "زیروظیفه",
+              "sort-order": 5
+            }
+          }
+        ],
+        "seedPairs": {
+          "from": "from-status",
+          "of": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ],
+          "parent": "work-space",
+          "recordType": "tasks.transition",
+          "to": "to-status"
+        },
+        "unique": [
+          {
+            "fields": [
+              "key"
+            ],
+            "message": {
+              "en": "This key is already used.",
+              "fa": "این کلید قبلاً استفاده شده است."
+            }
+          }
+        ]
       },
-      "redirect": "/p/task-admin-space?id={result}",
+      "redirect": "/p/task-admin-space?id={id}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -454,21 +696,70 @@
       }
     },
     "/a/tm-edit-status": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-edit-status",
       "kind": "action",
       "parameters": {
-        "action": "EditStatus",
-        "args": {
-          "category": "field:category",
-          "isActive": "field:isActive",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "sortOrder": "field:sortOrder",
-          "statusId": "field:statusId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "status",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Name is required (max 150).",
+                    "fa": "نام الزامی است (حداکثر ۱۵۰)."
+                  },
+                  "when": "isEmpty(values.name)"
+                },
+                {
+                  "message": {
+                    "en": "A value is too long.",
+                    "fa": "یکی از مقادیر بیش از حد طولانی است."
+                  },
+                  "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
+                },
+                {
+                  "message": {
+                    "en": "Invalid status category.",
+                    "fa": "دسته‌ی وضعیت نامعتبر است."
+                  },
+                  "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'"
+                }
+              ],
+              "map": {
+                "category": "category",
+                "isActive": "is-active",
+                "name": "name",
+                "nameFa": "name-fa",
+                "sortOrder": "sort-order"
+              },
+              "recordType": "tasks.status",
+              "unique": [
+                {
+                  "fields": [
+                    "work-space",
+                    "name"
+                  ],
+                  "message": {
+                    "en": "This name already exists in the space.",
+                    "fa": "این نام در فضا وجود دارد."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "category": "field:category",
+              "id": "field:statusId",
+              "isActive": "field:isActive",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "sortOrder": "field:sortOrder"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -477,19 +768,49 @@
       }
     },
     "/a/tm-matrix-transition": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-matrix-transition",
       "kind": "action",
       "parameters": {
-        "action": "SetTransition",
-        "args": {
-          "allowed": "field:value",
-          "fromStatusId": "field:row",
-          "toStatusId": "field:column",
-          "workSpaceId": "field:id"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "pair",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This status change is not allowed.",
+                    "fa": "این تغییر وضعیت مجاز نیست."
+                  },
+                  "when": "values.fromStatusId == values.toStatusId"
+                }
+              ],
+              "key": [
+                "work-space",
+                "from-status",
+                "to-status"
+              ],
+              "map": {
+                "fromStatusId": "from-status",
+                "toStatusId": "to-status",
+                "workSpaceId": "work-space"
+              },
+              "missing": "ok",
+              "onExisting": "keep",
+              "recordType": "tasks.transition",
+              "remove": "values.allowed != 'true' and values.allowed != 'True'"
+            },
+            "values": {
+              "allowed": "field:value",
+              "fromStatusId": "field:row",
+              "id": "literal:",
+              "toStatusId": "field:column",
+              "workSpaceId": "field:id"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-admin-space?id={id}",
       "success": {
@@ -613,18 +934,38 @@
       }
     },
     "/a/tm-set-member": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-set-member",
       "kind": "action",
       "parameters": {
-        "action": "SetMember",
-        "args": {
-          "isActive": "field:isActive",
-          "memberId": "field:memberId",
-          "role": "field:role"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "member",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Invalid role.",
+                    "fa": "نقش نامعتبر است."
+                  },
+                  "when": "values.role != 'Member' and values.role != 'Lead'"
+                }
+              ],
+              "map": {
+                "isActive": "is-active",
+                "role": "role"
+              },
+              "recordType": "tasks.member"
+            },
+            "values": {
+              "id": "field:memberId",
+              "isActive": "field:isActive",
+              "role": "field:role"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -652,19 +993,49 @@
       }
     },
     "/a/tm-set-transition": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-set-transition",
       "kind": "action",
       "parameters": {
-        "action": "SetTransition",
-        "args": {
-          "allowed": "field:allowed",
-          "fromStatusId": "field:fromStatusId",
-          "toStatusId": "field:toStatusId",
-          "workSpaceId": "field:workSpaceId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "pair",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This status change is not allowed.",
+                    "fa": "این تغییر وضعیت مجاز نیست."
+                  },
+                  "when": "values.fromStatusId == values.toStatusId"
+                }
+              ],
+              "key": [
+                "work-space",
+                "from-status",
+                "to-status"
+              ],
+              "map": {
+                "fromStatusId": "from-status",
+                "toStatusId": "to-status",
+                "workSpaceId": "work-space"
+              },
+              "missing": "ok",
+              "onExisting": "keep",
+              "recordType": "tasks.transition",
+              "remove": "values.allowed != 'true' and values.allowed != 'True'"
+            },
+            "values": {
+              "allowed": "field:allowed",
+              "fromStatusId": "field:fromStatusId",
+              "id": "literal:",
+              "toStatusId": "field:toStatusId",
+              "workSpaceId": "field:workSpaceId"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -673,17 +1044,27 @@
       }
     },
     "/a/tm-set-type-active": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-set-type-active",
       "kind": "action",
       "parameters": {
-        "action": "SetTypeActive",
-        "args": {
-          "isActive": "field:isActive",
-          "typeId": "field:typeId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "type",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "tasks.type"
+            },
+            "values": {
+              "id": "field:typeId",
+              "isActive": "field:isActive"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
       "success": {
@@ -759,22 +1140,35 @@
       }
     },
     "/a/tm-update-space": {
-      "handler": "operation.invoke",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "tm-update-space",
       "kind": "action",
       "parameters": {
-        "action": "SaveSpace",
-        "args": {
-          "description": "field:description",
-          "id": "field:id",
-          "isActive": "field:isActive",
-          "key": "field:key",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "ownerDepartmentId": "field:ownerDepartmentId"
+        "deny": [
+          {
+            "message": {
+              "en": "Name is required (max 150).",
+              "fa": "نام الزامی است (حداکثر ۱۵۰)."
+            },
+            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
+          },
+          {
+            "message": {
+              "en": "A value is too long.",
+              "fa": "یکی از مقادیر بیش از حد طولانی است."
+            },
+            "when": "len(values.nameFa) > 150 or len(values.description) > 1000"
+          }
+        ],
+        "map": {
+          "description": "description",
+          "isActive": "is-active",
+          "name": "name",
+          "nameFa": "name-fa",
+          "ownerDepartmentId": "owner-department"
         },
-        "model": "TaskManager"
+        "recordType": "tasks.work-space"
       },
       "redirect": "/p/task-admin-space?id={id}",
       "success": {
@@ -881,12 +1275,22 @@
       "key": "tm-department-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "DepartmentOptions",
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "entity": "Department",
+        "first": [
+          {
+            "label": {
+              "en": "No owner department",
+              "fa": "بدون واحد مالک"
+            },
+            "value": ""
+          }
+        ],
+        "label": "Name",
+        "order": "Name",
+        "value": "DepartmentId"
       },
-      "provider": "operation-options",
+      "permission": "tasks.work-space.write",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -958,15 +1362,24 @@
       "key": "tm-new-member-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "NewMemberOptions",
-        "args": {
-          "id": "param:id"
+        "active": "IsActive",
+        "entity": "Employee",
+        "exclude": {
+          "match": {
+            "employee": "EmployeeId"
+          },
+          "model": "tasks.member",
+          "where": {
+            "work-space": "param:id"
+          }
         },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "field": "employee",
+        "label": "{FirstName} {LastName}",
+        "model": "tasks.member",
+        "value": "EmployeeId"
       },
-      "provider": "operation-options",
+      "permission": "tasks.work-space.write",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -9033,15 +9446,8 @@
     "(nothing)": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9115,15 +9521,8 @@
     "Admin": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9197,15 +9596,8 @@
     "Avl.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9279,15 +9671,8 @@
     "Avl.Specialist": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9361,15 +9746,8 @@
     "Avl.Viewer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9444,8 +9822,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -9460,11 +9836,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -9472,26 +9846,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -9570,15 +9939,8 @@
     "CorpStrategy.Committee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9652,15 +10014,8 @@
     "CorpStrategy.Council": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9734,15 +10089,8 @@
     "CorpStrategy.Office": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9816,15 +10164,8 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9898,15 +10239,8 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9980,15 +10314,8 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10062,15 +10389,8 @@
     "Definitions.Editor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10145,8 +10465,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -10161,11 +10479,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -10173,26 +10489,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -10272,8 +10583,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -10288,11 +10597,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -10300,26 +10607,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -10399,8 +10701,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -10415,11 +10715,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -10427,26 +10725,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -10526,8 +10819,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -10542,11 +10833,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -10554,26 +10843,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -10652,15 +10936,8 @@
     "Erm.Auditor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10734,15 +11011,8 @@
     "Erm.Committee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10816,15 +11086,8 @@
     "Erm.RiskExpert": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10898,15 +11161,8 @@
     "Erm.RiskManager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10980,15 +11236,8 @@
     "Erm.RiskOwner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11062,15 +11311,8 @@
     "Finance": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11144,15 +11386,8 @@
     "HSE": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11226,15 +11461,8 @@
     "Indicators.BankKeeper": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11308,15 +11536,8 @@
     "Indicators.Owner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11390,15 +11611,8 @@
     "Knowledge.Committee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11472,15 +11686,8 @@
     "Knowledge.Contributor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11554,15 +11761,8 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11636,15 +11836,8 @@
     "Knowledge.Hr": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11718,15 +11911,8 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11800,15 +11986,8 @@
     "Knowledge.Specialist": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11882,15 +12061,8 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11964,15 +12136,8 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12046,15 +12211,8 @@
     "Knowledge.UnitManager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12128,15 +12286,8 @@
     "Legal": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12210,15 +12361,8 @@
     "MNT.DisciplineHead": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12292,15 +12436,8 @@
     "MNT.Expert": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12374,15 +12511,8 @@
     "MNT.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12456,15 +12586,8 @@
     "MNT.PlanningExpert": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12538,15 +12661,8 @@
     "MNT.PlanningHead": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12620,15 +12736,8 @@
     "MNT.SeniorExpert": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12703,8 +12812,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -12719,11 +12826,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -12731,26 +12836,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -12829,15 +12929,8 @@
     "Maturity.Assessor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12911,15 +13004,8 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12993,15 +13079,8 @@
     "OPS.IssueAuthority": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13075,15 +13154,8 @@
     "PRC.Buyer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13157,15 +13229,8 @@
     "PRC.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13239,15 +13304,8 @@
     "Productivity.Assessor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13321,15 +13379,8 @@
     "Productivity.Committee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13403,15 +13454,8 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13485,15 +13529,8 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13567,15 +13604,8 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13649,15 +13679,8 @@
     "Productivity.Specialist": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13731,15 +13754,8 @@
     "Productivity.UnitManager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13814,8 +13830,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -13830,11 +13844,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -13842,26 +13854,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -13940,15 +13947,8 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14022,15 +14022,8 @@
     "Services.Analyst": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14104,15 +14097,8 @@
     "Services.CateringSupervisor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14186,15 +14172,8 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14268,15 +14247,8 @@
     "Services.GroundsOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14350,15 +14322,8 @@
     "Services.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14432,15 +14397,8 @@
     "Services.NutritionOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14514,15 +14472,8 @@
     "Services.Requester": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14596,15 +14547,8 @@
     "Services.Security": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14678,15 +14622,8 @@
     "Services.SportOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14760,15 +14697,8 @@
     "Services.TravelOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14842,15 +14772,8 @@
     "Services.VehicleOfficer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14924,15 +14847,8 @@
     "Supply.Buyer": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15006,15 +14922,8 @@
     "Supply.Committee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15088,15 +14997,8 @@
     "Supply.Evaluator": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15170,15 +15072,8 @@
     "Supply.Expeditor": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15252,15 +15147,8 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15334,15 +15222,8 @@
     "Supply.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15416,15 +15297,8 @@
     "Supply.Planner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15498,15 +15372,8 @@
     "Supply.ProcessOwner": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15580,15 +15447,8 @@
     "Survey.Analyst": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15662,15 +15522,8 @@
     "Survey.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15744,15 +15597,8 @@
     "Survey.Respondent": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15954,8 +15800,6 @@
       "may": {
         "/a/tm-add-link": true,
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
         "/a/tm-all-bulk-archive": true,
         "/a/tm-all-bulk-assign": true,
         "/a/tm-all-bulk-sprint": true,
@@ -15970,11 +15814,9 @@
         "/a/tm-comment": true,
         "/a/tm-complete-sprint": true,
         "/a/tm-create-item": true,
-        "/a/tm-create-space": true,
         "/a/tm-create-sprint": true,
         "/a/tm-create-subtask": true,
         "/a/tm-delete-comment": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
         "/a/tm-move": true,
         "/a/tm-rank": true,
@@ -15982,26 +15824,21 @@
         "/a/tm-rank-up": true,
         "/a/tm-remove-link": true,
         "/a/tm-reorder": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
         "/a/tm-start-sprint": true,
         "/a/tm-transition": true,
         "/a/tm-update-item": true,
-        "/a/tm-update-space": true,
         "/a/tm-update-sprint": true,
         "/a/tm-watch": true,
         "/d/tm-all-assignee-options": true,
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
         "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
         "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
@@ -16080,15 +15917,8 @@
     "WH.Manager": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -16162,15 +15992,8 @@
     "WH.Storekeeper": {
       "may": {
         "/a/tm-add-member": true,
-        "/a/tm-add-status": true,
-        "/a/tm-add-type": true,
-        "/a/tm-create-space": true,
-        "/a/tm-edit-status": true,
         "/a/tm-matrix-transition": true,
-        "/a/tm-set-member": true,
         "/a/tm-set-transition": true,
-        "/a/tm-set-type-active": true,
-        "/a/tm-update-space": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,

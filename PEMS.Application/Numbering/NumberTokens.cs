@@ -1,0 +1,166 @@
+using System.Globalization;
+using System.Text;
+
+namespace PEMS.Application.Numbering;
+
+/// <summary>
+/// SCRUM-1250 (wave 2, P11): a named part that finds the code of a code list for a raw text of a record (<c>{code:discipline}</c>): the key names it in a pattern; the answer is the code of the
+/// row it finds, or null when none fits. Registered parts; the engine knows none of them by name.
+/// </summary>
+public interface INumberCodeMatcher
+{
+    string Key { get; }
+    Task<string?> CodeAsync(string? raw, CancellationToken ct = default);
+}
+
+/// <summary>One part of a composed number pattern (<see cref="NumberTokens"/>).</summary>
+/// <param name="Kind">text, date, id, field, tail, counter, code or seq.</param>
+/// <param name="Text">The fixed text, the date part (yyyy, mm, jyyyy, jmm), the path of a field or tail, the counter type, or the matcher key.</param>
+/// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence.</param>
+/// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads (alternatives joined by |).</param>
+/// <param name="Scope">The parts of a counter's scope.</param>
+public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null);
+
+/// <summary>
+/// SCRUM-1250 (wave 2, P11): the composed number patterns of the record engine. Fixed text (letters, digits, <c>- / . _ : |</c>) with the date parts <c>{yyyy} {mm} {jyyyy} {jmm}</c> and
+/// <c>{id}</c> (the id of the record), <c>{field:path}</c> (an own field, or <c>lookup.field</c> of the row a lookup points to; <c>{field:path:int}</c> reads a text as a whole number when
+/// it is one, an empty one as 0), <c>{tail:path:N:digits|upper}</c> (the last N characters of the digits, or of the upper-cased text, left-padded with 0; empty gives N zeros),
+/// <c>{counter:Type:scope}</c> (the next value of the platform counter <c>Type</c> for the scope, itself fixed text with <c>{id}</c> and <c>{field:..}</c>; <c>:N</c> at its end pads it to N
+/// digits), <c>{code:matcher}</c> (the code a named matcher finds for the own field of the same name, or <c>{code:matcher:path}</c> for another path; <c>path|path</c>: the first
+/// that has a value, up to four) and, only at the end,
+/// <c>{seq:N}</c> (the next number among the rows of the same prefix). Pure: it parses and composes; the engine gives the values.
+/// </summary>
+public static class NumberTokens
+{
+    public const int MaxLength = 400, MaxParts = 30;
+    private static readonly HashSet<string> Dates = new(StringComparer.Ordinal) { "yyyy", "mm", "jyyyy", "jmm" };
+
+    private static bool IsFixed(char c) => char.IsAsciiLetterOrDigit(c) || c is '-' or '/' or '.' or '_' or ':' or '|';
+    private static bool IsSegment(string s) => s.Length is > 0 and <= 64 && char.IsAsciiLetter(s[0]) && s.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+    /// <summary>A path is one name or two joined by a dot (a lookup, then a field or property of its row).</summary>
+    public static bool IsPath(string? path) => path is not null && path.Split('.') is { Length: 1 or 2 } parts && parts.All(IsSegment);
+
+    /// <summary>The parts of <paramref name="pattern"/>; null with <paramref name="error"/> for one that is not a pattern.</summary>
+    public static IReadOnlyList<NumberPart>? Parse(string? pattern, out string? error)
+    {
+        error = null;
+        if (string.IsNullOrEmpty(pattern) || pattern.Length > MaxLength) { error = $"A number pattern is a text of 1 to {MaxLength} characters."; return null; }
+        var parts = Read(pattern, inScope: false, out error);
+        if (parts is null) return null;
+        if (parts.Count > MaxParts) { error = $"A number pattern has at most {MaxParts} parts."; return null; }
+        if (parts.Take(parts.Count - 1).Any(p => p.Kind == "seq")) { error = "{seq:N} stands only at the end of a pattern."; return null; }
+        if (!parts.Any(p => p.Kind is not ("text" or "date"))) { error = "A number pattern has a part that differs per record: {seq:N}, {counter:..}, {field:..}, {tail:..}, {code:..} or {id}."; return null; }
+        return parts;
+    }
+
+    /// <summary>Why <paramref name="pattern"/> is not a pattern, or null.</summary>
+    public static string? Check(string? pattern) => Parse(pattern, out var error) is null ? error : null;
+
+    private static List<NumberPart>? Read(string text, bool inScope, out string? error)
+    {
+        error = null;
+        var parts = new List<NumberPart>();
+        var fixedText = new StringBuilder();
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '{')
+            {
+                if (!IsFixed(text[i])) { error = $"'{text[i]}' is not allowed in a number pattern (letters, digits and - / . _ : | between the tokens)."; return null; }
+                fixedText.Append(text[i]);
+                continue;
+            }
+            var depth = 1; var end = i + 1;
+            for (; end < text.Length && depth > 0; end++) depth += text[end] == '{' ? 1 : text[end] == '}' ? -1 : 0;
+            if (depth != 0) { error = "A '{' of the pattern is not closed."; return null; }
+            if (fixedText.Length > 0) { parts.Add(new NumberPart("text", fixedText.ToString())); fixedText.Clear(); }
+            if (Token(text[(i + 1)..(end - 1)], inScope, out error) is not { } part) return null;
+            parts.Add(part);
+            i = end - 1;
+        }
+        if (fixedText.Length > 0) parts.Add(new NumberPart("text", fixedText.ToString()));
+        return parts;
+    }
+
+    private static NumberPart? Token(string token, bool inScope, out string? error)
+    {
+        error = null;
+        if (token == "id") return new NumberPart("id", "id");
+        var colon = token.IndexOf(':');
+        var name = colon < 0 ? token : token[..colon];
+        var rest = colon < 0 ? "" : token[(colon + 1)..];
+        if (colon < 0 && Dates.Contains(name) && !inScope) return new NumberPart("date", name);
+        var args = rest.Split(':');
+        switch (name)
+        {
+            case "field" when args.Length is 1 or 2 && IsPath(args[0]) && (args.Length == 1 || args[1] == "int"):
+                return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
+            case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
+                return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
+            case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || args[1].Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath)):
+                return new NumberPart("code", args[0], Mode: args.Length == 2 ? args[1] : args[0]);
+            case "seq" when !inScope && rest is [>= '1' and <= '9']:
+                return new NumberPart("seq", "seq", rest[0] - '0');
+            case "counter" when !inScope && rest.IndexOf(':') is > 0 and var typeEnd:
+            {
+                var type = rest[..typeEnd]; var scope = rest[(typeEnd + 1)..]; var width = 0;
+                if (scope is [.., ':', >= '1' and <= '9']) { width = scope[^1] - '0'; scope = scope[..^2]; }
+                if (!IsSegment(type) || type.Contains('-') || scope.Length == 0) break;
+                var scopeParts = Read(scope, inScope: true, out error);
+                if (scopeParts is null) return null;
+                return new NumberPart("counter", type, width, Scope: scopeParts);
+            }
+        }
+        error = $"'{{{token}}}' is not a token of a number pattern{(inScope ? " (a counter's scope holds fixed text, {id} and {field:..})" : "")}.";
+        return null;
+    }
+
+    /// <summary>The paths the parts read (fields, tails, codes and the scopes of counters), in order, each once.</summary>
+    public static IReadOnlyList<string> Paths(IEnumerable<NumberPart> parts)
+        => parts.SelectMany(p => p.Kind switch { "field" or "tail" => [p.Text], "code" => p.Mode!.Split('|'), "counter" => Paths(p.Scope!), _ => (IEnumerable<string>)[] }).Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>A text read as a whole number when it is one (<c>"03"</c> gives <c>"3"</c>), an empty one as <c>"0"</c>, any other text trimmed.</summary>
+    public static string Int(string? text)
+        => string.IsNullOrWhiteSpace(text) ? "0" : int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : text.Trim();
+
+    /// <summary>The last <paramref name="width"/> characters of the digits of a text, or of the upper-cased text without spaces, left-padded with 0.</summary>
+    public static string Tail(string? text, int width, string mode)
+    {
+        var kept = mode == "digits" ? new string((text ?? "").Where(c => c is >= '0' and <= '9').ToArray()) : new string((text ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray()).ToUpperInvariant();
+        return kept.Length >= width ? kept[^width..] : kept.PadLeft(width, '0');
+    }
+
+    private static readonly PersianCalendar Jalali = new();
+
+    /// <summary>The value of a date part on <paramref name="now"/>.</summary>
+    public static string Date(string part, DateTime now) => part switch
+    {
+        "yyyy" => now.Year.ToString("0000", CultureInfo.InvariantCulture),
+        "mm" => now.Month.ToString("00", CultureInfo.InvariantCulture),
+        "jyyyy" => Jalali.GetYear(now).ToString("0000", CultureInfo.InvariantCulture),
+        _ => Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>
+    /// The text of <paramref name="parts"/>: <paramref name="value"/> gives the text of a path (null or empty: none), <paramref name="id"/> the record's id, <paramref name="resolved"/> the
+    /// value of a counter or a code part (the engine asks them once, in order). A <c>seq</c> part is left to the caller (it ends the prefix).
+    /// </summary>
+    public static string Compose(IEnumerable<NumberPart> parts, DateTime now, string? id, Func<string, string?> value, Func<NumberPart, string?> resolved)
+    {
+        var text = new StringBuilder();
+        foreach (var part in parts)
+            text.Append(part.Kind switch
+            {
+                "text" => part.Text,
+                "date" => Date(part.Text, now),
+                "id" => id ?? "",
+                "field" => part.Mode == "int" ? Int(value(part.Text)) : (value(part.Text) ?? "").Trim(),
+                "tail" => Tail(value(part.Text), part.Width, part.Mode!),
+                "counter" or "code" => resolved(part) ?? "",
+                _ => "",
+            });
+        return text.ToString();
+    }
+
+    /// <summary>A counter value as its part shows it: as it is, or left-padded with 0 to the part's width.</summary>
+    public static string Counter(NumberPart part, long value) => value.ToString(CultureInfo.InvariantCulture).PadLeft(part.Width, '0');
+}

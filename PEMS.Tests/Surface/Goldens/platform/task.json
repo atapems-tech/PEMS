@@ -56,13 +56,57 @@
       "key": "task-admin-members",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminMembers",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "role": "roleLabel",
+          "roleCode": "role"
         },
-        "model": "TaskManagerPage"
+        "computed": [
+          {
+            "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')",
+            "name": "active"
+          },
+          {
+            "expression": "row.roleCode",
+            "name": "roleLabel",
+            "texts": {
+              "Lead": {
+                "en": "Lead",
+                "fa": "سرپرست"
+              },
+              "Member": {
+                "en": "Member",
+                "fa": "عضو"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "employee",
+          "role",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "columns": {
+              "employeeActive": "IsActive"
+            },
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "name"
+          }
+        ],
+        "recordType": "tasks.member",
+        "sort": [
+          "-is-active",
+          "employee.FirstName",
+          "employee.LastName"
+        ],
+        "where": {
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -70,13 +114,27 @@
       "key": "task-admin-space-head",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminSpaceHead",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "isActive": "is-active",
+          "nameFa": "name-fa",
+          "ownerDepartmentId": "owner-department"
         },
-        "model": "TaskManagerPage"
+        "asStored": true,
+        "fields": [
+          "key",
+          "name",
+          "name-fa",
+          "description",
+          "owner-department",
+          "is-active"
+        ],
+        "recordType": "tasks.work-space",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -84,10 +142,55 @@
       "key": "task-admin-spaces",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminSpaces",
-        "model": "TaskManagerPage"
+        "as": {
+          "active": "is-active"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "members",
+            "parent": "work-space",
+            "recordType": "tasks.member",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "openItems",
+            "parent": "work-space",
+            "recordType": "tasks.item",
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Completed",
+                  "Cancelled"
+                ]
+              }
+            }
+          }
+        ],
+        "fields": [
+          "key",
+          "name",
+          "owner-department",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "owner-department",
+            "label": "Name",
+            "name": "department"
+          }
+        ],
+        "recordType": "tasks.work-space",
+        "sort": [
+          "key"
+        ]
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -95,13 +198,51 @@
       "key": "task-admin-statuses",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminStatuses",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "active": "is-active",
+          "category": "categoryLabel",
+          "categoryCode": "category",
+          "nameFa": "name-fa",
+          "sortOrder": "sort-order"
         },
-        "model": "TaskManagerPage"
+        "asStored": true,
+        "computed": [
+          {
+            "expression": "row.categoryCode",
+            "name": "categoryLabel",
+            "texts": {
+              "Done": {
+                "en": "Done",
+                "fa": "انجام‌شده"
+              },
+              "InProgress": {
+                "en": "In progress",
+                "fa": "در حال انجام"
+              },
+              "ToDo": {
+                "en": "To do",
+                "fa": "برای انجام"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "name",
+          "name-fa",
+          "category",
+          "sort-order",
+          "is-active"
+        ],
+        "recordType": "tasks.status",
+        "sort": [
+          "sort-order"
+        ],
+        "where": {
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -109,13 +250,27 @@
       "key": "task-admin-transitions",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminTransitions",
-        "args": {
-          "id": "param:id"
+        "id": "id",
+        "label": "name",
+        "pair": {
+          "from": "from-status",
+          "recordType": "tasks.transition",
+          "to": "to-status",
+          "where": {
+            "work-space": "param:id"
+          }
         },
-        "model": "TaskManagerPage"
+        "recordType": "tasks.status",
+        "sort": [
+          "sort-order"
+        ],
+        "where": {
+          "is-active": true,
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record-pairs",
       "providerGate": true,
       "serves": "grid"
     },
@@ -123,13 +278,33 @@
       "key": "task-admin-types",
       "kind": "data-source",
       "parameters": {
-        "action": "AdminTypes",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "active": "is-active",
+          "subtask": "is-subtask"
         },
-        "model": "TaskManagerPage"
+        "computed": [
+          {
+            "expression": "row['is-active'] != true",
+            "name": "nextActive"
+          }
+        ],
+        "fields": [
+          "name",
+          "icon",
+          "is-subtask",
+          "is-active",
+          "sort-order"
+        ],
+        "recordType": "tasks.type",
+        "sort": [
+          "sort-order"
+        ],
+        "where": {
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "tasks.work-space.write",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -320,21 +495,118 @@
       "key": "task-manager-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
-        "model": "TaskManagerPage"
+        "computed": [
+          {
+            "expression": "hasRole('SystemAdmin')",
+            "name": "isAdmin"
+          },
+          {
+            "expression": "user.employee == null",
+            "name": "notice",
+            "texts": {
+              "true": {
+                "en": "Your user account is not linked to an employee record, so space membership and assignments cannot be resolved. Ask an administrator to link it.",
+                "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین عضویت فضا و ارجاع قابل تعیین نیست. از مدیر سیستم بخواهید آن را متصل کند."
+              }
+            }
+          }
+        ]
       },
-      "provider": "operation",
-      "providerGate": true,
+      "permission": "Task.View",
+      "provider": "user-row",
       "serves": "grid"
     },
     "/d/task-manager-spaces": {
       "key": "task-manager-spaces",
       "kind": "data-source",
       "parameters": {
-        "action": "Spaces",
-        "model": "TaskManagerPage"
+        "computed": [
+          {
+            "gate": "lead",
+            "name": "role",
+            "texts": {
+              "true": {
+                "en": "Lead",
+                "fa": "سرپرست"
+              }
+            }
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "openItems",
+            "parent": "work-space",
+            "recordType": "tasks.item",
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Completed",
+                  "Cancelled"
+                ]
+              }
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "members",
+            "parent": "work-space",
+            "recordType": "tasks.member",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "key",
+          "name",
+          "owner-department"
+        ],
+        "lookups": [
+          {
+            "field": "owner-department",
+            "label": "Name",
+            "name": "ownerDepartment"
+          }
+        ],
+        "recordType": "tasks.work-space",
+        "sort": [
+          "key"
+        ],
+        "where": {
+          "$or": [
+            {
+              "exists": {
+                "activeEmployee": true,
+                "employee": "employee",
+                "match": {
+                  "work-space": "id"
+                },
+                "model": "tasks.member",
+                "where": {
+                  "is-active": true
+                }
+              }
+            },
+            {
+              "exists": {
+                "employee": "EmployeeId",
+                "entity": "Employee",
+                "match": {
+                  "DepartmentId": "owner-department"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              }
+            }
+          ],
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Task.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -6464,12 +6736,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -6751,12 +7017,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -6965,12 +7225,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -7179,12 +7433,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -7396,12 +7644,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -7860,12 +8102,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -8194,12 +8430,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,
@@ -8855,12 +9085,6 @@
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
-        "/d/task-admin-members": true,
-        "/d/task-admin-space-head": true,
-        "/d/task-admin-spaces": true,
-        "/d/task-admin-statuses": true,
-        "/d/task-admin-transitions": true,
-        "/d/task-admin-types": true,
         "/d/task-all-work": true,
         "/d/task-assignee-options-opts": true,
         "/d/task-backlog-head": true,

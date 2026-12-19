@@ -31,16 +31,6 @@ public class VdrNumberingAndFilesTests
         Assert.Equal("drawing-r1.pdf", files[0].FileName);
         Assert.False(files[1].CanPreview);   // xlsx is downloaded, never shown inline (SCRUM-202)
         Assert.True(files[2].CanPreview);
-    }
-
-    [Fact]
-    public void Files_SelectTheRequestedPreviewableFile_ElseTheNewest()
-    {
-        var files = VdrFiles.From([Submission(1, 11, "a.pdf", 12, "c.xlsx"), Submission(0, 10, "b.pdf")]);
-        Assert.Equal(10, VdrFiles.Selected(files, 10)!.AttachmentId);
-        Assert.Equal(11, VdrFiles.Selected(files, 12)!.AttachmentId);    // not previewable: the newest previewable instead
-        Assert.Equal(11, VdrFiles.Selected(files, 999)!.AttachmentId);   // not a file of this item
-        Assert.Null(VdrFiles.Selected(VdrFiles.From([Submission(0, 1, "x.dwg")]), null));
         Assert.Empty(VdrFiles.From([Submission(0, null, null)]));
     }
 

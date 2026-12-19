@@ -28,7 +28,8 @@ public static class RecordEntityLookups
         if (catalog.Get(entityName) is not { } entity) return $"'{entityName}' is not an entity of the catalog ({string.Join(", ", catalog.Names.Order(StringComparer.Ordinal))}).";
         var key = entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType;
         if (key != typeof(int)) return $"the key of {entityName} is not a whole number, so a lookup cannot store it.";
-        if (label is not null && !entity.Readable.Contains(label)) return $"'{label}' is not a readable property of {entityName}.";
+        // SCRUM-1250 (wave 2, P6): a template label reads each property it names
+        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !entity.Readable.Contains(n)) is { } unreadable) return $"'{unreadable}' is not a readable property of {entityName}.";
         return null;
     }
 
@@ -57,6 +58,35 @@ public static class RecordEntityLookups
         var db = scope.GetRequiredService<PEMSDbContext>();
         var method = typeof(RecordEntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         return await (Task<Dictionary<int, object?>>)method.Invoke(null, [db, entity.KeyProperty, label, ids, ct])!;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P6): several properties of the given ids (a template label, the <c>columns</c> of a lookup), read as <see cref="LabelsAsync"/> reads one: with the entity's own read
+    /// rights, or the model's when <paramref name="byModel"/>; null when the reader may not read one of them.
+    /// </summary>
+    public static async Task<Dictionary<int, Dictionary<string, object?>>?> ValuesAsync(IServiceProvider scope, string entityName, IReadOnlyList<string> properties, IReadOnlyCollection<int> ids,
+        IReadOnlyCollection<string> roles, CancellationToken ct, bool byModel = false)
+    {
+        var catalog = scope.GetRequiredService<EntityCatalog>();
+        foreach (var property in properties)
+            if (Problem(catalog, entityName, property) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
+        var entity = catalog.Get(entityName) ?? throw new GridQueryException($"The lookup to {entityName} is not set up.");
+        if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties))) return null;
+        if (ids.Count == 0) return [];
+        var db = scope.GetRequiredService<PEMSDbContext>();
+        var method = typeof(RecordEntityLookups).GetMethod(nameof(ReadMany), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
+        return await (Task<Dictionary<int, Dictionary<string, object?>>>)method.Invoke(null, [db, entity.KeyProperty, properties, ids, ct])!;
+    }
+
+    private static async Task<Dictionary<int, Dictionary<string, object?>>> ReadMany<T>(PEMSDbContext db, string key, IReadOnlyList<string> properties, IReadOnlyCollection<int> ids, CancellationToken ct) where T : class
+    {
+        var p = Expression.Parameter(typeof(T), "x");
+        var list = ids.ToList();
+        var contains = Expression.Call(Expression.Constant(list), typeof(List<int>).GetMethod(nameof(List<int>.Contains))!, Expression.Property(p, key));
+        var rows = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(contains, p)).Take(500).ToListAsync(ct);
+        var kp = typeof(T).GetProperty(key)!;
+        var read = properties.Distinct(StringComparer.Ordinal).ToDictionary(n => n, n => typeof(T).GetProperty(n)!, StringComparer.Ordinal);
+        return rows.ToDictionary(r => (int)kp.GetValue(r)!, r => read.ToDictionary(e => e.Key, e => (object?)System.Convert.ToString(e.Value.GetValue(r), CultureInfo.InvariantCulture), StringComparer.Ordinal));
     }
 
     private static async Task<Dictionary<int, object?>> Read<T>(PEMSDbContext db, string key, string label, IReadOnlyCollection<int> ids, CancellationToken ct) where T : class

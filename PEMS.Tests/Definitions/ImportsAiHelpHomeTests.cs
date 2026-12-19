@@ -39,12 +39,6 @@ public class ImportsAiHelpHomeTests
         { "TablePage", "Analysis", "TableExtraction.View", "Ai" },
         { "TablePage", "AnalysisWarnings", "TableExtraction.View", "Ai" },
         { "TablePage", "AnalysisRows", "TableExtraction.View", "Ai" },
-        { "Help", "Articles", null, "Help" },
-        { "Help", "Categories", null, "Help" },
-        { "Help", "Context", null, "Help" },
-        { "Help", "Article", null, "Help" },
-        { "Help", "Related", null, "Help" },
-        { "Help", "Ask", null, "Help" },
     };
 
     [Theory]
@@ -62,12 +56,6 @@ public class ImportsAiHelpHomeTests
 
     public static TheoryData<Type, string> Services => new()
     {
-        { typeof(IHelpService), "Help" },
-        { typeof(IHelpVisualService), "Help" },
-        { typeof(IHelpWorkflowDiagramService), "Help" },
-        { typeof(IHelpAiExplainerService), "Help" },
-        { typeof(IHelpStandardReferenceService), "Help" },
-        { typeof(IHelpPageService), "Help" },
         { typeof(IEngineeringCopilotService), "Ai" },
         { typeof(ITableExtractionImportService), "Ai" },
         { typeof(IKnowledgeBaseService), "Ai" },
@@ -83,35 +71,6 @@ public class ImportsAiHelpHomeTests
 
         var service = Assert.Single(home);
         Assert.Equal(EngineRegistrations.FunctionNamespace + "." + module, service.Namespace);
-    }
-
-    [Theory]
-    [InlineData("AdminArticles")]
-    [InlineData("ArticleOf")]
-    [InlineData("Visuals")]
-    [InlineData("VisualOf")]
-    [InlineData("StandardMatrix")]
-    [InlineData("StandardOf")]
-    [InlineData("History")]
-    [InlineData("CategoryOptions")]
-    [InlineData("WorkflowSourceOptions")]
-    [InlineData("SaveArticle")]
-    [InlineData("ArticleSetPublished")]
-    [InlineData("DeleteArticle")]
-    [InlineData("SaveVisual")]
-    [InlineData("VisualSetPublished")]
-    [InlineData("DeleteVisual")]
-    [InlineData("SaveStandard")]
-    [InlineData("StandardSetPublished")]
-    [InlineData("DeleteStandard")]
-    public void SCRUM_1340_the_help_administration_operations_keep_their_contract_and_roles(string action)
-    {
-        var operation = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly).Get("Help", action);
-
-        Assert.NotNull(operation);
-        Assert.Equal(typeof(IHelpPageService), operation!.ServiceType);
-        Assert.Null(operation.Permission);
-        Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, operation.Roles);
     }
 
     [Fact]

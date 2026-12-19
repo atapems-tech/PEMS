@@ -1,0 +1,346 @@
+{
+  "kind": "model",
+  "key": "vdr.submission",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارسال مدرک فروشنده",
+    "en": "Vendor document submission"
+  },
+  "description": {
+    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions (فقط خواندن: نویسنده‌ی این جدول هنوز سرویس گردش‌کار و درون‌ریزی است).",
+    "en": "One submitted revision of a vendor document, on the table VDRSubmissions (read only: the workflow service and the import still write this table)."
+  },
+  "payload": {
+    "model": {
+      "module": "vdr",
+      "slug": "submission",
+      "titleField": "vendor-transmittal-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "VDRSubmission",
+        "write": false,
+        "columns": {
+          "vdr-item": "VDRItemId",
+          "revision-no": "RevisionNo",
+          "vendor-transmittal-no": "VendorTransmittalNo",
+          "client-transmittal-no": "ClientTransmittalNo",
+          "client-transmittal": "ClientTransmittalId",
+          "vendor-issued-date": "VendorActualIssuedDate",
+          "purpose-code": "PurposeOfIssueCode",
+          "comment-sheet-no": "ClientCommentSheetNo",
+          "comment-date": "ClientCommentDate",
+          "review-category": "ReviewCategory",
+          "reply-sheet-no": "ReplySheetNo",
+          "reply-sheet-date": "ReplySheetDate",
+          "main-file": "AttachmentId",
+          "comment-sheet-file": "CommentSheetAttachmentId",
+          "reply-sheet-file": "ReplySheetAttachmentId",
+          "ftp-uploaded-date": "FtpUploadedDate",
+          "ftp-remote-path": "FtpRemotePath"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "vdr-item",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "VDR item"
+        },
+        "target": "vdr.item",
+        "required": true
+      },
+      {
+        "slug": "revision-no",
+        "type": "number",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Revision"
+        },
+        "required": true
+      },
+      {
+        "slug": "vendor-transmittal-no",
+        "type": "text",
+        "title": {
+          "fa": "ترانسمیتال فروشنده",
+          "en": "Vendor transmittal"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "client-transmittal-no",
+        "type": "text",
+        "title": {
+          "fa": "ترانسمیتال کارفرما",
+          "en": "Client transmittal"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "client-transmittal",
+        "type": "number",
+        "title": {
+          "fa": "شناسه ترانسمیتال کارفرما",
+          "en": "Client transmittal id"
+        }
+      },
+      {
+        "slug": "vendor-issued-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ صدور فروشنده",
+          "en": "Vendor issued"
+        }
+      },
+      {
+        "slug": "purpose-code",
+        "type": "text",
+        "title": {
+          "fa": "هدف صدور",
+          "en": "Purpose of issue"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "comment-sheet-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره برگه نظر",
+          "en": "Comment sheet number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "comment-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ نظر",
+          "en": "Comment date"
+        }
+      },
+      {
+        "slug": "review-category",
+        "type": "text",
+        "title": {
+          "fa": "کد بازبینی",
+          "en": "Review category"
+        },
+        "maxLength": 10
+      },
+      {
+        "slug": "reply-sheet-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره برگه پاسخ",
+          "en": "Reply sheet number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "reply-sheet-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ برگه پاسخ",
+          "en": "Reply sheet date"
+        }
+      },
+      {
+        "slug": "main-file",
+        "type": "number",
+        "title": {
+          "fa": "فایل اصلی",
+          "en": "Main file"
+        }
+      },
+      {
+        "slug": "comment-sheet-file",
+        "type": "number",
+        "title": {
+          "fa": "فایل برگه نظر",
+          "en": "Comment sheet file"
+        }
+      },
+      {
+        "slug": "reply-sheet-file",
+        "type": "number",
+        "title": {
+          "fa": "فایل برگه پاسخ",
+          "en": "Reply sheet file"
+        }
+      },
+      {
+        "slug": "ftp-uploaded-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بارگذاری FTP",
+          "en": "FTP upload date"
+        }
+      },
+      {
+        "slug": "ftp-remote-path",
+        "type": "text",
+        "title": {
+          "fa": "مسیر FTP",
+          "en": "FTP path"
+        },
+        "maxLength": 500
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "VDR.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "vdr-submissions": {
+        "version": 1,
+        "title": {
+          "fa": "ارسال‌های مدرک",
+          "en": "Submissions of the document"
+        },
+        "description": {
+          "fa": "ارسال‌های مدرک",
+          "en": "Submissions of the document"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "fields": [
+              "id",
+              "vdr-item",
+              "revision-no",
+              "vendor-transmittal-no",
+              "client-transmittal-no",
+              "client-transmittal",
+              "vendor-issued-date",
+              "purpose-code",
+              "comment-sheet-no",
+              "comment-date",
+              "review-category",
+              "reply-sheet-date",
+              "comment-sheet-file",
+              "reply-sheet-file",
+              "ftp-uploaded-date"
+            ],
+            "where": {
+              "vdr-item": "param:id"
+            },
+            "sort": [
+              "revision-no"
+            ],
+            "limit": 5000,
+            "computed": [
+              {
+                "name": "contractorDue",
+                "expression": "addWorkingDays(row['vendor-issued-date'], 10)"
+              },
+              {
+                "name": "returnDue",
+                "expression": "addWorkingDays(row['comment-date'], 15)"
+              },
+              {
+                "name": "dueKind",
+                "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
+              },
+              {
+                "name": "overdueWord",
+                "expression": "'x'",
+                "texts": {
+                  "x": {
+                    "fa": "(تاخیر)",
+                    "en": "(overdue)"
+                  }
+                }
+              },
+              {
+                "name": "dueLabel",
+                "expression": "row.dueKind",
+                "texts": {
+                  "contractor": {
+                    "fa": "مهلت کامنت پیمانکار",
+                    "en": "Contractor comment due"
+                  },
+                  "return": {
+                    "fa": "مهلت بازگشت به فروشنده",
+                    "en": "Return to vendor due"
+                  },
+                  "contractorLate": {
+                    "fa": "مهلت کامنت پیمانکار",
+                    "en": "Contractor comment due"
+                  },
+                  "returnLate": {
+                    "fa": "مهلت بازگشت به فروشنده",
+                    "en": "Return to vendor due"
+                  }
+                }
+              },
+              {
+                "name": "due",
+                "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')"
+              },
+              {
+                "name": "ftp",
+                "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)"
+              },
+              {
+                "name": "resubmission",
+                "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'"
+              },
+              {
+                "name": "canCommentSheet",
+                "expression": "row['comment-sheet-file'] == null"
+              },
+              {
+                "name": "canReplySheet",
+                "expression": "row['reply-sheet-file'] == null"
+              }
+            ],
+            "as": {
+              "revision": "revision-no",
+              "vendorTransmittal": "vendor-transmittal-no",
+              "clientTransmittal": "client-transmittal-no",
+              "vendorIssued": "vendor-issued-date",
+              "purpose": "purpose-code",
+              "commentSheetNo": "comment-sheet-no",
+              "commentDate": "comment-date",
+              "category": "review-category",
+              "commentSheetFile": "comment-sheet-file",
+              "replySheetFile": "reply-sheet-file",
+              "clientTransmittalId": "client-transmittal"
+            }
+          }
+        }
+      }
+    }
+  }
+}

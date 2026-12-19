@@ -1,0 +1,167 @@
+{
+  "kind": "model",
+  "key": "help.category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌ی راهنما",
+    "en": "Help category"
+  },
+  "description": {
+    "fa": "دسته‌های مرکز راهنما روی جدول HelpCategories (فقط خواندنی): فیلتر مرکز راهنما و دسته‌ی هر مقاله.",
+    "en": "The categories of the Help Center on the HelpCategories table (read only): the filter of the Help Center and the category of an article."
+  },
+  "payload": {
+    "model": {
+      "module": "help",
+      "slug": "category",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "HelpCategory",
+        "columns": {
+          "code": "Code",
+          "name": "NameEn",
+          "name-fa": "NameFa",
+          "icon": "IconCssClass",
+          "display-order": "DisplayOrder"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 150,
+        "twin": "name-fa"
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "fa": "نام فارسی",
+          "en": "Persian name"
+        },
+        "maxLength": 150
+      },
+      {
+        "slug": "icon",
+        "type": "text",
+        "title": {
+          "fa": "نشانه",
+          "en": "Icon"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب نمایش",
+          "en": "Display order"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "sources": {
+      "help-categories": {
+        "version": 1,
+        "title": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "description": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "help.category",
+            "fields": [
+              "name",
+              "display-order"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "display-order"
+            ],
+            "counts": [
+              {
+                "name": "articleCount",
+                "recordType": "help.article",
+                "parent": "category",
+                "where": {
+                  "is-published": true
+                }
+              }
+            ],
+            "labels": [
+              {
+                "name": "label",
+                "template": "{name} ({articleCount})"
+              }
+            ],
+            "as": {
+              "value": "id"
+            }
+          }
+        }
+      },
+      "help-categories-opts": {
+        "version": 1,
+        "title": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "description": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "help.category",
+            "value": "id",
+            "label": "name",
+            "order": "display-order"
+          }
+        }
+      }
+    }
+  }
+}

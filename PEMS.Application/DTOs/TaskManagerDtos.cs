@@ -32,15 +32,6 @@ public sealed class WorkSpaceDto
     public bool IsMember { get; set; }
 }
 
-public sealed class WorkSpaceMemberDto
-{
-    public int Id { get; set; }
-    public int EmployeeId { get; set; }
-    public string Name { get; set; } = "";
-    public string Role { get; set; } = "";
-    public bool IsActive { get; set; }
-}
-
 public sealed class WorkItemStatusDto
 {
     public int Id { get; set; }
@@ -291,22 +282,3 @@ public sealed class BoardDto
     public List<BoardColumnDto> Columns { get; set; } = new();
 }
 
-public sealed class WorkSpaceInput
-{
-    public int? Id { get; set; }
-    public string Key { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-    public string? Description { get; set; }
-    public int? OwnerDepartmentId { get; set; }
-    public bool IsActive { get; set; } = true;
-}
-
-public sealed class WorkSpaceAdminDto
-{
-    public WorkSpaceDto Space { get; set; } = new();
-    public List<WorkSpaceMemberDto> Members { get; set; } = new();
-    public List<WorkItemStatusDto> Statuses { get; set; } = new();
-    public List<WorkItemTypeDto> Types { get; set; } = new();
-    public HashSet<(int From, int To)> Transitions { get; set; } = new();
-}

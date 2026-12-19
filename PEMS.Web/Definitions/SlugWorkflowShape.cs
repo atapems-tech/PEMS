@@ -27,13 +27,13 @@ public static class SlugWorkflowShape
     public static readonly string[] ConditionRoots = ["record", "user"];
 
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
-    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy", "timers" };   // SCRUM-1304 B12: timers
+    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy", "timers", "rows" };   // SCRUM-1250 (wave 2, P17): rows   // SCRUM-1304 B12: timers
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole", "vote" };   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link" };   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -146,6 +146,7 @@ public static class SlugWorkflowShape
             if (!leaves.TryGetValue(skip, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"skip is the slug of a transition that leaves the status '{status}'."));
         if (root["timers"] is { } timers) Timers(timers, statuses, leaves, errors);   // SCRUM-1304 (E1-B12)
+        ModelFlowRows.Check(root, errors);   // SCRUM-1250 (wave 2, P17)
         foreach (var (status, step, at) in voteSteps)   // SCRUM-1304 (E1-B11)
             if (!leaves.TryGetValue(step, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"approve and reject are slugs of transitions that leave the status '{status}'."));
@@ -444,7 +445,8 @@ public static class SlugWorkflowShape
                     break;
                 case "notify":
                     Roles(effect["roles"], e + "/roles", errors);
-                    if (effect["roles"] is null) errors.Add(new(e + "/roles", "required", "Def_Err_Required", "A notify effect names the roles it tells."));
+                    if (effect["roles"] is null && effect["to"] is null) errors.Add(new(e + "/roles", "required", "Def_Err_Required", "A notify effect names the roles it tells."));
+                    RecordNotify.Check(effect, e, errors);   // SCRUM-1250 (wave 2, P21)
                     if (effect["text"] is { } text && !KindChecks.IsText(text)) errors.Add(new(e + "/text", "wrong-type", "Def_Err_Type", "text is a text in fa and en."));
                     break;
                 case "call":

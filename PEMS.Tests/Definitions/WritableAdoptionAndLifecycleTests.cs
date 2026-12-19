@@ -34,9 +34,10 @@ public sealed class WritableAdoptionAndLifecycleTests
         Assert.Empty(Check(withoutUpdatedAt));
         // left out entirely is still refused: the definition says which columns the table lacks
         Assert.Contains(Check(Kpi.Replace(", \"updated-at\": \"ModifiedDate\"", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/updated-at" && e.Code == "required");
-        // is-active and created-at are always properties
-        Assert.Contains(Check(Kpi.Replace("\"is-active\": \"IsActive\"", "\"is-active\": null", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/is-active");
-        Assert.Contains(Check(Kpi.Replace("\"created-at\": \"CreatedDate\"", "\"created-at\": null", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/created-at");
+        // SCRUM-1250 (wave 2, P2): is-active and created-at may be null too (a table without them); left out they are still refused
+        Assert.Empty(Check(Kpi.Replace("\"is-active\": \"IsActive\"", "\"is-active\": null", StringComparison.Ordinal)));
+        Assert.Empty(Check(Kpi.Replace("\"created-at\": \"CreatedDate\"", "\"created-at\": null", StringComparison.Ordinal)));
+        Assert.Contains(Check(Kpi.Replace("\"is-active\": \"IsActive\", ", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/is-active" && e.Code == "required");
     }
 
     [Fact]

@@ -238,24 +238,6 @@ public class NotificationLifecycleTests
     }
 
     [Fact]
-    public async Task TaskCompleted_ResolvesRelatedNotification_ButOpeningDoesNot()
-    {
-        var (svc, ctx, _) = Create(nameof(TaskCompleted_ResolvesRelatedNotification_ButOpeningDoesNot));
-        ctx.TaskItems.Add(new TaskItem { Title = "t", Status = "Open", Priority = "Normal" });
-        await ctx.SaveChangesAsync();
-        var taskId = ctx.TaskItems.Single().TaskItemId;
-        await svc.CreateAsync(1, "task", "m", "/Task/Index", "TaskItem", taskId);
-        var tasks = new TaskService(ctx, svc);
-
-        await tasks.UpdateStatusAsync(taskId, "InProgress");
-        Assert.Single(await svc.GetForUserAsync(1));                   // در جریان بودن ⇒ Resolve نمی‌شود
-
-        await tasks.UpdateStatusAsync(taskId, "Completed", "done");
-        Assert.Empty(await svc.GetForUserAsync(1));
-        Assert.Single((await svc.GetInboxAsync(1, "dismissed", 1, 25)).Items);
-    }
-
-    [Fact]
     public async Task TaskCreate_ProducesNotificationForAssignee()
     {
         var (svc, ctx, bc) = Create(nameof(TaskCreate_ProducesNotificationForAssignee));

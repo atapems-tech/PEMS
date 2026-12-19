@@ -81,6 +81,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
     /// </summary>
     public bool RequireActive { get; init; }
+    /// <summary>SCRUM-1250 (wave 2, Tasks): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
+    /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.EntityLookupProblemAsync"/>). A value left as it is is kept.</summary>
+    public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
     /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
@@ -102,6 +105,24 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
 
     /// <summary>SCRUM-1302 (A13, E2 IB3): the rank of a decimal field (<see cref="RecordRanks"/>): a new row, or one moved to another scope, goes last in its scope.</summary>
     public RankSpec? Rank { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P6): the Persian twin a model's text field names (<c>"twin": "name-fa"</c>, <see cref="RecordType.Twin"/>); null when it names none.</summary>
+    public string? TwinField { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P16): the steps a posted text goes through before its size is checked (<see cref="FieldNormalize"/>); null = stored as posted.</summary>
+    public IReadOnlyList<NormalizeStep>? Normalize { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P16): <c>rich-text</c> = the text is cleaned by the rich-text sanitizer on every write; null = not cleaned.</summary>
+    public string? Sanitize { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P15): the key of the codec that stores another form of the edited text (<see cref="IFieldCodec"/>); null = none.</summary>
+    public string? Codec { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P13): a number outside <c>min</c> and <c>max</c> is stored as the nearest limit, not refused.</summary>
+    public bool ClampToRange { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P13): the scope fields of a <c>default: { next }</c> (the next order number among the rows with the same scope values); null = no such default.</summary>
+    public IReadOnlyList<string>? NextScope { get; init; }
 
     public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
@@ -135,6 +156,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1324 (G-RA): the permission rules and entity memberships of the row access bound to one reader (<see cref="RecordRowAccess.BindRulesAsync"/>); null on the shared type, whose permission rules and entity memberships then let nothing through.</summary>
     public RowAccessBound? RowBound { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2, P19): the named row gates and conditions of a model (null = none); see <see cref="RecordGates"/>.</summary>
+    public RecordGateSet? Gates { get; init; }
 
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
@@ -190,7 +214,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
     /// Persian reader when it is not empty; a shipped row that fills one fills both.</summary>
     public RecordField? Twin(string? name)
-        => name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
+        // SCRUM-1250 (wave 2, P6): a model's text field names its twin (a slug never ends with "Fa"); a record type keeps the {name}Fa rule
+        => Field(name) is { Type: "text", TwinField: { } named } ? (Field(named) is { Type: "text" } namedTwin ? namedTwin : null)
+        : name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
 
     /// <summary>A name a definition may read: a field or a system column (by its camel-case name; SCRUM-1258: by its slug for a model).</summary>
     public bool Readable(string? name) => name is not null && (Field(name) is not null || (IsModel ? RecordSql.ModelSystemColumns.Contains(name, StringComparer.Ordinal) : RecordSql.SystemColumns.ContainsKey(name)));
@@ -359,6 +385,9 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار.")));
             if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
             if (rule["ignoreEmpty"] is { } ie && !Bool(ie).HasValue) errors.Add(new($"/unique/{i}/ignoreEmpty", "wrong-type", "Def_Err_Type", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است.")));
+            // SCRUM-1250 (wave 2, P22): (A, B) is the same pair as (B, A)
+            if (rule["symmetric"] is { } sym && (!Bool(sym).HasValue || EntityJson.Names(rule["fields"]).Count != 2))
+                errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", Both("symmetric is true or false, on a rule of exactly two fields.", "symmetric درست یا نادرست است، روی قاعده‌ای با دقیقاً دو فیلد.")));
         }
     }
 
@@ -378,7 +407,8 @@ public sealed class RecordTypeKind : IDefinitionKind
     internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors, bool tokens = false)
     {
         if (field["numbering"] is not { } numbering) return;
-        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !(tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern))
+        // SCRUM-1250 (wave 2, P11): a model's pattern may also be a composed one (NumberTokens: {counter:..}, {tail:..}, {code:..}, {field:x:int}), checked against the fields by the model kind
+        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !((tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern) || tokens && RecordNumbers.IsComposed(pattern)))
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
     }
@@ -616,6 +646,31 @@ public static class RecordSql
         _ => type,
     };
 
+    /// <summary>SCRUM-1250 (P1): the table a write of <paramref name="column"/> (bracketed) goes to: the real table that owns it for a table-per-type adoption, else <see cref="Quoted"/>.</summary>
+    public static string WriteTable(RecordType type, string column) => type.Adopt is null ? Quoted(type.Key) : ModelAdoptions.WriteTable(type, column);
+
+    /// <summary>
+    /// SCRUM-1250 (P1): the items of a SET list (<c>[A] = @p0, [B] = CASE WHEN [B] = 1 THEN 0 ELSE 1 END</c>), split at the commas outside parentheses and text literals; each item trimmed. Pure.
+    /// </summary>
+    public static IReadOnlyList<string> SplitSet(string set)
+    {
+        var items = new List<string>();
+        var depth = 0;
+        var inText = false;
+        var start = 0;
+        for (var i = 0; i < set.Length; i++)
+        {
+            var c = set[i];
+            if (inText) { if (c == '\'') { if (i + 1 < set.Length && set[i + 1] == '\'') i++; else inText = false; } continue; }
+            if (c == '\'') inText = true;
+            else if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == ',' && depth == 0) { items.Add(set[start..i].Trim()); start = i + 1; }
+        }
+        if (set[start..].Trim() is { Length: > 0 } last) items.Add(last);
+        return items.Where(i => i.Length > 0).ToList();
+    }
+
     /// <summary>The ESCAPE form of a LIKE pattern: the user's text is a literal, never a wildcard.</summary>
     public static string Like(string text, bool start, bool end)
         => (start ? "%" : "") + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_").Replace("[", "\\[") + (end ? "%" : "");
@@ -734,14 +789,22 @@ public static class ModelRecords
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
-                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.ModelPattern.IsMatch(numbering) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
+                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && (RecordNumbering.ModelPattern.IsMatch(numbering) || RecordNumbers.IsComposed(numbering)) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
                     Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,
                     Profile = type == RecordFiles.FileType ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
                     MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
                     Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
+                    TwinField = type == "text" && Slug.IsValid(EntityJson.Str(f["twin"])) ? EntityJson.Str(f["twin"]) : null,   // SCRUM-1250 (wave 2, P6)
+                    // SCRUM-1250 (wave 2, batch B): P16 normalize and sanitize, P15 codec, P13 clamp and the next order number
+                    Normalize = type == "text" ? FieldNormalize.Parse(f["normalize"]) : null,
+                    Sanitize = type == "text" && EntityJson.Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
+                    Codec = type == "text" && FieldCodecs.Keys.Contains(EntityJson.Str(f["codec"]) ?? "", StringComparer.Ordinal) ? EntityJson.Str(f["codec"]) : null,
+                    ClampToRange = type is "number" or "decimal" && Bool(f["clampInsteadOfRefuse"]) == true,
+                    NextScope = type is "number" or "decimal" ? FieldNormalize.NextScope(f["default"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
+                    MustExist = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && f["mustExist"] is JsonObject mustExist ? (JsonObject)mustExist.DeepClone() : null,
                     TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
                     LabelByModel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
                     Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
@@ -787,6 +850,7 @@ public static class ModelRecords
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
+            Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
@@ -812,8 +876,10 @@ public static class RecordValues
     {
         if (text is "$user") return field.IsText ? userName : new EntityJson.NotConvertible();
         if (field.Type == "date" && text is "$now" or "$utcnow") return DateTime.Today;
+        if (field.Normalize is { } steps) text = FieldNormalize.Apply(steps, text);   // SCRUM-1250 (wave 2, P16): before the size check, so a cut text fits
         var value = EntityJson.Convert(field.ClrType, text);
         if (value is EntityJson.NotConvertible) return value;
+        value = FieldNormalize.Clamp(field, value);   // SCRUM-1250 (wave 2, P13)
         if (value is string s)
         {
             if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();   // SCRUM-1302 (A8): target/id of a listed target
@@ -838,7 +904,8 @@ public static class RecordValues
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
-        => node is null ? null : Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
+        => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
+            Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
 
     /// <summary>SCRUM-1250 (E5): the default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
     public const string EmployeeDefault = "$employee";

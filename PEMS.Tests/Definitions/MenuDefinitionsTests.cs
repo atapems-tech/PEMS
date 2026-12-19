@@ -209,7 +209,8 @@ public sealed class MenuDefinitionsTests
     {
         // SCRUM-1250 (N1): the golden of the sidebar items ModuleMenus.Data.cs gave (taken before it was deleted): per item key, parent, kind, order, title key, icon,
         // visibility rule, address, hidden, en and fa title; order, icons, rules and addresses identical, the hidden sections still hidden
-        var items = MenuDefinitions.From(ShippedModuleMenus());
+        // SCRUM-1250 (wave 2): help never had a menu in the code; its container keeps one hidden section without links, only so its models add no derived section (today's menu stays)
+        var items = MenuDefinitions.From(ShippedModuleMenus()).Where(i => (i.ParentKey ?? i.Key) != "help").ToList();
         var counts = items.GroupBy(i => i.ParentKey ?? i.Key).ToDictionary(g => g.Key, g => g.Count());
         Assert.Equal(new Dictionary<string, int>
         {

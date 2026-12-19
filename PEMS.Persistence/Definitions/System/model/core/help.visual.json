@@ -1,0 +1,844 @@
+{
+  "kind": "model",
+  "key": "help.visual",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویر راهنما",
+    "en": "Help visual"
+  },
+  "description": {
+    "fa": "تصاویر یک مقاله‌ی راهنما روی جدول HelpVisuals: تصویر یک گردش‌کار واقعی یا تعریف دستی گره‌ها و یال‌ها، همراه با فهرست و فرم آن‌ها.",
+    "en": "The visuals of a help article on the HelpVisuals table: a picture of a real workflow, or a hand-written one of nodes and edges, with their list and form."
+  },
+  "payload": {
+    "model": {
+      "module": "help",
+      "slug": "visual",
+      "titleField": "caption"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "HelpVisual",
+        "columns": {
+          "article": "HelpArticleId",
+          "visual-type": "VisualType",
+          "display-order": "DisplayOrder",
+          "is-published": "IsPublished",
+          "source-category": "SourceWorkflowCategory",
+          "source-module": "SourceWorkflowModule",
+          "definition": "DefinitionJson",
+          "caption": "CaptionEn",
+          "caption-fa": "CaptionFa",
+          "legend": "LegendEn",
+          "legend-fa": "LegendFa",
+          "accessibility": "AccessibilityDescriptionEn",
+          "accessibility-fa": "AccessibilityDescriptionFa",
+          "related-help-key": "RelatedHelpKey"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": "ModifiedDate",
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "article",
+        "type": "lookup",
+        "title": {
+          "fa": "مقاله",
+          "en": "Article"
+        },
+        "target": "help.article"
+      },
+      {
+        "slug": "visual-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع تصویر",
+          "en": "Visual type"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Display order"
+        },
+        "default": 0
+      },
+      {
+        "slug": "is-published",
+        "type": "bool",
+        "title": {
+          "fa": "منتشرشده",
+          "en": "Published"
+        }
+      },
+      {
+        "slug": "source-category",
+        "type": "text",
+        "title": {
+          "fa": "دسته‌ی گردش‌کار",
+          "en": "Workflow category"
+        },
+        "maxLength": 100,
+        "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? after(values['source-module'], '|') : values['source-category'])"
+      },
+      {
+        "slug": "source-module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول گردش‌کار",
+          "en": "Workflow module"
+        },
+        "maxLength": 200,
+        "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? before(values['source-module'], '|') : values['source-module'])"
+      },
+      {
+        "slug": "definition",
+        "type": "text",
+        "title": {
+          "fa": "تعریف دستی",
+          "en": "Manual definition"
+        },
+        "multiline": true,
+        "codec": "node-edge-lines"
+      },
+      {
+        "slug": "caption",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Caption (English)"
+        },
+        "maxLength": 500,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "caption-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Caption (Persian)"
+        },
+        "maxLength": 500,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "legend",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای نمودار (انگلیسی)",
+          "en": "Legend (English)"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "legend-fa",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای نمودار (فارسی)",
+          "en": "Legend (Persian)"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "accessibility",
+        "type": "text",
+        "title": {
+          "fa": "توصیف دسترسی‌پذیری (انگلیسی)",
+          "en": "Accessibility description (English)"
+        },
+        "maxLength": 1000,
+        "multiline": true,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "accessibility-fa",
+        "type": "text",
+        "title": {
+          "fa": "توصیف دسترسی‌پذیری (فارسی)",
+          "en": "Accessibility description (Persian)"
+        },
+        "maxLength": 1000,
+        "multiline": true,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "related-help-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید راهنمای مرتبط",
+          "en": "Related help key"
+        },
+        "maxLength": 200
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "help.visual.write"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "is-published": true
+            }
+          }
+        ]
+      }
+    },
+    "pages": {
+      "help-visuals": {
+        "version": 1,
+        "title": {
+          "en": "Help visuals",
+          "fa": "تصاویر راهنما"
+        },
+        "description": {
+          "en": "The visuals of one article: open it from the articles list (page definition)",
+          "fa": "تصاویر یک مقاله (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "help-visuals",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/help-visuals-rows?f.helpArticleId=eq:{{params.id|url}}",
+            "idField": "helpVisualId",
+            "columns": [
+              {
+                "key": "visualType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 170
+              },
+              {
+                "key": "captionEn",
+                "header": {
+                  "en": "Caption",
+                  "fa": "عنوان"
+                },
+                "width": 300
+              },
+              {
+                "key": "displayOrder",
+                "header": {
+                  "en": "Order",
+                  "fa": "ترتیب"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "isPublished",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 420,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/help-visual/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "publish",
+                    "label": {
+                      "en": "Publish",
+                      "fa": "انتشار"
+                    },
+                    "url": "/a/help-visual-publish",
+                    "method": "post",
+                    "showWhen": "row.isPublished == false"
+                  },
+                  {
+                    "key": "unpublish",
+                    "label": {
+                      "en": "Unpublish",
+                      "fa": "لغو انتشار"
+                    },
+                    "url": "/a/help-visual-unpublish",
+                    "method": "post",
+                    "showWhen": "row.isPublished == true"
+                  },
+                  {
+                    "key": "delete",
+                    "url": "/a/help-visual-delete",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Delete this visual?",
+                      "fa": "این تصویر حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
+          }
+        }
+      }
+    },
+    "forms": {
+      "help-visual": {
+        "version": 1,
+        "title": {
+          "en": "New help visual (id = article id)",
+          "fa": "تصویر راهنمای جدید"
+        },
+        "description": {
+          "en": "New help visual (id = article id) / Edit a help visual (one form, create and edit modes)",
+          "fa": "تصویر راهنمای جدید / ویرایش تصویر راهنما (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "help-visual",
+          "permission": "help.visual.write",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "visualType",
+              "label": {
+                "en": "Visual type",
+                "fa": "نوع تصویر"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "WorkflowDiagram",
+                  "label": {
+                    "en": "WorkflowDiagram",
+                    "fa": "WorkflowDiagram"
+                  }
+                },
+                {
+                  "value": "ProcessFlowchart",
+                  "label": {
+                    "en": "ProcessFlowchart",
+                    "fa": "ProcessFlowchart"
+                  }
+                },
+                {
+                  "value": "LifecycleDiagram",
+                  "label": {
+                    "en": "LifecycleDiagram",
+                    "fa": "LifecycleDiagram"
+                  }
+                },
+                {
+                  "value": "DecisionTree",
+                  "label": {
+                    "en": "DecisionTree",
+                    "fa": "DecisionTree"
+                  }
+                },
+                {
+                  "value": "StepGuide",
+                  "label": {
+                    "en": "StepGuide",
+                    "fa": "StepGuide"
+                  }
+                },
+                {
+                  "value": "EntityRelationship",
+                  "label": {
+                    "en": "EntityRelationship",
+                    "fa": "EntityRelationship"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "displayOrder",
+              "label": {
+                "en": "Display order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "isPublished",
+              "label": {
+                "en": "Published",
+                "fa": "منتشرشده"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "sourceWorkflowModule",
+              "label": {
+                "en": "Real workflow source (WorkflowDiagram)",
+                "fa": "منبع گردش‌کار"
+              },
+              "kind": "select",
+              "optionsFrom": "help-workflow-sources"
+            },
+            {
+              "name": "manualDefinitionText",
+              "label": {
+                "en": "Manual definition (NODE|id|Label EN|Label FA and EDGE|from|to|Label EN|Label FA|kind, one per line)",
+                "fa": "تعریف دستی"
+              },
+              "kind": "textArea",
+              "maxLength": 8000,
+              "span": 2
+            },
+            {
+              "name": "captionEn",
+              "label": {
+                "en": "Caption (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "captionFa",
+              "label": {
+                "en": "Caption (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "legendEn",
+              "label": {
+                "en": "Legend (English)",
+                "fa": "راهنمای نمودار (انگلیسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "legendFa",
+              "label": {
+                "en": "Legend (Persian)",
+                "fa": "راهنمای نمودار (فارسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionEn",
+              "label": {
+                "en": "Accessibility description (English)",
+                "fa": "توصیف دسترسی‌پذیری (انگلیسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionFa",
+              "label": {
+                "en": "Accessibility description (Persian)",
+                "fa": "توصیف دسترسی‌پذیری (فارسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "relatedHelpKey",
+              "label": {
+                "en": "Related help key (optional)",
+                "fa": "کلید راهنمای مرتبط"
+              },
+              "maxLength": 200
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New help visual (id = article id)",
+                "fa": "تصویر راهنمای جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "help-visual-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit a help visual",
+                "fa": "ویرایش تصویر راهنما"
+              },
+              "actionKey": "help-visual-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "help-visuals-rows": {
+        "version": 1,
+        "title": {
+          "en": "Help visuals",
+          "fa": "Help visuals"
+        },
+        "description": {
+          "en": "Help visuals",
+          "fa": "Help visuals"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "help.visual.write",
+          "parameters": {
+            "recordType": "help.visual",
+            "fields": [
+              "article",
+              "visual-type",
+              "display-order",
+              "is-published",
+              "source-category",
+              "source-module",
+              "caption",
+              "caption-fa",
+              "legend",
+              "legend-fa",
+              "accessibility",
+              "accessibility-fa",
+              "related-help-key"
+            ],
+            "where": {
+              "article": "param:helpArticleId"
+            },
+            "sort": [
+              "display-order"
+            ],
+            "as": {
+              "helpVisualId": "id",
+              "helpArticleId": "article",
+              "visualType": "visual-type",
+              "displayOrder": "display-order",
+              "isPublished": "is-published",
+              "sourceWorkflowModule": "source-module",
+              "sourceWorkflowCategory": "source-category",
+              "captionEn": "caption",
+              "captionFa": "caption-fa",
+              "legendEn": "legend",
+              "legendFa": "legend-fa",
+              "accessibilityDescriptionEn": "accessibility",
+              "accessibilityDescriptionFa": "accessibility-fa",
+              "relatedHelpKey": "related-help-key"
+            }
+          }
+        }
+      },
+      "help-workflow-sources": {
+        "version": 1,
+        "title": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "description": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "flow-options",
+          "permission": "help.visual.write"
+        }
+      }
+    },
+    "actions": {
+      "help-visual-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "description": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "parameters": {
+            "recordType": "help.visual",
+            "map": {
+              "visualType": "visual-type",
+              "displayOrder": "display-order",
+              "isPublished": "is-published",
+              "sourceWorkflowModule": "source-module",
+              "manualDefinitionText": "definition",
+              "captionEn": "caption",
+              "captionFa": "caption-fa",
+              "legendEn": "legend",
+              "legendFa": "legend-fa",
+              "accessibilityDescriptionEn": "accessibility",
+              "accessibilityDescriptionFa": "accessibility-fa",
+              "relatedHelpKey": "related-help-key",
+              "id": "article"
+            },
+            "deny": [
+              {
+                "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
+                "message": {
+                  "fa": "نوع محتوای بصری نامعتبر است.",
+                  "en": "Invalid visual type."
+                }
+              },
+              {
+                "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
+                "message": {
+                  "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.",
+                  "en": "The caption is required in both languages."
+                }
+              },
+              {
+                "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
+                "message": {
+                  "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
+                  "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
+                }
+              },
+              {
+                "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
+                "message": {
+                  "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.",
+                  "en": "A workflow diagram needs a real Module/Category."
+                }
+              },
+              {
+                "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
+                "message": {
+                  "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.",
+                  "en": "This visual type needs Node/Edge definitions."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Visual content created.",
+            "fa": "محتوای تصویری ایجاد شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "description": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "help.visual",
+            "map": {
+              "visualType": "visual-type",
+              "displayOrder": "display-order",
+              "isPublished": "is-published",
+              "sourceWorkflowModule": "source-module",
+              "manualDefinitionText": "definition",
+              "captionEn": "caption",
+              "captionFa": "caption-fa",
+              "legendEn": "legend",
+              "legendFa": "legend-fa",
+              "accessibilityDescriptionEn": "accessibility",
+              "accessibilityDescriptionFa": "accessibility-fa",
+              "relatedHelpKey": "related-help-key"
+            },
+            "deny": [
+              {
+                "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
+                "message": {
+                  "fa": "نوع محتوای بصری نامعتبر است.",
+                  "en": "Invalid visual type."
+                }
+              },
+              {
+                "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
+                "message": {
+                  "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.",
+                  "en": "The caption is required in both languages."
+                }
+              },
+              {
+                "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
+                "message": {
+                  "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
+                  "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
+                }
+              },
+              {
+                "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
+                "message": {
+                  "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.",
+                  "en": "A workflow diagram needs a real Module/Category."
+                }
+              },
+              {
+                "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
+                "message": {
+                  "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.",
+                  "en": "This visual type needs Node/Edge definitions."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Visual content updated.",
+            "fa": "محتوای تصویری به‌روز شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish a visual",
+          "fa": "انتشار تصویر"
+        },
+        "description": {
+          "en": "Publish a visual",
+          "fa": "انتشار تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "help.visual",
+                  "map": {
+                    "isPublished": "is-published"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "isPublished": "literal:true"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Visual published.",
+            "fa": "تصویر منتشر شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-unpublish": {
+        "version": 1,
+        "title": {
+          "en": "Unpublish a visual",
+          "fa": "لغو انتشار تصویر"
+        },
+        "description": {
+          "en": "Unpublish a visual",
+          "fa": "لغو انتشار تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "help.visual",
+                  "map": {
+                    "isPublished": "is-published"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "isPublished": "literal:false"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Visual unpublished.",
+            "fa": "انتشار تصویر لغو شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a visual",
+          "fa": "حذف تصویر"
+        },
+        "description": {
+          "en": "Delete a visual",
+          "fa": "حذف تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "parameters": {
+            "recordType": "help.visual",
+            "deactivate": false,
+            "missing": "ok"
+          },
+          "success": {
+            "en": "Visual deleted.",
+            "fa": "تصویر حذف شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      }
+    }
+  }
+}

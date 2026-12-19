@@ -44,8 +44,7 @@ public class TaskManagerViewRenderTests
         var perms = new FakePermissionService();
         var spaces = new WorkSpaceService(ctx, perms);
         var tasks = new TaskManagerService(ctx, perms, new FakeNumberingService());
-        var spaceId = (await spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "MNT", Name = "Maintenance", NameFa = "تعمیرات", OwnerDepartmentId = 1 }, Admin)).Id!.Value;
-        await spaces.AddMemberAsync(spaceId, Carol, WorkSpaceMemberRoles.Lead, Admin);
+        var spaceId = await TaskSpaceSeed.AddAsync(ctx, "MNT", "Maintenance", "تعمیرات", 1, Carol);
         var alice = new TaskActor(1, Alice, new[] { "Engineer" }, "Alice A");
         var carol = new TaskActor(3, Carol, new[] { "Engineer" }, "Carol C");
         var sprint = (await spaces.CreateSprintAsync(spaceId, "Sprint 1", "Stabilise pumps", DateTime.Today, DateTime.Today.AddDays(14), carol)).Id!.Value;
@@ -151,17 +150,4 @@ public class TaskManagerViewRenderTests
         Assert.Contains("Meeting", head.Related ?? "");
     }
 
-    [Fact]
-    public async Task AdminOperations_AreForSystemAdminsOnly()
-    {
-        var w = await SeedAsync(nameof(AdminOperations_AreForSystemAdminsOnly));
-        Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource> loc = new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider().GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource>>();
-        PEMS.Web.Functions.Tasks.TaskManagerPagesFunctions Ops(int userId, string role) => new(new TaskManagerService(w.Ctx, new FakePermissionService(), new FakeNumberingService()), new WorkSpaceService(w.Ctx, new FakePermissionService()),
-            new FakeCurrentUserService { UserId = userId, UserName = "u" + userId, FullName = "User " + userId, Roles = new List<string> { role } }, loc);
-        var admin = await Ops(9, TaskActor.SystemAdminRole).AdminSpacesAsync();
-        Assert.Contains(admin, x => x.Key == "MNT");
-        var transitions = await Ops(9, TaskActor.SystemAdminRole).AdminTransitionsAsync(w.SpaceId);
-        Assert.NotEmpty(transitions);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Ops(1, "Engineer").AdminSpacesAsync());
-    }
 }

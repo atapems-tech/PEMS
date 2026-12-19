@@ -1,0 +1,293 @@
+{
+  "kind": "model",
+  "key": "tasks.transition",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گذار وضعیت",
+    "en": "Status transition"
+  },
+  "description": {
+    "fa": "تغییر وضعیت‌های مجاز یک فضای کاری روی جدول WorkItemStatusTransitions: هر ردیف رفتن از یک وضعیت فضا به وضعیت دیگر را مجاز می‌کند.",
+    "en": "The allowed status changes of a task space on the WorkItemStatusTransitions table: a row allows the move from one status of the space to another."
+  },
+  "payload": {
+    "model": {
+      "module": "tasks",
+      "slug": "transition"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkItemStatusTransition",
+        "columns": {
+          "work-space": "WorkSpaceId",
+          "from-status": "FromStatusId",
+          "to-status": "ToStatusId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-space",
+        "type": "lookup",
+        "title": {
+          "fa": "فضا",
+          "en": "Space"
+        },
+        "target": "tasks.work-space",
+        "required": true
+      },
+      {
+        "type": "lookup",
+        "target": "tasks.status",
+        "required": true,
+        "slug": "from-status",
+        "title": {
+          "fa": "از",
+          "en": "From"
+        }
+      },
+      {
+        "type": "lookup",
+        "target": "tasks.status",
+        "required": true,
+        "slug": "to-status",
+        "title": {
+          "fa": "به",
+          "en": "To"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "work-space.is-active": true,
+              "exists": {
+                "model": "tasks.member",
+                "match": {
+                  "work-space": "work-space"
+                },
+                "employee": "employee",
+                "where": {
+                  "is-active": true
+                },
+                "activeEmployee": true
+              }
+            }
+          },
+          {
+            "permission": "Task.View",
+            "where": {
+              "work-space.is-active": true,
+              "work-space.owner-department": "$userDepartment",
+              "activeEmployee": true
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "lookups.from['work-space'] != values['work-space'] or lookups.to['work-space'] != values['work-space']",
+          "message": {
+            "fa": "این تغییر وضعیت مجاز نیست.",
+            "en": "This status change is not allowed."
+          },
+          "lookups": {
+            "from": "from-status",
+            "to": "to-status"
+          }
+        }
+      ]
+    },
+    "sources": {
+      "task-admin-transitions": {
+        "version": 1,
+        "title": {
+          "en": "Transitions of a space",
+          "fa": "گذارهای فضا"
+        },
+        "description": {
+          "en": "Transitions of a space",
+          "fa": "گذارهای فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-pairs",
+          "permission": "tasks.work-space.write",
+          "parameters": {
+            "recordType": "tasks.status",
+            "where": {
+              "work-space": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "sort-order"
+            ],
+            "label": "name",
+            "pair": {
+              "recordType": "tasks.transition",
+              "from": "from-status",
+              "to": "to-status",
+              "where": {
+                "work-space": "param:id"
+              }
+            },
+            "id": "id"
+          }
+        }
+      }
+    },
+    "actions": {
+      "tm-matrix-transition": {
+        "version": 1,
+        "title": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "description": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "pair",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.transition",
+                  "key": [
+                    "work-space",
+                    "from-status",
+                    "to-status"
+                  ],
+                  "onExisting": "keep",
+                  "remove": "values.allowed != 'true' and values.allowed != 'True'",
+                  "map": {
+                    "workSpaceId": "work-space",
+                    "fromStatusId": "from-status",
+                    "toStatusId": "to-status"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.fromStatusId == values.toStatusId",
+                      "message": {
+                        "fa": "این تغییر وضعیت مجاز نیست.",
+                        "en": "This status change is not allowed."
+                      }
+                    }
+                  ],
+                  "missing": "ok"
+                },
+                "values": {
+                  "id": "literal:",
+                  "workSpaceId": "field:id",
+                  "fromStatusId": "field:row",
+                  "toStatusId": "field:column",
+                  "allowed": "field:value"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-admin-space?id={id}"
+        }
+      },
+      "tm-set-transition": {
+        "version": 1,
+        "title": {
+          "en": "Allow or forbid a status step",
+          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
+        },
+        "description": {
+          "en": "Allow or forbid a status step",
+          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "pair",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.transition",
+                  "key": [
+                    "work-space",
+                    "from-status",
+                    "to-status"
+                  ],
+                  "onExisting": "keep",
+                  "remove": "values.allowed != 'true' and values.allowed != 'True'",
+                  "map": {
+                    "workSpaceId": "work-space",
+                    "fromStatusId": "from-status",
+                    "toStatusId": "to-status"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.fromStatusId == values.toStatusId",
+                      "message": {
+                        "fa": "این تغییر وضعیت مجاز نیست.",
+                        "en": "This status change is not allowed."
+                      }
+                    }
+                  ],
+                  "missing": "ok"
+                },
+                "values": {
+                  "id": "literal:",
+                  "workSpaceId": "field:workSpaceId",
+                  "fromStatusId": "field:fromStatusId",
+                  "toStatusId": "field:toStatusId",
+                  "allowed": "field:allowed"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      }
+    }
+  }
+}

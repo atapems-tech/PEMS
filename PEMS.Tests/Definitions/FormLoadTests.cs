@@ -152,4 +152,18 @@ public sealed class FormLoadTests
         Assert.Contains(new FormDefinitionKind(reader).Validate(Form("""{"model":"FormLoadTest","action":"One","args":{"wrong":"param:id"}}"""), new()), e => e.Pointer.StartsWith("/load"));
         Assert.Contains(new FormDefinitionKind().Validate(Form("""{"model":"","action":""}"""), new()), e => e.Pointer == "/load");
     }
+
+    /// <summary>SCRUM-1250 (wave 2): load.source names a grid data source; its arguments become the source's parameters, and it stands alone (no query, model or action).</summary>
+    [Fact]
+    public void A_load_may_name_a_data_source()
+    {
+        string Form(string load) => """{"id":"f","title":{"en":"F","fa":"F"},"submitLabel":{"en":"S","fa":"S"},"actionKey":"a","fields":[{"name":"x","label":{"en":"X","fa":"X"},"kind":"text"}],"load":""" + load + "}";
+        Assert.DoesNotContain(new FormDefinitionKind().Validate(Form("""{"source":"some-rows"}"""), new()), e => e.Pointer.StartsWith("/load"));
+        Assert.Contains(new FormDefinitionKind().Validate(Form("""{"source":"Not A Key"}"""), new()), e => e.Pointer == "/load/source");
+        Assert.Contains(new FormDefinitionKind().Validate(Form("""{"source":"some-rows","query":"m.q"}"""), new()), e => e.Pointer == "/load/source");
+        var given = new Dictionary<string, string?> { ["id"] = "7", ["key"] = "AB", ["blank"] = " " };
+        Assert.Equal([new("f.id", "7")], FormSourceLoad.Query(null, given));
+        Assert.Equal([new("f.space", "AB"), new("f.kind", "fixed")],
+            FormSourceLoad.Query(new Dictionary<string, string> { ["space"] = "param:key", ["kind"] = "fixed", ["none"] = "param:blank", ["gone"] = "param:nothing" }, given));
+    }
 }

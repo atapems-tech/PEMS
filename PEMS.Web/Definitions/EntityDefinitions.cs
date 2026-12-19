@@ -1586,8 +1586,16 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var label = p.GetValueOrDefault("label") ?? "";
         if (!ModelLabelWith.Covers(model.Field(fieldName), entity.Name, label) || p.GetValueOrDefault("value") != entity.KeyProperty) return null;
         if (!await RecordAccess.CanReadAsync(services, model, request.Roles, ct)) return null;
-        var through = new HashSet<string>(StringComparer.Ordinal) { entity.KeyProperty, label };
-        if (p.GetValueOrDefault("active") is { Length: > 0 } active) through.Add(active);
+        return ThroughModel(entity.KeyProperty, label, p.GetValueOrDefault("active"));
+    }
+
+    /// <summary>What a reader of the model reads of the entity: its key, the label (SCRUM-1250, wave 2, Tasks: and each plain property of a label template such as
+    /// <c>"{FirstName} {LastName}"</c>, which the gate asks one by one) and the active property.</summary>
+    public static IReadOnlySet<string> ThroughModel(string keyProperty, string label, string? active)
+    {
+        var through = new HashSet<string>(StringComparer.Ordinal) { keyProperty, label };
+        through.UnionWith(EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)));
+        if (active is { Length: > 0 }) through.Add(active);
         return through;
     }
 
@@ -1640,7 +1648,28 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
             || parameters[ModelParameter] is { } throughModel && (!RecordSql.IsModelKey(EntityJson.Str(throughModel) ?? "", out _, out _) || !Slug.IsValid(EntityJson.Str(parameters[FieldParameter]))))
             errors.Add(new("/" + ModelParameter, "wrong-type", "Def_Err_Type", "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
+        // SCRUM-1250 (wave 2, P7): fixed options before the rows, and the rows that have a row of another model (or entity) left out; the match is to the value of the options
+        OptionInputs.CheckFirst(parameters, errors);
+        OptionInputs.CheckExclude(parameters, errors, single: true, ownValue: EntityJson.Str(parameters["value"]));
         return errors;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2, P7): the option values <c>exclude</c> leaves out: the values of its member field over the member rows that hold its where (<c>param:name</c> from the request).
+    /// Empty without an exclude; null when a required parameter is missing or the exclude is not set up (no option is offered then, fail closed).
+    /// </summary>
+    internal static async Task<IReadOnlySet<string>?> ExcludedAsync(PEMSDbContext db, DataSourceRequest request, CancellationToken ct)
+    {
+        if (request.Parameters.GetValueOrDefault("exclude") is not { } json) return new HashSet<string>(StringComparer.Ordinal);
+        if (JsonNode.Parse(json) is not JsonObject exclude) return null;
+        if (exclude["where"] is JsonObject where && EntityFilters.HasParam(where))
+        {
+            if (EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name)) is not { } bound) return null;
+            exclude = new JsonObject(exclude.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = bound };
+        }
+        var parameters = new List<object?>();
+        if (RecordWhere.MemberValuesSql(exclude, v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }) is not { } sql) return null;
+        return (await RecordDb.RowsAsync(db, sql, parameters, ["v"], ct)).Select(r => EntityJson.Show(r["v"])).ToHashSet(StringComparer.Ordinal);
     }
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
@@ -1674,8 +1703,12 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         try
         {
-            return await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"), where, orderBy, limit,
+            var options = await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"), where, orderBy, limit,
                 visible, catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, ct])!;
+            // SCRUM-1250 (wave 2, P7): without the two inputs the options are returned as they were read
+            if (p.GetValueOrDefault("exclude") is null && p.GetValueOrDefault("first") is null) return options;
+            if (await ExcludedAsync(db, request, ct) is not { } excluded) return [];
+            return OptionInputs.WithFirst(p.GetValueOrDefault("first"), excluded.Count == 0 ? options : options.Where(o => !excluded.Contains(o.Value)).ToList());
         }
         catch (GridQueryException) { return []; }   // a where the reader's rights refuse (a path under a read grant): no options, as for an uncovered field
     }

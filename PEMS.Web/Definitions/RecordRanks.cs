@@ -41,7 +41,11 @@ public sealed record RankOutcome(RankRefusal? Refusal, IReadOnlyList<RankWrite> 
 public sealed record RankTarget(JsonObject? Where, string? Same, TranslatableText? Message);
 
 /// <summary>The parsed <c>rank</c> property of a decimal field.</summary>
-public sealed record RankSpec(IReadOnlyList<string> Scope, string? Active, JsonObject? Gate, IReadOnlyDictionary<string, RankTarget> Targets);
+public sealed record RankSpec(IReadOnlyList<string> Scope, string? Active, JsonObject? Gate, IReadOnlyDictionary<string, RankTarget> Targets)
+{
+    /// <summary>SCRUM-1250 (wave 2, P19): the model's named row gate the rank asks (<c>"gate": "rank"</c>) in place of an exists of its own; null = none.</summary>
+    public string? GateName { get; init; }
+}
 
 public static class RecordRanks
 {
@@ -88,7 +92,7 @@ public static class RecordRanks
             try { message = target["message"] is JsonObject m ? m.Deserialize<TranslatableText>(PemsJson.Options) : null; } catch (JsonException) { }
             return new RankTarget(target["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Str(target["same"]), message);
         }, StringComparer.Ordinal);
-        return new RankSpec(scope, EntityJson.Str(o["active"]), o["gate"] is JsonObject g ? (JsonObject)g.DeepClone() : null, targets);
+        return new RankSpec(scope, EntityJson.Str(o["active"]), o["gate"] is JsonObject g ? (JsonObject)g.DeepClone() : null, targets) { GateName = EntityJson.Str(o["gate"]) };
     }
 
     /// <summary>
@@ -116,8 +120,9 @@ public static class RecordRanks
         }
         if (o["active"] is { } active && (EntityJson.Str(active) is not { } activeName || !fields.Contains(activeName)))
             errors.Add(new($"{at}/active", "unknown-field", "Def_Err_UnknownField", "active is the field of the model that tells whether a row is active."));
-        if (o["gate"] is { } gate && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
-            errors.Add(new($"{at}/gate", "wrong-type", "Def_Err_Type", "gate is { exists: { model, match, user, where } }."));
+        // SCRUM-1250 (wave 2, P19): or the name of a row gate of the model (access.gates)
+        if (o["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 } && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
+            errors.Add(new($"{at}/gate", "wrong-type", "Def_Err_Type", "gate is { exists: { model, match, user, where } } or the name of a gate of the model."));
 
         if (o["scopeTargets"] is not { } targetsNode) return;
         if (targetsNode is not JsonObject targets || targets.Count == 0) { errors.Add(new($"{at}/scopeTargets", "wrong-type", "Def_Err_Type", "scopeTargets is an object of scope fields, each { where, same, message }.")); return; }
@@ -335,12 +340,13 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     /// </summary>
     protected static async Task<bool> MayRankAsync(PEMSDbContext db, RecordType type, RankSpec spec, int id, string? userName, CancellationToken ct)
     {
-        if (spec.Gate is null) return true;
+        if (spec.Gate is null && spec.GateName is null) return true;
         var parameters = new List<object?> { id };
-        var condition = RecordRowAccess.ExistsCondition(type, spec.Gate["exists"] as JsonObject, userName,
-            value => { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); });
+        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        // SCRUM-1250 (wave 2, P19): a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
+        var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param) : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
         var count = await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};", parameters, ct);
-        return RecordRanks.Gate(true, spec, _ => Convert.ToInt32(count, CultureInfo.InvariantCulture) > 0);
+        return spec.GateName is not null ? Convert.ToInt32(count, CultureInfo.InvariantCulture) > 0 : RecordRanks.Gate(true, spec, _ => Convert.ToInt32(count, CultureInfo.InvariantCulture) > 0);
     }
 
     /// <summary>The new ranks, in one transaction (with the stamps of the change).</summary>

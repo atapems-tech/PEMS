@@ -23,8 +23,12 @@
         isEmpty: [1, 1], len: [1, 1], contains: [2, 2], startsWith: [2, 2], endsWith: [2, 2], isLetter: [1, 1], lower: [1, 1], upper: [1, 1], trim: [1, 1], normalize: [1, 1],
         number: [1, 1], text: [1, 1], round: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
-        tokens: [1, Infinity], except: [2, 2]   // SCRUM-1145
+        tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
+        // SCRUM-1250 (wave 2, P10)
+        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
+        before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1]
     };
+    var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
     function isDigit(c) { return c >= '0' && c <= '9'; }
     function isLetter(c) { return /[\p{L}_]/u.test(c); }
@@ -149,6 +153,7 @@
                     if (!Object.prototype.hasOwnProperty.call(ARITY, t.text)) throw ExprError('unknown-function', '"' + t.text + '" is not a function.', t.pos);
                     var ar = ARITY[t.text];
                     if (args.length < ar[0] || args.length > ar[1]) throw ExprError('arity', t.text + ' takes a different number of arguments.', t.pos);
+                    if (t.text === 'hasPermission' && !(args[0].t === 'lit' && typeof args[0].v === 'string' && args[0].v.length > 0)) throw ExprError('syntax', "hasPermission takes one permission name as a text ('Module.Permission').", t.pos);
                     return count({ t: 'call', name: t.text, args: args });
                 }
                 return count({ t: 'id', name: t.text });
@@ -229,6 +234,7 @@
         return dt;
     }
     function iso(dt) { return dt.toISOString().slice(0, 10); }
+    function localNow() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); }
     var persian = typeof Intl !== 'undefined' ? new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' }) : null;
     function jalali(dt) {
         var o = {};
@@ -367,6 +373,52 @@
                     var j = jalali(jd);
                     return n.name === 'jalaliYear' ? j.year : n.name === 'jalaliMonth' ? j.month : j.day;
                 }
+                // SCRUM-1250 (wave 2, P10): the same answers as the server (Expression.cs)
+                case 'addWorkingDays': {
+                    var off = a.length > 2 && a[2] !== null ? str(a[2], 'addWorkingDays') : 'friday';
+                    var dayOff = WEEK.indexOf(off.toLowerCase());
+                    if (dayOff < 0) throw ExprError('type', "addWorkingDays needs a day of the week as its day off, not '" + off + "'.");
+                    var from = parseDate(a[0]);
+                    if (!from || typeof a[1] !== 'number') return null;
+                    if (a[1] !== Math.floor(a[1]) || a[1] < 0 || a[1] > 3660) throw ExprError('type', 'addWorkingDays takes a whole number of days from 0 to 3660.');
+                    for (var added = 0; added < a[1];) { from = new Date(from.getTime() + 86400000); if (from.getUTCDay() !== dayOff) added++; }
+                    return iso(from);
+                }
+                case 'now': return state.now || (today.length > 10 ? today : today + 'T00:00:00');
+                case 'left': case 'right': {
+                    if (a[0] === null) return null;
+                    var s0 = str(a[0], n.name), n0 = Math.min(Math.max(Math.floor(num(a[1], n.name)), 0), s0.length);
+                    return n.name === 'left' ? s0.slice(0, n0) : s0.slice(s0.length - n0);
+                }
+                case 'padLeft': {
+                    if (a[0] === null) return null;
+                    var width = num(a[1], 'padLeft'), pad = a.length > 2 ? str(a[2], 'padLeft') : ' ';
+                    if (width !== Math.floor(width) || width < 0 || width > 200 || pad.length !== 1) throw ExprError('type', 'padLeft takes a width from 0 to 200 and one character.');
+                    return str(a[0], 'padLeft').padStart(width, pad);
+                }
+                case 'digits': return a[0] === null ? null : str(a[0], 'digits').replace(/[^0-9]/g, '');
+                case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
+                case 'before': case 'after': {
+                    if (a[0] === null) return null;
+                    var s1 = str(a[0], n.name), sep = str(a[1], n.name), at = sep.length === 0 ? -1 : s1.indexOf(sep);
+                    return n.name === 'before' ? (at < 0 ? s1 : s1.slice(0, at)) : (at < 0 ? '' : s1.slice(at + sep.length));
+                }
+                case 'matches': {
+                    var pattern = str(a[1], 'matches');
+                    if (pattern.length === 0 || pattern.length > 200) throw ExprError('type', 'matches takes a pattern of 1 to 200 characters.');
+                    if (a[0] === null) return null;
+                    var re;
+                    try { re = new RegExp('^(?:' + pattern + ')$'); } catch (e) { throw ExprError('type', 'The pattern of matches is not a valid pattern.'); }
+                    return re.test(str(a[0], 'matches'));
+                }
+                case 'isUrl': {
+                    if (typeof a[0] !== 'string' || a[0].length === 0 || a[0] !== a[0].trim() || !/^https?:\/\//i.test(a[0])) return false;
+                    try { return new URL(a[0]).hostname.length > 0; } catch (e) { return false; }
+                }
+                case 'hasRole': case 'hasPermission': {
+                    var owned = ctx && ctx.user && ctx.user[n.name === 'hasRole' ? 'roles' : 'permissions'];
+                    return typeof a[0] === 'string' && Array.isArray(owned) && owned.indexOf(a[0]) >= 0;
+                }
             }
             throw ExprError('unknown-function', '"' + n.name + '" is not a function.');
         }
@@ -385,7 +437,8 @@
         return {
             source: source,
             roots: roots,
-            evaluate: function (ctx, today) { return evaluate(root, ctx || {}, today || new Date().toISOString().slice(0, 10), { steps: 0 }); },
+            // SCRUM-1250 (wave 2, P10): without a given day now() is the time of the call (local, as the server's), else the start of that day
+            evaluate: function (ctx, today) { return evaluate(root, ctx || {}, today || new Date().toISOString().slice(0, 10), { steps: 0, now: today ? null : localNow() }); },
             condition: function (ctx, today) {
                 var v = this.evaluate(ctx, today);
                 if (v === null) return false;

@@ -105,7 +105,13 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         errors.AddRange(FormEngine.CheckDefinition(form));   // SCRUM-578: conditions, rules, messages and options are checked when the definition is loaded
         if (form.Load is { } load)
         {
-            if (load.Query is not null)
+            if (load.Source is not null)
+            {
+                // SCRUM-1250 (wave 2): a grid data source; an unknown one loads nothing and answers not found when the form is read
+                if (!System.Text.RegularExpressions.Regex.IsMatch(load.Source, "^[a-z0-9][a-z0-9._-]{0,80}$") || load.Query is not null || load.Model is not null || load.Action is not null)
+                    errors.Add(new("/load/source", "wrong-type", "Def_Err_Type", "load.source is the key of a grid data source, given without query, model and action."));
+            }
+            else if (load.Query is not null)
             {
                 // SCRUM-1321: a named query (module.query); the query itself is checked when the form is read (an unknown one loads nothing and refuses)
                 if (!ComputedSources.IsName(load.Query) || load.Model is not null || load.Action is not null)

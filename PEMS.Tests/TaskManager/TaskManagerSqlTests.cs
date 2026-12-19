@@ -32,11 +32,8 @@ public class TaskManagerSqlTests
         ctx.Users.AddRange(leadUser, memberUser);
         await ctx.SaveChangesAsync();
 
-        var spaces = new WorkSpaceService(ctx, new FakePermissionService());
-        var space = await spaces.SaveSpaceAsync(new WorkSpaceInput { Key = "TMT", Name = "TM Test", OwnerDepartmentId = dept.DepartmentId }, Admin);
-        Assert.True(space.Success, space.ErrorKey);
-        Assert.True((await spaces.AddMemberAsync(space.Id!.Value, lead.EmployeeId, WorkSpaceMemberRoles.Lead, Admin)).Success);
-        return (space.Id!.Value,
+        var space = await TaskSpaceSeed.AddAsync(ctx, "TMT", "TM Test", ownerDepartmentId: dept.DepartmentId, leadEmployeeId: lead.EmployeeId);
+        return (space,
             new TaskActor(leadUser.Id, lead.EmployeeId, new[] { "Engineer" }, "Lena Lead"),
             new TaskActor(memberUser.Id, member.EmployeeId, new[] { "Engineer" }, "Mo Member"));
     }
