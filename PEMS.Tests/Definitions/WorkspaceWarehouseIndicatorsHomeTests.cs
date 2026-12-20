@@ -88,7 +88,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
                      typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(IVDRReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService), typeof(IOperationsReportService),
-                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService), typeof(ITaskService), typeof(IVDRService),
+                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService), typeof(IVDRService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }

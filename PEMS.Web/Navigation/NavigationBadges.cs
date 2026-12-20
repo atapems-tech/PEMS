@@ -51,16 +51,16 @@ public class NavigationBadgeService
 
     private readonly IMyWorkService _myWork;
     private readonly INotificationService _notifications;
-    private readonly ITaskService _tasks;
+    private readonly PEMS.Web.Definitions.IDefinedReads _reads;
     private readonly INavigationCountService _counts;
     private readonly IPermissionService _permissions;
 
-    public NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, ITaskService tasks,
+    public NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, PEMS.Web.Definitions.IDefinedReads reads,
         INavigationCountService counts, IPermissionService permissions)
     {
         _myWork = myWork;
         _notifications = notifications;
-        _tasks = tasks;
+        _reads = reads;
         _counts = counts;
         _permissions = permissions;
     }
@@ -88,7 +88,7 @@ public class NavigationBadgeService
             result[NavigationBadges.NotificationsUnread] = await _notifications.GetUnreadCountAsync(userId.Value);
 
         if (wanted.Contains(NavigationBadges.TasksOpen) && userId.HasValue)
-            result[NavigationBadges.TasksOpen] = await _tasks.GetOpenActionItemCountAsync(userId.Value);
+            result[NavigationBadges.TasksOpen] = await _reads.CountAsync("task-open-count");
 
         if (wanted.Contains(NavigationBadges.WorkOrdersOpen) && await AllowedAsync(NavigationBadges.WorkOrdersOpen, roles))
             result[NavigationBadges.WorkOrdersOpen] = await _counts.CountOpenWorkOrdersAsync();

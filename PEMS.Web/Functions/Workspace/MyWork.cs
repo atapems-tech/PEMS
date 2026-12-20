@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.Web.Definitions;
 using PEMS.Web.Helpers;
 using PEMS.Web.Resources;
 
@@ -19,7 +20,7 @@ public sealed record MyWorkSummaryRow(int Id, int Total, int Personal, int Overd
 /// Was: SCRUM-730: the My Work approvals as rows: the same service, the same order (overdue first, then personal), the same record links as the former page, labels in the language of the user.
 /// Contract: The approvals waiting for the signed-in user as rows of a grid; the identity comes from the context (employee and roles of the request), never from an argument of the page.
 /// </summary>
-public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, ITaskService tasks, IStringLocalizer<SharedResource> localizer)
+public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, IDefinedReads reads, IStringLocalizer<SharedResource> localizer)
 {
     public const int PageSize = 100;
     public const int MaxPages = 50;
@@ -46,8 +47,7 @@ public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService 
     {
         var summary = await myWork.GetSummaryAsync(employeeId ?? 0, roles ?? []);
         var unread = userId is { } u ? await notifications.GetUnreadCountAsync(u) : 0;
-        var open = userId is { } a ? await tasks.GetOpenActionItemCountAsync(a) : 0;
-        return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread, open);
+        return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread, await reads.CountAsync("task-open-count"));
     }
 
     /// <summary>SCRUM-1303 (C3): the module's own title when the source gives one (a model module has no resx key), else the resx label of the platform module.</summary>
