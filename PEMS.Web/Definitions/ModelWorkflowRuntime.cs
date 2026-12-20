@@ -1095,6 +1095,12 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
         if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        if (string.IsNullOrEmpty(slug))   // SCRUM-1250 (wave 2 audit): no step named yet (the page posts it): the action is open to a user who may take at least one step of the flow, not to everyone
+        {
+            foreach (var any in flow.Transitions)
+                if (await ModelFlows.RefusalAsync(scope.ServiceProvider, type, any, invocation.Roles, ct) is null) return true;
+            return flow.Transitions.Count == 0;
+        }
         var transition = flow.Transitions.FirstOrDefault(x => string.Equals(x.Slug, slug, StringComparison.Ordinal));
         return transition is null || await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null;
     }

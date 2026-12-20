@@ -677,13 +677,13 @@
                             },
                             {
                               "key": "approve",
-                              "url": "/f/vdr-discipline-approve?vdrItemId={id}&decision=Approve",
+                              "url": "/f/vdr-discipline-approve?vdrItemId={id}",
                               "method": "get",
                               "showWhen": "row.canRespond == true"
                             },
                             {
                               "key": "comment",
-                              "url": "/f/vdr-discipline-comment?vdrItemId={id}&decision=Comment",
+                              "url": "/f/vdr-discipline-comment?vdrItemId={id}",
                               "method": "get",
                               "showWhen": "row.canRespond == true",
                               "label": {
@@ -693,7 +693,7 @@
                             },
                             {
                               "key": "reject",
-                              "url": "/f/vdr-discipline-reject?vdrItemId={id}&decision=Reject",
+                              "url": "/f/vdr-discipline-reject?vdrItemId={id}",
                               "method": "get",
                               "showWhen": "row.canRespond == true",
                               "tone": "danger"

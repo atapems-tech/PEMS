@@ -59,7 +59,7 @@ Owners:
 | `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | moved: reference-data/core/standard-reference.json (1183) | confirmed 2026-11-25 |
 | `SystemDefinitionSeeder` | Definitions of the product (not a list) | platform | Shipped definitions with their own owner rule (SCRUM-448) | not a list | confirmed 2026-11-25 |
 | `TechnicalQueryWorkflowSeeder` | Technical query workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/documents.technical-query-response.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
-| `VdrWorkflowSeeder` | VDR submission workflow, 3 stages | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/vdr.vendor-document-review.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
+| `VdrWorkflowSeeder` | VDR submission workflow, 3 stages | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/vdr.item.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
 | `WarehouseIntakeWorkflowSeeder` | Workflow: warehouse-intake | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/warehouse.warehouse-intake.json (804, SCRUM-1250 U2) | confirmed 2026-11-25 |
 | `WarehouseSeeder` | Warehouses from MRS prefixes | application | The own sites of the customer | not moved | confirmed 2026-11-25 |
 | `WorkOrderGovernanceSeeder` | Work order permissions and role grants | application | Grants adjusted in the matrix; additive | not moved | confirmed 2026-11-25 |

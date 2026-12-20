@@ -28,13 +28,15 @@ public sealed class TasksVdrHelpAccessShippedTests
         "vdr-comment-action|record.update|vdr.comment", "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-comment-reply|record.create|vdr.file",
         "vdr-comment-reply|record.update|vdr.comment", "vdr-comment-sheet|record.create|vdr.file", "vdr-comment-sheet|record.update|vdr.submission", "vdr-reply-sheet|record.create|vdr.file",
         "vdr-reply-sheet|record.update|vdr.submission", "vdr-submission-file|record.create|vdr.file",
+        "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate, as before (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
     };
 
     private static IEnumerable<string> ModelKeys() => ShippedDefinitions.All("model").Select(d => d.Key).Where(k => Modules.Any(m => k.StartsWith(m, StringComparison.Ordinal)));
 
     private static IEnumerable<string> ActionKeys() => ShippedDefinitions.All("action").Select(d => d.Key).Where(k => Prefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal)));
 
-    private static JsonObject Access(string model) => ShippedDefinitions.Payload("model", model)["access"] as JsonObject ?? [];
+    /// <summary>The model's access properties (gates, conditions, everyone, rowAccess) as the record engine reads them: <see cref="ShippedDefinitions"/> gives the flat old-kind payload, the sectioned container's access section is already flattened into it.</summary>
+    private static JsonObject Access(string model) => ShippedDefinitions.Payload("model", model);
 
     /// <summary>The model as the record engine reads it, bound to a user who holds <paramref name="permissions"/> (and no looked-up model: a gate through a lookup fails closed).</summary>
     private static RecordType Bound(string key, params string[] permissions)
@@ -170,7 +172,8 @@ public sealed class TasksVdrHelpAccessShippedTests
         foreach (var model in OpenWrites.Select(w => w.Split('|')[2]).Distinct())
         {
             var rules = (Access(model)["rowAccess"]!["rules"] as JsonArray)!.OfType<JsonObject>().ToList();
-            Assert.All(rules, r => Assert.Equal("VDR.View", r["permission"]?.GetValue<string>()));
+            var view = model.StartsWith("tasks.", StringComparison.Ordinal) ? "Task.View" : "VDR.View";
+            Assert.All(rules, r => Assert.Equal(view, r["permission"]?.GetValue<string>()));
         }
     }
 }

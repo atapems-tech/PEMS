@@ -13,15 +13,23 @@ public sealed class TasksAssigneeEligibilityShippedTests
 {
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> None = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
 
-    private static IReadOnlyList<RecordRule> Rules() => RecordRules.Parse(ShippedDefinitions.Payload("model", "tasks.item")["rules"]!["validation"])!;
+    /// <summary>The two assignee rules (the other rules of the model need looked-up rows this test does not have).</summary>
+    private static IReadOnlyList<RecordRule> Rules() => RecordRules.Parse(ShippedDefinitions.Payload("model", "tasks.item")["rules"])!.Where(r => r.Field == "assigned-to").ToList();
 
     private static IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(RecordRule rule, double active, double member = 0, double department = 0)
         => new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> { [rule] = new Dictionary<string, object?> { ["active"] = active, ["member"] = member, ["department"] = department } };
 
+    /// <summary>The row each lookup of the rule finds: the space (its owner department is read by the department count).</summary>
+    private static IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> Looked(RecordRule rule)
+        => new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>
+        {
+            [rule] = rule.Lookups.Keys.ToDictionary(n => n, n => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?> { ["owner-department"] = 4 }, StringComparer.Ordinal),
+        };
+
     private static RecordRule? Broken(Dictionary<string, object?> values, double active, double member = 0, double department = 0)
     {
         var rules = Rules();
-        return rules.Select(r => RecordRules.Broken([r], values, None, Counts(r, active, member, department), DateTime.Today, stored: new Dictionary<string, object?>())).FirstOrDefault(r => r is not null);
+        return rules.Select(r => RecordRules.Broken([r], values, None, Counts(r, active, member, department), DateTime.Today, Looked(r), new Dictionary<string, object?>())).FirstOrDefault(r => r is not null);
     }
 
     [Fact]

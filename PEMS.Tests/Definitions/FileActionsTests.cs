@@ -282,8 +282,8 @@ public sealed class FileActionsTests
         var outcome = await new FileExportAction(Scopes(rows: new Rows(100))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
         Assert.False(outcome.Ok);
         Assert.Null(outcome.File);
-        Assert.Equal("Export limited to 7 rows; the current filter matches 100. Narrow the filter and try again.", outcome.Message!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
-        Assert.Contains("100", outcome.Message!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
+        Assert.Equal("Export limited to 7 rows; the current filter matches 100. Narrow the filter and try again.", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("100", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
     }
 
     [Fact]
