@@ -451,6 +451,8 @@ internal static class EntityCatalogDefaults
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
+        .Add<DocumentComment>("DocumentCommentId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d, Vdr): the model vdr.comment adopts this table (comments and pins of a document)
+        .Add<DocumentHold>("DocumentHoldId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d, Vdr): the model vdr.hold adopts this table (one row per hold cycle)
         // Robust DEC B11 table (SCRUM-1132): the review batch of a table extraction and its rows, read only with TableExtraction.View as TablePage.BatchHead/BatchRows checked;
         // confirming, rejecting and linking a row stay on their operations (service rules)
         .Add<TableExtractionBatch>("TableExtractionBatchId", e => e.Read("TableExtraction.View")

@@ -63,7 +63,8 @@
             "links": "DocumentIdcReferral",
             "key": "DocumentId",
             "value": "DisciplineId"
-          }
+          },
+          "ftp-folder": "FolderNoOnFtp"
         },
         "system": {
           "is-active": "IsActive",
@@ -404,6 +405,15 @@
           "fa": "دیسیپلین‌های بازبین",
           "en": "Reviewing disciplines"
         }
+      },
+      {
+        "slug": "ftp-folder",
+        "type": "text",
+        "title": {
+          "fa": "پوشه‌ی FTP",
+          "en": "FTP folder"
+        },
+        "maxLength": 500
       }
     ],
     "access": {
@@ -1234,6 +1244,190 @@
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
+      },
+      "vdr-hold": {
+        "version": 1,
+        "title": {
+          "fa": "Hold مدرک",
+          "en": "Put the document on hold"
+        },
+        "description": {
+          "fa": "Hold مدرک",
+          "en": "Put the document on hold"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "hold",
+                  "map": {
+                    "onHold": "on-hold"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل الزامی است.",
+                        "en": "A reason is required."
+                      }
+                    },
+                    {
+                      "when": "row.frozen == true",
+                      "message": {
+                        "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                        "en": "The document is frozen: a hold on a frozen document means nothing."
+                      }
+                    },
+                    {
+                      "when": "row.status == 'Issued'",
+                      "message": {
+                        "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                        "en": "The document is issued: create a new revision to correct it, not a hold."
+                      }
+                    },
+                    {
+                      "when": "row['on-hold'] == true",
+                      "message": {
+                        "fa": "مدرک از قبل در وضعیت Hold است.",
+                        "en": "The document is already on hold."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "onHold": "literal:true",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.hold",
+                  "gate": "hold",
+                  "map": {
+                    "document": "document",
+                    "reason": "reason",
+                    "holdBy": "hold-by"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "document": "field:vdrItemId",
+                  "reason": "field:reason",
+                  "holdBy": "context:employeeId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "مدرک در وضعیت Hold قرار گرفت.",
+            "en": "The document is on hold."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-release-hold": {
+        "version": 1,
+        "title": {
+          "fa": "رفع Hold",
+          "en": "Release the hold"
+        },
+        "description": {
+          "fa": "رفع Hold",
+          "en": "Release the hold"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "release",
+                  "map": {
+                    "onHold": "on-hold"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل الزامی است.",
+                        "en": "A reason is required."
+                      }
+                    },
+                    {
+                      "when": "row['on-hold'] != true",
+                      "message": {
+                        "fa": "مدرک در وضعیت Hold نیست.",
+                        "en": "The document is not on hold."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "onHold": "literal:false",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "open",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.hold",
+                  "match": {
+                    "document": "id"
+                  },
+                  "where": {
+                    "release-date": {
+                      "null": true
+                    }
+                  },
+                  "order": "created-at",
+                  "desc": true,
+                  "missing": {
+                    "fa": "رکورد Hold باز برای این مدرک یافت نشد.",
+                    "en": "No open hold record was found for this document."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.hold",
+                  "gate": "release",
+                  "map": {
+                    "releaseReason": "release-reason",
+                    "releaseBy": "release-by"
+                  }
+                },
+                "values": {
+                  "id": "step:open.id",
+                  "releaseReason": "field:reason",
+                  "releaseBy": "context:employeeId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "Hold رفع شد.",
+            "en": "The hold is released."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
       }
     },
     "sources": {
@@ -1673,7 +1867,7 @@
                 "parent": "document",
                 "measure": "latest",
                 "field": "reason",
-                "order": "hold-date",
+                "order": "created-at",
                 "where": {
                   "release-date": null
                 }

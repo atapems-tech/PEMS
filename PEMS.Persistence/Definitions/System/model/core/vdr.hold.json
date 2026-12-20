@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "fa": "توقف مدرک",
-    "en": "Document hold"
+    "fa": "Hold مدرک فروشنده",
+    "en": "Hold of a vendor document"
   },
   "description": {
-    "fa": "یک توقف (Hold) یک مدرک، روی جدول DocumentHolds (فقط خواندن: دلیل توقف باز در سربرگ مدرک فروشنده).",
-    "en": "A hold of a document, on the table DocumentHolds (read only: the reason of the open hold shows in the head of a vendor document)."
+    "fa": "یک چرخه‌ی Hold مدرک (دلیل، چه کسی، چه زمانی و رفع) روی جدول DocumentHolds؛ برای هر چرخه یک ردیف افزوده می‌شود.",
+    "en": "One hold cycle of a document (reason, who, when, and the release), on the table DocumentHolds: one append-only row per cycle."
   },
   "payload": {
     "model": {
@@ -20,12 +20,14 @@
     "storage": {
       "adopt": {
         "entity": "DocumentHold",
-        "write": false,
+        "write": true,
         "columns": {
           "document": "DocumentId",
           "reason": "Reason",
-          "hold-date": "HoldDate",
-          "release-date": "ReleaseDate"
+          "hold-by": "HoldByEmployeeId",
+          "release-date": "ReleaseDate",
+          "release-by": "ReleaseByEmployeeId",
+          "release-reason": "ReleaseReason"
         },
         "system": {
           "is-active": null,
@@ -54,28 +56,54 @@
           "fa": "دلیل",
           "en": "Reason"
         },
-        "maxLength": 2000
+        "required": true,
+        "maxLength": 1000
       },
       {
-        "slug": "hold-date",
-        "type": "datetime",
+        "slug": "hold-by",
+        "type": "lookup",
         "title": {
-          "fa": "تاریخ توقف",
-          "en": "Hold date"
-        }
+          "fa": "ثبت‌کننده",
+          "en": "Held by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
       },
       {
         "slug": "release-date",
         "type": "datetime",
         "title": {
-          "fa": "تاریخ رفع توقف",
-          "en": "Release date"
-        }
+          "fa": "تاریخ رفع",
+          "en": "Released"
+        },
+        "formula": "isEmpty(values['release-reason']) ? values['release-date'] : coalesce(values['release-date'], now())"
+      },
+      {
+        "slug": "release-by",
+        "type": "lookup",
+        "title": {
+          "fa": "رفع‌کننده",
+          "en": "Released by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "release-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل رفع",
+          "en": "Release reason"
+        },
+        "maxLength": 1000
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -92,6 +120,14 @@
             "permission": "VDR.View"
           }
         ]
+      },
+      "gates": {
+        "hold": {
+          "permission": "VDR.Hold"
+        },
+        "release": {
+          "permission": "VDR.ReleaseHold"
+        }
       }
     }
   }

@@ -13,13 +13,7 @@ public class VdrImportsAiHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "VdrItem", "Hold", "VDR.Hold", "Vdr" },
-        { "VdrItem", "ReleaseHold", "VDR.ReleaseHold", "Vdr" },
-        { "VdrItem", "SetCommentAction", null, "Vdr" },
-        { "VdrDetail", "Comments", "VDR.View", "Vdr" },
         { "VdrDetail", "Letters", "VDR.View", "Vdr" },
-        { "VdrDetail", "Pins", "VDR.View", "Vdr" },
-        { "VdrDetail", "AddPin", "VDR.Edit", "Vdr" },
         { "MdrImport", "ToggleRow", "MDRImport.Create", "Imports" },
         { "MdrImport", "Commit", "MDRImport.Approve", "Imports" },
         { "MdrImport", "Discard", "MDRImport.Delete", "Imports" },
