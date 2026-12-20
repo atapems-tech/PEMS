@@ -24,7 +24,7 @@ public sealed class CommandPaletteService
     {
         ["Attachment"] = "bi-paperclip", ["Contract"] = "bi-file-earmark-text", ["Discipline"] = "bi-diagram-3",
         ["DocumentRevision"] = "bi-clock-history", ["EngineeringDocument"] = "bi-file-earmark-richtext", ["Equipment"] = "bi-gear",
-        ["EquipmentTag"] = "bi-tag", ["HelpArticle"] = "bi-life-preserver", ["Letter"] = "bi-envelope-paper",
+        ["EquipmentTag"] = "bi-tag", ["Letter"] = "bi-envelope-paper",
         ["MaterialRequisition"] = "bi-cart", ["Notification"] = "bi-bell", ["PartCatalogueRequest"] = "bi-box-seam",
         ["Project"] = "bi-kanban", ["SparePart"] = "bi-nut", ["TechnicalQuery"] = "bi-question-circle",
         ["Vendor"] = "bi-building", ["WorkOrder"] = "bi-tools",
@@ -47,7 +47,7 @@ public sealed class CommandPaletteService
         return groups.Select(g =>
         {
             var icon = GroupIcons.TryGetValue(g.EntityType, out var i) ? i : "bi-search";
-            var items = g.Items.Select(x => new CommandPaletteItem(x.Label, SearchResultText.SubLabel(x, _text), url.Content("~" + x.Url), icon)).ToList();
+            var items = g.Items.Select(x => new CommandPaletteItem(x.Label, SearchResultText.SubLabel(x, _text), url.Content("~" + x.Url), x.Icon ?? icon)).ToList();
             return new CommandPaletteGroup(g.EntityType, GroupTitle(g.EntityType), icon, g.TotalCount, items);
         }).ToList();
     }

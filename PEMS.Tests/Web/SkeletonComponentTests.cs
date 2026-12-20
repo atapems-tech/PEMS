@@ -96,7 +96,7 @@ public class SkeletonComponentTests
     }
 
     [Theory]
-    [InlineData("wwwroot/js/views/shared-contextualhelpdrawer.js", "PemsSkeleton.show(body, 'card')")]
+    [InlineData("wwwroot/js/views/shared-context-drawer.js", "PemsSkeleton.show(body, 'card')")]
     [InlineData("wwwroot/js/pems-global-search.js", "PemsSkeleton.show(loading, 'table'")]
     [InlineData("wwwroot/js/pems-org-position-chart.js", "PemsSkeleton.show(stateEl, \"card\"")]
     public void WaveS1_PanelsShowTheSkeletonWhileLoading(string file, string call)
@@ -107,7 +107,7 @@ public class SkeletonComponentTests
         Assert.DoesNotContain("textContent = T.loading", text);
     }
 
-    // B12 (SCRUM-1172): the help drawer starting with the card skeleton is tested on the help-drawer component (PEMS.UI.Tests/HelpComponentTests).
+    // B12 (SCRUM-1172): the help drawer starting with the card skeleton is tested on the context-drawer component (PEMS.UI.Tests/ContextComponentTests).
 
     // B12 (SCRUM-1178): the wave S2 panels (cartable, part catalogue and its duplicate check) were per-screen scripts no page loaded; they are deleted.
 

@@ -1009,16 +1009,6 @@ public static partial class RegisteredDefinitions
                   "page": "navigation-menu"
                 },
                 {
-                  "key": "admin.help",
-                  "parent": "admin.sub.access",
-                  "kind": "link",
-                  "order": 40,
-                  "titleKey": "Help Administration",
-                  "icon": "bi-life-preserver",
-                  "rule": "Module:Administration",
-                  "page": "help-admin"
-                },
-                {
                   "key": "admin.sub.org",
                   "parent": "sec.admin",
                   "kind": "subheading",

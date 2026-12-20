@@ -669,20 +669,20 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
 /* =========================================
    PEMS Bilingual Help & Knowledge System - محتوای پاک‌سازی‌شده‌ی HTML مقالات (IRichTextSanitizerService)
    ========================================= */
-.pems-help-article-body h1, .pems-help-article-body h2, .pems-help-article-body h3,
-.pems-help-article-body h4, .pems-help-article-body h5, .pems-help-article-body h6 {
+.pems-context-article-body h1, .pems-context-article-body h2, .pems-context-article-body h3,
+.pems-context-article-body h4, .pems-context-article-body h5, .pems-context-article-body h6 {
     margin-top: 1.25em;
     margin-bottom: 0.5em;
 }
-.pems-help-article-body p { margin-bottom: 0.75em; }
-.pems-help-article-body ul, .pems-help-article-body ol { margin-bottom: 0.75em; padding-inline-start: 1.5em; }
-.pems-help-article-body table { width: 100%; margin-bottom: 0.75em; }
-.pems-help-article-body table, .pems-help-article-body th, .pems-help-article-body td {
+.pems-context-article-body p { margin-bottom: 0.75em; }
+.pems-context-article-body ul, .pems-context-article-body ol { margin-bottom: 0.75em; padding-inline-start: 1.5em; }
+.pems-context-article-body table { width: 100%; margin-bottom: 0.75em; }
+.pems-context-article-body table, .pems-context-article-body th, .pems-context-article-body td {
     border: 1px solid var(--pems-surface-border);
     border-collapse: collapse;
     padding: 6px 10px;
 }
-.pems-help-article-body blockquote {
+.pems-context-article-body blockquote {
     border-inline-start: 3px solid var(--pems-accent);
     padding-inline-start: 12px;
     color: var(--pems-text-muted);

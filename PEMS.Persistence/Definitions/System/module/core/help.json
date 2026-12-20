@@ -31,7 +31,21 @@
       },
       "icon": "bi-life-preserver",
       "hidden": true,
-      "items": []
+      "items": [
+        {
+          "key": "admin.help",
+          "parent": "admin.sub.access",
+          "kind": "link",
+          "order": 40,
+          "title": {
+            "fa": "مدیریت راهنما",
+            "en": "Help Administration"
+          },
+          "icon": "bi-life-preserver",
+          "rule": "Module:Administration",
+          "page": "help-admin"
+        }
+      ]
     },
     "permissions": {
       "help-access": {
@@ -3269,6 +3283,47 @@
                 "fa": "AVL، NIPC، NIOC، NPC، فهرست تأمین‌کنندگان مجاز، نفت و گاز، ایمپورت مرحله‌ای",
                 "en": "AVL, NIPC, NIOC, NPC, Approved Vendor List, Oil and Gas, staged import"
               }
+            }
+          ]
+        }
+      }
+    },
+    "routes": {
+      "help-old-addresses": {
+        "version": 1,
+        "title": {
+          "fa": "نشانی‌های قدیمی راهنما",
+          "en": "Old Help addresses"
+        },
+        "description": {
+          "fa": "نشانی‌های قدیمی مرکز راهنما و مدیریت آن، هر کدام به صفحه‌ی خود.",
+          "en": "The old addresses of the Help Center and its administration, each sent to its page."
+        },
+        "payload": {
+          "routes": [
+            {
+              "pattern": "Admin/Help/{*rest}",
+              "target": "/p/help-admin"
+            },
+            {
+              "pattern": "Admin/Help/History/{*rest}",
+              "target": "/p/help-history"
+            },
+            {
+              "pattern": "Admin/Help/StandardMatrix/{*rest}",
+              "target": "/p/help-standards"
+            },
+            {
+              "pattern": "Help/Article",
+              "target": "/p/help-article-view"
+            },
+            {
+              "pattern": "Help/Article/{code}",
+              "target": "/p/help-article-view?code={code}"
+            },
+            {
+              "pattern": "Help/Category/{id}",
+              "target": "/p/help?categoryId={id}"
             }
           ]
         }

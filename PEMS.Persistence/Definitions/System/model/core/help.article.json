@@ -448,6 +448,16 @@
         }
       ]
     },
+    "search": {
+      "fields": ["title", "title-fa", "keywords", "keywords-fa", "summary", "summary-fa"],
+      "weights": [1, 1, 0.7, 0.7, 0.4, 0.4],
+      "label": { "fa": "title-fa", "en": "title" },
+      "subLabel": { "fa": "summary-fa", "en": "summary" },
+      "where": { "is-published": true },
+      "url": "/p/help-article-view?code={code|url}",
+      "icon": "bi-life-preserver",
+      "title": { "fa": "راهنما", "en": "Help articles" }
+    },
     "access": {
       "everyone": [
         "read"

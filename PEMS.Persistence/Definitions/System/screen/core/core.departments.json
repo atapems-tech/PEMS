@@ -33,6 +33,7 @@
         },
         "payload": {
           "layout": "list-page",
+          "context": "Departments.Index",
           "route": "departments",
           "template": "entity-list",
           "args": {

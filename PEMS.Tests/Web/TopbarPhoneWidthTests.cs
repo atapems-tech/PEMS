@@ -40,11 +40,11 @@ public class TopbarPhoneWidthTests
     }
 
     [Fact]
-    public void BelowSmall_TheHelpButtonShowsItsIconOnly()
+    public void BelowSmall_TheContextButtonShowsItsIconOnly()
     {
         var block = PhoneBlock();
-        Assert.Matches(@"\.pems-topbar \.pems-contextual-help-btn\s*\{\s*font-size:\s*0;", block);
-        Assert.Matches(@"\.pems-contextual-help-btn \.bi\s*\{\s*font-size:\s*1rem;", block);
+        Assert.Matches(@"\.pems-topbar \.pems-context-btn\s*\{\s*font-size:\s*0;", block);
+        Assert.Matches(@"\.pems-context-btn \.bi\s*\{\s*font-size:\s*1rem;", block);
     }
 
     [Fact]

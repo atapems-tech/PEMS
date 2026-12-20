@@ -115,7 +115,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
         "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
         "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
-        "HelpArticleSearchProvider",
     ];
 
     [Fact]

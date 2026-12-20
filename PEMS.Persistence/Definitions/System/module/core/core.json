@@ -997,18 +997,6 @@
               "target": "/p/contract-approval-authority"
             },
             {
-              "pattern": "Admin/Help/{*rest}",
-              "target": "/p/help-admin"
-            },
-            {
-              "pattern": "Admin/Help/History/{*rest}",
-              "target": "/p/help-history"
-            },
-            {
-              "pattern": "Admin/Help/StandardMatrix/{*rest}",
-              "target": "/p/help-standards"
-            },
-            {
               "pattern": "Admin/NavigationMenu/{*rest}",
               "target": "/p/navigation-menu"
             },
@@ -1283,18 +1271,6 @@
             {
               "pattern": "FunctionalLocationImport/Upload",
               "target": "/p/fl-import"
-            },
-            {
-              "pattern": "Help/Article",
-              "target": "/p/help-article-view"
-            },
-            {
-              "pattern": "Help/Article/{code}",
-              "target": "/p/help-article-view?code={code}"
-            },
-            {
-              "pattern": "Help/Category/{id}",
-              "target": "/p/help?categoryId={id}"
             },
             {
               "pattern": "MaintenanceHistoryImport",

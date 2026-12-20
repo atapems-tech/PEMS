@@ -1,13 +1,13 @@
 @namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("help-button", Category = "actions", Icon = "bi-question-circle")]
+@attribute [PEMS.UI.Rendering.PemsComponent("context-button", Category = "actions", Icon = "bi-question-circle")]
 @inject IPemsLocale Locale
-@* B12 (SCRUM-1172): the topbar button that opens the help drawer; the markup of the former _ContextualHelpButton.cshtml. Rendered only when the page names a help key. *@
-@if (!string.IsNullOrWhiteSpace(Options.HelpKey))
+@* B12 (SCRUM-1172): the topbar button that opens the context drawer; the markup of the former _ContextualHelpButton.cshtml. Rendered only when the page names a context key. *@
+@if (!string.IsNullOrWhiteSpace(Options.ContextKey))
 {
     <PemsButtonFrame Options="@Button"><PemsIcon Options="@(new IconOptions { Name = Options.Icon })" /> @Locale.Text(Options.Label)</PemsButtonFrame>
 }
 @code {
-    [Parameter, EditorRequired] public HelpButtonOptions Options { get; set; } = default!;
+    [Parameter, EditorRequired] public ContextButtonOptions Options { get; set; } = default!;
 
     private ButtonFrameOptions Button
     {
@@ -18,7 +18,7 @@
                 ["type"] = "button",
                 ["data-bs-toggle"] = "offcanvas",
                 ["data-bs-target"] = "#" + Options.Target,
-                ["data-help-key"] = Options.HelpKey!,
+                ["data-context-key"] = Options.ContextKey!,
                 ["title"] = Locale.Text(Options.Hint)
             };
             if (Options.Attributes is not null)
@@ -26,7 +26,7 @@
             return new ButtonFrameOptions
             {
                 Tone = "neutral", Size = Size.Small, Outline = true,
-                Css = string.IsNullOrWhiteSpace(Options.Css) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.Css.Trim(),
+                Css = string.IsNullOrWhiteSpace(Options.Css) ? "pems-context-btn" : "pems-context-btn " + Options.Css.Trim(),
                 Attributes = attrs
             };
         }

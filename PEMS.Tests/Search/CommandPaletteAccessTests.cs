@@ -42,7 +42,6 @@ public class CommandPaletteAccessTests
         ["EngineeringDocument"] = "any user + row scope",
         ["Equipment"] = "any user",
         ["EquipmentTag"] = "any user",
-        ["HelpArticle"] = "any user + row scope",
         ["Letter"] = "any user + row scope",
         ["MaterialRequisition"] = "MaterialRequisition/View",
         ["Notification"] = "any user + row scope",

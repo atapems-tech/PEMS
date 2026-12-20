@@ -207,12 +207,12 @@ body {
         gap: .5rem !important;
     }
 
-    .pems-topbar .pems-contextual-help-btn {
+    .pems-topbar .pems-context-btn {
         font-size: 0;
         padding-inline: .45rem;
     }
 
-        .pems-topbar .pems-contextual-help-btn .bi {
+        .pems-topbar .pems-context-btn .bi {
             font-size: 1rem;
         }
 }
