@@ -2113,37 +2113,94 @@
       "key": "tm-all-assignee-options",
       "kind": "data-source",
       "parameters": {
-        "action": "AllWorkAssigneeOptions",
-        "model": "TaskManagerPage"
+        "active": "IsActive",
+        "entity": "Employee",
+        "field": "assigned-to",
+        "first": [
+          {
+            "label": {
+              "en": "Any",
+              "fa": "همه"
+            },
+            "value": ""
+          },
+          {
+            "label": {
+              "en": "Me",
+              "fa": "من"
+            },
+            "value": "me"
+          },
+          {
+            "label": {
+              "en": "Unassigned",
+              "fa": "بدون مسئول"
+            },
+            "value": "unassigned"
+          }
+        ],
+        "label": "{FirstName} {LastName}",
+        "model": "tasks.item",
+        "orderBy": [
+          "FirstName",
+          "LastName"
+        ],
+        "value": "EmployeeId"
       },
-      "provider": "operation",
+      "permission": "Task.View",
+      "provider": "entity-options",
       "providerGate": true,
-      "serves": "grid"
+      "serves": "provider"
     },
     "/d/tm-all-type-options": {
       "key": "tm-all-type-options",
       "kind": "data-source",
       "parameters": {
-        "action": "AllWorkTypeOptions",
-        "model": "TaskManagerPage"
+        "first": [
+          {
+            "label": {
+              "en": "Any",
+              "fa": "همه"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{name}",
+        "order": "sort-order",
+        "recordType": "tasks.type",
+        "value": "id"
       },
-      "provider": "operation",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
-      "serves": "grid"
+      "serves": "provider"
     },
     "/d/tm-assignee-key-options-opts": {
       "key": "tm-assignee-key-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "AssigneeOptionsByKey",
-        "args": {
-          "key": "param:key"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Employee",
+        "field": "assigned-to",
+        "first": [
+          {
+            "label": {
+              "en": "Unassigned",
+              "fa": "بدون مسئول"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{FirstName} {LastName}",
+        "model": "tasks.item",
+        "orderBy": [
+          "FirstName",
+          "LastName"
+        ],
+        "value": "EmployeeId"
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2151,15 +2208,28 @@
       "key": "tm-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "AssigneeOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Employee",
+        "field": "assigned-to",
+        "first": [
+          {
+            "label": {
+              "en": "Unassigned",
+              "fa": "بدون مسئول"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{FirstName} {LastName}",
+        "model": "tasks.item",
+        "orderBy": [
+          "FirstName",
+          "LastName"
+        ],
+        "value": "EmployeeId"
       },
-      "provider": "operation-options",
+      "permission": "Task.Create",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2217,15 +2287,28 @@
       "key": "tm-item-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TaskAssigneeOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Employee",
+        "field": "assigned-to",
+        "first": [
+          {
+            "label": {
+              "en": "Unassigned",
+              "fa": "بدون مسئول"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{FirstName} {LastName}",
+        "model": "tasks.item",
+        "orderBy": [
+          "FirstName",
+          "LastName"
+        ],
+        "value": "EmployeeId"
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2233,15 +2316,10 @@
       "key": "tm-item-transition-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TaskTransitionOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "recordType": "tasks.item"
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "transition-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2249,15 +2327,25 @@
       "key": "tm-item-type-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TaskTypeOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "label": "{name}",
+        "order": "sort-order",
+        "recordType": "tasks.type",
+        "value": "id",
+        "where": {
+          "exists": {
+            "match": {
+              "work-space": "work-space"
+            },
+            "model": "tasks.item",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "is-active": true
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2290,12 +2378,23 @@
       "key": "tm-space-options",
       "kind": "data-source",
       "parameters": {
-        "action": "SpaceOptions",
-        "model": "TaskManagerPage"
+        "first": [
+          {
+            "label": {
+              "en": "Any",
+              "fa": "همه"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{key} - {name}",
+        "recordType": "tasks.work-space",
+        "value": "key"
       },
-      "provider": "operation",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
-      "serves": "grid"
+      "serves": "provider"
     },
     "/d/tm-sprint-key-options-opts": {
       "key": "tm-sprint-key-options-opts",
@@ -2359,15 +2458,17 @@
       "key": "tm-status-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "StatusOptionsByKey",
-        "args": {
-          "key": "param:key"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "label": "{name}",
+        "order": "sort-order",
+        "recordType": "tasks.status",
+        "value": "id",
+        "where": {
+          "is-active": true,
+          "work-space.key": "param:key"
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2375,15 +2476,17 @@
       "key": "tm-type-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TypeOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "label": "{name}",
+        "order": "sort-order",
+        "recordType": "tasks.type",
+        "value": "id",
+        "where": {
+          "is-active": true,
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.Create",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
