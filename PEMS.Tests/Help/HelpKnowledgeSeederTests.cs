@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Help;
@@ -17,16 +16,13 @@ public class HelpKnowledgeSeederTests
 
     private static async Task SeedAllAsync(PEMS.Persistence.Context.PEMSDbContext ctx)
     {
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        var provider = services.BuildServiceProvider();
         // طبق بخش ۷ سند (Reverse Cross-Link Closure): پیوندهای معکوس به مقالات پایه (مثلاً
         // maintenance-strategy-overview) نیاز دارند آن مقالات از قبل وجود داشته باشند - پس
         // محتوای پایه (SCRUM-1138: تعریف‌های help-article به‌جای HelpContentSeeder) هم باید قبل از HelpKnowledgeSeeder اعمال شود.
         // The base content (SCRUM-1138: the help-article definitions in place of HelpContentSeeder) is applied before HelpKnowledgeSeeder.
         // SCRUM-1139: the knowledge articles are help-article definitions too; the seeder adds only the standard records.
+        // SCRUM-1250 (wave 2d): the standard records are the "standard" property of the StandardReference articles: the applier writes them (HelpKnowledgeSeeder is deleted).
         await ShippedHelpArticles.ApplyAsync(ctx);
-        await HelpKnowledgeSeeder.SeedAsync(provider);
     }
 
     [Fact]
