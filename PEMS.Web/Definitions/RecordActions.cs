@@ -83,7 +83,10 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+        var (type, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
+        if (gate.Denied) return false;
+        // SCRUM-1250 (wave 2 audit): the named row gate is part of the decision, so a control the run would refuse is not shown (what no row can pass is hidden; a row condition is the run's)
+        return type is null || EntityJson.Str(invocation.Parameters?["gate"]) is not { } named || RecordGates.Possible(type, named);
     }
 
     /// <summary>

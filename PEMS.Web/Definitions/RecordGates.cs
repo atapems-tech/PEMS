@@ -198,6 +198,22 @@ public static class RecordGates
         return string.Join(" AND ", parts);
     }
 
+    /// <summary>
+    /// SCRUM-1250 (wave 2 audit): whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every alternative of its
+    /// <c>anyOf</c> is false in turn (fail closed). A row condition (<c>where</c>, <c>any</c>) cannot be told without a row, so it counts as possible. Pure: the answer of a control that is shown or hidden.
+    /// </summary>
+    public static bool Possible(RecordType type, string gateName, int depth = 0)
+    {
+        if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return false;
+        if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return false;
+        if (gate.AnyOf.Count == 0) return true;
+        return gate.AnyOf.Any(r =>
+        {
+            if (r.On is null) return r.Gate != gateName && Possible(type, r.Gate, depth + 1);
+            return type.Field(r.On) is { Type: "lookup", Target: { } targetKey } && type.RowBound?.Targets.GetValueOrDefault(targetKey) is { } target && target.Key != type.Key && Possible(target, r.Gate, depth + 1);
+        });
+    }
+
     /// <summary>The refusal text of a gate: its <c>message</c>, else the engine's "You may not do this.".</summary>
     public static TranslatableText MessageOf(RecordType type, string gateName)
         => type.Gates?.Gates.GetValueOrDefault(gateName)?.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Forbidden;
