@@ -12,38 +12,26 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class VdrNumberingAndFilesTests
 {
-    // ---- SCRUM-531: upload in the Files tab
-    [Theory]
-    [InlineData("Main", "documents")]
-    [InlineData("CommentSheet", "comment-sheets")]
-    [InlineData("ReplySheet", "reply-sheets")]
-    [InlineData("Other", null)]
-    [InlineData(null, null)]
-    public void UploadKinds_HaveTheirFolder(string? kind, string? folder) => Assert.Equal(folder, VdrFiles.FolderOf(kind));
-
+    // ---- SCRUM-531: upload in the Files tab (SCRUM-1250: the upload actions are steps of the model vdr.submission; the C# operations are gone)
     [Fact]
     public void UploadAction_KeepsTheUploadRules_AndOnlyTouchesASubmissionOfTheItem()
     {
-        // SCRUM-761: the controller action is the definition vdr-submission-file over VdrFiles.UploadSubmissionFile (VDR.Edit floor, the upload profile of the action)
         var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-submission-file");
         Assert.Contains("\"profile\": \"attachment\"", definition);
-        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
-        Assert.Contains("x.VDRSubmissionId == submissionId && x.VDRItemId == vdrItemId", source);
-        Assert.Contains("VdrFiles.FolderOf(kind)", source);
-        Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadSubmissionFile")!.Permission);
+        foreach (var folder in new[] { "vdr/documents", "vdr/comment-sheets", "vdr/reply-sheets" }) Assert.Contains("\"folder\": \"" + folder + "\"", definition);
+        Assert.Contains("\"gate\": \"edit\"", definition);   // the VDR.Edit floor, the gate of the model
+        Assert.Contains("number(values.vdrItemId) != row['vdr-item']", definition);   // a submission of another item is "not found"
     }
 
     [Fact]
     public void FtpUpload_IsBackAsADefinition_WithTheEditFloor()
     {
-        // SCRUM-889: the baseline VDRController.UploadToFtp is the definition vdr-upload-ftp over VdrFiles.UploadToFtp, shown on a submission that has not been sent yet
+        // SCRUM-889: the baseline VDRController.UploadToFtp is the definition vdr-upload-ftp (steps over the generic file.ftp), shown on a submission that has not been sent yet
         var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-upload-ftp");
-        Assert.Contains("\"action\": \"UploadToFtp\"", definition);
+        Assert.Contains("\"handler\": \"file.ftp\"", definition);
+        Assert.Contains("\"gate\": \"edit\"", definition);
         var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
         Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
-        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
-        Assert.Contains("ftp.UploadAsync(stream, file.FileName, remoteFolder)", source);
-        Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadToFtp")!.Permission);
     }
 
     [Fact]

@@ -3087,28 +3087,6 @@
       }
     },
     "sources": {
-      "vdr-comments": {
-        "version": 1,
-        "title": {
-          "en": "Comments",
-          "fa": "نظرات"
-        },
-        "description": {
-          "en": "Comments",
-          "fa": "نظرات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "Comments",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "vdr-disciplines-opts": {
         "version": 1,
         "title": {
@@ -3191,28 +3169,6 @@
           "parameters": {
             "model": "VdrDetail",
             "action": "Letters",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "vdr-pins": {
-        "version": 1,
-        "title": {
-          "en": "Pins of the viewer",
-          "fa": "پین‌های نمایشگر"
-        },
-        "description": {
-          "en": "Pins of the viewer",
-          "fa": "پین‌های نمایشگر"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "Pins",
             "args": {
               "id": "param:id"
             }
@@ -3315,175 +3271,6 @@
       }
     },
     "actions": {
-      "vdr-comment-action": {
-        "version": 1,
-        "title": {
-          "en": "Set the action status of a comment",
-          "fa": "وضعیت اقدام نظر"
-        },
-        "description": {
-          "en": "Set the action status of a comment",
-          "fa": "وضعیت اقدام نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "SetCommentAction",
-            "args": {
-              "commentId": "field:commentId",
-              "actionStatus": "field:actionStatus"
-            }
-          },
-          "success": {
-            "en": "The comment was updated.",
-            "fa": "نظر به‌روز شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-comment-add": {
-        "version": 1,
-        "title": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "description": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "AddComment",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "vdrSubmissionId": "field:vdrSubmissionId",
-              "sheet": "field:sheet",
-              "zone": "field:zone",
-              "reference": "field:reference",
-              "category": "field:category",
-              "severity": "field:severity",
-              "requiredAction": "field:requiredAction",
-              "dueDate": "field:dueDate",
-              "pageNumber": "field:pageNumber",
-              "pinX": "field:pinX",
-              "pinY": "field:pinY",
-              "raisedByName": "field:raisedByName",
-              "commentText": "field:commentText",
-              "attachment": "file:attachment"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "Comment recorded",
-            "fa": "نظر ثبت شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-comment-pin": {
-        "version": 1,
-        "title": {
-          "en": "Pin a comment on the page",
-          "fa": "پین نظر روی صفحه"
-        },
-        "description": {
-          "en": "Pin a comment on the page",
-          "fa": "پین نظر روی صفحه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrDetail",
-            "action": "AddPin",
-            "args": {
-              "fileId": "field:fileId",
-              "page": "field:page",
-              "x": "field:x",
-              "y": "field:y",
-              "note": "field:note",
-              "userName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "Comment added.",
-            "fa": "نظر افزوده شد."
-          }
-        }
-      },
-      "vdr-comment-reply": {
-        "version": 1,
-        "title": {
-          "en": "Answer a comment",
-          "fa": "پاسخ به نظر"
-        },
-        "description": {
-          "en": "Answer a comment",
-          "fa": "پاسخ به نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "RecordCommentResponse",
-            "args": {
-              "commentId": "field:commentId",
-              "responseText": "field:responseText",
-              "replyAttachment": "file:replyAttachment"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "Response recorded",
-            "fa": "پاسخ ثبت شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-comment-sheet": {
-        "version": 1,
-        "title": {
-          "en": "Attach the comment sheet",
-          "fa": "پیوست برگه‌ی نظرات"
-        },
-        "description": {
-          "en": "Attach the comment sheet",
-          "fa": "پیوست برگه‌ی نظرات"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "UploadCommentSheet",
-            "args": {
-              "submissionId": "field:submissionId",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
       "vdr-discipline-respond": {
         "version": 1,
         "title": {
@@ -3513,35 +3300,6 @@
           "success": {
             "en": "Your review answer was recorded.",
             "fa": "پاسخ بازبینی شما ثبت شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-hold": {
-        "version": 1,
-        "title": {
-          "en": "Put the document on hold",
-          "fa": "Hold مدرک"
-        },
-        "description": {
-          "en": "Put the document on hold",
-          "fa": "Hold مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "Hold",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The document is on hold.",
-            "fa": "مدرک در وضعیت Hold قرار گرفت."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
@@ -3580,67 +3338,6 @@
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
       },
-      "vdr-release-hold": {
-        "version": 1,
-        "title": {
-          "en": "Release the hold",
-          "fa": "رفع Hold"
-        },
-        "description": {
-          "en": "Release the hold",
-          "fa": "رفع Hold"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrItem",
-            "action": "ReleaseHold",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The hold is released.",
-            "fa": "Hold رفع شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-reply-sheet": {
-        "version": 1,
-        "title": {
-          "en": "Attach the reply sheet",
-          "fa": "پیوست برگه‌ی پاسخ"
-        },
-        "description": {
-          "en": "Attach the reply sheet",
-          "fa": "پیوست برگه‌ی پاسخ"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "UploadReplySheet",
-            "args": {
-              "submissionId": "field:submissionId",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
       "vdr-return-to-vendor": {
         "version": 1,
         "title": {
@@ -3670,40 +3367,6 @@
           "success": {
             "en": "Returned to the vendor; the official letter was created.",
             "fa": "به وندور بازگشت داده شد و نامه‌ی رسمی ساخته شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-submission-file": {
-        "version": 1,
-        "title": {
-          "en": "Upload the file of a submission",
-          "fa": "بارگذاری فایل ارسال"
-        },
-        "description": {
-          "en": "Upload the file of a submission",
-          "fa": "بارگذاری فایل ارسال"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "UploadSubmissionFile",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "submissionId": "field:submissionId",
-              "kind": "field:kind",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 50
-            }
-          },
-          "success": {
-            "en": "File uploaded.",
-            "fa": "فایل بارگذاری شد."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
@@ -3740,39 +3403,6 @@
           "success": {
             "en": "The review cycle started.",
             "fa": "چرخه‌ی بازبینی شروع شد."
-          },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-upload-ftp": {
-        "version": 1,
-        "title": {
-          "en": "Upload to FTP",
-          "fa": "بارگذاری روی FTP"
-        },
-        "description": {
-          "en": "Upload to FTP",
-          "fa": "بارگذاری روی FTP"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrFiles",
-            "action": "UploadToFtp",
-            "args": {
-              "vdrItemId": "field:vdrItemId",
-              "submissionId": "field:submissionId",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 50
-            }
-          },
-          "success": {
-            "en": "Uploaded to FTP.",
-            "fa": "روی FTP بارگذاری شد."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }

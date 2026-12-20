@@ -1,0 +1,843 @@
+{
+  "kind": "model",
+  "key": "vdr.comment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نظر روی مدرک فروشنده",
+    "en": "Comment on a vendor document"
+  },
+  "description": {
+    "fa": "یک نظر از برگه‌ی نظرات مدرک فروشنده (دسته، شدت، اقدام لازم، پاسخ فروشنده و در صورت پین، صفحه و موقعیت) روی جدول DocumentComments.",
+    "en": "A comment of the comment sheet of a vendor document (category, severity, required action, the vendor's response and, when it is a pin, the page and position), on the table DocumentComments."
+  },
+  "payload": {
+    "model": {
+      "module": "vdr",
+      "slug": "comment",
+      "titleField": "comment-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentComment",
+        "write": true,
+        "columns": {
+          "vdr-item": "DocumentId",
+          "submission": "VDRSubmissionId",
+          "comment-no": "CommentNo",
+          "sheet": "Sheet",
+          "zone": "Zone",
+          "reference": "Reference",
+          "comment-category": "Category",
+          "comment-severity": "Severity",
+          "required-action": "RequiredAction",
+          "due-date": "DueDate",
+          "comment-text": "CommentText",
+          "raised-by": "RaisedByName",
+          "action-status": "ActionStatus",
+          "attachment": "AttachmentId",
+          "response-text": "ResponseText",
+          "response-date": "ResponseDate",
+          "reply-attachment": "ReplyAttachmentId",
+          "closed-by": "ClosedByName",
+          "closed-date": "ClosedDate",
+          "page-number": "PageNumber",
+          "pin-x": "PinX",
+          "pin-y": "PinY",
+          "marks-revision-required": "MarksRevisionRequired"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "RaisedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "vdr-item",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "vdr.item",
+        "required": true
+      },
+      {
+        "slug": "submission",
+        "type": "lookup",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Revision"
+        },
+        "target": "vdr.submission"
+      },
+      {
+        "slug": "comment-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "No"
+        },
+        "maxLength": 30,
+        "numbering": "C-{seq:3}"
+      },
+      {
+        "slug": "sheet",
+        "type": "text",
+        "title": {
+          "fa": "شیت",
+          "en": "Sheet"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "zone",
+        "type": "text",
+        "title": {
+          "fa": "زون",
+          "en": "Zone"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "reference",
+        "type": "text",
+        "title": {
+          "fa": "مرجع",
+          "en": "Reference"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "comment-category",
+        "type": "text",
+        "title": {
+          "fa": "دسته",
+          "en": "Category"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "comment-severity",
+        "type": "text",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "required-action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام لازم",
+          "en": "Required action"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "مهلت",
+          "en": "Due"
+        }
+      },
+      {
+        "slug": "comment-text",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "required": true,
+        "maxLength": 4000
+      },
+      {
+        "slug": "raised-by",
+        "type": "text",
+        "title": {
+          "fa": "مطرح‌کننده",
+          "en": "Raised by"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "action-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت اقدام",
+          "en": "Action status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "attachment",
+        "type": "lookup",
+        "title": {
+          "fa": "پیوست",
+          "en": "Attachment"
+        },
+        "target": "entity:DocumentAttachment",
+        "targetLabel": "FileName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "response-text",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Response"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "response-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ پاسخ",
+          "en": "Responded"
+        },
+        "formula": "isEmpty(values['response-text']) and values['reply-attachment'] == null ? values['response-date'] : coalesce(values['response-date'], now())"
+      },
+      {
+        "slug": "reply-attachment",
+        "type": "lookup",
+        "title": {
+          "fa": "پیوست پاسخ",
+          "en": "Reply attachment"
+        },
+        "target": "entity:DocumentAttachment",
+        "targetLabel": "FileName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "closed-by",
+        "type": "text",
+        "title": {
+          "fa": "بسته‌کننده",
+          "en": "Closed by"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "closed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بستن",
+          "en": "Closed"
+        },
+        "formula": "values['action-status'] == 'Closed' ? coalesce(values['closed-date'], now()) : values['closed-date']"
+      },
+      {
+        "slug": "page-number",
+        "type": "number",
+        "title": {
+          "fa": "صفحه",
+          "en": "Page"
+        }
+      },
+      {
+        "slug": "pin-x",
+        "type": "decimal",
+        "title": {
+          "fa": "x",
+          "en": "Pin x"
+        }
+      },
+      {
+        "slug": "pin-y",
+        "type": "decimal",
+        "title": {
+          "fa": "y",
+          "en": "Pin y"
+        }
+      },
+      {
+        "slug": "marks-revision-required",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند رویژن",
+          "en": "Marks a revision as required"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "VDR.View"
+          }
+        ]
+      },
+      "gates": {
+        "pin": {
+          "permission": "VDR.Edit"
+        }
+      }
+    },
+    "actions": {
+      "vdr-comment-add": {
+        "version": 1,
+        "title": {
+          "fa": "افزودن نظر",
+          "en": "Add a comment"
+        },
+        "description": {
+          "fa": "افزودن نظر",
+          "en": "Add a comment"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "up",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "attachment",
+                  "profile": "attachment",
+                  "folder": "vdr/comments",
+                  "maxFileMb": 25
+                }
+              },
+              {
+                "as": "att",
+                "handler": "record.create",
+                "when": "!isEmpty(steps.up.key)",
+                "parameters": {
+                  "recordType": "vdr.file",
+                  "map": {
+                    "fileName": "file-name",
+                    "fileExtension": "file-extension",
+                    "filePath": "file-path",
+                    "fileSize": "file-size",
+                    "mimeType": "mime-type"
+                  },
+                  "defaults": {
+                    "ai-status": "NotApplicable"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "fileName": "step:up.fileName",
+                  "fileExtension": "step:up.extension",
+                  "filePath": "step:up.key",
+                  "fileSize": "step:up.size",
+                  "mimeType": "step:up.contentType"
+                }
+              },
+              {
+                "as": "comment",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "vdrItemId": "vdr-item",
+                    "vdrSubmissionId": "submission",
+                    "sheet": "sheet",
+                    "zone": "zone",
+                    "reference": "reference",
+                    "category": "comment-category",
+                    "severity": "comment-severity",
+                    "requiredAction": "required-action",
+                    "dueDate": "due-date",
+                    "commentText": "comment-text",
+                    "raisedByName": "raised-by",
+                    "pageNumber": "page-number",
+                    "pinX": "pin-x",
+                    "pinY": "pin-y",
+                    "attachment": "attachment"
+                  },
+                  "defaults": {
+                    "action-status": "OpenComment",
+                    "marks-revision-required": false
+                  },
+                  "required": [
+                    "comment-text"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "vdrItemId": "field:vdrItemId",
+                  "vdrSubmissionId": "field:vdrSubmissionId",
+                  "sheet": "field:sheet",
+                  "zone": "field:zone",
+                  "reference": "field:reference",
+                  "category": "field:category",
+                  "severity": "field:severity",
+                  "requiredAction": "field:requiredAction",
+                  "dueDate": "field:dueDate",
+                  "commentText": "field:commentText",
+                  "raisedByName": "field:raisedByName",
+                  "pageNumber": "field:pageNumber",
+                  "pinX": "field:pinX",
+                  "pinY": "field:pinY",
+                  "attachment": "step:att.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "نظر ثبت شد.",
+            "en": "Comment recorded"
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-comment-reply": {
+        "version": 1,
+        "title": {
+          "fa": "پاسخ به نظر",
+          "en": "Answer a comment"
+        },
+        "description": {
+          "fa": "پاسخ به نظر",
+          "en": "Answer a comment"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "rup",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "replyAttachment",
+                  "profile": "attachment",
+                  "folder": "vdr/replies",
+                  "maxFileMb": 25
+                }
+              },
+              {
+                "as": "ratt",
+                "handler": "record.create",
+                "when": "!isEmpty(steps.rup.key)",
+                "parameters": {
+                  "recordType": "vdr.file",
+                  "map": {
+                    "fileName": "file-name",
+                    "fileExtension": "file-extension",
+                    "filePath": "file-path",
+                    "fileSize": "file-size",
+                    "mimeType": "mime-type"
+                  },
+                  "defaults": {
+                    "ai-status": "NotApplicable"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "fileName": "step:rup.fileName",
+                  "fileExtension": "step:rup.extension",
+                  "filePath": "step:rup.key",
+                  "fileSize": "step:rup.size",
+                  "mimeType": "step:rup.contentType"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.comment"
+                },
+                "values": {
+                  "id": "field:commentId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "responseText": "response-text"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "responseText": "field:responseText"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "!isEmpty(steps.ratt.id)",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "replyAttachment": "reply-attachment"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "replyAttachment": "step:ratt.id"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'VendorResponsePending'",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "literal:Verified"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "پاسخ ثبت شد.",
+            "en": "Response recorded"
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-comment-action": {
+        "version": 1,
+        "title": {
+          "fa": "وضعیت اقدام نظر",
+          "en": "Set the action status of a comment"
+        },
+        "description": {
+          "fa": "وضعیت اقدام نظر",
+          "en": "Set the action status of a comment"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "field:actionStatus"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "نظر به‌روز شد.",
+            "en": "The comment was updated."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-comment-pin": {
+        "version": 1,
+        "title": {
+          "fa": "پین نظر روی صفحه",
+          "en": "Pin a comment on the page"
+        },
+        "description": {
+          "fa": "پین نظر روی صفحه",
+          "en": "Pin a comment on the page"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "sub",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.submission",
+                  "match": {
+                    "main-file": "fileId"
+                  },
+                  "missing": {
+                    "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.",
+                    "en": "The file is not the main file of a submission."
+                  }
+                },
+                "values": {
+                  "fileId": "field:fileId"
+                }
+              },
+              {
+                "as": "pin",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "pin",
+                  "map": {
+                    "vdrItemId": "vdr-item",
+                    "vdrSubmissionId": "submission",
+                    "note": "comment-text",
+                    "page": "page-number",
+                    "x": "pin-x",
+                    "y": "pin-y"
+                  },
+                  "defaults": {
+                    "action-status": "OpenComment",
+                    "marks-revision-required": false,
+                    "raised-by": "$user"
+                  },
+                  "required": [
+                    "comment-text"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "vdrItemId": "step:sub.vdr-item",
+                  "vdrSubmissionId": "step:sub.id",
+                  "note": "field:note",
+                  "page": "field:page",
+                  "x": "field:x",
+                  "y": "field:y"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "نظر افزوده شد.",
+            "en": "Comment added."
+          }
+        }
+      }
+    },
+    "sources": {
+      "vdr-comments": {
+        "version": 1,
+        "title": {
+          "fa": "نظرات",
+          "en": "Comments"
+        },
+        "description": {
+          "fa": "نظرات یک مدرک فروشنده، جدیدترین اول، با پاسخ فروشنده و پیوندهای فایل‌ها.",
+          "en": "The comments of a vendor document, newest first, with the vendor's response and the links of the attachments."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.comment",
+            "fields": [
+              "comment-no",
+              "submission",
+              "comment-category",
+              "comment-severity",
+              "sheet",
+              "zone",
+              "comment-text",
+              "required-action",
+              "raised-by",
+              "created-at",
+              "action-status",
+              "response-text",
+              "attachment",
+              "reply-attachment"
+            ],
+            "where": {
+              "vdr-item": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "revision",
+                "field": "submission",
+                "label": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "category",
+                "expression": "row['comment-category']",
+                "texts": {
+                  "Technical": {
+                    "fa": "فنی",
+                    "en": "Technical"
+                  },
+                  "Safety": {
+                    "fa": "ایمنی",
+                    "en": "Safety"
+                  },
+                  "Constructability": {
+                    "fa": "قابلیت اجرا",
+                    "en": "Constructability"
+                  },
+                  "Documentation": {
+                    "fa": "مستندسازی",
+                    "en": "Documentation"
+                  },
+                  "Specification": {
+                    "fa": "مشخصات",
+                    "en": "Specification"
+                  },
+                  "Calculation": {
+                    "fa": "محاسبات",
+                    "en": "Calculation"
+                  },
+                  "Typographical": {
+                    "fa": "تایپی",
+                    "en": "Typographical"
+                  },
+                  "Clarification": {
+                    "fa": "شفاف‌سازی",
+                    "en": "Clarification"
+                  }
+                }
+              },
+              {
+                "name": "severity",
+                "expression": "row['comment-severity']",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Medium": {
+                    "fa": "متوسط",
+                    "en": "Medium"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Critical": {
+                    "fa": "بحرانی",
+                    "en": "Critical"
+                  }
+                }
+              },
+              {
+                "name": "status",
+                "expression": "row['action-status']",
+                "texts": {
+                  "OpenComment": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "VendorResponsePending": {
+                    "fa": "در انتظار پاسخ فروشنده",
+                    "en": "Vendor response pending"
+                  },
+                  "Verified": {
+                    "fa": "تاییدشده",
+                    "en": "Verified"
+                  },
+                  "NoActionRequired": {
+                    "fa": "نیازی به اقدام نیست",
+                    "en": "No action required"
+                  },
+                  "Closed": {
+                    "fa": "بسته‌شده",
+                    "en": "Closed"
+                  }
+                }
+              },
+              {
+                "name": "location",
+                "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))"
+              },
+              {
+                "name": "canReply",
+                "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null"
+              },
+              {
+                "name": "attachmentUrl",
+                "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment"
+              },
+              {
+                "name": "replyAttachmentUrl",
+                "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']"
+              }
+            ],
+            "as": {
+              "no": "comment-no",
+              "comment": "comment-text",
+              "requiredAction": "required-action",
+              "raisedBy": "raised-by",
+              "raised": "created-at",
+              "response": "response-text"
+            }
+          }
+        }
+      },
+      "vdr-pins": {
+        "version": 1,
+        "title": {
+          "fa": "پین‌های نمایشگر",
+          "en": "Pins of the viewer"
+        },
+        "description": {
+          "fa": "نظرهای پین‌شده روی صفحه‌ی نمایشگر: صفحه، موقعیت و یادداشت.",
+          "en": "The comments pinned on a page of the viewer: page, position and note."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.comment",
+            "fields": [
+              "comment-no",
+              "comment-text",
+              "page-number",
+              "pin-x",
+              "pin-y",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "vdr-item": "param:id",
+              "page-number": {
+                "null": false
+              }
+            },
+            "sort": [
+              "created-at"
+            ],
+            "limit": 5000,
+            "computed": [
+              {
+                "name": "note",
+                "expression": "row['comment-no'] + ': ' + row['comment-text']"
+              }
+            ],
+            "as": {
+              "page": "page-number",
+              "x": "pin-x",
+              "y": "pin-y"
+            }
+          }
+        }
+      }
+    }
+  }
+}
