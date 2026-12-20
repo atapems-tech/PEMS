@@ -26,6 +26,9 @@ public static class SlugWorkflowShape
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
 
+    /// <summary>SCRUM-1250 (wave 2d): the roots the <c>values</c> and <c>set</c> of an effect may read: the record, the user and <c>posted</c>, the values the step's request posted (text; none = empty).</summary>
+    public static readonly string[] ValueRoots = ["record", "user", "posted"];
+
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
     private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy", "timers", "rows" };   // SCRUM-1250 (wave 2, P17): rows   // SCRUM-1304 B12: timers
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
@@ -33,7 +36,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "gate", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title", "types" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title", "types", "lookups", "first" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -318,8 +321,8 @@ public static class SlugWorkflowShape
             if (!Slug.IsValid(slug)) { errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field of the new record by its slug.")); continue; }
             if (KindChecks.Str(value) is not { Length: > 0 and <= 2000 } text) { errors.Add(new($"{at}/{slug}", "wrong-type", "Def_Err_Type", "A value is an expression of at most 2000 characters.")); continue; }
             if (text.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)) { if (text.Length == ModelFlows.PostedPrefix.Length || !text[ModelFlows.PostedPrefix.Length..].All(char.IsAsciiLetterOrDigit)) errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "param: names a value the step's request posts.")); continue; }   // SCRUM-1250 (wave 2b)
-            try { ExpressionCompiler.Compile(text, ConditionRoots); }
-            catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record and user: " + ex.Message)); }
+            try { ExpressionCompiler.Compile(text, ValueRoots); }   // SCRUM-1250 (wave 2d): posted too
+            catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record, user and posted: " + ex.Message)); }
         }
     }
 
@@ -334,6 +337,11 @@ public static class SlugWorkflowShape
             errors.Add(new(e + "/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the matched model to a field of this record, both slugs; or to param:name, a value the step's request posts."));   // SCRUM-1250 (G4)
         if (effect["where"] is { } where && where is not JsonObject) errors.Add(new(e + "/where", "wrong-type", "Def_Err_Type", "where is an object: a field of the matched model to a value."));
         if (effect["exceptSelf"] is { } self && !(self is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(e + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
+        if (effect["first"] is { } first)   // SCRUM-1250 (wave 2d): only the first matched row, in an order
+        {
+            if (first is not JsonObject firstOrder || firstOrder.Any(p => p.Key is not ("order" or "desc")) || !Slug.IsValid(KindChecks.Str(firstOrder["order"])) || (firstOrder["desc"] is { } down && !(down is JsonValue dv && dv.TryGetValue<bool>(out _))))
+                errors.Add(new(e + "/first", "wrong-type", "Def_Err_Type", "first is { order: a field of the matched model, desc: true or false }: only the first matched row is changed."));
+        }
         var hasSet = effect["set"] is not null;
         var hasTransition = effect["transition"] is not null;
         if (hasSet == hasTransition) errors.Add(new(e + (hasSet ? "/transition" : "/set"), "required", "Def_Err_Required", "An update-records effect has either set or transition, not both."));
@@ -462,6 +470,8 @@ public static class SlugWorkflowShape
                 case "create-record":
                     if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "A create-record effect names the model as module.model (slugs)."));
                     if (effect["values"] is { } values) Values(values, e + "/values", errors);
+                    if (effect["lookups"] is { } lookups && !(lookups is JsonArray lookupList && lookupList.Count is > 0 and <= 5 && lookupList.All(l => l is JsonObject lo && Slug.IsValid(KindChecks.Str(lo["field"])) && RecordLookups.IsName(KindChecks.Str(lo["name"])) && KindChecks.Str(lo["label"]) is { Length: > 0 })))
+                        errors.Add(new(e + "/lookups", "wrong-type", "Def_Err_Type", "lookups is a list of 1 to 5 { name, field, label }: a name this record's values may read as record.name, the label of the row its lookup field points to."));   // SCRUM-1250 (wave 2d)
                     break;
                 case "update-records":
                     UpdateRecords(effect, e, errors);

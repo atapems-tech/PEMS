@@ -76,5 +76,9 @@ public class VDRItem : Document
     // (در سرویس با فیلد مشترک Document.Status هم‌گام می‌شود)
     public string WorkflowStatus { get; set; } = "Planned";
 
+    // SCRUM-1250 (wave 2d): the step of the review flow (model vdr.item, flow vdr.item): planned, discipline-review, lead-review, return-to-vendor, closed, pending-resubmission.
+    // The flow engine writes it; WorkflowStatus above stays the four-value status the import, the report and the vendor risk read.
+    public string? ReviewStep { get; set; }
+
     public ICollection<VDRSubmission> Submissions { get; set; } = new List<VDRSubmission>();
 }

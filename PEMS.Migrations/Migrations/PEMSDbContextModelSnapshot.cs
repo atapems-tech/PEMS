@@ -3449,7 +3449,9 @@ namespace PEMS.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
 
                     b.Property<int>("DisciplineId")
                         .HasColumnType("int");
@@ -3465,8 +3467,10 @@ namespace PEMS.Persistence.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Pending");
 
                     b.HasKey("DocumentIdcReferralId");
 
@@ -22266,6 +22270,10 @@ namespace PEMS.Persistence.Migrations
 
                     b.Property<string>("ResponsiblePartyCode")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewStep")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("SequenceNo")
                         .HasColumnType("int");

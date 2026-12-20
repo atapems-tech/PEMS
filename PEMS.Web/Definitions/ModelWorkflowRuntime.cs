@@ -126,6 +126,12 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     /// <summary>SCRUM-1304 (E1-B8): update-records, the step of the matched model's own workflow taken on each row.</summary>
     public string? Transition { get; init; }
 
+    /// <summary>SCRUM-1250 (wave 2d): update-records, only the first matched row in this order (<c>first: { order, desc }</c>), e.g. the latest revision of a record's submissions; null for every matched row.</summary>
+    public JsonObject? First { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2d): create-record, the labels of rows this record's lookups point to (<c>lookups: [ { name, field, label } ]</c>), readable in <c>values</c> as <c>record.name</c>; null for none.</summary>
+    public JsonArray? Lookups { get; init; }
+
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the copy's lookup back to this record (a lookup of the model to itself); null for none.</summary>
     public string? Link { get; init; }
 
@@ -230,7 +236,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 {
                     Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
-                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]),
+                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray,
                     Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
                         .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "")).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
@@ -832,7 +838,13 @@ public static class ModelFlows
         ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
-        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct));
+        if (effect.Lookups is { Count: > 0 } lookups)   // SCRUM-1250 (wave 2d): the labels of the rows this record's lookups point to, readable in values as record.name
+        {
+            var labelled = new List<Dictionary<string, object?>> { new(record, StringComparer.Ordinal) };
+            await RecordLookups.ApplyAsync(services, db, type, labelled, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
+            record = labelled[0];
+        }
+        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values);
         if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
         return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
     }
@@ -889,6 +901,18 @@ public static class ModelFlows
         return null;
     }
 
+    /// <summary>
+    /// SCRUM-1250 (wave 2d): the <c>TOP (1) </c> prefix and the ORDER BY of an update-records effect: with <c>first: { order, desc }</c> only the first matched row in that order (the id breaks ties the
+    /// same way), without it every matched row by id. Pure.
+    /// </summary>
+    public static (string Top, string Order) FirstOrder(RecordType target, FlowEffect effect)
+    {
+        var id = RecordSql.Sys(target, "id");
+        if (effect.First is not { } first || RecordFields.Of(target, KindChecks.Str(first["order"])) is not { } field) return ("", id);
+        var down = first["desc"] is JsonValue d && d.TryGetValue<bool>(out var desc) && desc ? " DESC" : "";
+        return ("TOP (1) ", $"{RecordSql.Column(target, field.Name)}{down}, {id}{down}");
+    }
+
     /// <summary>SCRUM-1304 (E1-B8): the most rows one update-records effect changes; more refuses the step.</summary>
     public const int MaxUpdatedRecords = 500;
 
@@ -939,7 +963,8 @@ public static class ModelFlows
         var where = UpdateRecordsFilter(type, id, row, target, effect, invocation.UserName, parameters, invocation.Values);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)}{where};", parameters, ct), CultureInfo.InvariantCulture);
         if (TooManyRecords(count) is { } tooMany) return tooMany;
-        var ids = (await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {RecordSql.Sys(target, "id")};", parameters, ["id"], ct))
+        var (top, order) = FirstOrder(target, effect);   // SCRUM-1250 (wave 2d): first: { order, desc } keeps one row, the first in that order
+        var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {order};", parameters, ["id"], ct))
             .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         foreach (var matched in ids)
         {
@@ -969,6 +994,7 @@ public static class ModelFlows
         {
             ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
             ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5): one user root for every flow expression
+            ["posted"] = (posted ?? new Dictionary<string, string?>()).ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),   // SCRUM-1250 (wave 2d): the values the step's request posted
         }, DateTime.Now);
         foreach (var (slug, node) in values)
         {
@@ -982,7 +1008,7 @@ public static class ModelFlows
                 continue;
             }
             object? result;
-            try { result = ExpressionCompiler.Compile(expression, SlugWorkflowShape.ConditionRoots).Evaluate(context); }
+            try { result = ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context); }
             catch (ExpressionException) { return Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود."); }
             var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
             var value = RecordValues.Convert(field, text, userName);
@@ -998,7 +1024,7 @@ public static class ModelFlows
     /// worked out or does not fit its field. Pure, so it is tested without a database.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect,
-        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
+        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in target.Fields.Where(f => f.Default is not null))
@@ -1009,7 +1035,7 @@ public static class ModelFlows
         var back = effect.Field is not null ? target.Field(effect.Field) : target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == type.Key);
         if (effect.Field is not null && back is not { Type: "lookup" }) return (null, null);
         if (back is not null) row[back.Name] = id;
-        return Worked(effect.Values, record, target, row, userName, roles, user) is { } problem ? (null, problem) : (row, null);
+        return Worked(effect.Values, record, target, row, userName, roles, user, posted) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>
