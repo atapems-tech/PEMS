@@ -56,8 +56,6 @@ sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:En
     proc.wh.partcatalogue.reports | link | /p/pc-report | bi-bar-chart-line | PcRpt_Menu | Flag:PartCatalogueReports
     proc.wh.partcatalogue.admin | link | /p/pc-admin | bi-sliders | Pc_Title_Admin | Flag:PartCatalogueAdmin
 sec.projctrl | section |  | bi-sliders | ProjectControls | Module:ProjectControls
-  proj.tasks | link | /p/task-actions | bi-check2-square | Tasks | Perm:Task.View
-  proj.taskmanager | link | /p/task-manager | bi-kanban | Nav_TaskManager | Perm:Task.View
   proj.meetings | link | /p/meetings | bi-people | Meetings | Always
   proj.reports | link | /p/report-correspondence | bi-graph-up | Reports | Always
 sec.cmms | section |  | bi-tools | CmmsIntegration | Module:CmmsIntegration

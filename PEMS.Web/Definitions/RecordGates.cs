@@ -10,9 +10,9 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, batch B; P19, P22): named row gates of a model. Row access says which rows a user SEES; a gate says what the user may DO with a row he sees:
 //   "access": { "gates": { "edit":   { "permission": "Task.Edit", "where": { "is-active": true }, "any": ["involved", "lead"], "message": { "fa": "...", "en": "..." } },
 //                          "unlink": { "anyOf": [ { "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" } ] },
-//                          "create": { "permission": "Task.Create", "values": { "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee" } } } },
+//                          "create": { "permission": "Item.Create", "values": { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee" } } } },
 //               "conditions": { "involved": { "$or": [ { "assigned-to": "$userEmployee" }, { "reporter": "$userEmployee" } ] },
-//                               "lead":     { "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "role": "Lead" } } } } }
+//                               "lead":     { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "role": "Lead" } } } } }
 // A gate lets a row through when every part it names holds: the user holds its permission, the row fits its where, one of its named conditions (any) holds, and one of its anyOf
 // entries lets the row through (another gate of this model by name, or { on, gate }: a gate of the model a lookup of this record points to, asked for that row).
 // A where and a condition have the grammar of the row access rules (RecordRowAccess: field values, $user values, in, notIn, exists, $or, a path, activeEmployee).

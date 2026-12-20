@@ -29,6 +29,42 @@
         "tasks.link"
       ]
     },
+    "menu": {
+      "rule": "Always",
+      "order": 610,
+      "title": {
+        "fa": "کارها",
+        "en": "Tasks"
+      },
+      "icon": "bi-check2-square",
+      "menuTitle": {
+        "fa": "منوی کارها",
+        "en": "Tasks menu"
+      },
+      "hidden": true,
+      "items": [
+        {
+          "key": "proj.tasks",
+          "parent": "sec.projctrl",
+          "order": 10,
+          "titleKey": "Tasks",
+          "icon": "bi-check2-square",
+          "rule": "Perm:Task.View",
+          "page": "task-actions",
+          "badge": "source:task-open-count",
+          "activeControllers": "Task"
+        },
+        {
+          "key": "proj.taskmanager",
+          "parent": "sec.projctrl",
+          "order": 15,
+          "titleKey": "Nav_TaskManager",
+          "icon": "bi-kanban",
+          "rule": "Perm:Task.View",
+          "page": "task-manager"
+        }
+      ]
+    },
     "permissions": {
       "tasks-access": {
         "version": 1,

@@ -15,9 +15,9 @@ namespace PEMS.Web.Definitions;
 //   nothing, refuse answers existsMessage; no such row is a create. remove is an expression over the posted values: when it holds, the matching row is deleted instead (record.delete
 //   with the action's recordType, gate and deny; no row = success), so one action toggles a pair.
 //
-// record.create with seeded rows:   "seed": [ { "recordType": "tasks.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "sort-order": 1 } },
-//                                             { "recordType": "tasks.transition", "parent": "work-space", "values": { "from-status": "seed:todo", "to-status": "seed:doing" } } ],
-//                                   "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" }
+// record.create with seeded rows:   "seed": [ { "recordType": "example.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "sort-order": 1 } },
+//                                             { "recordType": "example.transition", "parent": "work-space", "values": { "from-status": "seed:todo", "to-status": "seed:doing" } } ],
+//                                   "seedPairs": { "recordType": "example.transition", "parent": "work-space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" }
 //   After the record, in its transaction, each seed row is written through the record engine (defaults, rules, unique, audit) with parent = the new record; "seed:<as>" is the id of
 //   an earlier seeded row. seedPairs writes every ordered pair of the named rows (6 rows for 3). The seeded rows are the engine's part of the create: the create right decides.
 //

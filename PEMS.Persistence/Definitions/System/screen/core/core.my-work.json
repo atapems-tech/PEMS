@@ -410,10 +410,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/my-work-summary",
+                    "source": "/d/task-open-count",
                     "first": true,
                     "map": {
-                      "value": "openActionItems"
+                      "value": "count"
                     }
                   }
                 }

@@ -61,7 +61,7 @@ public static class ComponentSamples
         ["list-table"] = """{"gridKey":"docs","empty":true,"emptyText":"Nothing here"}""",
         ["list-menu"] = """{"id":"views","label":"Views"}""",
         ["related-list"] = """{"headingId":"relTitle","title":"Tasks","count":3}""",
-        ["related-table"] = """{"id":"tasks"}""",
+        ["related-table"] = """{"id":"example"}""",
         ["related-add"] = """{"action":"/jobplan/add","parentName":"jobPlanId","parentValue":"7","submitLabel":"Add"}""",
         ["related-remove"] = """{"action":"/jobplan/remove","keyName":"taskId","keyValue":"5","label":"Remove","confirm":"Sure?"}""",
         ["related-row-form"] = """{"id":"row1","action":"/save"}""",

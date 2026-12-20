@@ -7,11 +7,11 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1295 (E2 IB3a, umbrella SCRUM-1250): the rank of a model's rows, the generic form of the task backlog's order (TaskManagerService.MoveRankAsync, ReorderAsync, SetSprintAsync; the
-// lead-only gate TaskAccess.CanRank). A decimal field declares
+// SCRUM-1295 (E2 IB3a, umbrella SCRUM-1250): the rank of a model's rows, the generic form of a backlog's order (a move, a reorder and a regroup; the
+// lead-only gate). A decimal field declares
 //   { "slug": "rank", "type": "decimal",
 //     "rank": { "scope": ["work-space", "sprint"], "active": "is-active",
-//               "gate": { "exists": { "model": "tasks.work-space-member", "match": { "work-space": "work-space" }, "user": "employee", "where": { "role": "Lead" } } },
+//               "gate": { "exists": { "model": "example.space-member", "match": { "work-space": "work-space" }, "user": "employee", "where": { "role": "Lead" } } },
 //               "scopeTargets": { "sprint": { "where": { "state": { "not": "Closed" } }, "same": "work-space", "message": { "fa": "...", "en": "..." } } } } }
 // - scope: the fields whose values split the rows into separate lists (no scope: the whole model is one list). Only the active rows of a list are ranked against each other.
 // - gate: A10's exists membership (with the optional where of the A10 hook), asked for the row's scope; the edit permission is always checked first, and without a gate it alone decides.

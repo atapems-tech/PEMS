@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (wave 2c, Tasks): <c>transition-options</c>, the steps of a record's workflow it may take now as the options of a select (a "move to" field):
-/// <c>{ "kind": "provider", "provider": "transition-options", "parameters": { "recordType": "tasks.item" } }</c>, asked with the request parameter <c>id</c> (the form field's <c>optionsArgs</c>).
+/// <c>{ "kind": "provider", "provider": "transition-options", "parameters": { "recordType": "example.item" } }</c>, asked with the request parameter <c>id</c> (the form field's <c>optionsArgs</c>).
 /// The steps are those the <c>model-workflow</c> provider offers the user (its actions part: the flow of the record's scope, the rights and the gates included). The label is the status the
 /// step goes to; the value is that status's id for a flow whose statuses are rows (the posted <c>to</c>), else the step's own name. A record the reader may not see has no options.
 /// </summary>

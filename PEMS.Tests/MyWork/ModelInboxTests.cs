@@ -122,7 +122,7 @@ public sealed class ModelInboxTests
     public async Task The_module_and_stage_labels_follow_the_culture()
     {
         // the model module has no resx key MyWork_Module_desk, so the localizer is never asked
-        var operations = new MyWorkFunctions(new OnePage(Items(Row(7, "draft", 70))), null!, null!, null!);
+        var operations = new MyWorkFunctions(new OnePage(Items(Row(7, "draft", 70))), null!, null!);
 
         var fa = Assert.Single(await operations.ApprovalsAsync(Me, ["Desk.Requester"], "fa"));
         Assert.Equal(("میز خدمت", "پیش‌نویس"), (fa.ModuleLabel, fa.Stage));

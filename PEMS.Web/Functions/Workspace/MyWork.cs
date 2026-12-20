@@ -13,14 +13,14 @@ public sealed record MyWorkRow(int WorkflowInstanceStageId, string Module, strin
 
 /// <summary>SCRUM-944: the counters of the My Work page as the baseline showed them: all, personal and overdue approvals (<c>WithSla</c> 0 means no stage has a deadline, so "overdue" means nothing),
 /// unread notifications and open action items of the signed-in user.</summary>
-public sealed record MyWorkSummaryRow(int Id, int Total, int Personal, int Overdue, int WithSla, int UnreadNotifications, int OpenActionItems);
+public sealed record MyWorkSummaryRow(int Id, int Total, int Personal, int Overdue, int WithSla, int UnreadNotifications);
 
 /// <summary>
 /// SCRUM-1341 (W5-S): in the named-function home of the module workspace: the operations of the area MyWork, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-730: the My Work approvals as rows: the same service, the same order (overdue first, then personal), the same record links as the former page, labels in the language of the user.
 /// Contract: The approvals waiting for the signed-in user as rows of a grid; the identity comes from the context (employee and roles of the request), never from an argument of the page.
 /// </summary>
-public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, IDefinedReads reads, IStringLocalizer<SharedResource> localizer)
+public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, IStringLocalizer<SharedResource> localizer)
 {
     public const int PageSize = 100;
     public const int MaxPages = 50;
@@ -41,13 +41,13 @@ public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService 
         return rows;
     }
 
-    /// <summary>SCRUM-944: the counters of the former page (MyWorkController.Index): the approval summary of the service, the unread notifications and the open action items of the user.</summary>
+    /// <summary>SCRUM-944: the counters of the former page (MyWorkController.Index): the approval summary of the service, the unread notifications of the user (the open action items are a source of their own module).</summary>
     [PEMS.Application.Common.PemsOperation("MyWork", "Summary")]
     public async Task<MyWorkSummaryRow> SummaryAsync(int? employeeId = null, int? userId = null, IReadOnlyList<string>? roles = null)
     {
         var summary = await myWork.GetSummaryAsync(employeeId ?? 0, roles ?? []);
         var unread = userId is { } u ? await notifications.GetUnreadCountAsync(u) : 0;
-        return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread, await reads.CountAsync("task-open-count"));
+        return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread);
     }
 
     /// <summary>SCRUM-1303 (C3): the module's own title when the source gives one (a model module has no resx key), else the resx label of the platform module.</summary>

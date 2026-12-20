@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //       "choose": "action",                            the posted value that names the choice
 //       "actions": { "assign": "tm-assign", ... },     choice to the key of an action definition
 //       "pass": { "value": "value" },                  value of the inner action to the posted value it takes (the id is always passed as id)
-//       "label": { "recordType": "tasks.item", "field": "item-key" },   what a failed row is called in the answer (default: its id)
+//       "label": { "recordType": "example.item", "field": "item-key" },   what a failed row is called in the answer (default: its id)
 //       "result": { "fa": "...", "en": "{done} done, {failed} failed: {failedLabels}" }, "unknown": { "fa": "...", "en": "..." } } }
 // Each row is one run of the chosen action through the action executor: its own permission, gate, checks and transaction, so one failing row does not stop the others.
 // The answer returns done, failed and failedLabels (comma separated); an unknown choice answers "unknown"; no id, or more than max, is refused.

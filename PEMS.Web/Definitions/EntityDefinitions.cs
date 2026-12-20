@@ -65,7 +65,7 @@ public sealed class EntityBuilder<T> where T : class
     public EntityBuilder<T> Owner(string property, string? bypassPermission = null, bool sharedWhenEmpty = false)
         => Rows(s => { s.Owner(property, stamp: true, sharedWhenEmpty: sharedWhenEmpty); if (bypassPermission is not null) s.Bypass(bypassPermission); });
     /// <summary>
-    /// SCRUM-1154: a row scope of several rules, ORed: <c>e.Rows(s =&gt; s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true)
+    /// SCRUM-1154: a row scope of several rules, ORed: <c>e.Rows(s =&gt; s.Owner("OwnerEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true)
     /// .Bypass("Tasks.ViewAll", "Tasks.Admin"))</c>. One scope per entity.
     /// </summary>
     public EntityBuilder<T> Rows(Action<EntityRowScopeBuilder> configure) { var s = new EntityRowScopeBuilder(); configure(s); Scope = s.Build(); return this; }
@@ -74,7 +74,7 @@ public sealed class EntityBuilder<T> where T : class
     /// SCRUM-1184: a named row scope for one purpose: a write gate of some actions (<c>"rows": "edit"</c> in an entity.update, entity.toggle or entity.delete) or a narrower read of some data
     /// sources (<c>"rows": "detail"</c> in an entity grid, entity-options, entity-aggregate or the record a form loads). It is applied IN ADDITION to the entity's own row scope and the action's or
     /// read's permission (a row must pass both), with its own bypass, from the same rule kinds; a definition without <c>rows</c> is unchanged. Example (a task's edit gate):
-    /// <c>e.RowsFor("edit", s =&gt; s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Member&lt;WorkSpaceMember&gt;("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: lead))</c>.
+    /// <c>e.RowsFor("edit", s =&gt; s.Owner("OwnerEmployeeId", EntityUserKey.EmployeeId).Member&lt;ExampleSpaceMember&gt;("ExampleSpaceId", "ExampleSpaceId", "EmployeeId", where: lead))</c>.
     /// </summary>
     public EntityBuilder<T> RowsFor(string purpose, Action<EntityRowScopeBuilder> configure)
     {
@@ -250,7 +250,7 @@ public sealed record EntityOwnerRule(string Property, EntityUserKey Key = Entity
 /// No user or no member row: no row (fail closed). <paramref name="SharedWhenEmpty"/>: a row without a value is read by everyone and written only with the bypass. Like every rule it returns a
 /// plain condition, so it composes with the other rules of a scope.
 /// SCRUM-1186: <paramref name="UserAttribute"/> compares <paramref name="MemberUser"/> with that property of the user's employee instead of the user's id (a space owned by my department:
-/// <c>WorkSpace.OwnerDepartmentId</c> = my <c>Employee.DepartmentId</c>); <paramref name="ActiveEmployee"/>: no row unless the user's employee exists and is active.
+/// <c>ExampleSpace.OwnerDepartmentId</c> = my <c>Employee.DepartmentId</c>); <paramref name="ActiveEmployee"/>: no row unless the user's employee exists and is active.
 /// </summary>
 public sealed record EntityMemberRule(string Property, Type Member, string MemberProperty, string MemberUser, EntityUserKey Key = EntityUserKey.EmployeeId,
     IReadOnlyDictionary<string, object[]>? MemberWhere = null, bool SharedWhenEmpty = false, string? UserAttribute = null, bool ActiveEmployee = false) : EntityRowRule
@@ -357,7 +357,7 @@ public sealed record EntityAnyRule(IReadOnlyList<EntityRowRule> Rules) : EntityR
 /// <summary>
 /// SCRUM-1182: a field-value condition in the fixed <c>where</c> grammar of the entity layer (<see cref="EntityFilters"/>): <c>{ "Status": { "notIn": ["Draft"] }, "ConfidentialityLevel": { "in":
 /// ["Public", "Internal"] } }</c>; a plain value is <c>eq</c>. Over the entity's readable properties only; no related-rows test and no user value (an owner or membership rule is the
-/// user's part). SCRUM-1186: a field of a parent row through a reference path, in the grammar of SCRUM-1177 (<c>"WorkSpace.IsActive": true</c>), where the parent is registered before this
+/// user's part). SCRUM-1186: a field of a parent row through a reference path, in the grammar of SCRUM-1177 (<c>"ExampleSpace.IsActive": true</c>), where the parent is registered before this
 /// entity and its key is readable here. Checked when the catalog is built.
 /// </summary>
 public sealed record EntityWhereRule(JsonObject Where) : EntityRowRule
@@ -508,11 +508,11 @@ public sealed class EntityRowScopeBuilder
     public EntityRowScopeBuilder Rule(EntityRowRule rule) { _rules.Add(rule); return this; }
     /// <summary>
     /// SCRUM-1176: the rows whose <paramref name="property"/> is a <paramref name="memberProperty"/> of the <typeparamref name="TMember"/> rows of the user (<paramref name="memberUser"/> = the user's
-    /// id), e.g. <c>Member&lt;WorkSpaceMember&gt;("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary&lt;string, object[]&gt; { ["IsActive"] = [true] })</c>.
+    /// id), e.g. <c>Member&lt;ExampleSpaceMember&gt;("ExampleSpaceId", "ExampleSpaceId", "EmployeeId", where: new Dictionary&lt;string, object[]&gt; { ["IsActive"] = [true] })</c>.
     /// </summary>
     /// <remarks>
     /// SCRUM-1186: <paramref name="userAttribute"/> compares <paramref name="memberUser"/> with that property of the user's employee, e.g. the spaces of my department:
-    /// <c>Member&lt;WorkSpace&gt;("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", where: active, userAttribute: "DepartmentId")</c>; <paramref name="activeEmployee"/>: no row unless the user's
+    /// <c>Member&lt;ExampleSpace&gt;("ExampleSpaceId", "ExampleSpaceId", "OwnerDepartmentId", where: active, userAttribute: "DepartmentId")</c>; <paramref name="activeEmployee"/>: no row unless the user's
     /// employee is active.
     /// </remarks>
     public EntityRowScopeBuilder Member<TMember>(string property, string memberProperty, string memberUser, EntityUserKey key = EntityUserKey.EmployeeId,

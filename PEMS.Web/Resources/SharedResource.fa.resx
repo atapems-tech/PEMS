@@ -1899,7 +1899,6 @@
   <data name="Nav_Badge_MyWorkPending" xml:space="preserve"><value>کارهای من: در انتظار</value></data>
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>کارهای من: عقب‌افتاده</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>اعلان‌های خوانده‌نشده</value></data>
-  <data name="Nav_Badge_TasksOpen" xml:space="preserve"><value>اقدام‌های باز من</value></data>
   <data name="Nav_Badge_MyWorkPartCatalogue" xml:space="preserve"><value>کارهای من: کاتالوگ قطعه</value></data>
   <data name="Nav_Badge_MyWorkWorkOrder" xml:space="preserve"><value>کارهای من: دستور کار</value></data>
   <data name="Nav_Badge_MyWorkWorkRequest" xml:space="preserve"><value>کارهای من: درخواست کار</value></data>

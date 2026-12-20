@@ -34,6 +34,8 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class DynamicSidebarTests
 {
+    private const string OpenCountBadge = NavigationBadges.SourcePrefix + "example-open-count";
+
     // ==============================================================================
     // 1) هم‌ارزی ساختاری با سایدبار قدیمی
     // ==============================================================================
@@ -68,7 +70,7 @@ public class DynamicSidebarTests
     public void Catalog_KeepsEveryLinkOfTheFormerSidebar_WithTheSameTargetIconTitleRuleAndOrder()
     {
         var pinned = File.ReadAllLines(Path.Combine(Root(), "PEMS.Tests", "Web", "Snapshots", "sidebar-menu.txt")).Where(l => l.Length > 0).ToList();
-        Assert.Equal(126, pinned.Count);   // 122 of the former sidebar and the four of the vendor list (SCRUM-1197)
+        Assert.Equal(124, pinned.Count);   // 122 of the former sidebar and the four of the vendor list (SCRUM-1197), less the two task items the tasks module menu owns
         Assert.Equal(pinned, CatalogLines());
     }
 
@@ -476,7 +478,7 @@ public class DynamicSidebarTests
     {
         var env = await EnvAsync(nameof(Sync_IsAdditive_UpdatesCodeOwnedFields_AndNeverOverwritesAdminChanges));
         var row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.vdr");
-        row.TitleFa = "مدارک فروشنده"; row.Icon = "bi-star"; row.SortOrder = 5; row.IsActive = false; row.BadgeKey = NavigationBadges.TasksOpen;
+        row.TitleFa = "مدارک فروشنده"; row.Icon = "bi-star"; row.SortOrder = 5; row.IsActive = false; row.BadgeKey = OpenCountBadge;
         row.ModifiedDate = DateTime.Now;                            // what UpdateAsync and MoveAsync write: the administrator's mark
         await env.Ctx.SaveChangesAsync();
 
@@ -490,7 +492,7 @@ public class DynamicSidebarTests
         Assert.Equal("bi-star", row.Icon);
         Assert.Equal(5, row.SortOrder);
         Assert.False(row.IsActive);
-        Assert.Equal(NavigationBadges.TasksOpen, row.BadgeKey);
+        Assert.Equal(OpenCountBadge, row.BadgeKey);
         Assert.Equal(0, await env.Menu.SyncDefaultsAsync(changedDefs));   // Idempotent
     }
 
@@ -592,7 +594,7 @@ public class DynamicSidebarTests
         var result = await svc.GetCountsAsync(new[]
         {
             NavigationBadges.MyWorkPending, NavigationBadges.MyWorkOverdue, NavigationBadges.MyWorkPartCatalogue, NavigationBadges.MyWorkContract,
-            NavigationBadges.NotificationsUnread, NavigationBadges.TasksOpen, NavigationBadges.WorkOrdersOpen,
+            NavigationBadges.NotificationsUnread, OpenCountBadge, NavigationBadges.WorkOrdersOpen,
             NavigationBadges.StoreRequisitionsAwaitingApproval, "sql:select 1"
         }, userId: 1, employeeId: 10, roles: new[] { "X" });
 
@@ -601,7 +603,7 @@ public class DynamicSidebarTests
         Assert.Equal(3, result[NavigationBadges.MyWorkPartCatalogue]);
         Assert.Equal(0, result[NavigationBadges.MyWorkContract]);
         Assert.Equal(4, result[NavigationBadges.NotificationsUnread]);
-        Assert.Equal(5, result[NavigationBadges.TasksOpen]);
+        Assert.Equal(5, result[OpenCountBadge]);
         Assert.Equal(11, result[NavigationBadges.WorkOrdersOpen]);
         Assert.False(result.ContainsKey(NavigationBadges.StoreRequisitionsAwaitingApproval));   // بدون مجوز: محاسبه هم نمی‌شود
         Assert.False(result.ContainsKey("sql:select 1"));

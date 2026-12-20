@@ -667,7 +667,6 @@ builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinat
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService>();
 
 
-// Task Manager (فضا/Backlog/Board/Sprint روی همان TaskItem) - دسترسی سطح-شیء در TaskAccess
 
 
 

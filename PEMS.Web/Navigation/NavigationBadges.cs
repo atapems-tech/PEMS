@@ -12,7 +12,8 @@ public static class NavigationBadges
     public const string MyWorkPending = "mywork.pending";
     public const string MyWorkOverdue = "mywork.overdue";
     public const string NotificationsUnread = "notifications.unread";
-    public const string TasksOpen = "tasks.open";
+    /// <summary>A badge that counts a published data source for the signed-in user: <c>source:&lt;data-source slug&gt;</c> (the source states its own permission and filters). A module names its source in its menu item, so no module is named here.</summary>
+    public const string SourcePrefix = "source:";
     public const string MyWorkPartCatalogue = "mywork.module.PartCatalogue";
     public const string MyWorkWorkOrder = "mywork.module.WorkOrder";
     public const string MyWorkWorkRequest = "mywork.module.WorkRequest";
@@ -31,7 +32,6 @@ public static class NavigationBadges
         new Definition(MyWorkPending, "Nav_Badge_MyWorkPending", null),
         new Definition(MyWorkOverdue, "Nav_Badge_MyWorkOverdue", null, "danger"),
         new Definition(NotificationsUnread, "Nav_Badge_NotificationsUnread", null),
-        new Definition(TasksOpen, "Nav_Badge_TasksOpen", null),
         new Definition(MyWorkPartCatalogue, "Nav_Badge_MyWorkPartCatalogue", null),
         new Definition(MyWorkWorkOrder, "Nav_Badge_MyWorkWorkOrder", null),
         new Definition(MyWorkWorkRequest, "Nav_Badge_MyWorkWorkRequest", null),
@@ -41,7 +41,12 @@ public static class NavigationBadges
         new Definition(StoreRequisitionsAwaitingApproval, "Nav_Badge_SrAwaitingApproval", "StoreRequisition.Approve", "danger"),
     };
 
-    public static Definition? Find(string? key) => key == null ? null : All.FirstOrDefault(d => d.Key == key);
+    public static Definition? Find(string? key)
+        => key == null ? null : All.FirstOrDefault(d => d.Key == key) ?? (SourceSlug(key) is null ? null : new Definition(key, key, null));
+
+    /// <summary>The data source slug of a <c>source:</c> badge key; null when the key is not one or the slug is not a plain slug.</summary>
+    public static string? SourceSlug(string key)
+        => key.StartsWith(SourcePrefix, StringComparison.Ordinal) && System.Text.RegularExpressions.Regex.IsMatch(key.AsSpan(SourcePrefix.Length), "^[a-z0-9][a-z0-9-]{0,50}$") ? key[SourcePrefix.Length..] : null;
 }
 
 /// <summary>محاسبه‌ی شمارنده‌ها برای کاربر جاری؛ فقط کلیدهایی که در سایدبار همین کاربر نمایان‌اند درخواست می‌شوند.</summary>
@@ -87,8 +92,9 @@ public class NavigationBadgeService
         if (wanted.Contains(NavigationBadges.NotificationsUnread) && userId.HasValue)
             result[NavigationBadges.NotificationsUnread] = await _notifications.GetUnreadCountAsync(userId.Value);
 
-        if (wanted.Contains(NavigationBadges.TasksOpen) && userId.HasValue)
-            result[NavigationBadges.TasksOpen] = await _reads.CountAsync("task-open-count");
+        if (userId.HasValue)
+            foreach (var k in wanted)
+                if (NavigationBadges.SourceSlug(k) is { } slug) result[k] = await _reads.CountAsync(slug);
 
         if (wanted.Contains(NavigationBadges.WorkOrdersOpen) && await AllowedAsync(NavigationBadges.WorkOrdersOpen, roles))
             result[NavigationBadges.WorkOrdersOpen] = await _counts.CountOpenWorkOrdersAsync();

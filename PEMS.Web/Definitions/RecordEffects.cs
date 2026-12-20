@@ -13,11 +13,11 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, batch B; P21): who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
 //   { "kind": "notify",
 //     "to": [ { "employee": "assigned-to" },                                                                  the user of the employee a field of the record holds
-//             { "members": { "model": "tasks.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
+//             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
 //             { "roles": ["X"] } ],                                                                           every user of the roles
 //     "exceptActor": true,                              the user who did the action is left out
 //     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
-//     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/TaskManager/Details/{id}" }
+//     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/m/example.item/{id}" }
 // The targets are united, only active users are told, at most ModelFlows.MaxNotified. title, text and link take {id} and {field} of the record.
 // The same effect runs in a flow transition's effects and in the "after" list of record.create, record.update and record.save (inside the write's transaction).
 

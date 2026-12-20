@@ -1105,7 +1105,6 @@
   <data name="Nav_Badge_MyWorkPending" xml:space="preserve"><value>My Work: pending</value></data>
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>My Work: overdue</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>Unread notifications</value></data>
-  <data name="Nav_Badge_TasksOpen" xml:space="preserve"><value>My open action items</value></data>
   <data name="Nav_Badge_MyWorkPartCatalogue" xml:space="preserve"><value>My Work: Part Catalogue</value></data>
   <data name="Nav_Badge_MyWorkWorkOrder" xml:space="preserve"><value>My Work: Work Orders</value></data>
   <data name="Nav_Badge_MyWorkWorkRequest" xml:space="preserve"><value>My Work: Work Requests</value></data>

@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1302 (E1-A10, A8): a polymorphic reference of a model, a field that points to a row of one of several targets:
-//   { "slug": "related", "type": "reference", "targets": [ "tasks.task", "work.work-order", "entity:Equipment" ], "title": { ... } }
+//   { "slug": "related", "type": "reference", "targets": [ "example.task", "work.work-order", "entity:Equipment" ], "title": { ... } }
 // The value is "<target>/<id>" (desk.ticket/12), stored as nvarchar(160). A target is a model (m.x) or a platform entity (entity:Name). The lists label it through the lookup engine
 // (RecordLookups), one read per target: a model by its title field, a platform entity by the lookup's label property, each with its own read rights.
 
