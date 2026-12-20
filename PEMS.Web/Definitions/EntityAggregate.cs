@@ -328,6 +328,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         {
             IReadOnlyCollection<object?[]> rows = m.FilterIndex is int f ? group.Where(r => r[f] is true).ToList() : group;
             if (m.Function == "count") { row[m.Name] = rows.Count; continue; }
+            if (m.Function == "countDistinct") { row[m.Name] = rows.Select(r => r[m.ValueIndex!.Value]).Where(v => v is not null && v is not DBNull).Select(v => v!.ToString()).Distinct(StringComparer.Ordinal).Count(); continue; }   // SCRUM-1250 (wave 2c)
             var values = rows.Select(r => m.FromIndex is int fi ? Days(r[fi], r[m.ValueIndex!.Value]) : Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
             decimal? value = null;
             if (values.Count > 0)

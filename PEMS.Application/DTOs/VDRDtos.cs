@@ -77,22 +77,3 @@ public class VDRSubmissionDto
     public string? ReplySheetFileName { get; set; }
     public string? ReplySheetFilePath { get; set; }
 }
-
-public class VDRDashboardDto
-{
-    public int TotalItems { get; set; }
-    public int OverdueItems { get; set; }
-
-    // طبق بخش ۵.۶ سند: تعداد VDR Item هایی که چرخه‌ی بازبینی فعال‌شان از مهلت ۱۰/۱۵ روز کاری گذشته
-    public int SlaOverdueItems { get; set; }
-    public double OnTimePercentage { get; set; }
-    public List<VendorDelayDto> TopDelayedVendors { get; set; } = new();
-}
-
-public class VendorDelayDto
-{
-    public string VendorName { get; set; } = "";
-    public double AverageDelayDays { get; set; }
-    public int OverdueCount { get; set; }
-    public string RiskLevel { get; set; } = "";
-}
