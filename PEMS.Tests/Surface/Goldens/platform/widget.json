@@ -1,0 +1,84 @@
+{
+  "addresses": {
+    "/d/widget-vdrsummary": {
+      "key": "widget-vdrsummary",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "vdr.item",
+        "where": {
+          "is-active": true,
+          "workflow-status": {
+            "ne": "Closed"
+          }
+        }
+      },
+      "permission": "VDR.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "widget-vdrsummary"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/widget",
+  "menus": {},
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/widget-vdrsummary": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

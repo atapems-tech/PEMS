@@ -21,7 +21,7 @@ public sealed record ReportPipelineRow(string PackageNumber, string TenderNumber
 /// Was: SCRUM-747: the six report pages as rows. Each report is the same service call as the former controller; the answer is flattened by its shape: a number or text becomes a line of the section Summary, a list of tuples (name, number, ...) becomes the lines of the section named after the list. Nothing is calculated here.
 /// Contract: The six report pages as read operations (SCRUM-747): every report is the same service as before, flattened into sections of name and value; the permission of the procurement report is the one the controller checked.
 /// </summary>
-public sealed class ReportReads(ICorrespondenceReportService correspondence, IEngineeringReportService engineering, IVDRReportService vdr, ICmmsReportService cmms,
+public sealed class ReportReads(ICorrespondenceReportService correspondence, IEngineeringReportService engineering, ICmmsReportService cmms,
     IProcurementReportService procurement, IOperationsReportService operations, PEMSDbContext context, IStringLocalizer<SharedResource> loc)
 {
     public const int PipelinePageSize = 100;
@@ -34,10 +34,6 @@ public sealed class ReportReads(ICorrespondenceReportService correspondence, IEn
     [PEMS.Application.Common.PemsOperation("Report", "Engineering")]
     public async Task<List<ReportRow>> EngineeringAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
         => Flatten(await engineering.GetReportAsync(projectId, disciplineId, fromDate, toDate), Label);
-
-    [PEMS.Application.Common.PemsOperation("Report", "Vdr")]
-    public async Task<List<ReportRow>> VdrAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
-        => Flatten(await vdr.GetReportAsync(projectId, disciplineId, fromDate, toDate), Label);
 
     [PEMS.Application.Common.PemsOperation("Report", "Cmms")]
     public async Task<List<ReportRow>> CmmsAsync(string? status = null, string? priority = null, DateTime? fromDate = null, DateTime? toDate = null)

@@ -15,10 +15,6 @@ export interface Engineering {
   buckets: Bucket[]; disciplines: DisciplineRow[]; issuance: MonthPoint[]; clientResponses: Count[];
   projects: ProjectRow[]; revisionPressure: RevisionPressure[]; completeness: Completeness;
 }
-export interface Vdr {
-  total: number; closed: number; underReview: number; pendingResubmission: number; overdue: number; submissions: number;
-  byWorkflow: Count[]; byVendor: Count[];
-}
 export interface CurrencyValue { currency: string; value: number; count: number }
 export interface Procurement {
   packages: number; tenders: number; bids: number; contracts: number; purchaseOrders: number; ntpsIssued: number;
@@ -34,7 +30,6 @@ export interface DashboardData {
   projectId: number | null;
   projects: ProjectOption[];
   engineering: Engineering | null;
-  vdr: Vdr | null;
   procurement: Procurement | null;
   transmittals: Transmittals | null;
   operations: Operations | null;
@@ -43,8 +38,23 @@ export interface DashboardData {
   failedSections: string[];
 }
 
+/**
+ * A dashboard section a definition declares (the island value `sections`, a JSON list): its figures come from data sources (`/d/{source}`), not from the dashboard data.
+ * `totals` name the one-row sources whose columns become the numbers (`fields`: number name -> column); `series` is a source of rows (label column, value column) shown as a donut;
+ * `showWhen` names a number that must be above 0 for the card to show; `attention` and `stats` read the numbers by name.
+ */
+export interface SectionSpec {
+  key: string; title: string; subtitle?: string; defaultLabel?: string; showWhen?: string;
+  totals: { source: string; fields: Record<string, string> }[];
+  series?: { source: string; label: string; value: string; labelPrefix?: string };
+  attention?: { key: string; severity: Attention["severity"]; number: string }[];
+  stats?: { label: string; number: string }[];
+}
+export interface SectionData { spec: SectionSpec; numbers: Record<string, number>; items: Count[] }
+
 export interface Boot {
   dataUrl: string;
+  sections?: string;
   links: Record<string, string | null>;
   i18n: Record<string, string>;
   locale: string;

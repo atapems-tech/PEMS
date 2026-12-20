@@ -2536,6 +2536,37 @@
             }
           }
         }
+      },
+      "widget-vdrsummary": {
+        "version": 1,
+        "title": {
+          "fa": "خلاصه مدارک فروشندگان",
+          "en": "Vendor documents summary"
+        },
+        "description": {
+          "fa": "شمار مدارک فعال فروشندگان که بسته نشده‌اند (ویجت صفحه‌ی اصلی).",
+          "en": "The number of active vendor documents that are not closed (the home page widget)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "where": {
+              "is-active": true,
+              "workflow-status": {
+                "ne": "Closed"
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
       }
     },
     "search": {

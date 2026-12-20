@@ -51,7 +51,8 @@
                     "/dist/dashboards/dashboards.css"
                   ],
                   "values": {
-                    "dataUrl": "/x/executive-dashboard-data"
+                    "dataUrl": "/x/executive-dashboard-data",
+                    "sections": "[{\"key\":\"Vdr\",\"title\":\"Exec_VdrTitle\",\"subtitle\":\"Exec_VdrSub\",\"defaultLabel\":\"Exec_Items\",\"showWhen\":\"total\",\"totals\":[{\"source\":\"report-vdr-totals\",\"fields\":{\"total\":\"TotalItems\",\"pendingResubmission\":\"PendingResubmissionCount\",\"overdue\":\"OverdueCount\"}},{\"source\":\"report-vdr-submission-totals\",\"fields\":{\"submissions\":\"TotalSubmissions\"}}],\"series\":{\"source\":\"report-vdr-chart-by-workflow-status\",\"label\":\"workflow-status\",\"value\":\"number\",\"labelPrefix\":\"Exec_Wf_\"},\"attention\":[{\"key\":\"VdrOverdue\",\"severity\":\"High\",\"number\":\"overdue\"},{\"key\":\"VdrResubmission\",\"severity\":\"Medium\",\"number\":\"pendingResubmission\"}],\"stats\":[{\"label\":\"Exec_VdrOverdue\",\"number\":\"overdue\"}]}]"
                   },
                   "links": {
                     "Engineering": "/EngineeringDocuments",

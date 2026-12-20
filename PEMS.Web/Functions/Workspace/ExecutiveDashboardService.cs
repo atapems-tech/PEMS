@@ -9,7 +9,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Functions.Workspace;
 
 /// <summary>
-/// داشبورد مدیریتی. مدارک مهندسی مستقیم و با Query های گروه‌بندی (نه بارگذاری همه‌ی مدارک در حافظه) محاسبه می‌شوند؛ VDR، خرید، CMMS و مکاتبات از همان سرویس‌های گزارش
+/// داشبورد مدیریتی. مدارک مهندسی مستقیم و با Query های گروه‌بندی (نه بارگذاری همه‌ی مدارک در حافظه) محاسبه می‌شوند؛ خرید، CMMS و مکاتبات از همان سرویس‌های گزارش
 /// موجود می‌آیند تا عدد داشبورد با صفحه‌ی گزارش آن ماژول یکی باشد. قاعده‌ی دیسیپلین عیناً قاعده‌ی لیست مدارک مهندسی است.
 /// </summary>
 public class ExecutiveDashboardService : IExecutiveDashboardService
@@ -20,17 +20,15 @@ public class ExecutiveDashboardService : IExecutiveDashboardService
     private const int TopPressure = 8;
 
     private readonly PEMSDbContext _context;
-    private readonly IVDRReportService _vdr;
     private readonly IProcurementReportService _procurement;
     private readonly ICmmsReportService _cmms;
     private readonly ICorrespondenceReportService _correspondence;
     private readonly ILogger<ExecutiveDashboardService> _logger;
 
-    public ExecutiveDashboardService(PEMSDbContext context, IVDRReportService vdr, IProcurementReportService procurement,
+    public ExecutiveDashboardService(PEMSDbContext context, IProcurementReportService procurement,
         ICmmsReportService cmms, ICorrespondenceReportService correspondence, ILogger<ExecutiveDashboardService> logger)
     {
         _context = context;
-        _vdr = vdr;
         _procurement = procurement;
         _cmms = cmms;
         _correspondence = correspondence;
@@ -50,7 +48,6 @@ public class ExecutiveDashboardService : IExecutiveDashboardService
             });
         }
 
-        if (request.CanViewVdr) await Section(dto, "Vdr", async () => dto.Vdr = await BuildVdrAsync(request));
         if (request.CanViewProcurement)
         {
             await Section(dto, "Procurement", async () => dto.Procurement = await BuildProcurementAsync(request));
@@ -259,19 +256,7 @@ public class ExecutiveDashboardService : IExecutiveDashboardService
         }).ToList();
     }
 
-    // ------------------------------------------------------------------ VDR / procurement / transmittals
-
-    private async Task<DashboardVdrDto> BuildVdrAsync(ExecutiveDashboardRequest r)
-    {
-        var report = await _vdr.GetReportAsync(r.ProjectId);
-        return new DashboardVdrDto
-        {
-            Total = report.TotalItems, Closed = report.ClosedCount, UnderReview = report.UnderReviewCount,
-            PendingResubmission = report.PendingResubmissionCount, Overdue = report.OverdueCount, Submissions = report.TotalSubmissions,
-            ByWorkflow = report.ByWorkflowStatus.Select(x => new DashboardCountDto { Label = x.Status, Value = x.Count }).ToList(),
-            ByVendor = report.ByVendor.Select(x => new DashboardCountDto { Label = x.Vendor, Value = x.Count }).ToList()
-        };
-    }
+    // ------------------------------------------------------------------ procurement / transmittals
 
     private async Task<DashboardProcurementDto> BuildProcurementAsync(ExecutiveDashboardRequest r)
     {
@@ -364,11 +349,6 @@ public class ExecutiveDashboardService : IExecutiveDashboardService
             Add("EngOverdue", "High", d.Engineering.Overdue, "Engineering");
             Add("EngReturned", "Medium", d.Engineering.ReturnedWithComments, "Engineering");
             Add("EngInReview", "Info", d.Engineering.InReview, "Engineering");
-        }
-        if (d.Vdr != null)
-        {
-            Add("VdrOverdue", "High", d.Vdr.Overdue, "Vdr");
-            Add("VdrResubmission", "Medium", d.Vdr.PendingResubmission, "Vdr");
         }
         if (d.Correspondence != null)
         {

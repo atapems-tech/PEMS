@@ -54,7 +54,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
         { "Report", "Correspondence", null, "Workspace" },
         { "Report", "Engineering", null, "Workspace" },
-        { "Report", "Vdr", null, "Workspace" },
         { "Report", "Cmms", null, "Workspace" },
         { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
         { "Report", "ProcurementPipeline", "ProcurementPackage.View", "Workspace" },
@@ -86,7 +85,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
-                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(IVDRReportService), typeof(ICmmsReportService),
+                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService), typeof(IOperationsReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
