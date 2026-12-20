@@ -2890,7 +2890,18 @@
               "related": [
                 "concept-criticality",
                 "rcm-fmea-overview"
-              ]
+              ],
+              "standard": {
+                "identifier": "ISO 14224",
+                "issuer": "International Organization for Standardization (ISO)",
+                "edition": "2016",
+                "url": "https://www.iso.org/standard/64076.html",
+                "module": "CMMS / Reliability & Maintenance",
+                "applicability": "Applicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "ConceptuallyMapped",
+                "evidence": "PEMS.Domain/Entities/RcmFmea.cs (FailureMode/FailureCause/FailureMechanism/FailureEffect taxonomy); CLAUDE.md documents WorkOrder as \"aligned with ISO 14224\" (FailureModeCode/FailureCauseCode/RootCause)"
+              }
             },
             {
               "code": "standard-sae-ja1011",
@@ -2915,7 +2926,18 @@
               "related": [
                 "concept-rcm",
                 "rcm-fmea-overview"
-              ]
+              ],
+              "standard": {
+                "identifier": "SAE JA1011",
+                "issuer": "SAE International",
+                "edition": "2024 (most recent per search; earlier editions exist)",
+                "url": "https://www.sae.org/standards/ja1011_202411-evaluation-criteria-reliability-centered-maintenance-rcm-processes",
+                "module": "CMMS / Reliability & Maintenance",
+                "applicability": "Applicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "ConceptuallyMapped",
+                "evidence": "PEMS.Persistence/Servises/RCMService.cs; PEMS.Domain/Entities/RcmFmea.cs (RCMAnalysis/RCMDecision)"
+              }
             },
             {
               "code": "standard-sae-ja1012",
@@ -2939,7 +2961,17 @@
               },
               "related": [
                 "standard-sae-ja1011"
-              ]
+              ],
+              "standard": {
+                "identifier": "SAE JA1012",
+                "issuer": "SAE International",
+                "edition": "2011",
+                "url": "https://www.sae.org/standards/ja1012-a-guide-reliability-centered-maintenance-rcm-standard/",
+                "module": "CMMS / Reliability & Maintenance",
+                "applicability": "ReferenceOnly",
+                "verification": "OfficialSourceVerified",
+                "implementation": "NotVerified"
+              }
             },
             {
               "code": "standard-iso-55001",
@@ -2963,7 +2995,17 @@
               },
               "related": [
                 "concept-criticality"
-              ]
+              ],
+              "standard": {
+                "identifier": "ISO 55001",
+                "issuer": "International Organization for Standardization (ISO)",
+                "edition": "2014 (2024 edition also exists per ISO)",
+                "url": "https://www.iso.org/standard/55089.html",
+                "module": "CMMS / Reliability & Maintenance",
+                "applicability": "PotentiallyApplicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "NotImplemented"
+              }
             },
             {
               "code": "standard-iso-9001",
@@ -2988,7 +3030,18 @@
               "related": [
                 "concept-ncr",
                 "discipline-quality"
-              ]
+              ],
+              "standard": {
+                "identifier": "ISO 9001",
+                "issuer": "International Organization for Standardization (ISO)",
+                "edition": "2015 (referenced in code); ISO 9001:2026 is now the current edition per ISO",
+                "url": "https://www.iso.org/standard/62085.html",
+                "module": "CMMS / Quality",
+                "applicability": "Applicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "ConceptuallyMapped",
+                "evidence": "PEMS.Persistence/Definitions/System/flow/core/quality.ncr-critical-approval.json (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
+              }
             },
             {
               "code": "standard-api-510",
@@ -3012,7 +3065,17 @@
               },
               "related": [
                 "discipline-instrumentation-control"
-              ]
+              ],
+              "standard": {
+                "identifier": "API 510",
+                "issuer": "American Petroleum Institute (API)",
+                "edition": "11th Edition, October 2022",
+                "url": "https://www.api.org/products-and-services/standards/important-standards-announcements/standard510",
+                "module": "CMMS / Inspection",
+                "applicability": "PotentiallyApplicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "NotImplemented"
+              }
             },
             {
               "code": "standard-iec-61508",
@@ -3036,7 +3099,18 @@
               },
               "related": [
                 "discipline-instrumentation-control"
-              ]
+              ],
+              "standard": {
+                "identifier": "IEC 61508",
+                "issuer": "International Electrotechnical Commission (IEC)",
+                "edition": "Current per IEC (multi-part standard)",
+                "url": "https://webstore.iec.ch/en/publication/24241",
+                "module": "CMMS / Instrumentation & Control",
+                "applicability": "PotentiallyApplicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "PartiallyRelated",
+                "evidence": "PEMS.Web/Controllers/InstrumentController.cs (instrument.SIL = form.SIL)"
+              }
             },
             {
               "code": "standard-iec-61511",
@@ -3061,7 +3135,17 @@
               "related": [
                 "standard-iec-61508",
                 "discipline-instrumentation-control"
-              ]
+              ],
+              "standard": {
+                "identifier": "IEC 61511",
+                "issuer": "International Electrotechnical Commission (IEC)",
+                "edition": "2016 (Part 1)",
+                "url": "https://webstore.iec.ch/en/publication/24241",
+                "module": "CMMS / Instrumentation & Control",
+                "applicability": "PotentiallyApplicable",
+                "verification": "OfficialSourceVerified",
+                "implementation": "NotImplemented"
+              }
             }
           ]
         }

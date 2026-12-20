@@ -71,4 +71,33 @@ public sealed class TasksInputsWave2Tests
         // no bound permission here: the gate stays closed whatever the branches say (the blank branch never opens a gate by itself)
         Assert.Equal("1 = 0", RecordGates.ValuesSql(type, "create", new Dictionary<string, object?>(), "ann", P));
     }
+
+    [Fact]
+    public void A_rule_count_may_read_an_entity_and_a_looked_up_value_and_the_assignee_rule_refuses_an_ineligible_assignee()
+    {
+        var type = ModelRecords.Parse("wq", "item", """{ "fields": [ { "slug": "assigned-to", "type": "number", "title": { "fa": "م", "en": "A" } } ] }""");
+        const string json = """
+            [ { "when": "values['assigned-to'] != null and (counts.active == 0 or (counts.member == 0 and counts.department == 0))", "field": "assigned-to", "message": { "fa": "م", "en": "M" },
+                "counts": { "active": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "IsActive": true } },
+                            "department": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "DepartmentId": "lookups.space.owner-department" } },
+                            "member": { "recordType": "wq.member", "match": { "employee": "assigned-to" } } } } ]
+            """;
+        var errors = new List<DefinitionFieldError>();
+        RecordRules.Validate(JsonNode.Parse(json), type, errors);
+        Assert.Empty(errors);
+        var rules = RecordRules.Parse(JsonNode.Parse(json))!;
+        Assert.Equal("Employee", rules[0].Counts.Single(c => c.Name == "active").Entity);
+        Assert.Null(rules[0].Counts.Single(c => c.Name == "member").Entity);
+        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(double active, double member, double department)
+            => new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> { [rules[0]] = new Dictionary<string, object?> { ["active"] = active, ["member"] = member, ["department"] = department } };
+        var values = new Dictionary<string, object?> { ["assigned-to"] = 7 };
+        Assert.Same(rules[0], RecordRules.Broken(rules, values, None, Counts(1, 0, 0), DateTime.Today));    // active but neither a member nor in the department
+        Assert.Same(rules[0], RecordRules.Broken(rules, values, None, Counts(0, 1, 1), DateTime.Today));    // not active
+        Assert.Null(RecordRules.Broken(rules, values, None, Counts(1, 1, 0), DateTime.Today));              // a member
+        Assert.Null(RecordRules.Broken(rules, values, None, Counts(1, 0, 1), DateTime.Today));              // in the owner department
+        // a count names an entity or a record type, never both
+        var both = new List<DefinitionFieldError>();
+        RecordRules.Validate(JsonNode.Parse("""[ { "when": "counts.a == 0", "message": { "fa": "م", "en": "M" }, "counts": { "a": { "entity": "Employee", "recordType": "wq.member" } } } ]"""), type, both);
+        Assert.NotEmpty(both);
+    }
 }

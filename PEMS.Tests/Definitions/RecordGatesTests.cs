@@ -120,6 +120,18 @@ public sealed class RecordGatesTests
     }
 
     [Fact]
+    public void A_create_gate_may_ask_a_gate_of_the_row_the_posted_lookup_points_to()
+    {
+        var parameters = new List<object?>();
+        string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1); }
+        var type = Bound("Task.Edit", "Space.Manage");
+        var sql = RecordGates.ValuesSql(type, "either", new Dictionary<string, object?> { ["work-space"] = 7 }, "sara", Param);
+        Assert.Contains("@p0 IN (SELECT [id] FROM [wq].[space] WHERE ", sql);   // the posted space passes the gate "manage" of the space
+        Assert.Contains(7, parameters);
+        Assert.Equal("(1 = 0 OR 1 = 0)", RecordGates.ValuesSql(type, "either", new Dictionary<string, object?>(), "sara", Param));   // nothing posted: nothing passes
+    }
+
+    [Fact]
     public void The_refusal_is_the_gates_message_else_the_engines()
     {
         var type = Bound();
@@ -156,6 +168,7 @@ public sealed class RecordGatesTests
         Assert.Equal(["/gates/edit/colour"], Check(type, """{ "edit": { "permission": "Task.Edit", "colour": 1 } }"""));
         Assert.Equal(["/gates/edit/where/nothing"], Check(type, """{ "edit": { "where": { "nothing": 1 } } }"""));
         Assert.Equal(["/gates/edit/anyOf/0"], Check(type, """{ "edit": { "anyOf": ["edit"] } }"""));
+        Assert.Empty(Check(type, """{ "add": { "permission": "Task.Edit", "anyOf": [ { "on": "work-space", "gate": "manage" } ] } }"""));   // wave 2d: a create gate asks a gate of the posted lookup's row
         Assert.Equal(["/gates/edit/anyOf/0"], Check(type, """{ "edit": { "anyOf": [ { "on": "title", "gate": "x" } ] } }"""));
         Assert.Equal(["/gates/make/values"], Check(type, """{ "make": { "values": { "title": "x" } } }"""));
         Assert.Equal(["/conditions/c/$or"], Check(type, """{ "edit": { "any": ["c"] } }""", """{ "c": { "$or": [ { "title": "a" } ] } }"""));

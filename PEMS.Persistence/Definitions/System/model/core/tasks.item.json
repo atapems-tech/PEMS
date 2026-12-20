@@ -411,6 +411,48 @@
             "fa": "اسپرینت نامعتبر است.",
             "en": "Invalid sprint."
           }
+        },
+        {
+          "when": "values['work-space'] != null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or values['work-space'] != row['work-space']) and (counts.active == 0 or (counts.member == 0 and counts.department == 0))",
+          "field": "assigned-to",
+          "lookups": {
+            "space": "work-space"
+          },
+          "counts": {
+            "active": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "assigned-to"
+              },
+              "where": {
+                "IsActive": true
+              }
+            },
+            "member": {
+              "recordType": "tasks.member",
+              "match": {
+                "work-space": "work-space",
+                "employee": "assigned-to"
+              },
+              "where": {
+                "is-active": true
+              }
+            },
+            "department": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "assigned-to"
+              },
+              "where": {
+                "IsActive": true,
+                "DepartmentId": "lookups.space.owner-department"
+              }
+            }
+          },
+          "message": {
+            "fa": "مسئول باید کارمند فعال و عضو فضا یا عضو واحد مالک فضا باشد.",
+            "en": "The assignee must be an active employee who is a member of the space or belongs to its owner department."
+          }
         }
       ]
     },
