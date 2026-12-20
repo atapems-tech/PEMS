@@ -24,7 +24,7 @@ public class NumberingPreviewRowDto
 
 public sealed record NumberingActionResult(bool Success, string? Error);
 
-/// <summary>SCRUM-638: the Admin document numbering page as operations: the schemes, one save, the live preview, and the VDR number forms (the two numbers of a VDR item). The rules stay in INumberingSchemeService and IVdrDocumentNumberingService.</summary>
+/// <summary>SCRUM-638: the Admin document numbering page as operations: the schemes, one save, and the live preview. The two VDR numbers are actions of the vdr module (record.number).</summary>
 public interface INumberingPageService
 {
     [PEMS.Application.Common.PemsOperation("Numbering", "Schemes", Roles = "SystemAdmin")]
@@ -39,10 +39,4 @@ public interface INumberingPageService
 
     [PEMS.Application.Common.PemsOperation("Numbering", "Preview", Roles = "SystemAdmin")]
     Task<List<NumberingPreviewRowDto>> PreviewAsync(string documentType, string pattern, int padWidth, string calendar, string resetPeriod);
-
-    [PEMS.Application.Common.PemsOperation("Numbering", "GenerateContractorNumber", "VDR.Edit")]
-    Task<NumberingActionResult> GenerateContractorNumberAsync(int vdrItemId, string? vendorCode, string? plantCode, string? unitCode, string? materialCode);
-
-    [PEMS.Application.Common.PemsOperation("Numbering", "GenerateVendorNumber", "VDR.Edit")]
-    Task<NumberingActionResult> GenerateVendorNumberAsync(int vdrItemId, string? jobNumber, string? unitCode, string? typologyCode);
 }
