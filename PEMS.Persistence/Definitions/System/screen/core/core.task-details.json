@@ -666,7 +666,7 @@
                   "idField": "id",
                   "columns": [
                     {
-                      "key": "when",
+                      "key": "timestamp",
                       "width": 160,
                       "type": "datetime",
                       "header": {
@@ -675,7 +675,7 @@
                       }
                     },
                     {
-                      "key": "who",
+                      "key": "userName",
                       "width": 160,
                       "header": {
                         "en": "Who",
@@ -1095,12 +1095,46 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskComments",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.comment",
+            "fields": [
+              "author-name",
+              "body",
+              "is-deleted",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "item": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "computed": [
+              {
+                "name": "bodyShown",
+                "expression": "row['is-deleted'] == true ? '@deleted' : row.body",
+                "texts": {
+                  "@deleted": {
+                    "fa": "این نظر حذف شده است.",
+                    "en": "This comment was deleted."
+                  }
+                }
+              },
+              {
+                "name": "canDelete",
+                "gate": "delete"
+              }
+            ],
+            "as": {
+              "author": "author-name",
+              "created": "created-at",
+              "body": "bodyShown",
+              "deleted": "is-deleted"
             }
           }
         }
@@ -1117,12 +1151,264 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskHead",
-            "args": {
+            "recordType": "tasks.item",
+            "versionAs": "rowVersion",
+            "fields": [
+              "item-key",
+              "title",
+              "description",
+              "work-space",
+              "type",
+              "work-item-status",
+              "status",
+              "priority",
+              "story-points",
+              "start-date",
+              "due-date",
+              "completed-date",
+              "sprint",
+              "assigned-to",
+              "reporter",
+              "assigned-by-name",
+              "related-type",
+              "related-id",
+              "completion-note",
+              "parent",
+              "is-active",
+              "created-at"
+            ],
+            "where": {
               "id": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "spaceName",
+                "field": "work-space",
+                "label": "{name}"
+              },
+              {
+                "name": "spaceKey",
+                "field": "work-space",
+                "label": "{key}"
+              },
+              {
+                "name": "typeName",
+                "field": "type",
+                "label": "{name}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}",
+                "columns": {
+                  "statusCat": "category"
+                }
+              },
+              {
+                "name": "sprintName",
+                "field": "sprint",
+                "label": "{name}"
+              },
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "reporterName",
+                "field": "reporter",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "watching",
+                "recordType": "tasks.watcher",
+                "parent": "item",
+                "where": {
+                  "employee": "$userEmployee"
+                }
+              },
+              {
+                "name": "watcherCount",
+                "recordType": "tasks.watcher",
+                "parent": "item",
+                "everyRow": true
+              },
+              {
+                "name": "subtaskIds",
+                "recordType": "tasks.type",
+                "parent": "work-space",
+                "on": "work-space",
+                "measure": "min",
+                "field": "id",
+                "where": {
+                  "is-subtask": true,
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "keyText",
+                "expression": "coalesce(row['item-key'], '#' + text(row.id))"
+              },
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "statusCategory",
+                "expression": "coalesce(row.statusCat, row.status == 'in-progress' ? 'InProgress' : row.status == 'completed' || row.status == 'cancelled' ? 'Done' : 'ToDo')"
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "archived",
+                "expression": "row['is-active'] != true"
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "sprintText",
+                "expression": "coalesce(row.sprintName, '@backlog')",
+                "texts": {
+                  "@backlog": {
+                    "fa": "بک‌لاگ",
+                    "en": "Backlog"
+                  }
+                }
+              },
+              {
+                "name": "assigneeText",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": {
+                  "@unassigned": {
+                    "fa": "بدون مسئول",
+                    "en": "Unassigned"
+                  }
+                }
+              },
+              {
+                "name": "relatedText",
+                "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])"
+              },
+              {
+                "name": "relatedLink",
+                "expression": "row['related-type'] == 'Letter' ? '/Letter/Details/' + text(row['related-id']) : row['related-type'] == 'Meeting' ? '/p/meeting-details?id=' + text(row['related-id']) : null"
+              },
+              {
+                "name": "isLegacy",
+                "expression": "row['work-space'] == null"
+              },
+              {
+                "name": "watchNext",
+                "expression": "row.watching > 0 ? 'false' : 'true'"
+              },
+              {
+                "name": "archiveNext",
+                "expression": "row['is-active'] == true ? 'true' : 'false'"
+              },
+              {
+                "name": "canEdit",
+                "gate": "edit"
+              },
+              {
+                "name": "canAssign",
+                "gate": "assign"
+              },
+              {
+                "name": "canComment",
+                "gate": "comment"
+              },
+              {
+                "name": "canArchive",
+                "gate": "archive"
+              },
+              {
+                "name": "canCreateSubtask",
+                "expression": "row.canEdit == true && row.subtaskIds != null && row.parent == null && row['work-space'] != null"
+              },
+              {
+                "name": "transitionForm",
+                "expression": "row['work-space'] == null ? 'tm-transition-legacy' : 'tm-transition-item'"
+              },
+              {
+                "name": "canTransition",
+                "gate": "transition"
+              }
+            ],
+            "as": {
+              "key": "keyText",
+              "type": "typeName",
+              "space": "spaceName",
+              "status": "statusText",
+              "priorityCode": "priority",
+              "priority": "priorityText",
+              "points": "story-points",
+              "startDate": "start-date",
+              "dueDate": "due-date",
+              "created": "created-at",
+              "completed": "completed-date",
+              "sprint": "sprintText",
+              "assignee": "assigneeText",
+              "reporter": "reporterName",
+              "assignedBy": "assigned-by-name",
+              "related": "relatedText",
+              "relatedUrl": "relatedLink",
+              "watchers": "watcherCount",
+              "completionNote": "completion-note",
+              "typeId": "type",
+              "workSpaceId": "work-space",
+              "sprintId": "sprint",
+              "parentId": "parent",
+              "assigneeId": "assigned-to",
+              "subtaskTypeId": "subtaskIds",
+              "canLink": "canEdit"
             }
           }
         }
@@ -1139,13 +1425,11 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-audit",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskHistory",
-            "args": {
-              "id": "param:id"
-            }
+            "recordType": "tasks.item",
+            "limit": 200
           }
         }
       },
@@ -1161,12 +1445,129 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskLinks",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.link",
+            "fields": [
+              "link-type",
+              {
+                "name": "source",
+                "hidden": true
+              },
+              {
+                "name": "target",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "$or": [
+                {
+                  "source": "param:id"
+                },
+                {
+                  "target": "param:id"
+                }
+              ]
+            },
+            "other": {
+              "name": "other",
+              "of": [
+                "source",
+                "target"
+              ],
+              "self": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "otherKey",
+                "field": "other",
+                "label": "{item-key}",
+                "visibleAs": "visible",
+                "columns": {
+                  "otherTitle0": "title",
+                  "otherStatus0": "status"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "typeText",
+                "expression": "row['link-type'] + '_' + row.direction",
+                "texts": {
+                  "Blocks_out": {
+                    "fa": "مانع است برای",
+                    "en": "blocks"
+                  },
+                  "Blocks_in": {
+                    "fa": "مسدودشده توسط",
+                    "en": "is blocked by"
+                  },
+                  "RelatesTo_out": {
+                    "fa": "مرتبط با",
+                    "en": "relates to"
+                  },
+                  "RelatesTo_in": {
+                    "fa": "مرتبط با",
+                    "en": "relates to"
+                  },
+                  "Duplicates_out": {
+                    "fa": "تکرار",
+                    "en": "duplicates"
+                  },
+                  "Duplicates_in": {
+                    "fa": "تکرارشده توسط",
+                    "en": "is duplicated by"
+                  }
+                }
+              },
+              {
+                "name": "keyShown",
+                "expression": "row.visible ? coalesce(row.otherKey, '#' + text(row.other)) : null"
+              },
+              {
+                "name": "titleShown",
+                "expression": "row.visible ? row.otherTitle0 : '@restricted'",
+                "texts": {
+                  "@restricted": {
+                    "fa": "مورد محدود",
+                    "en": "Restricted item"
+                  }
+                }
+              },
+              {
+                "name": "statusShown",
+                "expression": "row.visible ? (row.otherStatus0 == 'in-progress' ? 'InProgress' : row.otherStatus0 == 'completed' || row.otherStatus0 == 'cancelled' ? 'Done' : 'ToDo') : null",
+                "texts": {
+                  "ToDo": {
+                    "fa": "برای انجام",
+                    "en": "To do"
+                  },
+                  "InProgress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "Done": {
+                    "fa": "انجام‌شده",
+                    "en": "Done"
+                  }
+                }
+              },
+              {
+                "name": "otherIdShown",
+                "expression": "row.visible ? row.other : 0"
+              },
+              {
+                "name": "canRemove",
+                "gate": "remove"
+              }
+            ],
+            "as": {
+              "type": "typeText",
+              "otherKey": "keyShown",
+              "otherTitle": "titleShown",
+              "otherStatus": "statusShown",
+              "otherId": "otherIdShown"
             }
           }
         }
@@ -1183,13 +1584,151 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskSubtasks",
-            "args": {
-              "id": "param:id"
-            }
+            "fields": [
+              "item-key",
+              "title",
+              "work-space",
+              "type",
+              "status",
+              "work-item-status",
+              "priority",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              "due-date",
+              "story-points",
+              "is-active",
+              {
+                "name": "updated-at",
+                "hidden": true
+              },
+              {
+                "name": "rank",
+                "hidden": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "spaceKey",
+                "field": "work-space",
+                "label": "{key}"
+              },
+              {
+                "name": "typeName",
+                "field": "type",
+                "label": "{name}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}"
+              },
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "keyText",
+                "expression": "coalesce(row['item-key'], '#' + text(row.id))"
+              },
+              {
+                "name": "spaceText",
+                "expression": "coalesce(row.spaceKey, '@personal')",
+                "texts": {
+                  "@personal": {
+                    "fa": "شخصی",
+                    "en": "Personal"
+                  }
+                }
+              },
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "assigneeText",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": {
+                  "@unassigned": {
+                    "fa": "بدون مسئول",
+                    "en": "Unassigned"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "archived",
+                "expression": "row['is-active'] != true"
+              }
+            ],
+            "as": {
+              "key": "keyText",
+              "space": "spaceText",
+              "type": "typeName",
+              "status": "statusText",
+              "priority": "priorityText",
+              "assignee": "assigneeText",
+              "dueDate": "due-date",
+              "points": "story-points"
+            },
+            "recordType": "tasks.item",
+            "where": {
+              "parent": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "rank"
+            ]
           }
         }
       },
@@ -1205,15 +1744,28 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskAssigneeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ],
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "بدون مسئول",
+                  "en": "Unassigned"
+                }
+              }
+            ]
           }
         }
       },
@@ -1229,14 +1781,24 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskTypeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.type",
+            "value": "id",
+            "label": "{name}",
+            "order": "sort-order",
+            "where": {
+              "is-active": true,
+              "exists": {
+                "model": "tasks.item",
+                "match": {
+                  "work-space": "work-space"
+                },
+                "where": {
+                  "id": "param:id"
+                }
+              }
             }
           }
         }

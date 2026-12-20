@@ -723,13 +723,52 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "BacklogHead",
-            "args": {
+            "recordType": "tasks.work-space",
+            "fields": [
+              "key",
+              "name",
+              "description"
+            ],
+            "where": {
               "key": "param:key"
-            }
+            },
+            "computed": [
+              {
+                "name": "role",
+                "gate": "lead",
+                "texts": {
+                  "true": {
+                    "fa": "سرپرست",
+                    "en": "Lead"
+                  }
+                }
+              },
+              {
+                "name": "canCreate",
+                "gate": "createIn"
+              },
+              {
+                "name": "canManageSprints",
+                "gate": "manage"
+              },
+              {
+                "name": "canRank",
+                "gate": "manage"
+              },
+              {
+                "name": "hint",
+                "expression": "'@hint'",
+                "texts": {
+                  "@hint": {
+                    "fa": "برای تغییر گروهی وضعیت، مسئول یا اسپرینت، ردیف‌ها را انتخاب کنید.",
+                    "en": "Select rows to change status, assignee or sprint together."
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -745,12 +784,186 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "BacklogItems",
-            "args": {
-              "key": "param:key"
+            "fields": [
+              "item-key",
+              "title",
+              "work-space",
+              "type",
+              "status",
+              "work-item-status",
+              "priority",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              "due-date",
+              "story-points",
+              "is-active",
+              {
+                "name": "updated-at",
+                "hidden": true
+              },
+              "sprint",
+              {
+                "name": "rank",
+                "hidden": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "spaceKey",
+                "field": "work-space",
+                "label": "{key}"
+              },
+              {
+                "name": "typeName",
+                "field": "type",
+                "label": "{name}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}"
+              },
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "sprintName",
+                "field": "sprint",
+                "label": "{name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "keyText",
+                "expression": "coalesce(row['item-key'], '#' + text(row.id))"
+              },
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "assigneeText",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": {
+                  "@unassigned": {
+                    "fa": "بدون مسئول",
+                    "en": "Unassigned"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "archived",
+                "expression": "row['is-active'] != true"
+              },
+              {
+                "name": "sprintText",
+                "expression": "coalesce(row.sprintName, '@backlog')",
+                "texts": {
+                  "@backlog": {
+                    "fa": "بک‌لاگ",
+                    "en": "Backlog"
+                  }
+                }
+              },
+              {
+                "name": "sprintIdValue",
+                "expression": "coalesce(row.sprint, 0)"
+              },
+              {
+                "name": "canRank",
+                "gate": "rank"
+              }
+            ],
+            "as": {
+              "key": "keyText",
+              "type": "typeName",
+              "status": "statusText",
+              "priority": "priorityText",
+              "assignee": "assigneeText",
+              "dueDate": "due-date",
+              "points": "story-points",
+              "sprintId": "sprintIdValue",
+              "sprint": "sprintText"
+            },
+            "recordType": "tasks.item",
+            "sort": [
+              "rank"
+            ],
+            "where": {
+              "work-space.key": "param:key",
+              "is-active": true,
+              "$or": [
+                {
+                  "sprint.status": {
+                    "in": [
+                      "future",
+                      "active"
+                    ]
+                  }
+                },
+                {
+                  "sprint": {
+                    "null": true
+                  },
+                  "status": {
+                    "notIn": [
+                      "completed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              ]
             }
           }
         }

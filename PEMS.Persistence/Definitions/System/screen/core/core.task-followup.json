@@ -177,10 +177,127 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "query": "tasks.follow-up",
-            "filterRows": true
+            "recordType": "tasks.item",
+            "limit": 500,
+            "sort": [
+              "due-date"
+            ],
+            "fields": [
+              "item-key",
+              "title",
+              "description",
+              "work-space",
+              "work-item-status",
+              "status",
+              "priority",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              "due-date",
+              "related-type",
+              "related-id",
+              "completion-note",
+              "is-active"
+            ],
+            "where": {
+              "assigned-by-user": "$userId",
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
+            },
+            "lookups": [
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "relatedText",
+                "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])"
+              },
+              {
+                "name": "canTransition",
+                "gate": "transition"
+              },
+              {
+                "name": "canMove",
+                "expression": "row.canTransition == true && row['work-space'] == null"
+              }
+            ],
+            "as": {
+              "key": "item-key",
+              "assignedTo": "assigneeName",
+              "due": "due-date",
+              "priorityCode": "priority",
+              "priority": "priorityText",
+              "status": "statusText",
+              "related": "relatedText",
+              "completionNote": "completion-note",
+              "statusCode": "status"
+            }
           }
         }
       }

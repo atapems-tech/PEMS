@@ -963,6 +963,161 @@
             }
           }
         }
+      },
+      "vdr-dashboard": {
+        "version": 1,
+        "title": {
+          "fa": "شاخص‌های مدارک فروشندگان",
+          "en": "Vendor documents figures"
+        },
+        "description": {
+          "fa": "جمع مدارک فعال، عقب‌افتاده، عقب‌افتاده از SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
+          "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?"
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": {
+                    "model": "vdr.submission",
+                    "match": {
+                      "vdr-item": "id"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "slaOverdue",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "vdr.submission",
+                    "match": {
+                      "vdr-item": "id"
+                    },
+                    "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], 10)) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], 15))"
+                  }
+                }
+              },
+              {
+                "name": "vendorCount",
+                "fn": "countDistinct",
+                "field": "vendor"
+              },
+              {
+                "name": "id",
+                "fn": "expr",
+                "expr": "1"
+              },
+              {
+                "name": "onTimePercent",
+                "fn": "expr",
+                "expr": "if(measures.total == 0, 0, round(100 * (measures.total - measures.overdue) / measures.total, 0))"
+              },
+              {
+                "name": "vendorsAtRisk",
+                "fn": "expr",
+                "expr": "min(10, measures.vendorCount)"
+              }
+            ]
+          }
+        }
+      },
+      "vdr-vendors-at-risk": {
+        "version": 1,
+        "title": {
+          "fa": "فروشندگان در معرض تأخیر VDR",
+          "en": "VDR vendors at risk"
+        },
+        "description": {
+          "fa": "ده فروشنده با بیشترین مدرک عقب‌افتاده، با میانگین تأخیر اولین ارسال (روز) و سطح ریسک؛ با فیلتر پروژه.",
+          "en": "The ten vendors with the most overdue documents, with the average delay of the first submission (days) and the risk level; filtered by project."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "groupBy": "vendor",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?"
+            },
+            "with": {
+              "first": {
+                "model": "vdr.submission",
+                "match": {
+                  "vdr-item": "id"
+                },
+                "pick": "min",
+                "order": "revision-no",
+                "field": "vendor-issued-date"
+              }
+            },
+            "measures": [
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": {
+                    "model": "vdr.submission",
+                    "match": {
+                      "vdr-item": "id"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "delay",
+                "fn": "avg",
+                "days": {
+                  "from": "planned-first-issue-date",
+                  "to": "first"
+                }
+              },
+              {
+                "name": "averageDelayDays",
+                "fn": "expr",
+                "expr": "round(coalesce(measures.delay, 0), 1)"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "riskLevel",
+                "field": "vendor",
+                "label": "RiskLevel"
+              }
+            ],
+            "sort": [
+              "-overdue",
+              "vendorName"
+            ],
+            "limit": 10
+          }
+        }
       }
     }
   }

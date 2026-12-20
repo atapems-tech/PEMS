@@ -278,12 +278,150 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "BoardCards",
-            "args": {
-              "key": "param:key"
+            "recordType": "tasks.item",
+            "versionAs": "rowVersion",
+            "sort": [
+              "rank"
+            ],
+            "fields": [
+              "item-key",
+              "title",
+              "priority",
+              "work-item-status",
+              "story-points",
+              "due-date",
+              "is-active",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              {
+                "name": "rank",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "work-space.key": "param:key",
+              "is-active": true,
+              "$or": [
+                {
+                  "sprint.status": "active"
+                },
+                {
+                  "notExists": {
+                    "model": "tasks.sprint",
+                    "match": {
+                      "work-space": "work-space"
+                    },
+                    "where": {
+                      "status": "active"
+                    }
+                  }
+                }
+              ]
+            },
+            "lookups": [
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}",
+                "columns": {
+                  "statusCategory": "category"
+                }
+              }
+            ],
+            "counts": [
+              {
+                "name": "targets",
+                "recordType": "tasks.transition",
+                "parent": "from-status",
+                "on": "work-item-status",
+                "measure": "list",
+                "field": "to-status",
+                "where": {
+                  "to-status.is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "cardTitle",
+                "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)"
+              },
+              {
+                "name": "who",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": {
+                  "@unassigned": {
+                    "fa": "بدون مسئول",
+                    "en": "Unassigned"
+                  }
+                }
+              },
+              {
+                "name": "late",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'"
+              },
+              {
+                "name": "lateWord",
+                "expression": "row.late == true ? '@overdue' : ''",
+                "texts": {
+                  "@overdue": {
+                    "fa": "عقب‌افتاده",
+                    "en": "Overdue"
+                  }
+                }
+              },
+              {
+                "name": "cardSubtitle",
+                "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + (row['due-date'] != null ? ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '') : '')"
+              },
+              {
+                "name": "badgeText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "canTransition",
+                "gate": "transition"
+              },
+              {
+                "name": "allowedTargets",
+                "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''"
+              }
+            ],
+            "as": {
+              "title": "cardTitle",
+              "subtitle": "cardSubtitle",
+              "badge": "badgeText",
+              "status": "work-item-status",
+              "allowed": "allowedTargets"
             }
           }
         }
@@ -300,12 +438,32 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "BoardGroups",
-            "args": {
-              "key": "param:key"
+            "recordType": "tasks.status",
+            "fields": [
+              "name",
+              "category",
+              "sort-order"
+            ],
+            "where": {
+              "work-space.key": "param:key",
+              "is-active": true
+            },
+            "sort": [
+              "sort-order"
+            ],
+            "computed": [
+              {
+                "name": "toneText",
+                "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'"
+              }
+            ],
+            "as": {
+              "value": "id",
+              "label": "name",
+              "tone": "toneText"
             }
           }
         }
@@ -322,12 +480,98 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "BoardHead",
-            "args": {
+            "recordType": "tasks.work-space",
+            "fields": [
+              "key",
+              "name",
+              "description"
+            ],
+            "where": {
               "key": "param:key"
+            },
+            "counts": [
+              {
+                "name": "sprintName",
+                "recordType": "tasks.sprint",
+                "parent": "work-space",
+                "measure": "latest",
+                "field": "name",
+                "where": {
+                  "status": "active"
+                }
+              },
+              {
+                "name": "sprintStart",
+                "recordType": "tasks.sprint",
+                "parent": "work-space",
+                "measure": "latest",
+                "field": "start-date",
+                "where": {
+                  "status": "active"
+                }
+              },
+              {
+                "name": "sprintEnd",
+                "recordType": "tasks.sprint",
+                "parent": "work-space",
+                "measure": "latest",
+                "field": "end-date",
+                "where": {
+                  "status": "active"
+                }
+              },
+              {
+                "name": "sprintGoal",
+                "recordType": "tasks.sprint",
+                "parent": "work-space",
+                "measure": "latest",
+                "field": "goal",
+                "where": {
+                  "status": "active"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "role",
+                "gate": "lead",
+                "texts": {
+                  "true": {
+                    "fa": "سرپرست",
+                    "en": "Lead"
+                  }
+                }
+              },
+              {
+                "name": "canCreate",
+                "gate": "createIn"
+              },
+              {
+                "name": "sprintLine",
+                "expression": "row.sprintName == null ? '@none' : row.sprintName + ' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '') + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+                "texts": {
+                  "@none": {
+                    "fa": "اسپرینت فعالی وجود ندارد: بورد همه‌ی وظایف فعال این فضا را نشان می‌دهد.",
+                    "en": "No active sprint: the board shows all active tasks of this space."
+                  }
+                }
+              },
+              {
+                "name": "hint",
+                "expression": "'@hint'",
+                "texts": {
+                  "@hint": {
+                    "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند.",
+                    "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted."
+                  }
+                }
+              }
+            ],
+            "as": {
+              "sprint": "sprintLine"
             }
           }
         }

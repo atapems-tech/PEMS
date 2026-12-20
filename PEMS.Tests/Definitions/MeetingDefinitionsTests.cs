@@ -102,7 +102,7 @@ public sealed class MeetingDefinitionsTests
             new MeetingAttendee { MeetingAttendeeId = 3, MeetingId = 1, Attended = true });
         ctx.SaveChanges();
 
-        var operations = new PEMS.Web.Functions.Work.MeetingInspectionFunctions(null!, null!, null!, ctx, null!);
+        var operations = new PEMS.Web.Functions.Work.MeetingInspectionFunctions(null!, null!, null!, ctx);
         var rows = (await operations.MeetingAttendeesAsync(1)).OrderBy(r => r.Id).ToList();
         Assert.Equal(["Sara Karimi", "Guest", "-"], rows.Select(r => r.Name));
         Assert.Equal([true, false, true], rows.Select(r => r.IsRequired));

@@ -776,13 +776,66 @@
       "key": "vdr-dashboard",
       "kind": "data-source",
       "parameters": {
-        "action": "VdrDashboard",
-        "args": {
-          "projectId": "param:projectId"
-        },
-        "model": "DocumentPage"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+              "notExists": {
+                "match": {
+                  "vdr-item": "id"
+                },
+                "model": "vdr.submission"
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "slaOverdue",
+            "where": {
+              "exists": {
+                "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], 10)) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], 15))",
+                "match": {
+                  "vdr-item": "id"
+                },
+                "model": "vdr.submission"
+              }
+            }
+          },
+          {
+            "field": "vendor",
+            "fn": "countDistinct",
+            "name": "vendorCount"
+          },
+          {
+            "expr": "1",
+            "fn": "expr",
+            "name": "id"
+          },
+          {
+            "expr": "if(measures.total == 0, 0, round(100 * (measures.total - measures.overdue) / measures.total, 0))",
+            "fn": "expr",
+            "name": "onTimePercent"
+          },
+          {
+            "expr": "min(10, measures.vendorCount)",
+            "fn": "expr",
+            "name": "vendorsAtRisk"
+          }
+        ],
+        "recordType": "vdr.item",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?"
+        }
       },
-      "provider": "operation",
+      "permission": "VDR.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1405,13 +1458,71 @@
       "key": "vdr-vendors-at-risk",
       "kind": "data-source",
       "parameters": {
-        "action": "VdrVendorsAtRisk",
-        "args": {
-          "projectId": "param:projectId"
+        "groupBy": "vendor",
+        "limit": 10,
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          },
+          {
+            "field": "vendor",
+            "label": "RiskLevel",
+            "name": "riskLevel"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+              "notExists": {
+                "match": {
+                  "vdr-item": "id"
+                },
+                "model": "vdr.submission"
+              }
+            }
+          },
+          {
+            "days": {
+              "from": "planned-first-issue-date",
+              "to": "first"
+            },
+            "fn": "avg",
+            "name": "delay"
+          },
+          {
+            "expr": "round(coalesce(measures.delay, 0), 1)",
+            "fn": "expr",
+            "name": "averageDelayDays"
+          }
+        ],
+        "recordType": "vdr.item",
+        "sort": [
+          "-overdue",
+          "vendorName"
+        ],
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?"
         },
-        "model": "DocumentPage"
+        "with": {
+          "first": {
+            "field": "vendor-issued-date",
+            "match": {
+              "vdr-item": "id"
+            },
+            "model": "vdr.submission",
+            "order": "revision-no",
+            "pick": "min"
+          }
+        }
       },
-      "provider": "operation",
+      "permission": "VDR.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },

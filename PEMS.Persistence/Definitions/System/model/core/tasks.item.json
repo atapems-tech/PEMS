@@ -57,7 +57,8 @@
           "created-at": "CreatedDate",
           "created-by": "CreatedBy",
           "updated-at": "ModifiedDate",
-          "updated-by": "ModifiedBy"
+          "updated-by": "ModifiedBy",
+          "row-version": "RowVersion"
         },
         "write": true
       }

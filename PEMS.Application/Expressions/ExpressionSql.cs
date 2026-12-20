@@ -75,6 +75,20 @@ public static partial class ExpressionCompiler
                 case "month": return V($"MONTH({Value(a[0])})");
                 case "day": return V($"DAY({Value(a[0])})");
                 case "addDays": return V($"DATEADD(day, {Value(a[1])}, {Value(a[0])})");
+                case "addWorkingDays":   // SCRUM-1250 (wave 2c): the C# form in T-SQL; the day off is a fixed day name (Monday = 0 counting from 1900-01-01), six working days per week
+                {
+                    var off = 4;
+                    if (c.Args.Count > 2)
+                    {
+                        if (c.Args[2] is not Literal { Value: string day } || day.Any(char.IsDigit) || !Enum.TryParse<DayOfWeek>(day, true, out var dow) || !Enum.IsDefined(dow)) throw No("A day off that is not a fixed day name");
+                        off = ((int)dow + 6) % 7;
+                    }
+                    var date = Value(a[0]); var count = $"CAST({Value(a[1])} AS int)";
+                    var gap = $"(({off} - (DATEDIFF(day, '19000101', {date}) % 7) + 7) % 7)";
+                    var next = $"(CASE WHEN {gap} = 0 THEN 7 ELSE {gap} END)";
+                    var rest = $"((({count} - 1) % 6) + 1)";   // 1 to 6: the n-th working day is in the week of the (n-1)/6 full weeks plus this many working days
+                    return V($"(CASE WHEN {count} < 0 THEN NULL WHEN {count} = 0 THEN {date} ELSE DATEADD(day, 7 * (({count} - 1) / 6) + (CASE WHEN {rest} < {next} THEN {rest} ELSE {rest} + 1 END), {date}) END)");
+                }
                 case "coalesce": return V($"COALESCE({string.Join(", ", a.Select(Value))})");
                 case "if": return V($"(CASE WHEN {Cond(a[0])} THEN {Value(a[1])} ELSE {Value(a[2])} END)");
             }

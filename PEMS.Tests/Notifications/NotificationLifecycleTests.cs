@@ -13,7 +13,6 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Tasks;
 using PEMS.Web.Hubs;
 using PEMS.Web.Functions.Correspondence;
 
@@ -235,20 +234,6 @@ public class NotificationLifecycleTests
 
         Assert.True((await svc.GetForUserAsync(1)).Single().IsRead);   // هنوز در صندوق فعال
         Assert.Equal(1, await svc.GetUnreadCountAsync(2));
-    }
-
-    [Fact]
-    public async Task TaskCreate_ProducesNotificationForAssignee()
-    {
-        var (svc, ctx, bc) = Create(nameof(TaskCreate_ProducesNotificationForAssignee));
-        ctx.Users.Add(new ApplicationUser { Id = 11, UserName = "u11", EmployeeId = 100 });
-        await ctx.SaveChangesAsync();
-
-        await new TaskService(ctx, svc).CreateAsync("do it", null, 100, null, "Normal", null, null, null, null);
-
-        Assert.Single(bc.Sent);
-        Assert.Equal(11, bc.Sent[0].UserId);
-        Assert.Equal("TaskItem", bc.Sent[0].N.RelatedType);
     }
 
     [Fact]

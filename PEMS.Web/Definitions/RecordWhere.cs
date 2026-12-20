@@ -32,6 +32,13 @@ public static class RecordWhere
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
 
+    /// <summary>SCRUM-1250 (wave 2c): whether the expression has a database form (every column answers; the names are the member's, so only the shape is tested here).</summary>
+    private static bool CanTranslate(CompiledExpression compiled)
+    {
+        try { compiled.ToSql(_ => ("c", false), DateTime.Now); return true; }
+        catch (ExpressionException) { return false; }
+    }
+
     /// <summary>The column names an <see cref="ExprKey"/> expression reads, or null when it does not compile or has no SQL form.</summary>
     public static IReadOnlyList<string>? ExprNames(string? source)
     {
@@ -41,6 +48,41 @@ public static class RecordWhere
         catch (ExpressionException) { return null; }
     }
     public const int MaxOr = 10;
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2c, Tasks): <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
+    /// field is chosen by the request's parameter (read as <c>param:</c> is): a value of <c>map</c> gives the condition it names (a plain value, an operator form, a user word such as
+    /// <c>$userEmployee</c>); another value gives <c>other</c> (default: equals that value); no value gives <c>missing</c> (default: no condition). Only at the top level of a where.
+    /// </summary>
+    public const string ByParam = "byParam";
+
+    private static readonly HashSet<string> ByParamKeys = new(StringComparer.Ordinal) { ByParam, "map", "other", "missing" };
+
+    /// <summary>The shape of a <see cref="ByParam"/> entry: the parameter's name, a map of 1 to 20 conditions and the optional <c>other</c> and <c>missing</c> conditions.</summary>
+    public static bool ByParamShape(JsonObject by)
+    {
+        bool Condition(JsonNode? c) => c is JsonValue || c is JsonObject && IsWhere(new JsonObject { ["f"] = c.DeepClone() }, requireEntry: true);
+        return by.All(p => ByParamKeys.Contains(p.Key)) && EntityJson.Str(by[ByParam]) is { } name && RecordLookups.Label.IsMatch(name)
+            && (by["map"] is null || by["map"] is JsonObject { Count: >= 1 and <= 20 } map && map.All(m => Condition(m.Value)))
+            && (by["other"] is null || Condition(by["other"])) && (by["missing"] is null || Condition(by["missing"]));
+    }
+
+    /// <summary>The where with each <see cref="ByParam"/> entry replaced by the condition its parameter chooses (see <see cref="ByParam"/>); the where itself when it has none.</summary>
+    public static JsonObject? ExpandByParam(JsonObject? where, Func<string, string?>? parameter)
+    {
+        if (where is null || !where.Any(w => w.Value is JsonObject o && o.ContainsKey(ByParam))) return where;
+        var expanded = new JsonObject();
+        foreach (var (name, value) in where)
+        {
+            if (value is not JsonObject by || !by.ContainsKey(ByParam)) { expanded[name] = value?.DeepClone(); continue; }
+            var text = parameter?.Invoke(EntityJson.Str(by[ByParam]) ?? "")?.Trim();
+            JsonNode? chosen = string.IsNullOrEmpty(text) ? by["missing"]?.DeepClone()
+                : by["map"] is JsonObject map && map[text] is { } mapped ? mapped.DeepClone()
+                : by["other"]?.DeepClone() ?? new JsonObject { ["eq"] = text };
+            if (chosen is not null) expanded[name] = chosen;
+        }
+        return expanded;
+    }
 
     private static IModel? _model;
     private static readonly ConcurrentDictionary<string, AdoptedTable?> Entities = new(StringComparer.Ordinal);
@@ -95,7 +137,8 @@ public static class RecordWhere
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
-                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or "expr" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled))) return false;   // SCRUM-1250 (wave 2c)
                 if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2, Tasks)
                 if (new[] { "user", "userId", "employee" }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee" }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !(p.Value is null || Plain(p.Value))))) return false;
@@ -104,6 +147,7 @@ public static class RecordWhere
             var path = name.Split('.');
             if (path.Length > 2 || path.Any(part => !RecordSql.IsName(part))) return false;
             if (value is null || Plain(value)) continue;
+            if (value is JsonObject byEntry && byEntry.ContainsKey(ByParam)) { if (inOr || !ByParamShape(byEntry)) return false; continue; }   // SCRUM-1250 (wave 2c, Tasks)
             if (value is not JsonObject ops || ops.Count == 0) return false;
             foreach (var (op, operand) in ops)
             {
@@ -128,6 +172,7 @@ public static class RecordWhere
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
+        where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c, Tasks)
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");
@@ -263,28 +308,39 @@ public static class RecordWhere
             var adopted = ModelAdoptions.TableOf(modelKey);
             memberColumn = n => !Slug.IsValid(n) ? null : adopted is not null ? adopted.Columns.GetValueOrDefault(n!) : ModelSql.Name(n!);
         }
+        // SCRUM-1250 (wave 2c, Tasks): a stored column that is an expression (an adopted status stored under another name) is read as it is, not as a column of the member table
+        static string Member(string column) => column.StartsWith('(') ? column : "w_m." + column;
         var conditions = new List<string>();
         foreach (var (member, own) in match)
         {
             if (memberColumn(member) is not { } memberCol || EntityJson.Str(own) is not { } ownName || RecordFields.Of(type, ownName) is null) return "1 = 0";
             var ownColumn = RecordSql.Column(type, ownName);
-            conditions.Add($"w_m.{memberCol} = {(ownColumn.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{ownColumn}");
+            conditions.Add($"{Member(memberCol)} = {(ownColumn.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{ownColumn}");
         }
         if (userKey is not null)
         {
             if (memberColumn(EntityJson.Str(exists[userKey])) is not { } userCol) return "1 = 0";
             conditions.Add(userKey switch
             {
-                "userId" => $"w_m.{userCol} IN (SELECT w_u.[Id] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)})",
-                "employee" => $"w_m.{userCol} IN (SELECT w_u.[EmployeeId] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)} AND w_u.[EmployeeId] IS NOT NULL)",
-                _ => $"w_m.{userCol} = {param(userName)}",
+                "userId" => $"{Member(userCol)} IN (SELECT w_u.[Id] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)})",
+                "employee" => $"{Member(userCol)} IN (SELECT w_u.[EmployeeId] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = {param(userName)} AND w_u.[EmployeeId] IS NOT NULL)",
+                _ => $"{Member(userCol)} = {param(userName)}",
             });
         }
         foreach (var (member, value) in exists["where"] as JsonObject ?? [])
         {
             if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return "1 = 0";
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
-            conditions.Add(plain is null ? $"w_m.{whereCol} IS NULL" : $"w_m.{whereCol} = {param(plain)}");
+            conditions.Add(plain is null ? $"{Member(whereCol)} IS NULL" : $"{Member(whereCol)} = {param(plain)}");
+        }
+        // SCRUM-1250 (wave 2c): "expr": a condition over the member row in the expression language (the subset of ExprKey, columns of the member), e.g. a due date of the member row that has passed
+        if (EntityJson.Str(exists["expr"]) is { } memberExpr)
+        {
+            if (!ExpressionCompiler.TryCompile(memberExpr, out var compiled, out _, ["row"])) return "1 = 0";
+            string sql;
+            try { (sql, _) = compiled.ToSql(n => memberColumn(n) is { } c ? ($"w_m.{c}", false) : null, DateTime.Now); }
+            catch (ExpressionException) { return "1 = 0"; }
+            conditions.Add("(" + sql + ")");
         }
         // SCRUM-1250 (wave 2, Tasks): "activeEmployee": true, as in a row access rule: only while the user's employee is active
         if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));

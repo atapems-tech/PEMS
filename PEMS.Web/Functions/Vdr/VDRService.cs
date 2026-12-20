@@ -51,64 +51,6 @@ public class VDRService : IVDRService
     // LeadReviewAsync/ReturnToVendorAsync) که از موتور عمومی IWorkflowRuntime عبور می‌کند.
     // ==============================================================================
 
-    public async Task<VDRDashboardDto> GetDashboardAsync(int? projectId = null)
-    {
-        var query = _context.VDRItems
-            .Include(x => x.Vendor)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.Attachment)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.CommentSheetAttachment)
-            .Include(x => x.Submissions)
-                .ThenInclude(x => x.ReplySheetAttachment)
-            .Where(x => x.IsActive)
-            .AsQueryable();
-
-        if (projectId.HasValue)
-            query = query.Where(x => x.ProjectId == projectId.Value);
-
-        var items = await query.ToListAsync();
-
-        var dashboard = new VDRDashboardDto
-        {
-            TotalItems = items.Count,
-            OverdueItems = items.Count(IsOverdue),
-            SlaOverdueItems = items.Count(x => x.Submissions.Any(s => s.IsContractorCommentOverdue || s.IsVendorReturnOverdue)),
-        };
-
-        dashboard.OnTimePercentage = dashboard.TotalItems == 0
-            ? 0
-            : Math.Round(100.0 * items.Count(x => !IsOverdue(x)) / dashboard.TotalItems, 1);
-
-        dashboard.TopDelayedVendors = items
-            .GroupBy(x => x.Vendor?.Name ?? "Unknown")
-            .Select(g =>
-            {
-                var delays = new List<double>();
-
-                foreach (var x in g.Where(x => x.PlannedFirstIssueDate.HasValue))
-                {
-                    var firstSubmission = x.Submissions.OrderBy(s => s.RevisionNo).FirstOrDefault();
-
-                    if (firstSubmission?.VendorActualIssuedDate != null)
-                        delays.Add((firstSubmission.VendorActualIssuedDate.Value - x.PlannedFirstIssueDate!.Value).TotalDays);
-                }
-
-                return new VendorDelayDto
-                {
-                    VendorName = g.Key,
-                    OverdueCount = g.Count(IsOverdue),
-                    AverageDelayDays = delays.Any() ? Math.Round(delays.Average(), 1) : 0,
-                    RiskLevel = g.First().Vendor?.RiskLevel ?? "Unknown"
-                };
-            })
-            .OrderByDescending(x => x.OverdueCount)
-            .Take(10)
-            .ToList();
-
-        return dashboard;
-    }
-
     // =========================
     // Helpers
     // =========================

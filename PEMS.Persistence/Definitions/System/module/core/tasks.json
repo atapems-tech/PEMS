@@ -498,15 +498,28 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "AssigneeOptionsByKey",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "key": "param:key"
-            }
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ],
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "بدون مسئول",
+                  "en": "Unassigned"
+                }
+              }
+            ]
           }
         }
       },
@@ -522,15 +535,28 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "permission": "Task.Create",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "AssigneeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ],
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "بدون مسئول",
+                  "en": "Unassigned"
+                }
+              }
+            ]
           }
         }
       },
@@ -546,15 +572,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "transition-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TaskTransitionOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
+            "recordType": "tasks.item"
           }
         }
       },
@@ -570,14 +591,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "StatusOptionsByKey",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "key": "param:key"
+            "recordType": "tasks.status",
+            "value": "id",
+            "label": "{name}",
+            "order": "sort-order",
+            "where": {
+              "work-space.key": "param:key",
+              "is-active": true
             }
           }
         }
@@ -594,14 +617,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "Task.Create",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "TypeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.type",
+            "value": "id",
+            "label": "{name}",
+            "order": "sort-order",
+            "where": {
+              "work-space": "param:id",
+              "is-active": true
             }
           }
         }

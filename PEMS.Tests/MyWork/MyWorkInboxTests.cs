@@ -422,14 +422,4 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
         public Task ResolveRelatedAsync(int? userId, string relatedType, int relatedId) => throw new NotSupportedException();
     }
 
-    private sealed class FakeTasks : ITaskService
-    {
-        public int? AskedFor;
-        public Task<int> GetOpenActionItemCountAsync(int applicationUserId) { AskedFor = applicationUserId; return Task.FromResult(2); }
-        public Task<int> CreateAsync(string title, string? description, int? assignedToEmployeeId, DateTime? dueDate, string priority, string? relatedType, int? relatedId, int? assignedByApplicationUserId, string? assignedByName) => throw new NotSupportedException();
-        public Task<PagedResult<TaskItemDto>> GetMyActionItemsAsync(int applicationUserId, bool openOnly = true, int page = 1, int pageSize = 50) => throw new NotSupportedException();
-        public Task<PagedResult<TaskItemDto>> GetAssignedByMeAsync(int applicationUserId, bool openOnly = true, int page = 1, int pageSize = 50) => throw new NotSupportedException();
-        public Task<List<TaskItemDto>> GetForRelatedAsync(string relatedType, int relatedId) => throw new NotSupportedException();
-    }
-
 }

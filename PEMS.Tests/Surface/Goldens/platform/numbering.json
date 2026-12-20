@@ -32,39 +32,230 @@
       "redirect": "/p/numbering"
     },
     "/a/numbering-vdr-official": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "numbering-vdr-official",
       "kind": "action",
       "parameters": {
-        "action": "GenerateContractorNumber",
-        "args": {
-          "materialCode": "field:materialCode",
-          "plantCode": "field:plantCode",
-          "unitCode": "field:unitCode",
-          "vdrItemId": "field:id",
-          "vendorCode": "field:vendorCode"
-        },
-        "model": "Numbering"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "vdr.item"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Vendor",
+              "map": {
+                "vendorCode": "VendorCode"
+              },
+              "permission": "VDR.Edit"
+            },
+            "values": {
+              "id": "step:item.vendor",
+              "vendorCode": "field:vendorCode"
+            },
+            "when": "!isEmpty(values.vendorCode) && !isEmpty(steps.item.vendor)"
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Project",
+              "map": {
+                "plantCode": "PlantCode"
+              },
+              "permission": "VDR.Edit"
+            },
+            "values": {
+              "id": "step:item.project",
+              "plantCode": "field:plantCode"
+            },
+            "when": "!isEmpty(values.plantCode) && !isEmpty(steps.item.project)"
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Project",
+              "map": {
+                "unitCode": "UnitCode"
+              },
+              "permission": "VDR.Edit"
+            },
+            "values": {
+              "id": "step:item.project",
+              "unitCode": "field:unitCode"
+            },
+            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "materialCode": "material-code"
+              },
+              "recordType": "vdr.item"
+            },
+            "values": {
+              "id": "field:id",
+              "materialCode": "field:materialCode"
+            },
+            "when": "!isEmpty(values.materialCode)"
+          },
+          {
+            "as": "number",
+            "handler": "record.number",
+            "parameters": {
+              "gate": "edit",
+              "into": [
+                "document-number",
+                "document-no"
+              ],
+              "pattern": "{field:project.PlantCode}-{field:project.UnitCode}-{field:vendor.VendorCode}-{code:discipline:discipline.Code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
+              "recordType": "vdr.item",
+              "require": {
+                "material-code": {
+                  "en": "The material code (MaterialCode) is not recorded for this document.",
+                  "fa": "کد متریال (MaterialCode) برای این مدرک ثبت نشده."
+                },
+                "mr": {
+                  "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
+                },
+                "project.PlantCode": {
+                  "en": "The project of this document has no plant code (PlantCode).",
+                  "fa": "پروژه‌ی این مدرک کد پلنت (PlantCode) ندارد."
+                },
+                "project.UnitCode": {
+                  "en": "The project of this document has no unit code (UnitCode).",
+                  "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
+                },
+                "vendor.VendorCode": {
+                  "en": "The vendor of this document has no vendor code (VendorCode).",
+                  "fa": "فروشنده‌ی این مدرک کد فروشنده (VendorCode) ندارد."
+                }
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
-      "redirect": "/p/numbering-vdr"
+      "redirect": "/p/numbering-vdr",
+      "success": {
+        "en": "The official document number was created.",
+        "fa": "شماره‌ی رسمی مدرک ساخته شد."
+      }
     },
     "/a/numbering-vdr-vendor": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "numbering-vdr-vendor",
       "kind": "action",
       "parameters": {
-        "action": "GenerateVendorNumber",
-        "args": {
-          "jobNumber": "field:jobNumber",
-          "typologyCode": "field:typologyCode",
-          "unitCode": "field:unitCode",
-          "vdrItemId": "field:id"
-        },
-        "model": "Numbering"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "vdr.item"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Project",
+              "map": {
+                "jobNumber": "JobNumber"
+              },
+              "permission": "VDR.Edit"
+            },
+            "values": {
+              "id": "step:item.project",
+              "jobNumber": "field:jobNumber"
+            },
+            "when": "!isEmpty(values.jobNumber) && !isEmpty(steps.item.project)"
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Project",
+              "map": {
+                "unitCode": "UnitCode"
+              },
+              "permission": "VDR.Edit"
+            },
+            "values": {
+              "id": "step:item.project",
+              "unitCode": "field:unitCode"
+            },
+            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "typologyCode": "typology-code"
+              },
+              "recordType": "vdr.item"
+            },
+            "values": {
+              "id": "field:id",
+              "typologyCode": "field:typologyCode"
+            },
+            "when": "!isEmpty(values.typologyCode)"
+          },
+          {
+            "as": "number",
+            "handler": "record.number",
+            "parameters": {
+              "gate": "edit",
+              "into": [
+                "vendor-format-number"
+              ],
+              "pattern": "{field:project.JobNumber}-{code:discipline:discipline.Code|discipline-code}-VD-{code:typology:typology-code}-{field:project.UnitCode}-{tail:mr.MRNumber:4:digits}-{tail:equipment.TagNumber:6:upper}-{counter:VdrVendorDocument:VDRItem:{id}:3}",
+              "recordType": "vdr.item",
+              "require": {
+                "mr": {
+                  "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
+                },
+                "project.JobNumber": {
+                  "en": "The project of this document has no job number (JobNumber).",
+                  "fa": "پروژه‌ی این مدرک شماره‌ی کار (JobNumber) ندارد."
+                },
+                "project.UnitCode": {
+                  "en": "The project of this document has no unit code (UnitCode).",
+                  "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
+                },
+                "typology-code": {
+                  "en": "The vendor document typology code (TypologyCode - Appendix 3) is not recorded for this document.",
+                  "fa": "کد تایپولوژی مدرک فروشنده (TypologyCode - Appendix 3) برای این مدرک ثبت نشده."
+                }
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
-      "redirect": "/p/numbering-vdr"
+      "redirect": "/p/numbering-vdr",
+      "success": {
+        "en": "The vendor-format number was created.",
+        "fa": "شماره‌ی فرمت Vendor ساخته شد."
+      }
     },
     "/d/numbering-preview-rows": {
       "key": "numbering-preview-rows",

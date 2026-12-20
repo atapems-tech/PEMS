@@ -581,8 +581,7 @@ public class DynamicSidebarTests
         mw.On["GetSummaryAsync"] = _ => Task.FromResult(new MyApprovalsSummaryDto { Total = 7, Overdue = 2, ByModule = new Dictionary<string, int> { ["PartCatalogue"] = 3 } });
         var (notifications, ns) = Stub<INotificationService>.New();
         ns.On["GetUnreadCountAsync"] = _ => Task.FromResult(4);
-        var (tasks, ts) = Stub<ITaskService>.New();
-        ts.On["GetOpenActionItemCountAsync"] = _ => Task.FromResult(5);
+        var tasks = new FakeReads(5);
         var (counts, cs) = Stub<INavigationCountService>.New();
         cs.On["CountOpenWorkOrdersAsync"] = _ => Task.FromResult(11);
         cs.On["CountStoreRequisitionsAwaitingApprovalAsync"] = _ => Task.FromResult(9);
@@ -614,7 +613,7 @@ public class DynamicSidebarTests
         var (myWork, _) = Stub<IMyWorkService>.New();        // هر فراخوانی = خطا؛ نباید صدا زده شود
         var (notifications, ns) = Stub<INotificationService>.New();
         ns.On["GetUnreadCountAsync"] = _ => Task.FromResult(1);
-        var (tasks, _) = Stub<ITaskService>.New();
+        var tasks = new FakeReads(0);
         var (counts, _) = Stub<INavigationCountService>.New();
         var svc = new NavigationBadgeService(myWork, notifications, tasks, counts, new FakePermissionService());
 
@@ -627,6 +626,14 @@ public class DynamicSidebarTests
     // ==============================================================================
     // کنترلر مدیریت
     // ==============================================================================
+
+    private sealed class FakeReads(int open) : PEMS.Web.Definitions.IDefinedReads
+    {
+        public Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(string key, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<List<T>> RowsAsync<T>(string key, object? filters = null, int take = 200, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<int> CountAsync(string key, CancellationToken ct = default) => Task.FromResult(open);
+        public Task<string?> RunAsync(string key, object values, CancellationToken ct = default) => Task.FromResult<string?>(null);
+    }
 
     private sealed class Descriptors : IActionDescriptorCollectionProvider
     {
