@@ -96,50 +96,16 @@
       "gates": {
         "add": {
           "permission": "Task.Edit",
-          "values": {
-            "$or": [
-              {
-                "exists": {
-                  "model": "tasks.item",
-                  "match": {
-                    "id": "source"
-                  },
-                  "employee": "assigned-to",
-                  "where": {
-                    "is-active": true
-                  }
-                }
-              },
-              {
-                "exists": {
-                  "model": "tasks.item",
-                  "match": {
-                    "id": "source"
-                  },
-                  "employee": "reporter",
-                  "where": {
-                    "is-active": true
-                  }
-                }
-              },
-              {
-                "exists": {
-                  "model": "tasks.item",
-                  "match": {
-                    "id": "source"
-                  },
-                  "userId": "assigned-by-user",
-                  "where": {
-                    "is-active": true
-                  }
-                }
-              }
-            ]
-          },
           "message": {
             "fa": "شما مجاز به انجام این کار نیستید.",
             "en": "You are not allowed to do this."
-          }
+          },
+          "anyOf": [
+            {
+              "on": "source",
+              "gate": "edit"
+            }
+          ]
         },
         "remove": {
           "anyOf": [

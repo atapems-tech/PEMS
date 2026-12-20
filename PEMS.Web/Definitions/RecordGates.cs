@@ -109,7 +109,7 @@ public static class RecordGates
                 if (values is not JsonObject v || !ValuesShape(v)) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values."));
                 else if (WithoutBlank(v) is { } checkedShape) RecordRowAccess.ValidateWhere(checkedShape, type, $"{at}/values", errors);
                 if (values is JsonObject vb) foreach (var blankName in BlankNames(vb).Where(n => RecordFields.Of(type, n) is null)) errors.Add(new($"{at}/values", "unknown-field", "Def_Err_UnknownField", $"blank '{blankName}' is not a field of the model."));
-                if (o["where"] is not null || o["any"] is not null || o["anyOf"] is not null) errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where, any or anyOf (there is no row yet)."));
+                if (o["where"] is not null || o["any"] is not null || o["anyOf"] is JsonArray anyEntries && anyEntries.Any(a => a is not JsonObject)) errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where or any (there is no row yet), and its anyOf entries are { on, gate } only."));
             }
         }
     }
@@ -179,13 +179,23 @@ public static class RecordGates
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
         // SCRUM-1250 (wave 2, Vdr): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
-        if (gate.Values is not { } shape) return "1 = 0";
+        if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";
+        string OnPosted(GateRef r)   // SCRUM-1250 (wave 2d): { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model
+        {
+            if (r.On is null || type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
+            var posted = values.GetValueOrDefault(r.On);
+            if (posted is null or "") return "1 = 0";
+            return $"{param(posted)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {Sql(target, r.Gate, userName, param, 1)})";
+        }
         string Of(JsonObject v)
             => v[Blank] is JsonValue blank ? (values.GetValueOrDefault(EntityJson.Str(blank) ?? "") is null or "" ? "1 = 1" : "1 = 0")
             : v[RecordRowAccess.Exists] is JsonObject exists
                 ? RecordRowAccess.ExistsCondition(type, exists, userName, param, own => values.GetValueOrDefault(own) is { } value and not "" ? param(value) : null)
                 : v[RecordRowAccess.Or] is JsonArray { Count: > 0 } branches ? "(" + string.Join(" OR ", branches.OfType<JsonObject>().Select(Of)) + ")" : "1 = 0";
-        return Of(shape);
+        var parts = new List<string>();
+        if (gate.Values is { } shape) parts.Add(Of(shape));
+        if (gate.AnyOf.Count > 0) parts.Add("(" + string.Join(" OR ", gate.AnyOf.Select(OnPosted)) + ")");
+        return string.Join(" AND ", parts);
     }
 
     /// <summary>The refusal text of a gate: its <c>message</c>, else the engine's "You may not do this.".</summary>
