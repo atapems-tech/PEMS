@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 // the definition, SCRUM-591) are checked on every call.
 
 /// <summary>The access check of a record type: its permissions and roles, and the grants kept for it.</summary>
-internal static class RecordAccess
+public static class RecordAccess
 {
     public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, t.ReadPermission, roles, ct);
