@@ -262,10 +262,10 @@ public sealed class FileActionsTests
     }
 
     [Fact]
-    public async Task An_excel_export_is_a_workbook_with_bold_headers_and_text_cells_and_the_row_limit_applies()
+    public async Task An_excel_export_is_a_workbook_with_bold_headers_and_text_cells()
     {
         var json = ExportJson.Replace("\"csv\"", "\"xlsx\"").Replace("\"fileName\": \"stock\",", "\"fileName\": \"stock\", \"maxRows\": 7,");
-        var outcome = await new FileExportAction(Scopes(rows: new Rows(100))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
+        var outcome = await new FileExportAction(Scopes(rows: new Rows(7))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
         Assert.True(outcome.Ok);
         Assert.EndsWith(".xlsx", outcome.File!.FileName);
         using var workbook = new XLWorkbook(new MemoryStream(outcome.File.Bytes));
@@ -273,6 +273,17 @@ public sealed class FileActionsTests
         Assert.Equal(("Name", "Qty", true), (sheet.Cell(1, 1).GetString(), sheet.Cell(1, 2).GetString(), sheet.Cell(1, 1).Style.Font.Bold));
         Assert.Equal(8, sheet.LastRowUsed()!.RowNumber());                                // header + 7 rows
         Assert.Equal("Row 3, \"quoted\"", sheet.Cell(5, 1).GetString());
+    }
+
+    [Fact]
+    public async Task A_filter_that_matches_more_rows_than_maxRows_is_refused_with_the_count_never_cut_silently()
+    {
+        var json = ExportJson.Replace("\"fileName\": \"stock\",", "\"fileName\": \"stock\", \"maxRows\": 7,");
+        var outcome = await new FileExportAction(Scopes(rows: new Rows(100))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
+        Assert.False(outcome.Ok);
+        Assert.Null(outcome.File);
+        Assert.Equal("Export limited to 7 rows; the current filter matches 100. Narrow the filter and try again.", outcome.Message!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("100", outcome.Message!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
     }
 
     [Fact]

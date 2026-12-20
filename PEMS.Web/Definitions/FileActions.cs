@@ -423,6 +423,11 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
                 case DataStatus.Forbidden: return ActionOutcome.Refused(Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
                 case DataStatus.Invalid: return ActionOutcome.Refused(TranslatableText.Literal(result.Error ?? "The request is not valid."));
             }
+            // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
+            if (result.Total > maxRows)
+                return ActionOutcome.Refused(TranslatableText.Of(
+                    ("en", $"Export limited to {maxRows.ToString("N0", CultureInfo.InvariantCulture)} rows; the current filter matches {result.Total.ToString("N0", CultureInfo.InvariantCulture)}. Narrow the filter and try again."),
+                    ("fa", $"خروجی حداکثر {maxRows.ToString("N0", CultureInfo.InvariantCulture)} ردیف است؛ فیلتر فعلی {result.Total.ToString("N0", CultureInfo.InvariantCulture)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")));
             foreach (var item in result.Items ?? [])
             {
                 var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];

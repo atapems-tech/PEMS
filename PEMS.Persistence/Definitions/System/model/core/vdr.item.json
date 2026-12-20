@@ -147,7 +147,11 @@
           "fa": "کد دیسیپلین",
           "en": "Discipline code"
         },
-        "maxLength": 50
+        "maxLength": 50,
+        "normalize": [
+          "trim",
+          "upper"
+        ]
       },
       {
         "slug": "multi-discipline",
