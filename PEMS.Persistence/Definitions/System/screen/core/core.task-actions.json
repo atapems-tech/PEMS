@@ -335,16 +335,106 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
           "parameters": {
-            "function": "tasks.create-task",
-            "args": {
-              "title": "field:title",
-              "description": "field:description",
-              "assignedToEmployeeId": "field:assignedToEmployeeId",
-              "dueDate": "field:dueDate",
-              "priority": "field:priority"
-            }
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "gate": "create-personal",
+                  "map": {
+                    "title": "title",
+                    "description": "description",
+                    "assignedToEmployeeId": "assigned-to",
+                    "dueDate": "due-date",
+                    "priority": "priority"
+                  },
+                  "defaults": {
+                    "reporter": "$employee",
+                    "assigned-by-user": "$userId",
+                    "assigned-by-name": "$user"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.title))",
+                      "message": {
+                        "fa": "عنوان الزامی است.",
+                        "en": "Title is required."
+                      }
+                    }
+                  ],
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "assigned-to"
+                        }
+                      ],
+                      "exceptActor": true,
+                      "when": "values['assigned-to'] != null",
+                      "title": {
+                        "fa": "وظیفه‌ی جدید به شما محول شد",
+                        "en": "A task was assigned to you"
+                      },
+                      "text": {
+                        "fa": "{title}",
+                        "en": "{title}"
+                      },
+                      "link": "/Task/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              },
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.watcher",
+                  "gate": "watch",
+                  "key": [
+                    "item",
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "itemId": "item",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "itemId": "step:item.id",
+                  "id": "literal:",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "tasks.watcher",
+                  "gate": "watch",
+                  "key": [
+                    "item",
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "itemId": "item",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "itemId": "step:item.id",
+                  "id": "literal:",
+                  "employeeId": "field:assignedToEmployeeId"
+                },
+                "when": "not isEmpty(values.assignedToEmployeeId)"
+              }
+            ]
           },
           "success": {
             "en": "The task was created.",

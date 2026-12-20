@@ -21636,6 +21636,7 @@
               "en": "The score is higher than the maximum score of this criterion.",
               "fa": "امتیاز از سقف امتیاز این معیار بیشتر است."
             },
+            "missing": false,
             "when": "values.score != null && lookups.criterion.maxScore != null && values.score > lookups.criterion.maxScore"
           }
         ],

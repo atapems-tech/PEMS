@@ -1,18 +1,84 @@
 {
   "addresses": {
     "/a/tm-add-link": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-add-link",
       "kind": "action",
       "parameters": {
-        "action": "AddLink",
-        "args": {
-          "id": "field:id",
-          "linkType": "field:linkType",
-          "target": "field:target"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "tasks.item"
+            }
+          },
+          {
+            "as": "other",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "item-key": "target"
+              },
+              "missing": {
+                "en": "Target task not found.",
+                "fa": "وظیفه‌ی مقصد یافت نشد."
+              },
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Invalid link type.",
+                    "fa": "نوع پیوند نامعتبر است."
+                  },
+                  "when": "values.linkType != 'Blocks' and values.linkType != 'RelatesTo' and values.linkType != 'Duplicates'"
+                },
+                {
+                  "message": {
+                    "en": "A task cannot link to itself.",
+                    "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد."
+                  },
+                  "when": "values.sourceId == values.targetId"
+                }
+              ],
+              "gate": "add",
+              "map": {
+                "linkType": "link-type",
+                "sourceId": "source",
+                "targetId": "target"
+              },
+              "recordType": "tasks.link",
+              "unique": [
+                {
+                  "fields": [
+                    "source",
+                    "link-type",
+                    "target"
+                  ],
+                  "message": {
+                    "en": "This link already exists.",
+                    "fa": "این پیوند از قبل وجود دارد."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "literal:",
+              "linkType": "field:linkType",
+              "sourceId": "field:id",
+              "targetId": "step:other.id"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -181,18 +247,49 @@
       }
     },
     "/a/tm-all-bulk-archive": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-all-bulk-archive",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:archive",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:archive",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-all-work?spaceKey={spaceKey}",
       "success": {
@@ -201,18 +298,49 @@
       }
     },
     "/a/tm-all-bulk-assign": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-all-bulk-assign",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:assign",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:assign",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-all-work?spaceKey={spaceKey}",
       "success": {
@@ -221,18 +349,49 @@
       }
     },
     "/a/tm-all-bulk-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-all-bulk-sprint",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:sprint",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:sprint",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-all-work?spaceKey={spaceKey}",
       "success": {
@@ -241,18 +400,49 @@
       }
     },
     "/a/tm-all-bulk-status": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-all-bulk-status",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:status",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:status",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-all-work?spaceKey={spaceKey}",
       "success": {
@@ -261,17 +451,23 @@
       }
     },
     "/a/tm-archive": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-archive",
       "kind": "action",
       "parameters": {
-        "action": "Archive",
-        "args": {
-          "archived": "field:archived",
-          "id": "field:id"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.toggle",
+            "parameters": {
+              "gate": "archive",
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -280,18 +476,76 @@
       }
     },
     "/a/tm-assign": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-assign",
       "kind": "action",
       "parameters": {
-        "action": "Assign",
-        "args": {
-          "assigneeEmployeeId": "field:assigneeEmployeeId",
-          "id": "field:id",
-          "rowVersion": "field:rowVersion"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.update",
+            "parameters": {
+              "after": [
+                {
+                  "exceptActor": true,
+                  "kind": "notify",
+                  "link": "/Task/Details/{id}",
+                  "text": {
+                    "en": "{title}",
+                    "fa": "{title}"
+                  },
+                  "title": {
+                    "en": "A task was assigned to you",
+                    "fa": "وظیفه‌ای به شما محول شد"
+                  },
+                  "to": [
+                    {
+                      "employee": "assigned-to"
+                    }
+                  ],
+                  "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']"
+                }
+              ],
+              "gate": "assign",
+              "map": {
+                "assigneeEmployeeId": "assigned-to"
+              },
+              "recordType": "tasks.item",
+              "stale": {
+                "en": "Someone else changed this task. Reload and try again.",
+                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
+              },
+              "version": "rowVersion"
+            },
+            "values": {
+              "assigneeEmployeeId": "field:assigneeEmployeeId",
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "field:assigneeEmployeeId",
+              "id": "literal:",
+              "itemId": "field:id"
+            },
+            "when": "not isEmpty(values.assigneeEmployeeId)"
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -300,18 +554,36 @@
       }
     },
     "/a/tm-bulk": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.bulk",
       "key": "tm-bulk",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "field:bulkAction",
-          "ids": "field:ids",
-          "value": "field:value"
+        "actions": {
+          "archive": "tm-archive",
+          "assign": "tm-assign",
+          "sprint": "tm-set-sprint",
+          "status": "tm-bulk-move"
         },
-        "model": "TaskManager"
+        "choose": "bulkAction",
+        "ids": "ids",
+        "label": {
+          "field": "item-key",
+          "recordType": "tasks.item"
+        },
+        "max": 200,
+        "pass": {
+          "assigneeEmployeeId": "value",
+          "sprintId": "value",
+          "to": "value"
+        },
+        "result": {
+          "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+          "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+        },
+        "unknown": {
+          "en": "Invalid action.",
+          "fa": "عملیات نامعتبر است."
+        }
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -320,18 +592,49 @@
       }
     },
     "/a/tm-bulk-archive": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-bulk-archive",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:archive",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:archive",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -340,18 +643,49 @@
       }
     },
     "/a/tm-bulk-assign": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-bulk-assign",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:assign",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:assign",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -359,19 +693,74 @@
         "fa": "وظایف انتخاب‌شده تغییر کرد."
       }
     },
+    "/a/tm-bulk-move": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "tm-bulk-move",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id",
+              "to": "field:to"
+            }
+          }
+        ]
+      },
+      "success": {
+        "en": "The change was saved.",
+        "fa": "تغییر ذخیره شد."
+      }
+    },
     "/a/tm-bulk-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-bulk-sprint",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:sprint",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:sprint",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -380,18 +769,49 @@
       }
     },
     "/a/tm-bulk-status": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-bulk-status",
       "kind": "action",
       "parameters": {
-        "action": "Bulk",
-        "args": {
-          "bulkAction": "literal:status",
-          "ids": "field:ids",
-          "value": "field:value"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "parameters": {
+              "actions": {
+                "archive": "tm-archive",
+                "assign": "tm-assign",
+                "sprint": "tm-set-sprint",
+                "status": "tm-bulk-move"
+              },
+              "choose": "bulkAction",
+              "ids": "ids",
+              "label": {
+                "field": "item-key",
+                "recordType": "tasks.item"
+              },
+              "max": 200,
+              "pass": {
+                "assigneeEmployeeId": "value",
+                "sprintId": "value",
+                "to": "value"
+              },
+              "result": {
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+              },
+              "unknown": {
+                "en": "Invalid action.",
+                "fa": "عملیات نامعتبر است."
+              }
+            },
+            "values": {
+              "bulkAction": "literal:status",
+              "ids": "field:ids",
+              "value": "field:value"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -400,17 +820,107 @@
       }
     },
     "/a/tm-comment": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-comment",
       "kind": "action",
       "parameters": {
-        "action": "Comment",
-        "args": {
-          "body": "field:body",
-          "id": "field:id"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "tasks.item"
+            }
+          },
+          {
+            "as": "comment",
+            "handler": "record.create",
+            "parameters": {
+              "after": [
+                {
+                  "exceptActor": true,
+                  "kind": "notify",
+                  "link": "/Task/Details/{item}",
+                  "text": {
+                    "en": "{body}",
+                    "fa": "{body}"
+                  },
+                  "title": {
+                    "en": "New comment on a task",
+                    "fa": "نظر جدید روی وظیفه"
+                  },
+                  "to": [
+                    {
+                      "members": {
+                        "employee": "employee",
+                        "match": {
+                          "item": "item"
+                        },
+                        "model": "tasks.watcher"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "defaults": {
+                "author-employee": "$employee",
+                "author-name": "$user",
+                "author-user": "$userId",
+                "is-deleted": false
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "Comment text is required.",
+                    "fa": "متن نظر الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.body))"
+                },
+                {
+                  "message": {
+                    "en": "Comment is too long (max 4000).",
+                    "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰)."
+                  },
+                  "when": "len(values.body) > 4000"
+                }
+              ],
+              "gate": "comment",
+              "map": {
+                "body": "body",
+                "itemId": "item"
+              },
+              "recordType": "tasks.comment"
+            },
+            "values": {
+              "body": "field:body",
+              "id": "literal:",
+              "itemId": "field:id"
+            }
+          },
+          {
+            "as": "watch",
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "context:employeeId",
+              "id": "literal:",
+              "itemId": "field:id"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -419,17 +929,25 @@
       }
     },
     "/a/tm-complete-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-complete-sprint",
       "kind": "action",
       "parameters": {
-        "action": "CompleteSprint",
-        "args": {
-          "moveTo": "field:moveTo",
-          "sprintId": "field:sprintId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "tasks.sprint"
+            },
+            "values": {
+              "id": "field:sprintId",
+              "moveTo": "field:moveTo",
+              "transition": "literal:complete"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -438,27 +956,131 @@
       }
     },
     "/a/tm-create-item": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-create-item",
       "kind": "action",
       "parameters": {
-        "action": "CreateItem",
-        "args": {
-          "assigneeEmployeeId": "field:assigneeEmployeeId",
-          "description": "field:description",
-          "dueDate": "field:dueDate",
-          "priority": "field:priority",
-          "sprintId": "field:sprintId",
-          "startDate": "field:startDate",
-          "storyPoints": "field:storyPoints",
-          "title": "field:title",
-          "typeId": "field:typeId",
-          "workSpaceId": "field:workSpaceId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "after": [
+                {
+                  "exceptActor": true,
+                  "kind": "notify",
+                  "link": "/Task/Details/{id}",
+                  "text": {
+                    "en": "{title}",
+                    "fa": "{title}"
+                  },
+                  "title": {
+                    "en": "A task was assigned to you",
+                    "fa": "وظیفه‌ی جدید به شما محول شد"
+                  },
+                  "to": [
+                    {
+                      "employee": "assigned-to"
+                    }
+                  ],
+                  "when": "values['assigned-to'] != null"
+                }
+              ],
+              "defaults": {
+                "assigned-by-name": "$user",
+                "assigned-by-user": "$userId",
+                "reporter": "$employee"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "Title is required.",
+                    "fa": "عنوان الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "gate": "create",
+              "map": {
+                "assigneeEmployeeId": "assigned-to",
+                "description": "description",
+                "dueDate": "due-date",
+                "parentId": "parent",
+                "priority": "priority",
+                "sprintId": "sprint",
+                "startDate": "start-date",
+                "storyPoints": "story-points",
+                "title": "title",
+                "typeId": "type",
+                "workSpaceId": "work-space"
+              },
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          },
+          {
+            "handler": "record.number",
+            "parameters": {
+              "into": [
+                "item-key"
+              ],
+              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}",
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "step:item.id"
+            },
+            "when": "not isEmpty(values.workSpaceId)"
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "context:employeeId",
+              "id": "literal:",
+              "itemId": "step:item.id"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "field:assigneeEmployeeId",
+              "id": "literal:",
+              "itemId": "step:item.id"
+            },
+            "when": "not isEmpty(values.assigneeEmployeeId)"
+          }
+        ]
       },
-      "redirect": "/Task/Details/{result}",
+      "redirect": "/Task/Details/{item.id}",
       "success": {
         "en": "The task was created.",
         "fa": "وظیفه ایجاد شد."
@@ -634,20 +1256,43 @@
       }
     },
     "/a/tm-create-sprint": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "tm-create-sprint",
       "kind": "action",
       "parameters": {
-        "action": "CreateSprint",
-        "args": {
-          "endDate": "field:endDate",
-          "goal": "field:goal",
-          "name": "field:name",
-          "startDate": "field:startDate",
-          "workSpaceId": "field:workSpaceId"
+        "deny": [
+          {
+            "message": {
+              "en": "Name is required (max 150).",
+              "fa": "نام الزامی است (حداکثر ۱۵۰)."
+            },
+            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
+          },
+          {
+            "message": {
+              "en": "A value is too long.",
+              "fa": "یکی از مقادیر بیش از حد طولانی است."
+            },
+            "when": "len(values.goal) > 1000"
+          },
+          {
+            "message": {
+              "en": "Start date must not be after the end/due date.",
+              "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد."
+            },
+            "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate"
+          }
+        ],
+        "gate": "create",
+        "map": {
+          "endDate": "end-date",
+          "goal": "goal",
+          "name": "name",
+          "startDate": "start-date",
+          "workSpaceId": "work-space"
         },
-        "model": "TaskManager"
+        "recordType": "tasks.sprint"
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -656,20 +1301,129 @@
       }
     },
     "/a/tm-create-subtask": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-create-subtask",
       "kind": "action",
       "parameters": {
-        "action": "CreateItem",
-        "args": {
-          "parentId": "field:parentId",
-          "sprintId": "field:sprintId",
-          "title": "field:title",
-          "typeId": "field:typeId",
-          "workSpaceId": "field:workSpaceId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "after": [
+                {
+                  "exceptActor": true,
+                  "kind": "notify",
+                  "link": "/Task/Details/{id}",
+                  "text": {
+                    "en": "{title}",
+                    "fa": "{title}"
+                  },
+                  "title": {
+                    "en": "A task was assigned to you",
+                    "fa": "وظیفه‌ی جدید به شما محول شد"
+                  },
+                  "to": [
+                    {
+                      "employee": "assigned-to"
+                    }
+                  ],
+                  "when": "values['assigned-to'] != null"
+                }
+              ],
+              "defaults": {
+                "assigned-by-name": "$user",
+                "assigned-by-user": "$userId",
+                "reporter": "$employee"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "Title is required.",
+                    "fa": "عنوان الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "gate": "create",
+              "map": {
+                "assigneeEmployeeId": "assigned-to",
+                "description": "description",
+                "dueDate": "due-date",
+                "parentId": "parent",
+                "priority": "priority",
+                "sprintId": "sprint",
+                "startDate": "start-date",
+                "storyPoints": "story-points",
+                "title": "title",
+                "typeId": "type",
+                "workSpaceId": "work-space"
+              },
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          },
+          {
+            "handler": "record.number",
+            "parameters": {
+              "into": [
+                "item-key"
+              ],
+              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}",
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "step:item.id"
+            },
+            "when": "not isEmpty(values.workSpaceId)"
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "context:employeeId",
+              "id": "literal:",
+              "itemId": "step:item.id"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher"
+            },
+            "values": {
+              "employeeId": "field:assigneeEmployeeId",
+              "id": "literal:",
+              "itemId": "step:item.id"
+            },
+            "when": "not isEmpty(values.assigneeEmployeeId)"
+          }
+        ]
       },
       "redirect": "/p/task-details?id={parentId}",
       "success": {
@@ -678,16 +1432,27 @@
       }
     },
     "/a/tm-delete-comment": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-delete-comment",
       "kind": "action",
       "parameters": {
-        "action": "DeleteComment",
-        "args": {
-          "commentId": "field:commentId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "delete",
+              "map": {
+                "isDeleted": "is-deleted"
+              },
+              "recordType": "tasks.comment"
+            },
+            "values": {
+              "id": "field:commentId",
+              "isDeleted": "literal:true"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -819,18 +1584,28 @@
       }
     },
     "/a/tm-move": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-move",
       "kind": "action",
       "parameters": {
-        "action": "Transition",
-        "args": {
-          "id": "field:id",
-          "rowVersion": "field:rowVersion",
-          "statusId": "field:to"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "tasks.item",
+              "stale": {
+                "en": "Someone else changed this task. Reload and try again.",
+                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
+              },
+              "version": "rowVersion"
+            },
+            "values": {
+              "id": "field:id",
+              "to": "field:to"
+            }
+          }
+        ]
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -839,17 +1614,13 @@
       }
     },
     "/a/tm-rank": {
-      "handler": "operation.invoke",
+      "handler": "rank.up",
       "handlerGate": true,
       "key": "tm-rank",
       "kind": "action",
       "parameters": {
-        "action": "Rank",
-        "args": {
-          "id": "field:id",
-          "up": "field:up"
-        },
-        "model": "TaskManager"
+        "field": "rank",
+        "recordType": "tasks.item"
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -858,17 +1629,13 @@
       }
     },
     "/a/tm-rank-down": {
-      "handler": "operation.invoke",
+      "handler": "rank.down",
       "handlerGate": true,
       "key": "tm-rank-down",
       "kind": "action",
       "parameters": {
-        "action": "Rank",
-        "args": {
-          "id": "field:id",
-          "up": "literal:false"
-        },
-        "model": "TaskManager"
+        "field": "rank",
+        "recordType": "tasks.item"
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -877,17 +1644,13 @@
       }
     },
     "/a/tm-rank-up": {
-      "handler": "operation.invoke",
+      "handler": "rank.up",
       "handlerGate": true,
       "key": "tm-rank-up",
       "kind": "action",
       "parameters": {
-        "action": "Rank",
-        "args": {
-          "id": "field:id",
-          "up": "literal:true"
-        },
-        "model": "TaskManager"
+        "field": "rank",
+        "recordType": "tasks.item"
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -896,16 +1659,23 @@
       }
     },
     "/a/tm-remove-link": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-remove-link",
       "kind": "action",
       "parameters": {
-        "action": "RemoveLink",
-        "args": {
-          "linkId": "field:linkId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "gate": "remove",
+              "recordType": "tasks.link"
+            },
+            "values": {
+              "id": "field:linkId"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -914,18 +1684,13 @@
       }
     },
     "/a/tm-reorder": {
-      "handler": "operation.invoke",
+      "handler": "rank.reorder",
       "handlerGate": true,
       "key": "tm-reorder",
       "kind": "action",
       "parameters": {
-        "action": "Reorder",
-        "args": {
-          "ids": "field:ids",
-          "sprintId": "field:sprintId",
-          "workSpaceId": "field:workSpaceId"
-        },
-        "model": "TaskManager"
+        "field": "rank",
+        "recordType": "tasks.item"
       },
       "redirect": "/TaskManager/Index",
       "success": {
@@ -974,17 +1739,25 @@
       }
     },
     "/a/tm-set-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-set-sprint",
       "kind": "action",
       "parameters": {
-        "action": "SetSprint",
-        "args": {
-          "id": "field:id",
-          "sprintId": "field:sprintId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "rank.set-scope",
+            "parameters": {
+              "field": "rank",
+              "recordType": "tasks.item",
+              "scope": "sprint"
+            },
+            "values": {
+              "id": "field:id",
+              "sprint": "field:sprintId"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -1073,16 +1846,24 @@
       }
     },
     "/a/tm-start-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-start-sprint",
       "kind": "action",
       "parameters": {
-        "action": "StartSprint",
-        "args": {
-          "sprintId": "field:sprintId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "tasks.sprint"
+            },
+            "values": {
+              "id": "field:sprintId",
+              "transition": "literal:start"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -1091,20 +1872,30 @@
       }
     },
     "/a/tm-transition": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-transition",
       "kind": "action",
       "parameters": {
-        "action": "Transition",
-        "args": {
-          "id": "field:id",
-          "legacyStatus": "field:legacyStatus",
-          "note": "field:note",
-          "rowVersion": "field:rowVersion",
-          "statusId": "field:statusId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "tasks.item",
+              "stale": {
+                "en": "Someone else changed this task. Reload and try again.",
+                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
+              },
+              "version": "rowVersion"
+            },
+            "values": {
+              "comment": "field:note",
+              "id": "field:id",
+              "to": "field:statusId",
+              "transition": "field:legacyStatus"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -1113,25 +1904,47 @@
       }
     },
     "/a/tm-update-item": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-update-item",
       "kind": "action",
       "parameters": {
-        "action": "UpdateItem",
-        "args": {
-          "description": "field:description",
-          "dueDate": "field:dueDate",
-          "id": "field:id",
-          "parentId": "field:parentId",
-          "priority": "field:priority",
-          "rowVersion": "field:rowVersion",
-          "startDate": "field:startDate",
-          "storyPoints": "field:storyPoints",
-          "title": "field:title",
-          "typeId": "field:typeId"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Title is required.",
+                    "fa": "عنوان الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "gate": "edit",
+              "map": {
+                "description": "description",
+                "dueDate": "due-date",
+                "parentId": "parent",
+                "priority": "priority",
+                "startDate": "start-date",
+                "storyPoints": "story-points",
+                "title": "title",
+                "typeId": "type"
+              },
+              "recordType": "tasks.item",
+              "stale": {
+                "en": "Someone else changed this task. Reload and try again.",
+                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
+              },
+              "version": "rowVersion"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -1177,20 +1990,64 @@
       }
     },
     "/a/tm-update-sprint": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-update-sprint",
       "kind": "action",
       "parameters": {
-        "action": "UpdateSprint",
-        "args": {
-          "endDate": "field:endDate",
-          "goal": "field:goal",
-          "name": "field:name",
-          "sprintId": "field:sprintId",
-          "startDate": "field:startDate"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "sprint",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The sprint is closed.",
+                    "fa": "اسپرینت بسته شده است."
+                  },
+                  "when": "row.status == 'closed'"
+                },
+                {
+                  "message": {
+                    "en": "Name is required (max 150).",
+                    "fa": "نام الزامی است (حداکثر ۱۵۰)."
+                  },
+                  "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
+                },
+                {
+                  "message": {
+                    "en": "A value is too long.",
+                    "fa": "یکی از مقادیر بیش از حد طولانی است."
+                  },
+                  "when": "len(values.goal) > 1000"
+                },
+                {
+                  "message": {
+                    "en": "Start date must not be after the end/due date.",
+                    "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد."
+                  },
+                  "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate"
+                }
+              ],
+              "gate": "manage",
+              "map": {
+                "endDate": "end-date",
+                "goal": "goal",
+                "name": "name",
+                "startDate": "start-date"
+              },
+              "recordType": "tasks.sprint"
+            },
+            "values": {
+              "endDate": "field:endDate",
+              "goal": "field:goal",
+              "id": "field:sprintId",
+              "name": "field:name",
+              "startDate": "field:startDate"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -1199,17 +2056,52 @@
       }
     },
     "/a/tm-watch": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tm-watch",
       "kind": "action",
       "parameters": {
-        "action": "Watch",
-        "args": {
-          "id": "field:id",
-          "watch": "field:watch"
-        },
-        "model": "TaskManager"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "tasks.item"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Your account is not linked to an employee.",
+                    "fa": "حساب شما به کارمندی متصل نیست."
+                  },
+                  "when": "isEmpty(values.employeeId)"
+                }
+              ],
+              "gate": "watch",
+              "key": [
+                "item",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "itemId": "item"
+              },
+              "onExisting": "keep",
+              "recordType": "tasks.watcher",
+              "remove": "values.watch == 'false'"
+            },
+            "values": {
+              "employeeId": "context:employeeId",
+              "id": "literal:",
+              "itemId": "field:id",
+              "watch": "field:watch"
+            }
+          }
+        ]
       },
       "redirect": "/p/task-details?id={id}",
       "success": {
@@ -1298,15 +2190,26 @@
       "key": "tm-future-sprint-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "FutureSprintOptions",
-        "args": {
-          "key": "param:key"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "first": [
+          {
+            "label": {
+              "en": "Backlog",
+              "fa": "بک‌لاگ"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{name}",
+        "order": "start-date",
+        "recordType": "tasks.sprint",
+        "value": "id",
+        "where": {
+          "status": "future",
+          "work-space.key": "param:key"
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1398,15 +2301,28 @@
       "key": "tm-sprint-key-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "SprintOptionsByKey",
-        "args": {
-          "key": "param:key"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "first": [
+          {
+            "label": {
+              "en": "Backlog",
+              "fa": "بک‌لاگ"
+            },
+            "value": "0"
+          }
+        ],
+        "label": "{name}",
+        "order": "start-date",
+        "recordType": "tasks.sprint",
+        "value": "id",
+        "where": {
+          "status": {
+            "ne": "closed"
+          },
+          "work-space.key": "param:key"
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1414,15 +2330,28 @@
       "key": "tm-sprint-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "SprintOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "TaskManagerPage",
-        "value": "value"
+        "first": [
+          {
+            "label": {
+              "en": "Backlog",
+              "fa": "بک‌لاگ"
+            },
+            "value": ""
+          }
+        ],
+        "label": "{name}",
+        "order": "start-date",
+        "recordType": "tasks.sprint",
+        "value": "id",
+        "where": {
+          "status": {
+            "ne": "closed"
+          },
+          "work-space": "param:id"
+        }
       },
-      "provider": "operation-options",
+      "permission": "Task.Create",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -4202,7 +5131,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
-          "maxLength": 5000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "body",
           "ordered": false,
@@ -4266,7 +5195,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
-          "maxLength": 5000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "body",
           "ordered": false,
@@ -9355,6 +10284,7 @@
       "tm-bulk",
       "tm-bulk-archive",
       "tm-bulk-assign",
+      "tm-bulk-move",
       "tm-bulk-sprint",
       "tm-bulk-status",
       "tm-comment",
@@ -9445,9 +10375,40 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9520,9 +10481,40 @@
     },
     "Admin": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9595,9 +10587,40 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9670,9 +10693,40 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9745,9 +10799,40 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -9831,6 +10916,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -9938,9 +11024,40 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10013,9 +11130,40 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10088,9 +11236,40 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10163,9 +11342,40 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10238,9 +11448,40 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10313,9 +11554,40 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10388,9 +11660,40 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -10474,6 +11777,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -10592,6 +11896,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -10710,6 +12015,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -10828,6 +12134,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -10935,9 +12242,40 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11010,9 +12348,40 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11085,9 +12454,40 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11160,9 +12560,40 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11235,9 +12666,40 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11310,9 +12772,40 @@
     },
     "Finance": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11385,9 +12878,40 @@
     },
     "HSE": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11460,9 +12984,40 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11535,9 +13090,40 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11610,9 +13196,40 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11685,9 +13302,40 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11760,9 +13408,40 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11835,9 +13514,40 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11910,9 +13620,40 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11985,9 +13726,40 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12060,9 +13832,40 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12135,9 +13938,40 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12210,9 +14044,40 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12285,9 +14150,40 @@
     },
     "Legal": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12360,9 +14256,40 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12435,9 +14362,40 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12510,9 +14468,40 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12585,9 +14574,40 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12660,9 +14680,40 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12735,9 +14786,40 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12821,6 +14903,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -12928,9 +15011,40 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13003,9 +15117,40 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13078,9 +15223,40 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13153,9 +15329,40 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13228,9 +15435,40 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13303,9 +15541,40 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13378,9 +15647,40 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13453,9 +15753,40 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13528,9 +15859,40 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13603,9 +15965,40 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13678,9 +16071,40 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13753,9 +16177,40 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -13839,6 +16294,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -13946,9 +16402,40 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14021,9 +16508,40 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14096,9 +16614,40 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14171,9 +16720,40 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14246,9 +16826,40 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14321,9 +16932,40 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14396,9 +17038,40 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14471,9 +17144,40 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14546,9 +17250,40 @@
     },
     "Services.Security": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14621,9 +17356,40 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14696,9 +17462,40 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14771,9 +17568,40 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14846,9 +17674,40 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14921,9 +17780,40 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14996,9 +17886,40 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15071,9 +17992,40 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15146,9 +18098,40 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15221,9 +18204,40 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15296,9 +18310,40 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15371,9 +18416,40 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15446,9 +18522,40 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15521,9 +18628,40 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15596,9 +18734,40 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15684,6 +18853,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -15809,6 +18979,7 @@
         "/a/tm-bulk": true,
         "/a/tm-bulk-archive": true,
         "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
         "/a/tm-bulk-sprint": true,
         "/a/tm-bulk-status": true,
         "/a/tm-comment": true,
@@ -15916,9 +19087,40 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15991,9 +19193,40 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/tm-add-link": true,
         "/a/tm-add-member": true,
+        "/a/tm-all-bulk-archive": true,
+        "/a/tm-all-bulk-assign": true,
+        "/a/tm-all-bulk-sprint": true,
+        "/a/tm-all-bulk-status": true,
+        "/a/tm-archive": true,
+        "/a/tm-assign": true,
+        "/a/tm-bulk": true,
+        "/a/tm-bulk-archive": true,
+        "/a/tm-bulk-assign": true,
+        "/a/tm-bulk-move": true,
+        "/a/tm-bulk-sprint": true,
+        "/a/tm-bulk-status": true,
+        "/a/tm-comment": true,
+        "/a/tm-complete-sprint": true,
+        "/a/tm-create-item": true,
+        "/a/tm-create-sprint": true,
+        "/a/tm-create-subtask": true,
+        "/a/tm-delete-comment": true,
         "/a/tm-matrix-transition": true,
+        "/a/tm-move": true,
+        "/a/tm-rank": true,
+        "/a/tm-rank-down": true,
+        "/a/tm-rank-up": true,
+        "/a/tm-remove-link": true,
+        "/a/tm-reorder": true,
+        "/a/tm-set-sprint": true,
         "/a/tm-set-transition": true,
+        "/a/tm-start-sprint": true,
+        "/a/tm-transition": true,
+        "/a/tm-update-item": true,
+        "/a/tm-update-sprint": true,
+        "/a/tm-watch": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,

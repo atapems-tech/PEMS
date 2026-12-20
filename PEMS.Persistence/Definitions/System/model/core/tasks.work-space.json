@@ -1284,8 +1284,8 @@
                   "is-active": true,
                   "status": {
                     "notIn": [
-                      "Completed",
-                      "Cancelled"
+                      "completed",
+                      "cancelled"
                     ]
                   }
                 },
@@ -1366,8 +1366,8 @@
                   "is-active": true,
                   "status": {
                     "notIn": [
-                      "Completed",
-                      "Cancelled"
+                      "completed",
+                      "cancelled"
                     ]
                   }
                 },

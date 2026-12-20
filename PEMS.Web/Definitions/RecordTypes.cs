@@ -839,7 +839,7 @@ public static class ModelRecords
         return new RecordType(Slug.Address(module, model), fields, titleField, everyone.Contains(ModelOpenAccess.Read) ? null : read,
             everyone.Contains(ModelOpenAccess.Create) ? null : ModelRights.Permission(module, model, ModelRights.Create, rights),
             everyone.Contains(ModelOpenAccess.Edit) ? null : ModelRights.Permission(module, model, ModelRights.Edit, rights),
-            Permission(module, model, "delete"), null, null)
+            everyone.Contains(ModelOpenAccess.Delete) ? null : Permission(module, model, "delete"), null, null)   // SCRUM-1250 (Tasks): delete opens only when listed
         {
             Everyone = everyone,
             Module = module,
@@ -915,6 +915,14 @@ public static class RecordValues
         => EntityJson.Str(node) == EmployeeDefault
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
+
+    /// <summary>SCRUM-1250 (wave 2, Tasks): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
+    public const string UserIdDefault = "$userId";
+
+    public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)
+        => EntityJson.Str(node) == UserIdDefault
+            ? field.Type is "number" or "lookup" ? userId : new EntityJson.NotConvertible()
+            : Default(field, node, userName, employee);
 
     public static object? Shown(object? v) => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
 }

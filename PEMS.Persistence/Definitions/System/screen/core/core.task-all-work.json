@@ -691,15 +691,46 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Bulk",
-            "args": {
-              "ids": "field:ids",
-              "bulkAction": "literal:archive",
-              "value": "field:value"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 200,
+                  "choose": "bulkAction",
+                  "actions": {
+                    "assign": "tm-assign",
+                    "status": "tm-bulk-move",
+                    "sprint": "tm-set-sprint",
+                    "archive": "tm-archive"
+                  },
+                  "pass": {
+                    "assigneeEmployeeId": "value",
+                    "sprintId": "value",
+                    "to": "value"
+                  },
+                  "label": {
+                    "recordType": "tasks.item",
+                    "field": "item-key"
+                  },
+                  "result": {
+                    "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                    "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                  },
+                  "unknown": {
+                    "fa": "عملیات نامعتبر است.",
+                    "en": "Invalid action."
+                  }
+                },
+                "values": {
+                  "ids": "field:ids",
+                  "bulkAction": "literal:archive",
+                  "value": "field:value"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The selected tasks were changed.",
@@ -720,15 +751,46 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Bulk",
-            "args": {
-              "ids": "field:ids",
-              "bulkAction": "literal:assign",
-              "value": "field:value"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 200,
+                  "choose": "bulkAction",
+                  "actions": {
+                    "assign": "tm-assign",
+                    "status": "tm-bulk-move",
+                    "sprint": "tm-set-sprint",
+                    "archive": "tm-archive"
+                  },
+                  "pass": {
+                    "assigneeEmployeeId": "value",
+                    "sprintId": "value",
+                    "to": "value"
+                  },
+                  "label": {
+                    "recordType": "tasks.item",
+                    "field": "item-key"
+                  },
+                  "result": {
+                    "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                    "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                  },
+                  "unknown": {
+                    "fa": "عملیات نامعتبر است.",
+                    "en": "Invalid action."
+                  }
+                },
+                "values": {
+                  "ids": "field:ids",
+                  "bulkAction": "literal:assign",
+                  "value": "field:value"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The selected tasks were changed.",
@@ -749,15 +811,46 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Bulk",
-            "args": {
-              "ids": "field:ids",
-              "bulkAction": "literal:sprint",
-              "value": "field:value"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 200,
+                  "choose": "bulkAction",
+                  "actions": {
+                    "assign": "tm-assign",
+                    "status": "tm-bulk-move",
+                    "sprint": "tm-set-sprint",
+                    "archive": "tm-archive"
+                  },
+                  "pass": {
+                    "assigneeEmployeeId": "value",
+                    "sprintId": "value",
+                    "to": "value"
+                  },
+                  "label": {
+                    "recordType": "tasks.item",
+                    "field": "item-key"
+                  },
+                  "result": {
+                    "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                    "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                  },
+                  "unknown": {
+                    "fa": "عملیات نامعتبر است.",
+                    "en": "Invalid action."
+                  }
+                },
+                "values": {
+                  "ids": "field:ids",
+                  "bulkAction": "literal:sprint",
+                  "value": "field:value"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The selected tasks were changed.",
@@ -778,15 +871,46 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Bulk",
-            "args": {
-              "ids": "field:ids",
-              "bulkAction": "literal:status",
-              "value": "field:value"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 200,
+                  "choose": "bulkAction",
+                  "actions": {
+                    "assign": "tm-assign",
+                    "status": "tm-bulk-move",
+                    "sprint": "tm-set-sprint",
+                    "archive": "tm-archive"
+                  },
+                  "pass": {
+                    "assigneeEmployeeId": "value",
+                    "sprintId": "value",
+                    "to": "value"
+                  },
+                  "label": {
+                    "recordType": "tasks.item",
+                    "field": "item-key"
+                  },
+                  "result": {
+                    "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+                    "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+                  },
+                  "unknown": {
+                    "fa": "عملیات نامعتبر است.",
+                    "en": "Invalid action."
+                  }
+                },
+                "values": {
+                  "ids": "field:ids",
+                  "bulkAction": "literal:status",
+                  "value": "field:value"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The selected tasks were changed.",

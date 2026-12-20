@@ -15,16 +15,14 @@ namespace PEMS.Web.Controllers;
 public class TaskManagerController : Controller
 {
     private readonly ITaskManagerService _tasks;
-    private readonly IWorkSpaceService _spaces;
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionService _permissions;
     private readonly IStringLocalizer<SharedResource>? _l;
 
-    public TaskManagerController(ITaskManagerService tasks, IWorkSpaceService spaces, ICurrentUserService currentUser,
+    public TaskManagerController(ITaskManagerService tasks, ICurrentUserService currentUser,
         IPermissionService permissions, IStringLocalizer<SharedResource>? localizer = null)
     {
         _tasks = tasks;
-        _spaces = spaces;
         _currentUser = currentUser;
         _permissions = permissions;
         _l = localizer;
@@ -39,20 +37,6 @@ public class TaskManagerController : Controller
         !string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl)
             : fallbackAction == "Index" ? Redirect("/p/task-manager") : RedirectToAction(fallbackAction, routeValues);
-
-    /// <summary>نتیجه‌ی یکسان: JSON برای fetch (Board/DnD)، Flash + Redirect برای فرم. NotFound = 404 (بدون افشا).</summary>
-    private IActionResult Done(TmResult r, string? returnUrl, string okKey = "Tm_Msg_Saved")
-    {
-        if (WantsJson)
-        {
-            if (!r.Success && r.ErrorKey == "Tm_Err_NotFound") return NotFound(new { ok = false, error = Text(r.ErrorKey) });
-            return Json(new { ok = r.Success, error = r.Success ? null : Text(r.ErrorKey!), id = r.Id });
-        }
-        if (!r.Success && r.ErrorKey == "Tm_Err_NotFound") return NotFound();
-        if (r.Success) TempData["Message"] = Text(okKey);
-        else TempData["Error"] = Text(r.ErrorKey!);
-        return Back(returnUrl);
-    }
 
     // ==================================================================================== pages
 

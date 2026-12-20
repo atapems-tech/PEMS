@@ -574,6 +574,7 @@
               "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
               "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
             },
+            "missing": false,
             "when": "values.decision == 'Include' && values.level == 'Error'"
           }
         ],

@@ -350,7 +350,8 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner) return foreignOwner;   // SCRUM-1302: a changed owner the user may edit
         // SCRUM-1302 (E1-A5): the steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups)
-        if (await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct, p) is { } refused) return refused;
+        var expected = EntityJson.Str(p["version"]) is { Length: > 0 } versionName && !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(versionName)) ? invocation.Values.GetValueOrDefault(versionName) : null;   // SCRUM-1250 (Tasks): "version": the posted name of the row version the page was built on
+        if (await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct, p, expected) is { } refused) return refused;
         // SCRUM-1250 (wave 2, P14): the saved row reaches the next steps (step:{as}.field): the stored values with the changes, without the fields the user may not read
         var saved = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (name, value) in changes) saved[name] = value;

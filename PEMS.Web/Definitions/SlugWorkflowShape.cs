@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record"];   // SCRUM-1304 B8: update-records; B9: clone-record
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record", "resolve-notifications"];   // SCRUM-1304 B8: update-records; B9: clone-record
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
@@ -32,8 +32,8 @@ public static class SlugWorkflowShape
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole", "vote" };   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
+    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "gate", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
+    private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title", "types" };   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
@@ -135,6 +135,8 @@ public static class SlugWorkflowShape
                     if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
                     if (t["check"] is { } check && !(KindChecks.Str(check) is { } fn && FunctionName.IsMatch(fn)))   // SCRUM-1304 (E1-B6): the name pattern of call
                         errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
+                    if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
+                        errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
                     if (t["lifecycle"] is { } lifecycle && KindChecks.Str(lifecycle) is not (ModelFlowActors.FlowLifecycle or ModelFlowActors.LegacyLifecycle))   // SCRUM-1323 (G-2LEG)
                         errors.Add(new(at + "/lifecycle", "wrong-type", "Def_Err_Type", "lifecycle is flow (only a record started in this flow) or legacy (only a record carried over without a start)."));
                     foreach (var flag in new[] { "retired", "forbidInitiator", "start", "requirePermission", "inbox" })
@@ -227,7 +229,7 @@ public static class SlugWorkflowShape
         }
     }
 
-    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject", "perRole", "eachVote" };   // SCRUM-1250: perRole, eachVote
+    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject", "perRole", "eachVote", "empty", "choices" };   // SCRUM-1250: perRole, eachVote
 
     /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount).</summary>
     public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
@@ -241,7 +243,8 @@ public static class SlugWorkflowShape
         if (node is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "vote is { participants, strategy, minimum, approve, reject }.")); return; }
         KindChecks.UnknownProperties(v, at, VoteProperties, errors);
         int? roles = null;
-        if (v["participants"] is not JsonObject p || p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
+        if (v["participants"] is not JsonObject p || p["each"] is null && p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field }, { function } or { each, voters }."));
+        else if (p["each"] is not null) VoteEach(p, at + "/participants", errors);   // SCRUM-1250 (G1, P18)
         else if (p["roles"] is { } r) { Roles(r, at + "/participants/roles", errors); roles = (r as JsonArray)?.Count; }
         else if (p["field"] is { } f) { if (!Slug.IsValid(KindChecks.Str(f))) errors.Add(new(at + "/participants/field", "invalid-name", "Def_Err_Key", "field is the slug of a field of user names.")); }
         else if (!(KindChecks.Str(p["function"]) is { } fn && FunctionName.IsMatch(fn))) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
@@ -250,11 +253,33 @@ public static class SlugWorkflowShape
         int? minimum = v["minimum"] is JsonValue mv && mv.TryGetValue<int>(out var m) ? m : null;
         if (strategy == "minimum" && minimum is not (>= 1 and <= 100)) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is a whole number from 1 to 100."));
         else if (minimum is { } min && roles is { } count && min > count) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is at most the number of participants."));
+        if (v["empty"] is { } empty && KindChecks.Str(empty) is not ("approve" or "refuse")) errors.Add(new(at + "/empty", "wrong-type", "Def_Err_Type", "empty is approve (a vote with no participant takes its approve step at once) or refuse."));   // SCRUM-1250 (G1)
+        if (v["choices"] is { } choices && !(choices is JsonArray { Count: >= 2 and <= 3 } list && list.Select(KindChecks.Str).All(c => c is "approve" or "comment" or "reject") && list.Select(KindChecks.Str).Distinct().Count() == list.Count
+                && list.Select(KindChecks.Str).Contains("approve") && list.Select(KindChecks.Str).Contains("reject")))
+            errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", "choices lists the decisions a voter may record: approve and reject, and optionally comment (a response that does not reject)."));
         foreach (var flag in new[] { "perRole", "eachVote" })   // SCRUM-1250 (MOC fix round)
             if (v[flag] is { } given && !(given is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
         foreach (var name in new[] { "approve", "reject" })
             if (KindChecks.Str(v[name]) is { Length: > 0 } step) steps.Add((status, step, $"{at}/{name}"));
             else errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));
+    }
+
+    private static readonly HashSet<string> EachProperties = new(StringComparer.Ordinal) { "each", "voters", "title", "legacyRole" };
+
+    private static bool PropertyName(string? n) => n is { Length: > 0 and <= 64 } && char.IsAsciiLetter(n[0]) && n.All(char.IsAsciiLetterOrDigit);
+
+    /// <summary>SCRUM-1250 (G1, P18): <c>participants: { each, voters: { entity, match, active }, title: { entity, label }, legacyRole }</c>, one voter group per value of the record's list field.</summary>
+    private static void VoteEach(JsonObject p, string at, List<DefinitionFieldError> errors)
+    {
+        KindChecks.UnknownProperties(p, at, EachProperties, errors);
+        if (!Slug.IsValid(KindChecks.Str(p["each"]))) errors.Add(new(at + "/each", "invalid-name", "Def_Err_Key", "each is the slug of a field of the record: a link list or a comma list of values."));
+        if (p["voters"] is not JsonObject voters || !PropertyName(KindChecks.Str(voters["entity"])) || !PropertyName(KindChecks.Str(voters["match"])) || (voters["active"] is { } a && !PropertyName(KindChecks.Str(a)))
+            || voters.Any(x => x.Key is not ("entity" or "match" or "active")))
+            errors.Add(new(at + "/voters", "required", "Def_Err_Required", "voters is { entity, match, active? }: an employee of the entity whose match property equals the value may vote (and whose active property is true)."));
+        if (p["title"] is { } title && (title is not JsonObject t || !PropertyName(KindChecks.Str(t["entity"])) || !PropertyName(KindChecks.Str(t["label"]))))
+            errors.Add(new(at + "/title", "wrong-type", "Def_Err_Type", "title is { entity, label }: the label property of the entity row whose key is the value."));
+        if (p["legacyRole"] is { } legacy && !(KindChecks.Str(legacy) is { Length: > 0 and <= 200 } role && role.Contains("{value}", StringComparison.Ordinal)))
+            errors.Add(new(at + "/legacyRole", "wrong-type", "Def_Err_Type", "legacyRole is the old line's role name with {value} for the value, for example Discipline:{value}."));
     }
 
     /// <summary>The models a workflow's effects create records of.</summary>
@@ -292,6 +317,7 @@ public static class SlugWorkflowShape
         {
             if (!Slug.IsValid(slug)) { errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field of the new record by its slug.")); continue; }
             if (KindChecks.Str(value) is not { Length: > 0 and <= 2000 } text) { errors.Add(new($"{at}/{slug}", "wrong-type", "Def_Err_Type", "A value is an expression of at most 2000 characters.")); continue; }
+            if (text.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)) { if (text.Length == ModelFlows.PostedPrefix.Length || !text[ModelFlows.PostedPrefix.Length..].All(char.IsAsciiLetterOrDigit)) errors.Add(new($"{at}/{slug}", "invalid-name", "Def_Err_Key", "param: names a value the step's request posts.")); continue; }   // SCRUM-1250 (wave 2b)
             try { ExpressionCompiler.Compile(text, ConditionRoots); }
             catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over record and user: " + ex.Message)); }
         }
@@ -304,8 +330,8 @@ public static class SlugWorkflowShape
     private static void UpdateRecords(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
         if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "An update-records effect names the model as module.model (slugs)."));
-        if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)))))
-            errors.Add(new(e + "/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the matched model to a field of this record, both slugs."));
+        if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)?.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) == true ? KindChecks.Str(p.Value)![ModelFlows.PostedPrefix.Length..] : KindChecks.Str(p.Value)))))
+            errors.Add(new(e + "/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the matched model to a field of this record, both slugs; or to param:name, a value the step's request posts."));   // SCRUM-1250 (G4)
         if (effect["where"] is { } where && where is not JsonObject) errors.Add(new(e + "/where", "wrong-type", "Def_Err_Type", "where is an object: a field of the matched model to a value."));
         if (effect["exceptSelf"] is { } self && !(self is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(e + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
         var hasSet = effect["set"] is not null;
@@ -392,7 +418,7 @@ public static class SlugWorkflowShape
                     if (slug == status) errors.Add(new($"{at}/set/{slug}", "status-field", "Def_Err_Type", "set never names the status; a status changes through the step of its own workflow (transition)."));
                     else if (target.Field(slug) is null) errors.Add(new($"{at}/set/{slug}", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of {key}."));
                 foreach (var (theirs, mine) in effect["match"] as JsonObject ?? [])
-                    if (RecordFields.Of(target, theirs) is null || RecordFields.Of(source, KindChecks.Str(mine)) is null)
+                    if (RecordFields.Of(target, theirs) is null || (KindChecks.Str(mine)?.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) != true && RecordFields.Of(source, KindChecks.Str(mine)) is null))
                         errors.Add(new($"{at}/match/{theirs}", "unknown-field", "Def_Err_UnknownField", $"match names a field of {key} and a field of this model."));
             }
         }
@@ -449,6 +475,9 @@ public static class SlugWorkflowShape
                     RecordNotify.Check(effect, e, errors);   // SCRUM-1250 (wave 2, P21)
                     if (effect["text"] is { } text && !KindChecks.IsText(text)) errors.Add(new(e + "/text", "wrong-type", "Def_Err_Type", "text is a text in fa and en."));
                     break;
+                case "resolve-notifications":   // SCRUM-1250 (Tasks): marks the notifications linked to the record (these related types) as resolved
+                    if (!RecordNotify.CheckTypes(effect["types"])) errors.Add(new(e + "/types", "required", "Def_Err_Required", "types is a list of 1 to 5 related types of notifications."));
+                    break;
                 case "call":
                     if (KindChecks.Str(effect["function"]) is not { } fn || !FunctionName.IsMatch(fn)) errors.Add(new(e + "/function", "required", "Def_Err_Required", "A call effect names the function (lowercase slugs joined by dots, for example shop.close-order)."));
                     break;
@@ -476,6 +505,12 @@ public static class SlugWorkflowShape
             errors.AddRange(found.Select(e => e with { Pointer = Rebased(e.Pointer, t) }));
         }
         var statuses = root["statuses"] as JsonArray ?? [];
+        for (var t = 0; t < transitions.Count; t++)   // SCRUM-1250 (G2): a gate of a step is a gate of the model
+            if (transitions[t] is JsonObject gated && KindChecks.Str(gated["gate"]) is { } gateName && model.Gates?.Gates.ContainsKey(gateName) != true)
+                errors.Add(new($"/transitions/{t}/gate", "unknown-gate", "Def_Err_UnknownField", $"'{gateName}' is not a gate of the model {model.Key}."));
+        for (var i = 0; i < statuses.Count; i++)   // SCRUM-1250 (G1): the list field of each-participants is a field of the model
+            if ((statuses[i] as JsonObject)?["vote"]?["participants"]?["each"] is { } eachNode && KindChecks.Str(eachNode) is { } eachField && model.Field(eachField) is null)
+                errors.Add(new($"/statuses/{i}/vote/participants/each", "unknown-field", "Def_Err_UnknownField", $"'{eachField}' is not a field of the model {model.Key}."));
         for (var i = 0; i < statuses.Count; i++)
             foreach (var (owner, at) in Owners(statuses[i] as JsonObject, $"/statuses/{i}/responsible"))
                 if (KindChecks.Str(owner["kind"]) == PEMS.Persistence.Workflow.ShippedResponsible.RecordField && KindChecks.Str(owner["field"]) is { } field && model.Field(field) is not { Type: "user" })

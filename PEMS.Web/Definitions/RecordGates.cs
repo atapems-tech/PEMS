@@ -107,14 +107,31 @@ public static class RecordGates
             {
                 // a create gate: memberships matched on the posted values (no row yet), so it takes exists and $or of exists only, and no row parts
                 if (values is not JsonObject v || !ValuesShape(v)) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values."));
-                else RecordRowAccess.ValidateWhere(v, type, $"{at}/values", errors);
+                else if (WithoutBlank(v) is { } checkedShape) RecordRowAccess.ValidateWhere(checkedShape, type, $"{at}/values", errors);
+                if (values is JsonObject vb) foreach (var blankName in BlankNames(vb).Where(n => RecordFields.Of(type, n) is null)) errors.Add(new($"{at}/values", "unknown-field", "Def_Err_UnknownField", $"blank '{blankName}' is not a field of the model."));
                 if (o["where"] is not null || o["any"] is not null || o["anyOf"] is not null) errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where, any or anyOf (there is no row yet)."));
             }
         }
     }
 
+    /// <summary>SCRUM-1250 (wave 2): <c>{ "blank": "field" }</c> is a branch of a create gate that holds when the posted value of the field is empty (a record without the scope the other branches name).</summary>
+    public const string Blank = "blank";
+
+    private static IEnumerable<string> BlankNames(JsonObject v)
+        => (EntityJson.Str(v[Blank]) is { } own ? [own] : Enumerable.Empty<string>())
+            .Concat(v[RecordRowAccess.Or] is JsonArray branches ? branches.OfType<JsonObject>().SelectMany(BlankNames) : []);
+
+    /// <summary>The shape without its blank branches, for the row-access check of the rest; null when nothing else is left.</summary>
+    private static JsonObject? WithoutBlank(JsonObject v)
+    {
+        if (v[Blank] is not null) return null;
+        if (v[RecordRowAccess.Or] is not JsonArray branches) return v;
+        var rest = new JsonArray(branches.OfType<JsonObject>().Select(WithoutBlank).OfType<JsonObject>().Select(b => (JsonNode)b.DeepClone()).ToArray());
+        return rest.Count == 0 ? null : rest.Count == 1 ? (JsonObject)rest[0]!.DeepClone() : new JsonObject { [RecordRowAccess.Or] = rest };
+    }
+
     private static bool ValuesShape(JsonObject v)
-        => v.Count == 1 && (v[RecordRowAccess.Exists] is JsonObject
+        => v.Count == 1 && (v[Blank] is JsonValue || v[RecordRowAccess.Exists] is JsonObject
                             || v[RecordRowAccess.Or] is JsonArray branches && branches.All(b => b is JsonObject o && ValuesShape(o)));
 
     // ---------- what the bind of a type reads (RecordRowAccess.BindRulesAsync) ----------
@@ -164,7 +181,8 @@ public static class RecordGates
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
         if (gate.Values is not { } shape) return "1 = 0";
         string Of(JsonObject v)
-            => v[RecordRowAccess.Exists] is JsonObject exists
+            => v[Blank] is JsonValue blank ? (values.GetValueOrDefault(EntityJson.Str(blank) ?? "") is null or "" ? "1 = 1" : "1 = 0")
+            : v[RecordRowAccess.Exists] is JsonObject exists
                 ? RecordRowAccess.ExistsCondition(type, exists, userName, param, own => values.GetValueOrDefault(own) is { } value and not "" ? param(value) : null)
                 : v[RecordRowAccess.Or] is JsonArray { Count: > 0 } branches ? "(" + string.Join(" OR ", branches.OfType<JsonObject>().Select(Of)) + ")" : "1 = 0";
         return Of(shape);

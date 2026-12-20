@@ -9,13 +9,6 @@ public sealed record TaskActor(int? UserId, int? EmployeeId, IReadOnlyList<strin
     public bool IsSystemAdmin => Roles.Contains(SystemAdminRole);
 }
 
-/// <summary>نتیجه‌ی عملیات؛ ErrorKey کلید بومی‌سازی (Tm_Err_*) است.</summary>
-public sealed record TmResult(bool Success, string? ErrorKey = null, int? Id = null, string? Detail = null)
-{
-    public static TmResult Ok(int? id = null) => new(true, null, id);
-    public static TmResult Fail(string key, string? detail = null) => new(false, key, null, detail);
-}
-
 public sealed class WorkSpaceDto
 {
     public int Id { get; set; }
@@ -192,35 +185,6 @@ public sealed class WorkItemDetailDto
     public bool IsWatching { get; set; }
 }
 
-public sealed class WorkItemCreateInput
-{
-    public int? WorkSpaceId { get; set; }
-    public string Title { get; set; } = "";
-    public string? Description { get; set; }
-    public int? TypeId { get; set; }
-    public string? Priority { get; set; }
-    public int? AssigneeEmployeeId { get; set; }
-    public DateTime? DueDate { get; set; }
-    public DateTime? StartDate { get; set; }
-    public int? ParentId { get; set; }
-    public int? SprintId { get; set; }
-    public decimal? StoryPoints { get; set; }
-}
-
-public sealed class WorkItemUpdateInput
-{
-    public int Id { get; set; }
-    public string Title { get; set; } = "";
-    public string? Description { get; set; }
-    public int? TypeId { get; set; }
-    public string? Priority { get; set; }
-    public DateTime? DueDate { get; set; }
-    public DateTime? StartDate { get; set; }
-    public int? ParentId { get; set; }
-    public decimal? StoryPoints { get; set; }
-    public string? RowVersion { get; set; }
-}
-
 /// <summary>فیلتر بسته و اعتبارسنجی‌شده (بدون زبان پرس‌وجوی آزاد). همه‌ی نتایج به دسترسی کاربر محدودند.</summary>
 public sealed class WorkItemQuery
 {
@@ -253,12 +217,6 @@ public sealed class AssigneeResolutionDto
 {
     public string State { get; set; } = "RESOLVED";
     public List<EligibleAssigneeDto> Candidates { get; set; } = new();
-}
-
-public sealed class BulkResultDto
-{
-    public int Succeeded { get; set; }
-    public List<string> Failed { get; set; } = new();
 }
 
 /// <summary>Backlog یک فضا: پنل Sprintهای باز + Backlog (بدون Sprint).</summary>

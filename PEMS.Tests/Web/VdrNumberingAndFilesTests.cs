@@ -12,28 +12,6 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class VdrNumberingAndFilesTests
 {
-    // ---- SCRUM-530
-    private static VDRSubmissionDto Submission(int rev, int? main, string? mainPath, int? comment = null, string? commentName = null, int? reply = null, string? replyName = null) => new()
-    {
-        RevisionNo = rev, AttachmentId = main, MainFilePath = mainPath,
-        CommentSheetAttachmentId = comment, CommentSheetFileName = commentName, ReplySheetAttachmentId = reply, ReplySheetFileName = replyName
-    };
-
-    [Fact]
-    public void Files_ListEverySubmissionFile_NewestFirst_AndMarkWhatCanBePreviewed()
-    {
-        var files = VdrFiles.From([
-            Submission(0, 10, "store/a/drawing-r0.pdf"),
-            Submission(1, 11, "store/a/drawing-r1.pdf", 12, "comments.xlsx", 13, "reply.pdf")
-        ]);
-        Assert.Equal([11, 12, 13, 10], files.Select(f => f.AttachmentId));
-        Assert.Equal(["Main", "CommentSheet", "ReplySheet", "Main"], files.Select(f => f.Kind));
-        Assert.Equal("drawing-r1.pdf", files[0].FileName);
-        Assert.False(files[1].CanPreview);   // xlsx is downloaded, never shown inline (SCRUM-202)
-        Assert.True(files[2].CanPreview);
-        Assert.Empty(VdrFiles.From([Submission(0, null, null)]));
-    }
-
     // ---- SCRUM-531: upload in the Files tab
     [Theory]
     [InlineData("Main", "documents")]

@@ -10,7 +10,7 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Tasks;
 
 /// <summary>SCRUM-831: the task manager start page as read operations over the same service as TaskManagerController.Index (see <c>ITaskManagerPagesOperations</c> (removed, SCRUM-1324)).</summary>
-public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, IWorkSpaceService spaces, ICurrentUserService currentUser, IStringLocalizer<SharedResource> localizer)
+public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, ICurrentUserService currentUser, IStringLocalizer<SharedResource> localizer)
 {
     private Task<PEMS.Application.DTOs.TaskActor> ActorAsync() => tasks.ResolveActorAsync(currentUser.UserId, currentUser.Roles, currentUser.FullName);
 
@@ -70,13 +70,6 @@ public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, IWorkSp
     public async Task<List<TaskChoice>> AssigneeOptionsAsync(int id)
         => [new TaskChoice("", localizer["Tm_Unassigned"].Value), .. (await tasks.GetEligibleAssigneesAsync(id, await ActorAsync())).Candidates.Select(e => new TaskChoice(e.EmployeeId.ToString(), e.Name))];
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "SprintOptions", "Task.Create")]
-    public async Task<List<TaskChoice>> SprintOptionsAsync(int id)
-    {
-        var key = await KeyOfAsync(id);
-        var view = key == null ? null : await tasks.GetSpaceViewAsync(key, await ActorAsync());
-        return [new TaskChoice("", localizer["Tm_Backlog"].Value), .. view?.Sprints.Select(s => new TaskChoice(s.Id.ToString(), s.Name)) ?? []];
-    }
 
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "BacklogHead", "Task.View")]
     public async Task<List<TaskBacklogHeadRow>> BacklogHeadAsync(string? key = null)
@@ -88,22 +81,6 @@ public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, IWorkSp
         return [new TaskBacklogHeadRow(space.Id, space.Key, TaskManagerUi.Name(space.Name, space.NameFa), space.IsLead ? localizer["Tm_Role_Lead"].Value : null, space.Description, localizer["Tm_BulkHint"].Value, view.CanCreate, view.CanManageSprints, view.CanRank)];
     }
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "BacklogSprints", "Task.View")]
-    public async Task<List<TaskSprintRow>> BacklogSprintsAsync(string? key = null)
-    {
-        if (string.IsNullOrWhiteSpace(key)) return [];
-        var backlog = await tasks.GetBacklogAsync(key, await ActorAsync());
-        if (backlog == null) return [];
-        var hasActive = backlog.View.Sprints.Any(s => s.State == SprintStates.Active);
-        return backlog.SprintPanels.Select(p =>
-        {
-            var sp = p.Sprint;
-            var active = sp.State == SprintStates.Active;
-            var period = (TaskManagerUi.Date(sp.StartDate) + (sp.StartDate != null || sp.EndDate != null ? " - " : "") + TaskManagerUi.Date(sp.EndDate)).Trim();
-            return new TaskSprintRow(sp.Id, sp.Name, localizer["Tm_SprintState_" + sp.State].Value, sp.State, period, localizer["Tm_SprintCounts", sp.ToDoCount, sp.InProgressCount, sp.DoneCount].Value, sp.Goal,
-                backlog.View.CanManageSprints && !active && !hasActive, backlog.View.CanManageSprints && active, backlog.View.CanManageSprints);
-        }).ToList();
-    }
 
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "BacklogItems", "Task.View")]
     public async Task<List<TaskBacklogItemRow>> BacklogItemsAsync(string? key = null)
@@ -133,19 +110,7 @@ public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, IWorkSp
         return [new TaskChoice("", localizer["Tm_Unassigned"].Value), .. (await tasks.GetEligibleAssigneesAsync(view.Space.Id, actor)).Candidates.Select(e => new TaskChoice(e.EmployeeId.ToString(), e.Name))];
     }
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "SprintOptionsByKey", "Task.View")]
-    public async Task<List<TaskChoice>> SprintOptionsByKeyAsync(string? key = null)
-    {
-        var view = string.IsNullOrWhiteSpace(key) ? null : await tasks.GetSpaceViewAsync(key, await ActorAsync());
-        return view == null ? [] : [new TaskChoice("0", localizer["Tm_Backlog"].Value), .. view.Sprints.Select(s => new TaskChoice(s.Id.ToString(), s.Name))];
-    }
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "FutureSprintOptions", "Task.View")]
-    public async Task<List<TaskChoice>> FutureSprintOptionsAsync(string? key = null)
-    {
-        var view = string.IsNullOrWhiteSpace(key) ? null : await tasks.GetSpaceViewAsync(key, await ActorAsync());
-        return view == null ? [] : [new TaskChoice("0", localizer["Tm_Backlog"].Value), .. view.Sprints.Where(s => s.State == SprintStates.Future).Select(s => new TaskChoice(s.Id.ToString(), s.Name))];
-    }
 
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "AllWork", "Task.View")]
     public async Task<List<TaskWorkRow>> AllWorkAsync(string? spaceKey = null, string? text = null, string? assignee = null, string? statusCategory = null, string? priority = null, string? includeArchived = null, string? typeId = null)
@@ -257,7 +222,7 @@ public sealed class TaskManagerPagesFunctions(ITaskManagerService tasks, IWorkSp
     {
         var d = await DetailAsync(id);
         if (d == null) return [];
-        return d.IsLegacy ? d.AllowedTransitions.Select(o => new TaskChoice(o.Value, TaskManagerUi.LegacyStatus(localizer, o.Value))).ToList()
+        return d.IsLegacy ? d.AllowedTransitions.Select(o => new TaskChoice("to-" + (o.Value == TaskItemStatuses.InProgress ? "in-progress" : o.Value.ToLowerInvariant()), TaskManagerUi.LegacyStatus(localizer, o.Value))).ToList()   // SCRUM-1250: the value is the step of the personal task flow
             : d.AllowedTransitions.Select(o => new TaskChoice((o.StatusId ?? 0).ToString(), TaskManagerUi.Name(o.Name, o.NameFa))).ToList();
     }
 }

@@ -10,7 +10,6 @@ public sealed record ReviewStageRow(string Stage, bool Current);
 public sealed record ReviewClassificationRow(int Id, string Confidence, string Status, string? Discipline, string? Vendor, string? Mr, string? Revision, string? Purpose, string? Type, bool CanReview, string HasVendor, string HasMr, string HasRevision, string HasPurpose);
 public sealed record ReviewTagRow(int Id, string Tag, string Source, string Status, string Confidence, bool CanReview);
 public sealed record ReviewCommentRow(int Id, string Comment, string? RaisedBy, DateTime Raised, string Status, string? Response, bool CanRespond);
-public sealed record VdrListRow(int Id, string DocumentNumber, string? Description, string? Type, string Vendor, string Project, string? Discipline, int? Revision, string? LatestCategory, string Status, bool Overdue);
 public sealed record VdrDashboardRow(int Id, int Total, int Overdue, int SlaOverdue, int OnTimePercent, int VendorsAtRisk);
 /// <summary>SCRUM-889 (baseline VDR index "Vendor delay risk" chip): one vendor with overdue items, for the list under the risk tile.</summary>
 public sealed record VdrRiskVendorRow(int Id, string VendorName, int? VendorId, int Overdue, double AverageDelayDays, string RiskLevel);

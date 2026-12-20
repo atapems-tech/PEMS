@@ -833,7 +833,11 @@ internal static class EntityJson
 {
     public static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 
-    public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a ? a.Select(x => Str(x) ?? "").ToList() : [];
+    // SCRUM-1250 (G8): an entry of a field list may be the object form { "name": "x", "hidden": true }
+    public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a ? a.Select(x => Str(x) ?? (x is JsonObject o ? Str(o["name"]) : null) ?? "").ToList() : [];
+
+    /// <summary>SCRUM-1250 (G8): the entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
+    public static IReadOnlyList<string> HiddenNames(JsonNode? n) => n is JsonArray a ? a.OfType<JsonObject>().Where(o => o["hidden"] is JsonValue v && v.TryGetValue<bool>(out var b) && b).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList() : [];
 
     public static bool Supported(Type t)
     {

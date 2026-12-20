@@ -346,15 +346,25 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "TaskManager",
-            "action": "Transition",
-            "args": {
-              "id": "field:id",
-              "statusId": "field:to",
-              "rowVersion": "field:rowVersion"
-            }
+            "steps": [
+              {
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
+                    "en": "Someone else changed this task. Reload and try again."
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "to": "field:to"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The change was saved.",

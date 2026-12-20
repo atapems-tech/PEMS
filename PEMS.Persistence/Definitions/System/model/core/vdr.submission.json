@@ -157,27 +157,36 @@
       },
       {
         "slug": "main-file",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "فایل اصلی",
           "en": "Main file"
-        }
+        },
+        "target": "entity:DocumentAttachment",
+        "targetLabel": "FileName",
+        "labelWith": "model"
       },
       {
         "slug": "comment-sheet-file",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "فایل برگه نظر",
           "en": "Comment sheet file"
-        }
+        },
+        "target": "entity:DocumentAttachment",
+        "targetLabel": "FileName",
+        "labelWith": "model"
       },
       {
         "slug": "reply-sheet-file",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "فایل برگه پاسخ",
           "en": "Reply sheet file"
-        }
+        },
+        "target": "entity:DocumentAttachment",
+        "targetLabel": "FileName",
+        "labelWith": "model"
       },
       {
         "slug": "ftp-uploaded-date",
@@ -337,6 +346,206 @@
               "commentSheetFile": "comment-sheet-file",
               "replySheetFile": "reply-sheet-file",
               "clientTransmittalId": "client-transmittal"
+            }
+          }
+        }
+      },
+      "vdr-files": {
+        "version": 1,
+        "title": {
+          "fa": "فایل‌های مدرک",
+          "en": "Files of the document"
+        },
+        "description": {
+          "fa": "فایل اصلی، برگه نظر و برگه پاسخ هر ارسال، یک ردیف برای هر فایل، از جدیدترین ویرایش.",
+          "en": "The main file, comment sheet and reply sheet of each submission, one row per file, newest revision first."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "fields": [
+              "revision-no",
+              "main-file",
+              "comment-sheet-file",
+              "reply-sheet-file"
+            ],
+            "where": {
+              "vdr-item": "param:id"
+            },
+            "sort": [
+              "-revision-no"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "mainName",
+                "field": "main-file",
+                "label": "FileName"
+              },
+              {
+                "name": "commentName",
+                "field": "comment-sheet-file",
+                "label": "FileName"
+              },
+              {
+                "name": "replyName",
+                "field": "reply-sheet-file",
+                "label": "FileName"
+              }
+            ],
+            "computed": [
+              {
+                "name": "kindMain",
+                "expression": "'x'",
+                "texts": {
+                  "x": {
+                    "fa": "فایل اصلی",
+                    "en": "Main file"
+                  }
+                }
+              },
+              {
+                "name": "kindComment",
+                "expression": "'x'",
+                "texts": {
+                  "x": {
+                    "fa": "برگه نظر",
+                    "en": "Comment sheet"
+                  }
+                }
+              },
+              {
+                "name": "kindReply",
+                "expression": "'x'",
+                "texts": {
+                  "x": {
+                    "fa": "برگه پاسخ",
+                    "en": "Reply sheet"
+                  }
+                }
+              },
+              {
+                "name": "previewMain",
+                "expression": "row.mainName != null && matches(lower(row.mainName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')"
+              },
+              {
+                "name": "previewComment",
+                "expression": "row.commentName != null && matches(lower(row.commentName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')"
+              },
+              {
+                "name": "previewReply",
+                "expression": "row.replyName != null && matches(lower(row.replyName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')"
+              }
+            ],
+            "rowsFrom": {
+              "columns": [
+                "main-file",
+                "comment-sheet-file",
+                "reply-sheet-file"
+              ],
+              "name": "column",
+              "value": "value",
+              "skipEmpty": true,
+              "with": {
+                "fileName": [
+                  "mainName",
+                  "commentName",
+                  "replyName"
+                ],
+                "kind": [
+                  "kindMain",
+                  "kindComment",
+                  "kindReply"
+                ],
+                "canPreview": [
+                  "previewMain",
+                  "previewComment",
+                  "previewReply"
+                ]
+              }
+            },
+            "as": {
+              "revision": "revision-no"
+            }
+          }
+        }
+      },
+      "vdr-preview": {
+        "version": 1,
+        "title": {
+          "fa": "فایل نمایشگر مدرک",
+          "en": "Document viewer file"
+        },
+        "description": {
+          "fa": "فایل اصلی آخرین ارسالی که فایل دارد.",
+          "en": "The main file of the latest submission that has one."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "fields": [
+              "revision-no",
+              "main-file"
+            ],
+            "where": {
+              "vdr-item": "param:id",
+              "main-file": {
+                "null": false
+              }
+            },
+            "sort": [
+              "-revision-no"
+            ],
+            "limit": 1,
+            "lookups": [
+              {
+                "name": "mainName",
+                "field": "main-file",
+                "label": "FileName"
+              }
+            ],
+            "computed": [
+              {
+                "name": "src",
+                "expression": "'/Files/Preview/' + row['main-file']"
+              },
+              {
+                "name": "title",
+                "expression": "row.mainName"
+              }
+            ],
+            "as": {
+              "fileId": "main-file"
+            }
+          }
+        }
+      },
+      "vdr-submission-options-opts": {
+        "version": 1,
+        "title": {
+          "fa": "ارسال‌های مدرک",
+          "en": "Submissions of the document"
+        },
+        "description": {
+          "fa": "ویرایش‌های مدرک، برای فرمی که یکی را می‌گیرد.",
+          "en": "The revisions of the document, for a form that names one."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "value": "id",
+            "label": "Rev {revision-no} - {vendor-transmittal-no}",
+            "where": {
+              "vdr-item": "param:id"
             }
           }
         }

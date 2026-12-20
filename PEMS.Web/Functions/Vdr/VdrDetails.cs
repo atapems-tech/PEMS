@@ -82,14 +82,6 @@ public sealed class VdrDetailsFunctions(IVDRService vdr, IDocumentCommentService
     public async Task<List<VdrDisciplineReviewRow>> ReviewAsync(int id)
         => (await workflow.GetDisciplineReviewStatusAsync(id)).Select(r => new VdrDisciplineReviewRow(r.DisciplineId, r.DisciplineName, Loc("St_", r.Status))).ToList();
 
-    [PEMS.Application.Common.PemsOperation("VdrDetail", "Files", "VDR.View")]
-    public async Task<List<VdrFileRow>> FilesAsync(int id)
-    {
-        var m = await vdr.GetByIdAsync(id);
-        if (m == null) return [];
-        return VdrFiles.From(m.Submissions).Select(f => new VdrFileRow(f.AttachmentId, f.FileName, f.RevisionNo, localizer["Vd_FileKind_" + f.Kind].Value, $"/Files/Preview/{f.AttachmentId}", $"/Files/Download/{f.AttachmentId}", f.CanPreview)).ToList();
-    }
-
     [PEMS.Application.Common.PemsOperation("VdrDetail", "Comments", "VDR.View")]
     public async Task<List<VdrCommentRow>> CommentsAsync(int id)
         => (await comments.GetForDocumentAsync(id)).Select(c => new VdrCommentRow(c.VDRCommentId, c.CommentNo, c.RevisionNo,
@@ -109,30 +101,13 @@ public sealed class VdrDetailsFunctions(IVDRService vdr, IDocumentCommentService
     public async Task<List<VdrLetterRow>> LettersAsync(int id)
         => (await letters.GetRelatedToDocumentAsync(id)).Select(l => new VdrLetterRow(l.LetterId, l.LetterType, l.LetterNumber, l.Subject, l.LetterDate, l.Status)).ToList();
 
-    /// <summary>The main file of the latest submission that has one: what the viewer shows.</summary>
-    [PEMS.Application.Common.PemsOperation("VdrDetail", "Preview", "VDR.View")]
-    public async Task<List<VdrPreviewRow>> PreviewAsync(int id)
-    {
-        var m = await vdr.GetByIdAsync(id);
-        var s = m?.Submissions.Where(x => x.AttachmentId.HasValue).OrderByDescending(x => x.RevisionNo).FirstOrDefault();
-        return s == null ? [] : [new VdrPreviewRow(s.AttachmentId!.Value, $"/Files/Preview/{s.AttachmentId}", Path.GetFileName(s.MainFilePath ?? ""))];
-    }
-
     [PEMS.Application.Common.PemsOperation("VdrDetail", "Pins", "VDR.View")]
     public async Task<List<VdrPinRow>> PinsAsync(int id)
     {
-        var m = await vdr.GetByIdAsync(id);
-        var s = m?.Submissions.Where(x => x.AttachmentId.HasValue).OrderByDescending(x => x.RevisionNo).FirstOrDefault();
-        if (s == null) return [];
-        return (await comments.GetForDocumentAsync(id)).Where(c => c.VDRSubmissionId == s.VDRSubmissionId && c.PageNumber.HasValue)
+        var submission = await context.VDRSubmissions.AsNoTracking().Where(x => x.VDRItemId == id && x.AttachmentId != null).OrderByDescending(x => x.RevisionNo).Select(x => (int?)x.VDRSubmissionId).FirstOrDefaultAsync();
+        if (submission == null) return [];
+        return (await comments.GetForDocumentAsync(id)).Where(c => c.VDRSubmissionId == submission && c.PageNumber.HasValue)
             .Select(c => new VdrPinRow(c.VDRCommentId, c.PageNumber!.Value, c.PinX ?? 0, c.PinY ?? 0, c.CommentNo + ": " + c.CommentText)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("VdrDetail", "SubmissionOptions", "VDR.View")]
-    public async Task<List<VdrChoice>> SubmissionOptionsAsync(int id)
-    {
-        var m = await vdr.GetByIdAsync(id);
-        return m == null ? [] : m.Submissions.OrderByDescending(s => s.RevisionNo).Select(s => new VdrChoice(s.VDRSubmissionId.ToString(), $"{localizer["Vs_Rev"].Value} {s.RevisionNo}" + (string.IsNullOrEmpty(s.VendorTransmittalNo) ? "" : " - " + s.VendorTransmittalNo))).ToList();
     }
 
     /// <summary>A pin put on a page of the viewer is a comment of the submission whose main file is shown (the same comment the Add comment form makes, with the note as its text).</summary>

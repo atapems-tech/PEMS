@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
@@ -26,6 +27,19 @@ public static class RecordWhere
 {
     public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
     public const string Today = "$today";
+    /// <summary>SCRUM-1250 (G6): <c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']"</c>: a condition over the row's own columns in the expression language, run in the database
+    /// (the same text a computed column of a grid has), so an aggregate, an option list or a measure may count or list the rows a computed column marks. Only the subset <see cref="CompiledExpression.ToSql"/> names.</summary>
+    public const string ExprKey = "$expr";
+    private const int MaxExpr = 600;
+
+    /// <summary>The column names an <see cref="ExprKey"/> expression reads, or null when it does not compile or has no SQL form.</summary>
+    public static IReadOnlyList<string>? ExprNames(string? source)
+    {
+        if (source is null || source.Length is 0 or > MaxExpr || !ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"])) return null;
+        var names = new List<string>();
+        try { var (_, cond) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, DateTime.Now); return cond ? names : null; }
+        catch (ExpressionException) { return null; }
+    }
     public const int MaxOr = 10;
 
     private static IModel? _model;
@@ -53,7 +67,8 @@ public static class RecordWhere
     {
         foreach (var (name, value) in where ?? [])
         {
-            if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
+            if (name == ExprKey) { foreach (var n in ExprNames(EntityJson.Str(value)) ?? []) yield return n; }
+            else if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
             else yield return name.Split('.')[0];
         }
@@ -67,6 +82,7 @@ public static class RecordWhere
         if (node is not JsonObject where || requireEntry && where.Count == 0) return false;
         foreach (var (name, value) in where)
         {
+            if (name == ExprKey) { if (ExprNames(EntityJson.Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
             if (name == EntityFilters.OrKey)
             {
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
@@ -144,6 +160,13 @@ public static class RecordWhere
     /// </summary>
     internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
+        if (name == ExprKey)   // SCRUM-1250 (G6)
+        {
+            var compiled = ExpressionCompiler.Compile(EntityJson.Str(value) ?? "", ["row"]);
+            var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), DateTime.Now);
+            filter.Add("(" + sql + ")");
+            return true;
+        }
         if (name == EntityFilters.OrKey)
         {
             var groups = (value as JsonArray ?? []).OfType<JsonObject>().Select(branch =>

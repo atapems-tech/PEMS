@@ -53803,6 +53803,7 @@
               "en": "The two assessors must be different people.",
               "fa": "دو ارزیاب باید دو نفر متفاوت باشند."
             },
+            "missing": false,
             "when": "values.assessor1 == values.assessor2"
           }
         ],
@@ -54147,6 +54148,7 @@
               "en": "Give the reason of a referral or a rejection.",
               "fa": "دلیل ارجاع یا رد را بنویسید."
             },
+            "missing": false,
             "when": "(values.decision == 'referred' or values.decision == 'rejected') and (values.reason == null or values.reason == '')"
           }
         ],
@@ -54331,6 +54333,7 @@
               "en": "This Current stage does not belong to the chosen Approach.",
               "fa": "این مرحله‌ی جاری به رویکرد انتخاب‌شده تعلق ندارد."
             },
+            "missing": false,
             "when": "lookups.f['approach'] != values['approach']"
           }
         ],

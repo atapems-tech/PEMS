@@ -10483,6 +10483,7 @@
               "en": "The score is higher than the scale of the question.",
               "fa": "امتیاز از مقیاس پرسش بیشتر است."
             },
+            "missing": false,
             "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)"
           },
           {
@@ -10493,6 +10494,7 @@
               "en": "This question is answered in text, without a score.",
               "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز."
             },
+            "missing": false,
             "when": "values.rating != null && values.kind == 'text'"
           },
           {
@@ -10505,6 +10507,7 @@
               "en": "The campaign is not open today.",
               "fa": "دوره‌ی نظرسنجی امروز باز نیست."
             },
+            "missing": false,
             "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
           }
         ],
@@ -10538,6 +10541,7 @@
               "en": "The campaign closes before it opens.",
               "fa": "تاریخ پایان دوره پیش از شروع آن است."
             },
+            "missing": false,
             "when": "diffDays(values['close-date'], values['open-date']) < 0"
           }
         ],
@@ -10668,6 +10672,7 @@
               "en": "The campaign is not open today.",
               "fa": "دوره‌ی نظرسنجی امروز باز نیست."
             },
+            "missing": false,
             "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
           },
           {
@@ -10687,6 +10692,7 @@
               "en": "You have already answered this campaign; open your response from the list.",
               "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید."
             },
+            "missing": false,
             "when": "counts.mine >= 1"
           }
         ],

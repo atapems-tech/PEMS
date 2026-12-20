@@ -234,7 +234,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (default 5000, at most 50000). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
 /// SCRUM-1250 (use train 1): a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value; <c>get</c> (true or false, default
-/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST).
+/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date.
 /// <c>fileNameFrom</c> (<c>{ "dataSource": "key", "field": "name", "suffix": "-x" }</c>) names the file after the record it is about: the first row of that grid source, read with the same posted
 /// values and the rights of the user, gives <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused
 /// (a GET answers not found), so a record the user may not read gives no file at all.
@@ -253,7 +253,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     public const int DefaultMaxRows = 5000;
     public const int AbsoluteMaxRows = 50000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "dataSource", "format", "fileName", "columns", "maxRows", "title", "landscape", "get", "fileNameFrom" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "dataSource", "format", "fileName", "columns", "maxRows", "title", "landscape", "get", "fileNameFrom", "dateSeparator" };
     private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex Suffix = new("^[A-Za-z0-9._ -]{0,40}$", RegexOptions.Compiled);
@@ -274,6 +274,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["landscape"] is { } land && !(land is JsonValue lv && lv.TryGetValue<bool>(out _))) errors.Add(new("/landscape", "wrong-type", "Def_Err_Type", "landscape is true or false."));
         if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
+        if (parameters?["dateSeparator"] is { } ds && EntityJson.Str(ds) is not ("-" or "_")) errors.Add(new("/dateSeparator", "wrong-type", "Def_Err_Type", "dateSeparator is - (default) or _: the character between the file name and its date."));
         if (parameters?["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !Name.IsMatch(name))) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
         {
@@ -441,7 +442,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             _ => Xlsx(headers, rows, culture.TextInfo.IsRightToLeft),
         };
         var baseName = EntityJson.Str(p?["fileName"]) ?? "export";
-        var fileName = named is not null ? $"{named}.{format}" : $"{baseName}-{DateTime.UtcNow:yyyyMMdd}.{format}";
+        var fileName = named is not null ? $"{named}.{format}" : $"{baseName}{EntityJson.Str(p?["dateSeparator"]) ?? "-"}{DateTime.UtcNow:yyyyMMdd}.{format}";
         var contentType = format switch { "csv" => "text/csv; charset=utf-8", "pdf" => "application/pdf", _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
         return ActionOutcome.Download(new FileResult(bytes, fileName, contentType));
     }

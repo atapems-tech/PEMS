@@ -99,13 +99,46 @@
       "key": "numbering-vdr-rows",
       "kind": "data-source",
       "parameters": {
-        "action": "VdrSearch",
-        "args": {
-          "search": "param:search"
+        "as": {
+          "documentDescription": "document-description",
+          "documentNumber": "document-number",
+          "vdrItemId": "id"
         },
-        "model": "Numbering"
+        "fields": [
+          "document-number",
+          "document-description",
+          {
+            "hidden": true,
+            "name": "vendor"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "vdr.item",
+        "search": [
+          "document-number",
+          "document-description",
+          "vendor.Name"
+        ],
+        "searchParam": "search",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "VDR.Edit",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2133,6 +2166,7 @@
       "may": {
         "/a/numbering-vdr-official": true,
         "/a/numbering-vdr-vendor": true,
+        "/d/numbering-vdr-rows": true,
         "/f/numbering-edit": true,
         "/f/numbering-edit/{id}": true,
         "/f/numbering-vdr-official": true,
@@ -2169,6 +2203,7 @@
       "may": {
         "/a/numbering-vdr-official": true,
         "/a/numbering-vdr-vendor": true,
+        "/d/numbering-vdr-rows": true,
         "/f/numbering-edit": true,
         "/f/numbering-edit/{id}": true,
         "/f/numbering-vdr-official": true,
@@ -2205,6 +2240,7 @@
       "may": {
         "/a/numbering-vdr-official": true,
         "/a/numbering-vdr-vendor": true,
+        "/d/numbering-vdr-rows": true,
         "/f/numbering-edit": true,
         "/f/numbering-edit/{id}": true,
         "/f/numbering-vdr-official": true,

@@ -1,0 +1,139 @@
+{
+  "kind": "flow",
+  "key": "tasks.sprint",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی اسپرینت",
+    "en": "Sprint lifecycle"
+  },
+  "description": {
+    "fa": "اسپرینت را سرپرست فضا برنامه‌ریزی، شروع و تکمیل می‌کند؛ با تکمیل آن، کارهای ناتمام به اسپرینت برنامه‌ریزی‌شده یا بک‌لاگ می‌روند.",
+    "en": "A sprint is planned, started and completed by the lead of its space; completing it moves the unfinished tasks to a planned sprint or back to the backlog."
+  },
+  "payload": {
+    "flow": {
+      "slug": "sprint",
+      "model": "sprint",
+      "origin": {
+        "kind": "workflow",
+        "key": "tasks.sprint",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "future",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        },
+        "initial": true
+      },
+      {
+        "slug": "active",
+        "title": {
+          "fa": "فعال",
+          "en": "Active"
+        }
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "fa": "بسته",
+          "en": "Closed"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "start",
+        "title": {
+          "fa": "شروع اسپرینت",
+          "en": "Start the sprint"
+        },
+        "from": [
+          "future"
+        ],
+        "to": "active",
+        "gate": "start",
+        "guards": [
+          {
+            "when": "counts.active > 0",
+            "message": {
+              "fa": "این فضا از قبل یک اسپرینت فعال دارد.",
+              "en": "This space already has an active sprint."
+            },
+            "counts": {
+              "active": {
+                "recordType": "tasks.sprint",
+                "match": {
+                  "work-space": "work-space"
+                },
+                "where": {
+                  "status": "active"
+                }
+              }
+            }
+          }
+        ],
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "tasks.sprint",
+            "match": {
+              "id": "id"
+            },
+            "set": {
+              "start-date": "coalesce(record['start-date'], today())"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "complete",
+        "title": {
+          "fa": "اتمام اسپرینت",
+          "en": "Complete the sprint"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "closed",
+        "gate": "complete",
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "tasks.item",
+            "match": {
+              "sprint": "id"
+            },
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
+            },
+            "set": {
+              "sprint": "param:moveTo"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          }
+        ]
+      }
+    ]
+  }
+}

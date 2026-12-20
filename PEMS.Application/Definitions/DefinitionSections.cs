@@ -54,7 +54,7 @@ public static class DefinitionSections
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "defaults", "seed", "pages", "forms", "sources", "actions"],
-        [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
+        [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
         [Screen] = ["screen", "pages", "forms", "sources", "actions", "help"],
         [Module] = ["module", "contents", "menu", "permissions", "help", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
     };
@@ -78,7 +78,7 @@ public static class DefinitionSections
                 ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
                 ("attachments", "storage", "attachments")),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null)),
+                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
             ["screen"] = null,
             ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order")),
         };
