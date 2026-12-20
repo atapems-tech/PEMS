@@ -22,7 +22,7 @@ No product code was written for this file. The engine builder builds batch A, th
 
 Conventions for every part
 - Every input is optional; without it the engine does exactly what it does today.
-- No module key, table name or screen name in engine code. A one-off is a slug condition in that engine's one place with the comment `SCRUM-1250`.
+- No module key, table name or screen name in engine code, and no slug condition (owner 2026-12-20: nothing module- or model-specific in engines or components). A one-off is an optional input that only that definition sets.
 - Every refusal text is fa and en; ported texts are copied word for word from the cited C#.
 - Each part has a spec test class next to the existing tests of the file it extends (pure where possible; no *Sql* / *LiveDb* test is run).
 - Pitfalls to hold: 4 (add a small method, do not rewrite a shared body), 5 (register through `EngineRegistrations.*.cs`), 6 (catch only 207/208), 7 (gate = the run's check), 11 (order of checks), 18 (registries in the same commit), 22 (an input ships only with the definition that uses it: the engine commits and the module commits go in one train).
