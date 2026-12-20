@@ -1543,12 +1543,20 @@
                       "idField": "id",
                       "columns": [
                         {
-                          "key": "type",
-                          "width": 100
+                          "key": "letter-type",
+                          "width": 100,
+                          "header": {
+                            "en": "Type",
+                            "fa": "نوع"
+                          }
                         },
                         {
-                          "key": "number",
-                          "width": 150
+                          "key": "letter-number",
+                          "width": 150,
+                          "header": {
+                            "en": "Number",
+                            "fa": "شماره"
+                          }
                         },
                         {
                           "key": "subject",
@@ -1559,8 +1567,12 @@
                           }
                         },
                         {
-                          "key": "date",
+                          "key": "letter-date",
                           "width": 110,
+                          "header": {
+                            "en": "Date",
+                            "fa": "تاریخ"
+                          },
                           "type": "date"
                         },
                         {
@@ -3104,13 +3116,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "VDR.View",
           "parameters": {
-            "model": "VdrDetail",
-            "action": "Letters",
-            "args": {
-              "id": "param:id"
-            }
+            "recordType": "correspondence.letter",
+            "fields": [
+              "letter-type",
+              "letter-number",
+              "subject",
+              "letter-date",
+              "status"
+            ],
+            "where": {
+              "related-document": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "allRows": true
           }
         }
       },

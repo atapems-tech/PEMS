@@ -126,13 +126,6 @@ public sealed class VendorSetQualificationFunction : NamedCommand
     }
 }
 
-public sealed class VendorRecalculateRiskFunction : NamedCommand
-{
-    public override string Name => "supply.vendor-recalculate-risk";
-    protected override string? Right => "Vendors.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) => Run(Make<VendorRisk>(call).RecalculateAsync(Arg<int>(call, "vendorId")));
-}
-
 public sealed class ProcurementPackageCreateFunction : NamedCommand
 {
     public override string Name => "supply.procurement-package-create";

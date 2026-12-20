@@ -7,7 +7,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Vdr;
 
 namespace PEMS.Web.Functions.Imports;
 
@@ -668,7 +667,7 @@ public class VDRImportService : IVDRImportService
                     latestCategory = sub.ReviewCategory;
             }
 
-            item.WorkflowStatus = VDRService.ComputeWorkflowStatus(latestCategory, item.PlannedFirstIssueDate);
+            item.WorkflowStatus = string.IsNullOrWhiteSpace(latestCategory) ? "Submitted" : latestCategory is "AP" or "NC" or "AC" ? "Closed" : latestCategory is "CO" or "RE" ? "PendingResubmission" : "UnderReview";
             item.Status = item.WorkflowStatus;
             item.CommentStatus = latestCategory;
 
@@ -769,17 +768,7 @@ public class VDRImportService : IVDRImportService
         return DateTime.TryParse(raw, out var d) ? d : null;
     }
 
-    private static string? NormalizeStatusCode(string raw)
-    {
-        var t = raw.Trim().ToUpper().TrimEnd('*');
-
-        return t switch
-        {
-            "AP" or "NC" or "AC" or "CO" or "RE" => t,
-            "DELETED" => "DELETED",
-            _ => t
-        };
-    }
+    private static string? NormalizeStatusCode(string raw) => raw.Trim().ToUpper().TrimEnd('*');
 
     private record ValidationResult(string Status, string? Message);
 

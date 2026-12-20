@@ -51,7 +51,7 @@ public enum StageState { Pending, Current, Done, Rejected }
 /// <summary>One stage of a <see cref="PemsStageDiagram"/>: the text is already localized by the page.</summary>
 public sealed record StageStep(string Label, string Icon, StageState State, string? Role = null);
 
-/// <summary>Inputs of <see cref="PemsStageDiagram"/>. Variants: wf (default), wo and vs (the tab tracker of the VDR details: dots with label and meta line).</summary>
+/// <summary>Inputs of <see cref="PemsStageDiagram"/>. Variants: wf (default), wo and vs (the tab tracker of a details page: dots with label and meta line).</summary>
 public sealed record StageDiagramOptions
 {
     /// <summary>wf (default), wo or vs.</summary>

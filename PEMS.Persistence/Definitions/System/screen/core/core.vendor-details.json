@@ -666,12 +666,139 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
           "parameters": {
-            "function": "supply.vendor-recalculate-risk",
-            "args": {
-              "vendorId": "field:id"
-            }
+            "steps": [
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "values": {
+                  "vendorId": "field:id"
+                },
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "items",
+                      "recordType": "vdr.item",
+                      "where": {
+                        "vendor": "param:vendorId",
+                        "is-active": true
+                      }
+                    },
+                    {
+                      "name": "overdue",
+                      "recordType": "vdr.item",
+                      "where": {
+                        "vendor": "param:vendorId",
+                        "is-active": true,
+                        "workflow-status": {
+                          "ne": "Closed"
+                        },
+                        "planned-first-issue-date": {
+                          "lt": "$now"
+                        },
+                        "notExists": {
+                          "model": "vdr.submission",
+                          "match": {
+                            "vdr-item": "id"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "name": "closed",
+                      "recordType": "vdr.item",
+                      "where": {
+                        "vendor": "param:vendorId",
+                        "is-active": true,
+                        "workflow-status": "Closed"
+                      }
+                    },
+                    {
+                      "name": "reviewed",
+                      "recordType": "vdr.submission",
+                      "where": {
+                        "exists": {
+                          "model": "vdr.item",
+                          "match": {
+                            "id": "vdr-item"
+                          },
+                          "where": {
+                            "vendor": "param:vendorId",
+                            "is-active": true
+                          }
+                        },
+                        "review-category": {
+                          "null": false,
+                          "ne": ""
+                        }
+                      }
+                    },
+                    {
+                      "name": "resub",
+                      "recordType": "vdr.submission",
+                      "where": {
+                        "exists": {
+                          "model": "vdr.item",
+                          "match": {
+                            "id": "vdr-item"
+                          },
+                          "where": {
+                            "vendor": "param:vendorId",
+                            "is-active": true
+                          }
+                        },
+                        "review-category": {
+                          "in": [
+                            "CO",
+                            "RE"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "risk",
+                "handler": "entity.update",
+                "values": {
+                  "items": "step:m.items",
+                  "overdue": "step:m.overdue",
+                  "closed": "step:m.closed",
+                  "reviewed": "step:m.reviewed",
+                  "resub": "step:m.resub"
+                },
+                "parameters": {
+                  "entity": "Vendor",
+                  "map": {
+                    "riskScore": "RiskScore",
+                    "riskLevel": "RiskLevel",
+                    "riskAssessedDate": "RiskAssessedDate"
+                  },
+                  "transform": {
+                    "RiskScore": [
+                      {
+                        "kind": "compute",
+                        "expression": "if(number(values.items) == 0, null, round(min(1, max(0, 0.4 * number(values.overdue) / max(number(values.items), 1) + 0.4 * number(values.resub) / max(number(values.reviewed), 1) + 0.2 * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
+                      }
+                    ],
+                    "RiskLevel": [
+                      {
+                        "kind": "compute",
+                        "expression": "if(row.RiskScore == null, \"Unknown\", if(row.RiskScore < 0.25, \"Low\", if(row.RiskScore < 0.55, \"Medium\", \"High\")))"
+                      }
+                    ],
+                    "RiskAssessedDate": [
+                      {
+                        "kind": "compute",
+                        "expression": "now()"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           "success": {
             "en": "The risk score was recalculated.",

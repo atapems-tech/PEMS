@@ -33,13 +33,7 @@ public class VendorService : IVendorService
                 RiskScore = x.RiskScore,
                 RiskAssessedDate = x.RiskAssessedDate,
                 IsActive = x.IsActive,
-                ContractsCount = x.Contracts.Count,
-                VDRItemsCount = x.VDRItems.Count,
-                OverdueVDRItemsCount = x.VDRItems.Count(v =>
-                    v.WorkflowStatus != "Closed" &&
-                    v.PlannedFirstIssueDate != null &&
-                    v.PlannedFirstIssueDate < DateTime.Now &&
-                    !v.Submissions.Any())
+                ContractsCount = x.Contracts.Count
             })
             .ToListAsync();
     }
@@ -78,13 +72,7 @@ public class VendorService : IVendorService
                 RiskScore = x.RiskScore,
                 RiskAssessedDate = x.RiskAssessedDate,
                 IsActive = x.IsActive,
-                ContractsCount = x.Contracts.Count,
-                VDRItemsCount = x.VDRItems.Count,
-                OverdueVDRItemsCount = x.VDRItems.Count(v =>
-                    v.WorkflowStatus != "Closed" &&
-                    v.PlannedFirstIssueDate != null &&
-                    v.PlannedFirstIssueDate < DateTime.Now &&
-                    !v.Submissions.Any())
+                ContractsCount = x.Contracts.Count
             })
             .ToListAsync();
 

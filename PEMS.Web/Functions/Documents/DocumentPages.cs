@@ -23,7 +23,7 @@ public sealed class DocumentPagesFunctions(
     private const int MaxExportRows = 20000;
     private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-    private string Loc(string prefix, string? value) => VdrUi.Loc(localizer, prefix, value);
+    private string Loc(string prefix, string? value) => StoredValueText.Loc(localizer, prefix, value);
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
 
     // ---------------------------------------------------------------- document register (the same discipline scope as DocumentRegisterController)

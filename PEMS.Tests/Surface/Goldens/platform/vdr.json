@@ -2310,13 +2310,25 @@
       "key": "vdr-letters",
       "kind": "data-source",
       "parameters": {
-        "action": "Letters",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "VdrDetail"
+        "allRows": true,
+        "fields": [
+          "letter-type",
+          "letter-number",
+          "subject",
+          "letter-date",
+          "status"
+        ],
+        "recordType": "correspondence.letter",
+        "sort": [
+          "-letter-date"
+        ],
+        "where": {
+          "is-active": true,
+          "related-document": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "VDR.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -10449,10 +10461,10 @@
         },
         "letters": {
           "columnOrder": [
-            "type",
-            "number",
+            "letter-type",
+            "letter-number",
             "subject",
-            "date",
+            "letter-date",
             "status",
             "_actions"
           ],
@@ -10486,7 +10498,7 @@
               "type": "actions",
               "width": 100
             },
-            "date": {
+            "letter-date": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -10496,14 +10508,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "date",
+              "key": "letter-date",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "date",
               "width": 110
             },
-            "number": {
+            "letter-number": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -10513,12 +10525,29 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "number",
+              "key": "letter-number",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 150
+            },
+            "letter-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "letter-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
             },
             "status": {
               "actions": [],
@@ -10553,23 +10582,6 @@
               "sortable": true,
               "type": "text",
               "width": 320
-            },
-            "type": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "type",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
             }
           },
           "component": "def:related-table",
@@ -10579,10 +10591,10 @@
         },
         "letters.grid": {
           "columnOrder": [
-            "type",
-            "number",
+            "letter-type",
+            "letter-number",
             "subject",
-            "date",
+            "letter-date",
             "status",
             "_actions"
           ],
@@ -10616,7 +10628,7 @@
               "type": "actions",
               "width": 100
             },
-            "date": {
+            "letter-date": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -10626,14 +10638,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "date",
+              "key": "letter-date",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "date",
               "width": 110
             },
-            "number": {
+            "letter-number": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -10643,12 +10655,29 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "number",
+              "key": "letter-number",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 150
+            },
+            "letter-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "letter-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
             },
             "status": {
               "actions": [],
@@ -10683,23 +10712,6 @@
               "sortable": true,
               "type": "text",
               "width": 320
-            },
-            "type": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "type",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
             }
           },
           "component": "data-grid",
@@ -15546,6 +15558,35 @@
             "roles": []
           }
         ],
+        "search": {
+          "fields": [
+            "document-number",
+            "vendor.Name",
+            "document-description",
+            "workflow-status",
+            "discipline-code"
+          ],
+          "label": "document-number",
+          "project": "project",
+          "subLabel": "document-description",
+          "subLabels": [
+            "document-description",
+            "vendor.Name",
+            "workflow-status"
+          ],
+          "title": {
+            "en": "Vendor documents (VDR)",
+            "fa": "مدارک وندور (VDR)"
+          },
+          "url": "/VDR/Details/{id}",
+          "weights": [
+            1,
+            0.8,
+            0.6,
+            0.5,
+            0.5
+          ]
+        },
         "write": {
           "delete": "vdr.item.delete"
         }
@@ -16924,7 +16965,6 @@
         "/d/vdr-import-batches": true,
         "/d/vdr-import-project-options-opts": true,
         "/d/vdr-import-rows": true,
-        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17168,7 +17208,6 @@
         "/d/vdr-import-batches": true,
         "/d/vdr-import-project-options-opts": true,
         "/d/vdr-import-rows": true,
-        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17419,7 +17458,6 @@
         "/d/vdr-import-batches": true,
         "/d/vdr-import-project-options-opts": true,
         "/d/vdr-import-rows": true,
-        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17662,7 +17700,6 @@
         "/d/vdr-import-batches": true,
         "/d/vdr-import-project-options-opts": true,
         "/d/vdr-import-rows": true,
-        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -24349,7 +24386,6 @@
         "/d/vdr-import-batches": true,
         "/d/vdr-import-project-options-opts": true,
         "/d/vdr-import-rows": true,
-        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,

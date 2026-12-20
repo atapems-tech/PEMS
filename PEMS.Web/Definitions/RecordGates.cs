@@ -177,7 +177,7 @@ public static class RecordGates
     {
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
-        // SCRUM-1250 (wave 2, Vdr): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
+        // SCRUM-1250 (wave 2): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
         if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";
         string OnPosted(GateRef r)   // SCRUM-1250 (wave 2d): { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model

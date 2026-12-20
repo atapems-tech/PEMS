@@ -162,12 +162,13 @@ internal static class EntityCatalogDefaults
             .ReadFields("MrsImport.View", "MaterialCode")   // SCRUM-1065 (B9): the matched material of a staged MRS import row
             // SCRUM-1129 (B7; B9 agrees): the stock material choices of the work order forms (WorkOrderDetail.MaterialItemOptions checked WorkOrder.View)
             .ReadFields("WorkOrder.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))
-        // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
+        // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification stays on its service; the risk is the risk action's steps)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate",
                 // SCRUM-1051 (B10): the risk and qualification the vendor list and details show (read only; set by their operations)
                 "RiskLevel", "RiskScore", "RiskAssessedDate", "QualificationStatus", "QualificationCategory", "QualificationEffectiveDate", "QualificationExpiryDate", "QualificationEvidenceReference", "QualificationNotes")
-            .Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
+            // SCRUM-1250 (wave 2e): the risk is written by the risk action's measure and entity.update steps (the same right as an edit: Vendors.Edit)
+            .Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate", "RiskLevel", "RiskScore", "RiskAssessedDate")
             // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
             // SCRUM-1056: the vendor names of the invited vendors on the tender details page, shown to Tender.View users before (parity, B10)
@@ -451,8 +452,8 @@ internal static class EntityCatalogDefaults
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
-        .Add<DocumentComment>("DocumentCommentId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d, Vdr): the model vdr.comment adopts this table (comments and pins of a document)
-        .Add<DocumentHold>("DocumentHoldId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d, Vdr): the model vdr.hold adopts this table (one row per hold cycle)
+        .Add<DocumentComment>("DocumentCommentId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d): the model vdr.comment adopts this table (comments and pins of a document)
+        .Add<DocumentHold>("DocumentHoldId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d): the model vdr.hold adopts this table (one row per hold cycle)
         // Robust DEC B11 table (SCRUM-1132): the review batch of a table extraction and its rows, read only with TableExtraction.View as TablePage.BatchHead/BatchRows checked;
         // confirming, rejecting and linking a row stay on their operations (service rules)
         .Add<TableExtractionBatch>("TableExtractionBatchId", e => e.Read("TableExtraction.View")
@@ -591,6 +592,6 @@ internal static class EntityCatalogDefaults
             .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
         .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
             .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"))
-        // SCRUM-1250 (wave 2d, vdr.item): the holds of a document, read only, for the reason of the open hold in the head of a vendor document
+        // SCRUM-1250 (wave 2d): the holds of a document, read only, for the reason of the open hold in the head of a vendor document
         .Add<DocumentHold>("DocumentHoldId", e => e.Read("VDR.View").Readable("DocumentId", "Reason", "HoldDate", "ReleaseDate"));
 }

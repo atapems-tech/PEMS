@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-1250 (wave 2, P5): the read-time columns of a record grid (data source <c>provider: record</c>), worked out for the rows of the page after they are read, in this order:
 /// <c>"counts": [ { "name": "subtaskCount", "recordType": "tasks.item", "parent": "parent", "where": { "is-active": true } },
-/// { "name": "latestCategory", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "latest", "field": "review-category", "order": "revision-no" } ]</c>: a total of the child rows of each
+/// { "name": "latestCategory", "recordType": "shop.review", "parent": "order", "measure": "latest", "field": "review-category", "order": "revision-no" } ]</c>: a total of the child rows of each
 /// row (the words of a stored rollup, <see cref="RecordRollups"/>: measure count (default), sum, min, max or latest), one grouped read for the ids of the page, under the child's read right and row access
 /// (a child the reader may not read gives 0 for a count and nothing for the others); a model on an adopted table has no column to keep a stored rollup in.
 /// <c>"labels": [ { "name": "assigneeName", "template": "{assigneeFirst} {assigneeLast}" } ]</c>: a text composed from the row's own columns (fields, lookup columns, counts).

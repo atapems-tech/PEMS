@@ -30,6 +30,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2, Tasks): the cells of a matrix of pairs
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2, Tasks): one row about the reader
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNumberAction>();   // P11: a composed number for an existing record
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMeasureAction>();   // SCRUM-1250 (wave 2e): a step that counts rows of record types for the steps after it
         // P11: the named code matchers of a number pattern ({code:discipline}, {code:document-type}, {code:typology}); the engine finds them by key
         services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.DisciplineNumberCodeMatcher>();
         services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.DocumentTypeNumberCodeMatcher>();

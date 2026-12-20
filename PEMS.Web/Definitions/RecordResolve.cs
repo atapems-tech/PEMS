@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, Vdr): two optional inputs of the record write actions. An action without them runs as before.
+// SCRUM-1250 (wave 2): two optional inputs of the record write actions. An action without them runs as before.
 //   "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "prefer": { "ProjectId": "project" }, "message": { "fa", "en" } } }
 //       record.create / record.update: the user types a text (from) that names a row of the entity a lookup field points to (field) by one of its properties (by, compared without case);
 //       the row's id is posted under the entry's name (which map writes to the lookup field). Several rows: first the one whose prefer property equals the record's own field (the stored

@@ -1358,7 +1358,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     /// SCRUM-1051 (B10): B9's rule for a related label (SCRUM-1177), applied to the paths and "none" tests of a count's where under a read grant: the reader may use one when the key it goes
     /// through is in the grant and every related field it reads is covered by the related entity's own rights (its full read or its grant), and the related entity has no row scope. A path
     /// is one step (<c>Crew.IsActive</c>); the conditions of a "none" test are plain values or operators (no path, "none" or "$expr" inside), and the related rows' key back to this entity
-    /// (<c>VDRSubmission.VDRItemId</c>) is one of the fields it reads. Anything else is refused, as before.
+    /// (<c>Review.OrderId</c>) is one of the fields it reads. Anything else is refused, as before.
     /// </summary>
     private async Task<bool> CountNavigationsReadableAsync(IServiceProvider services, EntityRegistration entity, IReadOnlySet<string> readable, JsonObject where, IReadOnlyCollection<string> roles, CancellationToken ct)
     {

@@ -88,7 +88,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
                      typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(IVDRReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService), typeof(IOperationsReportService),
-                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService), typeof(IVDRService),
+                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }
@@ -111,7 +111,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
     /// <summary>The order the providers had before the move: the search shows the groups in it, and the palette keeps it for equal scores (the engines' RecordSearchProvider comes after them).</summary>
     private static readonly string[] ProviderOrder =
     [
-        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "VdrItemSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
+        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
         "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
         "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
         "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",

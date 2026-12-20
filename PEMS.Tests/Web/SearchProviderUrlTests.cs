@@ -60,5 +60,5 @@ public class SearchProviderUrlTests
 
     [Fact]
     public void TheScan_FindsTheProviders()
-        => Assert.True(ProviderUrls().Count() >= 15, "the URL scan found too few search providers");
+        => Assert.True(ProviderUrls().Count() >= 14, "the URL scan found too few search providers");
 }

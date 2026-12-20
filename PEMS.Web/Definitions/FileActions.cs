@@ -40,7 +40,7 @@ public static class HostFiles
 
 /// <summary>
 /// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
-/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>vdr/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
+/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
 {
@@ -457,7 +457,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 
 /// <summary>
 /// <c>file.download</c>: a stored file for the user to download, by the key the upload gave (SCRUM-615). Parameters: <c>field</c> (the posted value that holds the key, default <c>key</c>), <c>prefix</c> (the logical folder the key must
-/// be in, for example <c>vdr/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
+/// be in, for example <c>docs/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
 /// The action's own permission and roles decide who may run it. <c>authorizeBy</c> (SCRUM-801) is the record-level decision: <c>{ "dataSource": "key", "filter": "fileKey" }</c> reads the grid data source of the owning record, filtered by the file key (<c>f.fileKey=eq:key</c>),
 /// with the rights of the user (its permission and row-level rules); the file is served only when that read returns a record, so a user who may not read the record that owns the file gets nothing.
 /// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>GET /a/{key}</c>
@@ -541,7 +541,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2d, Vdr): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
+/// SCRUM-1250 (wave 2d): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
 /// and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record. Parameters: <c>field</c> (the form field of the file), <c>profile</c> (default attachment) and
 /// <c>maxFileMb</c> (as file.upload: the same upload checks run first), <c>required</c>, <c>failed</c> (the fa/en refusal when the server is not set up or refuses; the file is not kept in PEMS).
 /// The remote folder is the step value <c>folder</c> (a step before it makes it, for example a record.number into a folder field). No file and not required: nothing is sent, <c>remotePath</c> is empty.

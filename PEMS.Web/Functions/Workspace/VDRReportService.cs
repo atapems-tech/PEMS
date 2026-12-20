@@ -2,7 +2,6 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
-using PEMS.Web.Functions.Vdr;
 
 namespace PEMS.Web.Functions.Workspace;
 
@@ -39,7 +38,7 @@ public class VDRReportService : IVDRReportService
             ClosedCount = items.Count(x => x.WorkflowStatus == "Closed"),
             UnderReviewCount = items.Count(x => x.WorkflowStatus == "UnderReview"),
             PendingResubmissionCount = items.Count(x => x.WorkflowStatus == "PendingResubmission"),
-            OverdueCount = items.Count(x => VDRService.IsOverdue(x)),
+            OverdueCount = items.Count(x => x.WorkflowStatus != "Closed" && x.PlannedFirstIssueDate != null && x.PlannedFirstIssueDate < DateTime.Now && !x.Submissions.Any()),
             TotalSubmissions = allSubmissions.Count
         };
 

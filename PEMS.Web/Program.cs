@@ -531,7 +531,6 @@ builder.Services.AddSingleton<PEMS.Web.Navigation.CommandPaletteActions>();
 builder.Services.AddScoped<PEMS.Web.Functions.Workspace.CommandPaletteService>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EngineeringDocumentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VdrItemSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.LetterSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VendorSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ProjectSearchProvider>();

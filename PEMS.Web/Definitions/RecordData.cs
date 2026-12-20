@@ -434,6 +434,18 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         return $"(SELECT TOP (1) e_s.{column} FROM {entity.Table} e_s WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{own})";
     }
 
+    /// <summary>
+    /// SCRUM-1250 (G5): the SQL value of <paramref name="field"/> of the row a lookup field points to (a property of the entity row, or a text field of the target model that the reader may read), for a
+    /// search over <c>lookup.property</c>; null when the lookup or the property does not fit. Shared by a grid's quick search and the global search of a record type.
+    /// </summary>
+    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (EntityLabelOrderSql(type, lookup, field) is { } viaEntity) return viaEntity;
+        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
+            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
+            ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
+    }
+
     /// <summary>The field a sort names: the field its second name ("as") stands for, else the field of that very name (the second name stands for a looked-up label), else none.</summary>
     public static string? SortField(IReadOnlyList<string> fields, string source, string asked)
         => fields.FirstOrDefault(n => string.Equals(n, source, StringComparison.OrdinalIgnoreCase)) ?? fields.FirstOrDefault(n => string.Equals(n, asked, StringComparison.OrdinalIgnoreCase));
@@ -490,10 +502,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var dotted in Names("search").Where(n => n.Contains('.')))
         {
             if (LabelSort(dotted) is not { } via || hidden.Contains(via.Lookup) || !fields.Contains(via.Lookup)) continue;
-            if (EntityLabelOrderSql(type, via.Lookup, via.Field) is { } viaEntity) searchedVia.Add(viaEntity);
-            else if (type.Field(via.Lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
-                && await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, via.Field) is { IsText: true } && !viaTarget.HiddenFrom(request.Roles).Contains(via.Field))
-                searchedVia.Add(LabelOrderSql(type, via.Lookup, viaTarget, via.Field, null));
+            if (await SearchViaSqlAsync(scope.ServiceProvider, type, via.Lookup, via.Field, request.Roles, ct) is { } viaSql) searchedVia.Add(viaSql);
         }
         filter.Search(searchText, Names("search").Where(s => !s.Contains('.') && !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList(), searchedVia);
         // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree

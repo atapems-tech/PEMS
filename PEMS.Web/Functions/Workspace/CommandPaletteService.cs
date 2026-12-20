@@ -26,7 +26,7 @@ public sealed class CommandPaletteService
         ["DocumentRevision"] = "bi-clock-history", ["EngineeringDocument"] = "bi-file-earmark-richtext", ["Equipment"] = "bi-gear",
         ["EquipmentTag"] = "bi-tag", ["HelpArticle"] = "bi-life-preserver", ["Letter"] = "bi-envelope-paper",
         ["MaterialRequisition"] = "bi-cart", ["Notification"] = "bi-bell", ["PartCatalogueRequest"] = "bi-box-seam",
-        ["Project"] = "bi-kanban", ["SparePart"] = "bi-nut", ["TechnicalQuery"] = "bi-question-circle", ["VDRItem"] = "bi-journal-check",
+        ["Project"] = "bi-kanban", ["SparePart"] = "bi-nut", ["TechnicalQuery"] = "bi-question-circle",
         ["Vendor"] = "bi-building", ["WorkOrder"] = "bi-tools",
     };
 

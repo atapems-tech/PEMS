@@ -13,7 +13,6 @@ public class VdrImportsAiHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "VdrDetail", "Letters", "VDR.View", "Vdr" },
         { "MdrImport", "ToggleRow", "MDRImport.Create", "Imports" },
         { "MdrImport", "Commit", "MDRImport.Approve", "Imports" },
         { "MdrImport", "Discard", "MDRImport.Delete", "Imports" },

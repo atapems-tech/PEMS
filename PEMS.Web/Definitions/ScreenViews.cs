@@ -407,7 +407,7 @@ public static class ScreenViews
 
     private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
-    /// <summary>A pin posted for a file that is not the previewed file of its record (VDR's AddPin refuses a file that is not a submission's main file).</summary>
+    /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
     public static readonly TranslatableText PinOffPreview = T("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
 
     /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
@@ -474,7 +474,7 @@ public static class ScreenViews
 
     /// <summary>
     /// The previewed file among the file rows of one record: those that hold <c>where</c> (and, with <c>src</c>, have that field set), the first by <c>order</c> (<c>-uploaded-at</c> newest first),
-    /// a tie (or no order) going to the newest row (the highest id). Null when none is left. Eng-doc: the newest <c>.pdf</c> (case ignored); VDR: the highest revision with a file, whatever its
+    /// a tie (or no order) going to the newest row (the highest id). Null when none is left. Eng-doc: the newest <c>.pdf</c> (case ignored); a register: the highest revision with a file, whatever its
     /// extension or upload date.
     /// </summary>
     public static IReadOnlyDictionary<string, object?>? PreviewedFile(JsonObject file, IEnumerable<IReadOnlyDictionary<string, object?>> rows)
@@ -503,7 +503,7 @@ public static class ScreenViews
 
     /// <summary>
     /// The pins of the previewed file, as the annotator reads them (<c>{ id, page, x, y, note }</c>, the note being the label): the pin rows of the record that have a page; with <c>pins.file</c> only
-    /// those placed on the previewed file (VDR: that submission), without it those of every file of the record (eng-doc).
+    /// those placed on the previewed file (a register: that revision), without it those of every file of the record (eng-doc).
     /// </summary>
     public static List<Dictionary<string, object?>> Pins(JsonObject pins, IEnumerable<IReadOnlyDictionary<string, object?>> rows, object? previewedId)
     {

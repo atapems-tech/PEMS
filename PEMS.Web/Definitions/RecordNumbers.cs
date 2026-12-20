@@ -114,7 +114,7 @@ public static class RecordNumbers
 
 /// <summary>
 /// SCRUM-1250 (wave 2, P11): works out a number for one existing record and writes it:
-/// <c>{ "kind": "handler", "handler": "record.number", "parameters": { "recordType": "vdr.item", "into": ["document-number"], "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
+/// <c>{ "kind": "handler", "handler": "record.number", "parameters": { "recordType": "shop.order", "into": ["document-number"], "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:OrderDoc:Order:{id}:3}-{field:revision-no:int}",
 /// "require": { "mr": { "fa": "...", "en": "..." } } } }</c>. The number goes into every field of <c>into</c> (one audit row) and is answered as <c>number</c> for the success text.
 /// <c>require</c> maps a path to the refusal shown when it is empty, asked in its order before any counter is used. Gate: the model's edit right and row access, as an edit.
 /// </summary>
