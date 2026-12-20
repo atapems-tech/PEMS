@@ -15,7 +15,8 @@
     "model": {
       "module": "vdr",
       "slug": "item",
-      "titleField": "document-number"
+      "titleField": "document-number",
+      "workflow": "item"
     },
     "storage": {
       "adopt": {
@@ -56,7 +57,13 @@
           "frozen": "IsFrozen",
           "planned-date": "PlannedDate",
           "actual-date": "ActualDate",
-          "ai-stage": "AIWorkflowStage"
+          "ai-stage": "AIWorkflowStage",
+          "review-step": "ReviewStep",
+          "review-disciplines": {
+            "links": "DocumentIdcReferral",
+            "key": "DocumentId",
+            "value": "DisciplineId"
+          }
         },
         "system": {
           "is-active": "IsActive",
@@ -381,13 +388,30 @@
           "en": "Processing stage"
         },
         "maxLength": 50
+      },
+      {
+        "slug": "review-step",
+        "type": "status",
+        "title": {
+          "fa": "مرحله‌ی بازبینی",
+          "en": "Review step"
+        }
+      },
+      {
+        "slug": "review-disciplines",
+        "type": "text",
+        "title": {
+          "fa": "دیسیپلین‌های بازبین",
+          "en": "Reviewing disciplines"
+        }
       }
     ],
     "access": {
       "everyone": [
         "read",
         "create",
-        "edit"
+        "edit",
+        "steps"
       ],
       "derivedOff": [
         "create",
@@ -414,6 +438,22 @@
         },
         "deactivate": {
           "permission": "VDR.Delete"
+        },
+        "approve": {
+          "permission": "VDR.Approve"
+        },
+        "hold": {
+          "permission": "VDR.Hold",
+          "where": {
+            "is-active": true,
+            "on-hold": false
+          }
+        },
+        "release": {
+          "permission": "VDR.ReleaseHold",
+          "where": {
+            "on-hold": true
+          }
         }
       }
     },
@@ -602,15 +642,12 @@
                     "id": "id"
                   },
                   "where": {
-                    "notExists": {
-                      "entity": "WorkflowInstance",
-                      "match": {
-                        "BusinessObjectId": "id"
-                      },
-                      "where": {
-                        "BusinessObjectType": "VDRItem",
-                        "Status": "Running"
-                      }
+                    "review-step": {
+                      "notIn": [
+                        "discipline-review",
+                        "lead-review",
+                        "return-to-vendor"
+                      ]
                     }
                   },
                   "missing": {
@@ -757,6 +794,445 @@
             ],
             "dateSeparator": "_"
           }
+        }
+      },
+      "vdr-submit-review": {
+        "version": 1,
+        "title": {
+          "fa": "شروع بازبینی",
+          "en": "Start the review"
+        },
+        "description": {
+          "fa": "شروع بازبینی",
+          "en": "Start the review"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "disciplines",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "edit",
+                  "map": {
+                    "disciplineIds": "review-disciplines"
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "disciplineIds": "field:disciplineIds"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "literal:submit",
+                  "revisionNo": "field:revisionNo",
+                  "vendorTransmittalNo": "field:vendorTransmittalNo",
+                  "vendorActualIssuedDate": "field:vendorActualIssuedDate",
+                  "purposeOfIssueCode": "field:purposeOfIssueCode"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "چرخه‌ی بازبینی شروع شد.",
+            "en": "The review cycle started."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-discipline-approve": {
+        "version": 1,
+        "title": {
+          "fa": "Approve",
+          "en": "Approve"
+        },
+        "description": {
+          "fa": "Approve",
+          "en": "Approve"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "active",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.",
+                    "en": "This VDR item is deactivated - no review step is possible on it."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "free",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "on-hold": false
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item is on hold - release the hold first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "literal:discipline-approve",
+                  "decision": "literal:approve",
+                  "comment": "field:comment"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "تأیید شد.",
+            "en": "Approved."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-discipline-comment": {
+        "version": 1,
+        "title": {
+          "fa": "Comment",
+          "en": "Comment"
+        },
+        "description": {
+          "fa": "Comment",
+          "en": "Comment"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "active",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.",
+                    "en": "This VDR item is deactivated - no review step is possible on it."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "free",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "on-hold": false
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item is on hold - release the hold first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "literal:discipline-approve",
+                  "decision": "literal:comment",
+                  "comment": "field:comment"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "نظر ثبت شد.",
+            "en": "Comment recorded."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-discipline-reject": {
+        "version": 1,
+        "title": {
+          "fa": "Reject",
+          "en": "Reject"
+        },
+        "description": {
+          "fa": "Reject",
+          "en": "Reject"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "active",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.",
+                    "en": "This VDR item is deactivated - no review step is possible on it."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "free",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "on-hold": false
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item is on hold - release the hold first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "literal:discipline-reject",
+                  "decision": "literal:reject",
+                  "comment": "field:comment"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "رد شد.",
+            "en": "Rejected."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-lead-review": {
+        "version": 1,
+        "title": {
+          "fa": "تصمیم نهایی",
+          "en": "Final decision"
+        },
+        "description": {
+          "fa": "تصمیم نهایی",
+          "en": "Final decision"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "active",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.",
+                    "en": "This VDR item is deactivated - no review step is possible on it."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "free",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "on-hold": false
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item is on hold - release the hold first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "field:reviewCategory",
+                  "clientCommentSheetNo": "field:clientCommentSheetNo",
+                  "clientCommentDate": "field:clientCommentDate"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "تصمیم ثبت شد.",
+            "en": "The decision was recorded."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-return-to-vendor": {
+        "version": 1,
+        "title": {
+          "fa": "بازگشت به فروشنده",
+          "en": "Return to the vendor"
+        },
+        "description": {
+          "fa": "بازگشت به فروشنده",
+          "en": "Return to the vendor"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "active",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.",
+                    "en": "This VDR item is deactivated - no review step is possible on it."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "free",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "on-hold": false
+                  },
+                  "missing": {
+                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item is on hold - release the hold first."
+                  }
+                },
+                "values": {
+                  "id": "field:vdrItemId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "vdr.item"
+                },
+                "values": {
+                  "id": "field:vdrItemId",
+                  "transition": "literal:issue-closed,issue-resubmit",
+                  "replySheetNo": "field:replySheetNo",
+                  "clientTransmittalNo": "field:clientTransmittalNo"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "مدرک به فروشنده بازگردانده شد.",
+            "en": "The document was returned to the vendor."
+          },
+          "redirect": "/p/vdr-details?id={vdrItemId}"
         }
       }
     },
@@ -1116,6 +1592,216 @@
               "vendorName"
             ],
             "limit": 10
+          }
+        }
+      },
+      "vdr-head": {
+        "version": 1,
+        "title": {
+          "fa": "مدرک فروشنده",
+          "en": "Vendor document"
+        },
+        "description": {
+          "fa": "یک مدرک فروشنده با نام‌ها، مرحله‌ی بازبینی و حق انجام هر کنش.",
+          "en": "One vendor document with its labels, its review step and what the user may do with it."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "document-number",
+              "document-description",
+              "document-type-code",
+              "workflow-status",
+              "planned-first-issue-date",
+              "discipline-code",
+              "multi-discipline",
+              "document-class",
+              "vendor-format-number",
+              "on-hold",
+              "review-step",
+              "review-disciplines",
+              "vendor",
+              "equipment",
+              "po",
+              "project",
+              "discipline"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "poNumber",
+                "field": "po",
+                "label": "PoNumber"
+              },
+              {
+                "name": "stage",
+                "field": "review-step",
+                "label": "title"
+              }
+            ],
+            "counts": [
+              {
+                "name": "submissionCount",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item"
+              },
+              {
+                "name": "holdReason",
+                "recordType": "vdr.hold",
+                "parent": "document",
+                "measure": "latest",
+                "field": "reason",
+                "order": "hold-date",
+                "where": {
+                  "release-date": null
+                }
+              },
+              {
+                "name": "latestRevision",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item",
+                "measure": "max",
+                "field": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "disciplineText",
+                "expression": "coalesce(row['discipline-code'], '')"
+              },
+              {
+                "name": "statusText",
+                "expression": "row['workflow-status']",
+                "texts": {
+                  "Planned": {
+                    "fa": "برنامه‌ریزی‌شده",
+                    "en": "Planned"
+                  },
+                  "Submitted": {
+                    "fa": "ارسال‌شده",
+                    "en": "Submitted"
+                  },
+                  "UnderReview": {
+                    "fa": "در حال بازبینی",
+                    "en": "Under Review"
+                  },
+                  "PendingResubmission": {
+                    "fa": "در انتظار ارسال مجدد",
+                    "en": "Pending Resubmission"
+                  },
+                  "Closed": {
+                    "fa": "بسته‌شده",
+                    "en": "Closed"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              },
+              {
+                "name": "revision",
+                "expression": "coalesce(row.latestRevision, 0)"
+              },
+              {
+                "name": "nextRevision",
+                "expression": "coalesce(row.latestRevision, -1) + 1"
+              },
+              {
+                "name": "canEdit",
+                "gate": "edit"
+              },
+              {
+                "name": "canHold",
+                "gate": "hold"
+              },
+              {
+                "name": "canRelease",
+                "gate": "release"
+              },
+              {
+                "name": "canDeactivate",
+                "gate": "deactivate"
+              },
+              {
+                "name": "canRespond",
+                "expression": "row['review-step'] == 'discipline-review' && hasPermission('VDR.Edit') && contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')"
+              },
+              {
+                "name": "canStart",
+                "expression": "!(row['review-step'] == 'discipline-review' || row['review-step'] == 'lead-review' || row['review-step'] == 'return-to-vendor')"
+              },
+              {
+                "name": "canLead",
+                "expression": "row['review-step'] == 'lead-review'"
+              },
+              {
+                "name": "canReturn",
+                "expression": "row['review-step'] == 'return-to-vendor'"
+              },
+              {
+                "name": "canAddComment",
+                "expression": "row.submissionCount > 0"
+              },
+              {
+                "name": "canNumbers",
+                "expression": "hasRole('SystemAdmin')"
+              },
+              {
+                "name": "vendorHref",
+                "expression": "'/p/vendor-details?id=' + text(row.vendorId)"
+              },
+              {
+                "name": "plannedIso",
+                "expression": "left(text(coalesce(row['planned-first-issue-date'], '')), 10)"
+              },
+              {
+                "name": "editClass",
+                "expression": "text(coalesce(row['document-class'], ''))"
+              }
+            ],
+            "as": {
+              "documentNumber": "document-number",
+              "description": "document-description",
+              "editDescription": "document-description",
+              "type": "document-type-code",
+              "plannedFirstIssue": "planned-first-issue-date",
+              "vendorFormatNo": "vendor-format-number",
+              "onHold": "on-hold",
+              "class": "document-class",
+              "editDiscipline": "discipline-code",
+              "editEquipment": "equipmentTag",
+              "vendorId": "vendor",
+              "equipmentId": "equipment",
+              "vendor": "vendorName",
+              "project": "projectName",
+              "po": "poNumber",
+              "equipment": "equipmentTag",
+              "status": "statusText",
+              "discipline": "disciplineText"
+            }
           }
         }
       }

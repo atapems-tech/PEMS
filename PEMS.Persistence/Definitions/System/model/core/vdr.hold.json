@@ -1,0 +1,98 @@
+{
+  "kind": "model",
+  "key": "vdr.hold",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "توقف مدرک",
+    "en": "Document hold"
+  },
+  "description": {
+    "fa": "یک توقف (Hold) یک مدرک، روی جدول DocumentHolds (فقط خواندن: دلیل توقف باز در سربرگ مدرک فروشنده).",
+    "en": "A hold of a document, on the table DocumentHolds (read only: the reason of the open hold shows in the head of a vendor document)."
+  },
+  "payload": {
+    "model": {
+      "module": "vdr",
+      "slug": "hold",
+      "titleField": "reason"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentHold",
+        "write": false,
+        "columns": {
+          "document": "DocumentId",
+          "reason": "Reason",
+          "hold-date": "HoldDate",
+          "release-date": "ReleaseDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "HoldDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "vdr.item",
+        "required": true
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "hold-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ توقف",
+          "en": "Hold date"
+        }
+      },
+      {
+        "slug": "release-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ رفع توقف",
+          "en": "Release date"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "VDR.View"
+          }
+        ]
+      }
+    }
+  }
+}

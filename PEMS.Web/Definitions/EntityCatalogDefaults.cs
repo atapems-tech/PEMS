@@ -588,5 +588,7 @@ internal static class EntityCatalogDefaults
         .Add<PartCatalogueSectionCommodityGroup>("SectionCommodityGroupId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
             .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
         .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"));
+            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"))
+        // SCRUM-1250 (wave 2d, vdr.item): the holds of a document, read only, for the reason of the open hold in the head of a vendor document
+        .Add<DocumentHold>("DocumentHoldId", e => e.Read("VDR.View").Readable("DocumentId", "Reason", "HoldDate", "ReleaseDate"));
 }

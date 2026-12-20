@@ -27,7 +27,6 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         await ShippedFlows.ShipAsync(provider, ShippedFlows.NcrApproval);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.Permit);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.TechnicalQuery);
-        await ShippedFlows.ShipAsync(provider, ShippedFlows.Vdr);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.WorkOrderReview);
     }
 
@@ -37,7 +36,7 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         foreach (var (m, actions) in new (string, string[])[]
         {
             ("EngineeringDocument", new[] { "Issue" }),
-            ("TechnicalQuery", new[] { "Confirm", "Reopen", "Respond" }), ("VendorDocument", new[] { "AC", "AP", "CO", "NC", "RE", "Issue" })
+            ("TechnicalQuery", new[] { "Confirm", "Reopen", "Respond" })
         })
             foreach (var a in actions) r.RegisterModuleAction(m, a, WorkflowActionKind.Outcome, "legacy");
         return r;

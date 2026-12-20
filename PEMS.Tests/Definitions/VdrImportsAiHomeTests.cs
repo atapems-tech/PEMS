@@ -16,11 +16,7 @@ public class VdrImportsAiHomeTests
         { "VdrItem", "Hold", "VDR.Hold", "Vdr" },
         { "VdrItem", "ReleaseHold", "VDR.ReleaseHold", "Vdr" },
         { "VdrItem", "SetCommentAction", null, "Vdr" },
-        { "VdrDetail", "Head", "VDR.View", "Vdr" },
-        { "VdrDetail", "Stages", "VDR.View", "Vdr" },
-        { "VdrDetail", "Review", "VDR.View", "Vdr" },
         { "VdrDetail", "Comments", "VDR.View", "Vdr" },
-        { "VdrDetail", "History", "VDR.View", "Vdr" },
         { "VdrDetail", "Letters", "VDR.View", "Vdr" },
         { "VdrDetail", "Pins", "VDR.View", "Vdr" },
         { "VdrDetail", "AddPin", "VDR.Edit", "Vdr" },
@@ -70,7 +66,6 @@ public class VdrImportsAiHomeTests
 
     public static TheoryData<Type, string> Services => new()
     {
-        { typeof(IVdrWorkflowService), "Vdr" },
         { typeof(IDocumentCommentService), "Documents" },
         { typeof(IDocumentHoldService), "Documents" },
         { typeof(IIntakeService), "Ai" },

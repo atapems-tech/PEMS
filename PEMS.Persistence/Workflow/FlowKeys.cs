@@ -15,13 +15,6 @@ public static class EngineeringDocumentFlow
     public static string DisciplineRole(int disciplineId) => $"{DisciplineRolePrefix}{disciplineId}";
 }
 
-/// <summary>flow vdr.vendor-document-review.</summary>
-public static class VdrFlow
-{
-    public const string Module = "VendorDocument";
-    public const string Category = "Review";
-}
-
 /// <summary>flow documents.technical-query-response.</summary>
 public static class TechnicalQueryFlow
 {

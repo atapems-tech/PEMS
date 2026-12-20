@@ -8,8 +8,8 @@
     "en": "Vendor document submission"
   },
   "description": {
-    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions (فقط خواندن: نویسنده‌ی این جدول هنوز سرویس گردش‌کار و درون‌ریزی است).",
-    "en": "One submitted revision of a vendor document, on the table VDRSubmissions (read only: the workflow service and the import still write this table)."
+    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions (گردش بازبینی vdr.item آن را می‌سازد و به‌روز می‌کند؛ درون‌ریزی هنوز خودش می‌نویسد).",
+    "en": "One submitted revision of a vendor document, on the table VDRSubmissions (the review flow vdr.item creates and updates it; the import still writes it itself)."
   },
   "payload": {
     "model": {
@@ -20,7 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "VDRSubmission",
-        "write": false,
+        "write": true,
         "columns": {
           "vdr-item": "VDRItemId",
           "revision-no": "RevisionNo",
@@ -550,6 +550,20 @@
           }
         }
       }
+    },
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "vdr-item",
+            "revision-no"
+          ],
+          "message": {
+            "fa": "این ویرایش قبلاً برای این مدرک ثبت شده است.",
+            "en": "This revision was already submitted for this document."
+          }
+        }
+      ]
     }
   }
 }

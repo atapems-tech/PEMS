@@ -52,7 +52,6 @@ public class PemsWorkflowContractTests : IDisposable
         await PartCatalogueSeeder.SeedAsync(sp.GetRequiredService<PEMSDbContext>(), importExcel: false);   // the workflow steps the next seeder reads
         await PartCatalogueWorkflowSeeder.SeedAsync(sp);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
-        await ShippedFlows.ShipAsync(sp, ShippedFlows.Vdr);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
         await WorkRequestWorkflowSeeder.SeedAsync(sp);
@@ -89,11 +88,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_sixteen_in_all()
+    public void There_is_one_contract_per_module_workflow_and_fifteen_in_all()
     {
-        Assert.Equal(16, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
-        Assert.Equal(16, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(16, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(15, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(15, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(15, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -143,7 +142,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(16, moduleRows.Count);   // SCRUM-1250: MOC's workflow is the model flow moc.change
+        Assert.Equal(15, moduleRows.Count);   // SCRUM-1250: MOC's and VDR's workflows are the model flows moc.change and vdr.item
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
@@ -155,7 +154,6 @@ public class PemsWorkflowContractTests : IDisposable
         static string Const(Type t, string name) => (string)t.GetField(name, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.GetRawConstantValue()!;
 
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
-        Assert.Equal(Const(typeof(VdrWorkflowService), "BusinessObjectType"), Contract("VendorDocument", "Review").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
         Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
@@ -200,7 +198,7 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task Making_a_dynamic_participant_stage_sequential_is_refused()
     {
-        var v = await CloneAsync("VendorDocument", "Review");
+        var v = await CloneAsync("Contract", "Finalization");
         var review = Edit(await StageAsync(v, "DisciplineReview"));
         review.StageType = "Sequential";
         review.ResponsibleRole = "Engineer";

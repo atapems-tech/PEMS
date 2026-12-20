@@ -8,8 +8,8 @@
     "en": "Letter"
   },
   "description": {
-    "fa": "نامه‌های مکاتبات (جدول Letters، فقط خواندنی تا وقتی LetterService آخرین نویسنده است). سطرها با همان قاعده‌ی محرمانگی LetterVisibility دیده می‌شوند.",
-    "en": "The correspondence letters (the Letters table, read only while LetterService is its last writer). Rows are seen under the confidentiality rule of LetterVisibility."
+    "fa": "نامه‌های مکاتبات (جدول Letters). سطرها با همان قاعده‌ی محرمانگی LetterVisibility دیده می‌شوند؛ یک نامه‌ی خروجی از گام‌های جریان‌های دیگر (مثلاً بازگشت مدرک VDR به وندور) ساخته می‌شود.",
+    "en": "The correspondence letters (the Letters table). Rows are seen under the confidentiality rule of LetterVisibility; an outgoing letter is made by a step of another flow (for example the return of a VDR document to its vendor)."
   },
   "payload": {
     "model": {
@@ -34,13 +34,20 @@
           "discipline": "DisciplineId",
           "parent-letter": "ParentLetterId",
           "response-required": "ResponseRequired",
-          "response-due-date": "ResponseDueDate"
+          "response-due-date": "ResponseDueDate",
+          "receiver": "Receiver",
+          "body": "Body",
+          "related-document": "RelatedDocumentId",
+          "related-mr": "RelatedMRId"
         },
         "system": {
           "is-active": "IsActive",
-          "created-at": "CreatedDate"
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -80,6 +87,16 @@
         "maxLength": 500
       },
       {
+        "slug": "body",
+        "type": "text",
+        "multiline": true,
+        "sanitize": "rich-text",
+        "title": {
+          "fa": "متن",
+          "en": "Body"
+        }
+      },
+      {
         "slug": "status",
         "type": "text",
         "title": {
@@ -112,6 +129,15 @@
         "title": {
           "fa": "فرستنده",
           "en": "Sender"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "receiver",
+        "type": "text",
+        "title": {
+          "fa": "گیرنده",
+          "en": "Receiver"
         },
         "maxLength": 200
       },
@@ -162,9 +188,35 @@
           "fa": "مهلت پاسخ",
           "en": "Response due date"
         }
+      },
+      {
+        "slug": "related-document",
+        "type": "lookup",
+        "title": {
+          "fa": "سند مرتبط",
+          "en": "Related document"
+        },
+        "target": "entity:Document",
+        "targetLabel": "DocumentNo",
+        "labelWith": "model"
+      },
+      {
+        "slug": "related-mr",
+        "type": "number",
+        "title": {
+          "fa": "درخواست مواد مرتبط",
+          "en": "Related material requisition"
+        }
       }
     ],
     "access": {
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "toggle",
+        "transition"
+      ],
       "rowAccess": {
         "default": "none",
         "rules": [
