@@ -36224,6 +36224,7 @@
               "en": "The side does not fit the type: strengths and weaknesses are internal, opportunities and threats external.",
               "fa": "سمت عامل با نوع آن نمی‌خواند: قوت و ضعف داخلی‌اند، فرصت و تهدید خارجی."
             },
+            "missing": false,
             "when": "((lookups.type.recordKey == 'S' || lookups.type.recordKey == 'W') && lookups.side.recordKey != 'INTERNAL') || ((lookups.type.recordKey == 'O' || lookups.type.recordKey == 'T') && lookups.side.recordKey != 'EXTERNAL')"
           }
         ],
