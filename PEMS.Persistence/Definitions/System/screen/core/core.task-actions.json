@@ -294,10 +294,127 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "query": "tasks.action-items",
-            "filterRows": true
+            "recordType": "tasks.item",
+            "limit": 500,
+            "sort": [
+              "due-date"
+            ],
+            "fields": [
+              "item-key",
+              "title",
+              "description",
+              "work-space",
+              "work-item-status",
+              "status",
+              "priority",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              "due-date",
+              "related-type",
+              "related-id",
+              "completion-note",
+              "is-active"
+            ],
+            "where": {
+              "assigned-to": "$userEmployee",
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
+            },
+            "lookups": [
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "relatedText",
+                "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])"
+              },
+              {
+                "name": "canTransition",
+                "gate": "transition"
+              },
+              {
+                "name": "canMove",
+                "expression": "row.canTransition == true && row['work-space'] == null"
+              }
+            ],
+            "as": {
+              "key": "item-key",
+              "assignedTo": "assigneeName",
+              "due": "due-date",
+              "priorityCode": "priority",
+              "priority": "priorityText",
+              "status": "statusText",
+              "related": "relatedText",
+              "completionNote": "completion-note",
+              "statusCode": "status"
+            }
           }
         }
       },
@@ -313,11 +430,111 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "computed-options",
+          "provider": "entity-options",
+          "permission": "Task.Create",
           "parameters": {
-            "query": "tasks.assignee-options",
-            "value": "value",
-            "label": "label"
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ],
+            "model": "tasks.item",
+            "field": "assigned-to"
+          }
+        }
+      },
+      "task-open-count": {
+        "version": 1,
+        "title": {
+          "fa": "وظایف باز اقدام",
+          "en": "Open tasks assigned to me"
+        },
+        "description": {
+          "fa": "وظایف باز اقدام",
+          "en": "Open tasks assigned to me"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Task.View",
+          "parameters": {
+            "recordType": "tasks.item",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "assigned-to": "$userEmployee",
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "task-related-items": {
+        "version": 1,
+        "title": {
+          "fa": "وظایف مرتبط با یک رکورد",
+          "en": "Tasks related to a record"
+        },
+        "description": {
+          "fa": "وظایف مرتبط با یک رکورد",
+          "en": "Tasks related to a record"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Task.View",
+          "parameters": {
+            "recordType": "tasks.item",
+            "fields": [
+              "title",
+              "assigned-to",
+              "due-date",
+              "priority",
+              "status",
+              "is-active",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "related-type": "param:relatedType",
+              "related-id": "param:relatedId",
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'"
+              }
+            ],
+            "as": {
+              "dueDate": "due-date",
+              "assignedTo": "assigneeName",
+              "isOverdue": "overdue"
+            }
           }
         }
       }
@@ -349,7 +566,9 @@
                     "description": "description",
                     "assignedToEmployeeId": "assigned-to",
                     "dueDate": "due-date",
-                    "priority": "priority"
+                    "priority": "priority",
+                    "relatedType": "related-type",
+                    "relatedId": "related-id"
                   },
                   "defaults": {
                     "reporter": "$employee",

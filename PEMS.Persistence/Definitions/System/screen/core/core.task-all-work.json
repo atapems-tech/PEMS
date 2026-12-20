@@ -604,18 +604,189 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "AllWork",
-            "args": {
-              "spaceKey": "param:spaceKey",
-              "text": "param:text",
-              "assignee": "param:assignee",
-              "statusCategory": "param:statusCategory",
-              "priority": "param:priority",
-              "includeArchived": "param:includeArchived",
-              "typeId": "param:typeId"
+            "fields": [
+              "item-key",
+              "title",
+              "work-space",
+              "type",
+              "status",
+              "work-item-status",
+              "priority",
+              {
+                "name": "assigned-to",
+                "hidden": true
+              },
+              "due-date",
+              "story-points",
+              "is-active",
+              {
+                "name": "updated-at",
+                "hidden": true
+              },
+              {
+                "name": "description",
+                "hidden": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "spaceKey",
+                "field": "work-space",
+                "label": "{key}"
+              },
+              {
+                "name": "typeName",
+                "field": "type",
+                "label": "{name}"
+              },
+              {
+                "name": "statusName",
+                "field": "work-item-status",
+                "label": "{name}"
+              },
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "keyText",
+                "expression": "coalesce(row['item-key'], '#' + text(row.id))"
+              },
+              {
+                "name": "spaceText",
+                "expression": "coalesce(row.spaceKey, '@personal')",
+                "texts": {
+                  "@personal": {
+                    "fa": "شخصی",
+                    "en": "Personal"
+                  }
+                }
+              },
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "in-progress": {
+                    "fa": "در حال انجام",
+                    "en": "In progress"
+                  },
+                  "completed": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Normal": {
+                    "fa": "عادی",
+                    "en": "Normal"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Urgent": {
+                    "fa": "فوری",
+                    "en": "Urgent"
+                  }
+                }
+              },
+              {
+                "name": "assigneeText",
+                "expression": "coalesce(row.assigneeName, '@unassigned')",
+                "texts": {
+                  "@unassigned": {
+                    "fa": "بدون مسئول",
+                    "en": "Unassigned"
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              {
+                "name": "archived",
+                "expression": "row['is-active'] != true"
+              }
+            ],
+            "as": {
+              "key": "keyText",
+              "space": "spaceText",
+              "type": "typeName",
+              "status": "statusText",
+              "priority": "priorityText",
+              "assignee": "assigneeText",
+              "dueDate": "due-date",
+              "points": "story-points"
+            },
+            "recordType": "tasks.item",
+            "inactiveParam": "includeArchived",
+            "sort": [
+              "-updated-at"
+            ],
+            "search": [
+              "title",
+              "item-key",
+              "description"
+            ],
+            "searchParam": "text",
+            "where": {
+              "work-space.key": "param:spaceKey?",
+              "priority": "param:priority?",
+              "type": "param:typeId?",
+              "assigned-to": {
+                "byParam": "assignee",
+                "map": {
+                  "me": "$userEmployee",
+                  "unassigned": {
+                    "null": true
+                  }
+                }
+              },
+              "status": {
+                "byParam": "statusCategory",
+                "other": {
+                  "null": false
+                },
+                "map": {
+                  "ToDo": "open",
+                  "InProgress": "in-progress",
+                  "Done": {
+                    "in": [
+                      "completed",
+                      "cancelled"
+                    ]
+                  },
+                  "NotDone": {
+                    "notIn": [
+                      "completed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              }
             }
           }
         }
@@ -631,11 +802,43 @@
           "fa": "مسئول‌ها"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "AllWorkAssigneeOptions"
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ],
+            "model": "tasks.item",
+            "field": "assigned-to",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "همه",
+                  "en": "Any"
+                }
+              },
+              {
+                "value": "me",
+                "label": {
+                  "fa": "من",
+                  "en": "Me"
+                }
+              },
+              {
+                "value": "unassigned",
+                "label": {
+                  "fa": "بدون مسئول",
+                  "en": "Unassigned"
+                }
+              }
+            ]
           }
         }
       },
@@ -650,11 +853,23 @@
           "fa": "انواع کار در همه‌ی فضاها"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "AllWorkTypeOptions"
+            "recordType": "tasks.type",
+            "value": "id",
+            "label": "{name}",
+            "order": "sort-order",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "همه",
+                  "en": "Any"
+                }
+              }
+            ]
           }
         }
       },
@@ -669,11 +884,22 @@
           "fa": "فضاها"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "Task.View",
           "parameters": {
-            "model": "TaskManagerPage",
-            "action": "SpaceOptions"
+            "recordType": "tasks.work-space",
+            "value": "key",
+            "label": "{key} - {name}",
+            "first": [
+              {
+                "value": "",
+                "label": {
+                  "fa": "همه",
+                  "en": "Any"
+                }
+              }
+            ]
           }
         }
       }

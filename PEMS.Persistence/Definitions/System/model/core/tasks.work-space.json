@@ -196,6 +196,29 @@
           "any": [
             "lead"
           ]
+        },
+        "createIn": {
+          "permission": "Task.Create",
+          "any": [
+            "member"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "manage": {
+          "permission": "Task.Edit",
+          "any": [
+            "lead"
+          ],
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
         }
       },
       "conditions": {
@@ -212,6 +235,28 @@
             },
             "activeEmployee": true
           }
+        },
+        "member": {
+          "$or": [
+            {
+              "exists": {
+                "model": "tasks.member",
+                "match": {
+                  "work-space": "id"
+                },
+                "employee": "employee",
+                "where": {
+                  "is-active": true
+                },
+                "activeEmployee": true
+              }
+            },
+            {
+              "owner-department": "$userDepartment",
+              "is-active": true,
+              "activeEmployee": true
+            }
+          ]
         }
       }
     },
