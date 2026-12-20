@@ -88,7 +88,7 @@ public sealed class HelpArticleKind : IDefinitionKind
                 foreach (var p in so) if (!StandardAllowed.Contains(p.Key)) errors.Add(new($"{at0}/standard/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a standard reference."));
                 foreach (var name in new[] { "identifier", "issuer", "edition", "module", "applicability", "verification", "implementation" })
                     if (string.IsNullOrWhiteSpace(EntityJson.Str(so[name]))) errors.Add(new($"{at0}/standard/{name}", "required", "Def_Err_Required", $"{name} is required."));
-                if (EntityJson.Str(so["url"]) is not { } url || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http")) errors.Add(new($"{at0}/standard/url", "wrong-type", "Def_Err_Type", "url is the official address (http or https)."));
+                if (so["url"] is not null && (EntityJson.Str(so["url"]) is not { } url || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http"))) errors.Add(new($"{at0}/standard/url", "wrong-type", "Def_Err_Type", "url, when given, is the official address (http or https)."));
             }
         }
         if (root["visuals"] is { } vs)
