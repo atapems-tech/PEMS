@@ -17,7 +17,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Contract: SCRUM-830: the read side (and the two files, the transmittal creation) of the controllers DocumentRegister, VDR (list), MDB, Transmittal, DCC (dashboard), DocumentUpload (project choices) and EngineeringDocumentIntelligence (queue) as operations. The same services and the same scope rule as the controllers (the document register shows a discipline-restricted user only the own discipline); the rights are the ones the controllers needed.
 /// </summary>
 public sealed class DocumentPagesFunctions(
-    IEngineeringDocumentService documents, IExcelExportService excel, IVDRService vdr, IManufacturerDataBookService mdb, ITransmittalService transmittals, IEngineeringDocumentIntelligenceService intelligence,
+    IEngineeringDocumentService documents, IExcelExportService excel, IManufacturerDataBookService mdb, ITransmittalService transmittals, IEngineeringDocumentIntelligenceService intelligence,
     IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private const int MaxExportRows = 20000;
@@ -135,23 +135,6 @@ public sealed class DocumentPagesFunctions(
         var (items, total) = await documents.GetAllMatchingAsync(ListFilter(search, projectId, disciplineId, status, area, minRevisionCount), restricted, mine, MaxExportRows);
         if (total > MaxExportRows) return new(false, $"Export limited to {MaxExportRows:N0} rows; the current filter matches {total:N0}. Narrow the filter and try again.", [], "", "");
         return new(true, null, EngineeringDocumentListExport.Build(items), $"EngineeringDocuments_{DateTime.Now:yyyyMMdd}.xlsx", Xlsx);
-    }
-
-    // ---------------------------------------------------------------- vendor document register
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrDashboard", "VDR.View")]
-    public async Task<List<VdrDashboardRow>> VdrDashboardAsync(string? projectId = null)
-    {
-        var d = await vdr.GetDashboardAsync(Int(projectId));
-        return [new VdrDashboardRow(1, d.TotalItems, d.OverdueItems, d.SlaOverdueItems, (int)Math.Round(d.OnTimePercentage), d.TopDelayedVendors.Count)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrVendorsAtRisk", "VDR.View")]
-    public async Task<List<VdrRiskVendorRow>> VdrVendorsAtRiskAsync(string? projectId = null)
-    {
-        var d = await vdr.GetDashboardAsync(Int(projectId));
-        var names = d.TopDelayedVendors.Select(v => v.VendorName).ToList();
-        var ids = await context.Vendors.AsNoTracking().Where(x => names.Contains(x.Name)).Select(x => new { x.Name, x.VendorId }).ToListAsync();
-        return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
     }
 
     // ---------------------------------------------------------------- manufacturer data books

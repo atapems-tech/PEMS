@@ -259,7 +259,7 @@
                   "navItems": {
                     "source": "/d/vdr-vendors-at-risk?f.projectId={{params.projectId|url}}",
                     "labelField": "vendorName",
-                    "href": "/p/vendor-details?id={vendorId}",
+                    "href": "/p/vendor-details?id={vendor}",
                     "countField": "overdue"
                   }
                 }
@@ -3109,28 +3109,6 @@
           }
         }
       },
-      "vdr-dashboard": {
-        "version": 1,
-        "title": {
-          "en": "Vendor documents figures",
-          "fa": "شاخص‌های مدارک فروشندگان"
-        },
-        "description": {
-          "en": "Vendor documents figures",
-          "fa": "شاخص‌های مدارک فروشندگان"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "VdrDashboard",
-            "args": {
-              "projectId": "param:projectId"
-            }
-          }
-        }
-      },
       "vdr-disciplines-opts": {
         "version": 1,
         "title": {
@@ -3333,28 +3311,6 @@
             ]
           },
           "permission": "VDR.View"
-        }
-      },
-      "vdr-vendors-at-risk": {
-        "version": 1,
-        "title": {
-          "en": "VDR vendors at risk",
-          "fa": "فروشندگان در معرض تأخیر VDR"
-        },
-        "description": {
-          "en": "VDR vendors at risk",
-          "fa": "فروشندگان در معرض تأخیر VDR"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "VdrVendorsAtRisk",
-            "args": {
-              "projectId": "param:projectId"
-            }
-          }
         }
       }
     },

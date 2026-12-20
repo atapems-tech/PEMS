@@ -1846,6 +1846,8 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
         if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184: a named write gate of the entity
+        if (parameters["permission"] is { } named && !(EntityJson.Str(named) is { Length: > 0 and <= 100 } permissionName && System.Text.RegularExpressions.Regex.IsMatch(permissionName, @"^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+$")))
+            errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is the name of a permission, such as Module.Edit: the right that stands for the entity's own write right in this step."));
         if (NeedsMap)
         {
             if (parameters!["map"] is not JsonObject map || map.Count == 0) errors.Add(new("/map", "required", "Def_Err_Required", "map is required: form field to property."));
@@ -2063,7 +2065,10 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         var p = invocation.Parameters;
         var entity = catalog.Get(EntityJson.Str(p?["entity"]));
         if (entity is null) return (null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
-        if (!await EntityAccess.CanWriteAsync(services, entity, PermissionOf(entity), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        // SCRUM-1250 (wave 2c): "permission": the write right of a step that belongs to another module's form is that module's permission (the form's own right), not the entity's write roles and permission
+        var named = EntityJson.Str(p?["permission"]);
+        var mayWrite = named is { Length: > 0 } ? await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, invocation.Roles, ct) : await EntityAccess.CanWriteAsync(services, entity, PermissionOf(entity), invocation.Roles, ct);
+        if (!mayWrite) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
         return (entity, await GateMoreAsync(services, entity, p!, invocation, ct));
     }
 

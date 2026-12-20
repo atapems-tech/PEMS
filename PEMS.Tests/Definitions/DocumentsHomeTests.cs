@@ -63,8 +63,6 @@ public class DocumentsHomeTests
         { "DocumentPage", "RegisterStatuses", "DocumentRegister.View" },
         { "DocumentPage", "RegisterExport", "DocumentRegister.View" },
         { "DocumentPage", "RegisterExportSelected", "DocumentRegister.View" },
-        { "DocumentPage", "VdrDashboard", "VDR.View" },
-        { "DocumentPage", "VdrVendorsAtRisk", "VDR.View" },
         { "DocumentPage", "MdbList", "MDB.View" },
         { "DocumentPage", "MdbHead", "MDB.View" },
         { "DocumentPage", "MdbDocuments", "MDB.View" },

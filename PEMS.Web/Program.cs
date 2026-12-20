@@ -583,7 +583,6 @@ builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 builder.Services.AddScoped<ITransmittalNumberingService, TransmittalNumberingService>();
 
 // طبق بخش ۴.۳.۱ همان سند: شماره‌گذاری رسمی مدرک فروشنده به فرمت CONTRACTOR
-builder.Services.AddScoped<IVdrDocumentNumberingService, VdrDocumentNumberingService>();
 
 // طبق بخش ۵.۲ همان سند: آپلود واقعی مدارک فروشنده روی FTP Server (بدون بخش ایمیل - طبق تصمیم کاربر، اپلیکیشن آفلاین است)
 builder.Services.AddScoped<IFtpUploadService, FtpUploadService>();

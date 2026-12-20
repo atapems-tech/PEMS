@@ -32,6 +32,13 @@ public static class RecordWhere
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
 
+    /// <summary>SCRUM-1250 (wave 2c): whether the expression has a database form (every column answers; the names are the member's, so only the shape is tested here).</summary>
+    private static bool CanTranslate(CompiledExpression compiled)
+    {
+        try { compiled.ToSql(_ => ("c", false), DateTime.Now); return true; }
+        catch (ExpressionException) { return false; }
+    }
+
     /// <summary>The column names an <see cref="ExprKey"/> expression reads, or null when it does not compile or has no SQL form.</summary>
     public static IReadOnlyList<string>? ExprNames(string? source)
     {
@@ -130,7 +137,8 @@ public static class RecordWhere
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
-                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or "expr" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled))) return false;   // SCRUM-1250 (wave 2c)
                 if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2, Tasks)
                 if (new[] { "user", "userId", "employee" }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee" }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !(p.Value is null || Plain(p.Value))))) return false;
@@ -324,6 +332,15 @@ public static class RecordWhere
             if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return "1 = 0";
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
             conditions.Add(plain is null ? $"{Member(whereCol)} IS NULL" : $"{Member(whereCol)} = {param(plain)}");
+        }
+        // SCRUM-1250 (wave 2c): "expr": a condition over the member row in the expression language (the subset of ExprKey, columns of the member), e.g. a due date of the member row that has passed
+        if (EntityJson.Str(exists["expr"]) is { } memberExpr)
+        {
+            if (!ExpressionCompiler.TryCompile(memberExpr, out var compiled, out _, ["row"])) return "1 = 0";
+            string sql;
+            try { (sql, _) = compiled.ToSql(n => memberColumn(n) is { } c ? ($"w_m.{c}", false) : null, DateTime.Now); }
+            catch (ExpressionException) { return "1 = 0"; }
+            conditions.Add("(" + sql + ")");
         }
         // SCRUM-1250 (wave 2, Tasks): "activeEmployee": true, as in a row access rule: only while the user's employee is active
         if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
