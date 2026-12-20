@@ -453,6 +453,25 @@
             "fa": "مسئول باید کارمند فعال و عضو فضا یا عضو واحد مالک فضا باشد.",
             "en": "The assignee must be an active employee who is a member of the space or belongs to its owner department."
           }
+        },
+        {
+          "when": "values['work-space'] == null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or row['work-space'] != null) and counts.active == 0",
+          "field": "assigned-to",
+          "counts": {
+            "active": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "assigned-to"
+              },
+              "where": {
+                "IsActive": true
+              }
+            }
+          },
+          "message": {
+            "fa": "مسئول باید کارمند فعال باشد.",
+            "en": "The assignee must be an active employee."
+          }
         }
       ]
     },

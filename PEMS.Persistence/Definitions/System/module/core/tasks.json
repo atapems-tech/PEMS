@@ -519,7 +519,39 @@
                   "en": "Unassigned"
                 }
               }
-            ]
+            ],
+            "only": {
+              "when": "key",
+              "any": [
+                {
+                  "model": "tasks.member",
+                  "match": {
+                    "employee": "EmployeeId"
+                  },
+                  "where": {
+                    "work-space": {
+                      "from": {
+                        "entity": "WorkSpace",
+                        "pick": "WorkSpaceId",
+                        "where": {
+                          "Key": "param:key"
+                        }
+                      }
+                    },
+                    "is-active": true
+                  }
+                },
+                {
+                  "entity": "WorkSpace",
+                  "match": {
+                    "OwnerDepartmentId": "DepartmentId"
+                  },
+                  "where": {
+                    "Key": "param:key"
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -556,7 +588,31 @@
                   "en": "Unassigned"
                 }
               }
-            ]
+            ],
+            "only": {
+              "when": "id",
+              "any": [
+                {
+                  "model": "tasks.member",
+                  "match": {
+                    "employee": "EmployeeId"
+                  },
+                  "where": {
+                    "work-space": "param:id",
+                    "is-active": true
+                  }
+                },
+                {
+                  "entity": "WorkSpace",
+                  "match": {
+                    "OwnerDepartmentId": "DepartmentId"
+                  },
+                  "where": {
+                    "WorkSpaceId": "param:id"
+                  }
+                }
+              ]
+            }
           }
         }
       },

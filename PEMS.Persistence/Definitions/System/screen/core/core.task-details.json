@@ -259,7 +259,7 @@
                         },
                         {
                           "key": "assign",
-                          "url": "/f/tm-assign?id={id}&rowVersion={raw.rowVersion}&assigneeEmployeeId={raw.assigneeId}",
+                          "url": "/f/tm-assign?id={id}&rowVersion={raw.rowVersion}&assigneeEmployeeId={raw.assigneeId}&workSpaceId={raw.workSpaceId}",
                           "method": "get",
                           "showWhen": "row.canAssign == true",
                           "label": {
@@ -845,6 +845,14 @@
               "maxLength": 200
             },
             {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number"
+            },
+            {
               "name": "assigneeEmployeeId",
               "label": {
                 "en": "Assignee",
@@ -853,7 +861,8 @@
               "kind": "select",
               "optionsFrom": "tm-item-assignee-options-opts",
               "optionsArgs": {
-                "id": "id"
+                "id": "workSpaceId",
+                "taskId": "id"
               }
             }
           ]
@@ -1765,7 +1774,38 @@
                   "en": "Unassigned"
                 }
               }
-            ]
+            ],
+            "only": {
+              "when": "id",
+              "any": [
+                {
+                  "model": "tasks.member",
+                  "match": {
+                    "employee": "EmployeeId"
+                  },
+                  "where": {
+                    "work-space": "param:id",
+                    "is-active": true
+                  }
+                },
+                {
+                  "entity": "WorkSpace",
+                  "match": {
+                    "OwnerDepartmentId": "DepartmentId"
+                  },
+                  "where": {
+                    "WorkSpaceId": "param:id"
+                  }
+                }
+              ]
+            },
+            "keepCurrent": {
+              "id": "param:taskId",
+              "suffix": {
+                "fa": "غیرمجاز",
+                "en": "not eligible"
+              }
+            }
           }
         }
       },
