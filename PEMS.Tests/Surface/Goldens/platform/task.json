@@ -1,5 +1,72 @@
 {
   "addresses": {
+    "/a/task-add-meeting-item": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "task-add-meeting-item",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "after": [
+                {
+                  "exceptActor": true,
+                  "kind": "notify",
+                  "link": "/Task/Details/{id}",
+                  "text": {
+                    "en": "{title}",
+                    "fa": "{title}"
+                  },
+                  "title": {
+                    "en": "A task was assigned to you",
+                    "fa": "وظیفه‌ی جدید به شما محول شد"
+                  },
+                  "to": [
+                    {
+                      "employee": "assigned-to"
+                    }
+                  ],
+                  "when": "values['assigned-to'] != null"
+                }
+              ],
+              "defaults": {
+                "assigned-by-name": "$user",
+                "assigned-by-user": "$userId",
+                "related-type": "Meeting",
+                "reporter": "$employee"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "Title is required.",
+                    "fa": "عنوان الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "map": {
+                "assignedToEmployeeId": "assigned-to",
+                "description": "description",
+                "dueDate": "due-date",
+                "relatedId": "related-id",
+                "title": "title"
+              },
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
+      },
+      "success": {
+        "en": "The action item was added.",
+        "fa": "اقدام افزوده شد."
+      }
+    },
     "/a/task-create": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -2080,6 +2147,7 @@
       "key": "task-open-count",
       "kind": "data-source",
       "parameters": {
+        "allRows": true,
         "measures": [
           {
             "fn": "count",
@@ -2098,7 +2166,6 @@
           }
         }
       },
-      "permission": "Task.View",
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
@@ -2107,6 +2174,7 @@
       "key": "task-related-items",
       "kind": "data-source",
       "parameters": {
+        "allRows": true,
         "as": {
           "assignedTo": "assigneeName",
           "dueDate": "due-date",
@@ -2147,7 +2215,6 @@
           "related-type": "param:relatedType"
         }
       },
-      "permission": "Task.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -7206,7 +7273,7 @@
                   "method": "get",
                   "showWhen": "row.canAssign == true",
                   "tone": "secondary",
-                  "url": "/f/tm-assign?id={id}&rowVersion={raw.rowVersion}&assigneeEmployeeId={raw.assigneeId}",
+                  "url": "/f/tm-assign?id={id}&rowVersion={raw.rowVersion}&assigneeEmployeeId={raw.assigneeId}&workSpaceId={raw.workSpaceId}",
                   "values": {}
                 },
                 {
@@ -8320,6 +8387,7 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "task-add-meeting-item",
       "task-create",
       "task-update-status"
     ],
@@ -8393,8 +8461,10 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8405,8 +8475,10 @@
     },
     "Admin": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8417,8 +8489,10 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8429,8 +8503,10 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8441,8 +8517,10 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8453,6 +8531,7 @@
     },
     "ContractManager": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -8667,8 +8746,10 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8679,8 +8760,10 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8691,8 +8774,10 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8703,8 +8788,10 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8715,8 +8802,10 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8727,8 +8816,10 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8739,8 +8830,10 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -8751,6 +8844,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -8962,6 +9056,7 @@
     },
     "DocumentController": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -9173,6 +9268,7 @@
     },
     "EngineeringManager": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -9387,6 +9483,7 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -9598,8 +9695,10 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9610,8 +9709,10 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9622,8 +9723,10 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9634,8 +9737,10 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9646,8 +9751,10 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9658,8 +9765,10 @@
     },
     "Finance": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9670,8 +9779,10 @@
     },
     "HSE": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9682,8 +9793,10 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9694,8 +9807,10 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9706,8 +9821,10 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9718,8 +9835,10 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9730,8 +9849,10 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9742,8 +9863,10 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9754,8 +9877,10 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9766,8 +9891,10 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9778,8 +9905,10 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9790,8 +9919,10 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9802,8 +9933,10 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9814,8 +9947,10 @@
     },
     "Legal": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9826,8 +9961,10 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9838,8 +9975,10 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9850,8 +9989,10 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9862,8 +10003,10 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9874,8 +10017,10 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9886,8 +10031,10 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -9898,6 +10045,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -10109,8 +10257,10 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10121,8 +10271,10 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10133,8 +10285,10 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10145,8 +10299,10 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10157,8 +10313,10 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10169,8 +10327,10 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10181,8 +10341,10 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10193,8 +10355,10 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10205,8 +10369,10 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10217,8 +10383,10 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10229,8 +10397,10 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10241,8 +10411,10 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10253,6 +10425,7 @@
     },
     "QAManager": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -10464,8 +10637,10 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10476,8 +10651,10 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10488,8 +10665,10 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10500,8 +10679,10 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10512,8 +10693,10 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10524,8 +10707,10 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10536,8 +10721,10 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10548,8 +10735,10 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10560,8 +10749,10 @@
     },
     "Services.Security": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10572,8 +10763,10 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10584,8 +10777,10 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10596,8 +10791,10 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10608,8 +10805,10 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10620,8 +10819,10 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10632,8 +10833,10 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10644,8 +10847,10 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10656,8 +10861,10 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10668,8 +10875,10 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10680,8 +10889,10 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10692,8 +10903,10 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10704,8 +10917,10 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10716,8 +10931,10 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10728,8 +10945,10 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -10740,6 +10959,7 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -10960,6 +11180,7 @@
     },
     "Viewer": {
       "may": {
+        "/a/task-add-meeting-item": true,
         "/a/task-create": true,
         "/a/task-update-status": true,
         "/d/task-action-items": true,
@@ -11171,8 +11392,10 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,
@@ -11183,8 +11406,10 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/task-create": true,
+        "/a/task-add-meeting-item": true,
         "/a/task-update-status": true,
+        "/d/task-open-count": true,
+        "/d/task-related-items": true,
         "/f/task-create": true,
         "/f/task-create/{id}": true,
         "/f/task-update-status": true,

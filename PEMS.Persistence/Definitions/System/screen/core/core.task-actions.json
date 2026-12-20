@@ -459,7 +459,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "permission": "Task.View",
           "parameters": {
             "recordType": "tasks.item",
             "measures": [
@@ -477,7 +476,8 @@
                   "cancelled"
                 ]
               }
-            }
+            },
+            "allRows": true
           }
         }
       },
@@ -494,7 +494,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Task.View",
           "parameters": {
             "recordType": "tasks.item",
             "fields": [
@@ -534,7 +533,8 @@
               "dueDate": "due-date",
               "assignedTo": "assigneeName",
               "isOverdue": "overdue"
-            }
+            },
+            "allRows": true
           }
         }
       }
@@ -660,6 +660,82 @@
             "fa": "وظیفه ساخته شد."
           },
           "redirect": "/p/task-actions"
+        }
+      },
+      "task-add-meeting-item": {
+        "version": 1,
+        "title": {
+          "en": "Add an action item to a meeting",
+          "fa": "افزودن اقدام به جلسه"
+        },
+        "description": {
+          "en": "Add an action item to a meeting",
+          "fa": "افزودن اقدام به جلسه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "tasks.item",
+                  "map": {
+                    "title": "title",
+                    "description": "description",
+                    "assignedToEmployeeId": "assigned-to",
+                    "dueDate": "due-date",
+                    "relatedId": "related-id"
+                  },
+                  "defaults": {
+                    "reporter": "$employee",
+                    "assigned-by-user": "$userId",
+                    "assigned-by-name": "$user",
+                    "related-type": "Meeting"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.title))",
+                      "message": {
+                        "fa": "عنوان الزامی است.",
+                        "en": "Title is required."
+                      }
+                    }
+                  ],
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "assigned-to"
+                        }
+                      ],
+                      "exceptActor": true,
+                      "when": "values['assigned-to'] != null",
+                      "title": {
+                        "fa": "وظیفه‌ی جدید به شما محول شد",
+                        "en": "A task was assigned to you"
+                      },
+                      "text": {
+                        "fa": "{title}",
+                        "en": "{title}"
+                      },
+                      "link": "/Task/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The action item was added.",
+            "fa": "اقدام افزوده شد."
+          }
         }
       }
     }

@@ -3865,6 +3865,77 @@
             },
             "missing": false,
             "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')"
+          },
+          {
+            "counts": [
+              {
+                "entity": "Employee",
+                "match": {
+                  "EmployeeId": "assigned-to"
+                },
+                "name": "active",
+                "recordType": "",
+                "where": {
+                  "IsActive": true
+                }
+              },
+              {
+                "match": {
+                  "employee": "assigned-to",
+                  "work-space": "work-space"
+                },
+                "name": "member",
+                "recordType": "tasks.member",
+                "where": {
+                  "is-active": true
+                }
+              },
+              {
+                "entity": "Employee",
+                "match": {
+                  "EmployeeId": "assigned-to"
+                },
+                "name": "department",
+                "recordType": "",
+                "where": {
+                  "DepartmentId": "lookups.space.owner-department",
+                  "IsActive": true
+                }
+              }
+            ],
+            "field": "assigned-to",
+            "lookups": {
+              "space": "work-space"
+            },
+            "message": {
+              "en": "The assignee must be an active employee who is a member of the space or belongs to its owner department.",
+              "fa": "مسئول باید کارمند فعال و عضو فضا یا عضو واحد مالک فضا باشد."
+            },
+            "missing": false,
+            "when": "values['work-space'] != null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or values['work-space'] != row['work-space']) and (counts.active == 0 or (counts.member == 0 and counts.department == 0))"
+          },
+          {
+            "counts": [
+              {
+                "entity": "Employee",
+                "match": {
+                  "EmployeeId": "assigned-to"
+                },
+                "name": "active",
+                "recordType": "",
+                "where": {
+                  "IsActive": true
+                }
+              }
+            ],
+            "field": "assigned-to",
+            "lookups": {},
+            "message": {
+              "en": "The assignee must be an active employee.",
+              "fa": "مسئول باید کارمند فعال باشد."
+            },
+            "missing": false,
+            "when": "values['work-space'] == null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or row['work-space'] != null) and counts.active == 0"
           }
         ],
         "write": {

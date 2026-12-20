@@ -27,12 +27,6 @@ public static class PemsWorkflowContracts
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
-        // VdrWorkflowService: disciplines are passed at start; the review sheet reads the "DisciplineReview" stage; lead codes and Issue.
-        new WorkflowModuleContract(VdrFlow.Module, VdrFlow.Category, "VDRItem",
-            new[] { "Approve", "Reject", "AP", "NC", "AC", "CO", "RE", "Issue" },
-            new[] { S("DisciplineReview", Parallel) },
-            new[] { T(null, "Start", "DisciplineReview") }),
-
         // ContractWorkflowService: reviewing disciplines are passed at start.
         new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
@@ -123,7 +117,6 @@ public static class PemsWorkflowContracts
         {
             (EngineeringDocumentFlow.Module, new[] { "Issue" }),
             (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
-            (VdrFlow.Module, new[] { "AC", "AP", "CO", "NC", "RE", "Issue" }),
         };
         foreach (var (module, actions) in legacy)
             foreach (var a in actions)

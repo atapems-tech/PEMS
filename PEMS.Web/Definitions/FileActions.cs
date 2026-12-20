@@ -39,7 +39,7 @@ public static class HostFiles
 }
 
 /// <summary>
-/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c> and <c>contentType</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
+/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
 /// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>vdr/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
@@ -75,7 +75,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 
     private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
-    private static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
+    internal static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
     {
         UploadErrors.Empty => Text("The file is empty.", "فایل خالی است."),
         UploadErrors.TypeNotAllowed => Text($"File {fileName}: this file type is not allowed here.", $"فایل {fileName}: این نوع فایل در اینجا مجاز نیست."),
@@ -95,7 +95,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
         var required = p?["required"] is JsonValue rv && rv.TryGetValue<bool>(out var r) && r;
         if (file is null)
-            return required ? ActionOutcome.Refused(field, Text("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["key"] = "", ["fileName"] = "", ["size"] = "0", ["contentType"] = "" });
+            return required ? ActionOutcome.Refused(field, Text("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["key"] = "", ["fileName"] = "", ["size"] = "0", ["contentType"] = "", ["extension"] = "" });
 
         var limitMb = p?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : 0;
         if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, Reason(UploadErrors.TooLarge, file.FileName, limitMb));
@@ -110,7 +110,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         var key = await storage.SaveAsync(folder, name, stream);
         return ActionOutcome.Done(returned: new Dictionary<string, string?>
         {
-            ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name),
+            ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name), ["extension"] = Path.GetExtension(name),
         });
     }
 }
@@ -423,6 +423,11 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
                 case DataStatus.Forbidden: return ActionOutcome.Refused(Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
                 case DataStatus.Invalid: return ActionOutcome.Refused(TranslatableText.Literal(result.Error ?? "The request is not valid."));
             }
+            // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
+            if (result.Total > maxRows)
+                return ActionOutcome.Refused(TranslatableText.Of(
+                    ("en", $"Export limited to {maxRows.ToString("N0", CultureInfo.InvariantCulture)} rows; the current filter matches {result.Total.ToString("N0", CultureInfo.InvariantCulture)}. Narrow the filter and try again."),
+                    ("fa", $"خروجی حداکثر {maxRows.ToString("N0", CultureInfo.InvariantCulture)} ردیف است؛ فیلتر فعلی {result.Total.ToString("N0", CultureInfo.InvariantCulture)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")));
             foreach (var item in result.Items ?? [])
             {
                 var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
@@ -533,4 +538,63 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     }
 
     private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+}
+
+/// <summary>
+/// SCRUM-1250 (wave 2d, Vdr): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
+/// and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record. Parameters: <c>field</c> (the form field of the file), <c>profile</c> (default attachment) and
+/// <c>maxFileMb</c> (as file.upload: the same upload checks run first), <c>required</c>, <c>failed</c> (the fa/en refusal when the server is not set up or refuses; the file is not kept in PEMS).
+/// The remote folder is the step value <c>folder</c> (a step before it makes it, for example a record.number into a folder field). No file and not required: nothing is sent, <c>remotePath</c> is empty.
+/// </summary>
+public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
+{
+    public const string HandlerKey = "file.ftp";
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "profile", "maxFileMb", "required", "failed" };
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var p in parameters ?? []) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of file.ftp."));
+        if (EntityJson.Str(parameters?["field"]) is not { Length: > 0 }) errors.Add(new("/field", "required", "Def_Err_Required", "field is the form field the file comes in."));
+        if (parameters?["profile"] is { } profile && (EntityJson.Str(profile) is not { } name || !FileUploadAction.ProfileNames.Contains(name, StringComparer.Ordinal))) errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
+        if (parameters?["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= 500)) errors.Add(new("/maxFileMb", "range", "Def_Err_Range", "maxFileMb is a whole number from 1 to 500."));
+        if (parameters?["required"] is { } req && !(req is JsonValue rv && rv.TryGetValue<bool>(out _))) errors.Add(new("/required", "wrong-type", "Def_Err_Type", "required is true or false."));
+        if (parameters?["failed"] is { } failed) DataSourceDefinitionKind.CheckLabel(failed, "/failed", errors);
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        var field = EntityJson.Str(p?["field"]);
+        if (field is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
+        var required = p?["required"] is JsonValue rv && rv.TryGetValue<bool>(out var r) && r;
+        if (file is null)
+            return required ? ActionOutcome.Refused(field, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" });
+
+        var limitMb = p?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : 0;
+        if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, FileUploadAction.Reason(UploadErrors.TooLarge, file.FileName, limitMb));
+        var profile = Enum.TryParse<UploadProfile>(EntityJson.Str(p?["profile"]) ?? "attachment", ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
+        var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok) return ActionOutcome.Refused(field, FileUploadAction.Reason(check.Error ?? "", check.FileName ?? file.FileName, limitMb));
+
+        var name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
+        var folder = invocation.Values.GetValueOrDefault("folder") ?? "";
+        try
+        {
+            using var scope = ActionScope.Open(scopes);
+            await using var stream = file.Open();
+            var remotePath = await scope.ServiceProvider.GetRequiredService<IFtpUploadService>().UploadAsync(stream, name, folder);
+            return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["remotePath"] = remotePath, ["fileName"] = name });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            var failed = p?["failed"] as JsonObject;
+            return ActionOutcome.Refused(TranslatableText.Of(("en", EntityJson.Str(failed?["en"]) ?? "The upload to the FTP server failed."), ("fa", EntityJson.Str(failed?["fa"]) ?? "آپلود روی FTP ناموفق بود.")));
+        }
+    }
 }

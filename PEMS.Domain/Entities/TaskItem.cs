@@ -46,7 +46,7 @@ public class TaskItem : BaseEntity
     // ======================================================================================
     // Task Manager (افزایشی؛ همه nullable/پیش‌فرض‌دار تا وظایف قدیمی و اقدامات جلسه دست‌نخورده بمانند).
     // وظیفه‌ی بدون WorkSpace همان «وظیفه‌ی شخصی/قدیمی» است: فقط محول‌کننده، مسئول و ناظرها آن را می‌بینند
-    // و وضعیتش همان رشته‌ی Status قدیمی با گذارهای مجاز ثابت (TaskItemStatuses) است.
+    // و وضعیتش همان رشته‌ی Status قدیمی با گذارهای مجاز ثابت (the flow tasks.item) است.
     // وظیفه‌ی داخل WorkSpace: کلید یکتا و تغییرناپذیر {کلید فضا}-{شماره}، وضعیت از طرح وضعیت همان فضا
     // (WorkItemStatusId)؛ رشته‌ی Status همیشه با دسته‌ی وضعیت هم‌گام می‌ماند تا کارهای من/شمارنده‌ها کار کنند.
     // ======================================================================================
@@ -84,34 +84,4 @@ public class TaskItem : BaseEntity
     public bool IsActive { get; set; } = true;
 
     public DateTime? ModifiedDate { get; set; }
-}
-
-/// <summary>وضعیت‌های وظیفه‌ی قدیمی/شخصی و گذارهای مجاز آن‌ها (رشته‌ی آزاد دیگر پذیرفته نمی‌شود).</summary>
-public static class TaskItemStatuses
-{
-    public const string Open = "Open";
-    public const string InProgress = "InProgress";
-    public const string Completed = "Completed";
-    public const string Cancelled = "Cancelled";
-
-    public static readonly string[] All = { Open, InProgress, Completed, Cancelled };
-
-    /// <summary>گذارهای مجاز. بازگشایی از Completed/Cancelled فقط به Open.</summary>
-    public static readonly IReadOnlyDictionary<string, string[]> Transitions = new Dictionary<string, string[]>
-    {
-        [Open] = new[] { InProgress, Completed, Cancelled },
-        [InProgress] = new[] { Open, Completed, Cancelled },
-        [Completed] = new[] { Open },
-        [Cancelled] = new[] { Open },
-    };
-
-    public static bool IsAllowed(string from, string to) =>
-        Transitions.TryGetValue(from, out var targets) && targets.Contains(to);
-
-    public static bool IsClosed(string status) => status is Completed or Cancelled;
-}
-
-public static class TaskItemPriorities
-{
-    public static readonly string[] All = { "Low", "Normal", "High", "Urgent" };
 }

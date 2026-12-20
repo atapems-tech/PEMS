@@ -173,6 +173,8 @@ public class VDRItemConfiguration : IEntityTypeConfiguration<VDRItem>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.DocumentNumber);
+
+        builder.Property(x => x.ReviewStep).HasMaxLength(50);   // SCRUM-1250 (wave 2d): the step of the review flow
     }
 }
 

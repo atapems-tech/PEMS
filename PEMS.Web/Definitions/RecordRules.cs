@@ -23,7 +23,11 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1260: a model [m].[x] declares the same rules; its settings, counts and lookups may name models (m.y) and its names are slugs (values['due-date']).
 
 /// <summary>One named count of a rule.</summary>
-public sealed record RecordRuleCount(string Name, string RecordType, string? Parent, JsonObject? Match, JsonObject? Where);
+public sealed record RecordRuleCount(string Name, string RecordType, string? Parent, JsonObject? Match, JsonObject? Where)
+{
+    /// <summary>SCRUM-1250 (wave 2d): the class name of a mapped platform entity the count reads instead of a record type (<c>match</c> and <c>where</c> then name its properties); null = a record type.</summary>
+    public string? Entity { get; init; }
+}
 
 /// <summary>One save rule: refuse with <see cref="Message"/> when <see cref="When"/> holds.</summary>
 public sealed record RecordRule(string When, JsonNode? Message, string? Field, string? Settings, IReadOnlyList<RecordRuleCount> Counts)
@@ -43,15 +47,16 @@ public static class RecordRules
     public const int MaxRules = 50;
     public const int MaxCounts = 5;
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row"];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
+    private static readonly Regex EntityName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
     private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups", "on", "missing" };
-    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "recordType", "parent", "match", "where" };
+    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "recordType", "entity", "parent", "match", "where" };
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
         => node is JsonArray rules
             ? rules.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(r => new RecordRule(EntityJson.Str(r["when"])!, r["message"]?.DeepClone(), EntityJson.Str(r["field"]), EntityJson.Str(r["settings"]),
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
-                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)).ToList())
+                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" ? EntityJson.Str(r["on"]) : null,
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
@@ -99,7 +104,12 @@ public static class RecordRules
                 if (!CountName.IsMatch(name)) errors.Add(new(cat, "invalid-name", "Def_Err_Key", "A count name starts with a small letter and has letters and digits only."));
                 if (value is not JsonObject c) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count is { recordType, parent, match, where }.")); continue; }
                 foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{cat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
-                if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new($"{cat}/recordType", "required", "Def_Err_Required", "A count names the record type (or the model, module.model) it counts."));   // SCRUM-1260
+                if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
+                {
+                    if (c["recordType"] is not null || c["parent"] is not null) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of an entity names the entity and match / where: no recordType and no parent."));
+                    if (!EntityName.IsMatch(EntityJson.Str(c["entity"]) ?? "")) errors.Add(new($"{cat}/entity", "invalid-name", "Def_Err_Key", "entity is the class name of a mapped entity."));
+                }
+                else if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new($"{cat}/recordType", "required", "Def_Err_Required", "A count names the record type (or the model, module.model) it counts."));   // SCRUM-1260
                 if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new($"{cat}/parent", "invalid-name", "Def_Err_Key", "parent is the counted record type's lookup to this record."));
                 foreach (var o in new[] { "match", "where" })
                     if (c[o] is { } obj && obj is not JsonObject) errors.Add(new($"{cat}/{o}", "wrong-type", "Def_Err_Type", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}."));
@@ -120,6 +130,7 @@ public static class RecordRules
             if (rule.Settings is { } s && !types.ContainsKey(s)) yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
+                if (c.Entity is not null) continue;   // an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
                 var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key) ?? []).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
@@ -196,6 +207,7 @@ public static class RecordRules
             var named = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var c in rule.Counts)
             {
+                if (c.Entity is not null) { named[c.Name] = await EntityCountAsync(db, c, row, lookups.GetValueOrDefault(rule), ct); continue; }
                 if (await registry.GetAsync(c.RecordType, ct) is not { } counted) { named[c.Name] = 0d; continue; }
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
                 var parameters = new List<object?>();
@@ -213,6 +225,39 @@ public static class RecordRules
             counts[rule] = named;
         }
         return Broken(rules, row, settings, counts, DateTime.Today, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2d): a count over a mapped entity's table. <c>match</c> is entity property to a field of this record; <c>where</c> is entity property to a plain value, or to
+    /// <c>"lookups.name.field"</c>, a field of a row the rule's <c>lookups</c> found (a value that is empty or not found gives 0: nothing matches). An unmapped entity or property counts 0.
+    /// </summary>
+    private static async Task<double> EntityCountAsync(PEMSDbContext db, RecordRuleCount c, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, CancellationToken ct)
+    {
+        if (RecordRowAccess.EntityTable(db.Model, c.Entity!) is not { } table) return 0d;
+        var parameters = new List<object?>();
+        string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        var conditions = new List<string>();
+        foreach (var (property, own) in c.Match ?? [])
+        {
+            var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
+            if (value is null or DBNull || table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
+            conditions.Add($"{column} = {Param(value)}");
+        }
+        foreach (var (property, given) in c.Where ?? [])
+        {
+            if (table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
+            object? value = given is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            if (value is string word && word.StartsWith("lookups.", StringComparison.Ordinal))
+            {
+                var path = word.Split('.');
+                var found = path.Length == 3 ? looked?.GetValueOrDefault(path[1])?.GetValueOrDefault(path[2]) : null;
+                if (found is null or DBNull) return 0d;
+                value = found;
+            }
+            conditions.Add(value is null ? $"{column} IS NULL" : $"{column} = {Param(value)}");
+        }
+        if (conditions.Count == 0) return 0d;
+        return Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {string.Join(" AND ", conditions)};", parameters, ct), CultureInfo.InvariantCulture);
     }
 
     /// <summary>The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules and the computed fields (SCRUM-1027).</summary>

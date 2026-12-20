@@ -182,4 +182,64 @@ public sealed class OptionInputsTests
         Assert.Empty(provider.ValidateParameters(null));
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["module"] = "hr" }), e => e.Code == "unknown-property");
     }
+
+    private const string OnlyTwoSets = """
+        { "when": "id", "any": [
+            { "model": "wq.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
+            { "entity": "WorkSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "WorkSpaceId": "param:id" } } ] }
+        """;
+
+    private static List<DefinitionFieldError> OnlyErrors(string only, string where = "{ \"IsActive\": true }")
+    {
+        var errors = new List<DefinitionFieldError>();
+        OptionInputs.CheckOnly(JsonNode.Parse($$"""{ "only": {{only}}, "where": {{where}} }""")!.AsObject(), errors, n => n is "EmployeeId" or "DepartmentId" or "IsActive");
+        return errors;
+    }
+
+    [Fact]
+    public void Only_takes_sets_whose_own_side_is_a_property_and_refuses_what_is_not_set_up()
+    {
+        Assert.Empty(OnlyErrors(OnlyTwoSets));
+        Assert.Empty(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""));
+        Assert.Contains(OnlyErrors("""{ "any": [ ] }"""), e => e.Pointer == "/only");
+        Assert.Contains(OnlyErrors("""{ "when": "bad name", "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only");
+        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "NoSuchProperty" } } ] }"""), e => e.Pointer == "/only/any/0");
+        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "a": "EmployeeId", "b": "DepartmentId" } } ] }"""), e => e.Pointer == "/only/any/0");
+        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only/any/0");
+        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "$or": [ { "IsActive": true }, { "IsActive": false } ] }"""), e => e.Code == "overlap");   // the where has no OR group of its own
+        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "EmployeeId": 3 }"""), e => e.Code == "overlap");                                    // nor the property a set matches
+    }
+
+    [Fact]
+    public void Keep_current_names_the_row_by_a_request_parameter_and_comes_with_model_and_field()
+    {
+        List<DefinitionFieldError> Of(string parameters) { var e = new List<DefinitionFieldError>(); OptionInputs.CheckKeepCurrent(JsonNode.Parse(parameters)!.AsObject(), e); return e; }
+        Assert.Empty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "param:id", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
+        Assert.Empty(Of("""{ "model": "wq.item", "field": "who" }"""));
+        Assert.NotEmpty(Of("""{ "keepCurrent": { "id": "param:id", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
+        Assert.NotEmpty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "7", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
+        Assert.NotEmpty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "param:id", "suffix": "not eligible" } }"""));
+    }
+
+    [Fact]
+    public void The_branches_of_only_are_anded_alone_or_an_or_group_and_no_branch_passes_no_row()
+    {
+        var where = JsonNode.Parse("""{ "IsActive": true }""")!.AsObject();
+        var one = OptionInputs.WithBranches(where, [OptionInputs.InBranch("EmployeeId", ["3", "5"])])!;
+        Assert.Equal("""{"IsActive":true,"EmployeeId":{"in":["3","5"]}}""", one.ToJsonString());
+        var two = OptionInputs.WithBranches(where, [OptionInputs.InBranch("EmployeeId", ["3"]), OptionInputs.InBranch("DepartmentId", ["9"])])!;
+        Assert.Equal("""{"IsActive":true,"$or":[{"EmployeeId":{"in":["3"]}},{"DepartmentId":{"in":["9"]}}]}""", two.ToJsonString());
+        Assert.Equal("""{"IsActive":true}""", where.ToJsonString());   // the definition's where is not changed
+        Assert.Null(OptionInputs.WithBranches(where, []));
+    }
+
+    [Fact]
+    public void A_kept_current_value_is_marked_in_every_language_of_the_suffix()
+    {
+        var suffix = TranslatableText.Of(("en", "not eligible"), ("fa", "غیرمجاز"));
+        var marked = OptionInputs.Marked("Ali Reza", suffix);
+        Assert.Equal("Ali Reza (not eligible)", marked.Resolve(CultureInfo.GetCultureInfo("en")));
+        Assert.Equal("Ali Reza (غیرمجاز)", marked.Resolve(CultureInfo.GetCultureInfo("fa")));
+        Assert.Equal("Ali Reza", OptionInputs.Marked("Ali Reza", TranslatableText.Empty).ToString());
+    }
 }

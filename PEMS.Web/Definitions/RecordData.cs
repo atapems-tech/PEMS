@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 // the definition, SCRUM-591) are checked on every call.
 
 /// <summary>The access check of a record type: its permissions and roles, and the grants kept for it.</summary>
-internal static class RecordAccess
+public static class RecordAccess
 {
     public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, t.ReadPermission, roles, ct);
@@ -36,7 +36,24 @@ internal static class RecordAccess
         if (type is null || !await CanReadAsync(scope, type, roles, ct)) return (type, type is null);
         // SCRUM-1310: the type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type
         var bound = await RecordRowAccess.BindAsync(scope, type, roles, ct);
-        return (bound, RecordRowAccess.Reaches(bound, roles));
+        return (bound, AllRows(parameters) || RecordRowAccess.Reaches(bound, roles));
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2d): <c>"allRows": true</c> in a record grid: the source reads every row its <c>where</c> keeps, without the model's row access (its read permission and the source's own
+    /// permission stay). Only for a list or count whose where is bound by a request parameter or by the signed-in user (<see cref="CheckAllRows"/>): what is related to one record that every reader
+    /// may see, or what is the user's own.
+    /// </summary>
+    public static bool AllRows(IReadOnlyDictionary<string, string?> parameters) => string.Equals(parameters.GetValueOrDefault("allRows"), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The definition check of <c>allRows</c>: true, with a where that holds a request parameter (<c>param:name</c>) or a value of the signed-in user (<c>$userEmployee</c>), so the source can never read the whole model.</summary>
+    public static void CheckAllRows(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters?["allRows"] is not { } node) return;
+        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on)))
+            errors.Add(new("/allRows", "wrong-type", "Def_Err_Type", "allRows is true or false."));
+        else if (on && !(parameters["where"] is JsonObject where && (EntityFilters.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
+            errors.Add(new("/allRows", "required", "Def_Err_Required", "A source that reads every row names a where with a request parameter (param:name) or a user value ($userEmployee): it never reads the whole model."));
     }
 
     /// <summary>SCRUM-1283: <see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
@@ -366,6 +383,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["asStored"] is { } stored && !(stored is JsonValue sv0 && sv0.TryGetValue<bool>(out _))) errors.Add(new("/asStored", "wrong-type", "Def_Err_Type", "asStored is true or false: the fields as they are stored, without the Persian twin."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
+        RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
         RecordOtherSide.Check(parameters, fields, errors);   // SCRUM-1250 (wave 2, P22): the other side of a two-sided link row
         RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
         // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
@@ -440,7 +458,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
+        if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
         // SCRUM-1250 (P8): a parameter of the where comes from the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query
         var consumed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         // SCRUM-1250 (wave 2c, Tasks): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
@@ -881,6 +899,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
+        RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
         var groups = GroupNames(parameters?["groupBy"]);
         var groupNode = parameters?["groupBy"];
         if ((groupNode is not null && groups.Count == 0) || groups.Count > 2 || groups.Any(g => !RecordSql.IsName(g)) || groups.Distinct(StringComparer.Ordinal).Count() != groups.Count)
@@ -966,7 +985,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
 
         var parameters = new List<object?> { maxRows };
         var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see
+        if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see; SCRUM-1250 (wave 2d): allRows counts the rows the where keeps
         filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject,
             name => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8)
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied

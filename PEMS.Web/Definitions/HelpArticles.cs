@@ -20,7 +20,8 @@ public sealed class HelpArticleKind : IDefinitionKind
 {
     public static readonly Regex Code = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "Module", "Page", "Field", "Action", "Workflow", "Faq", "Glossary", "Troubleshooting", "RoleGuide", "Concept", "DisciplineGuide", "StandardReference" };
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "$schema", "code", "category", "categoryTitle", "categoryIcon", "type", "helpKey", "order", "roles", "title", "summary", "body", "keywords", "related", "categoryOrder", "visuals" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "$schema", "code", "category", "categoryTitle", "categoryIcon", "type", "helpKey", "order", "roles", "title", "summary", "body", "keywords", "related", "categoryOrder", "visuals", "standard" };
+    private static readonly HashSet<string> StandardAllowed = new(StringComparer.Ordinal) { "identifier", "issuer", "edition", "url", "module", "applicability", "verification", "implementation", "evidence" };
     private static readonly HashSet<string> VisualAllowed = new(StringComparer.Ordinal) { "type", "order", "sourceModule", "sourceCategory", "definition", "caption", "legend", "accessibility" };
 
     public string Key => "help-article";
@@ -79,6 +80,17 @@ public sealed class HelpArticleKind : IDefinitionKind
         if (root["roles"] is { } r && (r is not JsonArray roles || roles.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))) errors.Add(new($"{at0}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
         if (root["related"] is { } rel && (rel is not JsonArray related || related.Any(x => !Code.IsMatch(EntityJson.Str(x) ?? "")))) errors.Add(new($"{at0}/related", "wrong-type", "Def_Err_Type", "related is a list of article codes."));
         if (root["categoryOrder"] is { } co && !(co is JsonValue cov && cov.TryGetValue<int>(out _))) errors.Add(new($"{at0}/categoryOrder", "wrong-type", "Def_Err_Type", "categoryOrder is a whole number."));
+        if (root["standard"] is { } std)   // SCRUM-1250 (wave 2d): the standard reference record behind a StandardReference article (replaces HelpKnowledgeSeeder)
+        {
+            if (std is not JsonObject so) errors.Add(new($"{at0}/standard", "wrong-type", "Def_Err_Type", "standard is an object: identifier, issuer, edition, url, module, applicability, verification, implementation, evidence."));
+            else
+            {
+                foreach (var p in so) if (!StandardAllowed.Contains(p.Key)) errors.Add(new($"{at0}/standard/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a standard reference."));
+                foreach (var name in new[] { "identifier", "issuer", "edition", "module", "applicability", "verification", "implementation" })
+                    if (string.IsNullOrWhiteSpace(EntityJson.Str(so[name]))) errors.Add(new($"{at0}/standard/{name}", "required", "Def_Err_Required", $"{name} is required."));
+                if (so["url"] is not null && (EntityJson.Str(so["url"]) is not { } url || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http"))) errors.Add(new($"{at0}/standard/url", "wrong-type", "Def_Err_Type", "url, when given, is the official address (http or https)."));
+            }
+        }
         if (root["visuals"] is { } vs)
         {
             if (vs is not JsonArray visuals) errors.Add(new($"{at0}/visuals", "wrong-type", "Def_Err_Type", "visuals is a list."));
@@ -201,6 +213,22 @@ public static class HelpArticleApplier
             }
         await db.SaveChangesAsync(ct);
 
+        // SCRUM-1250 (wave 2d): the standard reference of a StandardReference article: a missing one (an article without a record, an identifier not used yet) is added; none is changed (an administrator edits it in the Help Center)
+        var standards = 0;
+        foreach (var (code, root) in byCode)
+        {
+            if (root["standard"] is not JsonObject std || !ids.TryGetValue(code, out var standardArticleId) || EntityJson.Str(std["identifier"]) is not { } identifier) continue;
+            if (await db.HelpStandardReferences.AnyAsync(x => x.Identifier == identifier || x.HelpArticleId == standardArticleId, ct)) continue;
+            db.HelpStandardReferences.Add(new HelpStandardReference
+            {
+                HelpArticleId = standardArticleId, Identifier = identifier, IssuingOrganization = EntityJson.Str(std["issuer"]) ?? "", EditionOrYear = EntityJson.Str(std["edition"]) ?? "",
+                OfficialReferenceUrl = EntityJson.Str(std["url"]) ?? "", RelatedModule = EntityJson.Str(std["module"]) ?? "", ApplicabilityStatus = EntityJson.Str(std["applicability"]) ?? "",
+                VerificationStatus = EntityJson.Str(std["verification"]) ?? "", PEMSImplementationStatus = EntityJson.Str(std["implementation"]) ?? "", EvidencePath = EntityJson.Str(std["evidence"]), CreatedDate = DateTime.Now,
+            });
+            standards++;
+        }
+        if (standards > 0) await db.SaveChangesAsync(ct);
+
         // SCRUM-1137: the visuals of an article: a missing one (same article, type and English caption) is added and published; none is changed or removed (an administrator may have edited them)
         var visuals = 0;
         foreach (var (code, root) in byCode)
@@ -228,7 +256,7 @@ public static class HelpArticleApplier
             }
         }
         if (visuals > 0) await db.SaveChangesAsync(ct);
-        log?.LogInformation("Help articles: {Added} added, {Updated} updated, {Retired} unpublished, {Visuals} visuals added.", added, updated, retired, visuals);
+        log?.LogInformation("Help articles: {Added} added, {Updated} updated, {Retired} unpublished, {Visuals} visuals added, {Standards} standard references added.", added, updated, retired, visuals, standards);
         foreach (var p in problems) log?.LogWarning("Help article: {Problem}", p);
         return problems;
     }

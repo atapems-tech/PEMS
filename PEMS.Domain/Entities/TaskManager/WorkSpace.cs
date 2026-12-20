@@ -51,7 +51,6 @@ public static class WorkSpaceMemberRoles
 {
     public const string Member = "Member";
     public const string Lead = "Lead";
-    public static readonly string[] All = { Member, Lead };
 }
 
 /// <summary>نوع وظیفه در یک فضا (Task، Bug، Story، Epic، Subtask و ...).</summary>
@@ -91,15 +90,6 @@ public static class WorkItemStatusCategories
     public const string ToDo = "ToDo";
     public const string InProgress = "InProgress";
     public const string Done = "Done";
-    public static readonly string[] All = { ToDo, InProgress, Done };
-
-    /// <summary>هم‌گام‌سازی رشته‌ی Status قدیمی برای کارهای من/شمارنده‌ها.</summary>
-    public static string LegacyStatus(string category) => category switch
-    {
-        InProgress => TaskItemStatuses.InProgress,
-        Done => TaskItemStatuses.Completed,
-        _ => TaskItemStatuses.Open
-    };
 }
 
 /// <summary>گذار مجاز بین دو وضعیت در یک فضا (اعتبارسنجی سمت سرور هر تغییر وضعیت).</summary>
@@ -167,7 +157,6 @@ public static class WorkItemLinkTypes
     public const string Blocks = "Blocks";
     public const string RelatesTo = "RelatesTo";
     public const string Duplicates = "Duplicates";
-    public static readonly string[] All = { Blocks, RelatesTo, Duplicates };
 }
 
 /// <summary>ناظر وظیفه (مخاطب اعلان‌ها). ناظر بودن دسترسی دیدن همان وظیفه را می‌دهد، نه بیشتر.</summary>

@@ -90,12 +90,6 @@ public class DocumentsHomeTests
         { "DocumentPage", "IntelligencePending", "EngineeringDocuments.View" },
         { "EngineeringDocumentFiles", "AddComment", null },
         { "EngineeringDocumentFiles", "RecordCommentResponse", null },
-        { "VdrFiles", "AddComment", null },
-        { "VdrFiles", "RecordCommentResponse", null },
-        { "VdrFiles", "UploadSubmissionFile", "VDR.Edit" },
-        { "VdrFiles", "UploadToFtp", "VDR.Edit" },
-        { "VdrFiles", "UploadCommentSheet", null },
-        { "VdrFiles", "UploadReplySheet", null },
     };
 
     [Theory]

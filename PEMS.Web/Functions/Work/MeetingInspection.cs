@@ -32,7 +32,7 @@ public sealed class MeetingInspectionFunctions(IDefinedReads reads, IInspectionS
     [PEMS.Application.Common.PemsOperation("Meeting", "AddActionItem")]
     public async Task<(bool Success, string? Error)> AddMeetingActionItemAsync(int meetingId, string title, int? assignedToEmployeeId = null, DateTime? dueDate = null)
     {
-        var refusal = await reads.RunAsync("task-create", new { title, assignedToEmployeeId, dueDate, relatedType = "Meeting", relatedId = meetingId });
+        var refusal = await reads.RunAsync("task-add-meeting-item", new { title, assignedToEmployeeId, dueDate, relatedId = meetingId });
         return (refusal is null, refusal);
     }
 

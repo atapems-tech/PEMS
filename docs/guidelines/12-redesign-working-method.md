@@ -90,3 +90,9 @@ This is one type of work: moving an existing module off its C# onto the four def
 - Light engine improvement in each step; deep improvements wait for step 2 and the owner's go.
 - One builder at a time for code, builds through the lock, each module committed only when it builds and works. A part that cannot be finished is reported, not left half-done in the tree.
 - What stays as code on purpose (a seeder with outside addresses, a piece owned by a module not yet converted) is named in the PR.
+
+Three checks for every translating job (wave 2 audit, 2026-12-20):
+
+- Never re-record goldens blind: read the diff, and fix or accept (with a reason) every role, row or address change.
+- Map every check in a service before deleting it: eligibility, row filters, validation, refusals, normalize, limits. Each one becomes a definition rule or an engine input, and a spec test on the shipped definition shows it.
+- Replace deleted tests with spec tests on the shipped actions: at least refusal for a user without rights, and row visibility.

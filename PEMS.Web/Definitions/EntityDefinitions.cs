@@ -1655,6 +1655,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         // SCRUM-1250 (wave 2, P7): fixed options before the rows, and the rows that have a row of another model (or entity) left out; the match is to the value of the options
         OptionInputs.CheckFirst(parameters, errors);
         OptionInputs.CheckExclude(parameters, errors, single: true, ownValue: EntityJson.Str(parameters["value"]));
+        OptionInputs.CheckOnly(parameters, errors, n => entity.ClrType.GetProperty(n) is { } pi && EntityJson.Supported(pi.PropertyType));   // SCRUM-1250 (wave 2d)
+        OptionInputs.CheckKeepCurrent(parameters, errors);
         return errors;
     }
 
@@ -1665,15 +1667,60 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
     internal static async Task<IReadOnlySet<string>?> ExcludedAsync(PEMSDbContext db, DataSourceRequest request, CancellationToken ct)
     {
         if (request.Parameters.GetValueOrDefault("exclude") is not { } json) return new HashSet<string>(StringComparer.Ordinal);
-        if (JsonNode.Parse(json) is not JsonObject exclude) return null;
-        if (exclude["where"] is JsonObject where && EntityFilters.HasParam(where))
+        return JsonNode.Parse(json) is JsonObject exclude ? await MemberValuesAsync(db, request, exclude, ct) : null;
+    }
+
+    /// <summary>The distinct member values of one set (<c>exclude</c>, or a set of <c>only</c>) with its where bound from the request; null when a parameter is missing or the set is not set up.</summary>
+    private static async Task<IReadOnlySet<string>?> MemberValuesAsync(PEMSDbContext db, DataSourceRequest request, JsonObject set, CancellationToken ct)
+    {
+        if (set["where"] is JsonObject where && EntityFilters.HasParam(where))
         {
             if (EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name)) is not { } bound) return null;
-            exclude = new JsonObject(exclude.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = bound };
+            set = new JsonObject(set.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = bound };
         }
         var parameters = new List<object?>();
-        if (RecordWhere.MemberValuesSql(exclude, v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }) is not { } sql) return null;
+        if (RecordWhere.MemberValuesSql(set, v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }) is not { } sql) return null;
         return (await RecordDb.RowsAsync(db, sql, parameters, ["v"], ct)).Select(r => EntityJson.Show(r["v"])).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2d): the where with the <c>only</c> restriction put in (see <see cref="OptionInputs"/>) and the properties its sets match (the engine adds them, so they need no read right of
+    /// the reader: they only filter). Without <c>only</c>, or while its <c>when</c> parameter is not given, the where as it was; null when no row can pass.
+    /// </summary>
+    internal static async Task<(JsonObject? Where, IReadOnlySet<string> Owns, bool Open)> OnlyAsync(PEMSDbContext db, DataSourceRequest request, JsonObject? where, CancellationToken ct)
+    {
+        var none = new HashSet<string>(StringComparer.Ordinal);
+        if (request.Parameters.GetValueOrDefault("only") is not { } json || JsonNode.Parse(json) is not JsonObject only || only["any"] is not JsonArray any) return (where, none, true);
+        if (EntityJson.Str(only["when"]) is { } when && string.IsNullOrWhiteSpace(request.Query?.GetValueOrDefault(when))) return (where, none, true);
+        var branches = new List<JsonObject>();
+        var owns = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var set in any.OfType<JsonObject>())
+        {
+            if (set["match"] is not JsonObject { Count: 1 } match || EntityJson.Str(match.First().Value) is not { } own) return (null, none, false);
+            owns.Add(own);
+            if (await MemberValuesAsync(db, request, set, ct) is not { } values) return (null, none, false);
+            if (values.Count > 0) branches.Add(OptionInputs.InBranch(own, values));
+        }
+        return (OptionInputs.WithBranches(where, branches), owns, false);
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2d): the option of <c>keepCurrent</c>: the value the stored row (the model's field, the row of the request's id) holds, when the options left it out, read with its label (the
+    /// name with the suffix); the options as they were when there is no such row, no value or the value is among them.
+    /// </summary>
+    private static async Task<IReadOnlyList<FieldOption>> KeepCurrentAsync(PEMSDbContext db, DataSourceRequest request, IReadOnlyList<FieldOption> options, Func<JsonObject, Task<IReadOnlyList<FieldOption>>> read, CancellationToken ct)
+    {
+        if (request.Parameters.GetValueOrDefault("keepCurrent") is not { } json || JsonNode.Parse(json) is not JsonObject keep) return options;
+        var id = EntityJson.Str(keep["id"]) is { } named && named.StartsWith("param:", StringComparison.Ordinal) ? request.Query?.GetValueOrDefault(named[6..]) : null;
+        if (!int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var rowId)
+            || ModelAdoptions.TableOf(request.Parameters.GetValueOrDefault(ModelParameter)) is not { } table
+            || request.Parameters.GetValueOrDefault(FieldParameter) is not { } field || !table.Columns.TryGetValue(field, out var column) || !table.Columns.TryGetValue("id", out var key)) return options;
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {column} FROM {table.Table} WHERE {key} = @p0;", new List<object?> { rowId }, ["v"], ct);
+        if (rows.Count != 1 || rows[0]["v"] is null or DBNull || EntityJson.Show(rows[0]["v"]) is not { Length: > 0 } current || options.Any(o => o.Value == current)) return options;
+        var found = await read(new JsonObject { [request.Parameters.GetValueOrDefault("value")!] = current });
+        if (found.Count == 0) return options;
+        var suffix = keep["suffix"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Empty;
+        return [.. options, new FieldOption { Value = current, Label = OptionInputs.Marked(found[0].Label.ToString(), suffix) }];
     }
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
@@ -1707,12 +1754,20 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         try
         {
-            var options = await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"), where, orderBy, limit,
-                visible, catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, ct])!;
-            // SCRUM-1250 (wave 2, P7): without the two inputs the options are returned as they were read
-            if (p.GetValueOrDefault("exclude") is null && p.GetValueOrDefault("first") is null) return options;
+            // SCRUM-1250 (wave 2d): only puts the sets' branches into the where; their properties only filter, so the reader's read set is widened by them for this read
+            var (restricted, owns, _) = await OnlyAsync(db, request, where, ct);
+            if (request.Parameters.GetValueOrDefault("only") is not null && restricted is null) return [];
+            var read = owns.Count == 0 ? readable : new HashSet<string>(readable.Concat(owns), StringComparer.Ordinal);
+            Task<IReadOnlyList<FieldOption>> Read(JsonObject? whereOf, string? active, IReadOnlySet<string> allowed, int take)
+                => (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), active, whereOf, orderBy, take,
+                    visible, catalog, allowed, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, ct])!;
+            var options = await Read(restricted, p.GetValueOrDefault("active"), read, limit);
+            // SCRUM-1250 (wave 2, P7): without the inputs the options are returned as they were read
+            if (p.GetValueOrDefault("exclude") is null && p.GetValueOrDefault("first") is null && p.GetValueOrDefault("keepCurrent") is null) return options;
             if (await ExcludedAsync(db, request, ct) is not { } excluded) return [];
-            return OptionInputs.WithFirst(p.GetValueOrDefault("first"), excluded.Count == 0 ? options : options.Where(o => !excluded.Contains(o.Value)).ToList());
+            if (excluded.Count > 0) options = options.Where(o => !excluded.Contains(o.Value)).ToList();
+            options = await KeepCurrentAsync(db, request, options, one => Read(one, null, new HashSet<string>(readable.Append(p.GetValueOrDefault("value")!), StringComparer.Ordinal), 1), ct);
+            return OptionInputs.WithFirst(p.GetValueOrDefault("first"), options);
         }
         catch (GridQueryException) { return []; }   // a where the reader's rights refuse (a path under a read grant): no options, as for an uncovered field
     }
