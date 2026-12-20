@@ -18925,104 +18925,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("UserDashboardWidgets");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRImportBatch", b =>
-                {
-                    b.Property<int>("VDRImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VDRImportBatchId"));
-
-                    b.Property<DateTime?>("CommittedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsDuplicate")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsError")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsTotal")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsValid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsWarning")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("VDRImportBatchId");
-
-                    b.HasIndex("ProjectId");
-
-                    b.ToTable("VDRImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRImportRow", b =>
-                {
-                    b.Property<int>("VDRImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VDRImportRowId"));
-
-                    b.Property<int?>("CreatedVDRItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DocumentNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDuplicate")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("VDRImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("VendorNameRaw")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("VDRImportRowId");
-
-                    b.HasIndex("VDRImportBatchId");
-
-                    b.ToTable("VDRImportRows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.VDRSubmission", b =>
                 {
                     b.Property<int>("VDRSubmissionId")
@@ -27311,28 +27213,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Transmittal");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Project", "Project")
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Project");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.VDRImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("VDRImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.VDRSubmission", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "Attachment")
@@ -28484,11 +28364,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Recipients");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRImportBatch", b =>
-                {
-                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Vendor", b =>

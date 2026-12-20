@@ -310,8 +310,6 @@ public class PEMSDbContext
     public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
     public DbSet<VDRItem> VDRItems { get; set; }
     public DbSet<VDRSubmission> VDRSubmissions { get; set; }
-    public DbSet<VDRImportBatch> VDRImportBatches { get; set; }
-    public DbSet<VDRImportRow> VDRImportRows { get; set; }
     public DbSet<MDRImportBatch> MDRImportBatches { get; set; }
     public DbSet<MDRImportRow> MDRImportRows { get; set; }
     public DbSet<ManufacturerDataBook> ManufacturerDataBooks { get; set; }
@@ -1020,18 +1018,6 @@ public class PEMSDbContext
             .WithMany()
             .HasForeignKey(x => x.ClientTransmittalId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.VDRImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<MDRImportBatch>()
             .HasOne(x => x.Project)

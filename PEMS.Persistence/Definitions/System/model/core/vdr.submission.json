@@ -89,11 +89,13 @@
       },
       {
         "slug": "client-transmittal",
-        "type": "number",
+        "type": "lookup",
         "title": {
-          "fa": "شناسه ترانسمیتال کارفرما",
-          "en": "Client transmittal id"
-        }
+          "fa": "ترانسمیتال کارفرما (پیوند)",
+          "en": "Client transmittal"
+        },
+        "target": "entity:Transmittal",
+        "targetLabel": "TransmittalNo"
       },
       {
         "slug": "vendor-issued-date",

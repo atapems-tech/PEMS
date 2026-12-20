@@ -461,7 +461,13 @@ internal static class EntityCatalogDefaults
         .Add<TableExtractionRow>("TableExtractionRowId", e => e.Read("TableExtraction.View")
             .Readable("TableExtractionBatchId", "TagNumber", "Description", "JunctionBox", "CableNo", "DcsTagNo", "MatchStatus", "MatchedEquipmentId", "ResultInstrumentId"))
         .Add<Transmittal>("TransmittalId", e => e.Read("Transmittal.View")
-            .Readable("ProjectId", "Status", "TransmittalDate", "IsActive"))
+            .Readable("TransmittalNo", "ProjectId", "Status", "TransmittalDate", "IsActive")
+            // SCRUM-1250 (wave 2, E1-b): a staged import creates the transmittal a submission refers to when it does not exist (no create permission: only an import profile writes it)
+            .Writable("TransmittalNo", "ProjectId", "From", "To", "Purpose", "Status", "TransmittalDate", "IsActive"))
+        // SCRUM-1250 (wave 2, E1-b): the link of a transmittal to a document that a staged import makes (the revision it was sent as); read and written by import profiles only
+        .Add<TransmittalItem>("TransmittalItemId", e => e.Read("Transmittal.View")
+            .Readable("TransmittalId", "DocumentId", "RevisionNo")
+            .Writable("TransmittalId", "DocumentId", "RevisionNo"))
         // B2 PRD (Robust DEC, SCRUM-1072): the BOM items of a production recipe, read with Production.View as Production.RecipeItems checked (the recipe details page filters them by
         // recipe), and added with Production.Edit as Production.AddItem checked (production-recipe-add-item on entity.create, its defaults as transform steps)
         .Add<ProductionRecipeItem>("ProductionRecipeItemId", e => e.Read("Production.View").Create("Production.Edit")
@@ -483,6 +489,8 @@ internal static class EntityCatalogDefaults
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
                 "RelatedDocumentId", "IsActive", "CreatedDate")
+            // SCRUM-1250 (wave 2, E1-b): a staged import creates the requisition a document refers to when it does not exist
+            .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate")
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
@@ -524,7 +532,9 @@ internal static class EntityCatalogDefaults
         // Robust DEC B10 PUR (SCRUM-1052): purchase orders, read only with PurchaseOrder.View, the permission the PurchaseOrder list and detail operations checked; the fields the list
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
-            .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate"))
+            .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate")
+            // SCRUM-1250 (wave 2, E1-b): a staged import creates the purchase order a document refers to when it does not exist
+            .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate"))
         // Robust DEC B10 PUR (SCRUM-1055): procurement packages and their approval history, read only with ProcurementPackage.View, the permission the ProcurementPackage list, detail
         // and approvals operations checked; the fields the list, detail and history show and the procurement report reads (B3). Create, stages, links and closeout stay on the operations
         .Add<ProcurementPackage>("ProcurementPackageId", e => e.Read("ProcurementPackage.View")

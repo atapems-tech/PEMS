@@ -69,17 +69,6 @@ public class ImportPipelineAuthorizationTests
         public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
     }
 
-    private class FakeVDRImportService : IVDRImportService
-    {
-        public bool CommitCalled;
-        public Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById) => Task.FromResult(1);
-        public Task<VDRImportBatchDto?> GetBatchAsync(int batchId) => Task.FromResult<VDRImportBatchDto?>(null);
-        public Task<List<VDRImportBatchDto>> GetRecentBatchesAsync() => Task.FromResult(new List<VDRImportBatchDto>());
-        public Task SetRowIncludeAsync(int rowId, bool include) => Task.CompletedTask;
-        public Task<(int created, int updated, int skipped)> CommitBatchAsync(int batchId) { CommitCalled = true; return Task.FromResult((1, 0, 0)); }
-        public Task DiscardBatchAsync(int batchId) => Task.CompletedTask;
-    }
-
     private class FakeMrsImportService : IMrsImportService
     {
         public bool CommitCalled;

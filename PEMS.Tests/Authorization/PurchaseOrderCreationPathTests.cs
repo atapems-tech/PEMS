@@ -51,7 +51,7 @@ public class PurchaseOrderCreationPathTests
     }
 
     [Fact]
-    public void PurchaseOrderEntities_AreOnlyConstructed_ByTheServiceAndTheVdrImport()
+    public void PurchaseOrderEntities_AreOnlyConstructed_ByTheService()
     {
         // SCRUM-470: an exact match, so "new PurchaseOrderLine" / "new PurchaseOrderAuthorityRule" do not count as building a PO
         var root = Root();
@@ -59,7 +59,7 @@ public class PurchaseOrderCreationPathTests
             .Where(f => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(root + f), @"new PurchaseOrder\s*[({]"))
             .OrderBy(f => f).ToList();
 
-        Assert.Equal(new[] { "/PEMS.Web/Functions/Imports/VDRImportService.cs", "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331, SCRUM-1335: both services moved into the home
+        Assert.Equal(new[] { "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331; SCRUM-1250: the VDR import is a staged-import profile, its purchase orders come from the catalog entity (no "new PurchaseOrder" in code)
     }
 
     [Fact]

@@ -43,34 +43,6 @@
           },
           "redirect": "/MDRImport/Review?batchId={batchId}"
         }
-      },
-      "vdr-import-toggle-row": {
-        "version": 1,
-        "title": {
-          "en": "Include or exclude a VDR import row",
-          "fa": "شامل یا حذف ردیف واردات VDR"
-        },
-        "description": {
-          "en": "Include or exclude a VDR import row",
-          "fa": "شامل یا حذف ردیف واردات VDR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrImport",
-            "action": "ToggleRow",
-            "args": {
-              "rowId": "field:rowId",
-              "include": "field:include"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/VDRImport/Review?batchId={batchId}"
-        }
       }
     }
   }

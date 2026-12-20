@@ -315,7 +315,6 @@
         "core.users",
         "core.vdr",
         "core.vdr-import",
-        "core.vdr-import-review",
         "core.vendor-details",
         "core.vendors",
         "core.warehouse-intake",
@@ -1781,7 +1780,7 @@
             },
             {
               "pattern": "VDRImport/Review",
-              "target": "/p/vdr-import-review"
+              "target": "/p/staged-import-review?import=vdr-import"
             },
             {
               "pattern": "Warehouse/WarehouseIntake/Details/{id}",

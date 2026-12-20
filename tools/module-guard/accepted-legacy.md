@@ -1217,15 +1217,6 @@ This is the old hard-coded module C# that existed before the lock. It is accepte
     - DocImportPage.MdrRows (MdrRowsAsync, PEMS.Web/Functions/Imports/DocImportPages.cs)
         called by: screen/core/core.mdr-import-review.json (provider operation)
         fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
-    - DocImportPage.VdrBatch (VdrBatchAsync, PEMS.Web/Functions/Imports/DocImportPages.cs)
-        called by: screen/core/core.vdr-import-review.json (provider operation)
-        fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
-    - DocImportPage.VdrBatches (VdrBatchesAsync, PEMS.Web/Functions/Imports/DocImportPages.cs)
-        called by: screen/core/core.vdr-import.json (provider operation)
-        fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
-    - DocImportPage.VdrRows (VdrRowsAsync, PEMS.Web/Functions/Imports/DocImportPages.cs)
-        called by: screen/core/core.vdr-import-review.json (provider operation)
-        fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
     - ImportCenter.Entries (EntriesAsync, PEMS.Web/Functions/Imports/ImportCenter.cs)
         called by: screen/core/core.import-center.json (provider operation)
         fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
@@ -1267,18 +1258,6 @@ This is the old hard-coded module C# that existed before the lock. It is accepte
         fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
     - MdrImport.Upload (UploadMdrAsync, PEMS.Web/Functions/Imports/ImportReview.cs)
         called by: screen/core/core.mdr-import.json (handler operation.invoke)
-        fits (files): use a file field of the model (file profile) and the file host: file.upload, file.export, pdf (example PEMS.Persistence/Definitions/System/model/core/core.avl-version.json; guideline 10 section 2 (attachments); guideline 14 section 2 (fields)). Missing an input? Extend PEMS.Web/Definitions/RecordFiles.cs generically: allowed
-    - VdrImport.Commit (CommitVdrAsync, PEMS.Web/Functions/Imports/ImportReview.cs)
-        called by: screen/core/core.vdr-import-review.json (handler operation.invoke)
-        needs engine extension: add a generic, optional input to the closest engine (PEMS.Web/Definitions); allowed, no approval (guideline 10 section 4; guideline 10 section 0.2a rule 4)
-    - VdrImport.Discard (DiscardVdrAsync, PEMS.Web/Functions/Imports/ImportReview.cs)
-        called by: screen/core/core.vdr-import-review.json (handler operation.invoke)
-        needs engine extension: add a generic, optional input to the closest engine (PEMS.Web/Definitions); allowed, no approval (guideline 10 section 4; guideline 10 section 0.2a rule 4)
-    - VdrImport.ToggleRow (ToggleVdrRowAsync, PEMS.Web/Functions/Imports/ImportReview.cs)
-        called by: module/core/imports.json (handler operation.invoke), screen/core/core.vdr-import-review.json (handler operation.invoke), screen/core/core.vdr-import-review.json (handler operation.invoke)
-        fits (list): use the model's list section (columns, filters, sort, search) and a record data source (where, as, lookups); choices by record-options; the detail page by the model's detail section (example PEMS.Persistence/Definitions/System/model/core/erm.action.json; guideline 14 section 2 (list, detail); guideline 10 section 2 (a read)). Missing an input? Extend PEMS.Web/Definitions/RecordData.cs generically: allowed
-    - VdrImport.Upload (UploadVdrAsync, PEMS.Web/Functions/Imports/ImportReview.cs)
-        called by: screen/core/core.vdr-import.json (handler operation.invoke)
         fits (files): use a file field of the model (file profile) and the file host: file.upload, file.export, pdf (example PEMS.Persistence/Definitions/System/model/core/core.avl-version.json; guideline 10 section 2 (attachments); guideline 14 section 2 (fields)). Missing an input? Extend PEMS.Web/Definitions/RecordFiles.cs generically: allowed
     Never add module C#: no new file in PEMS.Web/Functions, no new [PemsOperation], no module service. When an engine lacks an input, extend it generically (allowed, no approval).
 
@@ -2820,9 +2799,9 @@ This is the old hard-coded module C# that existed before the lock. It is accepte
     module vdr: 22 C# operations and 0 named functions/queries in PEMS.Web/Functions/Vdr (4 files, 991 lines). Each becomes a part of a definition; then delete it and its caller.
     no model definition yet: the first step is the model (PEMS.Persistence/Definitions/System/model/core/vdr.<entity>.json: fields, list, form, actions, rules; guideline 14 section 2), then its flow (flow/core/<same key>.json, section 3). Every piece below goes there.
     other vdr code outside PEMS.Web/Functions (20 files, 1126 lines; module places, they only shrink: move each behaviour into the definitions, then delete the code):
-        PEMS.Application/DTOs: VDRCommentDto.cs (38), VDRDtos.cs (103), VDRImportDtos.cs (70), VDRListItemDto.cs (22), VDRReportDto.cs (19)
-        PEMS.Application/Interfaces: IVDRImportService.cs (21), IVDRReportService.cs (12), IVDRService.cs (45), IVdrDocumentNumberingService.cs (19), IVdrWorkflowService.cs (59), VdrDetailsRows.cs (17)
-        PEMS.Domain/Entities: VDRImportBatch.cs (40), VDRImportRow.cs (38), VDRItem.cs (80), VDRSubmission.cs (97)
+        PEMS.Application/DTOs: VDRCommentDto.cs (38), VDRDtos.cs (103), VDRListItemDto.cs (22), VDRReportDto.cs (19)
+        PEMS.Application/Interfaces: IVDRReportService.cs (12), IVDRService.cs (45), IVdrDocumentNumberingService.cs (19), IVdrWorkflowService.cs (59), VdrDetailsRows.cs (17)
+        PEMS.Domain/Entities: VDRItem.cs (80), VDRSubmission.cs (97)
         PEMS.Persistence/Seed: VdrWorkflowSeeder.cs (155)
         PEMS.Persistence/Servises: VdrDocumentNumberingService.cs (147)
         PEMS.Web/Helpers: VdrFiles.cs (46), VdrListExport.cs (43), VdrUi.cs (55)

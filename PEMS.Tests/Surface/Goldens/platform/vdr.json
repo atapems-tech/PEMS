@@ -874,120 +874,494 @@
       }
     },
     "/a/vdr-import-commit": {
-      "handler": "operation.invoke",
+      "handler": "record.import.commit",
       "handlerGate": true,
       "key": "vdr-import-commit",
       "kind": "action",
       "parameters": {
-        "action": "Commit",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "VdrImport"
-      },
-      "redirect": "/VDR",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item",
+        "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import"
       }
     },
     "/a/vdr-import-discard": {
-      "handler": "operation.invoke",
+      "handler": "record.import.discard",
       "handlerGate": true,
       "key": "vdr-import-discard",
       "kind": "action",
       "parameters": {
-        "action": "Discard",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "VdrImport"
-      },
-      "redirect": "/VDRImport",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item",
+        "redirect": "/p/vdr-import"
       }
     },
-    "/a/vdr-import-exclude": {
-      "handler": "operation.invoke",
+    "/a/vdr-import-errors": {
+      "handler": "record.import.errors",
       "handlerGate": true,
-      "key": "vdr-import-exclude",
+      "key": "vdr-import-errors",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "literal:false",
-          "rowId": "field:id"
-        },
-        "model": "VdrImport"
-      },
-      "redirect": "/p/vdr-import",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item"
       }
     },
-    "/a/vdr-import-include": {
-      "handler": "operation.invoke",
+    "/a/vdr-import-reject": {
+      "handler": "record.import.reject",
       "handlerGate": true,
-      "key": "vdr-import-include",
+      "key": "vdr-import-reject",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "literal:true",
-          "rowId": "field:id"
-        },
-        "model": "VdrImport"
-      },
-      "redirect": "/p/vdr-import",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item",
+        "redirect": "/p/vdr-import"
       }
     },
-    "/a/vdr-import-toggle-row": {
-      "handler": "operation.invoke",
+    "/a/vdr-import-row-exclude": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "vdr-import-toggle-row",
+      "key": "vdr-import-row-exclude",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "field:include",
-          "rowId": "field:rowId"
+        "defaults": {
+          "decision": "Exclude"
         },
-        "model": "VdrImport"
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/VDRImport/Review?batchId={batchId}",
       "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "en": "Row excluded from commit.",
+        "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
       }
     },
-    "/a/vdr-import-upload": {
-      "handler": "operation.invoke",
+    "/a/vdr-import-row-include": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "vdr-import-upload",
+      "key": "vdr-import-row-include",
       "kind": "action",
       "parameters": {
-        "action": "Upload",
-        "args": {
-          "employeeId": "context:employeeId",
-          "file": "file:file",
-          "projectId": "field:projectId"
+        "defaults": {
+          "decision": "Include"
         },
-        "model": "VdrImport",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
+      },
+      "success": {
+        "en": "Row included for commit.",
+        "fa": "ردیف برای ثبت نهایی انتخاب شد."
+      }
+    },
+    "/a/vdr-import-stage": {
+      "handler": "record.import.stage",
+      "handlerGate": true,
+      "key": "vdr-import-stage",
+      "kind": "action",
+      "parameters": {
+        "columns": {
+          "commercial-expeditor-name": 4,
+          "discipline": 2,
+          "discipline-code": 2,
+          "document-class": 15,
+          "document-class-raw": 15,
+          "document-description": 13,
+          "document-no": 12,
+          "document-number": 12,
+          "document-type": 11,
+          "document-type-code": 11,
+          "engineering-expeditor-name": 5,
+          "ftp-folder": 7,
+          "mr": 3,
+          "mr-number": 3,
+          "multi-discipline": 2,
+          "package-description": 9,
+          "po": 8,
+          "responsible-party-code": 14,
+          "sequence-no": 1,
+          "title": [
+            "13",
+            "12"
+          ],
+          "vendor": 6,
+          "wrap-up-status-imported": 17
+        },
+        "contextMap": {
+          "projectId": "project"
+        },
+        "defaults": {
+          "ai-stage": "Uploaded",
+          "document-kind": "Vendor",
+          "frozen": false,
+          "multi-discipline": false,
+          "on-hold": false,
+          "sequence-no": 1,
+          "status": "Planned",
+          "workflow-status": "Planned"
+        },
+        "derive": [
+          {
+            "copy": "planned-first-issue-date",
+            "field": "planned-date"
+          },
+          {
+            "field": "comment-status",
+            "from": "review-category",
+            "group": "submissions",
+            "order": "revision-no",
+            "pick": "last-filled"
+          },
+          {
+            "field": "actual-date",
+            "from": "vendor-issued-date",
+            "group": "submissions",
+            "keep": true,
+            "order": "revision-no",
+            "pick": "latest"
+          },
+          {
+            "field": "revision-no",
+            "from": "revision-no",
+            "group": "submissions",
+            "keep": true,
+            "order": "revision-no",
+            "pick": "latest"
+          },
+          {
+            "blank": "Submitted",
+            "cases": {
+              "AC": "Closed",
+              "AP": "Closed",
+              "CO": "PendingResubmission",
+              "NC": "Closed",
+              "RE": "PendingResubmission"
+            },
+            "else": "UnderReview",
+            "field": "workflow-status",
+            "from": "comment-status"
+          },
+          {
+            "copy": "workflow-status",
+            "field": "status"
+          }
+        ],
+        "existing": "update",
+        "file": "file",
+        "folder": "vdr/imports",
+        "groups": {
+          "submissions": {
+            "emptyWhen": [
+              "vendor-transmittal-no",
+              "vendor-issued-date"
+            ],
+            "fallback": {
+              "comment-sheet-no": "client-transmittal-no"
+            },
+            "fields": [
+              {
+                "field": "vendor-transmittal-no",
+                "header": {
+                  "startsWith": [
+                    "vendortransmittal"
+                  ]
+                }
+              },
+              {
+                "also": [
+                  "client-transmittal"
+                ],
+                "field": "client-transmittal-no",
+                "header": {
+                  "startsWith": [
+                    "clienttransmittal"
+                  ]
+                }
+              },
+              {
+                "field": "vendor-issued-date",
+                "header": {
+                  "contains": [
+                    "vendoractualissueddate"
+                  ]
+                },
+                "type": "date"
+              },
+              {
+                "field": "revision-no",
+                "header": {
+                  "is": [
+                    "rev"
+                  ]
+                },
+                "type": "int"
+              },
+              {
+                "field": "purpose-code",
+                "header": {
+                  "is": [
+                    "poi"
+                  ]
+                },
+                "normalize": "upper"
+              },
+              {
+                "field": "comment-sheet-no",
+                "header": {
+                  "contains": [
+                    "commentsheet",
+                    "csno",
+                    "reviewsheetno"
+                  ],
+                  "not": [
+                    "date"
+                  ]
+                }
+              },
+              {
+                "field": "comment-date",
+                "header": {
+                  "contains": [
+                    "actualissuedateofeng",
+                    "commentsheetdate"
+                  ]
+                },
+                "type": "date"
+              },
+              {
+                "field": "review-category",
+                "header": {
+                  "is": [
+                    "status"
+                  ]
+                },
+                "normalize": "upper,trim-end:*"
+              },
+              {
+                "field": "reply-sheet-no",
+                "header": {
+                  "contains": [
+                    "replysheetno"
+                  ],
+                  "not": [
+                    "date"
+                  ]
+                }
+              },
+              {
+                "field": "reply-sheet-date",
+                "header": {
+                  "all": [
+                    "replysheet",
+                    "date"
+                  ]
+                },
+                "type": "date"
+              }
+            ],
+            "indexField": "revision-no",
+            "lead": "planned-first-issue-date",
+            "link": "vdr-item",
+            "links": [
+              {
+                "entity": "TransmittalItem",
+                "unique": [
+                  "TransmittalId",
+                  "DocumentId"
+                ],
+                "values": {
+                  "DocumentId": "{parent.id}",
+                  "RevisionNo": "{revision-no:00}",
+                  "TransmittalId": "{client-transmittal}"
+                },
+                "when": "client-transmittal"
+              }
+            ],
+            "lookups": {
+              "client-transmittal": {
+                "code": "TransmittalNo",
+                "create": {
+                  "values": {
+                    "From": "VDR Import",
+                    "IsActive": true,
+                    "ProjectId": "{project}",
+                    "Purpose": "For Information",
+                    "Status": "Sent",
+                    "To": "-",
+                    "TransmittalDate": "{now}",
+                    "TransmittalNo": "{text}"
+                  }
+                },
+                "match": [
+                  "code"
+                ],
+                "missing": "create",
+                "name": "TransmittalNo",
+                "scope": {
+                  "ProjectId": "project"
+                }
+              }
+            },
+            "recordType": "vdr.submission",
+            "replace": true,
+            "start": {
+              "header": "vendortransmittal",
+              "match": "starts-with",
+              "skip": 1
+            },
+            "unique": {
+              "field": "revision-no",
+              "prefer": [
+                "vendor-transmittal-no",
+                "vendor-issued-date",
+                "review-category"
+              ]
+            }
+          }
+        },
+        "header": {
+          "row": 3
+        },
+        "identityKey": [
+          "document-number"
+        ],
+        "inFileDuplicate": "warn",
+        "lenient": [
+          "sequence-no",
+          "document-class",
+          "planned-first-issue-date"
+        ],
+        "lookups": {
+          "discipline": {
+            "aliases": "ImportAliases",
+            "code": "Code",
+            "else": "first",
+            "match": [
+              "code",
+              "aliases",
+              "name",
+              "loose"
+            ],
+            "name": "Name"
+          },
+          "mr": {
+            "code": "MRNumber",
+            "create": {
+              "requires": [
+                "discipline"
+              ],
+              "values": {
+                "CreatedDate": "{now}",
+                "Description": "Auto-created from VDR import (MR/MRQ No: {text})",
+                "DisciplineId": "{discipline}",
+                "IsActive": true,
+                "MRNumber": "{text}",
+                "ProjectId": "{project}",
+                "Status": "Draft"
+              }
+            },
+            "match": [
+              "code"
+            ],
+            "missing": "create",
+            "name": "MRNumber",
+            "scope": {
+              "ProjectId": "project"
+            }
+          },
+          "po": {
+            "code": "PoNumber",
+            "create": {
+              "values": {
+                "CreatedDate": "{now}",
+                "IsActive": true,
+                "PoNumber": "{text}",
+                "ProjectId": "{project}",
+                "Status": "Issued",
+                "VendorId": "{vendor}"
+              }
+            },
+            "match": [
+              "code"
+            ],
+            "missing": "create",
+            "name": "PoNumber",
+            "scope": {
+              "ProjectId": "project"
+            }
+          },
+          "vendor": {
+            "create": {
+              "values": {
+                "CreatedDate": "{now}",
+                "IsActive": true,
+                "Name": "{text}",
+                "RiskLevel": "Unknown"
+              }
+            },
+            "match": [
+              "name"
+            ],
+            "missing": "create",
+            "name": "Name",
+            "whenBlank": "Unknown Vendor"
+          }
+        },
+        "mappingVersion": "vdr-register-v1",
+        "maxRows": 20000,
+        "normalizers": {
+          "document-description": "collapse-spaces",
+          "document-number": "trim"
+        },
+        "permissions": {
+          "commit": "VDR.Approve",
+          "discard": "VDR.Delete",
+          "read": "VDR.View",
+          "reject": "VDR.Approve",
+          "stage": "VDR.Create"
+        },
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item",
+        "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import",
+        "required": [
+          "document-number"
+        ],
+        "sheets": {
+          "mode": "first",
+          "prefer": [
+            "VDR"
+          ]
+        },
+        "skipRowWhen": {
+          "blank": "sequence-no"
+        },
+        "values": {
+          "discipline": {
+            "PM": ""
+          },
+          "multi-discipline": {
+            "*": "false",
+            "PM": "true"
+          }
         }
       },
-      "redirect": "/VDRImport/Review?batchId={result}",
       "success": {
         "en": "The workbook was staged for review.",
         "fa": "فایل برای بازبینی مرحله‌بندی شد."
+      }
+    },
+    "/a/vdr-import-template": {
+      "handler": "record.import.template",
+      "handlerGate": true,
+      "key": "vdr-import-template",
+      "kind": "action",
+      "parameters": {
+        "profile": "vdr-import-stage",
+        "recordType": "vdr.item"
       }
     },
     "/a/vdr-lead-review": {
@@ -2253,28 +2627,39 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/vdr-import-batch": {
-      "key": "vdr-import-batch",
+    "/d/vdr-import-batches-grid": {
+      "key": "vdr-import-batches-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "VdrBatch",
-        "args": {
-          "batchId": "param:batchId"
-        },
-        "model": "DocImportPage"
+        "fields": [
+          "mappingVersion",
+          "parentRecordId",
+          "fileName",
+          "fileSha256",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "mappingVersion",
+          "fileSha256"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ],
+        "where": {
+          "targetRecordType": "vdr.item"
+        }
       },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/vdr-import-batches": {
-      "key": "vdr-import-batches",
-      "kind": "data-source",
-      "parameters": {
-        "action": "VdrBatches",
-        "model": "DocImportPage"
-      },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2291,20 +2676,6 @@
       "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
-    },
-    "/d/vdr-import-rows": {
-      "key": "vdr-import-rows",
-      "kind": "data-source",
-      "parameters": {
-        "action": "VdrRows",
-        "args": {
-          "batchId": "param:batchId"
-        },
-        "model": "DocImportPage"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
     },
     "/d/vdr-letters": {
       "key": "vdr-letters",
@@ -3025,6 +3396,9 @@
           "review-step",
           "review-disciplines",
           "ftp-folder",
+          "commercial-expeditor-name",
+          "engineering-expeditor-name",
+          "wrap-up-status-imported",
           "is-active",
           "created-at"
         ],
@@ -3087,7 +3461,10 @@
           "comment-status",
           "ai-stage",
           "review-disciplines",
-          "ftp-folder"
+          "ftp-folder",
+          "commercial-expeditor-name",
+          "engineering-expeditor-name",
+          "wrap-up-status-imported"
         ],
         "sort": [
           "-created-at"
@@ -3148,6 +3525,11 @@
             "field": "vdr-item",
             "label": "document-number",
             "name": "vdr-item_label"
+          },
+          {
+            "field": "client-transmittal",
+            "label": "TransmittalNo",
+            "name": "client-transmittal_label"
           },
           {
             "field": "main-file",
@@ -6116,158 +6498,6 @@
         "fa": "نگه‌داشتن"
       }
     },
-    "/f/vdr-import-commit": {
-      "fieldOrder": [
-        "batchId"
-      ],
-      "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "vdr-import-commit",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/vdr-import-commit",
-      "title": {
-        "en": "Commit the selected rows",
-        "fa": "ثبت ردیف‌های انتخاب‌شده"
-      }
-    },
-    "/f/vdr-import-commit/{id}": {
-      "fieldOrder": [
-        "batchId"
-      ],
-      "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "vdr-import-commit",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/vdr-import-commit",
-      "title": {
-        "en": "Commit the selected rows",
-        "fa": "ثبت ردیف‌های انتخاب‌شده"
-      }
-    },
-    "/f/vdr-import-discard": {
-      "fieldOrder": [
-        "batchId"
-      ],
-      "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "vdr-import-discard",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/vdr-import-discard",
-      "title": {
-        "en": "Discard this import batch",
-        "fa": "دور انداختن این بسته"
-      }
-    },
-    "/f/vdr-import-discard/{id}": {
-      "fieldOrder": [
-        "batchId"
-      ],
-      "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "vdr-import-discard",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/vdr-import-discard",
-      "title": {
-        "en": "Discard this import batch",
-        "fa": "دور انداختن این بسته"
-      }
-    },
     "/f/vdr-import-upload": {
       "fieldOrder": [
         "projectId",
@@ -6325,7 +6555,7 @@
       "key": "vdr-import-upload",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/vdr-import-upload",
+      "submits": "/a/vdr-import-stage",
       "title": {
         "en": "Upload a VDR workbook",
         "fa": "بارگذاری فایل VDR"
@@ -6388,7 +6618,7 @@
       "key": "vdr-import-upload",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/vdr-import-upload",
+      "submits": "/a/vdr-import-stage",
       "title": {
         "en": "Upload a VDR workbook",
         "fa": "بارگذاری فایل VDR"
@@ -11508,15 +11738,14 @@
       "parts": {
         "batches": {
           "columnOrder": [
-            "file",
-            "project",
-            "importDate",
-            "total",
-            "valid",
-            "warning",
-            "error",
-            "duplicate",
+            "fileName",
             "status",
+            "totalRows",
+            "validRows",
+            "invalidRows",
+            "duplicateRows",
+            "committedRows",
+            "createdAtUtc",
             "_actions"
           ],
           "columns": {
@@ -11530,7 +11759,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/vdr-import-review?batchId={id}",
+                  "url": "/p/staged-import-review?batchId={id}&import=vdr-import",
                   "values": {}
                 }
               ],
@@ -11547,60 +11776,26 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 120
             },
-            "duplicate": {
+            "committedRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
+                "en": "Committed",
+                "fa": "ثبت‌شده"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "duplicate",
+              "key": "committedRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 100
             },
-            "error": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Error",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "error",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "file": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "File",
-                "fa": "فایل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "file",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            },
-            "importDate": {
+            "createdAtUtc": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11610,29 +11805,63 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "importDate",
+              "key": "createdAtUtc",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 150
             },
-            "project": {
+            "duplicateRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Project",
-                "fa": "پروژه"
+                "en": "Duplicate",
+                "fa": "تکراری"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "duplicateRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 180
+              "width": 240
+            },
+            "invalidRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
             },
             "status": {
               "actions": [],
@@ -11651,7 +11880,7 @@
               "type": "text",
               "width": 110
             },
-            "total": {
+            "totalRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11661,14 +11890,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "total",
+              "key": "totalRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 80
             },
-            "valid": {
+            "validRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11678,34 +11907,17 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "valid",
+              "key": "validRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 80
-            },
-            "warning": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "warning",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/vdr-import-batches"
+            "url": "/d/vdr-import-batches-grid"
           }
         },
         "h-batches": {
@@ -11724,418 +11936,6 @@
       "title": {
         "en": "VDR import",
         "fa": "ورود VDR"
-      }
-    },
-    "/p/vdr-import-review": {
-      "key": "vdr-import-review",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "head",
-        "tools",
-        "rows"
-      ],
-      "parts": {
-        "head": {
-          "component": "record-view",
-          "fieldOrder": [
-            "file",
-            "project",
-            "total",
-            "valid",
-            "warning",
-            "error",
-            "duplicate",
-            "status"
-          ],
-          "fields": {
-            "duplicate": {
-              "key": "duplicate",
-              "label": {
-                "en": "Duplicates",
-                "fa": "تکراری"
-              },
-              "type": "number"
-            },
-            "error": {
-              "key": "error",
-              "label": {
-                "en": "Error",
-                "fa": "خطا"
-              },
-              "type": "number"
-            },
-            "file": {
-              "key": "file",
-              "label": {
-                "en": "File",
-                "fa": "فایل"
-              }
-            },
-            "project": {
-              "key": "project",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              }
-            },
-            "status": {
-              "key": "status",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              }
-            },
-            "total": {
-              "key": "total",
-              "label": {
-                "en": "Total",
-                "fa": "کل"
-              },
-              "type": "number"
-            },
-            "valid": {
-              "key": "valid",
-              "label": {
-                "en": "Valid",
-                "fa": "معتبر"
-              },
-              "type": "number"
-            },
-            "warning": {
-              "key": "warning",
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "type": "number"
-            }
-          }
-        },
-        "rows": {
-          "columnOrder": [
-            "rowNumber",
-            "include",
-            "documentNumber",
-            "vendor",
-            "type",
-            "discipline",
-            "revisions",
-            "validation",
-            "message",
-            "duplicate",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "include",
-                  "label": {
-                    "en": "Include",
-                    "fa": "شمول"
-                  },
-                  "method": "post",
-                  "showWhen": "row.canInclude == true",
-                  "tone": "secondary",
-                  "url": "/a/vdr-import-include",
-                  "values": {}
-                },
-                {
-                  "key": "exclude",
-                  "label": {
-                    "en": "Exclude",
-                    "fa": "حذف از شمول"
-                  },
-                  "method": "post",
-                  "showWhen": "row.canExclude == true",
-                  "tone": "secondary",
-                  "url": "/a/vdr-import-exclude",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 220
-            },
-            "discipline": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "discipline",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "documentNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Document number",
-                "fa": "شماره مدرک"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "documentNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "duplicate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "duplicate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "include": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Include",
-                "fa": "شامل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "include",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "message": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Message",
-                "fa": "پیام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "message",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "revisions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Revisions",
-                "fa": "ویرایش‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "revisions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "rowNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Row",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rowNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
-            },
-            "type": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "type",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "validation": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Validation",
-                "fa": "اعتبارسنجی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validation",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "vendor": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Vendor",
-                "fa": "فروشنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "vendor",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 180
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/vdr-import-rows?f.batchId={{params.batchId|url}}"
-          }
-        },
-        "tools": {
-          "columnOrder": [
-            "status",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "commit",
-                  "label": {
-                    "en": "Commit",
-                    "fa": "تأیید نهایی"
-                  },
-                  "method": "get",
-                  "showWhen": "row.staged == true",
-                  "tone": "secondary",
-                  "url": "/f/vdr-import-commit?batchId={id}",
-                  "values": {}
-                },
-                {
-                  "key": "discard",
-                  "label": {
-                    "en": "Discard",
-                    "fa": "دور انداختن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.staged == true",
-                  "tone": "danger",
-                  "url": "/f/vdr-import-discard?batchId={id}",
-                  "values": {}
-                },
-                {
-                  "key": "back",
-                  "label": {
-                    "en": "Back",
-                    "fa": "بازگشت"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/vdr-import",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 520
-            },
-            "status": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 120
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/vdr-import-batch?f.batchId={{params.batchId|url}}"
-          }
-        }
-      },
-      "permission": "VDR.View",
-      "problems": {
-        "Instance \"head\": the record cannot be read here.": true
-      },
-      "route": "vdr-import-review",
-      "title": {
-        "en": "Review the VDR import",
-        "fa": "بازبینی ورود VDR"
       }
     },
     "/p/vdr.comment": {
@@ -13412,6 +13212,9 @@
             "review-step_label",
             "review-disciplines",
             "ftp-folder",
+            "commercial-expeditor-name",
+            "engineering-expeditor-name",
+            "wrap-up-status-imported",
             "_actions"
           ],
           "columns": {
@@ -13495,6 +13298,23 @@
               "type": "text",
               "width": 140
             },
+            "commercial-expeditor-name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commercial expeditor",
+                "fa": "مسئول پیگیری بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercial-expeditor-name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "discipline-code": {
               "actions": [],
               "filterable": true,
@@ -13659,6 +13479,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "document-type-code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "engineering-expeditor-name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Engineering expeditor",
+                "fa": "مسئول پیگیری مهندسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "engineering-expeditor-name",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14067,6 +13904,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workflow-status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "wrap-up-status-imported": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Wrap-up status (imported)",
+                "fa": "وضعیت جمع‌بندی (واردشده)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "wrap-up-status-imported",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14147,7 +14001,10 @@
             "ai-stage",
             "review-step_label",
             "review-disciplines",
-            "ftp-folder"
+            "ftp-folder",
+            "commercial-expeditor-name",
+            "engineering-expeditor-name",
+            "wrap-up-status-imported"
           ],
           "fields": {
             "actual-date": {
@@ -14171,6 +14028,14 @@
               "label": {
                 "en": "Comment status",
                 "fa": "وضعیت نظر"
+              },
+              "type": "text"
+            },
+            "commercial-expeditor-name": {
+              "key": "commercial-expeditor-name",
+              "label": {
+                "en": "Commercial expeditor",
+                "fa": "مسئول پیگیری بازرگانی"
               },
               "type": "text"
             },
@@ -14251,6 +14116,14 @@
               "label": {
                 "en": "Document type",
                 "fa": "نوع مدرک"
+              },
+              "type": "text"
+            },
+            "engineering-expeditor-name": {
+              "key": "engineering-expeditor-name",
+              "label": {
+                "en": "Engineering expeditor",
+                "fa": "مسئول پیگیری مهندسی"
               },
               "type": "text"
             },
@@ -14445,6 +14318,14 @@
                 "fa": "وضعیت"
               },
               "type": "text"
+            },
+            "wrap-up-status-imported": {
+              "key": "wrap-up-status-imported",
+              "label": {
+                "en": "Wrap-up status (imported)",
+                "fa": "وضعیت جمع‌بندی (واردشده)"
+              },
+              "type": "text"
             }
           }
         },
@@ -14490,7 +14371,7 @@
             "revision-no",
             "vendor-transmittal-no",
             "client-transmittal-no",
-            "client-transmittal",
+            "client-transmittal_label",
             "vendor-issued-date",
             "purpose-code",
             "comment-sheet-no",
@@ -14535,23 +14416,6 @@
               "type": "actions",
               "width": 140
             },
-            "client-transmittal": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Client transmittal id",
-                "fa": "شناسه ترانسمیتال کارفرما"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "client-transmittal",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
             "client-transmittal-no": {
               "actions": [],
               "filterable": true,
@@ -14566,6 +14430,23 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "client-transmittal_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Client transmittal",
+                "fa": "ترانسمیتال کارفرما (پیوند)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "client-transmittal_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -14863,7 +14744,7 @@
             "revision-no",
             "vendor-transmittal-no",
             "client-transmittal-no",
-            "client-transmittal",
+            "client-transmittal_label",
             "vendor-issued-date",
             "purpose-code",
             "comment-sheet-no",
@@ -14878,19 +14759,19 @@
             "ftp-remote-path"
           ],
           "fields": {
-            "client-transmittal": {
-              "key": "client-transmittal",
-              "label": {
-                "en": "Client transmittal id",
-                "fa": "شناسه ترانسمیتال کارفرما"
-              },
-              "type": "number"
-            },
             "client-transmittal-no": {
               "key": "client-transmittal-no",
               "label": {
                 "en": "Client transmittal",
                 "fa": "ترانسمیتال کارفرما"
+              },
+              "type": "text"
+            },
+            "client-transmittal_label": {
+              "key": "client-transmittal_label",
+              "label": {
+                "en": "Client transmittal",
+                "fa": "ترانسمیتال کارفرما (پیوند)"
               },
               "type": "text"
             },
@@ -15153,13 +15034,6 @@
       "kind": "redirect",
       "sample": "/VDR/Export"
     },
-    "redirect /VDRImport/Review": {
-      "declared": "/p/vdr-import-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/vdr-import-review",
-      "kind": "redirect",
-      "sample": "/VDRImport/Review"
-    },
     "redirect /vdr": {
       "declared": "/p/vdr",
       "definition": "vdr",
@@ -15180,13 +15054,6 @@
       "goesTo": "/p/vdr-import",
       "kind": "redirect",
       "sample": "/vdr-import"
-    },
-    "redirect /vdr-import-review": {
-      "declared": "/p/vdr-import-review",
-      "definition": "vdr-import-review",
-      "goesTo": "/p/vdr-import-review",
-      "kind": "redirect",
-      "sample": "/vdr-import-review"
     }
   },
   "appliers": {},
@@ -15206,10 +15073,12 @@
       "vdr-hold",
       "vdr-import-commit",
       "vdr-import-discard",
-      "vdr-import-exclude",
-      "vdr-import-include",
-      "vdr-import-toggle-row",
-      "vdr-import-upload",
+      "vdr-import-errors",
+      "vdr-import-reject",
+      "vdr-import-row-exclude",
+      "vdr-import-row-include",
+      "vdr-import-stage",
+      "vdr-import-template",
       "vdr-lead-review",
       "vdr-release-hold",
       "vdr-reply-sheet",
@@ -15225,10 +15094,8 @@
       "vdr-disciplines-opts",
       "vdr-files",
       "vdr-head",
-      "vdr-import-batch",
-      "vdr-import-batches",
+      "vdr-import-batches-grid",
       "vdr-import-project-options-opts",
-      "vdr-import-rows",
       "vdr-letters",
       "vdr-list",
       "vdr-pins",
@@ -15250,8 +15117,6 @@
       "vdr-discipline-comment",
       "vdr-discipline-reject",
       "vdr-hold",
-      "vdr-import-commit",
-      "vdr-import-discard",
       "vdr-import-upload",
       "vdr-lead-review",
       "vdr-release-hold",
@@ -15271,8 +15136,7 @@
     ],
     "page": [
       "vdr",
-      "vdr-import",
-      "vdr-import-review"
+      "vdr-import"
     ],
     "workflow": [
       "vdr.item"
@@ -15516,6 +15380,7 @@
           "actual-date": {},
           "ai-stage": {},
           "comment-status": {},
+          "commercial-expeditor-name": {},
           "discipline": {},
           "discipline-code": {},
           "document-class": {},
@@ -15526,6 +15391,7 @@
           "document-number": {},
           "document-type": {},
           "document-type-code": {},
+          "engineering-expeditor-name": {},
           "equipment": {},
           "frozen": {},
           "ftp-folder": {},
@@ -15549,7 +15415,8 @@
           "typology-code": {},
           "vendor": {},
           "vendor-format-number": {},
-          "workflow-status": {}
+          "workflow-status": {},
+          "wrap-up-status-imported": {}
         },
         "read": {},
         "rowAccess": [
@@ -15659,6 +15526,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -15685,10 +15554,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -15758,6 +15623,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -15784,10 +15651,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -15857,9 +15720,12 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
@@ -15883,10 +15749,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -15956,9 +15818,12 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
@@ -15982,10 +15847,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16055,9 +15916,12 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
@@ -16081,10 +15945,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16154,6 +16014,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16180,10 +16042,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16253,6 +16111,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16279,10 +16139,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16352,6 +16208,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16378,10 +16236,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16451,6 +16305,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16477,10 +16333,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16550,6 +16402,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16576,10 +16430,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16649,6 +16499,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16675,10 +16527,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16748,6 +16596,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16774,10 +16624,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16847,6 +16693,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16873,10 +16721,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -16950,6 +16794,9 @@
         "/a/vdr-export": true,
         "/a/vdr-hold": true,
         "/a/vdr-import-commit": true,
+        "/a/vdr-import-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -16961,10 +16808,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -16995,10 +16840,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -17020,7 +16861,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -17136,18 +16976,6 @@
           },
           "h-batches": true,
           "links": true
-        },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         },
         "/p/vdr.item": {
           "grid": {
@@ -17189,10 +17017,11 @@
         "/a/vdr-discipline-reject": true,
         "/a/vdr-export": true,
         "/a/vdr-hold": true,
-        "/a/vdr-import-exclude": true,
-        "/a/vdr-import-include": true,
-        "/a/vdr-import-toggle-row": true,
-        "/a/vdr-import-upload": true,
+        "/a/vdr-import-errors": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
+        "/a/vdr-import-stage": true,
+        "/a/vdr-import-template": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -17204,10 +17033,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17240,10 +17067,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -17265,7 +17088,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -17381,18 +17203,6 @@
           },
           "h-batches": true,
           "links": true
-        },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         },
         "/p/vdr.item": {
           "grid": {
@@ -17439,10 +17249,12 @@
         "/a/vdr-hold": true,
         "/a/vdr-import-commit": true,
         "/a/vdr-import-discard": true,
-        "/a/vdr-import-exclude": true,
-        "/a/vdr-import-include": true,
-        "/a/vdr-import-toggle-row": true,
-        "/a/vdr-import-upload": true,
+        "/a/vdr-import-errors": true,
+        "/a/vdr-import-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
+        "/a/vdr-import-stage": true,
+        "/a/vdr-import-template": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -17454,10 +17266,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17490,10 +17300,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -17515,7 +17321,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -17631,18 +17436,6 @@
           },
           "h-batches": true,
           "links": true
-        },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         },
         "/p/vdr.item": {
           "grid": {
@@ -17689,6 +17482,8 @@
         "/a/vdr-discipline-reject": true,
         "/a/vdr-export": true,
         "/a/vdr-hold": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -17696,10 +17491,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17730,10 +17523,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -17755,7 +17544,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -17872,18 +17660,6 @@
           "h-batches": true,
           "links": true
         },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
-        },
         "/p/vdr.item": {
           "grid": {
             "open": true
@@ -17925,6 +17701,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -17951,10 +17729,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18024,6 +17798,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18050,10 +17826,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18123,6 +17895,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18149,10 +17923,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18222,6 +17992,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18248,10 +18020,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18321,6 +18089,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18347,10 +18117,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18420,6 +18186,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18446,10 +18214,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18519,6 +18283,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18545,10 +18311,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18618,6 +18380,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18644,10 +18408,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18717,6 +18477,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18743,10 +18505,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18816,6 +18574,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18842,10 +18602,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -18915,6 +18671,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -18941,10 +18699,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19014,6 +18768,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19040,10 +18796,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19113,6 +18865,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19139,10 +18893,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19212,6 +18962,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19238,10 +18990,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19311,6 +19059,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19337,10 +19087,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19410,6 +19156,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19436,10 +19184,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19509,6 +19253,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19535,10 +19281,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19608,6 +19350,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19634,10 +19378,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19707,6 +19447,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19733,10 +19475,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19806,6 +19544,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19832,10 +19572,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -19905,6 +19641,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -19931,10 +19669,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20004,6 +19738,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20030,10 +19766,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20103,6 +19835,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20129,10 +19863,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20202,6 +19932,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20228,10 +19960,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20301,6 +20029,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20327,10 +20057,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20400,6 +20126,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20426,10 +20154,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20499,6 +20223,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20525,10 +20251,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20598,6 +20320,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20624,10 +20348,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20697,6 +20417,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20723,10 +20445,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20796,6 +20514,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20822,10 +20542,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20895,6 +20611,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -20921,10 +20639,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -20994,6 +20708,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21020,10 +20736,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21093,6 +20805,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21119,10 +20833,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21192,6 +20902,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21218,10 +20930,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21291,6 +20999,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21317,10 +21027,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21390,6 +21096,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21416,10 +21124,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21489,6 +21193,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21515,10 +21221,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21588,6 +21290,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21614,10 +21318,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21687,6 +21387,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21713,10 +21415,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21786,6 +21484,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21812,10 +21512,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21885,6 +21581,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -21911,10 +21609,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -21984,6 +21678,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22010,10 +21706,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22083,6 +21775,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22109,10 +21803,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22182,6 +21872,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22208,10 +21900,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22281,6 +21969,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22307,10 +21997,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22380,6 +22066,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22406,10 +22094,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22479,6 +22163,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22505,10 +22191,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22578,6 +22260,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22604,10 +22288,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22677,6 +22357,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22703,10 +22385,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22776,6 +22454,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22802,10 +22482,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22875,6 +22551,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -22901,10 +22579,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -22974,6 +22648,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23000,10 +22676,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23073,6 +22745,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23099,10 +22773,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23172,6 +22842,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23198,10 +22870,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23271,6 +22939,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23297,10 +22967,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23370,6 +23036,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23396,10 +23064,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23469,6 +23133,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23495,10 +23161,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23568,6 +23230,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23594,10 +23258,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23667,6 +23327,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23693,10 +23355,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23766,6 +23424,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23792,10 +23452,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23865,6 +23521,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23891,10 +23549,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -23964,6 +23618,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23990,10 +23646,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -24071,10 +23723,12 @@
         "/a/vdr-hold": true,
         "/a/vdr-import-commit": true,
         "/a/vdr-import-discard": true,
-        "/a/vdr-import-exclude": true,
-        "/a/vdr-import-include": true,
-        "/a/vdr-import-toggle-row": true,
-        "/a/vdr-import-upload": true,
+        "/a/vdr-import-errors": true,
+        "/a/vdr-import-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
+        "/a/vdr-import-stage": true,
+        "/a/vdr-import-template": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-release-hold": true,
         "/a/vdr-reply-sheet": true,
@@ -24088,10 +23742,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-pins": true,
@@ -24132,10 +23784,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -24157,7 +23805,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.comment": true,
         "/p/vdr.comment._detail": true,
         "/p/vdr.file": true,
@@ -24292,18 +23939,6 @@
           "h-batches": true,
           "links": true
         },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
-        },
         "/p/vdr.comment": {
           "grid": {
             "open": true
@@ -24375,6 +24010,8 @@
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-export": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -24382,10 +24019,8 @@
         "/d/vdr-disciplines-opts": true,
         "/d/vdr-files": true,
         "/d/vdr-head": true,
-        "/d/vdr-import-batch": true,
-        "/d/vdr-import-batches": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
-        "/d/vdr-import-rows": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -24416,10 +24051,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -24441,7 +24072,6 @@
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
-        "/p/vdr-import-review": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -24558,18 +24188,6 @@
           "h-batches": true,
           "links": true
         },
-        "/p/vdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
-        },
         "/p/vdr.item": {
           "grid": {
             "open": true
@@ -24606,6 +24224,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -24632,10 +24252,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,
@@ -24705,6 +24321,8 @@
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
+        "/a/vdr-import-row-exclude": true,
+        "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -24731,10 +24349,6 @@
         "/f/vdr-discipline-reject/{id}": true,
         "/f/vdr-hold": true,
         "/f/vdr-hold/{id}": true,
-        "/f/vdr-import-commit": true,
-        "/f/vdr-import-commit/{id}": true,
-        "/f/vdr-import-discard": true,
-        "/f/vdr-import-discard/{id}": true,
         "/f/vdr-import-upload": true,
         "/f/vdr-import-upload/{id}": true,
         "/f/vdr-lead-review": true,

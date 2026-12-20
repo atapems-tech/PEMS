@@ -33,6 +33,10 @@ public static class StagedImportReader
         /// <summary><c>all</c>, <c>first</c>, <c>named</c> or <c>most-rows</c>.</summary>
         public string SheetMode { get; init; } = "first";
         public string? SheetName { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, E1-a): in mode <c>first</c> a sheet whose name contains one of these words (case-insensitive) is taken before the first sheet.</summary>
+        public IReadOnlyList<string> SheetPrefer { get; init; } = [];
+        /// <summary>SCRUM-1250 (wave 2, E1-a): the repeated column blocks (<see cref="StagedImportGroups"/>); each becomes the child rows of its data row.</summary>
+        public IReadOnlyList<StagedImportGroups.Spec> Groups { get; init; } = [];
         /// <summary>Sheets whose name contains one of these words (case-insensitive) are not read, except a sheet chosen by name.</summary>
         public IReadOnlyList<string> SkipSheetWords { get; init; } = [];
         /// <summary>The header row when <see cref="Detect"/> is null; 0 means no header row (columns by position only).</summary>
@@ -68,6 +72,8 @@ public static class StagedImportReader
             {
                 SheetMode = EntityJson.Str(sheets?["mode"]) ?? "first",
                 SheetName = EntityJson.Str(sheets?["name"]),
+                SheetPrefer = EntityJson.Names(sheets?["prefer"]),
+                Groups = StagedImportGroups.From(p),
                 SkipSheetWords = EntityJson.Names(sheets?["skip"]),
                 HeaderRow = Int(header?["row"]) ?? Int(p["skipRows"]) ?? 1,
                 Detect = detect is null ? null : new HeaderDetect(
@@ -121,7 +127,8 @@ public static class StagedImportReader
     }
 
     /// <summary>A data row: its sheet, its 1-based row number in the source, the field texts and the raw cells (by header text and by column number).</summary>
-    public sealed record Row(string Sheet, int RowNumber, IReadOnlyDictionary<string, string> Values, IReadOnlyDictionary<string, string> Cells);
+    public sealed record Row(string Sheet, int RowNumber, IReadOnlyDictionary<string, string> Values, IReadOnlyDictionary<string, string> Cells,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
     public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns);
@@ -186,7 +193,7 @@ public static class StagedImportReader
                 "all" => candidates,
                 // the most used rows; OrderByDescending is stable, so on a tie the first sheet in workbook order wins (MRS)
                 "most-rows" => candidates.OrderByDescending(g => g.LastRow).Take(1).ToList(),
-                _ => candidates.Take(1).ToList(),
+                _ => (o.SheetPrefer.Count > 0 && candidates.FirstOrDefault(g => o.SheetPrefer.Any(w => w.Length > 0 && g.Name.Contains(w, StringComparison.OrdinalIgnoreCase))) is { } preferred ? new List<IGrid> { preferred } : candidates.Take(1).ToList()),
             };
         }
 
@@ -221,6 +228,9 @@ public static class StagedImportReader
                 }
 
             var columnsOf = o.Columns.ToDictionary(col => col.Field, col => Resolve(col, headerMap, lastCol), StringComparer.Ordinal);
+            // the repeated blocks of this sheet (E1-a): the normalised header of each column, and where each group's blocks are
+            var normalised = Enumerable.Range(0, lastCol + 1).Select(c => c == 0 || headerRow == 0 ? "" : NormaliseHeader(headerTexts[c])).ToList();
+            var blocksOf = o.Groups.ToDictionary(g => g.Name, g => StagedImportGroups.Blocks(g, normalised, lastCol), StringComparer.Ordinal);
             var missing = o.RequiredHeaders.Where(f => !columnsOf.TryGetValue(f, out var cols) || cols.Count == 0).ToList();
             if (missing.Count > 0)
             {
@@ -266,9 +276,21 @@ public static class StagedImportReader
                     values[field] = value;
                 }
                 if (o.SheetField is { Length: > 0 } sheetField) values[sheetField] = grid.Name;
+                // a group's lead column is the one just before its first block (the plan date that sits in front of the first revision), read as a field of the row
+                foreach (var g in o.Groups)
+                    if (g.Lead is { Length: > 0 } lead && blocksOf[g.Name] is { Count: > 0 } leadBlocks && leadBlocks[0].Start > 1)
+                        values[lead] = o.DateFields.Contains(lead) ? DateText(grid, r, leadBlocks[0].Start - 1) : grid.Text(r, leadBlocks[0].Start - 1);
                 if (o.SkipRowWhenBlank is { } key && values.GetValueOrDefault(key) is null or "") continue;
 
-                rows.Add(new Row(grid.Name, grid.RowNumber(r), values, cells));
+                Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? groupRows = null;
+                if (o.Groups.Count > 0)
+                {
+                    groupRows = new(StringComparer.Ordinal);
+                    foreach (var g in o.Groups)
+                        groupRows[g.Name] = StagedImportGroups.Extract(g, blocksOf[g.Name], normalised, c => grid.Text(r, c), c => TryDate(grid, r, c));
+                }
+
+                rows.Add(new Row(grid.Name, grid.RowNumber(r), values, cells, groupRows));
             }
         }
         return new Result(rows, sheets, skipped, null, null);
@@ -313,6 +335,14 @@ public static class StagedImportReader
         return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) || DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out d)
             ? d.ToString("s", CultureInfo.InvariantCulture)
             : text;
+    }
+
+    /// <summary>A date cell as ISO text: a typed date, else a text date parsed in the current culture; null when it is no date (the old VDR import left such a cell out).</summary>
+    private static string? TryDate(IGrid grid, int r, int c)
+    {
+        if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);
+        var text = grid.Text(r, c);
+        return text.Length > 0 && DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var d) ? d.ToString("s", CultureInfo.InvariantCulture) : null;
     }
 
     private interface IGrid
