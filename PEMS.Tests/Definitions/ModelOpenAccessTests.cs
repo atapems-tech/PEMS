@@ -40,7 +40,7 @@ public sealed class ModelOpenAccessTests
     {
         var kind = new ModelDefinitionKind();
         Assert.Empty(kind.Validate(Open, new DefinitionLimits()));
-        Assert.Contains(kind.Validate(Open.Replace("\"steps\"]", "\"delete\"]", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/everyone");
+        Assert.Contains(kind.Validate(Open.Replace("\"steps\"]", "\"bogus\"]", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/everyone");
         Assert.Contains(kind.Validate(Open.Replace("\"toggle\"]", "\"toggle\", \"toggle\"]", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/derivedOff");
         Assert.Contains(kind.Validate(Open.Replace("\"maxLength\": 120, \"required\": true,", "\"maxLength\": 120, \"labelWith\": \"model\",", StringComparison.Ordinal), new DefinitionLimits()),
             e => e.Pointer == "/fields/0/labelWith");

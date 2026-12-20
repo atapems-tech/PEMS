@@ -7476,6 +7476,7 @@
               "en": "A standard with the identifier «{std-identifier}» is already registered.",
               "fa": "استانداردی با شناسه‌ی «{std-identifier}» از قبل ثبت شده."
             },
+            "missing": false,
             "when": "not isEmpty(values['std-identifier']) and counts.same > 0"
           }
         ],

@@ -60586,6 +60586,7 @@
               "en": "This person has used the flight quota of the year: approving one more flight is not allowed.",
               "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست."
             },
+            "missing": false,
             "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] != null && counts.used >= lookups.group['flight-quota-per-year']"
           },
           {
@@ -60610,6 +60611,7 @@
               "en": "This person has used the flight quota of the year: approving one more flight is not allowed.",
               "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست."
             },
+            "missing": false,
             "settings": "services.settings",
             "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] == null && settings['flight-quota-per-year'] != null && counts.used >= settings['flight-quota-per-year']"
           }
@@ -61241,6 +61243,7 @@
               "en": "The score is higher than the weight of the criterion.",
               "fa": "امتیاز از وزن معیار بیشتر است."
             },
+            "missing": false,
             "when": "values.score != null && values['max-score'] != null && values.score > values['max-score']"
           }
         ],
