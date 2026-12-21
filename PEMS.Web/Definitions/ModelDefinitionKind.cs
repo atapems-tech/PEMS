@@ -21,7 +21,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
         ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property, "gates", "conditions" };   // SCRUM-1250 (E6, E6c, T3, E7)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
         { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property, "twin", "normalize", "sanitize", "codec", "clampInsteadOfRefuse", "mustExist" };   // SCRUM-1250 (E6b): labelWith; (wave 2, P6): twin
@@ -167,6 +167,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         RecordRules.Validate(root["rules"], parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
+        RecordIndex.Validate(root["index"], parsed, errors);   // SCRUM-1250 (wave 2f)
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // SCRUM-1250 (wave 2, P19): the named row gates

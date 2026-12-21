@@ -3478,6 +3478,9 @@
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "tasks-menu"
+    ],
     "model": [
       "tasks.comment",
       "tasks.item",
@@ -4469,7 +4472,19 @@
     }
   },
   "group": "platform/tasks",
-  "menus": {},
+  "menus": {
+    "tasks": {
+      "active": false,
+      "kind": "Section",
+      "order": 610,
+      "rule": "Always",
+      "title": {
+        "en": "Tasks",
+        "fa": "کارها"
+      },
+      "titleKey": "Tasks"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {

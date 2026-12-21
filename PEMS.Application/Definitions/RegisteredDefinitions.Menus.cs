@@ -126,16 +126,6 @@ public static partial class RegisteredDefinitions
                   "page": "document-workflow"
                 },
                 {
-                  "key": "eng.vdr",
-                  "parent": "sec.eng",
-                  "kind": "link",
-                  "order": 70,
-                  "titleKey": "VDR",
-                  "icon": "bi-journal-check",
-                  "rule": "Always",
-                  "page": "vdr"
-                },
-                {
                   "key": "eng.transmittal",
                   "parent": "sec.eng",
                   "kind": "link",

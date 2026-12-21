@@ -111,7 +111,7 @@ public sealed class MenuDefinitionsTests
     public void The_shipped_sidebar_is_the_menu_definition_and_the_visibility_catalogue_reads_it()
     {
         var all = NavigationMenuDefaults.All;
-        Assert.Equal(124, all.Count);   // SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports); the two task items moved to the tasks module menu
+        Assert.Equal(122, all.Count);   // SCRUM-1250 (wave 2f): the VDR link eng.vdr moved to the vdr module menu; SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports); the two task items moved to the tasks module menu
         Assert.Contains(all, i => i.Key == "proc.avl.entries");
         Assert.Contains(all, i => i.Key == "sec.admin" && i.ActiveArea == "Admin");
         Assert.Contains(all, i => i.Key == "cmms.workorder" && i.ExtraActiveControllers == "WorkOrder" && i.BadgeKey == NavigationBadges.WorkOrdersOpen && i.ExternalPath == "/p/work-orders");
@@ -215,14 +215,14 @@ public sealed class MenuDefinitionsTests
         Assert.Equal(new Dictionary<string, int>
         {
             ["corp-strategy"] = 42, ["definition-studio"] = 11, ["erm"] = 28, ["indicators"] = 4, ["km"] = 24,
-            ["maturity"] = 3, ["productivity"] = 19, ["services"] = 29, ["supply"] = 20, ["survey"] = 5, ["sec.projctrl"] = 2, ["tasks"] = 1,
+            ["maturity"] = 3, ["productivity"] = 19, ["services"] = 29, ["supply"] = 20, ["survey"] = 5, ["sec.projctrl"] = 2, ["tasks"] = 1, ["sec.eng"] = 1, ["vdr"] = 1, ["admin.sub.access"] = 1,
         }, counts);
         var lines = items.Select(i => string.Join("|", i.Key, i.ParentKey ?? "", i.Kind, i.SortOrder, i.TitleKey, i.Icon ?? "", i.VisibilityRule,
             i.Kind == NavigationMenuItemKinds.Link ? i.ExternalPath ?? "" : "", i.HiddenByDefault ? "1" : "0", i.TitleEn ?? "", i.TitleFa ?? ""));
         var text = string.Join("\n", lines);
-        Assert.Equal(188, items.Count);
+        Assert.Equal(191, items.Count);
         Assert.Equal("corp-strategy||Section|910|Strategic management|bi-compass|Perm:CorpStrategy.View||1|Strategic management|\u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0633\u062a\u0631\u0627\u062a\u0698\u06cc\u06a9", text.Split('\n')[0]);
-        Assert.Equal("a6c4c004f20212e3f955e837fd50f34c22e9e5787b13e1fa410811b93d5d2d78",
+        Assert.Equal("466510f058ca9a16c29730f341b5462af13409acab50b3356d3aa73a0897673f",
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant());
         Assert.False(items.Any(i => i.ParentKey == null && i.Key is "definition-studio" or "survey" && i.HiddenByDefault));
     }

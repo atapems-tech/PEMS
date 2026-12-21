@@ -53,7 +53,7 @@ KIND_MEMBER = {"page": "pages", "form": "forms", "data-source": "sources", "acti
                "help-article": "help", "route": "routes", "reference-data": "seed"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
-    "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
+    "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "pages", "forms", "sources", "actions"],
     "flow": ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
     "screen": ["screen", "pages", "forms", "sources", "actions", "help"],
@@ -72,6 +72,7 @@ HEAD_MAP = {
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
               "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
+              "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"),
               "gates": ("access", "gates"), "conditions": ("access", "conditions"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page

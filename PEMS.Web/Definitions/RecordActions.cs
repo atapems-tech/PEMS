@@ -59,6 +59,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         RecordEffects.Check(parameters, errors);   // SCRUM-1250 (wave 2, P21): "after"
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (wave 2, P19): "gate" names a row gate of the model
+        RecordTakes.Check(parameters, errors);   // SCRUM-1250 (wave 2f): "takes", a posted value only a holder of a permission may send
         RecordResolve.Check(parameters, errors);   // SCRUM-1250 (wave 2): "resolve", a typed text to the id of the entity row it names
         RecordAuditNote.Check(parameters, errors);   // SCRUM-1250 (wave 2): "note", the audit row of a deactivation
         return errors;
@@ -176,6 +177,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+        invocation = await RecordTakes.ApplyAsync(services, p, invocation);   // SCRUM-1250 (wave 2f): the values this user may not send are left out
         var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, null, ct);   // SCRUM-1250 (wave 2)
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
@@ -347,6 +349,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         // SCRUM-1250 (E5): a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
         if (await FlowUser.DeniedAsync(db, p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        invocation = await RecordTakes.ApplyAsync(services, p, invocation);   // SCRUM-1250 (wave 2f)
         var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, current, ct);   // SCRUM-1250 (wave 2): after deny, before the values are read
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;

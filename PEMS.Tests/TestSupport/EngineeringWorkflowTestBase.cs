@@ -19,6 +19,7 @@ public abstract class EngineeringWorkflowTestBase
     protected PEMSDbContext Ctx { get; }
     protected DocumentWorkflowService WorkflowService { get; }
     protected FakeLetterService Letters { get; }
+    protected FakeRecordCreator Records { get; }
     protected Discipline DisciplineMech { get; }
     protected Discipline DisciplineElec { get; }
     protected Project TestProject { get; }
@@ -42,7 +43,8 @@ public abstract class EngineeringWorkflowTestBase
 
         var runtime = new WorkflowRuntimeService(Ctx);
         Letters = new FakeLetterService();
-        WorkflowService = new DocumentWorkflowService(Ctx, runtime, Letters, new AccessControlService(Ctx));
+        Records = new FakeRecordCreator();
+        WorkflowService = new DocumentWorkflowService(Ctx, runtime, Letters, Records, new AccessControlService(Ctx));
     }
 
     /// <summary>

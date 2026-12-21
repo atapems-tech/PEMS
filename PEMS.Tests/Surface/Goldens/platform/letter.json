@@ -525,31 +525,49 @@
       }
     },
     "/a/letter-register-incoming": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "letter-register-incoming",
       "kind": "action",
       "parameters": {
-        "action": "RegisterIncoming",
-        "args": {
-          "body": "field:body",
-          "confidentialityLevel": "field:confidentialityLevel",
-          "disciplineId": "field:disciplineId",
-          "letterDate": "field:letterDate",
-          "letterNumber": "field:letterNumber",
-          "priority": "field:priority",
-          "projectId": "field:projectId",
-          "relatedDocumentId": "field:relatedDocumentId",
-          "relatedMRId": "field:relatedMRId",
-          "responseDueDate": "field:responseDueDate",
-          "responseRequired": "field:responseRequired",
-          "sender": "field:sender",
-          "subject": "field:subject",
-          "useManualNumber": "field:useManualNumber"
+        "defaults": {
+          "letter-type": "Incoming",
+          "registered-by": "$userId",
+          "response-required": false,
+          "status": "Registered"
         },
-        "model": "LetterCompose"
+        "map": {
+          "body": "body",
+          "confidentialityLevel": "confidentiality",
+          "disciplineId": "discipline",
+          "letterDate": "letter-date",
+          "letterNumber": "letter-number",
+          "priority": "priority",
+          "projectId": "project",
+          "relatedDocumentId": "related-document",
+          "relatedMRId": "related-mr",
+          "responseDueDate": "response-due-date",
+          "responseRequired": "response-required",
+          "sender": "sender",
+          "subject": "subject"
+        },
+        "recordType": "correspondence.letter",
+        "required": [
+          "subject",
+          "sender"
+        ],
+        "takes": {
+          "letterNumber": {
+            "permission": "Correspondence.ManualNumber",
+            "when": "values.useManualNumber == 'true'"
+          },
+          "responseDueDate": {
+            "when": "values.responseRequired == 'true'"
+          }
+        }
       },
-      "redirect": "/p/letter-details?id={result}",
+      "permission": "Correspondence.Create",
+      "redirect": "/p/letter-details?id={id}",
       "success": {
         "en": "Letter registered successfully.",
         "fa": "نامه با موفقیت ثبت شد."
@@ -15070,7 +15088,6 @@
         "/a/letter-mark-referral-read": true,
         "/a/letter-reassign-approver": true,
         "/a/letter-refer": true,
-        "/a/letter-register-incoming": true,
         "/a/letter-reject": true,
         "/a/letter-remove-attachment": true,
         "/a/letter-response-due": true,
@@ -15856,7 +15873,6 @@
         "/a/letter-mark-referral-read": true,
         "/a/letter-reassign-approver": true,
         "/a/letter-refer": true,
-        "/a/letter-register-incoming": true,
         "/a/letter-reject": true,
         "/a/letter-remove-attachment": true,
         "/a/letter-response-due": true,
@@ -16193,7 +16209,6 @@
         "/a/letter-mark-referral-read": true,
         "/a/letter-reassign-approver": true,
         "/a/letter-refer": true,
-        "/a/letter-register-incoming": true,
         "/a/letter-reject": true,
         "/a/letter-remove-attachment": true,
         "/a/letter-response-due": true,
@@ -16558,7 +16573,6 @@
         "/a/letter-mark-referral-read": true,
         "/a/letter-reassign-approver": true,
         "/a/letter-refer": true,
-        "/a/letter-register-incoming": true,
         "/a/letter-reject": true,
         "/a/letter-remove-attachment": true,
         "/a/letter-response-due": true,
@@ -16922,7 +16936,6 @@
         "/a/letter-mark-referral-read": true,
         "/a/letter-reassign-approver": true,
         "/a/letter-refer": true,
-        "/a/letter-register-incoming": true,
         "/a/letter-reject": true,
         "/a/letter-remove-attachment": true,
         "/a/letter-response-due": true,

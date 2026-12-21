@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
@@ -67,14 +68,30 @@ public static class RecordNumbers
     /// the definition lists them; a code no matcher finds and a counter that cannot be read refuse too. Counters are asked last, so a refused number uses none.
     /// </summary>
     internal static async Task<(string? Number, TranslatableText? Refusal)> ComposeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, string pattern,
-        JsonObject? require, CancellationToken ct)
+        JsonObject? require, CancellationToken ct, string? userName = null)
     {
-        try { return await ComposedAsync(services, db, type, row, pattern, require, ct); }
+        try { return await ComposedAsync(services, db, type, row, pattern, require, ct, userName); }
         catch (PEMS.Application.Grids.GridQueryException) { return (null, NotSetUp); }   // a property the catalog does not let a lookup read
     }
 
+    /// <summary>
+    /// SCRUM-1250 (wave 2f): the text of a <c>{user:department.Code}</c> part: the property of the department of the employee of <paramref name="userName"/>, made a code (<see cref="NumberTokens.UserCode"/>);
+    /// the part's fallback when the user has no employee, no department or no text; null (the number is refused) when there is no fallback either.
+    /// </summary>
+    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, NumberPart part, string? userName, CancellationToken ct)
+    {
+        string? raw = null;
+        if (await ModelFlowActors.EmployeeOfAsync(db, userName, ct) is { } employee
+            && await db.Employees.Where(e => e.EmployeeId == employee).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync(ct) is { } department)
+        {
+            var property = part.Text.Split('.')[1];
+            raw = (await RecordEntityLookups.ValuesAsync(services, "Department", [property], [department], [], ct, byModel: true))?.GetValueOrDefault(department)?.GetValueOrDefault(property) is { } value ? EntityJson.Show(value) : null;
+        }
+        return NumberTokens.UserCode(raw, part.Mode);
+    }
+
     private static async Task<(string? Number, TranslatableText? Refusal)> ComposedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, string pattern,
-        JsonObject? require, CancellationToken ct)
+        JsonObject? require, CancellationToken ct, string? userName)
     {
         if (NumberTokens.Parse(pattern, out _) is not { } parts) return (null, NotSetUp);
         var values = await ValuesAsync(services, db, type, row, parts, ct);
@@ -95,12 +112,15 @@ public static class RecordNumbers
                 return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{raw}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.")));
             resolved[part] = code;
         }
+        foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
+            if (await UserCodeAsync(services, db, part, userName, ct) is { } userCode) resolved[part] = userCode;
+            else return (null, NotSetUp);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
         foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode != "int"))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
         foreach (var part in parts.Where(p => p.Kind == "counter"))
         {
-            var scope = NumberTokens.Compose(part.Scope!, DateTime.Now, id, p => values.GetValueOrDefault(p), _ => null);
+            var scope = NumberTokens.Compose(part.Scope!, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
             if (scope.Length == 0 || services.GetService<INumberingService>() is not { } counters) return (null, NotSetUp);
             try { resolved[part] = NumberTokens.Counter(part, await counters.GetNextValueAsync(part.Text, scope)); }
             catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return (null, NotSetUp); }
@@ -152,7 +172,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            var (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct);
+            var (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName);
             if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));

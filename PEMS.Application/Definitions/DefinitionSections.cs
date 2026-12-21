@@ -53,7 +53,7 @@ public static class DefinitionSections
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
-        [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "defaults", "seed", "pages", "forms", "sources", "actions"],
+        [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index", "defaults", "seed", "pages", "forms", "sources", "actions"],
         [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
         [Screen] = ["screen", "pages", "forms", "sources", "actions", "help"],
         [Module] = ["module", "contents", "menu", "permissions", "help", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
@@ -72,7 +72,7 @@ public static class DefinitionSections
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"), ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights"),
                 ("adopt", "storage", "adopt"),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null),
+                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),   // SCRUM-1250 (wave 2f): the knowledge-base entry of a record
                 ("everyone", "access", "everyone"), ("derivedOff", "access", "derivedOff"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // SCRUM-1250 (wave 2, P19): the named row gates
                 ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
@@ -93,7 +93,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 

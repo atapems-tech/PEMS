@@ -124,6 +124,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `pdf` | template, paper, header/footer, sections of field slugs |
 | `reminders` | old `reminders` |
 | `search` | old `search` |
+| `index` | `{ target: knowledge-base, type, text: [fields], plain: [fields with HTML] }`: the entry a written record leaves in the knowledge base (SCRUM-1250 wave 2f; guideline 15) |
 | `defaults` | old record-type `defaults` |
 | `seed` | shipped rows (old reference-data whose target is this model or record type), by old key |
 | `pages` | old page payloads owned by this model, by old key |
@@ -223,6 +224,7 @@ the platform permission sets.
 | model | `singleton` | `model.singleton` (SCRUM-1250) |
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
+| model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |

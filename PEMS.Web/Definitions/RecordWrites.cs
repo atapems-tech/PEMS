@@ -20,16 +20,16 @@ public static class RecordWrites
 {
     public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules", Unique = "unique",
         Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update",
-        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec";
+        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec", Index = "index";
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
-        => [Defaults, .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec), Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups];
+        => [Defaults, .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec), Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups, .. Formats(type, Index)];
 
     /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
-    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec), RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups];
+    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec), RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups, .. Formats(type, Index)];
 
     /// <summary>
     /// SCRUM-1302 (A13): the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before required sees it
@@ -41,6 +41,7 @@ public static class RecordWrites
         Next when type.Fields.Any(f => f.NextScope is not null) => [Next],   // SCRUM-1250 (wave 2, P13): the next order number of a scope
         Codec when type.Fields.Any(f => f.Codec is not null) => [Codec],   // SCRUM-1250 (wave 2, P15): the stored form of an edited text
         Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
+        Index when type.Index is not null => [Index],   // SCRUM-1250 (wave 2f): the knowledge-base entry of the written row, last (the row is written and its rollups are done)
         Numbering when type.IsModel && type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // SCRUM-1302 (A9): an admin scheme, else the pattern's lookup tokens
         _ => [],
     };
@@ -80,7 +81,7 @@ public static class RecordWrites
         {
             if (step == Numbering)   // SCRUM-1302 (A9)
             {
-                var (numberRefusal, tokenValues) = await NumberingAsync(services, db, type, parameters, row, ct);
+                var (numberRefusal, tokenValues) = await NumberingAsync(services, db, type, parameters, row, ct, userName);
                 if (numberRefusal is not null) return numberRefusal;
                 tokens = tokenValues;
                 continue;
@@ -103,10 +104,18 @@ public static class RecordWrites
                 Insert => await InsertAsync(db, type, row, userName, ct, tokens),
                 History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
+                Index => await IndexedAsync(services, type, row),
                 _ => throw new InvalidOperationException(step),
             };
             if (refused is not null) return refused;
         }
+        return null;
+    }
+
+    /// <summary>SCRUM-1250 (wave 2f): the <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
+    private static async Task<ActionOutcome?> IndexedAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> row)
+    {
+        await RecordIndex.ApplyAsync(services, type, row);
         return null;
     }
 
@@ -165,6 +174,9 @@ public static class RecordWrites
                     break;
                 case Rollups:
                     refused = await RollupsAsync(services, db, type, [current, merged], userName, ct);   // SCRUM-35: the parent before and after
+                    break;
+                case Index:
+                    refused = await IndexedAsync(services, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id });
                     break;
                 default:
                     throw new InvalidOperationException(step);
@@ -490,7 +502,7 @@ public static class RecordWrites
     /// whose value is empty refuses the save on its lookup field.
     /// </summary>
     public static async Task<(ActionOutcome? Refusal, IReadOnlyDictionary<string, string>? Tokens)> NumberingAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
-        Dictionary<string, object?> row, CancellationToken ct)
+        Dictionary<string, object?> row, CancellationToken ct, string? userName = null)
     {
         if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } numbered) return (null, null);
         if (services.GetService<PEMS.Application.Interfaces.INumberingService>() is { } schemes && await schemes.ResolveNumberAsync(type.Key, null) is { Length: > 0 } number)
@@ -500,7 +512,7 @@ public static class RecordWrites
         }
         if (RecordNumbers.IsComposed(numbered.Numbering))   // SCRUM-1250 (wave 2, P11): a composed pattern (platform counter, tails, codes) is worked out whole, before the insert
         {
-            var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct);
+            var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct, userName);
             if (refusal is not null || composed is null) return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
             row[numbered.Name] = composed;
             return (null, null);

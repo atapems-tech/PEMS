@@ -169,6 +169,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1210: the daily reminders of the rows (null = none); see <see cref="RecordReminders"/>.</summary>
     public IReadOnlyList<RecordReminder>? Reminders { get; init; }
 
+    /// <summary>SCRUM-1250 (wave 2f): the entry a written row leaves in the knowledge base (null = none); see <see cref="RecordIndex"/>.</summary>
+    public RecordIndexSpec? Index { get; init; }
+
     /// <summary>SCRUM-1233: the address of the list page of the record type (a path of this site, e.g. <c>/p/km-category-list</c>); null = <c>/p/{key}</c>.</summary>
     public string? ListPage { get; init; }
 
@@ -854,6 +857,7 @@ public static class ModelRecords
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
+            Index = RecordIndex.Parse(root["index"]),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };
     }

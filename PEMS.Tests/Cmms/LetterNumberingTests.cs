@@ -102,4 +102,29 @@ public class LetterNumberingTests
         Assert.Equal("ENG01", row.Scope);
         Assert.Equal(Year, row.Year);
     }
+
+    /// <summary>SCRUM-1250 (wave 2f): with the platform counter the department number is made from the counter "Letter" of the scope "DEPT-year" (the one the model of the letter uses), and a number a letter already has is skipped.</summary>
+    private sealed class FakeCounters : PEMS.Application.Interfaces.INumberingService
+    {
+        public Dictionary<(string, string), int> Values { get; } = [];
+        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => throw new NotSupportedException();
+        public Task<int> GetNextValueAsync(string documentType, string scopeKey) { var k = (documentType, scopeKey); Values[k] = Values.GetValueOrDefault(k) + 1; return Task.FromResult(Values[k]); }
+    }
+
+    [Fact]
+    public async Task WithThePlatformCounter_TheNumberComesFromTheLetterCounterAndSkipsATakenNumber()
+    {
+        var ctx = LetterTestWorld.NewContext(nameof(WithThePlatformCounter_TheNumberComesFromTheLetterCounterAndSkipsATakenNumber));
+        var counters = new FakeCounters();
+        var svc = new LetterNumberingService(ctx, counters);
+
+        Assert.Equal($"GEN-{Year}-00001", await svc.GenerateNextNumberAsync("Internal", null, null));
+        Assert.Equal(1, counters.Values[(LetterNumberingService.CounterType, $"GEN-{Year}")]);
+
+        // a letter typed by hand holds the next number: the counter moves on to the one after
+        ctx.Letters.Add(new Letter { LetterNumber = $"GEN-{Year}-00002", Subject = "x" });
+        await ctx.SaveChangesAsync();
+        Assert.Equal($"GEN-{Year}-00003", await svc.GenerateNextNumberAsync("Internal", null, null));
+        Assert.Empty(ctx.LetterNumberSequences);   // the old table is not touched when the platform counter is there
+    }
 }

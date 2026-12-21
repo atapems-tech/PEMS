@@ -7258,42 +7258,42 @@
     },
     "redirect /Admin/Help/History/{*rest}": {
       "declared": "/p/help-history",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help-admin",
       "kind": "redirect",
       "sample": "/Admin/Help/History"
     },
     "redirect /Admin/Help/StandardMatrix/{*rest}": {
       "declared": "/p/help-standards",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help-admin",
       "kind": "redirect",
       "sample": "/Admin/Help/StandardMatrix"
     },
     "redirect /Admin/Help/{*rest}": {
       "declared": "/p/help-admin",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help-admin",
       "kind": "redirect",
       "sample": "/Admin/Help"
     },
     "redirect /Help/Article": {
       "declared": "/p/help-article-view",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help-article-view",
       "kind": "redirect",
       "sample": "/Help/Article"
     },
     "redirect /Help/Article/{code}": {
       "declared": "/p/help-article-view?code={code}",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help-article-view?code=1",
       "kind": "redirect",
       "sample": "/Help/Article/1"
     },
     "redirect /Help/Category/{id}": {
       "declared": "/p/help?categoryId={id}",
-      "definition": "legacy-redirects",
+      "definition": "help-old-addresses",
       "goesTo": "/p/help?categoryId=1",
       "kind": "redirect",
       "sample": "/Help/Category/1"
@@ -7409,6 +7409,9 @@
     ],
     "permission-set": [
       "help-access"
+    ],
+    "route": [
+      "help-old-addresses"
     ]
   },
   "facts": {
@@ -7480,6 +7483,43 @@
             "when": "not isEmpty(values['std-identifier']) and counts.same > 0"
           }
         ],
+        "search": {
+          "fields": [
+            "title",
+            "title-fa",
+            "keywords",
+            "keywords-fa",
+            "summary",
+            "summary-fa"
+          ],
+          "icon": "bi-life-preserver",
+          "label": "title",
+          "labelBy": {
+            "en": "title",
+            "fa": "title-fa"
+          },
+          "subLabel": "summary",
+          "subLabelBy": {
+            "en": "summary",
+            "fa": "summary-fa"
+          },
+          "title": {
+            "en": "Help articles",
+            "fa": "راهنما"
+          },
+          "url": "/p/help-article-view?code={code|url}",
+          "weights": [
+            1,
+            1,
+            0.7,
+            0.7,
+            0.4,
+            0.4
+          ],
+          "where": {
+            "is-published": true
+          }
+        },
         "write": {
           "create": "help.article.write",
           "delete": "help.article.delete",
@@ -7553,6 +7593,10 @@
       "order": 40,
       "parent": "admin.sub.access",
       "rule": "Module:Administration",
+      "title": {
+        "en": "Help Administration",
+        "fa": "مدیریت راهنما"
+      },
       "titleKey": "Help Administration",
       "url": "/p/help-admin"
     },

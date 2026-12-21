@@ -15127,6 +15127,9 @@
       "vdr-update-details",
       "vdr-upload-ftp"
     ],
+    "menu": [
+      "vdr-menu"
+    ],
     "model": [
       "vdr.comment",
       "vdr.file",
@@ -15515,6 +15518,17 @@
       "rule": "Always",
       "titleKey": "VDR",
       "url": "/p/vdr"
+    },
+    "vdr": {
+      "active": false,
+      "kind": "Section",
+      "order": 620,
+      "rule": "Always",
+      "title": {
+        "en": "Vendor documents (VDR)",
+        "fa": "مدارک سازندگان (VDR)"
+      },
+      "titleKey": "Vendor documents (VDR)"
     }
   },
   "roles": {

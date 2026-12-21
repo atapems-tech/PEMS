@@ -31,29 +31,29 @@ public class DynamicSidebarSqlTests
         // ایندکس یکتای Key در خودِ دیتابیس
         await using (var ctx = db.NewContext())
         {
-            ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "eng.vdr", Kind = NavigationMenuItemKinds.Link, TitleKey = "VDR", VisibilityRule = "Always" });
+            ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "eng.transmittal", Kind = NavigationMenuItemKinds.Link, TitleKey = "Transmittal", VisibilityRule = "Always" });
             await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
         }
 
         // ویرایش با RowVersion کهنه: رد می‌شود و ویرایش اول باقی می‌ماند
         string stale;
         await using (var ctx = db.NewContext())
-            stale = (await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).GetAllForAdminAsync()).Single(i => i.Key == "eng.vdr").RowVersion!;
+            stale = (await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).GetAllForAdminAsync()).Single(i => i.Key == "eng.transmittal").RowVersion!;
 
         await using (var ctx = db.NewContext())
         {
             var first = await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).UpdateAsync(
-                new NavigationMenuItemEditInput { Key = "eng.vdr", ParentKey = "sec.eng", TitleEn = "First", IsActive = true, Icon = "bi-journal-check", RowVersion = stale });
+                new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "sec.eng", TitleEn = "First", IsActive = true, Icon = "bi-send", RowVersion = stale });
             Assert.True(first.Success);
         }
         await using (var ctx = db.NewContext())
         {
             var second = await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).UpdateAsync(
-                new NavigationMenuItemEditInput { Key = "eng.vdr", ParentKey = "sec.eng", TitleEn = "Second", IsActive = true, Icon = "bi-journal-check", RowVersion = stale });
+                new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "sec.eng", TitleEn = "Second", IsActive = true, Icon = "bi-send", RowVersion = stale });
             Assert.Equal("Nav_Err_Concurrency", second.Error);
         }
 
-        var title = await db.QueryAsync("SELECT TitleEn FROM NavigationMenuItems WHERE [Key] = 'eng.vdr'", r => r.GetString(0));
+        var title = await db.QueryAsync("SELECT TitleEn FROM NavigationMenuItems WHERE [Key] = 'eng.transmittal'", r => r.GetString(0));
         Assert.Equal("First", Assert.Single(title));
     }
 }

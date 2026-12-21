@@ -102,29 +102,7 @@ public class LetterPhase2Tests
 
     // ------------------------------------------------------------------ create / set response due
 
-    [Fact]
-    public async Task Create_PersistsResponseDue_OnlyWhenRequired_AndRejectsInconsistentInput()
-    {
-        var s = Create(nameof(Create_PersistsResponseDue_OnlyWhenRequired_AndRejectsInconsistentInput), out var ctx, out _);
-        var date = DateTime.Today;
-
-        var id1 = await s.CreateAsync("Incoming", "N-1", date, "ACME", null, "S", "<p>b</p>", "Normal", "Internal", null, null, null, null, Author,
-            responseRequired: true, responseDueDate: date.AddDays(7).AddHours(5));
-        var id2 = await s.CreateAsync("Incoming", "N-2", date, "ACME", null, "S", null, "Normal", "Internal", null, null, null, null, Author,
-            responseRequired: false, responseDueDate: date.AddDays(7));
-
-        var l1 = ctx.Letters.Single(x => x.LetterId == id1);
-        Assert.True(l1.ResponseRequired);
-        Assert.Equal(date.AddDays(7), l1.ResponseDueDate);          // time part dropped
-        var l2 = ctx.Letters.Single(x => x.LetterId == id2);
-        Assert.False(l2.ResponseRequired);
-        Assert.Null(l2.ResponseDueDate);                            // a stray date is never stored without the flag
-
-        await Assert.ThrowsAsync<ArgumentException>(() => s.CreateAsync("Incoming", "N-3", date, "A", null, "S", null, "Normal", "Internal",
-            null, null, null, null, Author, responseRequired: true, responseDueDate: null));
-        await Assert.ThrowsAsync<ArgumentException>(() => s.CreateAsync("Incoming", "N-4", date, "A", null, "S", null, "Normal", "Internal",
-            null, null, null, null, Author, responseRequired: true, responseDueDate: date.AddDays(-1)));
-    }
+    // SCRUM-1250 (wave 2f): the response rule of a new letter is the rules of the model correspondence.letter (LetterModelShippedTests); LetterService.CreateAsync is gone
 
     [Fact]
     public async Task SetResponseDue_OwnerOrManagerOnly_NotForFinishedLetters_AndValidates()
