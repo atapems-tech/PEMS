@@ -337,7 +337,7 @@ public static class StagedImportReader
             : text;
     }
 
-    /// <summary>A date cell as ISO text: a typed date, else a text date parsed in the current culture; null when it is no date (the old VDR import left such a cell out).</summary>
+    /// <summary>A date cell as ISO text: a typed date, else a text date parsed in the current culture; null when it is no date.</summary>
     private static string? TryDate(IGrid grid, int r, int c)
     {
         if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);

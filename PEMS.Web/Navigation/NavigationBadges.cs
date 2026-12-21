@@ -59,10 +59,12 @@ public class NavigationBadgeService
     private readonly PEMS.Web.Definitions.IDefinedReads _reads;
     private readonly INavigationCountService _counts;
     private readonly IPermissionService _permissions;
+    private readonly INavigationMenuService _menu;
 
     public NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, PEMS.Web.Definitions.IDefinedReads reads,
-        INavigationCountService counts, IPermissionService permissions)
+        INavigationCountService counts, IPermissionService permissions, INavigationMenuService menu)
     {
+        _menu = menu;
         _myWork = myWork;
         _notifications = notifications;
         _reads = reads;
@@ -92,9 +94,13 @@ public class NavigationBadgeService
         if (wanted.Contains(NavigationBadges.NotificationsUnread) && userId.HasValue)
             result[NavigationBadges.NotificationsUnread] = await _notifications.GetUnreadCountAsync(userId.Value);
 
-        if (userId.HasValue)
+        // A source key is counted only when an active menu item declares it: the client cannot probe an arbitrary data source through the badge endpoint.
+        if (userId.HasValue && wanted.Any(k => NavigationBadges.SourceSlug(k) is not null))
+        {
+            var declared = (await _menu.GetMenuAsync()).Select(i => i.BadgeKey).Where(b => b != null).ToHashSet(StringComparer.Ordinal);
             foreach (var k in wanted)
-                if (NavigationBadges.SourceSlug(k) is { } slug) result[k] = await _reads.CountAsync(slug);
+                if (NavigationBadges.SourceSlug(k) is { } slug && declared.Contains(k)) result[k] = await _reads.CountAsync(slug);
+        }
 
         if (wanted.Contains(NavigationBadges.WorkOrdersOpen) && await AllowedAsync(NavigationBadges.WorkOrdersOpen, roles))
             result[NavigationBadges.WorkOrdersOpen] = await _counts.CountOpenWorkOrdersAsync();

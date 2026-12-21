@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Module code lock v4 (SCRUM-1250, owner decisions 2026-12-16 and 2026-12-17, guideline 10 sections 0.2a and 4a).
 
-Good work is never refused: engines and components grow freely (new inputs, handlers, providers, kinds, gates, registrations, slug
-conditions inside an engine), and so do the platform folders, vendor libraries, project references and packages, tests, docs and tools.
+Good work is never refused: engines and components grow freely (new inputs, handlers, providers, kinds, gates, registrations; never a
+module slug, table or entity type inside an engine, the owner rule of 2026-12-20: engine-names), and so do the platform folders, vendor libraries, project references and packages, tests, docs and tools.
 Bad manners are refused, and every refusal teaches the pattern-based way instead (patterns.json, the same table as plan_check.py):
 
   names - a NEW name is refused, a removed one is fine:
@@ -79,7 +79,8 @@ MODULE_PLACES = (
                      "MOCWorkflowSeeder.cs, PEMS.Web/Controllers/MocController.cs, PEMS.Web/Views/Moc/, PEMS.Web/Helpers/VdrUi.cs; "
                      "WORD_KEYS match a new file only by a whole folder name"),
 )
-# OPEN_PLACES: engines, components and the platform. They grow freely (slug conditions and module literals inside an engine are allowed).
+# OPEN_PLACES: engines, components and the platform. They grow freely, but an engine or component names no module (owner 2026-12-20, SCRUM-1250):
+# no module slug, module table name or module entity type in its code (the 'engine-names' check; existing names only go down).
 OPEN_PLACES = (
     ("PEMS.Web/Functions/EngineRegistrations", "the engine scan of the module home"),
     ("PEMS.Web/Definitions/", "engines"), ("PEMS.Application/Definitions/", "engines"), ("PEMS.Persistence/Definitions/", "engines"),
@@ -821,10 +822,70 @@ def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[
                                 named.add(name)
                             elif not name.startswith("?"):
                                 generic_named.add(name)
+    # 6. engines and components name no module (owner 2026-12-20): a module slug or table name in a string, or a module entity type in code
+    sets["engine-names"].update(engine_names(files, modules, lx))
     out = {k: sorted(v) for k, v in sets.items()}
     out.update({"size": dict(sorted(sizes.items())), "file-sizes": file_sizes, "target-sites": dict(sorted(target_sites.items())),
                 "generic-named": sorted(generic_named - named), "unsure": sorted(unsure), "modules": sorted(modules)})
     return out
+
+
+def is_engine(rel: str) -> bool:
+    """An engine or component C# file: an OPEN_PLACES row whose reason is 'engines...' or 'components', outside the tests."""
+    row = open_row(rel)
+    return rel.endswith(".cs") and not rel.startswith(TESTS + GENERATED) and bool(row) and (row[1].startswith("engines") or row[1] == "components")
+
+
+def engine_names(files: dict[str, str], modules: set[str], lx) -> set[str]:
+    """Items 'file :: kind token #n' for every module name an engine or component file holds (owner 2026-12-20: nothing in an engine or a
+    component is module- or model-specific): slug = a string part that is a module key or starts with '<key>.' / '<key>-' (a WORD_KEYS key
+    only with '<key>.' or a kebab name of 3 or more parts); table = a string equal to the table of a module entity (ToTable in the
+    persistence configurations); entity = the class of a module entity used in code. A module word is read like named_module does. The
+    numbering '#n' makes one more occurrence a new item and one less a removed item, so a count can only go down."""
+    if not modules:
+        return set()
+    norm = module_words(modules)
+    norm.update({w[:-1]: k for w, k in list(norm.items()) if w.endswith("s") and len(w) > 4 and w[:-1] not in norm})
+
+    def module_of_name(name: str) -> str | None:
+        w = words_of(name)
+        for k in range(1, min(len(w), 4) + 1):
+            if "".join(w[:k]) in norm:
+                return norm["".join(w[:k])]
+        return None
+
+    tables, entities = set(), set()
+    for rel, text in files.items():
+        if rel.startswith("PEMS.Persistence/Configurations/") and rel.endswith(".cs"):
+            tables.update(t for t in re.findall(r'ToTable\("([^"]+)"', text) if module_of_name(t))
+        elif rel.startswith("PEMS.Domain/Entities/") and rel.endswith(".cs"):
+            entities.update(n for n in re.findall(r"\b(?:class|record|enum)\s+([A-Z]\w*)", text) if module_of_name(n))
+    chunk = re.compile(r"[A-Za-z0-9_.\-]+")
+    ident = re.compile(r"\b[A-Z]\w*")
+    found: Counter = Counter()
+    for rel in sorted(files):
+        if not is_engine(rel):
+            continue
+        _, mk, spans, _ = lx(rel)
+        text = files[rel]
+        for a, b, kind in spans:
+            if kind != 1:
+                continue
+            for ch in chunk.findall(text[a:b]):
+                c = ch.lower()
+                for key in modules:
+                    word = key in WORD_KEYS
+                    if (c.startswith(key + ".") or (not word and (c == key or c.startswith(key + "-")))
+                            or (word and c.startswith(key + "-") and c.count("-") >= 2)):
+                        found[(rel, "slug", ch)] += 1
+                        break
+                else:
+                    if ch in tables:
+                        found[(rel, "table", ch)] += 1
+        for m in ident.finditer(mk):
+            if m.group(0) in entities:
+                found[(rel, "entity", m.group(0))] += 1
+    return {f"{rel} :: {kind} {tok} #{i}" for (rel, kind, tok), n in found.items() for i in range(1, n + 1)}
 
 
 def module_prefixed(name: str, modules: set[str]) -> bool:
@@ -948,11 +1009,17 @@ WHY = {   # key: (headline, why it is bad manners)
                     "it compiles files the lock does not read"),
     "escapes": ("a \\u escape in C# code", "an escape in code can hide a name from the lock"),
     "lock-files": ("the lock itself changes", "the lock binds every pull request, so only the owner changes it"),
+    "engine-names": ("an engine or component names a module (a slug, a table or an entity type)",
+                     "nothing in an engine or a component is module- or model-specific (owner 2026-12-20, guideline 10 section 0.2a): the name comes "
+                     "from the definition as an input, the engine reads it generically"),
     "new-file": ("a new file of module code", "module code only shrinks; a new file in a module place adds module C# (guideline 10 section 0.2a rule 2)"),
 }
 FIXED = {   # problems that have one answer, not a pattern of the table
     "build-items": "write the code as an ordinary .cs file in an engine or platform folder; keep project files to references and packages",
     "escapes": "write the identifier plainly",
+    "engine-names": "take the name as an input of the engine (a slug, a table, a column or a type is a value of the definition) and read it generically; "
+                    "a module's own permission or menu text belongs in its module definition. Existing names only go down (the item numbers of one file and "
+                    "name count), so deleting one is always fine",
     "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
                   "account (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
     "misplaced": "use the namespace of the folder the file is in; a generic engine piece belongs to an engine folder (PEMS.Web/Definitions)",
@@ -1346,7 +1413,7 @@ def self_test() -> int:
         ({"PEMS.Web/wwwroot/lib/chart/chart.js": "var c=1;\n" + "function f(a){return a*2+1;}\n" * 50,
           "PEMS.Web/wwwroot/dist/app.min.js": "!function(){}();\n" * 20}, "vendor library and bundle growth"),
         ({"PEMS.Tests/Ops/FakeOps.cs": "class FakeOps\n{\n    [PemsOperation(\"Fake\", \"Run\")]\n    public int Run() => 1;\n}\n"}, "a new test-only operation"),
-        (edit(eng, 'm == "x"', 'm == "shop.order"'), "a slug condition inside an engine"),
+        (edit(eng, 'm == "x"', 'm == "an input"'), "an engine condition that names no module"),
         ({"PEMS.Web/Functions/Shop/Tags.cs": None, **model_def({"list": {"columns": ["no"]}})}, "deleting a Functions file (its behaviour moved into a definition)"),
         ({svc: None, **edit(orders, op.format(a="Close"), "")}, "removing code and names"),
         (edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <ProjectReference Include=\"..\\PEMS.Charts\\PEMS.Charts.csproj\" />\n"
@@ -1402,6 +1469,8 @@ def self_test() -> int:
         ({f"{DEFS}/screen/core/shop.board.json": json.dumps({"payload": {"a": {"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}}}})},
          "call module C#", None, "a new definition call to an existing module operation"),
         (edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <Compile Include=\"Shop/logic.txt\" />\n  </ItemGroup>"), "Compile item", None, "A6: a new Compile item"),
+        (edit(eng, 'm == "x"', 'm == "shop.order"'), "names a module", None, "engine-names: a slug condition inside an engine (owner 2026-12-20)"),
+        (append("PEMS.UI/Components/Sample.cs", "public sealed class Sample\n{\n    public string A => \"shop-orders\";\n}\n"), "names a module", None, "engine-names: a module slug in a component"),
         ({"PEMS.Web/Definitions/U.cs": "namespace PEMS.Web.\\u0046unctions.Shop;\nclass U { }\n"}, "escape", None, "a \\u escape in code"),
         ({**edit(orders, op.format(a="Close"), ""), "PEMS.Application/Shop/IMore.cs": "namespace PEMS.Application.Shop;\npublic interface IMore\n{\n    "
           + op.format(a="Close") + "\n    int Close2();\n}\n"}, "operations of Shop", None, "A17: a pair that moves to new code"),

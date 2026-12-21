@@ -67,7 +67,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         foreach (var p in parameters ?? []) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of file.upload."));
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field)) errors.Add(new("/field", "required", "Def_Err_Required", "field is the form field the file comes in."));
         if (EntityJson.Str(parameters?["profile"]) is not { } profile || !Profiles.ContainsKey(profile)) errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", Profiles.Keys)}."));
-        if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example vdr/comments)."));
+        if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
         if (parameters?["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= 500)) errors.Add(new("/maxFileMb", "range", "Def_Err_Range", "maxFileMb is a whole number from 1 to 500."));
         if (parameters?["required"] is { } req && !(req is JsonValue rv && rv.TryGetValue<bool>(out _))) errors.Add(new("/required", "wrong-type", "Def_Err_Type", "required is true or false."));
         return errors;

@@ -96,3 +96,11 @@ Three checks for every translating job (wave 2 audit, 2026-12-20):
 - Never re-record goldens blind: read the diff, and fix or accept (with a reason) every role, row or address change.
 - Map every check in a service before deleting it: eligibility, row filters, validation, refusals, normalize, limits. Each one becomes a definition rule or an engine input, and a spec test on the shipped definition shows it.
 - Replace deleted tests with spec tests on the shipped actions: at least refusal for a user without rights, and row visibility.
+
+## 8. Closing sweep of a wave (SCRUM-1250, 2026-12-21)
+Before a wave is reported, run these and put the output in the report (a number you did not measure is "converted, not verified"):
+- `python tools/module-guard/guard.py --base origin/main`, `python tools/module-guard/g3_literals.py`, `python tools/module-guard/module_code.py --base origin/main --report` (its `engine-names` lines: every new item is a module name a wave put into an engine), and `module_code.py --places` for the converted modules.
+- grep every deleted class, interface, DTO and key under `PEMS.*` for `*.cs`, `*.cshtml`, `*.razor`, `*.js`, `*.css`, `*.json`; only docs, `.claude`, `.github` and the changelog may still name it.
+- grep the module's name, its entity types and its tables in C# (case-insensitive) and list what is left, by file and why: "what remains" is part of the report, never rounded to zero.
+- every new engine input has a shipped definition that uses it and a line in guideline 15; every trap found has an entry in guideline 13.
+- the lock files (`tools/module-guard/`, `.github/workflows/`, `.github/CODEOWNERS`) change only with a lock-exception comment of an admin on the pull request; list them in the pull request text, do not edit them in an ordinary slice.

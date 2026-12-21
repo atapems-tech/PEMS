@@ -130,8 +130,8 @@ public static class RecordSearch
             if (o[k] is { } n && n is not JsonArray && n is not JsonObject && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.Add(new($"/search/{k}", "unknown-field", "Def_Err_UnknownField", $"search.{k} is a field of the record type."));
         // SCRUM-1260: a model's hit opens its detail /m/x/{id} when url is left out
-        if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
-            errors.Add(new("/search/url", "required", "Def_Err_Required", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped), for example /p/x-view?id={id}."));
+        if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+            errors.Add(new("/search/url", "required", "Def_Err_Required", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}."));
         if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.Add(new("/search/where", "wrong-type", "Def_Err_Type", "search.where is an object: field to value.")); return; }

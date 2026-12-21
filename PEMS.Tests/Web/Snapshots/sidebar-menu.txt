@@ -10,7 +10,6 @@ sec.eng | section |  | bi-building | EngineeringManagement | Module:EngineeringM
   eng.register | link | /p/document-register | bi-journal-bookmark | DocumentRegister | Always
   eng.revisions | link | /p/document-revisions | bi-clock-history | Document Revision | Always
   eng.docworkflow | link | /p/document-workflow | bi-diagram-2 | Document Workflow | Always
-  eng.vdr | link | /p/vdr | bi-journal-check | VDR | Always
   eng.transmittal | link | /p/transmittals | bi-send | Transmittal | Always
   eng.mdb | link | /p/mdb | bi-collection | MDB | Always
   eng.disciplines | link | /p/discipline-workspaces | bi-diagram-3 | Disciplines | Perm:DisciplineWorkspace.View
@@ -98,7 +97,6 @@ sec.admin | section |  | bi-gear | Administration | Module:Administration|Flag:D
     admin.roles | link | /p/roles | bi-shield-check | Roles | Module:Administration
     admin.workflow | link | /p/workflow-management | bi-diagram-3 | Workflow Management | Module:Administration
     admin.navmenu | link | /p/navigation-menu | bi-menu-button-wide | Nav_Admin_Title | Module:Administration&Role:SystemAdmin
-    admin.help | link | /p/help-admin | bi-life-preserver | Help Administration | Module:Administration
   admin.sub.org | subheading |  |  | Organization | Always
     admin.departments | link | /p/departments | bi-building | Departments | Module:Administration
     admin.employees | link | /p/employees | bi-people | Employees | Module:Administration

@@ -452,3 +452,6 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
   record (read right, then row access), else 403; several models on one column must all allow it. A file no model claims keeps the controller's own rules.
+
+## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
+The four kinds name the module: the module definition holds its slug, menu, permissions and settings; models hold their tables (`adopt.table`), columns, rules and search; screens hold their sources. An engine or component C# file therefore holds no module slug (`vdr.item`, `help-article-view`), no module table name and no module entity type. `python tools/module-guard/module_code.py --base origin/main --report` lists each new one as `engine-names`; existing ones (mostly the entity catalog `EntityCatalogDefaults`, the old menu registrations and `ReferenceDataApplier`) only go down.

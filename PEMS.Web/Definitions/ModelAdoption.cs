@@ -35,7 +35,7 @@ namespace PEMS.Web.Definitions;
 // "value": "RelatedArticleId", "exceptSelf": true, "set": { } } }. It reads as "3,7,12" (ascending) and a write replaces the record's link rows (RecordSideRows).
 // SCRUM-1250 (wave 2f, E0): a model may adopt a table without any CLR entity: "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "columns": { "key": "Key" } }.
 // The table, its key and the columns are the definition's own names (identifiers, bracketed at start; never free SQL); "entity" is then only the label of the audit trail and need not be in the
-// catalog. A table-per-type table names its base: "table": { "name": "VDRItems", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the
+// catalog. A table-per-type table names its base: "table": { "name": "Invoices", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the
 // base columns being the ones the base table owns (the model reads the view over both, as with "base" of an entity). No EF entity, no catalog row, no configuration, no DbSet is needed, so the
 // class can be deleted from the model (an empty "forget" migration keeps the tables).
 

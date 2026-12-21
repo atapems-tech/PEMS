@@ -70,7 +70,7 @@ public class DynamicSidebarTests
     public void Catalog_KeepsEveryLinkOfTheFormerSidebar_WithTheSameTargetIconTitleRuleAndOrder()
     {
         var pinned = File.ReadAllLines(Path.Combine(Root(), "PEMS.Tests", "Web", "Snapshots", "sidebar-menu.txt")).Where(l => l.Length > 0).ToList();
-        Assert.Equal(124, pinned.Count);   // 122 of the former sidebar and the four of the vendor list (SCRUM-1197), less the two task items the tasks module menu owns
+        Assert.Equal(122, pinned.Count);   // 122 of the former sidebar and the four of the vendor list (SCRUM-1197), less the two task items the tasks module menu owns and the VDR and Help administration items the vdr and help module menus own
         Assert.Equal(pinned, CatalogLines());
     }
 
@@ -477,16 +477,16 @@ public class DynamicSidebarTests
     public async Task Sync_IsAdditive_UpdatesCodeOwnedFields_AndNeverOverwritesAdminChanges()
     {
         var env = await EnvAsync(nameof(Sync_IsAdditive_UpdatesCodeOwnedFields_AndNeverOverwritesAdminChanges));
-        var row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.vdr");
+        var row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.transmittal");
         row.TitleFa = "مدارک فروشنده"; row.Icon = "bi-star"; row.SortOrder = 5; row.IsActive = false; row.BadgeKey = OpenCountBadge;
         row.ModifiedDate = DateTime.Now;                            // what UpdateAsync and MoveAsync write: the administrator's mark
         await env.Ctx.SaveChangesAsync();
 
-        var changedDefs = NavigationMenuDefaults.All.Select(d => d.Key == "eng.vdr" ? d with { VisibilityRule = "Perm:VDR.View", Icon = "bi-x" } : d).ToList();
+        var changedDefs = NavigationMenuDefaults.All.Select(d => d.Key == "eng.transmittal" ? d with { VisibilityRule = "Perm:VDR.View", Icon = "bi-x" } : d).ToList();
         var changed = await env.Menu.SyncDefaultsAsync(changedDefs);
 
         Assert.Equal(1, changed);
-        row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.vdr");
+        row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.transmittal");
         Assert.Equal("Perm:VDR.View", row.VisibilityRule);          // مالکیت کد
         Assert.Equal("مدارک فروشنده", row.TitleFa);                // مالکیت مدیر
         Assert.Equal("bi-star", row.Icon);
@@ -525,13 +525,13 @@ public class DynamicSidebarTests
         var env = await EnvAsync(nameof(Update_ValidatesParentKindIconAndConcurrencyAndInvalidatesTheCache));
         Assert.Equal("Nav_Err_Parent", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "sec.eng", ParentKey = "sec.ai", IsActive = true })).Error);
         Assert.Equal("Nav_Err_Parent", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "cmms.sub.planning", ParentKey = null, IsActive = true })).Error);
-        Assert.Equal("Nav_Err_Parent", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.vdr", ParentKey = "eng.mdb", IsActive = true })).Error);
-        Assert.Equal("Nav_Err_Icon", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.vdr", ParentKey = "sec.eng", Icon = "bi-x\" onmouseover=\"x", IsActive = true })).Error);
+        Assert.Equal("Nav_Err_Parent", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "eng.mdb", IsActive = true })).Error);
+        Assert.Equal("Nav_Err_Icon", (await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "sec.eng", Icon = "bi-x\" onmouseover=\"x", IsActive = true })).Error);
 
         var before = await env.Menu.GetMenuAsync();
-        Assert.Contains(before, i => i.Key == "eng.vdr");
-        Assert.True((await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.vdr", ParentKey = "sec.procurement", IsActive = true, Icon = "bi-journal-check" })).Success);
-        var moved = (await env.Menu.GetMenuAsync()).Single(i => i.Key == "eng.vdr");
+        Assert.Contains(before, i => i.Key == "eng.transmittal");
+        Assert.True((await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "sec.procurement", IsActive = true, Icon = "bi-journal-check" })).Success);
+        var moved = (await env.Menu.GetMenuAsync()).Single(i => i.Key == "eng.transmittal");
         Assert.Equal("sec.procurement", moved.ParentKey);   // کش باطل شده است
     }
 
@@ -551,7 +551,7 @@ public class DynamicSidebarTests
         Assert.Equal("Nav_Err_Route", (await env.Menu.AddCustomLinkAsync(Input(i => i.Controller = "Nope"), perms, routes)).Error);
         Assert.Equal("Nav_Err_Route", (await env.Menu.AddCustomLinkAsync(Input(i => i.Controller = "https://evil.example"), perms, routes)).Error);
         Assert.Equal("Nav_Err_Permission", (await env.Menu.AddCustomLinkAsync(Input(i => i.RequiredPermission = "Invented.View"), perms, routes)).Error);
-        Assert.Equal("Nav_Err_Parent", (await env.Menu.AddCustomLinkAsync(Input(i => i.ParentKey = "eng.vdr"), perms, routes)).Error);
+        Assert.Equal("Nav_Err_Parent", (await env.Menu.AddCustomLinkAsync(Input(i => i.ParentKey = "eng.transmittal"), perms, routes)).Error);
         Assert.Equal("Nav_Err_TitleRequired", (await env.Menu.AddCustomLinkAsync(Input(i => i.TitleFa = " "), perms, routes)).Error);
 
         Assert.True((await env.Menu.AddCustomLinkAsync(Input(), perms, routes)).Success);
@@ -559,9 +559,9 @@ public class DynamicSidebarTests
         Assert.Equal("Perm:WorkOrder.View", custom.VisibilityRule);
         Assert.StartsWith(NavigationMenuService.CustomKeyPrefix, custom.Key);
 
-        Assert.Equal("Nav_Err_SystemItem", (await env.Menu.DeleteCustomAsync("eng.vdr")).Error);
+        Assert.Equal("Nav_Err_SystemItem", (await env.Menu.DeleteCustomAsync("eng.transmittal")).Error);
         Assert.True((await env.Menu.DeleteCustomAsync(custom.Key)).Success);
-        Assert.True(env.Ctx.NavigationMenuItems.Any(x => x.Key == "eng.vdr"));
+        Assert.True(env.Ctx.NavigationMenuItems.Any(x => x.Key == "eng.transmittal"));
     }
 
     // ==============================================================================
@@ -590,12 +590,14 @@ public class DynamicSidebarTests
         var permissions = new FakePermissionService();
         permissions.Denied.Add(("StoreRequisition", "Approve"));
 
-        var svc = new NavigationBadgeService(myWork, notifications, tasks, counts, permissions);
+        var (menu, ms) = Stub<INavigationMenuService>.New();
+        ms.On["GetMenuAsync"] = _ => Task.FromResult<IReadOnlyList<NavigationMenuItemDto>>(new[] { new NavigationMenuItemDto { Key = "example.item", BadgeKey = OpenCountBadge } });
+        var svc = new NavigationBadgeService(myWork, notifications, tasks, counts, permissions, menu);
         var result = await svc.GetCountsAsync(new[]
         {
             NavigationBadges.MyWorkPending, NavigationBadges.MyWorkOverdue, NavigationBadges.MyWorkPartCatalogue, NavigationBadges.MyWorkContract,
             NavigationBadges.NotificationsUnread, OpenCountBadge, NavigationBadges.WorkOrdersOpen,
-            NavigationBadges.StoreRequisitionsAwaitingApproval, "sql:select 1"
+            NavigationBadges.StoreRequisitionsAwaitingApproval, "sql:select 1", NavigationBadges.SourcePrefix + "not-in-the-menu"
         }, userId: 1, employeeId: 10, roles: new[] { "X" });
 
         Assert.Equal(7, result[NavigationBadges.MyWorkPending]);
@@ -607,6 +609,7 @@ public class DynamicSidebarTests
         Assert.Equal(11, result[NavigationBadges.WorkOrdersOpen]);
         Assert.False(result.ContainsKey(NavigationBadges.StoreRequisitionsAwaitingApproval));   // بدون مجوز: محاسبه هم نمی‌شود
         Assert.False(result.ContainsKey("sql:select 1"));
+        Assert.False(result.ContainsKey(NavigationBadges.SourcePrefix + "not-in-the-menu"));   // a source no menu item declares is never counted
     }
 
     [Fact]
@@ -617,7 +620,8 @@ public class DynamicSidebarTests
         ns.On["GetUnreadCountAsync"] = _ => Task.FromResult(1);
         var tasks = new FakeReads(0);
         var (counts, _) = Stub<INavigationCountService>.New();
-        var svc = new NavigationBadgeService(myWork, notifications, tasks, counts, new FakePermissionService());
+        var (menu, _) = Stub<INavigationMenuService>.New();
+        var svc = new NavigationBadgeService(myWork, notifications, tasks, counts, new FakePermissionService(), menu);
 
         var result = await svc.GetCountsAsync(new[] { NavigationBadges.MyWorkPending, NavigationBadges.NotificationsUnread }, 1, null, Array.Empty<string>());
 
