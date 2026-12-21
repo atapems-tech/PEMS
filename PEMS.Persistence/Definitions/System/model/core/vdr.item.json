@@ -2032,7 +2032,8 @@
           "handler": "record.import.template",
           "parameters": {
             "recordType": "vdr.item",
-            "profile": "vdr-import-stage"
+            "profile": "vdr-import-stage",
+            "get": true
           }
         }
       },
@@ -2052,6 +2053,7 @@
           "parameters": {
             "recordType": "vdr.item",
             "profile": "vdr-import-stage",
+            "get": true,
             "batchField": "id"
           }
         }

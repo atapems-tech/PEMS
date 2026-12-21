@@ -18,27 +18,6 @@
         "fa": "پیشنهادهای انتخاب‌شده تأیید شدند."
       }
     },
-    "/a/relationship-confirm-link": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "relationship-confirm-link",
-      "kind": "action",
-      "parameters": {
-        "action": "ConfirmSuggestedLink",
-        "args": {
-          "equipmentId": "field:equipmentId",
-          "force": "field:force",
-          "targetId": "field:targetId",
-          "targetType": "field:targetType"
-        },
-        "model": "Relationship"
-      },
-      "redirect": "/Relationship/Index",
-      "success": {
-        "en": "اتصال تایید و برقرار شد.",
-        "fa": "اتصال تایید و برقرار شد."
-      }
-    },
     "/a/relationship-confirm-suggestion": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -7839,7 +7818,6 @@
   "definitions": {
     "action": [
       "relationship-bulk-confirm",
-      "relationship-confirm-link",
       "relationship-confirm-suggestion"
     ],
     "data-source": [
@@ -9728,7 +9706,6 @@
     "DisciplineEngineer": {
       "may": {
         "/a/relationship-bulk-confirm": true,
-        "/a/relationship-confirm-link": true,
         "/a/relationship-confirm-suggestion": true,
         "/d/relationship-bids": true,
         "/d/relationship-contracts": true,
@@ -10061,7 +10038,6 @@
     "EngineeringManager": {
       "may": {
         "/a/relationship-bulk-confirm": true,
-        "/a/relationship-confirm-link": true,
         "/a/relationship-confirm-suggestion": true,
         "/d/relationship-bids": true,
         "/d/relationship-contracts": true,
@@ -10229,7 +10205,6 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/relationship-bulk-confirm": true,
-        "/a/relationship-confirm-link": true,
         "/a/relationship-confirm-suggestion": true,
         "/d/relationship-bids": true,
         "/d/relationship-contracts": true,
@@ -13922,7 +13897,6 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/relationship-bulk-confirm": true,
-        "/a/relationship-confirm-link": true,
         "/a/relationship-confirm-suggestion": true,
         "/d/relationship-bids": true,
         "/d/relationship-contracts": true,
@@ -19166,7 +19140,6 @@
     "SystemAdmin": {
       "may": {
         "/a/relationship-bulk-confirm": true,
-        "/a/relationship-confirm-link": true,
         "/a/relationship-confirm-suggestion": true,
         "/d/relationship-bids": true,
         "/d/relationship-contracts": true,

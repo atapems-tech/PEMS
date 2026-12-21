@@ -127,6 +127,14 @@
                     },
                     {
                       "type": "link",
+                      "href": "/f/meeting-add-attendee?meeting={{params.id}}",
+                      "text": {
+                        "en": "Add an attendee",
+                        "fa": "افزودن شرکت‌کننده"
+                      }
+                    },
+                    {
+                      "type": "link",
                       "href": "/f/meeting-add-action-item?relatedId={{params.id}}",
                       "text": {
                         "en": "Add an action item",
@@ -260,6 +268,58 @@
       }
     },
     "forms": {
+      "meeting-add-attendee": {
+        "version": 1,
+        "title": {
+          "en": "Add an attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "description": {
+          "en": "Add an attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "payload": {
+          "id": "meeting-add-attendee",
+          "title": {
+            "en": "Add an attendee",
+            "fa": "افزودن شرکت‌کننده"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "meeting-add-attendee",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "meeting",
+              "label": {
+                "en": "Meeting id",
+                "fa": "شناسه‌ی جلسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "employee",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه‌ی کارمند"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "external-name",
+              "label": {
+                "en": "Outside name",
+                "fa": "نام فرد بیرونی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
       "meeting-add-action-item": {
         "version": 1,
         "title": {

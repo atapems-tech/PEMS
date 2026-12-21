@@ -743,31 +743,6 @@
             "en": "The change was saved."
           }
         }
-      },
-      "tm-reorder": {
-        "version": 1,
-        "title": {
-          "fa": "ترتیب وظایف",
-          "en": "Order the tasks"
-        },
-        "description": {
-          "fa": "ترتیب وظایف",
-          "en": "Order the tasks"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "rank.reorder",
-          "parameters": {
-            "recordType": "tasks.item",
-            "field": "rank"
-          },
-          "success": {
-            "fa": "تغییر ذخیره شد.",
-            "en": "The change was saved."
-          },
-          "redirect": "/TaskManager/Index",
-          "redirectBack": true
-        }
       }
     }
   }

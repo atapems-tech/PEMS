@@ -838,55 +838,6 @@
           "redirect": "/p/task-actions"
         }
       },
-      "tm-bulk": {
-        "version": 1,
-        "title": {
-          "en": "Change the selected tasks",
-          "fa": "تغییر وظایف انتخاب‌شده"
-        },
-        "description": {
-          "en": "Change the selected tasks",
-          "fa": "تغییر وظایف انتخاب‌شده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.bulk",
-          "parameters": {
-            "ids": "ids",
-            "max": 200,
-            "choose": "bulkAction",
-            "actions": {
-              "assign": "tm-assign",
-              "status": "tm-bulk-move",
-              "sprint": "tm-set-sprint",
-              "archive": "tm-archive"
-            },
-            "pass": {
-              "assigneeEmployeeId": "value",
-              "sprintId": "value",
-              "to": "value"
-            },
-            "label": {
-              "recordType": "tasks.item",
-              "field": "item-key"
-            },
-            "result": {
-              "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-              "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-            },
-            "unknown": {
-              "fa": "عملیات نامعتبر است.",
-              "en": "Invalid action."
-            }
-          },
-          "success": {
-            "en": "The selected tasks were changed.",
-            "fa": "وظایف انتخاب‌شده تغییر کرد."
-          },
-          "redirect": "/TaskManager/Index",
-          "redirectBack": true
-        }
-      },
       "tm-create-item": {
         "version": 1,
         "title": {
@@ -1025,31 +976,6 @@
             "fa": "وظیفه ایجاد شد."
           },
           "redirect": "/Task/Details/{item.id}"
-        }
-      },
-      "tm-rank": {
-        "version": 1,
-        "title": {
-          "en": "Move a task up or down",
-          "fa": "جابه‌جایی وظیفه"
-        },
-        "description": {
-          "en": "Move a task up or down",
-          "fa": "جابه‌جایی وظیفه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "rank.up",
-          "parameters": {
-            "recordType": "tasks.item",
-            "field": "rank"
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/TaskManager/Index",
-          "redirectBack": true
         }
       },
       "tm-transition": {

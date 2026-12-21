@@ -321,7 +321,7 @@
                     },
                     {
                       "type": "link",
-                      "href": "/f/{{params.import|url}}-errors?id={{params.batchId|url}}",
+                      "href": "/a/{{params.import|url}}-errors?id={{params.batchId|url}}",
                       "text": {
                         "fa": "دریافت گزارش خطا",
                         "en": "Download the error report"
@@ -329,7 +329,7 @@
                     },
                     {
                       "type": "link",
-                      "href": "/f/{{params.import|url}}-template",
+                      "href": "/a/{{params.import|url}}-template",
                       "text": {
                         "fa": "دریافت قالب فایل",
                         "en": "Download the file template"

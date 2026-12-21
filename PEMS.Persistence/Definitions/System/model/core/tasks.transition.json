@@ -228,66 +228,6 @@
           },
           "redirect": "/p/task-admin-space?id={id}"
         }
-      },
-      "tm-set-transition": {
-        "version": 1,
-        "title": {
-          "en": "Allow or forbid a status step",
-          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
-        },
-        "description": {
-          "en": "Allow or forbid a status step",
-          "fa": "مجاز یا ممنوع‌کردن گذار وضعیت"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "pair",
-                "handler": "record.save",
-                "parameters": {
-                  "recordType": "tasks.transition",
-                  "key": [
-                    "work-space",
-                    "from-status",
-                    "to-status"
-                  ],
-                  "onExisting": "keep",
-                  "remove": "values.allowed != 'true' and values.allowed != 'True'",
-                  "map": {
-                    "workSpaceId": "work-space",
-                    "fromStatusId": "from-status",
-                    "toStatusId": "to-status"
-                  },
-                  "deny": [
-                    {
-                      "when": "values.fromStatusId == values.toStatusId",
-                      "message": {
-                        "fa": "این تغییر وضعیت مجاز نیست.",
-                        "en": "This status change is not allowed."
-                      }
-                    }
-                  ],
-                  "missing": "ok"
-                },
-                "values": {
-                  "id": "literal:",
-                  "workSpaceId": "field:workSpaceId",
-                  "fromStatusId": "field:fromStatusId",
-                  "toStatusId": "field:toStatusId",
-                  "allowed": "field:allowed"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
-        }
       }
     }
   }

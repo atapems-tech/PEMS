@@ -233,6 +233,135 @@
             }
           ]
         }
+      },
+      "vdr-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+          "en": "Commit VDR import batch"
+        },
+        "description": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+          "en": "Commit VDR import batch"
+        },
+        "payload": {
+          "id": "vdr-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+            "en": "Commit VDR import batch"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
+          },
+          "actionKey": "vdr-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "vdr-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard VDR import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard VDR import batch"
+        },
+        "payload": {
+          "id": "vdr-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ایمپورت VDR",
+            "en": "Discard VDR import batch"
+          },
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
+          },
+          "actionKey": "vdr-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "vdr-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ایمپورت VDR",
+          "en": "Reject VDR import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ایمپورت VDR",
+          "en": "Reject VDR import rows"
+        },
+        "payload": {
+          "id": "vdr-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ایمپورت VDR",
+            "en": "Reject VDR import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "vdr-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
       }
     },
     "sources": {

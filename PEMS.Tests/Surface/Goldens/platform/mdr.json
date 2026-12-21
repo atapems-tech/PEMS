@@ -31,6 +31,7 @@
       "kind": "action",
       "parameters": {
         "batchField": "id",
+        "get": true,
         "profile": "mdr-import-stage",
         "recordType": "documents.item"
       }
@@ -673,6 +674,7 @@
       "key": "mdr-import-template",
       "kind": "action",
       "parameters": {
+        "get": true,
         "profile": "mdr-import-stage",
         "recordType": "documents.item"
       }
@@ -726,6 +728,334 @@
       "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/f/mdr-import-commit": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdr-import-commit",
+      "title": {
+        "en": "Commit MDR import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت MDR"
+      }
+    },
+    "/f/mdr-import-commit/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdr-import-commit",
+      "title": {
+        "en": "Commit MDR import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت MDR"
+      }
+    },
+    "/f/mdr-import-discard": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-discard",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdr-import-discard",
+      "title": {
+        "en": "Discard MDR import batch",
+        "fa": "لغو دسته‌ی ایمپورت MDR"
+      }
+    },
+    "/f/mdr-import-discard/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-discard",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdr-import-discard",
+      "title": {
+        "en": "Discard MDR import batch",
+        "fa": "لغو دسته‌ی ایمپورت MDR"
+      }
+    },
+    "/f/mdr-import-reject": {
+      "fieldOrder": [
+        "id",
+        "rows",
+        "status"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-reject",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdr-import-reject",
+      "title": {
+        "en": "Reject MDR import rows",
+        "fa": "رد ردیف‌های ایمپورت MDR"
+      }
+    },
+    "/f/mdr-import-reject/{id}": {
+      "fieldOrder": [
+        "id",
+        "rows",
+        "status"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdr-import-reject",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdr-import-reject",
+      "title": {
+        "en": "Reject MDR import rows",
+        "fa": "رد ردیف‌های ایمپورت MDR"
+      }
     },
     "/f/mdr-import-upload": {
       "fieldOrder": [
@@ -1090,6 +1420,9 @@
       "mdr-import-project-options-opts"
     ],
     "form": [
+      "mdr-import-commit",
+      "mdr-import-discard",
+      "mdr-import-reject",
       "mdr-import-upload"
     ],
     "page": [
@@ -1107,6 +1440,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1117,6 +1456,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1128,6 +1473,12 @@
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1139,6 +1490,12 @@
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1150,6 +1507,12 @@
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1160,6 +1523,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1170,6 +1539,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1180,6 +1555,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1190,6 +1571,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1200,6 +1587,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1210,6 +1603,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1220,6 +1619,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1230,6 +1635,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1241,6 +1652,12 @@
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1259,6 +1676,12 @@
         "/a/mdr-import-template": true,
         "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
         "/p/mdr-import": true
@@ -1286,6 +1709,12 @@
         "/a/mdr-import-template": true,
         "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
         "/p/mdr-import": true
@@ -1306,6 +1735,12 @@
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1316,6 +1751,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1326,6 +1767,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1336,6 +1783,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1346,6 +1799,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1356,6 +1815,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1366,6 +1831,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1376,6 +1847,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1386,6 +1863,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1396,6 +1879,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1406,6 +1895,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1416,6 +1911,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1426,6 +1927,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1436,6 +1943,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1446,6 +1959,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1456,6 +1975,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1466,6 +1991,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1476,6 +2007,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1486,6 +2023,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1496,6 +2039,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1506,6 +2055,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1516,6 +2071,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1526,6 +2087,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1536,6 +2103,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1546,6 +2119,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1556,6 +2135,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1566,6 +2151,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1576,6 +2167,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1586,6 +2183,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1596,6 +2199,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1606,6 +2215,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1616,6 +2231,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1626,6 +2247,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1636,6 +2263,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1646,6 +2279,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1656,6 +2295,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1666,6 +2311,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1676,6 +2327,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1686,6 +2343,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1696,6 +2359,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1706,6 +2375,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1716,6 +2391,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1726,6 +2407,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1736,6 +2423,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1746,6 +2439,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1756,6 +2455,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1766,6 +2471,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1776,6 +2487,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1786,6 +2503,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1796,6 +2519,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1806,6 +2535,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1816,6 +2551,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1826,6 +2567,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1836,6 +2583,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1846,6 +2599,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1856,6 +2615,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1866,6 +2631,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1876,6 +2647,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1886,6 +2663,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1896,6 +2679,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1906,6 +2695,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1916,6 +2711,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1926,6 +2727,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1944,6 +2751,12 @@
         "/a/mdr-import-template": true,
         "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
         "/p/mdr-import": true
@@ -1965,6 +2778,12 @@
         "/a/mdr-import-row-include": true,
         "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
         "/p/mdr-import": true
@@ -1984,6 +2803,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1994,6 +2819,12 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/f/mdr-import-commit": true,
+        "/f/mdr-import-commit/{id}": true,
+        "/f/mdr-import-discard": true,
+        "/f/mdr-import-discard/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
