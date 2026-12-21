@@ -8673,107 +8673,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("MDBDocuments");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MDRImportBatch", b =>
-                {
-                    b.Property<int>("MDRImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MDRImportBatchId"));
-
-                    b.Property<DateTime?>("CommittedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("HeaderWarningsJson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsDuplicate")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsError")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsTotal")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsValid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowsWarning")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("MDRImportBatchId");
-
-                    b.HasIndex("ProjectId");
-
-                    b.ToTable("MDRImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MDRImportRow", b =>
-                {
-                    b.Property<int>("MDRImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MDRImportRowId"));
-
-                    b.Property<int?>("CreatedDocumentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DocumentNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDuplicate")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MDRImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SheetName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("MDRImportRowId");
-
-                    b.HasIndex("MDRImportBatchId");
-
-                    b.ToTable("MDRImportRows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.MOC", b =>
                 {
                     b.Property<int>("MOCId")
@@ -23064,28 +22963,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("MDB");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MDRImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Project", "Project")
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Project");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MDRImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MDRImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("MDRImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.MOC", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Discipline", "Discipline")
@@ -26295,11 +26172,6 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.LetterContactGroup", b =>
                 {
                     b.Navigation("Members");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MDRImportBatch", b =>
-                {
-                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MOC", b =>

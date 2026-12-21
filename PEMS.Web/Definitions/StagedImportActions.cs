@@ -336,7 +336,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var db = services.GetRequiredService<PEMSDbContext>();
         var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // SCRUM-1250 (wave 2, E1-a): the record types of the repeated column blocks
         if (groupRefusal is not null) return ActionOutcome.Refused(groupRefusal);
-        if (reading.Groups.Any(g => Locked(groupTypes[g.Name], g.Fields.SelectMany(f => f.Also.Append(f.Name)), invocation.Roles)))
+        if (reading.Groups.Any(g => groupTypes.TryGetValue(g.Name, out var groupType) && Locked(groupType, g.Fields.SelectMany(f => f.Also.Append(f.Name)), invocation.Roles)))
             return ActionOutcome.Refused(Msg("You may not fill some of the imported fields.", "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید."));
         var (lookups, lookupRefusal) = await LookupsAsync(services, db, registry, targetType, groupTypes, p, contextValues, invocation.Roles, ct);
         if (lookupRefusal is not null) return ActionOutcome.Refused(lookupRefusal);
@@ -490,7 +490,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var entities = new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>());
         foreach (var (key, type, name, spec) in specs)
         {
-            var field = type.Field(name);
+            var field = StagedImportEntities.FieldOf(type, name, spec);   // a lookup the profile names without a field of the target (entity) is read as a platform entity
             if (field is { Type: "lookup", Target: { } entityTarget } && RecordEntityLookups.EntityName(entityTarget) is not null)
             {
                 if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
@@ -531,7 +531,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (p["groups"] is not JsonObject groups) return (types, null);
         foreach (var (name, node) in groups)
         {
-            if (node is not JsonObject g) continue;
+            if (node is not JsonObject g || g["recordType"] is null) continue;   // a group without a record type has no type to read
             if (await registry.GetAsync(EntityJson.Str(g["recordType"]), ct) is not { } type)
                 return (types, Msg($"The record type of the group {name} is not available.", $"نوع رکورد گروه {name} در دسترس نیست."));
             types[name] = type;
@@ -764,6 +764,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         if (groupRefusal is not null) return StagedImportCommit.Result.Refused(groupRefusal);
         var groupSpecs = p["groups"] as JsonObject;
         var lookupSpecs = p["lookups"] as JsonObject;
+        var rowLinks = p["links"] as JsonArray;   // SCRUM-1250 (wave 2, MDR): rows made (or found) for a row before it is written, their key into one of its fields
 
         var total = new StagedImportCommit.Unit(null);
         var unit = total;
@@ -885,6 +886,11 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             if (groupSpecs is null) return null;
             foreach (var (groupName, node) in groupSpecs)
             {
+                if (node is JsonObject plain && plain["recordType"] is null)
+                {
+                    if (await WritePlainGroupAsync(groupName, plain, payload, parentId, parentRow) is { } notWrittenPlain) return notWrittenPlain;
+                    continue;
+                }
                 if (node is not JsonObject g || !groupTypes.TryGetValue(groupName, out var childType) || EntityJson.Str(g["link"]) is not { } link) continue;
                 if (update && g["replace"] is JsonValue replace && replace.TryGetValue<bool>(out var replaced) && replaced)
                     await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(childType.Key)} WHERE {RecordSql.Column(childType, link)} = @p0;", [parentId], ct);
@@ -898,10 +904,73 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                     if (await EnsureAsync(childType, g["lookups"] as JsonObject, childCreates, values, Outer) is { } notEnsured) return notEnsured;
                     if (await RecordWrites.CreateRowAsync(services, db, childType, values, user, invocation.Roles, null, childFlow, null, rollups: false, ct) is { } childRefused) return ReasonOf(childRefused);
                     foreach (var made in (g["links"] as JsonArray ?? []).OfType<JsonObject>())
-                        if (await entities.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct) is { } notLinked) return notLinked;
+                        if ((await entities.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct)).Refusal is { } notLinked) return notLinked;
                 }
             }
             return null;
+        }
+
+        // SCRUM-1250 (wave 2, MDR): one link of a profile (<c>{ entity, name, only, ifMade, when, unique, values, chain }</c>) for a row or a block: made only when it applies, its key kept under <c>name</c>
+        // for the links after it, <c>ifMade</c> only when the named link made its row, <c>only: last</c> for the last block of the row; <c>chain</c> names the property of the row made before it (by the same link) that takes the new key
+        async Task<TranslatableText?> RunLinkAsync(JsonObject link, int index, Func<string, object?> token, bool isLast, Dictionary<string, int> keys, Dictionary<string, bool> made, Dictionary<int, int> before)
+        {
+            if (EntityJson.Str(link["only"]) == "last" && !isLast) return null;
+            if (EntityJson.Str(link["ifMade"]) is { } needs && !made.GetValueOrDefault(needs)) return null;
+            var result = await entities.LinkAsync(link, n => keys.TryGetValue(n, out var key) ? key : token(n), ct);
+            if (result.Refusal is not null) return result.Refusal;
+            if (result.Id is not { } id) return null;
+            if (EntityJson.Str(link["name"]) is { } name) { keys[name] = id; made[name] = result.Made; }
+            if (result.Made && EntityJson.Str(link["chain"]) is { } chain && before.TryGetValue(index, out var earlier))
+                if (await entities.SetAsync(EntityJson.Str(link["entity"])!, earlier, chain, id, ct) is { } notChained) return notChained;
+            before[index] = id;
+            return null;
+        }
+
+        // a group without a record type: for each block, its links in order (a revision, the transmittal, the workflow rows), the blocks of one row in the order of the file
+        async Task<TranslatableText?> WritePlainGroupAsync(string groupName, JsonObject g, JsonObject payload, int parentId, IReadOnlyDictionary<string, object?> parentRow)
+        {
+            var before = new Dictionary<int, int>();
+            JsonObject? previous = null;
+            // a name of the block (a field or a derived value) that the block has no value for is empty: it never falls through to the field of the row of the same name
+            var own = ((g["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(x => EntityJson.Str(x["field"]))
+                .Concat((g["derive"] as JsonArray ?? []).OfType<JsonObject>().Select(x => EntityJson.Str(x["field"])))).Where(x => x is not null).ToHashSet(StringComparer.Ordinal);
+            foreach (var item in ((payload[StagedImportGroups.Marker] as JsonObject)?[groupName] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var keys = new Dictionary<string, int>(StringComparer.Ordinal);
+                var made = new Dictionary<string, bool>(StringComparer.Ordinal);
+                var last = item["$last"] is JsonValue lv && lv.TryGetValue<bool>(out var isLast) && isLast;
+                var prior = previous;
+                object? Token(string n)
+                {
+                    if (n == "parent.id") return parentId;
+                    if (n.StartsWith("previous.", StringComparison.Ordinal)) return prior is not null && prior[n["previous.".Length..]] is JsonValue pv ? EntityJson.Str(pv) : null;
+                    if (item[n] is JsonValue iv && iv.GetValueKind() != System.Text.Json.JsonValueKind.Null) return iv.ToString();
+                    return own.Contains(n) ? null : parentRow.GetValueOrDefault(n);
+                }
+                var links = (g["links"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+                for (var i = 0; i < links.Count; i++)
+                    if (await RunLinkAsync(links[i], i, Token, last, keys, made, before) is { } refused) return refused;
+                previous = item;
+            }
+            return null;
+        }
+
+        // SCRUM-1250 (wave 2, MDR): the links of the profile that come before the row: the requisition a document refers to, made when there is none; the key goes into the field named by <c>into</c>
+        async Task<(TranslatableText? Refusal, Dictionary<string, object?> Into)> RowLinksAsync(JsonObject payload, IReadOnlyDictionary<string, object?> row)
+        {
+            var into = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (rowLinks is null) return (null, into);
+            var keys = new Dictionary<string, int>(StringComparer.Ordinal);
+            var made = new Dictionary<string, bool>(StringComparer.Ordinal);
+            var before = new Dictionary<int, int>();
+            object? Token(string n) => row.TryGetValue(n, out var v) && v is not (null or "") ? v : payload[n] is JsonValue pv && pv.GetValueKind() != System.Text.Json.JsonValueKind.Null ? pv.ToString() : null;
+            var links = rowLinks.OfType<JsonObject>().ToList();
+            for (var i = 0; i < links.Count; i++)
+            {
+                if (await RunLinkAsync(links[i], i, Token, true, keys, made, before) is { } refused) return (refused, into);
+                if (EntityJson.Str(links[i]["into"]) is { } field && EntityJson.Str(links[i]["name"]) is { } name && keys.TryGetValue(name, out var key)) into[field] = key;
+            }
+            return (null, into);
         }
 
         // a row that makes other rows (a lookup's row, child rows) is written after a savepoint, so a refusal of any part undoes the whole row and the rows it made
@@ -926,10 +995,13 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
 
             var targetRow = Converted(payload);
             var creates = StagedImportCommit.StagedRow.CreatesOf(sr["resolvedJson"] as string);
-            var savepoint = groupSpecs is not null || creates is not null ? "row" + stagedId.ToString(CultureInfo.InvariantCulture) : null;
+            var savepoint = groupSpecs is not null || creates is not null || rowLinks is not null ? "row" + stagedId.ToString(CultureInfo.InvariantCulture) : null;
             var mark = entities.Mark;
             if (savepoint is not null) await db.Database.CurrentTransaction!.CreateSavepointAsync(savepoint, ct);
             if (await EnsureAsync(target, lookupSpecs, creates, targetRow, null) is { } notEnsured) return await UndoAsync(savepoint!, mark, notEnsured);
+            var (notLinked, linkedInto) = await RowLinksAsync(payload, targetRow);
+            if (notLinked is not null) return await UndoAsync(savepoint!, mark, notLinked);
+            foreach (var (intoField, intoKey) in linkedInto) targetRow[intoField] = intoKey;
             // two passes (FL): a child gets the new id of its parent, else the existing parent by its code
             if (options.ParentKey is { } link && RecordFields.Of(target, link) is not null && StagedImportCommit.StagedRow.FromStaged(sr).ParentKey is { } parentCode)
                 targetRow[link] = at.ParentRowId is { } parentRow && (unit.Ids.TryGetValue(parentRow, out var pid) || targetIds.TryGetValue(parentRow, out pid))
@@ -962,12 +1034,19 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             var changes = Converted(StagedImportCommit.StagedRow.ChangesOf(sr["resolvedJson"] as string));
             changes.Remove("id");
             var creates = StagedImportCommit.StagedRow.CreatesOf(sr["resolvedJson"] as string);
-            var savepoint = groupSpecs is not null || creates is not null ? "row" + stagedId.ToString(CultureInfo.InvariantCulture) : null;
+            var savepoint = groupSpecs is not null || creates is not null || rowLinks is not null ? "row" + stagedId.ToString(CultureInfo.InvariantCulture) : null;
             var mark = entities.Mark;
             if (savepoint is not null) await db.Database.CurrentTransaction!.CreateSavepointAsync(savepoint, ct);
             var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
             foreach (var (k, v) in changes) merged[k] = v;
             if (await EnsureAsync(target, lookupSpecs, creates, merged, null) is { } notEnsured) return await UndoAsync(savepoint!, mark, notEnsured);
+            if (rowLinks is not null && sr["payloadJson"] is string linkPayload && JsonNode.Parse(linkPayload) is JsonObject linkRow)
+            {
+                var (notLinked, linkedInto) = await RowLinksAsync(linkRow, merged);
+                if (notLinked is not null) return await UndoAsync(savepoint!, mark, notLinked);
+                foreach (var (intoField, intoKey) in linkedInto)
+                    if (!Equals(merged.GetValueOrDefault(intoField), intoKey)) { changes[intoField] = intoKey; merged[intoField] = intoKey; }
+            }
             foreach (var name in creates?.Keys ?? []) if (merged.TryGetValue(name, out var madeKey)) changes[name] = madeKey;
             // SCRUM-1305 (IA6): the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
             if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, db, target, id, current, changes, user, ct) is { } refused)
@@ -1247,7 +1326,8 @@ public static class StagedImportProfile
     /// <summary>The v2 properties of the stage action.</summary>
     public static readonly IReadOnlyCollection<string> Properties =
         ["profile", "sheets", "header", "skipRowWhen", "sheetField", "lookups", "values", "split", "existing", "existingFirst", "inFileDuplicate", "conflictOn", "commit", "hooks", "permissions", "template", "statuses", "actions",
-         "groups", "derive", "lenient"];   // SCRUM-1250 (wave 2, E1): the repeated column blocks, the fields derived from them, the fields that may be left empty
+         "groups", "derive", "lenient",   // SCRUM-1250 (wave 2, E1): the repeated column blocks, the fields derived from them, the fields that may be left empty
+         "transient", "onCreate", "warnWhen", "links"];   // SCRUM-1250 (wave 2, MDR): texts no field keeps, values of a new row, row warnings, rows the commit links to the row
 
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
     public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];
@@ -1417,7 +1497,8 @@ public static class StagedImportProfile
                     RecordFields.CheckNames([field], at, errors);
                     if (spec is not JsonObject l) { Bad(at, "A lookup is { match, missing, within, code, name, aliases, parent }."); continue; }
                     if (l["match"] is { } m && (m is not JsonArray || EntityJson.Names(m).Any(w => !MatchWays.Contains(w)))) Bad(at + "/match", "match lists code, name and aliases.");
-                    if (l["missing"] is { } miss && EntityJson.Str(miss) is not ("error" or "warn" or "create")) Bad(at + "/missing", "missing is error, warn or create.");
+                    if (l["missing"] is { } miss && EntityJson.Str(miss) is not ("error" or "warn" or "create" or "ignore")) Bad(at + "/missing", "missing is error, warn, ignore or create.");
+                    if (l["source"] is { } lsource) Name(lsource, at + "/source");
                     if (EntityJson.Str(l["missing"]) == "create" && l["create"] is not JsonObject { Count: > 0 }) errors.Add(new(at + "/create", "required", "Def_Err_Required", "A lookup that creates a missing row names the properties to set (create.values)."));
                     if (l["whenBlank"] is { } blankText && string.IsNullOrWhiteSpace(EntityJson.Str(blankText))) Bad(at + "/whenBlank", "whenBlank is the text used when the cell is empty.");
                     if (l["else"] is { } elseWay && EntityJson.Str(elseWay) != "first") Bad(at + "/else", "else is first.");
@@ -1435,11 +1516,13 @@ public static class StagedImportProfile
             {
                 if (groupNode is not JsonObject gs) continue;
                 var gat = "/groups/" + groupName;
-                if (string.IsNullOrWhiteSpace(EntityJson.Str(gs["recordType"]))) errors.Add(new(gat + "/recordType", "required", "Def_Err_Required", "A group names the record type its blocks become (recordType)."));
-                if (string.IsNullOrWhiteSpace(EntityJson.Str(gs["link"]))) errors.Add(new(gat + "/link", "required", "Def_Err_Required", "A group names the field of the child that points to its row (link)."));
+                var plain = gs["recordType"] is null;   // SCRUM-1250 (wave 2, MDR): a group without a record type is a bag of texts that its derive rules work out and its links write
+                if (!plain && string.IsNullOrWhiteSpace(EntityJson.Str(gs["recordType"]))) errors.Add(new(gat + "/recordType", "required", "Def_Err_Required", "A group names the record type its blocks become (recordType), or none and only links."));
+                if (plain ? gs["links"] is not JsonArray { Count: > 0 } : string.IsNullOrWhiteSpace(EntityJson.Str(gs["link"]))) errors.Add(new(gat + (plain ? "/links" : "/link"), "required", "Def_Err_Required", plain ? "A group without a record type names the links that write its blocks." : "A group names the field of the child that points to its row (link)."));
+                if (gs["derive"] is { } gderive && (gderive is not JsonArray gd || gd.Any(x => x is not JsonObject r || string.IsNullOrWhiteSpace(EntityJson.Str(r["field"]))))) Bad(gat + "/derive", "derive is a list of { field, cases | join | copy | set }.");
                 if (gs["replace"] is { } replace && !Bool(replace)) Bad(gat + "/replace", "replace is true or false.");
                 if (gs["lookups"] is { } glookups && glookups is not JsonObject) Bad(gat + "/lookups", "lookups maps a field of the child to its lookup rules.");
-                if (gs["links"] is { } links && (links is not JsonArray la || la.Any(x => x is not JsonObject lo || string.IsNullOrWhiteSpace(EntityJson.Str(lo["entity"])) || lo["values"] is not JsonObject))) Bad(gat + "/links", "links is a list of { entity, when, unique, values }.");
+                if (gs["links"] is { } links && (links is not JsonArray la || la.Any(x => x is not JsonObject lo || string.IsNullOrWhiteSpace(EntityJson.Str(lo["entity"])) || lo["values"] is not JsonObject))) Bad(gat + "/links", "links is a list of { entity, name, only, ifMade, when, unique, values, chain }.");
                 if (gs["lenient"] is { } glenient) Names(glenient, gat + "/lenient");
             }
         if (p["lenient"] is { } lenient) Names(lenient, "/lenient");
@@ -1452,8 +1535,9 @@ public static class StagedImportProfile
                     var dat = $"/derive/{i}";
                     if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } derived) { Bad(dat, "A derive rule is { field, group, from, pick, order, keep } or { field, from, cases, blank, else } or { field, copy }."); continue; }
                     RecordFields.CheckNames([derived], dat + "/field", errors);
-                    var kinds = new[] { "group", "cases", "copy" }.Count(k => rule[k] is not null);
-                    if (kinds != 1) errors.Add(new(dat, "wrong-type", "Def_Err_Type", "A derive rule names exactly one of group, cases and copy."));
+                    var kinds = new[] { "group", "cases", "copy", "set", "fromSheet" }.Count(k => rule[k] is not null);
+                    if (kinds != 1) errors.Add(new(dat, "wrong-type", "Def_Err_Type", "A derive rule names exactly one of group, cases, copy, set and fromSheet."));
+                    if (rule["whenField"] is { } whenField) Name(whenField, dat + "/whenField");
                     if (rule["pick"] is { } pick && EntityJson.Str(pick) is not ("latest" or "last-filled")) Bad(dat + "/pick", "pick is latest or last-filled.");
                     if (rule["cases"] is { } cases && !TextMap(cases)) Bad(dat + "/cases", "cases maps a text to its result.");
                 }
@@ -1474,6 +1558,7 @@ public static class StagedImportProfile
             var mode = existing is JsonObject eo ? EntityJson.Str(eo["mode"]) : EntityJson.Str(existing);
             if (mode is null || !StagedImportClassifier.Modes.All.Contains(mode)) Bad("/existing", "existing is skip, update, fill-blanks, confirm or never, or { mode, keepWhenBlank }.");
             if (existing is JsonObject e && e["keepWhenBlank"] is { } keep) Names(keep, "/existing/keepWhenBlank");
+            if (existing is JsonObject es && es["skipWhen"] is { } skipWhen && (skipWhen is not JsonObject sk || sk.Any(x => x.Value is null))) Bad("/existing/skipWhen", "skipWhen maps a field of the existing row to the value that leaves it as it is.");
         }
         if (p["existingFirst"] is { } ef && !Bool(ef)) Bad("/existingFirst", "existingFirst is true or false.");
         if (p["inFileDuplicate"] is { } dup && EntityJson.Str(dup) is not ("warn" or "error")) Bad("/inFileDuplicate", "inFileDuplicate is warn or error.");

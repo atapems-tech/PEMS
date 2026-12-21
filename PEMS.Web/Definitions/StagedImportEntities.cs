@@ -31,6 +31,12 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
+    /// <summary>SCRUM-1250 (MDR): a lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model when it has one.</summary>
+    public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
+        => type.Field(name) ?? (EntityJson.Str(spec?["entity"]) is { Length: > 0 } entity
+            ? new RecordField(name, "lookup", null, false, 0, 0, false, false, "entity:" + entity, null, null, null, null, null) { TargetLabel = EntityJson.Str(spec?["label"]) ?? EntityJson.Str(spec?["name"]) }
+            : null);
+
     // ---- stage: the candidates of a lookup field
 
     /// <summary>The rows a lookup of an entity can resolve to, within the scope of the profile's <c>scope</c> (entity property to a context value); null when the entity is not in the catalog.</summary>
@@ -153,23 +159,39 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         return (id, null);
     }
 
+    /// <summary>What a link did: the refusal, the key of the row it made or found (null when its <c>when</c> had nothing to say), and whether it made the row.</summary>
+    public sealed record Linked(TranslatableText? Refusal, int? Id, bool Made);
+
     /// <summary>
-    /// A row of an entity made once for a pair of values: <c>{ entity, when, unique, values }</c>. It is made only when the <c>when</c> field has a value and no row of the entity
-    /// already holds the <c>unique</c> properties' values (the link between a transmittal and a document). Null when it was made or already there, else the refusal.
+    /// A row of an entity made once for a pair of values: <c>{ entity, when, unique, values }</c>. It is made only when the <c>when</c> field (or one of the listed fields) has a value and no row of the entity
+    /// already holds the <c>unique</c> properties' values (the link between a transmittal and a document); then the row found is the answer. The key of the row is also the answer when it is made.
     /// </summary>
-    public async Task<TranslatableText?> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
+    public async Task<Linked> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
     {
-        if (catalog.Get(EntityJson.Str(link["entity"])) is not { } entity) return Msg("The link names an entity that is not in the catalog.", "پیوند به موجودیتی اشاره دارد که در فهرست نیست.");
-        if (EntityJson.Str(link["when"]) is { } when && Blank(token(when))) return null;
+        if (catalog.Get(EntityJson.Str(link["entity"])) is not { } entity) return new(Msg("The link names an entity that is not in the catalog.", "پیوند به موجودیتی اشاره دارد که در فهرست نیست."), null, false);
+        var whens = link["when"] is JsonArray ? EntityJson.Names(link["when"]) : EntityJson.Str(link["when"]) is { } single ? [single] : (IReadOnlyList<string>)[];
+        if (whens.Count > 0 && whens.All(w => Blank(token(w)))) return new(null, null, false);
         var (row, refusal) = Build(entity, link["values"] as JsonObject ?? [], token);
-        if (refusal is not null) return refusal;
+        if (refusal is not null) return new(refusal, null, false);
         var unique = EntityJson.Names(link["unique"]);
         if (unique.Count > 0)
         {
             var where = unique.ToDictionary(n => n, n => entity.ClrType.GetProperty(n)?.GetValue(row), StringComparer.Ordinal);
-            if ((await RowsAsync(entity, unique, where, ct)).Count > 0) return null;
+            if ((await RowsAsync(entity, unique, where, ct)) is { Count: > 0 } found) return new(null, Convert.ToInt32(found[0][entity.KeyProperty], CultureInfo.InvariantCulture), false);
         }
-        await InsertAsync(entity, row!, ct);
+        return new(null, await InsertAsync(entity, row!, ct), true);
+    }
+
+    /// <summary>Sets one writable property of the row of an entity (the chain of a link: the older revision names the newer).</summary>
+    public async Task<TranslatableText?> SetAsync(string entityName, int id, string property, object? value, CancellationToken ct)
+    {
+        if (catalog.Get(entityName) is not { } entity || !entity.Writable.Contains(property) || entity.ClrType.GetProperty(property) is not { } pi)
+            return Msg($"'{property}' is not a writable property of {entityName}.", $"«{property}» ویژگی قابل نوشتن {entityName} نیست.");
+        var row = await db.FindAsync(entity.ClrType, [id], ct);
+        if (row is null) return null;
+        EntityJson.SetValue(pi, row, value);
+        await db.SaveChangesAsync(ct);
+        db.Entry(row).State = EntityState.Detached;
         return null;
     }
 
@@ -195,18 +217,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         return (row, null);
     }
 
-    /// <summary>A template with tokens: one token alone is its value as it is (an id stays a number), else the tokens are replaced by their text; <c>{now}</c> is the time of the import.</summary>
-    private static object? Expand(string template, Func<string, object?> token)
-    {
-        object? Of(string name, string? format)
-        {
-            var v = name == "now" ? DateTime.Now : token(name);
-            return format is not null && v is IFormattable f ? f.ToString(format, CultureInfo.InvariantCulture) : v;
-        }
-        if (Token.Match(template) is { Success: true } whole && whole.Length == template.Length)
-            return Of(whole.Groups[1].Value, whole.Groups[2].Success ? whole.Groups[2].Value : null);
-        return Token.Replace(template, m => EntityJson.Show(Of(m.Groups[1].Value, m.Groups[2].Success ? m.Groups[2].Value : null)));
-    }
+    /// <summary>A template with tokens (<see cref="StagedImportTemplates"/>): one token alone is its value as it is (an id stays a number), else the tokens are replaced by their text; <c>{now}</c> is the time of the import.</summary>
+    private static object? Expand(string template, Func<string, object?> token) => StagedImportTemplates.Expand(template, token);
 
     private async Task<int> InsertAsync(EntityRegistration entity, object row, CancellationToken ct)
     {

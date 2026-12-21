@@ -177,7 +177,6 @@
         "core.material-requisitions",
         "core.mdb",
         "core.mdr-import",
-        "core.mdr-import-review",
         "core.mechanical-equipment-passport",
         "core.mechanical-equipments",
         "core.meeting-details",
@@ -1413,7 +1412,7 @@
             },
             {
               "pattern": "MDRImport/Review",
-              "target": "/p/mdr-import-review"
+              "target": "/p/staged-import-review?import=mdr-import"
             },
             {
               "pattern": "MechanicalEquipment/Passport/{id}",

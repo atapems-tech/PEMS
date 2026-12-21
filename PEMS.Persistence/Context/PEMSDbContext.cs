@@ -297,8 +297,6 @@ public class PEMSDbContext
     public DbSet<Vendor> Vendors { get; set; }
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
-    public DbSet<MDRImportBatch> MDRImportBatches { get; set; }
-    public DbSet<MDRImportRow> MDRImportRows { get; set; }
     public DbSet<ManufacturerDataBook> ManufacturerDataBooks { get; set; }
     public DbSet<MDBDocument> MDBDocuments { get; set; }
 
@@ -956,18 +954,6 @@ public class PEMSDbContext
         // ==============================
         // پیکربندی Document, EngineeringDocument, VDRItem, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
-
-        modelBuilder.Entity<MDRImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<MDRImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.MDRImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         // طبق درخواست: ایمپورت اکسل تجهیزات (CMMS)
         modelBuilder.Entity<EquipmentImportBatch>()

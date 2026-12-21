@@ -171,7 +171,7 @@ public sealed class StagedImportCommitTests
         { """ "columns": { "tag": 0 } """, "/columns/tag" },
         { """ "columns": { "tag": [] } """, "/columns/tag" },
         { """ "lookups": { "discipline": { "match": ["code", "colour"] } } """, "/lookups/discipline/match" },
-        { """ "lookups": { "discipline": { "missing": "ignore" } } """, "/lookups/discipline/missing" },
+        { """ "lookups": { "discipline": { "missing": "skip" } } """, "/lookups/discipline/missing" },
         { """ "values": { "interval": "1M" } """, "/values" },
         { """ "split": { "separators": [","] } """, "/split/field" },
         { """ "identityKey": [{ "first": ["a"] }] """, "/identityKey/0" },
