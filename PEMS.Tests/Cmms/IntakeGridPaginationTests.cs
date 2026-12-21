@@ -17,7 +17,7 @@ public class IntakeGridPaginationTests
     private static IntakeService CreateService(string dbName, out PEMS.Persistence.Context.PEMSDbContext ctx)
     {
         ctx = PemsDbContextFactory.CreateInMemory($"IntakeGrid_{dbName}");
-        return new IntakeService(ctx, null!, null!, null!, null!, null!, null!, NullLogger<IntakeService>.Instance, null!, null!);
+        return new IntakeService(ctx, null!, null!, null!, null!, null!, NullLogger<IntakeService>.Instance, null!, null!);
     }
 
     private static int _nextId = 1;

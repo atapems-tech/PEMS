@@ -15,6 +15,9 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     private const int MaxRows = 5000;
     private const int MaxIn = 40;
 
+    public async Task<string> RecordTypeOfAsync(string role, CancellationToken ct = default)
+        => await PEMS.Application.Definitions.ModuleSettings.RoleAsync(services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>(), role, ct);
+
     private async Task<RecordType> TypeAsync(string recordType, CancellationToken ct)
         => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) ?? throw new InvalidOperationException($"The record type '{recordType}' is not defined.");
 

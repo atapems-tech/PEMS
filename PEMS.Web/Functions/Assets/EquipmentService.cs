@@ -32,7 +32,7 @@ public class EquipmentService : IEquipmentService
     private async Task FillVdrCountsAsync(List<EquipmentDto> items)
     {
         if (_rows is null || items.Count == 0) return;
-        var counts = await _rows.CountByAsync("vdr.item", "equipment", items.Select(x => x.EquipmentId).ToList(), new System.Text.Json.Nodes.JsonObject { ["is-active"] = true });
+        var counts = await _rows.CountByAsync(await _rows.RecordTypeOfAsync("vendor-document"), "equipment", items.Select(x => x.EquipmentId).ToList(), new System.Text.Json.Nodes.JsonObject { ["is-active"] = true });
         foreach (var item in items) item.VDRItemsCount = counts.GetValueOrDefault(item.EquipmentId);
     }
 
@@ -396,11 +396,11 @@ public class EquipmentService : IEquipmentService
         }
 
         // VDR Items (Direct FK)
-        var vdrRows = _rows is null ? [] : await _rows.RowsAsync("vdr.item", ["document-number", "document-description", "document-type-code", "vendor", "workflow-status", "project"],
+        var vdrRows = _rows is null ? [] : await _rows.RowsAsync(await _rows.RecordTypeOfAsync("vendor-document"), ["document-number", "document-description", "document-type-code", "vendor", "workflow-status", "project"],
             new System.Text.Json.Nodes.JsonObject { ["equipment"] = equipmentId, ["is-active"] = true });
         int? Int(object? value) => value is null ? null : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
         var vdrIds = vdrRows.Select(v => Int(v["id"])!.Value).ToList();
-        var submissionRows = vdrIds.Count == 0 || _rows is null ? [] : await _rows.RowsByAsync("vdr.submission", ["vdr-item", "revision-no", "review-category"], "vdr-item", vdrIds);
+        var submissionRows = vdrIds.Count == 0 || _rows is null ? [] : await _rows.RowsByAsync(await _rows.RecordTypeOfAsync("vendor-submission"), ["vdr-item", "revision-no", "review-category"], "vdr-item", vdrIds);
         var vendorIds = vdrRows.Select(v => Int(v["vendor"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
         var vendorNames = await _context.Vendors.AsNoTracking().Where(v => vendorIds.Contains(v.VendorId)).ToDictionaryAsync(v => v.VendorId, v => v.Name);
         var projectIds = vdrRows.Select(v => Int(v["project"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();

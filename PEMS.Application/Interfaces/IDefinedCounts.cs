@@ -9,4 +9,7 @@ public interface IDefinedCounts
 {
     /// <summary>The <c>count</c> column of the first row of the aggregate source <paramref name="key"/>, asked with the properties of <paramref name="filters"/>; 0 when the source gives no row.</summary>
     Task<int> CountFilteredAsync(string key, object? filters, CancellationToken ct = default);
+
+    /// <summary>As <see cref="CountFilteredAsync"/>, for the source a module ships for <paramref name="role"/> (<c>settings.roles</c> of the module definitions).</summary>
+    Task<int> CountRoleAsync(string role, object? filters, CancellationToken ct = default);
 }

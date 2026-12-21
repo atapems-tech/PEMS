@@ -77,7 +77,7 @@ public sealed class TasksInputsWave2cTests
     [Fact]
     public async Task A_row_is_bound_to_a_record_by_the_names_of_its_constructor_and_the_filters_are_named_by_an_object()
     {
-        var reads = new DefinedReads(null!, null!, null!);
+        var reads = new DefinedReads(null!, null!, null!, null!);
         var bound = typeof(DefinedReads).GetMethod("Bind", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         var parameters = typeof(Meeting).GetConstructors()[0].GetParameters();
         var row = new Dictionary<string, object?> { ["id"] = 7, ["TITLE"] = "t", ["dueDate"] = "2026-05-01", ["isOverdue"] = true };

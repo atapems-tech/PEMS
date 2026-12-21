@@ -694,7 +694,6 @@
                       "field": "vendor",
                       "by": "Name",
                       "create": {
-                        "permission": "Vendors.Create",
                         "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }
                       }
                     }
@@ -704,7 +703,8 @@
                     "vendorId": "vendor",
                     "disciplineId": "discipline",
                     "documentTypeCode": "document-type-code",
-                    "documentNumber": "document-number"
+                    "documentNumber": "document-number",
+                    "area": "area"
                   },
                   "defaults": {
                     "document-description": "$field:document-number",
@@ -716,7 +716,9 @@
                     "status": "Submitted",
                     "frozen": false,
                     "on-hold": false,
-                    "ai-stage": "Classified"
+                    "multi-discipline": false,
+                    "sequence-no": 0,
+                    "ai-stage": "Uploaded"
                   },
                   "seed": [
                     {
@@ -732,6 +734,7 @@
                   "disciplineId": "field:disciplineId",
                   "documentTypeCode": "field:documentTypeCode",
                   "documentNumber": "field:documentNumber",
+                  "area": "field:area",
                   "attachmentId": "field:attachmentId"
                 }
               }

@@ -158,7 +158,7 @@ public sealed class Wave2gGenericPartsTests
         RecordResolve.Check(action, errors);
         RecordSeeds.Check(action, errors);
         Assert.Empty(errors);
-        Assert.Equal("Vendors.Create", (string?)action["resolve"]!["vendorId"]!["create"]!["permission"]);
+        Assert.Null(action["resolve"]!["vendorId"]!["create"]!["permission"]);   // the intake made a missing vendor without a right of its own, as the service it replaces did
         Assert.Equal("vdr.submission", (string?)action["seed"]![0]!["recordType"]);
         Assert.Equal("field:attachmentId", (string?)action["seed"]![0]!["values"]!["main-file"]);
     }

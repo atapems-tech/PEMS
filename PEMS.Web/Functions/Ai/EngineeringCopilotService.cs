@@ -141,7 +141,7 @@ public class EngineeringCopilotService : IEngineeringCopilotService
         var delayedVdrIds = delayedDocs.Where(x => x.DocumentKind == "Vendor").Select(x => x.DocumentId).ToList();
         if (delayedVdrIds.Count > 0)
         {
-            var vdrRows = await _rows.RowsByAsync("vdr.item", ["vendor"], "id", delayedVdrIds);
+            var vdrRows = await _rows.RowsByAsync(await _rows.RecordTypeOfAsync("vendor-document"), ["vendor"], "id", delayedVdrIds);
             var vendorIds = vdrRows.Select(r => r["vendor"] is null ? (int?)null : Convert.ToInt32(r["vendor"], System.Globalization.CultureInfo.InvariantCulture)).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
             var vendorNames = await _context.Vendors.AsNoTracking().Where(v => vendorIds.Contains(v.VendorId)).ToDictionaryAsync(v => v.VendorId, v => v.Name);
             var vdrWithVendor = vdrRows.Select(r => new

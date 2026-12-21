@@ -35,12 +35,16 @@
       "key": "inspection-raise-work-request",
       "kind": "action",
       "parameters": {
-        "action": "RaiseWorkRequest",
+        "action": "Create",
         "args": {
+          "description": "field:description",
           "employeeId": "context:employeeId",
-          "inspectionRecordId": "field:inspectionRecordId"
+          "equipmentId": "field:equipmentId",
+          "priority": "literal:High",
+          "reportedCondition": "field:description",
+          "title": "field:title"
         },
-        "model": "Inspection"
+        "model": "WorkRequestPage"
       },
       "redirect": "/p/equipments",
       "success": {
