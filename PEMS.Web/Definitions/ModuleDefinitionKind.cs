@@ -35,7 +35,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.Add(new("/settings", "wrong-type", "Def_Err_Type", "settings is an object of groups (context, topbarLinks).")); return; }
-        KindChecks.UnknownProperties(groups, "/settings", new HashSet<string>(StringComparer.Ordinal) { ModuleSettings.Context, ModuleSettings.TopbarLinks, ModuleSettings.LinkTargets, ModuleSettings.CodeMatchers, ModuleSettings.DocumentTargets, ModuleSettings.PaletteActions }, errors);
+        KindChecks.UnknownProperties(groups, "/settings", new HashSet<string>(StringComparer.Ordinal) { ModuleSettings.Context, ModuleSettings.TopbarLinks, ModuleSettings.LinkTargets, ModuleSettings.CodeMatchers, ModuleSettings.DocumentTargets, ModuleSettings.PaletteActions, ModuleSettings.Roles }, errors);
         static bool Address(JsonNode? n) => KindChecks.Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
         static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(KindChecks.Str(o["fa"])) && !string.IsNullOrWhiteSpace(KindChecks.Str(o["en"])) && o.Count == 2;
         static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
@@ -109,6 +109,16 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                     else if (!hasAddress && !System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(e["model"]) ?? "", "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$")) errors.Add(new($"{at}/model", "wrong-type", "Def_Err_Type", "model is module.slug."));
                     foreach (var property in new[] { "id", "when" }) if (e[property] is { } named && !PlainName(KindChecks.Str(named))) errors.Add(new($"{at}/{property}", "wrong-type", "Def_Err_Type", $"{property} is a property name of the document."));
                 }
+            }
+        }
+        if (groups[ModuleSettings.Roles] is { } roles)
+        {
+            if (roles is not JsonObject map || map.Count > 50) errors.Add(new("/settings/roles", "wrong-type", "Def_Err_Type", "roles maps a role name to the key the module ships for it (a record type module.model, a data source key or an action key)."));
+            else foreach (var (name, value) in map)
+            {
+                var at = $"/settings/roles/{name}";
+                if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z][a-z0-9-]{0,60}$")) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A role is a plain lower-case name (letters, digits, hyphens)."));
+                if (!System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(value) ?? "", "^[a-z][a-z0-9.-]{0,100}$")) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role's key is a record type module.model, a data source key or an action key."));
             }
         }
         if (groups[ModuleSettings.PaletteActions] is { } actions)

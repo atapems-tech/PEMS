@@ -20,32 +20,29 @@ public class IntakeService : IIntakeService
     private readonly PEMSDbContext _context;
     private readonly IDocumentAIService _documentAIService;
     private readonly IRoutingRuleService _routingRuleService;
-    private readonly IVendorService _vendorService;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
     private readonly IRelationshipService _relationshipService;
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<IntakeService> _logger;
-    private readonly IRecordCreator _creator;
     private readonly IRecordRows _rows;
+    private readonly PEMS.Web.Definitions.IDefinedReads _defined;
 
     public IntakeService(
         PEMSDbContext context,
         IDocumentAIService documentAIService,
         IRoutingRuleService routingRuleService,
-        IVendorService vendorService,
         IKnowledgeBaseService knowledgeBaseService,
         IRelationshipService relationshipService,
         IFileStorageService fileStorage,
         ILogger<IntakeService> logger,
-        IRecordCreator creator,
-        IRecordRows rows)
+        IRecordRows rows,
+        PEMS.Web.Definitions.IDefinedReads defined)
     {
-        _creator = creator;
         _rows = rows;
+        _defined = defined;
         _context = context;
         _documentAIService = documentAIService;
         _routingRuleService = routingRuleService;
-        _vendorService = vendorService;
         _knowledgeBaseService = knowledgeBaseService;
         _relationshipService = relationshipService;
         _fileStorage = fileStorage;
@@ -361,31 +358,17 @@ public class IntakeService : IIntakeService
             attachment.DocumentId = doc.DocumentId;
             entityId = doc.DocumentId;
         }
-        else if (targetModule == "VDR")
+        else if (await _defined.HasRoleAsync(CreateRole(targetModule)))
         {
-            var vendorId = await _vendorService.FindOrCreateByNameAsync(
-                string.IsNullOrWhiteSpace(vendorName) ? "Unknown Vendor" : vendorName!);
-
-            var docNo = Path.GetFileNameWithoutExtension(attachment.FileName);
-
-            // the vendor document and its first submission are rows of the models vdr.item and vdr.submission (written through the record pipeline: the model's defaults, rules and numbering)
-            var created = await _creator.CreateAsync("vdr.item", new Dictionary<string, object?>
+            // the record of the target is made by the action its module ships for the role "intake-create-<target>" (its record, vendor made when missing, first submission): the module's rules, defaults and numbering, as the user
+            var (refusal, returned) = await _defined.RunRoleAsync(CreateRole(targetModule), new
             {
-                ["project"] = resolvedProjectId, ["discipline"] = disciplineId, ["vendor"] = vendorId,
-                ["document-number"] = docNo, ["document-description"] = docNo, ["document-type-code"] = documentType ?? "",
-                ["workflow-status"] = "Submitted", ["document-kind"] = "Vendor", ["document-no"] = docNo, ["title"] = docNo,
-                ["document-type"] = documentType ?? "", ["area"] = area, ["status"] = "Submitted",
-                ["frozen"] = false, ["on-hold"] = false, ["multi-discipline"] = false, ["sequence-no"] = 0, ["ai-stage"] = "Uploaded",
+                projectId = resolvedProjectId, disciplineId, vendorName = string.IsNullOrWhiteSpace(vendorName) ? "Unknown Vendor" : vendorName,
+                documentTypeCode = documentType ?? "", documentNumber = Path.GetFileNameWithoutExtension(attachment.FileName), area, attachmentId,
             });
-            var vdrId = created.Id ?? throw new InvalidOperationException(created.Refusal ?? "The vendor document was not written.");
-
-            var submission = await _creator.CreateAsync("vdr.submission", new Dictionary<string, object?>
-            {
-                ["vdr-item"] = vdrId, ["revision-no"] = 0, ["main-file"] = attachmentId, ["vendor-issued-date"] = DateTime.Now,
-            });
-            if (submission.Id is null) throw new InvalidOperationException(submission.Refusal ?? "The first submission was not written.");
-
-            entityId = vdrId;
+            if (refusal is not null) throw new InvalidOperationException(refusal);
+            entityId = int.TryParse(returned.GetValueOrDefault("item.id"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var madeId) ? madeId
+                : throw new InvalidOperationException("The record of the intake file was not made.");
         }
         else
         {
@@ -417,7 +400,7 @@ public class IntakeService : IIntakeService
         // Knowledge Graph: اگر مدرک واقعاً Route شد (MDR/VDR)، متن خلاصه‌ی AI را برای ارجاع به
         // مدارک/تجهیزات دیگر همان پروژه اسکن می‌کنیم و روابط کشف‌شده را ثبت می‌کنیم - طبق
         // AI Relationship Engine (فقط برای FK های صریح موجود کافی نبود)
-        if (entityId > 0 && (targetModule == "MDR" || targetModule == "VDR"))
+        if (entityId > 0)
         {
             try
             {
@@ -433,6 +416,8 @@ public class IntakeService : IIntakeService
     }
 
 
+    private static string CreateRole(string targetModule) => "intake-create-" + targetModule.ToLowerInvariant();
+
     private async Task DetectAndLinkRelationshipsAsync(int documentId, int projectId, string? summaryText)
     {
         if (string.IsNullOrWhiteSpace(summaryText))
@@ -443,7 +428,7 @@ public class IntakeService : IIntakeService
             .Select(x => new { x.DocumentId, x.DocumentNo })
             .ToListAsync();
 
-        var otherVdrItems = (await _rows.RowsAsync("vdr.item", ["document-number"], new System.Text.Json.Nodes.JsonObject
+        var otherVdrItems = (await _rows.RowsAsync(await _rows.RecordTypeOfAsync("vendor-document"), ["document-number"], new System.Text.Json.Nodes.JsonObject
             {
                 ["project"] = projectId, ["is-active"] = true, ["id"] = new System.Text.Json.Nodes.JsonObject { ["ne"] = documentId },
             }, take: 5000)).Select(x => new { DocumentId = Convert.ToInt32(x["id"], System.Globalization.CultureInfo.InvariantCulture), DocumentNumber = x["document-number"] as string }).ToList();

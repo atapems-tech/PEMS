@@ -581,11 +581,15 @@
           "kind": "handler",
           "handler": "operation.invoke",
           "parameters": {
-            "model": "Inspection",
-            "action": "RaiseWorkRequest",
+            "model": "WorkRequestPage",
+            "action": "Create",
             "args": {
               "employeeId": "context:employeeId",
-              "inspectionRecordId": "field:inspectionRecordId"
+              "title": "field:title",
+              "priority": "literal:High",
+              "description": "field:description",
+              "equipmentId": "field:equipmentId",
+              "reportedCondition": "field:description"
             }
           },
           "success": {

@@ -96,7 +96,6 @@ public class AssetReliabilityWorkHomeTests
         { "WorkRequestDetails", "WorkflowHistory", "WorkRequest.View" },
         { "WorkRequestDetails", "StatusHistory", "WorkRequest.View" },
         { "Finding", "RaiseWorkRequest", "WorkRequest.Create" },
-        { "Inspection", "RaiseWorkRequest", "WorkRequest.Create" },
     };
 
     [Theory]

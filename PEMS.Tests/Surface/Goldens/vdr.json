@@ -1376,19 +1376,22 @@
             "handler": "record.create",
             "parameters": {
               "defaults": {
-                "ai-stage": "Classified",
+                "ai-stage": "Uploaded",
                 "document-description": "$field:document-number",
                 "document-kind": "Vendor",
                 "document-no": "$field:document-number",
                 "document-type": "$field:document-type-code",
                 "frozen": false,
+                "multi-discipline": false,
                 "on-hold": false,
+                "sequence-no": 0,
                 "status": "Submitted",
                 "title": "$field:document-number",
                 "workflow-status": "Submitted"
               },
               "gate": "create",
               "map": {
+                "area": "area",
                 "disciplineId": "discipline",
                 "documentNumber": "document-number",
                 "documentTypeCode": "document-type-code",
@@ -1400,7 +1403,6 @@
                 "vendorId": {
                   "by": "Name",
                   "create": {
-                    "permission": "Vendors.Create",
                     "values": {
                       "CreatedDate": "{now}",
                       "IsActive": true,
@@ -1425,6 +1427,7 @@
               ]
             },
             "values": {
+              "area": "field:area",
               "attachmentId": "field:attachmentId",
               "disciplineId": "field:disciplineId",
               "documentNumber": "field:documentNumber",

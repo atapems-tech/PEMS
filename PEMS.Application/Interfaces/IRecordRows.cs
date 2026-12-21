@@ -10,6 +10,9 @@ namespace PEMS.Application.Interfaces;
 /// </summary>
 public interface IRecordRows
 {
+    /// <summary>The record type a module ships for <paramref name="role"/> (<c>settings.roles</c> of the module definitions): code names the role, not a module's model.</summary>
+    Task<string> RecordTypeOfAsync(string role, CancellationToken ct = default);
+
     /// <summary>The rows (at most <paramref name="take"/>) of <paramref name="recordType"/> that <paramref name="where"/> keeps, with <paramref name="fields"/> (and <c>id</c>), ordered by <paramref name="sort"/> (a field, <c>-field</c> for descending; else by id); <paramref name="search"/>: only the rows where any of its text fields contains its text.</summary>
     Task<List<Dictionary<string, object?>>> RowsAsync(string recordType, IReadOnlyCollection<string> fields, JsonObject? where = null, string? sort = null, int take = 1000, (string Text, IReadOnlyCollection<string> Fields)? search = null, CancellationToken ct = default);
 

@@ -34,6 +34,11 @@ public sealed class FakeDefinedReads : IDefinedReads, IDefinedCounts
         return Task.FromResult(FilteredCounts.TryGetValue(key + "?" + text, out var f) ? f : Counts.TryGetValue(key, out var n) ? n : 0);
     }
 
+    /// <summary>The key each role stands for, as the shipped module definitions name it (settings.roles).</summary>
+    public Dictionary<string, string> Roles { get; } = new() { ["overdue-work-count"] = "task-overdue-count" };
+
+    public Task<int> CountRoleAsync(string role, object? filters, CancellationToken ct = default) => CountFilteredAsync(Roles[role], filters, ct);
+
     public Task<string?> RunAsync(string key, object values, CancellationToken ct = default)
     {
         Runs.Add((key, values));

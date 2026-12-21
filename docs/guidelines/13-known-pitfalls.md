@@ -83,3 +83,8 @@ Known bugs and gaps from earlier rounds. Each line cost at least one fix round a
 60. A model key is also a permission resource name (`m.x`), and the surface test `Every_role_and_permission_name_has_one_spelling` compares resource names with the `module.action` of the permission matrix without case: a model `vdr.hold` met the matrix row `VDR` + action `Hold` ("VDR.Hold / vdr.hold"). Name a model so that no `module.slug` equals a module and one of its actions (`vdr.hold-cycle`).
 61. A shipped test that reads the access of an action's `recordType` finds a model by its key, but a staged import row action names the generic record type by its short slug (`staged-import-row`, shipped as a record type, not a model). Look the name up as a model first, then as a record type; never skip a name the lookup does not know.
 62. A style rule for a component of one module (a help step list, a tree edge label) belongs to that module's own definition or to the component, not to `site.css`: a class with no emitter is dead. The drawer's article body is the only context rule left in `site.css` (`.pems-context-article-body`).
+
+
+63. Code outside the engines must not carry a module key (a record type, a data source or an action) as a literal: name a role and let the module ship it in `settings.roles` (guideline 15, wave 2 final). A literal key in a service is a module-specific line the lock counts, and it breaks when the module is switched off.
+
+64. A grid row action `values` can template the row (`{raw.field}`), so a button can pass the texts of the row to an existing operation: an action that only formats a text from a row needs no function of its own.

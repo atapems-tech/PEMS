@@ -70,9 +70,9 @@ public class LetterComposeService : ILetterComposeService
                 .Where(r => r.ReferredToEmployeeId != null && activeIds.Contains(r.ReferredToEmployeeId.Value)
                     && r.Status != "Completed" && r.DueDate != null && r.DueDate < now)
                 .GroupBy(r => r.ReferredToEmployeeId!.Value).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync();
-            // the overdue work of each recipient is the count the source "task-overdue-count" ships (every row of the employee, as the former direct read counted)
+            // the overdue work of each recipient is the count the source a module ships for the role "overdue-work-count" gives (every row of the employee, as the former direct read counted)
             var overdueTasks = new List<(int Id, int Count)>();
-            if (_counts is not null) foreach (var id in activeIds) overdueTasks.Add((id, await _counts.CountFilteredAsync("task-overdue-count", new { employee = id })));
+            if (_counts is not null) foreach (var id in activeIds) overdueTasks.Add((id, await _counts.CountRoleAsync("overdue-work-count", new { employee = id })));
 
             foreach (var id in activeIds)
             {
