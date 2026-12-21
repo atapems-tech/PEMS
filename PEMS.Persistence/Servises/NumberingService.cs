@@ -78,6 +78,11 @@ public class NumberingService : INumberingService
         return await NextValueAsync(documentType, scopeKey, config);
     }
 
+    public async Task RaiseValueAsync(string documentType, string scopeKey, int floor)
+        => await _context.Database.ExecuteSqlRawAsync(
+            "UPDATE NumberingSequences SET CurrentValue = {0} WHERE DocumentType = {1} AND ScopeKey = {2} AND CurrentValue < {0}",
+            floor, documentType, scopeKey);
+
     public NumberingService(PEMSDbContext context)
     {
         _context = context;

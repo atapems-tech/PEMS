@@ -77,10 +77,10 @@ public sealed class TasksWave2gTests
     }
 
     [Fact]
-    public void The_shipped_overdue_count_is_unscoped_but_bound_by_the_employee_as_the_old_reader_was()
+    public void The_shipped_overdue_count_is_unscoped_but_bound_by_the_employee_and_needs_the_task_permission()
     {
         var source = ShippedDefinitions.Payload("data-source", "task-overdue-count");
-        Assert.Null(source["permission"]);
+        Assert.Equal("Task.View", source["permission"]!.GetValue<string>());   // a signed-in user without it cannot ask another employee's count
         var parameters = source["parameters"]!.AsObject();
         Assert.True(parameters["allRows"]!.GetValue<bool>());
         Assert.Equal("param:employee", parameters["where"]!["assigned-to"]!.GetValue<string>());

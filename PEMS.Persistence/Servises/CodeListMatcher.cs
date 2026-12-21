@@ -37,8 +37,8 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
                 "code" => r.Code.Equals(normalized, StringComparison.OrdinalIgnoreCase),
                 "alias" => r.Aliases.Length > 0 && r.Aliases.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Any(a => a.Equals(normalized, StringComparison.OrdinalIgnoreCase)),
                 "name" => r.Name.Equals(normalized, StringComparison.OrdinalIgnoreCase),
-                "near" => normalized.StartsWith(r.Code, StringComparison.OrdinalIgnoreCase) || r.Name.ToUpperInvariant().Contains(normalized) || normalized.Contains(r.Name.ToUpperInvariant()),
-                "contains" => r.Name.ToUpperInvariant().Contains(normalized),
+                "near" => CodeListSteps.Near(r.Code, r.Name, normalized),
+                "contains" => r.Name.Length > 0 && r.Name.ToUpperInvariant().Contains(normalized),
                 _ => false,
             });
             if (row is not null) return new CodeListMatch(row.Id, row.Code);

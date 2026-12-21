@@ -16,6 +16,7 @@ public static class PemsDbContextFactory
     {
         var options = new DbContextOptionsBuilder<PEMSDbContext>()
             .UseInMemoryDatabase(databaseName)
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))   // a service that writes in one transaction (RecordTransaction) runs here too; the store has none
             .Options;
 
         return new PEMSDbContext(options);

@@ -109,6 +109,18 @@ public class LetterNumberingTests
         public Dictionary<(string, string), int> Values { get; } = [];
         public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => throw new NotSupportedException();
         public Task<int> GetNextValueAsync(string documentType, string scopeKey) { var k = (documentType, scopeKey); Values[k] = Values.GetValueOrDefault(k) + 1; return Task.FromResult(Values[k]); }
+        public Task RaiseValueAsync(string documentType, string scopeKey, int floor) { var k = (documentType, scopeKey); Values[k] = Math.Max(Values.GetValueOrDefault(k), floor); return Task.CompletedTask; }
+    }
+
+    [Fact]
+    public async Task WithThePlatformCounter_ALongRunOfExistingNumbersIsPassedByLiftingTheCounterOnce()
+    {
+        var ctx = LetterTestWorld.NewContext(nameof(WithThePlatformCounter_ALongRunOfExistingNumbersIsPassedByLiftingTheCounterOnce));
+        for (var i = 1; i <= 40; i++) ctx.Letters.Add(new Letter { LetterNumber = $"GEN-{Year}-{i:00000}", Subject = "imported" });
+        await ctx.SaveChangesAsync();
+        var counters = new FakeCounters();
+
+        Assert.Equal($"GEN-{Year}-00041", await new LetterNumberingService(ctx, counters).GenerateNextNumberAsync("Internal", null, null));
     }
 
     [Fact]

@@ -494,6 +494,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Task.View",
           "parameters": {
             "recordType": "tasks.item",
             "measures": [

@@ -21,4 +21,16 @@ public interface ICodeListMatcher
 public static class CodeListSteps
 {
     public static readonly IReadOnlyList<string> All = ["code", "alias", "name", "near", "contains"];
+
+    /// <summary>
+    /// The <c>near</c> test: the text starts with the code, or the name holds the text, or the text holds the name. An empty code or name never fits (an empty string starts and is held by every text), so
+    /// a row with no code or no name is not taken for a match of everything. The one predicate of the matcher and of the staged import's loose match.
+    /// </summary>
+    public static bool Near(string? code, string? name, string? text)
+    {
+        var t = (text ?? "").Trim().ToUpperInvariant();
+        if (t.Length == 0) return false;
+        return (!string.IsNullOrEmpty(code) && t.StartsWith(code, StringComparison.OrdinalIgnoreCase))
+            || (!string.IsNullOrEmpty(name) && (name.ToUpperInvariant().Contains(t, StringComparison.Ordinal) || t.Contains(name.ToUpperInvariant(), StringComparison.Ordinal)));
+    }
 }
