@@ -680,13 +680,13 @@
               },
               {
                 "exists": {
-                  "entity": "WorkSpace",
+                  "model": "tasks.work-space",
                   "match": {
-                    "WorkSpaceId": "work-space"
+                    "id": "work-space"
                   },
                   "where": {
-                    "OwnerDepartmentId": "$userDepartment",
-                    "IsActive": true
+                    "owner-department": "$userDepartment",
+                    "is-active": true
                   },
                   "activeEmployee": true
                 }

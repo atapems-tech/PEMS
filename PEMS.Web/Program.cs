@@ -234,6 +234,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.OperationFileProvider>();   // 6b: a file or JSON from a read operation, served by GET /x/{key}
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.PdfLayoutProvider>();   // SCRUM-839: the PDF engine (a layout as a data source, served by /x/{key})
 builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
+builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinedCounts>(sp => (PEMS.Web.Definitions.DefinedReads)sp.GetRequiredService<PEMS.Web.Definitions.IDefinedReads>());   // SCRUM-1250 (wave 2g): the same reader, for the services outside the web project
 builder.Services.AddScoped<PEMS.Web.Definitions.IDefinedReads, PEMS.Web.Definitions.DefinedReads>();   // SCRUM-1250 (wave 2c): code outside the engine reads a source and runs an action by definition
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)

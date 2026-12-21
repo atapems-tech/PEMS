@@ -26,7 +26,6 @@ public sealed record ContractReviewRow(int Id, string DisciplineRole, bool IsReq
 public sealed record ContractRevisionRow(int Id, int RevisionNo, string ChangeType, decimal? PreviousValue, decimal? NewValue, string Reason, string RequestedBy, DateTime RequestedDate, string ApprovedBy, DateTime? ApprovedDate, string Status);
 public sealed record ContractDocumentRow(int Id, string DocumentNo, string Title, string DocumentType, string ClauseReference, string Status, DateTime CreatedDate);
 public sealed record ContractNtpRow(int Id, string NtpNumber, DateTime IssuedDate, DateTime? EffectiveStartDate, string Status);
-public sealed record ContractMeetingRow(int Id, string Title, DateTime MeetingDate, string Status);
 public sealed record ContractItpRow(int Id, string ItpNumber, string Status);
 
 public sealed record ContractCreateStep(bool Success, string? Error, int? NewId = null);
@@ -67,10 +66,6 @@ public sealed class ContractPages(IContractService contracts, IContractWorkflowS
     [PEMS.Application.Common.PemsOperation("ContractPage", "Ntps", "Contracts.View")]
     public async Task<List<ContractNtpRow>> NtpsAsync(int id) => (await context.ContractNTPs.AsNoTracking().Where(x => x.ContractId == id).OrderByDescending(x => x.IssuedDate).ToListAsync())
         .Select(n => new ContractNtpRow(n.ContractNTPId, n.NTPNumber, n.IssuedDate, n.EffectiveStartDate, n.Status)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("ContractPage", "Kickoffs", "Contracts.View")]
-    public async Task<List<ContractMeetingRow>> KickoffsAsync(int id) => (await context.Meetings.AsNoTracking().Where(x => x.ContractId == id && x.MeetingType == "KickOff").OrderByDescending(x => x.MeetingDate).ToListAsync())
-        .Select(m => new ContractMeetingRow(m.MeetingId, m.Title, m.MeetingDate, m.Status)).ToList();
 
     [PEMS.Application.Common.PemsOperation("ContractPage", "Itps", "Contracts.View")]
     public async Task<List<ContractItpRow>> ItpsAsync(int id) => (await context.InspectionTestPlans.AsNoTracking().Where(x => x.ContractId == id).ToListAsync()).Select(i => new ContractItpRow(i.InspectionTestPlanId, i.ITPNumber, i.Status)).ToList();

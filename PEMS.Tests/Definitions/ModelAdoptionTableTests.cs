@@ -107,6 +107,8 @@ public sealed class ModelAdoptionTableTests
     [InlineData("tasks.link", "WorkItemLinks")]
     [InlineData("tasks.watcher", "WorkItemWatchers")]
     [InlineData("tasks.item", "TaskItems")]
+    [InlineData("tasks.meeting", "Meetings")]
+    [InlineData("tasks.attendee", "MeetingAttendees")]
     [InlineData("vdr.item", "VDRItems")]
     [InlineData("vdr.submission", "VDRSubmissions")]
     [InlineData("vdr.comment", "DocumentComments")]

@@ -24,6 +24,13 @@ public sealed class PermissionSetKind : IDefinitionKind
     public static readonly Regex Name = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     public static readonly Regex RoleName = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*){0,3}$", RegexOptions.Compiled);
 
+    /// <summary>SCRUM-1250 (wave 2g): the flags of a matrix row, by the word the definition uses.</summary>
+    public static readonly IReadOnlyDictionary<string, Action<RolePermission, bool>> MatrixFlags = new Dictionary<string, Action<RolePermission, bool>>(StringComparer.Ordinal)
+    {
+        ["view"] = (r, v) => r.CanView = v, ["create"] = (r, v) => r.CanCreate = v, ["edit"] = (r, v) => r.CanEdit = v, ["delete"] = (r, v) => r.CanDelete = v, ["approve"] = (r, v) => r.CanApprove = v,
+        ["manualNumber"] = (r, v) => r.CanManualNumber = v, ["freeze"] = (r, v) => r.CanFreeze = v, ["unfreeze"] = (r, v) => r.CanUnfreeze = v, ["hold"] = (r, v) => r.CanHold = v, ["releaseHold"] = (r, v) => r.CanReleaseHold = v,
+    };
+
     public string Key => "permission-set";
 
     /// <summary>SCRUM-1270: the slug of a module named in PascalCase (<c>Survey</c> to <c>survey</c>, <c>ToolLoans</c> to <c>tool-loans</c>).</summary>
@@ -53,7 +60,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
-        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants" or "separationOfDuties" or "replaces")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants" or "separationOfDuties" or "replaces" or "matrix")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
         var module = EntityJson.Str(root["module"]);
         if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
 
@@ -62,7 +69,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         if (root["permissions"] is not JsonArray permissions || permissions.Count == 0)
         {
             if (root["permissions"] is { } notList && notList is not JsonArray) errors.Add(new("/permissions", "wrong-type", "Def_Err_Type", "permissions is a list."));
-            else if (root["grants"] is not JsonArray { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, or grants the permissions its module's models derive."));
+            else if (root["grants"] is not JsonArray { Count: > 0 } && root["matrix"] is not JsonArray { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, or seeds a matrix."));
         }
         else for (var i = 0; i < permissions.Count; i++)
         {
@@ -107,6 +114,24 @@ public sealed class PermissionSetKind : IDefinitionKind
                     errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", $"A set grants only the permissions it declares, or those its module's models derive ({ModuleSlug(module)}.model.action)."));
                 var names = EntityJson.Names(grant["roles"]);
                 if (names.Count == 0 || names.Any(n => !RoleName.IsMatch(n))) errors.Add(new($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones)."));
+            }
+        }
+
+        // SCRUM-1250 (wave 2g): "matrix": the default rows of the module matrix (the role, the module and what the role may do), added only where the role has no row of that module yet
+        if (root["matrix"] is { } mx)
+        {
+            if (mx is not JsonArray rows) errors.Add(new("/matrix", "wrong-type", "Def_Err_Type", "matrix is a list."));
+            else for (var i = 0; i < rows.Count; i++)
+            {
+                var at = $"/matrix/{i}";
+                if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A matrix row is an object { role, module, view, create, edit, delete, approve, manualNumber, freeze, unfreeze, hold, releaseHold }.")); continue; }
+                foreach (var x in row)
+                {
+                    if (!MatrixFlags.ContainsKey(x.Key) && x.Key is not ("role" or "module")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a matrix row."));
+                    else if (MatrixFlags.ContainsKey(x.Key) && !(x.Value is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{x.Key}", "wrong-type", "Def_Err_Type", $"{x.Key} is true or false."));
+                }
+                if (EntityJson.Str(row["role"]) is not { } matrixRole || !RoleName.IsMatch(matrixRole)) errors.Add(new($"{at}/role", "required", "Def_Err_Required", "A matrix row names its role."));
+                if (EntityJson.Str(row["module"]) is not { } matrixModule || !ModuleName.IsMatch(matrixModule)) errors.Add(new($"{at}/module", "required", "Def_Err_Required", "A matrix row names its module in PascalCase."));
             }
         }
 
@@ -166,7 +191,7 @@ public static class PermissionSetApplier
         var store = services.GetRequiredService<IDefinitionStore>();
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
-        int permissions = 0, roles = 0, grants = 0, reactivated = 0, policies = 0;
+        int permissions = 0, roles = 0, grants = 0, reactivated = 0, policies = 0, matrixRows = 0;
         foreach (var set in await store.ListPublishedAsync("permission-set", "core", ct))
         {
             if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
@@ -227,6 +252,19 @@ public static class PermissionSetApplier
             }
             await db.SaveChangesAsync(ct);
 
+            // SCRUM-1250 (wave 2g): the default rows of the module matrix: a row is added only when the role has none of that module (a row an administrator changed stays as it is)
+            foreach (var row in (root["matrix"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var matrixRole = EntityJson.Str(row["role"]);
+                var matrixModule = EntityJson.Str(row["module"]);
+                if (matrixRole is null || matrixModule is null || await db.RolePermissions.AnyAsync(x => x.RoleName == matrixRole && x.ModuleName == matrixModule, ct)) continue;
+                var added = new RolePermission { RoleName = matrixRole, ModuleName = matrixModule, CanView = true, CreatedDate = DateTime.Now };
+                foreach (var (word, setFlag) in PermissionSetKind.MatrixFlags) if (row[word] is JsonValue flag && flag.TryGetValue<bool>(out var on)) setFlag(added, on);
+                db.RolePermissions.Add(added);
+                matrixRows++;
+            }
+            await db.SaveChangesAsync(ct);
+
             // SCRUM-1150: separation of duties: an active policy is added when none is active for the pair in either order; none is changed or switched off
             foreach (var pair in (root["separationOfDuties"] as JsonArray ?? []).OfType<JsonObject>())
             {
@@ -242,7 +280,7 @@ public static class PermissionSetApplier
                 policies++;
             }
         }
-        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, {Policies} separation-of-duties policies added.", permissions, roles, grants, reactivated, policies);
+        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, {Policies} separation-of-duties policies and {Matrix} matrix rows added.", permissions, roles, grants, reactivated, policies, matrixRows);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
     }

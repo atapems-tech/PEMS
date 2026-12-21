@@ -607,19 +607,19 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MeetingAttendee",
+            "recordType": "tasks.attendee",
             "map": {
-              "meetingId": "MeetingId",
-              "employeeId": "EmployeeId",
-              "externalName": "ExternalName"
+              "meetingId": "meeting",
+              "employeeId": "employee",
+              "externalName": "external-name"
             },
             "required": [
-              "MeetingId"
+              "meeting"
             ],
             "defaults": {
-              "IsRequired": true
+              "is-required": true
             }
           },
           "success": {

@@ -3279,12 +3279,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "Meeting",
-            "value": "MeetingId",
-            "label": "Title",
-            "active": "IsActive"
+            "recordType": "tasks.meeting",
+            "value": "id",
+            "label": "title",
+            "order": "title",
+            "where": {
+              "is-active": true
+            }
           }
         }
       }

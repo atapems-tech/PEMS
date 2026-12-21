@@ -481,6 +481,44 @@
           }
         }
       },
+      "task-overdue-count": {
+        "version": 1,
+        "title": {
+          "fa": "وظایف عقب‌افتاده‌ی یک کارمند",
+          "en": "Overdue tasks of an employee"
+        },
+        "description": {
+          "fa": "تعداد وظایف عقب‌افتاده‌ی کارمند درخواست‌شده، بدون دامنه‌ی دسترسی ردیفی (هشدار نامه‌نگاری به گیرنده).",
+          "en": "The number of overdue tasks of the asked employee, without the row access (the warning a letter shows for a recipient)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "tasks.item",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "assigned-to": "param:employee",
+              "due-date": {
+                "lt": "$now"
+              },
+              "completed-date": null,
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
+            },
+            "allRows": true
+          }
+        }
+      },
       "task-related-items": {
         "version": 1,
         "title": {
@@ -735,7 +773,8 @@
           "success": {
             "en": "The action item was added.",
             "fa": "اقدام افزوده شد."
-          }
+          },
+          "redirect": "/Meeting/Details/{relatedId}"
         }
       }
     }

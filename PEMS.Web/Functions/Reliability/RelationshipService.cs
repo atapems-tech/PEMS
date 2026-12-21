@@ -16,10 +16,21 @@ namespace PEMS.Web.Functions.Reliability;
 public class RelationshipService : IRelationshipService
 {
     private readonly PEMSDbContext _context;
+    private readonly PEMS.Web.Definitions.IDefinedReads? _defined;
 
-    public RelationshipService(PEMSDbContext context)
+    public RelationshipService(PEMSDbContext context, PEMS.Web.Definitions.IDefinedReads? defined = null)
     {
         _context = context;
+        _defined = defined;
+    }
+
+    // the kick-off meetings of contracts (the source contract-kickoff-status of the meetings model, SCRUM-1250 wave 2g), added once each
+    private async Task AddKickoffsAsync(RelationshipExplorationDto result, IEnumerable<int> contractIds)
+    {
+        if (_defined is null) return;
+        foreach (var contractId in contractIds.Distinct())
+            foreach (var m in await _defined.RowsAsync("contract-kickoff-status", [new("f.contract", contractId.ToString(System.Globalization.CultureInfo.InvariantCulture))]))
+                AddUnique(result.KickoffMeetings, "Meeting", Convert.ToInt32(m["id"], System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(m["title"]) ?? "", Convert.ToString(m["status"]) ?? "");
     }
 
     public async Task<RelationshipExplorationDto?> ExploreFromEquipmentAsync(int equipmentId)
@@ -176,11 +187,7 @@ public class RelationshipService : IRelationshipService
             AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
         // جلسات Kick-off همان قراردادها - از همان زیرساخت Meeting موجود
-        var kickoffs = await _context.Meetings
-            .Where(x => x.MeetingType == "KickOff" && x.ContractId != null && contracts.Select(c => c.ContractId).Contains(x.ContractId!.Value))
-            .ToListAsync();
-        foreach (var m in kickoffs)
-            AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+        await AddKickoffsAsync(result, contracts.Select(c => c.ContractId));
 
         var quotations = await _context.MaterialRequisitionQuotations
             .Where(x => x.VendorName == vendor.Name)
@@ -250,11 +257,7 @@ public class RelationshipService : IRelationshipService
                 foreach (var n in ntps)
                     AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
-                var kickoffs = await _context.Meetings
-                    .Where(x => x.MeetingType == "KickOff" && x.ContractId == t.Contract.ContractId)
-                    .ToListAsync();
-                foreach (var m in kickoffs)
-                    AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+                await AddKickoffsAsync(result, [t.Contract.ContractId]);
 
                 var pos = await _context.PurchaseOrders.Where(x => x.ContractId == t.Contract.ContractId).ToListAsync();
                 foreach (var p in pos)
@@ -310,11 +313,7 @@ public class RelationshipService : IRelationshipService
         foreach (var n in ntps)
             AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
-        var kickoffs = await _context.Meetings
-            .Where(x => x.MeetingType == "KickOff" && x.ContractId == contractId)
-            .ToListAsync();
-        foreach (var m in kickoffs)
-            AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+        await AddKickoffsAsync(result, [contractId]);
 
         var pos = await _context.PurchaseOrders.Where(x => x.ContractId == contractId).ToListAsync();
         foreach (var p in pos)

@@ -155,6 +155,7 @@ public sealed class TasksVdrHelpAccessShippedTests
         foreach (var model in ModelKeys())
         {
             if (model == "help.category") continue;   // reference data every reader lists
+            if (model is "tasks.meeting" or "tasks.attendee") { Assert.Contains("read", Access(model)["everyone"]!.AsArray().Select(x => x!.GetValue<string>())); continue; }   // meetings need no permission beyond signing in (SCRUM-1100): the old catalog rows had no row scope, so the models read for everyone, as before
             var rowAccess = Access(model)["rowAccess"] as JsonObject;
             Assert.True(rowAccess is not null, $"{model} has no row access.");
             Assert.Equal("none", rowAccess!["default"]?.GetValue<string>());   // a row no rule lets through is not read

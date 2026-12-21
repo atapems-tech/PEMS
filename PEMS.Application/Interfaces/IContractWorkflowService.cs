@@ -48,8 +48,8 @@ public interface IContractWorkflowService
         int contractId, string? reference, DateTime? effectiveStartDate, int? actorEmployeeId);
 
     // طبق §I قاعده‌ی ۱۰ (Phase 6.5): جلسه‌ی Kick-off نباید پیش از رسیدن قرارداد به وضعیت
-    // اجراپذیر برگزار شود - همان زیرساخت Meeting موجود، نه یک Entity تازه
-    Task<(bool Success, string? Error, int? MeetingId)> ScheduleKickoffMeetingAsync(
+    // اجراپذیر برگزار شود - همان زیرساخت جلسه (مدل tasks.meeting، اکشن contract-kickoff-schedule)، نه یک Entity تازه
+    Task<(bool Success, string? Error)> ScheduleKickoffMeetingAsync(
         int contractId, DateTime meetingDate, string? location, string? organizerName, string? agenda);
 
     // طبق گزارش سخت‌افزاری نهایی (Gap ۱): Effective → Completed، مسدود اگر بازرسی الزامی کامل نشده باشد

@@ -20,7 +20,7 @@ public sealed record MyWorkSummaryRow(int Id, int Total, int Personal, int Overd
 /// Was: SCRUM-730: the My Work approvals as rows: the same service, the same order (overdue first, then personal), the same record links as the former page, labels in the language of the user.
 /// Contract: The approvals waiting for the signed-in user as rows of a grid; the identity comes from the context (employee and roles of the request), never from an argument of the page.
 /// </summary>
-public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, IStringLocalizer<SharedResource> localizer)
+public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService notifications, IStringLocalizer<SharedResource> localizer, PEMS.Application.Definitions.IDefinitionStore? definitions = null)
 {
     public const int PageSize = 100;
     public const int MaxPages = 50;
@@ -30,12 +30,13 @@ public sealed class MyWorkFunctions(IMyWorkService myWork, INotificationService 
     {
         var fa = string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase);
         var rows = new List<MyWorkRow>();
+        var targets = definitions is null ? null : await PEMS.Application.Definitions.ModuleSettings.MapAsync(definitions, PEMS.Application.Definitions.ModuleSettings.LinkTargets);   // SCRUM-1250 (wave 2g): the record pages the modules declare
         for (var page = 1; page <= MaxPages; page++)
         {
             var result = await myWork.GetApprovalsAsync(employeeId ?? 0, roles ?? [], null, false, false, page, PageSize);
             foreach (var t in result.Page.Items)
                 rows.Add(new MyWorkRow(t.WorkflowInstanceStageId, t.Module, Module(t, fa, culture), Stage(t, fa, culture), t.IsPersonal, t.BusinessObjectId,
-                    t.RecordPath ?? WorkflowTaskLinks.TryGetPath(t.Module, t.BusinessObjectType, t.BusinessObjectId) ?? "", t.AssignedDate, t.DueDate, t.IsOverdue));   // SCRUM-1250 (T3)
+                    t.RecordPath ?? WorkflowTaskLinks.TryGetPath(t.BusinessObjectType, t.BusinessObjectId, targets) ?? "", t.AssignedDate, t.DueDate, t.IsOverdue));   // SCRUM-1250 (T3)
             if (result.Page.Items.Count == 0 || rows.Count >= result.Page.TotalCount) break;
         }
         return rows;

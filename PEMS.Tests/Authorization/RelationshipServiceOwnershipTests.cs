@@ -48,15 +48,16 @@ public class RelationshipServiceOwnershipTests
         var ntp = new ContractNTP { ContractId = contract.ContractId, NTPNumber = "NTP-100", Status = "Issued", IsActive = true };
         ctx.ContractNTPs.Add(ntp);
 
-        var kickoff = new Meeting { Title = "Kick-off Meeting", MeetingType = "KickOff", ContractId = contract.ContractId, IsActive = true };
-        ctx.Meetings.Add(kickoff);
 
         var po = new PurchaseOrder { PoNumber = "PO-100", ProjectId = project.ProjectId, VendorId = vendor.VendorId, ContractId = contract.ContractId, IsActive = true };
         ctx.PurchaseOrders.Add(po);
 
         await ctx.SaveChangesAsync();
 
-        var service = new RelationshipService(ctx);
+        // the kick-off meeting comes from the shipped source contract-kickoff-status (models tasks.meeting)
+        var defined = new FakeDefinedReads();
+        defined.Rows["contract-kickoff-status"] = [new Dictionary<string, object?> { ["id"] = 1, ["title"] = "Kick-off Meeting", ["status"] = "Scheduled" }];
+        var service = new RelationshipService(ctx, defined);
 
         return (ctx, service, package.ProcurementPackageId, tender.TenderId, vendor.VendorId, bid.BidId, contract.ContractId);
     }

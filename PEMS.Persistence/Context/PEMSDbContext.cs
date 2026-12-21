@@ -495,15 +495,8 @@ public class PEMSDbContext
 
     public DbSet<Tag> Tags { get; set; }
     public DbSet<LetterTag> LetterTags { get; set; }
-    public DbSet<TaskItem> TaskItems { get; set; }
 
-    // Task Manager (فضا، طرح وضعیت، Sprint، نظر، پیوند، ناظر) - روی همان TaskItem، نه موجودیت موازی
-    public DbSet<WorkSpace> WorkSpaces { get; set; }
-    public DbSet<WorkSpaceMember> WorkSpaceMembers { get; set; }
-    public DbSet<WorkItemWatcher> WorkItemWatchers { get; set; }
-
-    public DbSet<Meeting> Meetings { get; set; }
-    public DbSet<MeetingAttendee> MeetingAttendees { get; set; }
+    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity here)
 
     public DbSet<Letter> Letters { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }

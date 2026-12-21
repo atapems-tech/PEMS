@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class ModelAdoptionTests
 {
     private const string Minute = """
-        { "adopt": { "entity": "Meeting", "columns": { "title": "Title", "meeting-date": "MeetingDate" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
+        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName", "meeting-date": "StartDate" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
           "titleField": "title",
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
@@ -19,7 +19,7 @@ public sealed class ModelAdoptionTests
         """;
 
     private static EntityCatalog Catalog(bool catalogWrites = false)
-        => new EntityCatalog().Add<Meeting>("MeetingId", b => { b.Read("Desk.Meeting.Read").Readable("Title", "MeetingDate", "IsActive", "CreatedDate"); if (catalogWrites) b.Edit("Desk.Meeting.Edit").Writable("Title"); });
+        => new EntityCatalog().Add<Project>("ProjectId", b => { b.Read("Desk.Meeting.Read").Readable("ProjectName", "StartDate", "IsActive", "CreatedDate"); if (catalogWrites) b.Edit("Desk.Meeting.Edit").Writable("ProjectName"); });
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload, bool catalogWrites = false)
         => new ModelDefinitionKind(Catalog(catalogWrites)).Validate(payload, new DefinitionLimits());
@@ -29,13 +29,13 @@ public sealed class ModelAdoptionTests
     {
         Assert.Empty(Check(Minute));
         var adopt = ModelRecords.Parse("desk", "minute", Minute).Adopt!;
-        Assert.Equal(("Meeting", "MeetingDate", false), (adopt.Entity, adopt.Columns["meeting-date"], adopt.Write));
+        Assert.Equal(("Project", "StartDate", false), (adopt.Entity, adopt.Columns["meeting-date"], adopt.Write));
     }
 
     public static TheoryData<string, bool, string, string> BadAdoptions => new()
     {
-        { Minute.Replace("\"entity\": \"Meeting\"", "\"entity\": \"Gathering\"", StringComparison.Ordinal), false, "/adopt/entity", "unknown-entity" },
-        { Minute.Replace("\"title\": \"Title\"", "\"title\": \"Headline\"", StringComparison.Ordinal), false, "/adopt/columns/title", "unknown-property" },
+        { Minute.Replace("\"entity\": \"Project\"", "\"entity\": \"Gathering\"", StringComparison.Ordinal), false, "/adopt/entity", "unknown-entity" },
+        { Minute.Replace("\"title\": \"ProjectName\"", "\"title\": \"Headline\"", StringComparison.Ordinal), false, "/adopt/columns/title", "unknown-property" },
         { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"legacy\": { \"recordType\": \"desk-minute\" },", StringComparison.Ordinal), false, "/legacy", "not-applicable" },
         { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"indexes\": [ { \"fields\": [\"title\"] } ],", StringComparison.Ordinal), false, "/indexes", "not-applicable" },
         { Minute.Replace("\"write\": false", "\"write\": true", StringComparison.Ordinal), true, "/adopt/write", "not-allowed" },
@@ -61,12 +61,12 @@ public sealed class ModelAdoptionTests
     {
         var type = ModelRecords.Parse("adoptqa", "minute", Minute);
         Assert.Throws<ArgumentException>(() => RecordSql.Column(type, "title"));   // unresolved: fail closed
-        ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[Meetings]", new Dictionary<string, string>
+        ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[Projects]", new Dictionary<string, string>
         {
-            ["id"] = "[MeetingId]", ["title"] = "[Title]", ["meeting-date"] = "[MeetingDate]", ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
+            ["id"] = "[ProjectId]", ["title"] = "[ProjectName]", ["meeting-date"] = "[StartDate]", ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
         }));
-        Assert.Equal("[dbo].[Meetings]", RecordSql.Quoted(type.Key));
-        Assert.Equal(("[Title]", "[MeetingId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Sys(type, "isActive")));
+        Assert.Equal("[dbo].[Projects]", RecordSql.Quoted(type.Key));
+        Assert.Equal(("[ProjectName]", "[ProjectId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Sys(type, "isActive")));
         Assert.Throws<ArgumentException>(() => RecordSql.Sys(type, "createdBy"));   // not mapped
     }
 
@@ -79,9 +79,9 @@ public sealed class ModelAdoptionTests
 
     // SCRUM-1302 (A8): a reference on the entity's two columns, the key and the type
     private const string Note = """
-        { "adopt": { "entity": "TaskItem",
+        { "adopt": { "entity": "Notification",
                      "columns": { "title": "Title", "related": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.meeting": "Meeting", "desk.minute": "Minute" } } },
-                     "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
+                     "system": { "is-active": null, "created-at": "CreatedDate" } },
           "titleField": "title",
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
@@ -89,7 +89,7 @@ public sealed class ModelAdoptionTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> CheckNote(string payload)
-        => new ModelDefinitionKind(new EntityCatalog().Add<TaskItem>("TaskItemId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "IsActive", "CreatedDate")))
+        => new ModelDefinitionKind(new EntityCatalog().Add<Notification>("NotificationId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "CreatedDate")))
             .Validate(payload, new DefinitionLimits());
 
     [Fact]
@@ -128,9 +128,9 @@ public sealed class ModelAdoptionTests
     {
         var type = ModelRecords.Parse("adoptqa", "note", Note);
         var columns = new AdoptedReference("[RelatedId]", "[RelatedType]", type.Adopt!.References["related"].Types);
-        ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[TaskItems]", new Dictionary<string, string>
+        ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[Notifications]", new Dictionary<string, string>
         {
-            ["id"] = "[TaskItemId]", ["title"] = "[Title]", ["related"] = ModelAdoptions.ReadSql(columns, type.Field("related")!.Targets!), ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
+            ["id"] = "[NotificationId]", ["title"] = "[Title]", ["related"] = ModelAdoptions.ReadSql(columns, type.Field("related")!.Targets!), ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
         }) { References = new Dictionary<string, AdoptedReference> { ["related"] = columns } });
         Assert.Equal("(CASE [RelatedType] WHEN N'Meeting' THEN N'desk.meeting/' + CAST([RelatedId] AS nvarchar(20)) WHEN N'Minute' THEN N'desk.minute/' + CAST([RelatedId] AS nvarchar(20)) END)",
             RecordSql.Column(type, "related"));

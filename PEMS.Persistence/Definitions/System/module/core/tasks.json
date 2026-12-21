@@ -26,7 +26,9 @@
         "tasks.watcher",
         "tasks.sprint",
         "tasks.comment",
-        "tasks.link"
+        "tasks.link",
+        "tasks.meeting",
+        "tasks.attendee"
       ]
     },
     "menu": {
@@ -138,6 +140,70 @@
               "roles": [
                 "SystemAdmin"
               ]
+            }
+          ]
+        }
+      },
+      "task-defaults": {
+        "version": 1,
+        "title": {
+          "fa": "دسترسی پیش‌فرض وظایف",
+          "en": "Task default access"
+        },
+        "description": {
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول وظایف: ابزار عمومی کارتابل شخصی است و همه‌ی نقش‌های غیر مدیر سامانه می‌توانند وظیفه بسازند و ویرایش کنند. فقط برای نقشی که ردیفی ندارد افزوده می‌شود.",
+          "en": "The default rows of the module matrix of tasks: a general personal tool, so every role but the system administrator may create and edit tasks. Added only for a role that has no row."
+        },
+        "payload": {
+          "module": "Task",
+          "matrix": [
+            {
+              "role": "EngineeringManager",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "ContractManager",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Task",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Task",
+              "create": true,
+              "edit": true
             }
           ]
         }
@@ -567,10 +633,10 @@
                   "where": {
                     "work-space": {
                       "from": {
-                        "entity": "WorkSpace",
-                        "pick": "WorkSpaceId",
+                        "model": "tasks.work-space",
+                        "pick": "id",
                         "where": {
-                          "Key": "param:key"
+                          "key": "param:key"
                         }
                       }
                     },
@@ -578,12 +644,12 @@
                   }
                 },
                 {
-                  "entity": "WorkSpace",
+                  "model": "tasks.work-space",
                   "match": {
-                    "OwnerDepartmentId": "DepartmentId"
+                    "owner-department": "DepartmentId"
                   },
                   "where": {
-                    "Key": "param:key"
+                    "key": "param:key"
                   }
                 }
               ]
@@ -639,12 +705,12 @@
                   }
                 },
                 {
-                  "entity": "WorkSpace",
+                  "model": "tasks.work-space",
                   "match": {
-                    "OwnerDepartmentId": "DepartmentId"
+                    "owner-department": "DepartmentId"
                   },
                   "where": {
-                    "WorkSpaceId": "param:id"
+                    "id": "param:id"
                   }
                 }
               ]

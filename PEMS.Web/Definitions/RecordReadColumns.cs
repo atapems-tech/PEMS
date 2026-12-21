@@ -17,6 +17,8 @@ namespace PEMS.Web.Definitions;
 /// <c>"computed": [ { "name": "isOverdue", "expression": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']" } ]</c>: an expression over <c>row</c> (every column so far)
 /// and <c>user</c> (name, roles, employee, department, discipline, id); an expression that fails on a row leaves that cell empty. A column made here is not sorted or filtered by
 /// (<c>sortable</c> is refused: a record read has no database form of an expression).
+/// SCRUM-1250 (wave 2g): <c>"on"</c> totals the child rows whose <c>parent</c> field (a lookup, or a number field) holds the value of the row's field <c>on</c> (the id when it is "id"), so a count may follow a number
+/// that names a record by its id with the kind of record in <c>where</c>.
 /// <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000): the first rows under the fixed where and the default sort; the user's filters, sort and paging work within them.
 /// A field the reader may not read is read empty before any of this, so a template or an expression sees nothing of it.
 /// </summary>
@@ -122,7 +124,10 @@ public static class RecordReadColumns
         {
             var at = $"{what}: the count '{EntityJson.Str(c["name"])}'";
             if (!types.TryGetValue(EntityJson.Str(c["recordType"]) ?? "", out var child)) { yield return $"{at}: the record type '{EntityJson.Str(c["recordType"])}' does not exist."; continue; }
-            if (child.Field(EntityJson.Str(c["parent"])) is not { Type: "lookup" } lookup || c["on"] is null && lookup.Target != parent.Key) yield return $"{at}: '{EntityJson.Str(c["parent"])}' is not a lookup of {child.Key} to {parent.Key}.";
+            // SCRUM-1250 (wave 2g): with "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it, a lookup to this type
+            var parentField = child.Field(EntityJson.Str(c["parent"]));
+            if (!(parentField is { Type: "lookup" } lookup && (c["on"] is not null || lookup.Target == parent.Key) || c["on"] is not null && parentField is { Type: "number" }))
+                yield return $"{at}: '{EntityJson.Str(c["parent"])}' is not a lookup of {child.Key} to {parent.Key}.";
             var measure = EntityJson.Str(c["measure"]) ?? "count";
             if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure == "sum" && totalled.Type is not ("number" or "decimal")))
                 yield return $"{at}: '{field}' is not a {(measure == "sum" ? "number or decimal " : "")}field of {child.Key}.";

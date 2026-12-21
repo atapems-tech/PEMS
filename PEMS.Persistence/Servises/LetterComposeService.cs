@@ -14,20 +14,21 @@ namespace PEMS.Persistence.Services;
 public class LetterComposeService : ILetterComposeService
 {
     private static readonly string[] EditableStatuses = { "Draft", "ReturnedForRevision" };
-    private static readonly string[] DoneTaskStatuses = { "Done", "Completed", "Closed", "Cancelled" };
     private const string DirectoryCacheKey = "letter:employee-directory";
 
     private readonly PEMSDbContext _context;
     private readonly IRichTextSanitizerService _sanitizer;
     private readonly ILetterNumberingService _numbering;
     private readonly ICacheService _cache;
+    private readonly IDefinedCounts? _counts;
 
-    public LetterComposeService(PEMSDbContext context, IRichTextSanitizerService sanitizer, ILetterNumberingService numbering, ICacheService cache)
+    public LetterComposeService(PEMSDbContext context, IRichTextSanitizerService sanitizer, ILetterNumberingService numbering, ICacheService cache, IDefinedCounts? counts = null)
     {
         _context = context;
         _sanitizer = sanitizer;
         _numbering = numbering;
         _cache = cache;
+        _counts = counts;
     }
 
     // ------------------------------------------------------------------ helpers
@@ -69,14 +70,13 @@ public class LetterComposeService : ILetterComposeService
                 .Where(r => r.ReferredToEmployeeId != null && activeIds.Contains(r.ReferredToEmployeeId.Value)
                     && r.Status != "Completed" && r.DueDate != null && r.DueDate < now)
                 .GroupBy(r => r.ReferredToEmployeeId!.Value).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync();
-            var overdueTasks = await _context.TaskItems.AsNoTracking()
-                .Where(t => t.AssignedToEmployeeId != null && activeIds.Contains(t.AssignedToEmployeeId.Value)
-                    && t.DueDate != null && t.DueDate < now && t.CompletedDate == null && !DoneTaskStatuses.Contains(t.Status))
-                .GroupBy(t => t.AssignedToEmployeeId!.Value).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync();
+            // the overdue work of each recipient is the count the source "task-overdue-count" ships (every row of the employee, as the former direct read counted)
+            var overdueTasks = new List<(int Id, int Count)>();
+            if (_counts is not null) foreach (var id in activeIds) overdueTasks.Add((id, await _counts.CountFilteredAsync("task-overdue-count", new { employee = id })));
 
             foreach (var id in activeIds)
             {
-                var n = (overdueReferrals.FirstOrDefault(x => x.Id == id)?.Count ?? 0) + (overdueTasks.FirstOrDefault(x => x.Id == id)?.Count ?? 0);
+                var n = (overdueReferrals.FirstOrDefault(x => x.Id == id)?.Count ?? 0) + (overdueTasks.FirstOrDefault(x => x.Id == id).Count);
                 if (n > 0) check.Warnings.Add(new("RecipientPendingWork", "recipients", $"{FullName(check.Employees[id])}: {n}"));
             }
         }

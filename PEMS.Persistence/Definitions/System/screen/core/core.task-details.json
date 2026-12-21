@@ -1789,12 +1789,12 @@
                   }
                 },
                 {
-                  "entity": "WorkSpace",
+                  "model": "tasks.work-space",
                   "match": {
-                    "OwnerDepartmentId": "DepartmentId"
+                    "owner-department": "DepartmentId"
                   },
                   "where": {
-                    "WorkSpaceId": "param:id"
+                    "id": "param:id"
                   }
                 }
               ]

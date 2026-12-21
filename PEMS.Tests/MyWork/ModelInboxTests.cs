@@ -135,5 +135,5 @@ public sealed class ModelInboxTests
     [InlineData("desk", "desk.request", 7, "/desk/request/7")]
     [InlineData("services", "services.taxi-request", 12, "/services/taxi-request/12")]
     public void Links_MapModelKeys(string module, string type, int id, string expected)
-        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(module, type, id));
+        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, null));
 }

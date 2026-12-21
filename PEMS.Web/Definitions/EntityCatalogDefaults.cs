@@ -273,35 +273,8 @@ internal static class EntityCatalogDefaults
         // SCRUM-1250 (E1 of the MOC pilot): the management-of-change table, so the model moc.change can adopt it with write (ModelAdoption: one writer per table, so the catalog writes nothing
         // here: no writable property and no create, edit or delete permission); the entity providers read it for the system administrator only
         .Add<MOC>("MOCId", e => e.Roles(AdminRoles, null))
-        // SCRUM-1250 (wave 2, Tasks): the tables the task space models adopt (tasks.member, tasks.status, tasks.transition, tasks.type, tasks.watcher): the models carry the access;
-        // the entity providers read them for the system administrator only
-        .Add<WorkSpaceMember>("WorkSpaceMemberId", e => e.Roles(AdminRoles, null))
-        .Add<WorkItemWatcher>("WorkItemWatcherId", e => e.Roles(AdminRoles, null))
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
         .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
-        // Robust DEC B1, meetings (SCRUM-1100): the meeting operations had no permission beyond signing in; lists, create and edit are the generic entity grid and actions, the action items stay operations (they notify the assignee)
-        .Add<Meeting>("MeetingId", e => e.Readable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status", "IsActive", "CreatedDate")
-            .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))
-        .Add<MeetingAttendee>("MeetingAttendeeId", e => e.Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
-            .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
-        // B5 PPL (SCRUM-1113): the task manager space, read only, for the tm row scope (a task of an inactive space is no member task); Task.View is the permission the tm reads check.
-        // It stays above TaskItem: the catalog checks the path "WorkSpace.IsActive" of the TaskItem scope against the entities registered before it
-        .Add<WorkSpace>("WorkSpaceId", e => e.Read("Task.View").Readable("IsActive"))
-        // Counted by the meeting list (its action items). B5 PPL (SCRUM-1113): the rows of TaskAccess.Visible, with Task.View: a task of a space the user is a member of (an active membership
-        // of an active space, or an active space of the user's department, both only while the user's employee is active), or one the user is assigned, reports, assigned or watches;
-        // SystemAdmin gets no task by its role. A meeting action item (RelatedType "Meeting", no space) stays visible to every signed-in user, so the meeting list counts do not drop
-        // (meetings need no permission beyond signing in, SCRUM-1100); those rows carry no space. A later definition that reads more TaskItem fields must narrow that rule first
-        .Add<TaskItem>("TaskItemId", e => e.Rows(s => s
-                .All(g => g.Permission("Task.View").Any(a => a
-                    .All(m => m.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary<string, object[]> { ["IsActive"] = [true] }, activeEmployee: true)
-                        .Where("""{ "WorkSpace.IsActive": true }"""))
-                    .Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", where: new Dictionary<string, object[]> { ["IsActive"] = [true] }, userAttribute: "DepartmentId", activeEmployee: true)
-                    .Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId)
-                    .Owner("ReporterEmployeeId", EntityUserKey.EmployeeId)
-                    .Owner("AssignedByApplicationUserId", EntityUserKey.UserId)
-                    .Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId")))
-                .All(g => g.Where("""{ "RelatedType": "Meeting" }""").Empty("WorkSpaceId")))
-            .Readable("RelatedType", "RelatedId", "WorkSpaceId"))
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
         // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
         .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")

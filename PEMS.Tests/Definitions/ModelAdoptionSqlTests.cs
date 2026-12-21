@@ -16,7 +16,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class ModelAdoptionSqlTests
 {
     private const string Minute = """
-        { "adopt": { "entity": "Meeting", "columns": { "title": "Title" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
+        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
           "fields": [ { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } } ] }
         """;
 
@@ -24,31 +24,31 @@ public sealed class ModelAdoptionSqlTests
     public async Task The_record_sql_reads_the_dbo_rows()
     {
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<Meeting>("MeetingId", b => b.Read("Desk.Meeting.Read").Readable("Title", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Meeting.Read").Readable("ProjectName", "IsActive", "CreatedDate"));
         var type = ModelRecords.Parse("adoptsql", "minute", Minute);
         Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
-        var meeting = new Meeting { Title = "QA adopted " + Guid.NewGuid().ToString("N")[..8] };
-        db.Meetings.Add(meeting);
+        var meeting = new Project { ProjectCode = "QA" + Guid.NewGuid().ToString("N")[..8], ProjectName = "QA adopted " + Guid.NewGuid().ToString("N")[..8] };
+        db.Projects.Add(meeting);
         await db.SaveChangesAsync();
         try
         {
             await db.Database.OpenConnectionAsync();
             await using var command = db.Database.GetDbConnection().CreateCommand();
-            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {meeting.MeetingId.ToString(CultureInfo.InvariantCulture)};";
-            Assert.Equal(meeting.Title, (string?)await command.ExecuteScalarAsync());
+            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {meeting.ProjectId.ToString(CultureInfo.InvariantCulture)};";
+            Assert.Equal(meeting.ProjectName, (string?)await command.ExecuteScalarAsync());
         }
         finally
         {
-            db.Meetings.Remove(meeting);
+            db.Projects.Remove(meeting);
             await db.SaveChangesAsync();
         }
     }
 
     // SCRUM-1302 (A8): a reference on the task's two columns (RelatedId, RelatedType) reads as target/id
     private const string Note = """
-        { "adopt": { "entity": "TaskItem",
+        { "adopt": { "entity": "Notification",
                      "columns": { "title": "Title", "related": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.meeting": "Meeting", "desk.minute": "Minute" } } },
-                     "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
+                     "system": { "is-active": null, "created-at": "CreatedDate" } },
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
             { "slug": "related", "type": "reference", "targets": [ "desk.meeting", "desk.minute" ], "title": { "fa": "مرتبط", "en": "Related" } } ] }
@@ -58,13 +58,13 @@ public sealed class ModelAdoptionSqlTests
     public async Task A_reference_on_two_columns_reads_as_target_and_id()
     {
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<TaskItem>("TaskItemId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "IsActive", "CreatedDate"));
+        var catalog = new EntityCatalog().Add<Notification>("NotificationId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "CreatedDate"));
         var type = ModelRecords.Parse("adoptsql", "note", Note);
         Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
         var mark = "QA adopted " + Guid.NewGuid().ToString("N")[..8];
-        var minute = new TaskItem { Title = mark, RelatedType = "Minute", RelatedId = 5 };
-        var other = new TaskItem { Title = mark, RelatedType = "Other", RelatedId = 6 };
-        db.TaskItems.AddRange(minute, other);
+        var minute = new Notification { UserId = 1, Title = mark, RelatedType = "Minute", RelatedId = 5 };
+        var other = new Notification { UserId = 1, Title = mark, RelatedType = "Other", RelatedId = 6 };
+        db.Notifications.AddRange(minute, other);
         await db.SaveChangesAsync();
         try
         {
@@ -75,12 +75,12 @@ public sealed class ModelAdoptionSqlTests
                 command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
                 return await command.ExecuteScalarAsync();
             }
-            Assert.Equal("desk.minute/5", await Related(minute.TaskItemId));
-            Assert.Equal(DBNull.Value, await Related(other.TaskItemId));   // a type value no target names reads empty
+            Assert.Equal("desk.minute/5", await Related(minute.NotificationId));
+            Assert.Equal(DBNull.Value, await Related(other.NotificationId));   // a type value no target names reads empty
         }
         finally
         {
-            db.TaskItems.RemoveRange(minute, other);
+            db.Notifications.RemoveRange(minute, other);
             await db.SaveChangesAsync();
         }
     }

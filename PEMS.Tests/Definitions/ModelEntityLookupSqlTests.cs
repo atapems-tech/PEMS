@@ -23,22 +23,22 @@ public sealed class ModelEntityLookupSqlTests
     {
         await using var services = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
-            .AddSingleton(new EntityCatalog().Add<Meeting>("MeetingId", b => b.Read("Desk.Meeting.Read").Readable("Title", "IsActive")))
+            .AddSingleton(new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Meeting.Read").Readable("ProjectName", "IsActive")))
             .AddSingleton<IDefinitionAccess>(new AllowAll())
             .BuildServiceProvider();
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var meeting = new Meeting { Title = "QA meeting " + Guid.NewGuid().ToString("N")[..8] };
-        db.Meetings.Add(meeting);
+        var meeting = new Project { ProjectCode = "QA" + Guid.NewGuid().ToString("N")[..8], ProjectName = "QA meeting " + Guid.NewGuid().ToString("N")[..8] };
+        db.Projects.Add(meeting);
         await db.SaveChangesAsync();
         try
         {
-            var labels = await RecordEntityLookups.LabelsAsync(scope.ServiceProvider, "Meeting", "Title", [meeting.MeetingId], ["Desk.Reader"], CancellationToken.None);
-            Assert.Equal(meeting.Title, labels![meeting.MeetingId]);
+            var labels = await RecordEntityLookups.LabelsAsync(scope.ServiceProvider, "Project", "ProjectName", [meeting.ProjectId], ["Desk.Reader"], CancellationToken.None);
+            Assert.Equal(meeting.ProjectName, labels![meeting.ProjectId]);
         }
         finally
         {
-            db.Meetings.Remove(meeting);
+            db.Projects.Remove(meeting);
             await db.SaveChangesAsync();
         }
     }

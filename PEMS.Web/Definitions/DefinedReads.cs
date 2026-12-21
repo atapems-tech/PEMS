@@ -23,7 +23,7 @@ public interface IDefinedReads
     Task<string?> RunAsync(string key, object values, CancellationToken ct = default);
 }
 
-public sealed class DefinedReads(DataSourceExecutor sources, ActionExecutor actions, ICurrentUserService user) : IDefinedReads
+public sealed class DefinedReads(DataSourceExecutor sources, ActionExecutor actions, ICurrentUserService user) : IDefinedReads, PEMS.Application.Interfaces.IDefinedCounts
 {
     public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(string key, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default)
     {
@@ -53,6 +53,9 @@ public sealed class DefinedReads(DataSourceExecutor sources, ActionExecutor acti
 
     public async Task<int> CountAsync(string key, CancellationToken ct = default)
         => Convert.ToInt32((await RowsAsync(key, null, 1, ct)).FirstOrDefault()?.GetValueOrDefault("count") ?? 0, CultureInfo.InvariantCulture);
+
+    public async Task<int> CountFilteredAsync(string key, object? filters, CancellationToken ct = default)
+        => Convert.ToInt32((await RowsAsync(key, Pairs(filters, "f."), 1, ct)).FirstOrDefault()?.GetValueOrDefault("count") ?? 0, CultureInfo.InvariantCulture);
 
     public async Task<string?> RunAsync(string key, object values, CancellationToken ct = default)
     {

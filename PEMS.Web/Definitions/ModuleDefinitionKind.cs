@@ -35,7 +35,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.Add(new("/settings", "wrong-type", "Def_Err_Type", "settings is an object of groups (context, topbarLinks).")); return; }
-        KindChecks.UnknownProperties(groups, "/settings", new HashSet<string>(StringComparer.Ordinal) { ModuleSettings.Context, ModuleSettings.TopbarLinks }, errors);
+        KindChecks.UnknownProperties(groups, "/settings", new HashSet<string>(StringComparer.Ordinal) { ModuleSettings.Context, ModuleSettings.TopbarLinks, ModuleSettings.LinkTargets }, errors);
         static bool Address(JsonNode? n) => KindChecks.Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
         static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(KindChecks.Str(o["fa"])) && !string.IsNullOrWhiteSpace(KindChecks.Str(o["en"])) && o.Count == 2;
         static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
@@ -60,6 +60,15 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                         foreach (var (name, value) in map) if (!Label(value)) errors.Add(new($"{at}/texts/{name}", "wrong-type", "Def_Err_Type", "A text is { fa, en }, both filled."));
                     }
                 }
+            }
+        }
+        if (groups[ModuleSettings.LinkTargets] is { } targets)
+        {
+            if (targets is not JsonObject map || map.Count > 200) errors.Add(new("/settings/linkTargets", "wrong-type", "Def_Err_Type", "linkTargets maps a business object type to the address of its record page."));
+            else foreach (var (name, value) in map)
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z][A-Za-z0-9]{0,63}$")) errors.Add(new($"/settings/linkTargets/{name}", "invalid-name", "Def_Err_Key", "A business object type is a plain name."));
+                if (!Address(value) || (KindChecks.Str(value) ?? "").Split("{id}").Length != 2) errors.Add(new($"/settings/linkTargets/{name}", "wrong-type", "Def_Err_Type", "An address is local, starts with a slash and holds {id} once."));
             }
         }
         if (groups[ModuleSettings.TopbarLinks] is { } links)

@@ -87,13 +87,13 @@ public static class LetterTestWorld
         ExternalReceiver = type == "Outgoing" ? "ACME Ltd" : null
     };
 
-    public static (LetterComposeService Compose, LetterService Letters, PEMSDbContext Ctx, LetterTestNotifications Notes) Services(string name)
+    public static (LetterComposeService Compose, LetterService Letters, PEMSDbContext Ctx, LetterTestNotifications Notes) Services(string name, PEMS.Application.Interfaces.IDefinedCounts? counts = null)
     {
         var ctx = NewContext(name);
         var notes = new LetterTestNotifications();
         var sanitizer = new RichTextSanitizerService();
         var numbering = new LetterNumberingService(ctx);
-        return (new LetterComposeService(ctx, sanitizer, numbering, new NoCache()),
+        return (new LetterComposeService(ctx, sanitizer, numbering, new NoCache(), counts),
             new LetterService(ctx, sanitizer, knowledgeBaseService: null!, notes), ctx, notes);
     }
 }
