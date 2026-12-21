@@ -13,11 +13,13 @@ public class EngineeringCopilotService : IEngineeringCopilotService
     private readonly IOllamaService _ollamaService;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
     private readonly IRelationshipService _relationshipService;
+    private readonly IRecordRows _rows;
 
     public EngineeringCopilotService(
         PEMSDbContext context, IOllamaService ollamaService,
-        IKnowledgeBaseService knowledgeBaseService, IRelationshipService relationshipService)
+        IKnowledgeBaseService knowledgeBaseService, IRelationshipService relationshipService, IRecordRows rows)
     {
+        _rows = rows;
         _context = context;
         _ollamaService = ollamaService;
         _knowledgeBaseService = knowledgeBaseService;
@@ -139,11 +141,14 @@ public class EngineeringCopilotService : IEngineeringCopilotService
         var delayedVdrIds = delayedDocs.Where(x => x.DocumentKind == "Vendor").Select(x => x.DocumentId).ToList();
         if (delayedVdrIds.Count > 0)
         {
-            var vdrWithVendor = await _context.VDRItems
-                .Include(x => x.Vendor)
-                .Where(x => delayedVdrIds.Contains(x.DocumentId))
-                .Select(x => new { x.DocumentId, VendorName = x.Vendor != null ? x.Vendor.Name : "نامشخص" })
-                .ToListAsync();
+            var vdrRows = await _rows.RowsByAsync("vdr.item", ["vendor"], "id", delayedVdrIds);
+            var vendorIds = vdrRows.Select(r => r["vendor"] is null ? (int?)null : Convert.ToInt32(r["vendor"], System.Globalization.CultureInfo.InvariantCulture)).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
+            var vendorNames = await _context.Vendors.AsNoTracking().Where(v => vendorIds.Contains(v.VendorId)).ToDictionaryAsync(v => v.VendorId, v => v.Name);
+            var vdrWithVendor = vdrRows.Select(r => new
+            {
+                DocumentId = Convert.ToInt32(r["id"], System.Globalization.CultureInfo.InvariantCulture),
+                VendorName = r["vendor"] is not null && vendorNames.TryGetValue(Convert.ToInt32(r["vendor"], System.Globalization.CultureInfo.InvariantCulture), out var name) ? name : "نامشخص"
+            }).ToList();
 
             var delayById = delayedDocs.ToDictionary(x => x.DocumentId, x => x.DelayDays!.Value);
 

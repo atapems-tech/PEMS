@@ -48,8 +48,6 @@ public class PurchaseOrder : BaseEntity
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<VDRItem> VDRItems { get; set; } = new List<VDRItem>();
-
     // ---- SCRUM-470: lines and approval by the PO authority table
     public ICollection<PurchaseOrderLine> Lines { get; set; } = new List<PurchaseOrderLine>();
 

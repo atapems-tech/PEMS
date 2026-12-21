@@ -28,7 +28,8 @@
           "hold-by": "HoldByEmployeeId",
           "release-date": "ReleaseDate",
           "release-by": "ReleaseByEmployeeId",
-          "release-reason": "ReleaseReason"
+          "release-reason": "ReleaseReason",
+          "responsible-discipline": "ResponsibleDisciplineId"
         },
         "system": {
           "is-active": null,
@@ -99,6 +100,17 @@
           "en": "Release reason"
         },
         "maxLength": 1000
+      },
+      {
+        "slug": "responsible-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین مسئول",
+          "en": "Responsible discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
       }
     ],
     "access": {

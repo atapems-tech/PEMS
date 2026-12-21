@@ -72,7 +72,6 @@ public class PEMSDbContext
 
     public DbSet<AIDocumentClassification> AIDocumentClassifications { get; set; }
     public DbSet<DocumentTagLink> DocumentTagLinks { get; set; }
-    public DbSet<DocumentComment> DocumentComments { get; set; }
 
     public DbSet<Document> Documents { get; set; }
     public DbSet<ContractDocument> ContractDocuments { get; set; }
@@ -279,7 +278,6 @@ public class PEMSDbContext
 
     public DbSet<Transmittal> Transmittals { get; set; }
     public DbSet<TransmittalRecipient> TransmittalRecipients { get; set; }
-    public DbSet<DocumentHold> DocumentHolds { get; set; }
     public DbSet<TransmittalItem> TransmittalItems { get; set; }
 
     public DbSet<MaterialRequisition> MaterialRequisitions { get; set; }
@@ -299,8 +297,6 @@ public class PEMSDbContext
     public DbSet<Vendor> Vendors { get; set; }
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
-    public DbSet<VDRItem> VDRItems { get; set; }
-    public DbSet<VDRSubmission> VDRSubmissions { get; set; }
     public DbSet<MDRImportBatch> MDRImportBatches { get; set; }
     public DbSet<MDRImportRow> MDRImportRows { get; set; }
     public DbSet<ManufacturerDataBook> ManufacturerDataBooks { get; set; }
@@ -961,42 +957,6 @@ public class PEMSDbContext
         // پیکربندی Document, EngineeringDocument, VDRItem, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
 
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.VDRItem)
-            .WithMany(x => x.Submissions)
-            .HasForeignKey(x => x.VDRItemId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.Attachment)
-            .WithMany()
-            .HasForeignKey(x => x.AttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.CommentSheetAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.CommentSheetAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.ReplySheetAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.ReplySheetAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // طبق درخواست: شماره رویژن تکراری برای یک قلم VDR هرگز نباید ثبت شود - حتی در
-        // شرایط مسابقه یا وارد کردن دوباره‌ی همان فایل اکسل
-        modelBuilder.Entity<VDRSubmission>()
-            .HasIndex(x => new { x.VDRItemId, x.RevisionNo })
-            .IsUnique();
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.ClientTransmittal)
-            .WithMany()
-            .HasForeignKey(x => x.ClientTransmittalId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         modelBuilder.Entity<MDRImportBatch>()
             .HasOne(x => x.Project)
             .WithMany()
@@ -1173,31 +1133,6 @@ public class PEMSDbContext
             .HasOne(x => x.SupersedesTransmittal)
             .WithMany()
             .HasForeignKey(x => x.SupersedesTransmittalId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // طبق بخش M ممیزی (Hold Model)
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.Document)
-            .WithMany(x => x.Holds)
-            .HasForeignKey(x => x.DocumentId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.HoldByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.HoldByEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.ReleaseByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.ReleaseByEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.ResponsibleDiscipline)
-            .WithMany()
-            .HasForeignKey(x => x.ResponsibleDisciplineId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Vendor.RiskScore precision -> منتقل شد به VendorConfiguration.cs

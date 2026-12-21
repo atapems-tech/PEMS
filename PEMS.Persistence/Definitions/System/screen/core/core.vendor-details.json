@@ -572,22 +572,25 @@
               },
               {
                 "name": "vdrItems",
-                "entity": "VDRItem",
-                "foreignKey": "VendorId"
+                "model": "vdr.item",
+                "foreignKey": "vendor"
               },
               {
                 "name": "overdueVdrItems",
-                "entity": "VDRItem",
-                "foreignKey": "VendorId",
+                "model": "vdr.item",
+                "foreignKey": "vendor",
                 "where": {
-                  "WorkflowStatus": {
+                  "workflow-status": {
                     "ne": "Closed"
                   },
-                  "PlannedFirstIssueDate": {
+                  "planned-first-issue-date": {
                     "lt": "$now"
                   },
-                  "Submissions": {
-                    "none": true
+                  "notExists": {
+                    "model": "vdr.submission",
+                    "match": {
+                      "vdr-item": "id"
+                    }
                   }
                 }
               }

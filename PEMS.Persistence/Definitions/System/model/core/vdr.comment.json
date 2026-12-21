@@ -45,7 +45,8 @@
           "page-number": "PageNumber",
           "pin-x": "PinX",
           "pin-y": "PinY",
-          "marks-revision-required": "MarksRevisionRequired"
+          "marks-revision-required": "MarksRevisionRequired",
+          "triggered-revision": "TriggeredRevisionId"
         },
         "system": {
           "is-active": null,
@@ -265,6 +266,17 @@
           "fa": "نیازمند رویژن",
           "en": "Marks a revision as required"
         }
+      },
+      {
+        "slug": "triggered-revision",
+        "type": "lookup",
+        "title": {
+          "fa": "رویژن ایجادشده",
+          "en": "Revision it triggered"
+        },
+        "target": "entity:DocumentRevision",
+        "targetLabel": "RevisionNo",
+        "labelWith": "model"
       }
     ],
     "access": {

@@ -49,7 +49,6 @@ public class CommandPaletteAccessTests
         ["Project"] = "any user",
         ["SparePart"] = "any user",
         ["TechnicalQuery"] = "any user",
-        ["VDRItem"] = "any user",
         ["Vendor"] = "Vendors/View",
         ["WorkOrder"] = "WorkOrder/View",
     };

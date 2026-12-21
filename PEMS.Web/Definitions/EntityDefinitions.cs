@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
@@ -1059,6 +1059,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var related = catalog.Get(EntityJson.Str(c["entity"]));
                 var fk = EntityJson.Str(c["foreignKey"]);
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(c["name"]))) errors.Add(new($"/counts/{i}/name", "required", "Def_Err_Required", "A count needs a name (the column key)."));
+                // SCRUM-1250 (wave 2g): "model": the count is over the rows of a model (its field "foreignKey", a record where), not of an entity; the read permission of this source is its access
+                if (c["model"] is { } modelNode)
+                {
+                    if (c["entity"] is not null || !RecordSql.IsModelKey(EntityJson.Str(modelNode) ?? "", out _, out _)) errors.Add(new($"/counts/{i}/model", "wrong-type", "Def_Err_Type", "A count names an entity or a model (module.model), not both."));
+                    if (fk is null || !RecordSql.IsName(fk)) errors.Add(new($"/counts/{i}/foreignKey", "invalid-name", "Def_Err_Key", "foreignKey is the name of a field of the model."));
+                    if (c["where"] is not null && !RecordFilter.IsWhere(c["where"])) errors.Add(new($"/counts/{i}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+                    continue;
+                }
                 if (related is null) { errors.Add(new($"/counts/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The related entity is not registered.")); continue; }
                 if (fk is null || !related.Readable.Contains(fk)) errors.Add(new($"/counts/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {related.Name}."));
                 if (c["parentKey"] is JsonNode pk && (EntityJson.Str(pk) is not { } pkName || !EntityJson.Names(parameters["fields"]).Contains(pkName, StringComparer.Ordinal)))
@@ -1148,6 +1156,15 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
             foreach (var c in counts.OfType<JsonObject>())
             {
+                if (EntityJson.Str(c["model"]) is { } countModel)
+                {
+                    // SCRUM-1250 (wave 2g): a count over the rows of a model, one grouped query for this page; the read permission of this source is its access (the rows are not scoped again)
+                    var modelKey = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);
+                    var ids = items.Select(r => int.TryParse(EntityJson.Show(r[modelKey]), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : (int?)null).Where(v => v.HasValue).Select(v => v!.Value).ToList();
+                    var perKey = await scope.ServiceProvider.GetRequiredService<PEMS.Application.Interfaces.IRecordRows>().CountByAsync(countModel, EntityJson.Str(c["foreignKey"])!, ids, c["where"] as JsonObject, ct);
+                    foreach (var row in items) row[EntityJson.Str(c["name"])!] = int.TryParse(EntityJson.Show(row[modelKey]), NumberStyles.None, CultureInfo.InvariantCulture, out var rowId) ? perKey.GetValueOrDefault(rowId) : null;
+                    continue;
+                }
                 var related = catalog.Get(EntityJson.Str(c["entity"]))!;
                 var relatedReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, related, request.Roles, ct);   // SCRUM-1171: the count reads its foreign key and where under the related entity's rights
                 var countWhere = c["where"] as JsonObject;

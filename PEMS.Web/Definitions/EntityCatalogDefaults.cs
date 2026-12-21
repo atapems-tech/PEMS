@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 
@@ -404,18 +404,9 @@ internal static class EntityCatalogDefaults
         .Add<DocumentRevision>("RevisionId", e => e.Read("EngineeringDocuments.View")
             .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
             .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
-        .Add<VDRItem>("DocumentId", e => e.Read("VDR.View")
-            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate", "PlannedFirstIssueDate")
-            // SCRUM-1051 (B10, B11 agrees): the VDR item and overdue counts of the vendor list and details, shown to Vendors.View users before (parity)
-            .ReadFields("Vendors.View", "VendorId", "WorkflowStatus", "PlannedFirstIssueDate"))
-        .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View")
-            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate")
-            .ReadFields("Vendors.View", "VDRItemId"))   // SCRUM-1051 (B10, B11 agrees): "never submitted" of the vendor's overdue VDR count
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
-        .Add<DocumentComment>("DocumentCommentId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d): the model vdr.comment adopts this table (comments and pins of a document)
-        .Add<DocumentHold>("DocumentHoldId", e => e.Roles(AdminRoles, null))   // SCRUM-1250 (wave 2d): the model vdr.hold adopts this table (one row per hold cycle)
         // Robust DEC B11 table (SCRUM-1132): the review batch of a table extraction and its rows, read only with TableExtraction.View as TablePage.BatchHead/BatchRows checked;
         // confirming, rejecting and linking a row stay on their operations (service rules)
         .Add<TableExtractionBatch>("TableExtractionBatchId", e => e.Read("TableExtraction.View")
@@ -563,7 +554,5 @@ internal static class EntityCatalogDefaults
         .Add<PartCatalogueSectionCommodityGroup>("SectionCommodityGroupId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
             .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
         .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"))
-        // SCRUM-1250 (wave 2d): the holds of a document, read only, for the reason of the open hold in the head of a vendor document
-        .Add<DocumentHold>("DocumentHoldId", e => e.Read("VDR.View").Readable("DocumentId", "Reason", "HoldDate", "ReleaseDate"));
+            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"));
 }

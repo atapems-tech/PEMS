@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
@@ -96,6 +96,8 @@ public sealed class Wave2gGenericPartsTests
     [InlineData("""{ "documentTargets": { "VDRItem": { "address": "/VDR/Details/{id}" } } }""", true)]
     [InlineData("""{ "documentTargets": { "X": [ { "model": "vdr.item", "id": "A", "when": "B" }, { "address": "/a/{id}" } ] } }""", true)]
     [InlineData("""{ "documentTargets": { "X": { "address": "/a/{id}", "model": "vdr.item" } } }""", false)]
+    [InlineData("""{ "documentTargets": { "kind:Vendor": { "address": "/VDR/Details/{id}" } } }""", true)]
+    [InlineData("""{ "documentTargets": { "kind:": { "address": "/VDR/Details/{id}" } } }""", false)]
     [InlineData("""{ "documentTargets": { "X": { "address": "//evil/{id}" } } }""", false)]
     [InlineData("""{ "documentTargets": { "X": { "address": "/a" } } }""", false)]
     [InlineData("""{ "documentTargets": { "X": { "model": "vdr" } } }""", false)]

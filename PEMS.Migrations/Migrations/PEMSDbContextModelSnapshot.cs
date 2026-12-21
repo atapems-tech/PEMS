@@ -3281,158 +3281,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("DocumentAttachments");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentComment", b =>
-                {
-                    b.Property<int>("DocumentCommentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentCommentId"));
-
-                    b.Property<string>("ActionStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("AttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Category")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ClosedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ClosedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CommentNo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CommentText")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DocumentId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DueDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("MarksRevisionRequired")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("PageNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ParentCommentId")
-                        .HasColumnType("int");
-
-                    b.Property<double?>("PinX")
-                        .HasColumnType("float");
-
-                    b.Property<double?>("PinY")
-                        .HasColumnType("float");
-
-                    b.Property<string>("RaisedByName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("RaisedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Reference")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ReplyAttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RequiredAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ResponseDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ResponseText")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Severity")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Sheet")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("TriggeredRevisionId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("VDRSubmissionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Zone")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("DocumentCommentId");
-
-                    b.HasIndex("AttachmentId");
-
-                    b.HasIndex("DocumentId");
-
-                    b.HasIndex("ParentCommentId");
-
-                    b.HasIndex("ReplyAttachmentId");
-
-                    b.HasIndex("TriggeredRevisionId");
-
-                    b.HasIndex("VDRSubmissionId");
-
-                    b.ToTable("DocumentComments");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentHold", b =>
-                {
-                    b.Property<int>("DocumentHoldId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentHoldId"));
-
-                    b.Property<int>("DocumentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("HoldByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("HoldDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ReleaseByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ReleaseDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ReleaseReason")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ResponsibleDisciplineId")
-                        .HasColumnType("int");
-
-                    b.HasKey("DocumentHoldId");
-
-                    b.HasIndex("DocumentId");
-
-                    b.HasIndex("HoldByEmployeeId");
-
-                    b.HasIndex("ReleaseByEmployeeId");
-
-                    b.HasIndex("ResponsibleDisciplineId");
-
-                    b.ToTable("DocumentHolds");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
                 {
                     b.Property<int>("DocumentIdcReferralId")
@@ -18243,84 +18091,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("UserDashboardWidgets");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRSubmission", b =>
-                {
-                    b.Property<int>("VDRSubmissionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VDRSubmissionId"));
-
-                    b.Property<int?>("AttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ClientCommentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ClientCommentSheetNo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ClientTransmittalId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ClientTransmittalNo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("CommentSheetAttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FtpRemotePath")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("FtpUploadedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PurposeOfIssueCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ReplySheetAttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ReplySheetDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ReplySheetNo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ReviewCategory")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RevisionNo")
-                        .HasColumnType("int");
-
-                    b.Property<int>("VDRItemId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("VendorActualIssuedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("VendorTransmittalNo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("VDRSubmissionId");
-
-                    b.HasIndex("AttachmentId");
-
-                    b.HasIndex("ClientTransmittalId");
-
-                    b.HasIndex("CommentSheetAttachmentId");
-
-                    b.HasIndex("ReplySheetAttachmentId");
-
-                    b.HasIndex("VDRItemId", "RevisionNo")
-                        .IsUnique();
-
-                    b.ToTable("VDRSubmissions");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Valve", b =>
                 {
                     b.Property<int>("ValveId")
@@ -21048,102 +20818,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("MaintenanceDocuments", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRItem", b =>
-                {
-                    b.HasBaseType("PEMS.Domain.Entities.Document");
-
-                    b.Property<string>("CommercialExpeditorName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DisciplineCodeRaw")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("DocumentClass")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DocumentClassRaw")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DocumentDescription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DocumentNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("DocumentTypeCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EngineeringExpeditorName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("EquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("FolderNoOnFtp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsMultiDiscipline")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("MRId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("MRNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("MaterialCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PackageDescription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("PlannedFirstIssueDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("PoId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ResponsiblePartyCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ReviewStep")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("SequenceNo")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TypologyCode")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("VendorFormatDocumentNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("VendorId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("WorkflowStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("WrapUpStatusImported")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasIndex("DocumentNumber");
-
-                    b.HasIndex("EquipmentId");
-
-                    b.HasIndex("MRId");
-
-                    b.HasIndex("PoId");
-
-                    b.HasIndex("VendorId");
-
-                    b.ToTable("VDRItems", (string)null);
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("PEMS.Persistence.Identity.ApplicationRole", null)
@@ -21876,83 +21550,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("TechnicalQuery");
 
                     b.Navigation("UploadedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentComment", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "Attachment")
-                        .WithMany()
-                        .HasForeignKey("AttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Document", "Document")
-                        .WithMany("Comments")
-                        .HasForeignKey("DocumentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentComment", "ParentComment")
-                        .WithMany()
-                        .HasForeignKey("ParentCommentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "ReplyAttachment")
-                        .WithMany()
-                        .HasForeignKey("ReplyAttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentRevision", "TriggeredRevision")
-                        .WithMany()
-                        .HasForeignKey("TriggeredRevisionId");
-
-                    b.HasOne("PEMS.Domain.Entities.VDRSubmission", "VDRSubmission")
-                        .WithMany()
-                        .HasForeignKey("VDRSubmissionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Attachment");
-
-                    b.Navigation("Document");
-
-                    b.Navigation("ParentComment");
-
-                    b.Navigation("ReplyAttachment");
-
-                    b.Navigation("TriggeredRevision");
-
-                    b.Navigation("VDRSubmission");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentHold", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Document", "Document")
-                        .WithMany("Holds")
-                        .HasForeignKey("DocumentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "HoldByEmployee")
-                        .WithMany()
-                        .HasForeignKey("HoldByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ReleaseByEmployee")
-                        .WithMany()
-                        .HasForeignKey("ReleaseByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Discipline", "ResponsibleDiscipline")
-                        .WithMany()
-                        .HasForeignKey("ResponsibleDisciplineId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Document");
-
-                    b.Navigation("HoldByEmployee");
-
-                    b.Navigation("ReleaseByEmployee");
-
-                    b.Navigation("ResponsibleDiscipline");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
@@ -25980,45 +25577,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Transmittal");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRSubmission", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "Attachment")
-                        .WithMany()
-                        .HasForeignKey("AttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Transmittal", "ClientTransmittal")
-                        .WithMany()
-                        .HasForeignKey("ClientTransmittalId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "CommentSheetAttachment")
-                        .WithMany()
-                        .HasForeignKey("CommentSheetAttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "ReplySheetAttachment")
-                        .WithMany()
-                        .HasForeignKey("ReplySheetAttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.VDRItem", "VDRItem")
-                        .WithMany("Submissions")
-                        .HasForeignKey("VDRItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Attachment");
-
-                    b.Navigation("ClientTransmittal");
-
-                    b.Navigation("CommentSheetAttachment");
-
-                    b.Navigation("ReplySheetAttachment");
-
-                    b.Navigation("VDRItem");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Vendor", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Employee", "QualificationReviewedBy")
@@ -26570,44 +26128,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("WorkOrder");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRItem", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Document", null)
-                        .WithOne()
-                        .HasForeignKey("PEMS.Domain.Entities.VDRItem", "DocumentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
-                        .WithMany()
-                        .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialRequisition", "MR")
-                        .WithMany()
-                        .HasForeignKey("MRId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PurchaseOrder", "Po")
-                        .WithMany("VDRItems")
-                        .HasForeignKey("PoId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Vendor", "Vendor")
-                        .WithMany("VDRItems")
-                        .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Equipment");
-
-                    b.Navigation("MR");
-
-                    b.Navigation("Po");
-
-                    b.Navigation("Vendor");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Bid", b =>
                 {
                     b.Navigation("Evaluations");
@@ -26658,10 +26178,6 @@ namespace PEMS.Persistence.Migrations
 
             modelBuilder.Entity("PEMS.Domain.Entities.Document", b =>
                 {
-                    b.Navigation("Comments");
-
-                    b.Navigation("Holds");
-
                     b.Navigation("TagLinks");
                 });
 
@@ -26918,8 +26434,6 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrder", b =>
                 {
                     b.Navigation("Lines");
-
-                    b.Navigation("VDRItems");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrderLine", b =>
@@ -26999,8 +26513,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("EngineeringDocuments");
 
                     b.Navigation("QualificationHistory");
-
-                    b.Navigation("VDRItems");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Warehouse", b =>
@@ -27056,11 +26568,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Revisions");
 
                     b.Navigation("Workflows");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VDRItem", b =>
-                {
-                    b.Navigation("Submissions");
                 });
 #pragma warning restore 612, 618
         }

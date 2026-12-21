@@ -1,4 +1,4 @@
-using PEMS.Persistence.Services;
+﻿using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Documents;
 
@@ -10,6 +10,8 @@ namespace PEMS.Tests.Engineering;
 /// </summary>
 public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
 {
+    private readonly FakeRecordRows Holds = new();   // SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold
+
     private async Task<PEMS.Domain.Entities.EngineeringDocument> CreateCheckedDocumentAsync()
     {
         var doc = CreateDraftDocument();
@@ -23,7 +25,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
     {
         var doc = await CreateCheckedDocumentAsync();
 
-        var holdService = new DocumentHoldService(Ctx);
+        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
         await holdService.PlaceHoldAsync(doc.DocumentId, "pending vendor input", null, 1);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
@@ -35,7 +37,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
     {
         var doc = await CreateCheckedDocumentAsync();
 
-        var holdService = new DocumentHoldService(Ctx);
+        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
         await holdService.PlaceHoldAsync(doc.DocumentId, "pending vendor input", null, 1);
         await holdService.ReleaseHoldAsync(doc.DocumentId, "vendor input received", 1);
 
@@ -54,7 +56,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
 
         Assert.Equal("Issued", doc.Status);
 
-        var holdService = new DocumentHoldService(Ctx);
+        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => holdService.PlaceHoldAsync(doc.DocumentId, "too late", null, 1));
     }
@@ -67,7 +69,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
         // همان کاری است که باید برای رفع Hold انجام شود.
         var doc = CreateDraftDocument();
 
-        var holdService = new DocumentHoldService(Ctx);
+        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
         await holdService.PlaceHoldAsync(doc.DocumentId, "needs update", null, 1);
 
         Ctx.DocumentRevisions.Add(new PEMS.Domain.Entities.DocumentRevision

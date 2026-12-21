@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Domain.Entities;
 
@@ -8,7 +8,8 @@ namespace PEMS.Web.Helpers;
 /// SCRUM-538: the details page of a document by its type (Documents is the shared base of the subtypes). SCRUM-1250 (wave 2g): the pages are data, the <c>documentTargets</c> of the module settings
 /// (<see cref="PEMS.Application.Definitions.ModuleSettings.DocumentTargets"/>): the name of the document's type to one entry or a list of entries <c>{ address | model, id, when }</c>, tried in order:
 /// <c>address</c> holds <c>{id}</c> once (a local path), or <c>model</c> is a model (<c>module.slug</c>) whose record page is used; <c>id</c> is the property of the document that gives the id
-/// (the document's own id when omitted); <c>when</c> is a property that must have a value for the entry to apply. No type is named here.
+/// (the document's own id when omitted); <c>when</c> is a property that must have a value for the entry to apply. No type is named here. A document whose subtype is not an entity of the product
+/// (its table is adopted by a model, so it is read as the plain <see cref="Document"/>) is found by its kind: the key <c>kind:&lt;DocumentKind&gt;</c>.
 /// </summary>
 /// <remarks>Each target page checks its own permissions; this only chooses the page. A type with no entry has no page (null): a link is never guessed.</remarks>
 public static class DocumentLinks
@@ -16,9 +17,12 @@ public static class DocumentLinks
     public static string? Target(Document? document, IReadOnlyDictionary<string, JsonNode>? targets)
     {
         if (document is null || targets is null) return null;
-        for (var type = document.GetType(); type is not null && type != typeof(Document) && type != typeof(object); type = type.BaseType)
+        var keys = new List<string>();
+        for (var type = document.GetType(); type is not null && type != typeof(Document) && type != typeof(object); type = type.BaseType) keys.Add(type.Name);
+        if (!string.IsNullOrWhiteSpace(document.DocumentKind)) keys.Add("kind:" + document.DocumentKind);
+        foreach (var key in keys)
         {
-            if (!targets.TryGetValue(type.Name, out var node)) continue;
+            if (!targets.TryGetValue(key, out var node)) continue;
             foreach (var entry in node is JsonArray list ? list.OfType<JsonObject>() : node is JsonObject one ? [one] : [])
             {
                 var when = Str(entry["when"]);

@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
@@ -18,7 +18,8 @@ public class DocumentLinksTests
     {
         var targets = Shipped();
         Assert.Equal("/EngineeringDocuments/Details/4", DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, targets));
-        Assert.Equal("/VDR/Details/6", DocumentLinks.Target(new VDRItem { DocumentId = 6 }, targets));
+        Assert.Equal("/VDR/Details/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));   // SCRUM-1250 (wave 2g): the vendor document is no entity any more, it is found by its kind
+        Assert.Null(DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Unknown" }, targets));
         Assert.Equal("/Contract/Details/12", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
         Assert.Equal("/WorkOrder/Details/30", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }, targets));
         Assert.Equal("/Equipment/Details/21", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 9, EquipmentId = 21 }, targets));
@@ -32,10 +33,10 @@ public class DocumentLinksTests
     {
         var targets = new Dictionary<string, System.Text.Json.Nodes.JsonNode>
         {
-            ["VDRItem"] = System.Text.Json.Nodes.JsonNode.Parse("""{ "model": "vdr.item" }""")!,
+            ["kind:Vendor"] = System.Text.Json.Nodes.JsonNode.Parse("""{ "model": "vdr.item" }""")!,
             ["ContractDocument"] = System.Text.Json.Nodes.JsonNode.Parse("""[ { "address": "/a/{id}", "id": "ContractId", "when": "MissingProperty" }, { "address": "/b/{id}" } ]""")!,
         };
-        Assert.Equal("/vdr/item/6", DocumentLinks.Target(new VDRItem { DocumentId = 6 }, targets));
+        Assert.Equal("/vdr/item/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));
         Assert.Equal("/b/7", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
     }
 
@@ -46,14 +47,15 @@ public class DocumentLinksTests
     public void A_type_of_the_registry_that_names_no_document_type_of_the_product_is_a_typing_mistake()
     {
         var known = typeof(Document).Assembly.GetTypes().Where(t => typeof(Document).IsAssignableFrom(t)).Select(t => t.Name).ToHashSet();
-        foreach (var type in Shipped().Keys) Assert.Contains(type, known);
+        foreach (var type in Shipped().Keys.Where(k => !k.StartsWith("kind:", StringComparison.Ordinal))) Assert.Contains(type, known);
+        Assert.Contains("kind:Vendor", Shipped().Keys);   // the vendor documents have no entity: their page is found by the kind
     }
 
     [Fact]
     public async Task Open_RedirectsByTheStoredType_AndIsNotFoundForAnUnknownId()
     {
         using var db = PemsDbContextFactory.CreateInMemory("doclinks_" + Guid.NewGuid().ToString("N"));
-        db.Add(new VDRItem { DocumentId = 6, DocumentNo = "QPC-IN-DS-003" });
+        db.Add(new Document { DocumentId = 6, DocumentNo = "QPC-IN-DS-003", DocumentKind = "Vendor" });
         db.Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "PEMS-001-PR-DWG-0001" });
         await db.SaveChangesAsync();
 

@@ -10,6 +10,7 @@ public static partial class EngineRegistrations
         // SCRUM-34/38 (ADR-0017): record types of modules: reads (record, record-options, record-aggregate), writes (record.create/update/delete/toggle) and the edit-form loader; no code per module
         services.AddScoped<PEMS.Web.Definitions.RecordTypeRegistry>();
         services.AddScoped<PEMS.Application.Interfaces.IRecordCreator, PEMS.Web.Definitions.RecordCreator>();   // SCRUM-1250 (wave 2f): a record of a model written by server code through the write pipeline
+        services.AddScoped<PEMS.Application.Interfaces.IRecordRows, PEMS.Web.Definitions.RecordRows>();   // SCRUM-1250 (wave 2g): trusted reads and changes of the rows of a model by server code
         services.AddSingleton<PEMS.Web.Definitions.RecordFormLoader>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordGridProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAggregateProvider>();

@@ -14,15 +14,18 @@ public class PurchaseOrderService : IPurchaseOrderService
     private readonly INumberingService _numbering;
 
     // SCRUM-40: شماره‌گذاری اختیاری در سازنده تا تست‌های تک‌پارامتری سازگار بمانند؛ DI آن را می‌دهد
-    public PurchaseOrderService(PEMSDbContext context, INumberingService? numbering = null)
+    private readonly IRecordRows? _rows;
+
+    public PurchaseOrderService(PEMSDbContext context, INumberingService? numbering = null, IRecordRows? rows = null)
     {
+        _rows = rows;
         _context = context;
         _numbering = numbering ?? new NumberingService(context);
     }
 
     public async Task<List<PurchaseOrderDto>> GetAllAsync()
     {
-        return await _context.PurchaseOrders
+        var orders = await _context.PurchaseOrders
             .Include(x => x.Project)
             .Include(x => x.Vendor)
             .Include(x => x.Contract)
@@ -39,10 +42,17 @@ public class PurchaseOrderService : IPurchaseOrderService
                 ContractNo = x.Contract != null ? x.Contract.ContractNo : null,
                 Description = x.Description,
                 Value = x.Value,
-                Status = x.Status,
-                VDRItemsCount = x.VDRItems.Count
+                Status = x.Status
             })
             .ToListAsync();
+
+        // the vendor documents of each order (the rows of the model vdr.item, every one of them as the navigation counted)
+        if (_rows is not null && orders.Count > 0)
+        {
+            var counts = await _rows.CountByAsync("vdr.item", "po", orders.Select(o => o.PoId).ToList());
+            foreach (var order in orders) order.VDRItemsCount = counts.GetValueOrDefault(order.PoId);
+        }
+        return orders;
     }
 
     public async Task<PurchaseOrderDto?> GetByIdAsync(int id)

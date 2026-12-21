@@ -25,6 +25,8 @@ public class IntakeService : IIntakeService
     private readonly IRelationshipService _relationshipService;
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<IntakeService> _logger;
+    private readonly IRecordCreator _creator;
+    private readonly IRecordRows _rows;
 
     public IntakeService(
         PEMSDbContext context,
@@ -34,8 +36,12 @@ public class IntakeService : IIntakeService
         IKnowledgeBaseService knowledgeBaseService,
         IRelationshipService relationshipService,
         IFileStorageService fileStorage,
-        ILogger<IntakeService> logger)
+        ILogger<IntakeService> logger,
+        IRecordCreator creator,
+        IRecordRows rows)
     {
+        _creator = creator;
+        _rows = rows;
         _context = context;
         _documentAIService = documentAIService;
         _routingRuleService = routingRuleService;
@@ -362,40 +368,24 @@ public class IntakeService : IIntakeService
 
             var docNo = Path.GetFileNameWithoutExtension(attachment.FileName);
 
-            var vdrItem = new VDRItem
+            // the vendor document and its first submission are rows of the models vdr.item and vdr.submission (written through the record pipeline: the model's defaults, rules and numbering)
+            var created = await _creator.CreateAsync("vdr.item", new Dictionary<string, object?>
             {
-                ProjectId = resolvedProjectId,
-                DisciplineId = disciplineId,
-                VendorId = vendorId,
-                DocumentNumber = docNo,
-                DocumentDescription = docNo,
-                DocumentTypeCode = documentType ?? "",
-                WorkflowStatus = "Submitted",
-                DocumentKind = "Vendor",
-                DocumentNo = docNo,
-                Title = docNo,
-                DocumentType = documentType ?? "",
-                Area = area,
-                Status = "Submitted",
-                CreatedDate = DateTime.Now,
-                IsActive = true
-            };
-
-            await _context.VDRItems.AddAsync(vdrItem);
-            await _context.SaveChangesAsync();
-
-            await _context.VDRSubmissions.AddAsync(new VDRSubmission
-            {
-                VDRItemId = vdrItem.DocumentId,
-                RevisionNo = 0,
-                AttachmentId = attachmentId,
-                VendorActualIssuedDate = DateTime.Now,
-                CreatedDate = DateTime.Now
+                ["project"] = resolvedProjectId, ["discipline"] = disciplineId, ["vendor"] = vendorId,
+                ["document-number"] = docNo, ["document-description"] = docNo, ["document-type-code"] = documentType ?? "",
+                ["workflow-status"] = "Submitted", ["document-kind"] = "Vendor", ["document-no"] = docNo, ["title"] = docNo,
+                ["document-type"] = documentType ?? "", ["area"] = area, ["status"] = "Submitted",
+                ["frozen"] = false, ["on-hold"] = false, ["multi-discipline"] = false, ["sequence-no"] = 0, ["ai-stage"] = "Uploaded",
             });
+            var vdrId = created.Id ?? throw new InvalidOperationException(created.Refusal ?? "The vendor document was not written.");
 
-            await _context.SaveChangesAsync();
+            var submission = await _creator.CreateAsync("vdr.submission", new Dictionary<string, object?>
+            {
+                ["vdr-item"] = vdrId, ["revision-no"] = 0, ["main-file"] = attachmentId, ["vendor-issued-date"] = DateTime.Now,
+            });
+            if (submission.Id is null) throw new InvalidOperationException(submission.Refusal ?? "The first submission was not written.");
 
-            entityId = vdrItem.DocumentId;
+            entityId = vdrId;
         }
         else
         {
@@ -453,10 +443,10 @@ public class IntakeService : IIntakeService
             .Select(x => new { x.DocumentId, x.DocumentNo })
             .ToListAsync();
 
-        var otherVdrItems = await _context.VDRItems
-            .Where(x => x.ProjectId == projectId && x.DocumentId != documentId && x.IsActive)
-            .Select(x => new { x.DocumentId, x.DocumentNumber })
-            .ToListAsync();
+        var otherVdrItems = (await _rows.RowsAsync("vdr.item", ["document-number"], new System.Text.Json.Nodes.JsonObject
+            {
+                ["project"] = projectId, ["is-active"] = true, ["id"] = new System.Text.Json.Nodes.JsonObject { ["ne"] = documentId },
+            }, take: 5000)).Select(x => new { DocumentId = Convert.ToInt32(x["id"], System.Globalization.CultureInfo.InvariantCulture), DocumentNumber = x["document-number"] as string }).ToList();
 
         var equipmentList = await _context.Equipments
             .Where(x => x.ProjectId == projectId && x.IsActive)

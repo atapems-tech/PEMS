@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
@@ -96,7 +96,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             else foreach (var (type, value) in map)
             {
                 var at = $"/settings/documentTargets/{type}";
-                if (!PlainName(type)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A document type is a plain name."));
+                if (!PlainName(type.StartsWith("kind:", StringComparison.Ordinal) ? type[5..] : type)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A document type is a plain name, or kind:<DocumentKind> for a document no entity of the product stands for."));
                 var entries = value is JsonArray array ? array.ToList() : [value];
                 if (entries.Count is 0 or > 5) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A document type has 1 to 5 entries."));
                 foreach (var entry in entries)

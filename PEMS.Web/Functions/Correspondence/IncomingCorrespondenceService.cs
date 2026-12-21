@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
@@ -26,10 +26,12 @@ public class IncomingCorrespondenceService : IIncomingCorrespondenceService
     private readonly IKnowledgeBaseService _knowledgeBase;
     private readonly INotificationService? _notifications;
     private readonly ILetterRoutingRuleService? _routingRules;
+    private readonly IRecordRows? _rows;
 
     public IncomingCorrespondenceService(PEMSDbContext context, ILetterNumberingService numbering, IFileStorageService storage,
-        IKnowledgeBaseService knowledgeBase, INotificationService? notifications = null, ILetterRoutingRuleService? routingRules = null)
+        IKnowledgeBaseService knowledgeBase, INotificationService? notifications = null, ILetterRoutingRuleService? routingRules = null, IRecordRows? rows = null)
     {
+        _rows = rows;
         _context = context;
         _numbering = numbering;
         _storage = storage;
@@ -406,11 +408,11 @@ public class IncomingCorrespondenceService : IIncomingCorrespondenceService
             }
             case "VdrItem":
             {
-                var items = _context.VDRItems.AsNoTracking().Where(d => d.IsActive);
-                if (projectId.HasValue) items = items.Where(d => d.ProjectId == projectId.Value);
-                if (q.Length > 0) items = items.Where(d => d.DocumentNo.ToLower().Contains(q) || d.Title.ToLower().Contains(q));
-                return await items.OrderByDescending(d => d.CreatedDate).Take(take)
-                    .Select(d => new LinkSearchItemDto { LinkType = linkType, TargetId = d.DocumentId, Number = d.DocumentNo, Title = d.Title }).ToListAsync();
+                // the vendor documents are the rows of the model vdr.item (the newest first)
+                var where = new System.Text.Json.Nodes.JsonObject { ["is-active"] = true };
+                if (projectId.HasValue) where["project"] = projectId.Value;
+                var found = _rows is null ? [] : await _rows.RowsAsync("vdr.item", ["document-no", "title"], where, "-created-at", take, q.Length > 0 ? (q, ["document-no", "title"]) : null);
+                return found.Select(d => new LinkSearchItemDto { LinkType = linkType, TargetId = Convert.ToInt32(d["id"], System.Globalization.CultureInfo.InvariantCulture), Number = Convert.ToString(d["document-no"]) ?? "", Title = d["title"] as string }).ToList();
             }
             case "MaterialRequisition":
             {
@@ -506,7 +508,7 @@ public class IncomingCorrespondenceService : IIncomingCorrespondenceService
             string? number = link.LinkType switch
             {
                 "EngineeringDocument" => await _context.EngineeringDocuments.Where(d => d.DocumentId == link.TargetId && d.IsActive).Select(d => d.DocumentNo).FirstOrDefaultAsync(),
-                "VdrItem" => await _context.VDRItems.Where(d => d.DocumentId == link.TargetId && d.IsActive).Select(d => d.DocumentNo).FirstOrDefaultAsync(),
+                "VdrItem" => _rows is null ? null : (await _rows.RowsAsync("vdr.item", ["document-no"], new System.Text.Json.Nodes.JsonObject { ["id"] = link.TargetId, ["is-active"] = true }, take: 1)).FirstOrDefault()?["document-no"] as string,
                 "MaterialRequisition" => await _context.MaterialRequisitions.Where(m => m.MRId == link.TargetId).Select(m => m.MRNumber).FirstOrDefaultAsync(),
                 "Transmittal" => await _context.Transmittals.Where(t => t.TransmittalId == link.TargetId).Select(t => t.TransmittalNo).FirstOrDefaultAsync(),
                 _ => null

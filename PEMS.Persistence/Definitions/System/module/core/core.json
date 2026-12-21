@@ -4557,7 +4557,7 @@
         "EngineeringDocument": {
           "address": "/EngineeringDocuments/Details/{id}"
         },
-        "VDRItem": {
+        "kind:Vendor": {
           "address": "/VDR/Details/{id}"
         },
         "ContractDocument": {

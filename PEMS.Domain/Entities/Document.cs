@@ -67,8 +67,6 @@ public class Document : BaseEntity
     // Hold یعنی «هنوز آماده‌ی ادامه نیست چون یک ورودی معلق دارد»، نه «قفل نهایی».
     public bool IsOnHold { get; set; }
 
-    public ICollection<DocumentHold> Holds { get; set; } = new List<DocumentHold>();
-
     public DateTime? PlannedDate { get; set; }
     public DateTime? ActualDate { get; set; }
 
@@ -101,7 +99,5 @@ public class Document : BaseEntity
 
 
     // فرزندان مشترک بین همه‌ی انواع مدرک
-    public ICollection<DocumentComment> Comments { get; set; } = new List<DocumentComment>();
-
     public ICollection<DocumentTagLink> TagLinks { get; set; } = new List<DocumentTagLink>();
 }

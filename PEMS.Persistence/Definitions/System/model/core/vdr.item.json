@@ -21,7 +21,7 @@
     "storage": {
       "adopt": {
         "entity": "VDRItem",
-        "table": { "name": "VDRItems", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": ["AIWorkflowStage", "ActualDate", "CommentStatus", "CreatedDate", "DisciplineId", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedDate", "PlannedDate", "ProjectId", "RevisionNo", "Status", "Title"] } },
+        "table": { "name": "VDRItems", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": ["AIWorkflowStage", "ActualDate", "Area", "CommentStatus", "CreatedDate", "DisciplineId", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedDate", "PlannedDate", "ProjectId", "RevisionNo", "Status", "Title"] } },
         "write": true,
         "columns": {
           "document-number": "DocumentNumber",
@@ -67,7 +67,8 @@
           "ftp-folder": "FolderNoOnFtp",
           "commercial-expeditor-name": "CommercialExpeditorName",
           "engineering-expeditor-name": "EngineeringExpeditorName",
-          "wrap-up-status-imported": "WrapUpStatusImported"
+          "wrap-up-status-imported": "WrapUpStatusImported",
+          "area": "Area"
         },
         "system": {
           "is-active": "IsActive",
@@ -444,6 +445,14 @@
         "title": {
           "fa": "وضعیت جمع‌بندی (واردشده)",
           "en": "Wrap-up status (imported)"
+        }
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "fa": "ناحیه",
+          "en": "Area"
         }
       }
     ],
