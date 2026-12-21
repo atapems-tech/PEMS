@@ -569,6 +569,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkVdrItemIds",
+          "optionsFrom": "vdr.item.options",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -577,7 +578,6 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "VDRItem",
           "searchable": false,
           "slugFrozen": false,
           "span": 2
@@ -1389,6 +1389,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkVdrItemIds",
+          "optionsFrom": "vdr.item.options",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1397,7 +1398,6 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "VDRItem",
           "searchable": false,
           "slugFrozen": false,
           "span": 2

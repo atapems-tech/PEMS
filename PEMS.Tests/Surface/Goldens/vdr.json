@@ -1382,7 +1382,9 @@
                 "document-no": "$field:document-number",
                 "document-type": "$field:document-type-code",
                 "frozen": false,
+                "multi-discipline": false,
                 "on-hold": false,
+                "sequence-no": 0,
                 "status": "Submitted",
                 "title": "$field:document-number",
                 "workflow-status": "Submitted"
