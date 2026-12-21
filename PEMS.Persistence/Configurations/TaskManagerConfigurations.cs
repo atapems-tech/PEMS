@@ -22,11 +22,8 @@ public class TaskItemTaskManagerConfiguration : IEntityTypeConfiguration<TaskIte
         builder.Property(x => x.IsActive).HasDefaultValue(true);
 
         builder.HasOne(x => x.WorkSpace).WithMany().HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.WorkItemType).WithMany().HasForeignKey(x => x.WorkItemTypeId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.WorkItemStatus).WithMany().HasForeignKey(x => x.WorkItemStatusId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.ReporterEmployee).WithMany().HasForeignKey(x => x.ReporterEmployeeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.ParentTaskItem).WithMany().HasForeignKey(x => x.ParentTaskItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Sprint).WithMany().HasForeignKey(x => x.SprintId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -57,94 +54,6 @@ public class WorkSpaceMemberConfiguration : IEntityTypeConfiguration<WorkSpaceMe
         builder.Property(x => x.ModifiedBy).HasMaxLength(200);
         builder.HasOne(x => x.WorkSpace).WithMany(x => x.Members).HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class WorkItemTypeConfiguration : IEntityTypeConfiguration<WorkItemType>
-{
-    public void Configure(EntityTypeBuilder<WorkItemType> builder)
-    {
-        builder.ToTable("WorkItemTypes");
-        builder.HasIndex(x => new { x.WorkSpaceId, x.Name }).IsUnique();
-        builder.Property(x => x.Name).HasMaxLength(60).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(60);
-        builder.Property(x => x.Icon).HasMaxLength(60).IsRequired();
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-        builder.Property(x => x.ModifiedBy).HasMaxLength(200);
-        builder.HasOne(x => x.WorkSpace).WithMany(x => x.Types).HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class WorkItemStatusConfiguration : IEntityTypeConfiguration<WorkItemStatus>
-{
-    public void Configure(EntityTypeBuilder<WorkItemStatus> builder)
-    {
-        builder.ToTable("WorkItemStatuses");
-        builder.HasIndex(x => new { x.WorkSpaceId, x.Name }).IsUnique();
-        builder.Property(x => x.Name).HasMaxLength(60).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(60);
-        builder.Property(x => x.Category).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-        builder.Property(x => x.ModifiedBy).HasMaxLength(200);
-        builder.HasOne(x => x.WorkSpace).WithMany(x => x.Statuses).HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class WorkItemStatusTransitionConfiguration : IEntityTypeConfiguration<WorkItemStatusTransition>
-{
-    public void Configure(EntityTypeBuilder<WorkItemStatusTransition> builder)
-    {
-        builder.ToTable("WorkItemStatusTransitions");
-        builder.HasIndex(x => new { x.WorkSpaceId, x.FromStatusId, x.ToStatusId }).IsUnique();
-        builder.HasOne(x => x.FromStatus).WithMany().HasForeignKey(x => x.FromStatusId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.ToStatus).WithMany().HasForeignKey(x => x.ToStatusId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<WorkSpace>().WithMany().HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class SprintConfiguration : IEntityTypeConfiguration<Sprint>
-{
-    public void Configure(EntityTypeBuilder<Sprint> builder)
-    {
-        builder.ToTable("Sprints");
-        builder.Property(x => x.Name).HasMaxLength(100).IsRequired();
-        builder.Property(x => x.Goal).HasMaxLength(500);
-        builder.Property(x => x.State).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-        builder.Property(x => x.ModifiedBy).HasMaxLength(200);
-        // حداکثر یک Sprint فعال در هر فضا - در خود دیتابیس
-        builder.HasIndex(x => x.WorkSpaceId).IsUnique().HasFilter("[State] = N'Active'").HasDatabaseName("UX_Sprints_OneActivePerSpace");
-        builder.HasIndex(x => new { x.WorkSpaceId, x.State });
-        builder.HasOne(x => x.WorkSpace).WithMany().HasForeignKey(x => x.WorkSpaceId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class WorkItemCommentConfiguration : IEntityTypeConfiguration<WorkItemComment>
-{
-    public void Configure(EntityTypeBuilder<WorkItemComment> builder)
-    {
-        builder.ToTable("WorkItemComments");
-        builder.HasIndex(x => new { x.TaskItemId, x.CreatedDate });
-        builder.Property(x => x.Body).IsRequired();
-        builder.Property(x => x.AuthorName).HasMaxLength(200);
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-        builder.Property(x => x.ModifiedBy).HasMaxLength(200);
-        builder.HasOne(x => x.TaskItem).WithMany().HasForeignKey(x => x.TaskItemId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class WorkItemLinkConfiguration : IEntityTypeConfiguration<WorkItemLink>
-{
-    public void Configure(EntityTypeBuilder<WorkItemLink> builder)
-    {
-        builder.ToTable("WorkItemLinks");
-        builder.HasIndex(x => new { x.SourceTaskItemId, x.LinkType, x.TargetTaskItemId }).IsUnique();
-        builder.HasIndex(x => x.TargetTaskItemId);
-        builder.Property(x => x.LinkType).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.CreatedBy).HasMaxLength(200);
-        builder.Property(x => x.ModifiedBy).HasMaxLength(200);
-        builder.HasOne(x => x.SourceTaskItem).WithMany().HasForeignKey(x => x.SourceTaskItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.TargetTaskItem).WithMany().HasForeignKey(x => x.TargetTaskItemId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

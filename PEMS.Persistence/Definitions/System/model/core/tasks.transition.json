@@ -19,6 +19,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkItemStatusTransition",
+        "table": { "name": "WorkItemStatusTransitions", "key": "WorkItemStatusTransitionId" },
         "columns": {
           "work-space": "WorkSpaceId",
           "from-status": "FromStatusId",

@@ -48,13 +48,6 @@ public class NumberingService : INumberingService
         // گرفته می‌شود - رشته‌ی نمایشی کامل (TV-X-UU-AAAA-NNNN) را TransmittalNumberingService
         // می‌سازد، دقیقاً مثل الگوی EngineeringDocument/DocumentNumberingService.
         ["Transmittal"] = new("TV", 4, false, () => ""),
-        // طبق بخش ۴.۳.۱ همان سند: فقط بخش سریال ۳-رقمی از این‌جا گرفته می‌شود -
-        // VdrDocumentNumberingService رشتهٔ کامل CONTRACTOR (J-85-XXX-ME-DSH-0611-0001-001-0) را می‌سازد.
-        ["VdrDocument"] = new("VD", 3, false, () => ""),
-        // طبق بخش ۴.۳.۲ همان سند: سریال ۳-رقمی مستقل از فرمت CONTRACTOR بالا -
-        // VdrDocumentNumberingService.GenerateVendorNumberAsync رشتهٔ کامل SUB-CONTRACTOR/Vendor
-        // (3863-XX-VD-TT-UU-MMMM-NNNNNN-YYY) را می‌سازد.
-        ["VdrVendorDocument"] = new("VD", 3, false, () => ""),
         // طبق «PEMS Operations & Production Architecture Spec v1» فاز ۱ (بند ۲۶ - Numbering):
         // سه نوع سند جدید، هم‌الگو با WorkOrder (سالانه) برای Order، Scope به‌ازای هر سفارش برای
         // Run (شماره‌ی اجرا زیرمجموعه‌ی همان سفارش معنی دارد)، و سالانه با پدینگ بزرگ‌تر برای

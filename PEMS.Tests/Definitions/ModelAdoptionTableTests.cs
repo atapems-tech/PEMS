@@ -1,0 +1,141 @@
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1250 (wave 2f, E0): a model adopts a table the definition names, with no CLR entity and no catalog row: the table, its key and its columns are plain identifiers of the definition,
+/// a table-per-type table names its base table and the columns that table owns. Synthetic names only; the shipped models are checked for the form, not for a database.
+/// </summary>
+public sealed class ModelAdoptionTableTests
+{
+    private const string Minute = """
+        { "adopt": { "entity": "Gathering", "table": { "name": "Gatherings", "key": "GatheringId" }, "columns": { "title": "Title", "held-on": "HeldOn" },
+                     "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
+          "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "held-on", "type": "datetime", "title": { "fa": "تاریخ", "en": "Held on" } } ] }
+        """;
+
+    private const string Split = """
+        { "adopt": { "table": { "name": "Notes", "key": "PaperId", "base": { "name": "Papers", "key": "PaperId", "columns": ["Title", "IsActive", "CreatedDate"] } },
+                     "write": true, "columns": { "title": "Title", "body": "Body" },
+                     "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null } },
+          "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "body", "type": "text", "maxLength": 200, "title": { "fa": "متن", "en": "Body" } } ] }
+        """;
+
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind(new EntityCatalog()).Validate(payload, new DefinitionLimits());
+
+    private static Microsoft.EntityFrameworkCore.Metadata.IModel EmptyModel() => new ModelBuilder().FinalizeModel();
+
+    [Fact]
+    public void A_table_may_be_adopted_without_any_entity_in_the_catalog()
+    {
+        Assert.Empty(Check(Minute));
+        var adopt = ModelRecords.Parse("desk", "minute", Minute).Adopt!;
+        Assert.Equal(("Gathering", "Gatherings", "GatheringId"), (adopt.Entity, adopt.Store!.Name, adopt.Store.Key));
+        Assert.Equal("dbo", adopt.Store.Schema);
+    }
+
+    [Fact]
+    public void A_table_over_two_tables_is_adopted_with_its_base()
+    {
+        Assert.Empty(Check(Split));
+        var adopt = ModelRecords.Parse("desk", "note", Split).Adopt!;
+        Assert.Equal("Notes", adopt.Entity);   // no label: the table name audits
+        Assert.Equal(["CreatedDate", "IsActive", "Title"], adopt.Store!.Base!.Columns.Order(StringComparer.Ordinal));
+    }
+
+    public static TheoryData<string, string, string> BadTables => new()
+    {
+        { Minute.Replace("\"Gatherings\"", "\"Gatherings; DROP\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
+        { Minute.Replace("\"GatheringId\"", "\"Id]\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
+        { Minute.Replace("\"Title\"", "\"Ti tle\"", StringComparison.Ordinal), "/adopt/columns/title", "unknown-property" },
+        { Minute.Replace("\"entity\": \"Gathering\", ", "\"entity\": \"Gathering\", \"base\": \"Paper\", ", StringComparison.Ordinal), "/adopt/base", "not-allowed" },
+        { Minute.Replace(", \"created-at\": \"CreatedDate\"", "", StringComparison.Ordinal), "/adopt/system/created-at", "required" },
+        { Minute.Replace("\"table\": { \"name\": \"Gatherings\", \"key\": \"GatheringId\" }", "\"table\": { \"name\": \"Gatherings\" }", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
+    };
+
+    [Theory]
+    [MemberData(nameof(BadTables))]
+    public void A_bad_table_adoption_is_refused(string payload, string pointer, string code)
+        => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
+
+    [Fact]
+    public void Start_resolves_the_table_and_columns_from_the_definition_alone()
+    {
+        var type = ModelRecords.Parse("tabqa", "minute", Minute);
+        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        var table = ModelAdoptions.TableOf(type.Key)!;
+        Assert.Equal("[dbo].[Gatherings]", table.Table);
+        Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Sys(type, "isActive")));
+        Assert.Null(table.Parts);
+    }
+
+    [Fact]
+    public void A_table_over_two_tables_reads_the_view_and_writes_to_the_table_that_owns_each_column()
+    {
+        var type = ModelRecords.Parse("tabqa", "note", Split);
+        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        var table = ModelAdoptions.TableOf(type.Key)!;
+        Assert.Equal(("[dbo].[Notes]", "[dbo].[Papers]", "[PaperId]"), (table.Parts!.Child, table.Parts.Base, table.Parts.Key));
+        Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal("[dbo].[Papers]", ModelAdoptions.WriteTable(type, "[Title]"));
+        Assert.Equal("[dbo].[Notes]", ModelAdoptions.WriteTable(type, "[Body]"));
+        var view = ModelAdoptions.ViewSql(table);
+        Assert.Contains("FROM [dbo].[Notes] c INNER JOIN [dbo].[Papers] b ON b.[PaperId] = c.[PaperId]", view, StringComparison.Ordinal);
+        Assert.Contains("b.[Title]", view, StringComparison.Ordinal);
+        Assert.Contains("c.[Body]", view, StringComparison.Ordinal);
+    }
+
+    /// <summary>Every shipped model that adopts a task or register table names it in the definition; none names an entity of the catalog for it any more.</summary>
+    [Theory]
+    [InlineData("tasks.work-space", "WorkSpaces")]
+    [InlineData("tasks.member", "WorkSpaceMembers")]
+    [InlineData("tasks.status", "WorkItemStatuses")]
+    [InlineData("tasks.transition", "WorkItemStatusTransitions")]
+    [InlineData("tasks.type", "WorkItemTypes")]
+    [InlineData("tasks.sprint", "Sprints")]
+    [InlineData("tasks.comment", "WorkItemComments")]
+    [InlineData("tasks.link", "WorkItemLinks")]
+    [InlineData("tasks.watcher", "WorkItemWatchers")]
+    [InlineData("tasks.item", "TaskItems")]
+    [InlineData("vdr.item", "VDRItems")]
+    [InlineData("vdr.submission", "VDRSubmissions")]
+    [InlineData("vdr.comment", "DocumentComments")]
+    [InlineData("vdr.hold", "DocumentHolds")]
+    [InlineData("vdr.file", "DocumentAttachments")]
+    public void The_shipped_models_adopt_their_table_by_name(string model, string table)
+    {
+        var adopt = ShippedDefinitions.Payload("model", model)["adopt"]!.AsObject();
+        Assert.Equal(table, adopt["table"]!["name"]!.GetValue<string>());
+        Assert.Null(adopt["base"]);
+        var errors = Check(ShippedDefinitions.Payload("model", model).ToJsonString());
+        Assert.DoesNotContain(errors, e => e.Pointer.StartsWith("/adopt", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_register_item_names_the_columns_its_base_table_owns()
+    {
+        var table = ShippedDefinitions.Payload("model", "vdr.item")["adopt"]!["table"]!.AsObject();
+        Assert.Equal("Documents", table["base"]!["name"]!.GetValue<string>());
+        Assert.Contains("DocumentNo", table["base"]!["columns"]!.AsArray().Select(c => c!.GetValue<string>()));
+        Assert.DoesNotContain("DocumentNumber", table["base"]!["columns"]!.AsArray().Select(c => c!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void The_vdr_counters_are_made_on_first_use_not_registered_in_the_numbering_defaults()
+    {
+        var source = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "..", "..", "Servises", "NumberingService.cs"));
+        Assert.DoesNotContain("\"VdrDocument\"", source);
+        Assert.DoesNotContain("\"VdrVendorDocument\"", source);
+        Assert.Contains("{counter:VdrDocument:", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "vdr.json")));   // the pattern still names the counter; its row is made at the first number
+    }
+}

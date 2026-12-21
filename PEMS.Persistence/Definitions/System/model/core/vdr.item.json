@@ -21,7 +21,7 @@
     "storage": {
       "adopt": {
         "entity": "VDRItem",
-        "base": "Document",
+        "table": { "name": "VDRItems", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": ["AIWorkflowStage", "ActualDate", "CommentStatus", "CreatedDate", "DisciplineId", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedDate", "PlannedDate", "ProjectId", "RevisionNo", "Status", "Title"] } },
         "write": true,
         "columns": {
           "document-number": "DocumentNumber",

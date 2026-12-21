@@ -19,6 +19,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkItemWatcher",
+        "table": { "name": "WorkItemWatchers", "key": "WorkItemWatcherId" },
         "columns": {
           "item": "TaskItemId",
           "employee": "EmployeeId"

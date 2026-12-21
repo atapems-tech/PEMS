@@ -20,6 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "DocumentAttachment",
+        "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
         "write": true,
         "columns": {
           "file-name": "FileName",

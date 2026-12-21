@@ -58,10 +58,8 @@ public class TaskItem : BaseEntity
     public string? ItemKey { get; set; }
 
     public int? WorkItemTypeId { get; set; }
-    public WorkItemType? WorkItemType { get; set; }
 
     public int? WorkItemStatusId { get; set; }
-    public WorkItemStatus? WorkItemStatus { get; set; }
 
     /// <summary>گزارش‌دهنده (کارمند ایجادکننده)؛ برای وظایف قدیمی خالی است و AssignedByApplicationUserId مرجع است.</summary>
     public int? ReporterEmployeeId { get; set; }
@@ -73,7 +71,6 @@ public class TaskItem : BaseEntity
     public TaskItem? ParentTaskItem { get; set; }
 
     public int? SprintId { get; set; }
-    public Sprint? Sprint { get; set; }
 
     /// <summary>ترتیب در Backlog (کوچک‌تر = بالاتر).</summary>
     public double Rank { get; set; }

@@ -20,6 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "DocumentComment",
+        "table": { "name": "DocumentComments", "key": "DocumentCommentId" },
         "write": true,
         "columns": {
           "vdr-item": "DocumentId",

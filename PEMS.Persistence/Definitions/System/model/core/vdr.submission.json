@@ -20,6 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "VDRSubmission",
+        "table": { "name": "VDRSubmissions", "key": "VDRSubmissionId" },
         "write": true,
         "columns": {
           "vdr-item": "VDRItemId",

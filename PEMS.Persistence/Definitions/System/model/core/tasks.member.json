@@ -19,6 +19,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkSpaceMember",
+        "table": { "name": "WorkSpaceMembers", "key": "WorkSpaceMemberId" },
         "columns": {
           "work-space": "WorkSpaceId",
           "employee": "EmployeeId",
