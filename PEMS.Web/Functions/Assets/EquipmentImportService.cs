@@ -20,10 +20,12 @@ public class EquipmentImportService : IEquipmentImportService
 
     private readonly PEMSDbContext _context;
 
-    public EquipmentImportService(PEMSDbContext context)
+    public EquipmentImportService(PEMSDbContext context, PEMS.Application.Numbering.ICodeListMatcher codeLists)
     {
         _context = context;
+        _codeLists = codeLists;
     }
+    private readonly PEMS.Application.Numbering.ICodeListMatcher _codeLists;
 
     public async Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById)
     {
@@ -205,8 +207,7 @@ public class EquipmentImportService : IEquipmentImportService
             int? disciplineId = null;
             if (!string.IsNullOrWhiteSpace(payload.DisciplineCodeRaw))
             {
-                var discipline = DisciplineMatcher.Match(allDisciplines, payload.DisciplineCodeRaw);
-                disciplineId = discipline?.DisciplineId;
+                disciplineId = (await _codeLists.MatchAsync("discipline", payload.DisciplineCodeRaw))?.Id;   // SCRUM-1250 (wave 2g)
             }
 
             if (isNew)

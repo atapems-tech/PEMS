@@ -2968,7 +2968,6 @@ Regards,
   <data name="Palette_Count" xml:space="preserve"><value>{0} results</value></data>
   <data name="Palette_Action_NewLetter" xml:space="preserve"><value>New letter</value></data>
   <data name="Palette_Action_NewDocument" xml:space="preserve"><value>New engineering document</value></data>
-  <data name="Palette_Action_NewVdr" xml:space="preserve"><value>New VDR item</value></data>
   <data name="Palette_Action_NewWorkRequest" xml:space="preserve"><value>New work request</value></data>
   <data name="Palette_Action_NewWorkOrder" xml:space="preserve"><value>New work order</value></data>
   <data name="Palette_Action_NewEquipment" xml:space="preserve"><value>New equipment</value></data>

@@ -658,6 +658,83 @@
           "redirect": "/p/vdr-details?id={vdrItemId}"
         }
       },
+      "vdr-intake-create": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت مدرک فروشنده از ورودی هوشمند",
+          "en": "Register a vendor document from the intake"
+        },
+        "description": {
+          "fa": "مدرک VDR را از فایل ورودی می‌سازد: فروشنده با نام پیدا می‌شود و اگر نبود ساخته می‌شود، و نخستین ارسال (ویرایش صفر) با فایل همراه مدرک ثبت می‌شود.",
+          "en": "Makes the VDR item of an intake file: the vendor is found by name and made when missing, and the first submission (revision 0) with the file is made with the item."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "create",
+                  "resolve": {
+                    "vendorId": {
+                      "from": "vendorName",
+                      "field": "vendor",
+                      "by": "Name",
+                      "create": {
+                        "permission": "Vendors.Create",
+                        "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }
+                      }
+                    }
+                  },
+                  "map": {
+                    "projectId": "project",
+                    "vendorId": "vendor",
+                    "disciplineId": "discipline",
+                    "documentTypeCode": "document-type-code",
+                    "documentNumber": "document-number"
+                  },
+                  "defaults": {
+                    "document-description": "$field:document-number",
+                    "workflow-status": "Submitted",
+                    "document-kind": "Vendor",
+                    "document-no": "$field:document-number",
+                    "title": "$field:document-number",
+                    "document-type": "$field:document-type-code",
+                    "status": "Submitted",
+                    "frozen": false,
+                    "on-hold": false,
+                    "ai-stage": "Classified"
+                  },
+                  "seed": [
+                    {
+                      "recordType": "vdr.submission",
+                      "parent": "vdr-item",
+                      "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" }
+                    }
+                  ]
+                },
+                "values": {
+                  "projectId": "field:projectId",
+                  "vendorName": "field:vendorName",
+                  "disciplineId": "field:disciplineId",
+                  "documentTypeCode": "field:documentTypeCode",
+                  "documentNumber": "field:documentNumber",
+                  "attachmentId": "field:attachmentId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "VDR item created",
+            "fa": "مدرک VDR ثبت شد."
+          },
+          "redirect": "/p/vdr-details?id={item.id}"
+        }
+      },
       "vdr-deactivate": {
         "version": 1,
         "title": {

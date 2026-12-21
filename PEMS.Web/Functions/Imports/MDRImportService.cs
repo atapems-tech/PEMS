@@ -68,11 +68,13 @@ public class MDRImportService : IMDRImportService
         ["DrawingSize"] = new[] { "size" },
     };
 
-    public MDRImportService(PEMSDbContext context, ILogger<MDRImportService> logger)
+    public MDRImportService(PEMSDbContext context, ILogger<MDRImportService> logger, PEMS.Application.Numbering.ICodeListMatcher codeLists)
     {
         _context = context;
         _logger = logger;
+        _codeLists = codeLists;
     }
+    private readonly PEMS.Application.Numbering.ICodeListMatcher _codeLists;
 
     public async Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById)
     {
@@ -406,8 +408,7 @@ public class MDRImportService : IMDRImportService
             int? disciplineId = null;
             if (!string.IsNullOrWhiteSpace(payload.DisciplineCodeRaw))
             {
-                var discipline = DisciplineMatcher.Match(allDisciplines, payload.DisciplineCodeRaw);
-                disciplineId = discipline?.DisciplineId;
+                disciplineId = (await _codeLists.MatchAsync("discipline", payload.DisciplineCodeRaw))?.Id;   // SCRUM-1250 (wave 2g)
             }
 
             var docKey = payload.DocumentNumber.ToLower();
@@ -711,7 +712,6 @@ public class MDRImportService : IMDRImportService
 
     public async Task<int> RematchDisciplinesAsync(int? projectId = null)
     {
-        var allDisciplines = await _context.Disciplines.Where(x => x.IsActive).ToListAsync();
         var rowsQuery = _context.MDRImportRows
             .Include(x => x.Batch)
             .Where(x => x.CreatedDocumentId.HasValue);
@@ -732,11 +732,11 @@ public class MDRImportService : IMDRImportService
 
             if (document == null || document.DisciplineId.HasValue) continue;
 
-            var match = DisciplineMatcher.Match(allDisciplines, payload.DisciplineCodeRaw);
+            var match = await _codeLists.MatchAsync("discipline", payload.DisciplineCodeRaw);   // SCRUM-1250 (wave 2g)
 
             if (match != null)
             {
-                document.DisciplineId = match.DisciplineId;
+                document.DisciplineId = match.Id;
                 fixedCount++;
             }
         }

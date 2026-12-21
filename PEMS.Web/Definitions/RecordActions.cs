@@ -178,7 +178,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         invocation = await RecordTakes.ApplyAsync(services, p, invocation);   // SCRUM-1250 (wave 2f): the values this user may not send are left out
-        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, null, ct);   // SCRUM-1250 (wave 2)
+        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(services, db, type, p, invocation, null, ct);   // SCRUM-1250 (wave 2)
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, row) is { } invalid) return invalid;
@@ -350,7 +350,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (await FlowUser.DeniedAsync(db, p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         invocation = await RecordTakes.ApplyAsync(services, p, invocation);   // SCRUM-1250 (wave 2f)
-        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(db, type, p, invocation, current, ct);   // SCRUM-1250 (wave 2): after deny, before the values are read
+        var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(services, db, type, p, invocation, current, ct);   // SCRUM-1250 (wave 2): after deny, before the values are read
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;

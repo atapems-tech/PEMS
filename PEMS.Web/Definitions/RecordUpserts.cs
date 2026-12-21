@@ -125,6 +125,8 @@ public static class RecordSeeds
     public const int MaxSeeds = 30;
     public const int MaxPairsOf = 8;
     public const string Reference = "seed:";
+    /// <summary>SCRUM-1250 (wave 2g): a seed value <c>field:name</c> is the posted value of the action named <c>name</c> (a file or a text the new record's child row carries).</summary>
+    public const string Posted = "field:";
 
     public static bool Has(JsonObject? parameters) => parameters?["seed"] is JsonArray { Count: > 0 } || parameters?["seedPairs"] is JsonObject;
 
@@ -143,7 +145,8 @@ public static class RecordSeeds
                 { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values.")); continue; }
                 foreach (var (field, value) in values)
                 {
-                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A seed value is a field to a text, a number, true or false, or seed:name."));
+                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name."));
+                    else if (EntityJson.Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..])) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "field: names a posted value (field:name)."));
                     else if (EntityJson.Str(value) is { } text && text.StartsWith(Reference, StringComparison.Ordinal) && !names.Contains(text[Reference.Length..]))
                         errors.Add(new($"{at}/values/{field}", "unknown-step", "Def_Err_UnknownField", $"'{text[Reference.Length..]}' is not an earlier seed row (as)."));
                 }
@@ -196,6 +199,7 @@ public static class RecordSeeds
                 if (RecordFields.Of(child, name) is not { } field) return notSetUp;
                 object? value;
                 if (text is not null && text.StartsWith(Reference, StringComparison.Ordinal)) { if (!ids.TryGetValue(text[Reference.Length..], out var earlier)) return notSetUp; value = earlier; }
+                else if (text is not null && text.StartsWith(Posted, StringComparison.Ordinal)) value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(text[Posted.Length..]), invocation.UserName);   // SCRUM-1250 (wave 2g)
                 else value = RecordValues.Convert(field, text, invocation.UserName);
                 if (value is EntityJson.NotConvertible) return notSetUp;
                 row[field.Name] = value;

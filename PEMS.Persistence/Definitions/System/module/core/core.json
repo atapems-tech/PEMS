@@ -4514,6 +4514,67 @@
         "WorkOrderMaterialIntake": "/p/warehouse-intake?id={id}",
         "ProcurementDemand": "/p/pre-procurement-details?id={id}",
         "PurchaseOrder": "/p/purchase-order-details?id={id}"
+      },
+      "codeMatchers": {
+        "discipline": {
+          "entity": "Discipline",
+          "code": "Code",
+          "name": "Name",
+          "aliases": "ImportAliases",
+          "active": "IsActive",
+          "steps": [
+            "code",
+            "alias",
+            "name",
+            "near"
+          ]
+        },
+        "document-type": {
+          "entity": "DocumentTypeCode",
+          "code": "Code",
+          "name": "Name",
+          "aliases": "ImportAliases",
+          "active": "IsActive",
+          "steps": [
+            "code",
+            "alias",
+            "name",
+            "near"
+          ]
+        },
+        "typology": {
+          "entity": "VendorDocumentTypologyCode",
+          "code": "Code",
+          "name": "Description",
+          "active": "IsActive",
+          "steps": [
+            "code",
+            "contains"
+          ]
+        }
+      },
+      "documentTargets": {
+        "EngineeringDocument": {
+          "address": "/EngineeringDocuments/Details/{id}"
+        },
+        "VDRItem": {
+          "address": "/VDR/Details/{id}"
+        },
+        "ContractDocument": {
+          "address": "/Contract/Details/{id}",
+          "id": "ContractId"
+        },
+        "MaintenanceDocument": [
+          {
+            "address": "/WorkOrder/Details/{id}",
+            "id": "WorkOrderId",
+            "when": "WorkOrderId"
+          },
+          {
+            "address": "/Equipment/Details/{id}",
+            "id": "EquipmentId"
+          }
+        ]
       }
     }
   }

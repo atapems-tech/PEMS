@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-1250 (wave 2, P11): the composed numbers of a record (<see cref="NumberTokens"/>). The engine reads the paths of a pattern from the record (an own field, or a field of the row a
 /// lookup points to: a model's field, or a readable property of a platform entity), asks the platform counter (<see cref="INumberingService.GetNextValueAsync"/>, the counters the product
-/// already keeps, so a number never repeats after a cut-over) and the registered code matchers, and composes the text. Used for a model's numbered field whose pattern has no
+/// already keeps, so a number never repeats after a cut-over) and the code-list matchers of the module settings (<see cref="ICodeListMatcher"/>), and composes the text. Used for a model's numbered field whose pattern has no
 /// <c>{seq:N}</c> (worked out before the insert) and by the handler <c>record.number</c>.
 /// </summary>
 public static class RecordNumbers
@@ -103,14 +103,14 @@ public static class RecordNumbers
             if (values.GetValueOrDefault(path) is null or "") return (null, text?.Deserialize<TranslatableText>(PemsJson.Options) ?? Empty(path));
 
         var resolved = new Dictionary<NumberPart, string>();
-        var matchers = services.GetServices<INumberCodeMatcher>().ToList();
+        var matcher = services.GetService<ICodeListMatcher>();
         foreach (var part in parts.Where(p => p.Kind == "code"))
         {
-            if (matchers.FirstOrDefault(m => m.Key == part.Text) is not { } matcher) return (null, NotSetUp);
+            if (matcher is null || !await matcher.IsDefinedAsync(part.Text, ct)) return (null, NotSetUp);
             var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));   // the first path that has a value
-            if (await matcher.CodeAsync(raw, ct) is not { Length: > 0 } code)
+            if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
                 return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{raw}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.")));
-            resolved[part] = code;
+            resolved[part] = match.Code;
         }
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
             if (await UserCodeAsync(services, db, part, userName, ct) is { } userCode) resolved[part] = userCode;

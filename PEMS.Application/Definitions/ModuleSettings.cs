@@ -11,7 +11,7 @@ namespace PEMS.Application.Definitions;
 /// </summary>
 public static class ModuleSettings
 {
-    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets";
+    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
     public static async Task<JsonObject?> ObjectAsync(IDefinitionStore store, string group, CancellationToken ct = default)
@@ -31,6 +31,18 @@ public static class ModuleSettings
         foreach (var module in (await store.ListPublishedAsync(ModuleSwitch.Kind, "core", ct)).OrderBy(d => d.Key, StringComparer.Ordinal))
             if (Settings(module.PayloadJson) is { } settings && settings[group] is JsonObject found)
                 foreach (var (name, value) in found) if (Str(value) is { } text) map.TryAdd(name, text);
+        return map;
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2g): a group whose entries are objects (<c>codeMatchers</c>, <c>documentTargets</c>), the entries of every module merged in module key order; the first module that names an entry wins.
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, JsonNode>> NodesAsync(IDefinitionStore store, string group, CancellationToken ct = default)
+    {
+        var map = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
+        foreach (var module in (await store.ListPublishedAsync(ModuleSwitch.Kind, "core", ct)).OrderBy(d => d.Key, StringComparer.Ordinal))
+            if (Settings(module.PayloadJson) is { } settings && settings[group] is JsonObject found)
+                foreach (var (name, value) in found) if (value is not null) map.TryAdd(name, value.DeepClone());
         return map;
     }
 

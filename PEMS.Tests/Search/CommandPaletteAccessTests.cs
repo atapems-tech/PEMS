@@ -315,6 +315,21 @@ public class CommandPaletteAccessTests
     }
 
     [Fact]
+    public async Task A_module_action_of_the_settings_follows_the_permission_it_names()   // SCRUM-1250 (wave 2g): New VDR item is module data
+    {
+        var store = new PEMS.Tests.TestSupport.StubDefinitionStore(new PEMS.Application.Definitions.PublishedDefinition("module", "vdr", "core", 1,
+            PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "vdr").ToJsonString(), "h"));
+        var denied = new FakePermissionService();
+        denied.Denied.Add(("VDR", "Create"));
+        var without = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), denied, User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
+        var with = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
+
+        Assert.DoesNotContain("/VDR/Create", (await without.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url));
+        var action = Assert.Single((await with.ActionsAsync(new FakeUrl(), "/Home", "light")).Where(a => a.Url == "/VDR/Create"));
+        Assert.Equal("bi-journal-plus", action.Icon);
+    }
+
+    [Fact]
     public async Task Actions_ReturnUrlMustBeLocal()
     {
         var search = new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer"));

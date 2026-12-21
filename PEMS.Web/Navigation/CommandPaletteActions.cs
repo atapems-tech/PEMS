@@ -14,7 +14,7 @@ public sealed record CommandPaletteAction(string Key, string Controller, string 
 /// SCRUM-64: the actions the command palette offers. Each one carries the access rule of its page, checked through
 /// <c>IGlobalSearchService.IsAllowedAsync</c> (the same contract as the record search), so the palette never offers a
 /// page that would answer "access denied". Menus are not listed here: the palette reads them from the sidebar, which
-/// the server has already filtered; the topbar links of the module settings (<c>ModuleSettings</c>) are offered too, to every user (<see cref="CommandPaletteService"/>). Theme and language switches are added by the controller (they need the return URL).
+/// the server has already filtered; the topbar links and the <c>paletteActions</c> of the module settings (<c>ModuleSettings</c>) are offered too (<see cref="CommandPaletteService"/>): the links to every user, an action to the users who pass its permission. Theme and language switches are added by the controller (they need the return URL).
 /// </summary>
 public sealed class CommandPaletteActions
 {
@@ -22,7 +22,6 @@ public sealed class CommandPaletteActions
     {
         new CommandPaletteAction("NewLetter", "Letter", "Create", "bi-envelope-plus", SearchAccessRule.AnyUser()),
         new CommandPaletteAction("NewDocument", "EngineeringDocuments", "Create", "bi-file-earmark-plus", SearchAccessRule.Permission("EngineeringDocuments", "Create")),
-        new CommandPaletteAction("NewVdr", "VDR", "Create", "bi-journal-plus", SearchAccessRule.Permission("VDR", "Create")),
         new CommandPaletteAction("NewWorkRequest", "WorkRequest", "Create", "bi-wrench", SearchAccessRule.Permission("WorkRequest", "Create")),
         new CommandPaletteAction("NewWorkOrder", "WorkOrder", "Create", "bi-tools", SearchAccessRule.Permission("WorkOrder", "Create")),
         new CommandPaletteAction("NewEquipment", "Equipment", "Create", "bi-gear", SearchAccessRule.Permission("Equipment", "Create")),

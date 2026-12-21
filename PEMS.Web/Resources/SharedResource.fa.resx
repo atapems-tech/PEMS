@@ -3753,7 +3753,6 @@
   <data name="Palette_Count" xml:space="preserve"><value>{0} نتیجه</value></data>
   <data name="Palette_Action_NewLetter" xml:space="preserve"><value>نامه‌ی جدید</value></data>
   <data name="Palette_Action_NewDocument" xml:space="preserve"><value>مدرک مهندسی جدید</value></data>
-  <data name="Palette_Action_NewVdr" xml:space="preserve"><value>آیتم VDR جدید</value></data>
   <data name="Palette_Action_NewWorkRequest" xml:space="preserve"><value>درخواست کار جدید</value></data>
   <data name="Palette_Action_NewWorkOrder" xml:space="preserve"><value>دستور کار جدید</value></data>
   <data name="Palette_Action_NewEquipment" xml:space="preserve"><value>تجهیز جدید</value></data>

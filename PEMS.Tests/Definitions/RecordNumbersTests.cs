@@ -142,15 +142,14 @@ public sealed class RecordNumbersTests
     }
 
     [Fact]
-    public void The_code_matchers_are_named_parts_found_by_key()
+    public void The_code_matchers_are_one_engine_and_the_lists_are_module_data()
     {
-        var keys = typeof(PEMS.Persistence.Services.DisciplineNumberCodeMatcher).Assembly.GetTypes()
-            .Where(t => typeof(INumberCodeMatcher).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
-            .Select(t => ((INumberCodeMatcher)Activator.CreateInstance(t, [null])!).Key).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(new[] { "discipline", "document-type", "typology" }, keys);
-        // the engine registers each of them, so a pattern's {code:key} finds its matcher
+        // wave 2g: no matcher class per list; the engine registers the one matcher and the shipped module settings name the lists
         var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
-        foreach (var name in new[] { "DisciplineNumberCodeMatcher", "DocumentTypeNumberCodeMatcher", "TypologyNumberCodeMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
+        foreach (var name in new[] { "ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
+        Assert.DoesNotContain("NumberCodeMatcher", registered, StringComparison.Ordinal);
+        var lists = (System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!;
+        Assert.Equal(new[] { "discipline", "document-type", "typology" }, lists.Select(l => l.Key).Order(StringComparer.Ordinal));
     }
 
     private static string Root()

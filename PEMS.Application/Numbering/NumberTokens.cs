@@ -3,16 +3,6 @@ using System.Text;
 
 namespace PEMS.Application.Numbering;
 
-/// <summary>
-/// SCRUM-1250 (wave 2, P11): a named part that finds the code of a code list for a raw text of a record (<c>{code:discipline}</c>): the key names it in a pattern; the answer is the code of the
-/// row it finds, or null when none fits. Registered parts; the engine knows none of them by name.
-/// </summary>
-public interface INumberCodeMatcher
-{
-    string Key { get; }
-    Task<string?> CodeAsync(string? raw, CancellationToken ct = default);
-}
-
 /// <summary>One part of a composed number pattern (<see cref="NumberTokens"/>).</summary>
 /// <param name="Kind">text, date, id, field, tail, counter, code, user or seq.</param>
 /// <param name="Text">The fixed text, the date part (yyyy, mm, jyyyy, jmm), the path of a field or tail, the counter type, or the matcher key.</param>

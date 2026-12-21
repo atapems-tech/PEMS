@@ -46,11 +46,13 @@ public class MrsImportService : IMrsImportService
         ["EquipmentTag"] = new[] { "heat/tag/serno", "tag" },
     };
 
-    public MrsImportService(PEMSDbContext context, IVendorService vendorService)
+    public MrsImportService(PEMSDbContext context, IVendorService vendorService, PEMS.Application.Numbering.ICodeListMatcher? codeLists = null)
     {
         _context = context;
         _vendorService = vendorService;
+        _codeLists = codeLists;
     }
+    private readonly PEMS.Application.Numbering.ICodeListMatcher? _codeLists;   // optional only for the tests that build the service by hand: without it no discipline is matched
 
     public async Task<(bool Success, string? Error, int? BatchId)> StageFromExcelAsync(
         Stream fileStream, string fileName, string? sheetName, int? importedById, int? sourceAttachmentId = null)
@@ -385,7 +387,6 @@ public class MrsImportService : IMrsImportService
             .ToListAsync();
 
         var uoms = await _context.MaterialUOMs.Where(x => x.IsActive).ToListAsync();
-        var disciplines = await _context.Disciplines.Where(x => x.IsActive).ToListAsync();
 
         // برای ردیف‌های New/DuplicateInBatch که در همین Commit با هم پردازش می‌شوند، تا
         // متریال یکسان دوبار ساخته نشود ولو کاربر آن‌ها را جدا انتخاب کرده باشد.
@@ -465,7 +466,7 @@ public class MrsImportService : IMrsImportService
                 var uom = uoms.FirstOrDefault(u => !string.IsNullOrWhiteSpace(row.RawUom)
                     && (u.Code.Equals(row.RawUom, StringComparison.OrdinalIgnoreCase)
                         || u.Name.Equals(row.RawUom, StringComparison.OrdinalIgnoreCase)));
-                var discipline = DisciplineMatcher.Match(disciplines, row.RawDiscipline);
+                var discipline = _codeLists is null ? null : await _codeLists.MatchAsync("discipline", row.RawDiscipline);   // SCRUM-1250 (wave 2g)
 
                 var materialCode = !string.IsNullOrWhiteSpace(row.RawItemCode) && !usedMaterialCodes.Contains(row.RawItemCode.Trim())
                     ? row.RawItemCode!.Trim()
@@ -503,7 +504,7 @@ public class MrsImportService : IMrsImportService
                     MaterialCode = materialCode,
                     Description = row.RawDescription!.Trim(),
                     UomId = uom?.MaterialUOMId,
-                    DisciplineId = discipline?.DisciplineId,
+                    DisciplineId = discipline?.Id,
                     VendorId = vendorId,
                     Size = row.RawSize,
                     IsStockItem = true,

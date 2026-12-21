@@ -9,11 +9,13 @@ public class DocumentNumberingService : IDocumentNumberingService
 {
     private readonly PEMSDbContext _context;
     private readonly INumberingService _numberingService;
+    private readonly PEMS.Application.Numbering.ICodeListMatcher _codeLists;
 
-    public DocumentNumberingService(PEMSDbContext context, INumberingService numberingService)
+    public DocumentNumberingService(PEMSDbContext context, INumberingService numberingService, PEMS.Application.Numbering.ICodeListMatcher codeLists)
     {
         _context = context;
         _numberingService = numberingService;
+        _codeLists = codeLists;
     }
 
     public async Task<string> GenerateNextNumberAsync(int projectId, int? disciplineId, string documentType)
@@ -33,8 +35,7 @@ public class DocumentNumberingService : IDocumentNumberingService
         // تولید می‌کرد). حالا ابتدا با جدول رسمی DocumentTypeCode تطبیق داده می‌شود؛ فقط اگر
         // تطبیقی پیدا نشد (نوع مدرک هنوز در جدول رسمی نیست)، به همان رفتار قبلی برمی‌گردیم تا
         // مدارک موجود نشکنند.
-        var officialTypes = await _context.DocumentTypeCodes.Where(x => x.IsActive).ToListAsync();
-        var matchedType = DocumentTypeMatcher.Match(officialTypes, documentType);
+        var matchedType = await _codeLists.MatchAsync("document-type", documentType);   // SCRUM-1250 (wave 2g): the list and its steps are the codeMatchers of the module settings
 
         var typeCode = matchedType?.Code
             ?? (string.IsNullOrWhiteSpace(documentType)
