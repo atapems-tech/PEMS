@@ -139,7 +139,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         var match = EntityJson.Names(spec["match"]);
         var keyProperty = (match.Contains("code") ? EntityJson.Str(spec["code"]) : null) ?? EntityJson.Str(spec["name"]) ?? field.TargetLabel;
         if (keyProperty is null || !entity.Readable.Contains(keyProperty)) return (null, Msg($"The lookup {field.Name} has no key property.", $"فیلد {field.Name} ویژگی کلید ندارد."));
-        var scope = ScopeOf(entity, spec, token) ?? [];
+        if (ScopeOf(entity, spec, token) is not { } scope) return (null, null);   // a scope field is empty: the field stays empty, as for a blank required field, and no row is searched or made outside the scope
         var cacheKey = entity.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
         if (!_cache.TryGetValue(cacheKey, out var map))
         {

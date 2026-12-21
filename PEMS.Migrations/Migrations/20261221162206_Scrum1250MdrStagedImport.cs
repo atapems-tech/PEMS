@@ -13,13 +13,12 @@ namespace PEMS.Persistence.Migrations
         {
             // SCRUM-1250 (wave 2h): the MDR import is a staged-import profile (action mdr-import-stage of the model documents.item) that stages into the generic staged-import tables.
             // The two tables of the old import service are dropped. As in the VDR migration of wave 2f, a batch left in status Staged is carried as one Discarded batch record (file,
-            // project, counts, a note to upload the workbook again), because its rows hold names and the old service kept no copy of the workbook; with Staged batches and no
-            // [mod].[staged_import_batch] table yet (made when the application starts) the migration stops before the drop.
+            // project, counts, a note to upload the workbook again), because its rows hold names and the old service kept no copy of the workbook; with no
+            // [mod].[staged_import_batch] table yet (made when the application starts, after the migrations) the carry-over is skipped and the migration goes on (a stopped migration keeps the application down):
+            // the Staged batches are dropped with their tables and their workbooks uploaded again. The history of Committed and Discarded batches is not carried (an accepted difference).
             migrationBuilder.Sql(@"
-IF EXISTS (SELECT 1 FROM [dbo].[MDRImportBatches] WHERE [Status] = N'Staged')
+IF EXISTS (SELECT 1 FROM [dbo].[MDRImportBatches] WHERE [Status] = N'Staged') AND OBJECT_ID(N'[mod].[staged_import_batch]', N'U') IS NOT NULL
 BEGIN
-    IF OBJECT_ID(N'[mod].[staged_import_batch]', N'U') IS NULL
-        THROW 50002, N'MDR staged import batches exist, but [mod].[staged_import_batch] is not created yet. Start the application once, then apply the migration again.', 1;
     EXEC(N'
     INSERT INTO [mod].[staged_import_batch]
         ([IsActive], [CreatedAtUtc], [CreatedBy], [profileKey], [targetRecordType], [mappingVersion], [fileName], [status],

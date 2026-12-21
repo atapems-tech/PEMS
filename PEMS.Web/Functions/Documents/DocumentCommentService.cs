@@ -107,7 +107,8 @@ public class DocumentCommentService : IDocumentCommentService
 
     public async Task SetActionStatusAsync(int commentId, string actionStatus)
     {
-        // closed-date is the model's own formula: set when the status is Closed
+        // closed-date is the model's own formula: set when the status is Closed; a comment that is gone is left alone, as before
+        if (await _rows.CountAsync(Model, new JsonObject { ["id"] = commentId }) == 0) return;
         if (await _rows.UpdateAsync(Model, commentId, new Dictionary<string, object?> { ["action-status"] = actionStatus }) is { } refusal) throw new InvalidOperationException(refusal);
     }
 

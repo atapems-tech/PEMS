@@ -94,6 +94,16 @@ public class DocumentCommentServiceTests
     }
 
     [Fact]
+    public async Task SetActionStatusAsync_OfAMissingComment_DoesNothing()
+    {
+        var (_, service, rows) = Seed(nameof(SetActionStatusAsync_OfAMissingComment_DoesNothing));
+
+        await service.SetActionStatusAsync(999, "Closed");
+
+        Assert.DoesNotContain(rows.Calls, c => c.Operation == "update");
+    }
+
+    [Fact]
     public async Task GetForDocumentAsync_ReturnsOnlyCommentsForThatDocument()
     {
         var (_, service, _) = Seed(nameof(GetForDocumentAsync_ReturnsOnlyCommentsForThatDocument));

@@ -42,11 +42,16 @@ public class LetterNumberingService : ILetterNumberingService
 
     private async Task<string> AllocateFromCountersAsync(INumberingService counters, string scope, int year, int digits)
     {
+        var key = $"{scope}-{year}";
+        var raised = false;
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
-            var candidate = Format(scope, year, await counters.GetNextValueAsync(CounterType, $"{scope}-{year}"), digits);
-            // a number typed by hand (ManualNumber permission) or an old one may have it already; the next one is taken
+            var candidate = Format(scope, year, await counters.GetNextValueAsync(CounterType, key), digits);
+            // a number typed by hand (ManualNumber permission) or an old one may have it already: the counter is lifted once to the highest number there is (as AllocateAsync seeds its own), then the next one is taken
             if (!await _context.Letters.AnyAsync(l => l.LetterNumber == candidate)) return candidate;
+            if (raised) continue;
+            raised = true;
+            await counters.RaiseValueAsync(CounterType, key, await ExistingMaxAsync(scope, year));
         }
         throw new InvalidOperationException("Could not allocate a unique letter number; please retry.");
     }

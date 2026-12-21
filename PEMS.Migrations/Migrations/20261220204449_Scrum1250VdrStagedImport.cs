@@ -17,13 +17,12 @@ namespace PEMS.Persistence.Migrations
             // (vendor, purchase order, discipline, requisition, transmittal), the values the stage derives from the revision blocks (status, dates) are not in them,
             // and the old service kept no copy of the workbook, so the new stage cannot be run again over it. It is carried over as a batch record instead: one
             // staged-import-batch row per old Staged batch with the status Discarded, its file name, project and counts, and a note that says to upload the workbook again.
-            // Nothing is lost silently: the batch list of the VDR import shows each one. When Staged batches exist and the staged-import-batch table is not there yet
-            // (it is made when the application starts), the migration stops, so the drop never takes an unreported batch.
+            // Nothing is lost silently: the batch list of the VDR import shows each one. The staged-import-batch table is made when the application starts, after the
+            // migrations: on a database that has none yet the carry-over is skipped (the migration never stops, a stopped migration keeps the application down) and the old Staged batches are dropped with
+            // their tables; their workbooks were never kept, so they are uploaded again either way. The history of Committed and Discarded batches is not carried (an accepted difference).
             migrationBuilder.Sql(@"
-IF EXISTS (SELECT 1 FROM [dbo].[VDRImportBatches] WHERE [Status] = N'Staged')
+IF EXISTS (SELECT 1 FROM [dbo].[VDRImportBatches] WHERE [Status] = N'Staged') AND OBJECT_ID(N'[mod].[staged_import_batch]', N'U') IS NOT NULL
 BEGIN
-    IF OBJECT_ID(N'[mod].[staged_import_batch]', N'U') IS NULL
-        THROW 50001, N'VDR staged import batches exist, but [mod].[staged_import_batch] is not created yet. Start the application once, then apply the migration again.', 1;
     EXEC(N'
     INSERT INTO [mod].[staged_import_batch]
         ([IsActive], [CreatedAtUtc], [CreatedBy], [profileKey], [targetRecordType], [mappingVersion], [fileName], [status],

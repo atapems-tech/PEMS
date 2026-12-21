@@ -35,6 +35,22 @@ public class DocumentHoldTests
     }
 
     [Fact]
+    public async Task AHoldTheModelRefuses_LeavesTheDocumentNotOnHold_AndARefusedReleaseLeavesItOnHold()
+    {
+        var (svc, doc, ctx, rows) = await SeedAsync(nameof(AHoldTheModelRefuses_LeavesTheDocumentNotOnHold_AndARefusedReleaseLeavesItOnHold));
+
+        rows.Refusal = "no";
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.PlaceHoldAsync(doc.DocumentId, "reason", null, null));
+        Assert.False((await ctx.EngineeringDocuments.FindAsync(doc.DocumentId))!.IsOnHold);
+
+        rows.Refusal = null;
+        await svc.PlaceHoldAsync(doc.DocumentId, "reason", null, null);
+        rows.Refusal = "no";
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.ReleaseHoldAsync(doc.DocumentId, "done", null));
+        Assert.True((await ctx.EngineeringDocuments.FindAsync(doc.DocumentId))!.IsOnHold);
+    }
+
+    [Fact]
     public async Task PlaceHoldAsync_SetsFieldsAndCreatesHistoryRow()
     {
         var (svc, doc, ctx, rows) = await SeedAsync(nameof(PlaceHoldAsync_SetsFieldsAndCreatesHistoryRow));

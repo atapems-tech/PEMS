@@ -4,6 +4,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Documents;
 
@@ -48,16 +49,21 @@ public class DocumentHoldService : IDocumentHoldService
         if (document.IsOnHold)
             throw new InvalidOperationException($"مدرک {document.DocumentNo} از قبل در وضعیت Hold است.");
 
-        var created = await _creator.CreateAsync(Model, new Dictionary<string, object?>
+        // the hold row and the flag are one write: a failed save leaves neither
+        await RecordTransaction.RunAsync(_context, async () =>
         {
-            ["document"] = documentId, ["reason"] = reason, ["hold-by"] = actorEmployeeId, ["responsible-discipline"] = responsibleDisciplineId,
-        });
-        if (created.Id is null) throw new InvalidOperationException(created.Refusal ?? "The hold was not written.");
+            var created = await _creator.CreateAsync(Model, new Dictionary<string, object?>
+            {
+                ["document"] = documentId, ["reason"] = reason, ["hold-by"] = actorEmployeeId, ["responsible-discipline"] = responsibleDisciplineId,
+            });
+            if (created.Id is null) throw new InvalidOperationException(created.Refusal ?? "The hold was not written.");
 
-        document.IsOnHold = true;
-        document.ModifiedDate = DateTime.Now;
+            document.IsOnHold = true;
+            document.ModifiedDate = DateTime.Now;
 
-        await SaveWithConcurrencyCheckAsync();
+            await SaveWithConcurrencyCheckAsync();
+            return true;
+        }, ok => ok, default);
     }
 
     public async Task ReleaseHoldAsync(int documentId, string releaseReason, int? actorEmployeeId)
@@ -74,16 +80,21 @@ public class DocumentHoldService : IDocumentHoldService
         if (openHold == null)
             throw new InvalidOperationException("رکورد Hold باز برای این مدرک یافت نشد.");
 
-        var refusal = await _rows.UpdateAsync(Model, Id(openHold["id"])!.Value, new Dictionary<string, object?>
+        // the release and the flag are one write: a failed save leaves the hold open and the flag on, so the release can be tried again
+        await RecordTransaction.RunAsync(_context, async () =>
         {
-            ["release-date"] = DateTime.Now, ["release-by"] = actorEmployeeId, ["release-reason"] = releaseReason,
-        });
-        if (refusal is not null) throw new InvalidOperationException(refusal);
+            var refusal = await _rows.UpdateAsync(Model, Id(openHold["id"])!.Value, new Dictionary<string, object?>
+            {
+                ["release-date"] = DateTime.Now, ["release-by"] = actorEmployeeId, ["release-reason"] = releaseReason,
+            });
+            if (refusal is not null) throw new InvalidOperationException(refusal);
 
-        document.IsOnHold = false;
-        document.ModifiedDate = DateTime.Now;
+            document.IsOnHold = false;
+            document.ModifiedDate = DateTime.Now;
 
-        await SaveWithConcurrencyCheckAsync();
+            await SaveWithConcurrencyCheckAsync();
+            return true;
+        }, ok => ok, default);
     }
 
     public async Task<List<DocumentHoldDto>> GetHistoryAsync(int documentId)

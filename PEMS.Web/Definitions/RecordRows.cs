@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -88,6 +89,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var type = await TypeAsync(recordType, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
+        userName ??= services.GetService<ICurrentUserService>()?.UserName;   // see RecordCreator: the audit actor of server code is the signed-in user
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return $"The row {id} of '{recordType}' does not exist.";
         var refused = await RecordWrites.UpdateAsync(services, db, type, id, current, new Dictionary<string, object?>(changes, StringComparer.Ordinal), userName, ct);
         if (refused is null) return null;

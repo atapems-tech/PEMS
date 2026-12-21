@@ -353,12 +353,7 @@ public static class StagedImportClassifier
         _ => false,
     };
 
-    private static bool Loose(LookupCandidate c, string text)
-    {
-        var t = text.Trim().ToUpperInvariant();
-        return t.Length > 0 && ((!string.IsNullOrEmpty(c.Code) && t.StartsWith(c.Code, StringComparison.OrdinalIgnoreCase))
-            || (!string.IsNullOrEmpty(c.Name) && (c.Name.ToUpperInvariant().Contains(t, StringComparison.Ordinal) || t.Contains(c.Name.ToUpperInvariant(), StringComparison.Ordinal))));
-    }
+    private static bool Loose(LookupCandidate c, string text) => PEMS.Application.Numbering.CodeListSteps.Near(c.Code, c.Name, text);
 
     private static string Key(string? s) => MultiSpace.Replace((s ?? "").Trim(), " ").ToLowerInvariant();
 

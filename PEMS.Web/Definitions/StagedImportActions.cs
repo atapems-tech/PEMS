@@ -768,6 +768,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
 
         var total = new StagedImportCommit.Unit(null);
         var unit = total;
+        var unitMark = 0;   // the lookup rows made before the open unit: a unit rolled back takes the ones it made out of the caches
         var targetIds = new Dictionary<int, int>();   // staged row id to the target row it wrote (a child finds its new parent)
         var rolledUp = false;
         var commit = false;   // the plan's last step
@@ -783,6 +784,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                         total.Close(unit, keys, targetIds);
                         unit = new StagedImportCommit.Unit("imp" + step.Unit);
                         await tx.CreateSavepointAsync(unit.Savepoint!, ct);
+                        unitMark = entities.Mark;
                         break;
                     case StagedImportCommit.Steps.Create or StagedImportCommit.Steps.Update:
                         unit.Rows++;
@@ -795,6 +797,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                         if (unit.Savepoint is not null)
                         {
                             await tx.RollbackToSavepointAsync(unit.Savepoint, ct);   // a group is committed whole or not at all
+                            entities.Forget(unitMark);
                             unit.Failed = true;
                             unit.Reason = numbered;
                         }
