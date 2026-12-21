@@ -13,7 +13,9 @@
   },
   "payload": {
     "module": {
-      "slug": "vdr"
+      "slug": "vdr",
+      "enabled": true,
+      "origin": { "kind": "module", "key": "vdr", "props": ["enabled", "settings"] }
     },
     "menu": {
       "rule": "Always",

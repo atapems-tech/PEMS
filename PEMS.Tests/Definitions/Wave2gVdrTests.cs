@@ -99,4 +99,16 @@ public class Wave2gVdrTests
         Assert.Equal(2, await rows.CountAsync("m.x", new JsonObject { ["$or"] = new JsonArray(new JsonObject { ["a"] = 1 }, new JsonObject { ["a"] = 2 }) }));
         Assert.Equal(new Dictionary<int, int> { [1] = 1, [3] = 0 }, await rows.CountByAsync("m.x", "a", [1, 3]));
     }
+
+    [Theory]
+    [InlineData("vdr")]
+    [InlineData("core")]
+    [InlineData("help")]
+    public void A_module_that_holds_settings_names_them_in_its_origin_and_is_enabled(string key)
+    {
+        // the file loader sections a module by its "module" block: settings without enabled and the origin props are refused at start (found on a running main for vdr)
+        var module = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", key + ".json")))!["payload"]!["module"]!;
+        Assert.True(module["enabled"]?.GetValue<bool>());
+        Assert.Contains("settings", module["origin"]!["props"]!.AsArray().Select(n => n!.GetValue<string>()));
+    }
 }
