@@ -47,7 +47,7 @@ public static class DefinitionSections
     public static readonly IReadOnlyDictionary<string, string> Contained = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["pages"] = "page", ["forms"] = "form", ["sources"] = "data-source", ["actions"] = "action",
-        ["permissions"] = "permission-set", ["help"] = "help-article", ["routes"] = "route", ["seed"] = "reference-data",
+        ["permissions"] = "permission-set", ["routes"] = "route", ["seed"] = "reference-data",
     };
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>
@@ -55,8 +55,8 @@ public static class DefinitionSections
     {
         [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index", "defaults", "seed", "pages", "forms", "sources", "actions"],
         [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
-        [Screen] = ["screen", "pages", "forms", "sources", "actions", "help"],
-        [Module] = ["module", "contents", "menu", "permissions", "help", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
+        [Screen] = ["screen", "pages", "forms", "sources", "actions"],
+        [Module] = ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
     };
 
     /// <summary>
@@ -80,7 +80,7 @@ public static class DefinitionSections
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
             ["screen"] = null,
-            ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order")),
+            ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f, Help): the shell reads the settings groups (ModuleSettings)
         };
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
@@ -112,7 +112,7 @@ public static class DefinitionSections
         Flow => true,
         Model => payload["rules"] is JsonObject || payload.Any(p => !FlatModel.Contains(p.Key)),
         Screen => payload.ContainsKey(Screen) || payload.Any(p => Contained.ContainsKey(p.Key)),
-        Module => payload.Any(p => Sections[Module].Contains(p.Key)),
+        Module => payload.Any(p => p.Key != "settings" && Sections[Module].Contains(p.Key)),   // SCRUM-1250 (wave 2f): a flat head { enabled, settings } is not a sectioned container
         _ => false,
     };
 

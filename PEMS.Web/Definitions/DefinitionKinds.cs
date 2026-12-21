@@ -34,8 +34,6 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, PermissionSetKind>();
         // SCRUM-999 (ADR-0017): the process of a module (the shipped workflow document as a definition)
         services.AddSingleton<IDefinitionKind, WorkflowDefinitionKind>();
-        // SCRUM-985 (ADR-0017): help and reference procedures of a module (Help Center articles in fa and en)
-        services.AddSingleton<IDefinitionKind, HelpArticleKind>();
         // SCRUM-1030: the on/off switch of a module (module/core/{module}.json)
         services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
         // SCRUM-1252 (redesign SCRUM-1250): the model (its table [module].[model] made by ModelSchemaApplier) and the screen, two of the four kinds; module and workflow are above

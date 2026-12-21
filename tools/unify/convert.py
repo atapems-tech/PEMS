@@ -40,7 +40,7 @@ MAX_BYTES = 1_048_576   # the store refuses a larger file (DefinitionLimits.MaxP
 MAX_SHARE = 0.70        # SCRUM-1316: a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
 
 OLD_KINDS = ["module", "record-type", "model", "workflow", "screen", "page", "form", "data-source", "action",
-             "permission-set", "help-article", "route", "reference-data"]
+             "permission-set", "route", "reference-data"]
 NEW_KINDS = ["module", "model", "flow", "screen"]
 CORE_TITLE = {"en": "Core platform", "fa": "هسته‌ی سامانه"}
 CORE_DESCRIPTION = {"en": "What belongs to no module of its own: shared definitions of the platform, by their old keys.",
@@ -48,16 +48,16 @@ CORE_DESCRIPTION = {"en": "What belongs to no module of its own: shared definiti
 
 # The member sections: old documents kept whole (envelope without kind and key), by old key.
 MEMBER_KIND = {"pages": "page", "forms": "form", "sources": "data-source", "actions": "action", "permissions": "permission-set",
-               "help": "help-article", "routes": "route", "seed": "reference-data"}
+               "routes": "route", "seed": "reference-data"}
 KIND_MEMBER = {"page": "pages", "form": "forms", "data-source": "sources", "action": "actions", "permission-set": "permissions",
-               "help-article": "help", "route": "routes", "reference-data": "seed"}
+               "route": "routes", "reference-data": "seed"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
     "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "pages", "forms", "sources", "actions"],
     "flow": ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
-    "screen": ["screen", "pages", "forms", "sources", "actions", "help"],
-    "module": ["module", "contents", "menu", "permissions", "help", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
+    "screen": ["screen", "pages", "forms", "sources", "actions"],
+    "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
@@ -81,7 +81,7 @@ HEAD_MAP = {
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None)},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    "module": {"enabled": ("module", "enabled"), "order": ("module", "order")},
+    "module": {"enabled": ("module", "enabled"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
 }
 NEW_KIND_OF = {"record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module", "page": "screen"}
 

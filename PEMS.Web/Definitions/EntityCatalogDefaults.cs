@@ -273,11 +273,6 @@ internal static class EntityCatalogDefaults
         // SCRUM-1250 (E1 of the MOC pilot): the management-of-change table, so the model moc.change can adopt it with write (ModelAdoption: one writer per table, so the catalog writes nothing
         // here: no writable property and no create, edit or delete permission); the entity providers read it for the system administrator only
         .Add<MOC>("MOCId", e => e.Roles(AdminRoles, null))
-        // SCRUM-1250 (wave 2, Help): the help tables, so the models help.category, help.article and help.visual can adopt them (one writer per table: the catalog writes nothing here);
-        // the entity providers read them for the system administrator only
-        .Add<HelpCategory>("HelpCategoryId", e => e.Roles(AdminRoles, null))
-        .Add<HelpArticle>("HelpArticleId", e => e.Roles(AdminRoles, null))
-        .Add<HelpVisual>("HelpVisualId", e => e.Roles(AdminRoles, null))
         // SCRUM-1250 (wave 2, Tasks): the tables the task space models adopt (tasks.member, tasks.status, tasks.transition, tasks.type, tasks.watcher): the models carry the access;
         // the entity providers read them for the system administrator only
         .Add<WorkSpaceMember>("WorkSpaceMemberId", e => e.Roles(AdminRoles, null))

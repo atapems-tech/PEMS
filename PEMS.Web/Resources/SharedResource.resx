@@ -2976,7 +2976,6 @@ Regards,
   <data name="Palette_Action_NewContract" xml:space="preserve"><value>New contract</value></data>
   <data name="Palette_Action_MyWork" xml:space="preserve"><value>My work</value></data>
   <data name="Palette_Action_Notifications" xml:space="preserve"><value>Notifications</value></data>
-  <data name="Palette_Action_Help" xml:space="preserve"><value>Help center</value></data>
   <data name="Palette_Action_ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Palette_Action_Theme" xml:space="preserve"><value>Theme: {0}</value></data>
   <data name="Palette_Action_Language" xml:space="preserve"><value>Language: {0}</value></data>

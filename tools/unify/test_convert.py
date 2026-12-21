@@ -55,7 +55,7 @@ def world():
         doc("screen", "shop.line.list", {"purpose": "list", "sort": "name"}),
         doc("reference-data", "shop-reference-data", {"lists": [{"key": "a", "list": "a", "recordType": "shop-order", "owner": "x", "rows": []}]}),
         doc("reference-data", "shop-mixed", {"lists": [{"key": "a", "recordType": "shop-order"}, {"key": "b", "recordType": "shop.line"}]}),
-        doc("help-article", "shop-help", {"category": "c", "categoryTitle": T("C", "د"), "categoryIcon": "i", "articles": []}),
+        doc("data-source", "shop-help", {"kind": "provider", "provider": "x"}),
         doc("permission-set", "orders-access", {"module": "Shop", "permissions": ["Shop.View"]}),
         doc("route", "legacy-redirects", {"routes": [{"pattern": "p/old", "target": "/new"}]}),
     ]
@@ -124,7 +124,7 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(own[("action", "misc-save")], ("screen", "core.misc-page"))     # rule 3, the form/action cycle
         self.assertEqual(own[("reference-data", "shop-reference-data")], ("model", "shop.order"))   # one target: the model's seed
         self.assertEqual(own[("reference-data", "shop-mixed")], ("module", "shop"))      # several targets: the module's seed
-        self.assertEqual(own[("help-article", "shop-help")], ("module", "shop"))
+        self.assertEqual(own[("data-source", "shop-help")], ("module", "shop"))
         self.assertEqual(own[("permission-set", "orders-access")], ("module", "shop"))   # its module name
         self.assertEqual(own[("route", "legacy-redirects")], ("module", "core"))
 
@@ -196,10 +196,10 @@ class ConvertTests(unittest.TestCase):
             cv.parse_docs(files)
 
     def test_placements_by_hand_win(self):
-        placements = {"help-article/shop-help": {"container": "screen/shop.report", "reason": "test"}}
+        placements = {"data-source/shop-help": {"container": "screen/shop.report", "reason": "test"}}
         docs, conv, out = self.run_world(placements=placements)
-        self.assertEqual(conv.owner[("help-article", "shop-help")], ("screen", "shop.report"))
-        self.assertIn("shop-help", out["screen/core/shop.report.json"]["payload"]["help"])
+        self.assertEqual(conv.owner[("data-source", "shop-help")], ("screen", "shop.report"))
+        self.assertIn("shop-help", out["screen/core/shop.report.json"]["payload"]["sources"])
         self.assertEqual(cv.self_check(docs, out), [])
         self.assertIn("test", cv.write_exceptions(conv, placements))
 

@@ -19,7 +19,10 @@
     },
     "storage": {
       "adopt": {
-        "entity": "HelpCategory",
+        "table": {
+          "name": "HelpCategories",
+          "key": "HelpCategoryId"
+        },
         "columns": {
           "code": "Code",
           "name": "NameEn",
@@ -29,8 +32,12 @@
         },
         "system": {
           "is-active": "IsActive",
-          "created-at": null
-        }
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
       }
     },
     "fields": [
@@ -41,7 +48,8 @@
           "fa": "کد",
           "en": "Code"
         },
-        "maxLength": 50
+        "maxLength": 50,
+        "unique": true
       },
       {
         "slug": "name",

@@ -3729,15 +3729,15 @@
       "procurement-package-link-mr",
       "procurement-package-respond"
     ],
-    "help-article": [
-      "procurement-help"
-    ],
     "page": [
       "procurement-package-details",
       "procurement-packages"
     ],
     "permission-set": [
       "procurement-package-governance"
+    ],
+    "reference-data": [
+      "procurement-help"
     ]
   },
   "facts": {

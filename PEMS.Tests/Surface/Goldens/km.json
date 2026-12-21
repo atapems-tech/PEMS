@@ -20390,9 +20390,6 @@
       "km-transfer-plan",
       "km-transfer-step"
     ],
-    "help-article": [
-      "km-help"
-    ],
     "menu": [
       "km-menu"
     ],
@@ -20454,6 +20451,7 @@
       "km-transfer-step"
     ],
     "reference-data": [
+      "km-help",
       "km-reference-data"
     ],
     "workflow": [

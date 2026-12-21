@@ -299,12 +299,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.NotEqual(finding.Message.En, finding.Message.Fa);
         Assert.Contains("فرم", finding.Message.Fa, StringComparison.Ordinal);
 
-        // a help article nothing names
-        var holder = world.Package.First(p => p.Kind == "module" && JsonNode.Parse(p.PayloadJson)!["help"] is JsonObject { Count: > 0 });
-        var article = ((JsonObject)JsonNode.Parse(holder.PayloadJson)!["help"]!).First().Key;
-        var (help, blocked) = await CheckAsync("module", holder.Key, c => ((JsonObject)c["help"]!).Remove(article));
+        // a seed list nothing names (the help articles of a module are such lists)
+        var holder = world.Package.First(p => p.Kind == "module" && JsonNode.Parse(p.PayloadJson)!["seed"] is JsonObject { Count: > 0 });
+        var list = ((JsonObject)JsonNode.Parse(holder.PayloadJson)!["seed"]!).First().Key;
+        var (_, blocked) = await CheckAsync("module", holder.Key, c => ((JsonObject)c["seed"]!).Remove(list));
         Assert.Empty(blocked);
-        Assert.Contains(help.Findings, f => f.Severity == ChangeSetSeverities.Warning && f.Message.En.StartsWith("/help/" + article, StringComparison.Ordinal));
     }
 
     [Fact]

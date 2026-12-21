@@ -204,12 +204,12 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         return items;
     }
 
-    /// <summary>The users outside the drafts of a removed definition, and of what was there only because of it (a record type's or model's derived keys, a list page's details page, the lists of a reference-data bundle, the articles of a help definition).</summary>
+    /// <summary>The users outside the drafts of a removed definition, and of what was there only because of it (a record type's or model's derived keys, a list page's details page, the lists of a reference-data bundle).</summary>
     private async Task<IReadOnlyList<DefinitionUsage>> LeftWithoutAsync(SectionedDefinition gone, DraftedDefinitions drafts, CancellationToken ct)
     {
         var lost = new HashSet<(string Kind, string Key)> { (gone.Kind, gone.Key) };
         var (dash, dot) = (gone.Key + "-", gone.Key + ".");
-        var holds = gone.Kind is "reference-data" or "help-article";   // these are also named by what they hold (an inner list, an article's code), so every reference to the kind is asked
+        var holds = gone.Kind == "reference-data";   // also named by what it holds (an inner list), so every reference to the kind is asked
         foreach (var r in await db.DefinitionReferences.AsNoTracking()
                      .Where(r => (r.ToKey.StartsWith(dash) || r.ToKey.StartsWith(dot) || (holds && r.ToKind == gone.Kind)) && r.FromVersion!.Definition!.PublishedVersionId == r.FromVersionId)
                      .Select(r => new { r.ToKind, r.ToKey }).Distinct().ToListAsync(ct))

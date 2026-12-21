@@ -215,26 +215,6 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
         for i, t in enumerate(payload.get("transitions", [])):
             if isinstance(t, dict) and _filled(t.get("label")) != _filled(t.get("labelFa")):
                 bad(f"/payload/transitions/{i}/labelFa", "label (en) and labelFa (fa) are given together")
-    elif kind == "help-article":
-        # SCRUM-1232/1279: a payload is one article or a bundle { category, categoryTitle, ..., articles: [...] } (HelpArticleKind.Articles)
-        articles = payload.get("articles")
-        if isinstance(articles, list):
-            if not isinstance(payload.get("categoryTitle"), dict):
-                bad("/payload/categoryTitle", "categoryTitle is a text in fa and en")
-            if not articles:
-                bad("/payload/articles", "a bundle has at least one article")
-            items = []
-            for i, a in enumerate(articles):
-                if isinstance(a, dict):
-                    items.append((f"/payload/articles/{i}", a))
-                else:
-                    bad(f"/payload/articles/{i}", "an article is an object { code, title, summary, body, ... }")
-        else:
-            items = [("/payload", payload)]
-        for at, article in items:
-            for name in ("title", "summary", "body"):
-                if not isinstance(article.get(name), dict):
-                    bad(f"{at}/{name}", f"{name} is a text in fa and en")
 
 
 CONTAINERS = {"model", "flow", "screen", "module"}   # SCRUM-1313: the four sectioned kinds (docs/guidelines/14-four-kinds-structure.md)
@@ -408,7 +388,7 @@ def self_test() -> int:
     expect(any("no \"en\"" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, payload={"label": {"fa": "ب"}})), known, True)), "a one-language label is still refused")
     expect(not any("translation" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, payload={"where": {"Status": {"ne": "Closed"}, "Due": {"lt": "$now"}}, "counts": [{"where": {"S": {"eq": "x"}}}]})), known, True)), "an operator object inside a where is not a text (SCRUM-1189)")
     # SCRUM-1003 bilingual rule
-    known_all = known | {"record-type", "reference-data", "workflow", "help-article"}
+    known_all = known | {"record-type", "reference-data", "workflow"}
     expect(any("/title" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, title="A")), known, True)), "a one-language title refused")
     rt = dict(good, kind="record-type", payload={"fields": [{"name": "titleFa", "type": "text", "title": {"fa": "ع", "en": "T"}}]})
     expect(any("twin" in p for p in check_definition("record-type/m/a.json", json.dumps(rt), known_all, True)), "a Persian twin without its English field refused")
@@ -427,14 +407,6 @@ def self_test() -> int:
     expect(any("both are filled" in p for p in check_definition("reference-data/m/a.json", json.dumps(rows({"nameFa": "دستی"})), known_all, True)), "a Persian value without English refused")
     wf = dict(good, kind="workflow", payload={"stages": [{"key": "a", "name": "A"}], "transitions": [{"label": "Go"}]})
     expect(len(check_definition("workflow/m/a.json", json.dumps(wf), known_all, True)) == 2, "stage nameFa and transition labelFa refused")
-    ha = dict(good, kind="help-article", payload={"title": {"fa": "ع", "en": "T"}, "summary": "only one language", "body": {"fa": "ب", "en": "B"}})
-    expect(any("/summary" in p for p in check_definition("help-article/m/a.json", json.dumps(ha), known_all, True)), "a help text in one language refused")
-    art = {"code": "a", "title": {"fa": "ع", "en": "T"}, "summary": {"fa": "خ", "en": "S"}, "body": {"fa": "ب", "en": "B"}}
-    bundle = lambda *arts: dict(good, kind="help-article", payload={"category": "c", "categoryTitle": {"fa": "د", "en": "C"}, "articles": list(arts)})
-    expect(check_definition("help-article/m/a.json", json.dumps(bundle(art)), known_all, True) == [], "a bundle of bilingual help articles passes (SCRUM-1232)")
-    expect(any("/articles/1/body" in p for p in check_definition("help-article/m/a.json", json.dumps(bundle(art, dict(art, body="only one language"))), known_all, True)), "a bundled help text in one language refused")
-    expect(any(p.endswith("/payload/articles: a bundle has at least one article") for p in check_definition("help-article/m/a.json", json.dumps(bundle()), known_all, True)), "an empty bundle of help articles refused")
-    expect(any("/payload/articles/1:" in p for p in check_definition("help-article/m/a.json", json.dumps(bundle(art, "not an article")), known_all, True)), "a bundle entry that is not an article object refused")
     for f in fails:
         print("SELF-TEST FAIL:", f)
     print("self-test:", "ok" if not fails else f"{len(fails)} failure(s)")

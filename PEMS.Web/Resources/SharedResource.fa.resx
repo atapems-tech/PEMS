@@ -3761,7 +3761,6 @@
   <data name="Palette_Action_NewContract" xml:space="preserve"><value>قرارداد جدید</value></data>
   <data name="Palette_Action_MyWork" xml:space="preserve"><value>کارهای من</value></data>
   <data name="Palette_Action_Notifications" xml:space="preserve"><value>اعلان‌ها</value></data>
-  <data name="Palette_Action_Help" xml:space="preserve"><value>مرکز راهنما</value></data>
   <data name="Palette_Action_ChangePassword" xml:space="preserve"><value>تغییر رمز عبور</value></data>
   <data name="Palette_Action_Theme" xml:space="preserve"><value>پوسته: {0}</value></data>
   <data name="Palette_Action_Language" xml:space="preserve"><value>زبان: {0}</value></data>

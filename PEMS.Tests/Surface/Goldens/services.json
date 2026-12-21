@@ -59233,9 +59233,6 @@
       "services.vehicle-request.vehicle-requests-by-answer",
       "services.vehicle-request.vehicle-requests-by-type"
     ],
-    "help-article": [
-      "services-help"
-    ],
     "menu": [
       "services-menu"
     ],
@@ -59284,6 +59281,7 @@
       "services-access"
     ],
     "reference-data": [
+      "services-help",
       "services-reference-data"
     ],
     "screen": [

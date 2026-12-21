@@ -9,7 +9,7 @@ on every pull request, through the product's own engine.
 
 - the file store of the shipped package, the routed store, the module switch, the derived data sources and the derived model store;
 - an in-memory database, filled by the product's start-up steps in `Program.cs` order (`SurfaceWorld.Startup`): the system roles, `ModelPermissions`, `PermissionSetApplier`,
-  `WorkflowDefinitionApplier`, `HelpArticleApplier`, the legacy permission seeds, `RoleCatalogSeeder`, `ProcurementReadViewSeeder`, `AccessControlSeeder`, the part catalogue,
+  `WorkflowDefinitionApplier`, the legacy permission seeds, `RoleCatalogSeeder`, `ProcurementReadViewSeeder`, `AccessControlSeeder`, the part catalogue,
   work request and work order seeders, run twice (the steady state is the second start), then `SidebarMenuSync`;
 - `PermissionDefinitionAccess` over the permission service and the definition grants of that database (`EfDefinitionGrantStore`), as in `Program.cs`;
 - the real `DefinitionPipeline` (with the render plan cache), `PageRenderer`, `ActionExecutor`, `DataSourceExecutor`, `FormOptionsHydrator`, `RouteTable`, `ModelAddresses` and

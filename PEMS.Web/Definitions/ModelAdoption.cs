@@ -154,6 +154,15 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public string Entity { get; init; } = "";
     public string? RowKey { get; init; }
 
+    /// <summary>SCRUM-1250 (wave 2f, Help): the plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Where"/> and <see cref="Column"/> are plain column names.</summary>
+    public string? Table { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2f, Help): with <see cref="Table"/>, the column that is the side row's own key (read back for the audit row).</summary>
+    public string? RowKeyColumn { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2f, Help): with <see cref="Table"/>, the fixed values of the other required columns of a new side row; the text <c>{now}</c> is the time of the write.</summary>
+    public IReadOnlyDictionary<string, string> New { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>Resolved: the other required columns of a new side row with the values a new entity has (its own defaults; an unset time is now), bracketed column to value.</summary>
     public Func<IReadOnlyList<(string Column, object? Value)>> Defaults { get; init; } = () => [];
 
@@ -161,6 +170,10 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public static AdoptedChild? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["child"]) is { } child && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["column"]) is { } column
             ? new AdoptedChild(child, key, (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal), column)
+            {
+                Table = EntityJson.Str(o["table"]), RowKeyColumn = EntityJson.Str(o["rowKey"]),
+                New = (o["new"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
+            }
             : null;
 
     /// <summary>The side row the field lives in: fields with the same child, key and fixed values share one row.</summary>
@@ -173,11 +186,14 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
 /// </summary>
 public sealed record AdoptedLinks(string Links, string Key, string Value, bool ExceptSelf, IReadOnlyDictionary<string, string> Set)
 {
+    /// <summary>SCRUM-1250 (wave 2f, Help): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
+    public string? Table { get; init; }
+
     /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
-                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]) }
             : null;
 
     /// <summary>
@@ -431,12 +447,17 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("child" or "key" or "where" or "column")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column)."));
+                if (part.Key is not ("child" or "key" or "where" or "column" or "table" or "rowKey" or "new")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column, table, rowKey, new)."));
             if (!IsName(EntityJson.Str(map["child"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["column"])))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است.")));
             // SCRUM-1250 (wave 2, Help): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
             if (map["where"] is { } whereNode && (whereNode is not JsonObject { Count: >= 1 and <= 3 } fixedValues || fixedValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is not { Length: > 0 and <= 100 })))
                 errors.Add(new(mapAt + "/where", "required", "Def_Err_Required", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when the side table holds one row per record.", "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید.")));
+            // SCRUM-1250 (wave 2f, Help): a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row, {now} = the time of the write)
+            if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the side table."));
+            if (map["rowKey"] is not null && (map["table"] is null || !IsName(EntityJson.Str(map["rowKey"])))) errors.Add(new(mapAt + "/rowKey", "wrong-type", "Def_Err_Type", "rowKey is the plain name of the side row's own key column (with table)."));
+            if (map["new"] is { } newNode && (map["table"] is null || newNode is not JsonObject { Count: <= 10 } newValues || newValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is null)))
+                errors.Add(new(mapAt + "/new", "wrong-type", "Def_Err_Type", "new gives the fixed values (column to text, {now} for the time) of the other required columns of a new side row (with table)."));
             if (type is not ("text" or "number" or "decimal" or "date" or "datetime" or "bool" or "choice"))
                 errors.Add(new(mapAt, "not-allowed", "Def_Err_Type", Both($"A {type} field cannot be stored in a side row.", $"فیلدِ {type} در ردیفِ جانبی ذخیره نمی‌شود.")));
             SideUse(slug, mapAt);
@@ -446,7 +467,8 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("links" or "key" or "value" or "exceptSelf" or "set")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set)."));
+                if (part.Key is not ("links" or "key" or "value" or "exceptSelf" or "set" or "table")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
+            if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the join table (instead of a mapped entity)."));
             if (!IsName(EntityJson.Str(map["links"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["value"])) || EntityJson.Str(map["key"]) == EntityJson.Str(map["value"]))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است.")));
             if (map["exceptSelf"] is { } es && !(es is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(mapAt + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
@@ -563,6 +585,19 @@ public static class ModelAdoptions
         {
             foreach (var (slug, map) in adopt.Children)
             {
+                if (map.Table is { } plainTable)   // SCRUM-1250 (wave 2f, Help): a plain table, no EF entity
+                {
+                    var names = map.Where.Keys.Append(map.Key).Append(map.Column).Concat(map.New.Keys).Append(map.RowKeyColumn ?? map.Key).Append(plainTable);
+                    if (names.Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the side table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedChild($"[dbo].{Bracket(plainTable)}", Bracket(map.Key), map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Bracket(map.Column))
+                    {
+                        Entity = map.Child, RowKey = Bracket(map.RowKeyColumn ?? map.Key), Table = plainTable,
+                        Defaults = () => map.New.Select(n => (Bracket(n.Key), n.Value == "{now}" ? (object?)DateTime.Now : n.Value)).ToList(),
+                    };
+                    children[slug] = plain;
+                    columns[slug] = ChildReadSql(plain, ownKey);
+                    continue;
+                }
                 if (Side(map.Child, slug) is not { } side) continue;
                 var fixedValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
                 if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Column) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
@@ -577,6 +612,14 @@ public static class ModelAdoptions
             }
             foreach (var (slug, map) in adopt.Links)
             {
+                if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f, Help): a plain join table, no EF entity
+                {
+                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable };
+                    linkLists[slug] = plain;
+                    columns[slug] = LinksReadSql(plain, ownKey);
+                    continue;
+                }
                 if (Side(map.Links, slug) is not { } side) continue;
                 var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
                 if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;

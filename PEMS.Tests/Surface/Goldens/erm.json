@@ -22787,9 +22787,6 @@
       "erm-report-line",
       "erm-unit"
     ],
-    "help-article": [
-      "erm-help"
-    ],
     "menu": [
       "erm-menu"
     ],
@@ -22868,6 +22865,7 @@
       "erm-unit"
     ],
     "reference-data": [
+      "erm-help",
       "erm-reference-data"
     ],
     "workflow": [

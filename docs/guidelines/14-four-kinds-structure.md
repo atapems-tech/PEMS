@@ -172,7 +172,7 @@ A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "pa
 | `menu` | the menu tree: the module's sidebar section (`rule`, `order`, `title`, `titleKey`, `icon`, `badge`, `activeControllers`, `activeArea`, `hidden`, `menuTitle`, `linkSuffix`, `items`: `key`, `parent`, `kind`, `order`, `title`, `titleKey`, `icon`, `rule`, `page`, `form`, `url`, `newTab`, `badge`, `activeControllers`, `activeArea`, `hidden`). SCRUM-1250: the runtime source of the module's sidebar section (`ModuleMenus.Data.cs` is gone): served as the menu definition `<slug>-menu` (kind `menu`), its first item the module's section (key the slug, kind section), each item with the defaults of its place (key `page` + `linkSuffix`, parent the module, kind link, rule the section's); a link to a page without a title takes its page's title; a menu row an administrator changed keeps winning |
 | `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
 | `help` | old help-article payloads, by old key |
-| `settings` | module settings (SCRUM-1250: nothing reads them yet, so a filled `settings` is an unread section, see section 6) |
+| `settings` | module settings (SCRUM-1250 wave 2f: groups `context` and `topbarLinks`, read by the layout and the command palette; other groups stay unread, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions` | old payloads shared across models of the module, by old key |

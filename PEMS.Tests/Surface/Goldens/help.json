@@ -7380,17 +7380,6 @@
       "help-standard",
       "help-visual"
     ],
-    "help-article": [
-      "help-administration",
-      "help-cmms",
-      "help-concepts",
-      "help-disciplines",
-      "help-engineering",
-      "help-general",
-      "help-operations",
-      "help-standards",
-      "help-troubleshooting"
-    ],
     "menu": [
       "help-menu"
     ],
@@ -7398,6 +7387,9 @@
       "help.article",
       "help.category",
       "help.visual"
+    ],
+    "module": [
+      "help"
     ],
     "page": [
       "help",
@@ -7410,6 +7402,18 @@
     "permission-set": [
       "help-access"
     ],
+    "reference-data": [
+      "help-administration",
+      "help-cmms",
+      "help-concepts",
+      "help-disciplines",
+      "help-engineering",
+      "help-general",
+      "help-operations",
+      "help-standards",
+      "help-troubleshooting",
+      "help-visuals"
+    ],
     "route": [
       "help-old-addresses"
     ]
@@ -7421,7 +7425,9 @@
         "fields": {
           "article-type": {},
           "category": {},
-          "code": {},
+          "code": {
+            "unique": true
+          },
           "content": {},
           "content-fa": {},
           "display-order": {
@@ -7528,7 +7534,9 @@
       },
       "help.category": {
         "fields": {
-          "code": {},
+          "code": {
+            "unique": true
+          },
           "display-order": {},
           "icon": {},
           "name": {},
@@ -7586,7 +7594,7 @@
       }
     }
   },
-  "group": "platform/help",
+  "group": "help",
   "menus": {
     "admin.help": {
       "kind": "Link",

@@ -140,7 +140,7 @@ public sealed class SetPublishFollowTests
     [InlineData(0, "form", "action")]                                      // a label of a form: the module data does not run (SCRUM-1250: a page runs the sidebar sync now)
     [InlineData(1, "form", "page")]                                        // SCRUM-1250 (X1): a page titles the links that name none
     [InlineData(1, "module", "model")]                                     // SCRUM-1250 (X1): a module (switch, menu section) and a model (its derived section), once
-    [InlineData(1, "form", "permission-set", "record-type", "help-article")]   // once for all of them
+    [InlineData(1, "form", "permission-set", "record-type", "reference-data")]   // once for all of them
     [InlineData(1, "menu", "menu")]
     [InlineData(2, "menu", "reference-data")]
     [InlineData(1, "form", "workflow", "workflow")]                        // SCRUM-1250: the old workflows are published, once

@@ -33,9 +33,11 @@ public sealed class CommandPaletteService
     private readonly IGlobalSearchService _search;
     private readonly CommandPaletteActions _actions;
     private readonly IStringLocalizer<SharedResource> _text;
+    private readonly PEMS.Application.Definitions.IDefinitionStore? _definitions;
 
-    public CommandPaletteService(IGlobalSearchService search, CommandPaletteActions actions, IStringLocalizer<SharedResource> text)
+    public CommandPaletteService(IGlobalSearchService search, CommandPaletteActions actions, IStringLocalizer<SharedResource> text, PEMS.Application.Definitions.IDefinitionStore? definitions = null)
     {
+        _definitions = definitions;
         _search = search;
         _actions = actions;
         _text = text;
@@ -57,7 +59,14 @@ public sealed class CommandPaletteService
         var list = new List<CommandPaletteItem>();
         foreach (var a in _actions.All)
             if (await _search.IsAllowedAsync(a.Access))
-                list.Add(new CommandPaletteItem(_text["Palette_Action_" + a.Key], null, a.Url ?? url.Action(a.Action, a.Controller, new { area = "" })!, a.Icon));
+                list.Add(new CommandPaletteItem(a.Title ?? _text["Palette_Action_" + a.Key], null, a.Url ?? url.Action(a.Action, a.Controller, new { area = "" })!, a.Icon));
+        // SCRUM-1250 (wave 2f): the topbar links the modules name in their settings (group topbarLinks) are palette actions for every user
+        if (_definitions is not null)
+        {
+            var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "fa" : "en";
+            foreach (var link in await PEMS.Application.Definitions.ModuleSettings.ListAsync(_definitions, PEMS.Application.Definitions.ModuleSettings.TopbarLinks))
+                list.Add(new CommandPaletteItem(PEMS.Application.Definitions.ModuleSettings.Text(link["title"], language), null, link["url"]!.GetValue<string>(), link["icon"]!.GetValue<string>()));
+        }
 
         var back = !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl) ? returnUrl : "/";
         foreach (var (theme, icon, key) in new[] { ("light", "bi-sun", "Theme_Light"), ("dark", "bi-moon-stars", "Theme_Dark"), ("turquoise", "bi-gem", "Theme_Turquoise") })

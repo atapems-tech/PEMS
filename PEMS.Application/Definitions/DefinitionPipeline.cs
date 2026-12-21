@@ -38,7 +38,7 @@ public sealed class DefinitionOwnership
         // SCRUM-1029: the kinds of module-as-data (ADR-0017) and the theme are shipped into the definition tables like the UI kinds, so the database serves them too;
         // without an owner the runtime store gave nothing for them (no record type, workflow, permission set, reference data or help article reached the engines)
         ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
-        ["workflow"] = DefinitionOwner.Database, ["help-article"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
+        ["workflow"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
         ["module"] = DefinitionOwner.Database,   // SCRUM-1030: the switch of a module is data
         ["model"] = DefinitionOwner.Database, ["screen"] = DefinitionOwner.Database,   // SCRUM-1252: two of the four kinds of the redesign (module and workflow are above)
         ["entity"] = DefinitionOwner.Generated, ["workflow-ref"] = DefinitionOwner.Native

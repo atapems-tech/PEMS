@@ -137,7 +137,7 @@ public sealed class ModuleSwitch
 
 /// <summary>
 /// SCRUM-1023: the runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data
-/// sources answer 404) and is left out of every list, so the menu, help-article, reference-data, permission-set, workflow and record-type appliers
+/// sources answer 404) and is left out of every list, so the menu, reference-data, permission-set, workflow and record-type appliers
 /// do not ship it. SCRUM-1030: the switch is read from the module definitions of <paramref name="inner"/> first; a module definition itself is never hidden.
 /// </summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore

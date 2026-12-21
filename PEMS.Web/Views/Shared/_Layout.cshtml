@@ -14,6 +14,16 @@
     string LocalizedPageTitle(string? s) { if (string.IsNullOrWhiteSpace(s)) return s ?? ""; var l = Localizer[s]; return l.ResourceNotFound ? s : l.Value; }
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
     var currentUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    // SCRUM-1250 (wave 2f): the context drawer and the topbar links come from the settings of the modules (ModuleSettings), not from the layout
+    var contextSettings = await PEMS.Application.Definitions.ModuleSettings.ObjectAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.Context);
+    var topbarLinks = await PEMS.Application.Definitions.ModuleSettings.ListAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.TopbarLinks);
+    var contextUrl = (string?)contextSettings?["contextUrl"];
+    var contextArticleUrl = (string?)contextSettings?["articleUrl"];
+    var contextIndexUrl = (string?)contextSettings?["indexUrl"];
+    var contextIcon = (string?)contextSettings?["icon"];
+    var contextButtonIcon = (string?)contextSettings?["buttonIcon"];
+    var contextTexts = new PEMS.UI.Components.ContextTexts((contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
+        .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(("fa", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "fa")), ("en", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "en")))));
     var isAdminArea = string.Equals(ViewContext.RouteData.Values["area"]?.ToString(), "Admin", StringComparison.OrdinalIgnoreCase);
 
     // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
@@ -161,12 +171,19 @@
                 </pems-dropdown-menu>
             </div>
 
-            @* B12 (SCRUM-1172): the contextual help button is the registered context-button component; it shows only when the page sets ViewData["ContextKey"] *@
-            <pems-context-button context-key="@(ViewData["ContextKey"] as string)" />
+            @* B12 (SCRUM-1172): the context button is the registered context-button component; it shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
+            @if (contextSettings is not null)
+            {
+                <pems-context-button context-key="@(ViewData["ContextKey"] as string)" icon="@contextButtonIcon" texts="@contextTexts" />
+            }
 
-            <pems-link href="/p/help" class="text-secondary" title="@(isRtl ? "مرکز راهنما" : "Help Center")">
-                <pems-icon name="bi-question-circle" css="fs-5" />
-            </pems-link>
+            @* the topbar links the modules name in their settings (topbarLinks) *@
+            @foreach (var topbarLink in topbarLinks)
+            {
+                <pems-link href="@((string?)topbarLink["url"])" class="text-secondary" title="@PEMS.Application.Definitions.ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
+                    <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
+                </pems-link>
+            }
 
             <div class="dropdown">
                 <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell" title="@Localizer["Notifications"]" data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
@@ -207,8 +224,11 @@
     </header>
 
     @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
-    <pems-context-drawer context-url="/x/help-context" article-url="/p/help-article-view?code={code}" index-url="/p/help" />
-    <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
+    @if (contextSettings is not null)
+    {
+        <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon" texts="@contextTexts" />
+        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
+    }
 
     <div class="pems-shell">
         @* B12 (SCRUM-1142): the sidebar is the registered sidebar component; its items are the menu definitions the current user may see *@
