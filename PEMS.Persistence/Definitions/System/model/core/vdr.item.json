@@ -708,6 +708,8 @@
                   },
                   "defaults": {
                     "document-description": "$field:document-number",
+                    "sequence-no": 0,
+                    "multi-discipline": false,
                     "workflow-status": "Submitted",
                     "document-kind": "Vendor",
                     "document-no": "$field:document-number",

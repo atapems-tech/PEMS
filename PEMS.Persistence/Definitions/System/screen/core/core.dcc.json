@@ -655,7 +655,7 @@
               },
               "kind": "multiSelect",
               "span": 2,
-              "searchSource": "VDRItem"
+              "optionsFrom": "vdr.item.options"
             },
             {
               "name": "linkRequisitionIds",

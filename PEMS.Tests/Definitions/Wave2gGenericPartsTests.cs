@@ -159,6 +159,9 @@ public sealed class Wave2gGenericPartsTests
         RecordSeeds.Check(action, errors);
         Assert.Empty(errors);
         Assert.Null(action["resolve"]!["vendorId"]!["create"]!["permission"]);   // the intake made a missing vendor without a right of its own, as the service it replaces did
+        // found on a running main: the table is adopted without an entity, so nothing gives the not-null columns their initial value; the action states them (the item was refused with a null SequenceNo)
+        Assert.Equal(0, (int?)action["defaults"]!["sequence-no"]);
+        Assert.False((bool?)action["defaults"]!["multi-discipline"]);
         Assert.Equal("vdr.submission", (string?)action["seed"]![0]!["recordType"]);
         Assert.Equal("field:attachmentId", (string?)action["seed"]![0]!["values"]!["main-file"]);
     }

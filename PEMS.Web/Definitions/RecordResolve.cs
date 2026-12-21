@@ -99,7 +99,7 @@ public static class RecordResolve
             if (found.Count == 0)
             {
                 if (o["create"] is not JsonObject create) return (refused, invocation);
-                if (EntityJson.Str(create["permission"]) is { } needed && type.RowBound?.Permissions.Contains(needed) != true) return (ActionOutcome.Refused(RecordGates.Forbidden), invocation);
+                if (EntityJson.Str(create["permission"]) is { } needed && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(needed, invocation.Roles, ct)) return (ActionOutcome.Refused(RecordGates.Forbidden), invocation);   // asked here: the bound permissions of the type are those of its own rules and gates, never this one
                 var spec = new JsonObject { ["name"] = EntityJson.Str(o["by"]), ["create"] = new JsonObject { ["values"] = create["values"]!.DeepClone() } };
                 var (made, why) = await new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>()).EnsureAsync(lookup, spec, text, n => invocation.Values.GetValueOrDefault(n), ct);
                 if (why is not null) return (ActionOutcome.Refused(why), invocation);
