@@ -29,10 +29,18 @@ public static class StagedImportGroups
 
     /// <summary>The reading part of a group: where a block starts, its fields, when a block is empty, the field that takes the block's position, fallbacks, the key that merges blocks, the lead column.</summary>
     public sealed record Spec(string Name, string StartWord, string StartMatch, int Skip, IReadOnlyList<Field> Fields, IReadOnlyList<string> EmptyWhen, string? IndexField,
-        IReadOnlyDictionary<string, string> Fallback, string? UniqueField, IReadOnlyList<string> Prefer, string? Lead);
+        IReadOnlyDictionary<string, string> Fallback, string? UniqueField, IReadOnlyList<string> Prefer, string? Lead,
+        IReadOnlyList<string>? StartWords = null, string? Bounds = null, string? Pick = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? DropWhen = null)
+    {
+        /// <summary>SCRUM-1250 (wave 2, MDR): the words a block start may be (<c>start.header</c> as a list); the single <see cref="StartWord"/> when none.</summary>
+        public IReadOnlyList<string> Starts => StartWords is { Count: > 0 } words ? words : [StartWord];
+    }
 
-    /// <summary>The first and last column (1-based, both inside) of one block.</summary>
-    public sealed record Block(int Start, int End);
+    /// <summary>The first and last column (1-based, both inside) of one block, and the column the block is read around (<paramref name="Anchor"/>: its start, unless the group's <c>bounds</c> is <c>midpoint</c>).</summary>
+    public sealed record Block(int Start, int End, int Anchor = 0)
+    {
+        public int Centre => Anchor > 0 ? Anchor : Start;
+    }
 
     public static IReadOnlyList<Spec> From(JsonObject? parameters)
     {
@@ -40,7 +48,11 @@ public static class StagedImportGroups
         if (parameters?["groups"] is not JsonObject groups) return list;
         foreach (var (name, node) in groups)
         {
-            if (node is not JsonObject g || g["start"] is not JsonObject start || EntityJson.Str(start["header"]) is not { Length: > 0 } word) continue;
+            if (node is not JsonObject g || g["start"] is not JsonObject start) continue;
+            var startWords = start["header"] is JsonArray ? Words(start["header"]) : [];
+            if (startWords.Count == 0 && EntityJson.Str(start["header"]) is not { Length: > 0 }) continue;
+            var word = startWords.Count > 0 ? startWords[0] : EntityJson.Str(start["header"])!;
+            var dropWhen = (g["dropWhen"] as JsonObject ?? []).ToDictionary(x => x.Key, x => (IReadOnlyList<string>)EntityJson.Names(x.Value).ToList(), StringComparer.Ordinal);
             var fields = (g["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(f =>
             {
                 var header = f["header"] as JsonObject ?? [];
@@ -52,7 +64,8 @@ public static class StagedImportGroups
             var unique = g["unique"] as JsonObject;
             list.Add(new Spec(name, StagedImportReader.NormaliseHeader(word), EntityJson.Str(start["match"]) ?? "starts-with",
                 start["skip"] is JsonValue sv && sv.TryGetValue<int>(out var skip) ? skip : 0, fields, EntityJson.Names(g["emptyWhen"]), EntityJson.Str(g["indexField"]), fallback,
-                EntityJson.Str(unique?["field"]), EntityJson.Names(unique?["prefer"]), EntityJson.Str(g["lead"])));
+                EntityJson.Str(unique?["field"]), EntityJson.Names(unique?["prefer"]), EntityJson.Str(g["lead"]),
+                startWords, EntityJson.Str(g["bounds"]), EntityJson.Str(g["pick"]), dropWhen));
         }
         return list;
     }
@@ -66,16 +79,19 @@ public static class StagedImportGroups
         for (var c = 1; c <= lastCol && c < headers.Count; c++)
         {
             var h = headers[c];
-            var hit = spec.StartMatch switch
+            var hit = spec.Starts.Any(w => spec.StartMatch switch
             {
-                "equals" => h == spec.StartWord,
-                "contains" => h.Contains(spec.StartWord, StringComparison.Ordinal),
-                _ => h.StartsWith(spec.StartWord, StringComparison.Ordinal),
-            };
+                "equals" => h == w,
+                "contains" => h.Contains(w, StringComparison.Ordinal),
+                _ => h.StartsWith(w, StringComparison.Ordinal),
+            });
             if (hit) starts.Add(c);
         }
         starts = starts.Skip(spec.Skip).ToList();
-        return starts.Select((s, i) => new Block(s, i + 1 < starts.Count ? starts[i + 1] - 1 : lastCol)).ToList();
+        // bounds midpoint (SCRUM-1250, MDR): the column that names a block (its revision) sits anywhere in it; the block runs to the middle between two such columns, the first from column 1, the last to the end
+        if (spec.Bounds == "midpoint")
+            return starts.Select((s, i) => new Block(i == 0 ? 1 : (starts[i - 1] + s) / 2 + 1, i + 1 < starts.Count ? (s + starts[i + 1]) / 2 : lastCol, s)).ToList();
+        return starts.Select((s, i) => new Block(s, i + 1 < starts.Count ? starts[i + 1] - 1 : lastCol, s)).ToList();
     }
 
     /// <summary>
@@ -91,6 +107,28 @@ public static class StagedImportGroups
         {
             var values = new Dictionary<string, string>(StringComparer.Ordinal);
             var taken = new HashSet<string>(StringComparer.Ordinal);
+            if (spec.Pick == "nearest")
+            {
+                // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names (SCRUM-1250, MDR); a cell that is no date or number leaves the field empty
+                foreach (var field in spec.Fields)
+                {
+                    var column = Enumerable.Range(blocks[b].Start, Math.Max(0, Math.Min(blocks[b].End, headers.Count - 1) - blocks[b].Start + 1))
+                        .Where(c => field.Matches(headers[c]) && text(c).Length > 0).OrderBy(c => Math.Abs(c - blocks[b].Centre)).ThenBy(c => c).Cast<int?>().FirstOrDefault();
+                    if (column is not { } at) continue;
+                    var raw = text(at);
+                    string? value = field.Kind switch
+                    {
+                        "date" => date(at),
+                        "int" => int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : null,
+                        _ => raw,
+                    };
+                    if (value is null) continue;
+                    if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
+                    values[field.Name] = value;
+                    foreach (var other in field.Also) values[other] = value;
+                }
+            }
+            else
             for (var c = blocks[b].Start; c <= blocks[b].End && c < headers.Count; c++)
             {
                 var raw = text(c);
@@ -110,6 +148,7 @@ public static class StagedImportGroups
                 foreach (var other in field.Also) values[other] = value;
             }
             if (spec.EmptyWhen.Count > 0 && spec.EmptyWhen.All(f => !values.TryGetValue(f, out var v) || v.Length == 0)) continue;
+            if (spec.DropWhen is { Count: > 0 } drop && drop.Any(d => values.TryGetValue(d.Key, out var v) && d.Value.Any(w => string.Equals(w, v, StringComparison.OrdinalIgnoreCase)))) continue;   // a placeholder in the key column (W.F.C) is no block
             foreach (var (to, from) in spec.Fallback)
                 if (!values.ContainsKey(to) && values.TryGetValue(from, out var fromValue)) values[to] = fromValue;
             if (spec.IndexField is { } index && !values.ContainsKey(index)) values[index] = b.ToString(CultureInfo.InvariantCulture);
@@ -131,7 +170,9 @@ public static class StagedImportGroups
             var at = "/groups/" + name;
             if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A group name is lower-case letters, digits and hyphens."));
             if (spec is not JsonObject g) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A group is an object.")); continue; }
-            if (g["start"] is not JsonObject start || string.IsNullOrWhiteSpace(EntityJson.Str(start["header"])))
+            if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.Add(new(at + "/bounds", "wrong-type", "Def_Err_Type", "bounds is midpoint."));
+            if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.Add(new(at + "/pick", "wrong-type", "Def_Err_Type", "pick is nearest."));
+            if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(EntityJson.Str(start["header"]))))
                 errors.Add(new(at + "/start/header", "required", "Def_Err_Required", "start.header is the word the header of the first column of a block starts with."));
             else if (start["match"] is { } match && EntityJson.Str(match) is not ("starts-with" or "equals" or "contains"))
                 errors.Add(new(at + "/start/match", "wrong-type", "Def_Err_Type", "start.match is starts-with, equals or contains."));

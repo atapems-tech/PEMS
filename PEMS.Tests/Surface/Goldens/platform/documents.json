@@ -1,7 +1,679 @@
 {
-  "addresses": {},
+  "addresses": {
+    "/d/documents.item": {
+      "key": "documents.item",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "project",
+          "discipline",
+          "document-no",
+          "title",
+          "document-type",
+          "area",
+          "revision-no",
+          "status",
+          "comment-status",
+          "issue-purpose",
+          "description",
+          "actual-date",
+          "frozen",
+          "frozen-date",
+          "on-hold",
+          "document-kind",
+          "ai-stage",
+          "related-mr",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "project_label"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "discipline_label"
+          },
+          {
+            "field": "related-mr",
+            "label": "MRNumber",
+            "name": "related-mr_label"
+          }
+        ],
+        "recordType": "documents.item",
+        "search": [
+          "document-no",
+          "title",
+          "document-type",
+          "area",
+          "revision-no",
+          "status",
+          "comment-status",
+          "issue-purpose",
+          "description",
+          "document-kind",
+          "ai-stage"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/documents.item.options": {
+      "key": "documents.item.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "document-no",
+        "recordType": "documents.item"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/documents/item": {
+      "kind": "slug",
+      "target": "/p/documents.item"
+    },
+    "/documents/item/new": {
+      "kind": "slug",
+      "target": "/f/documents.item"
+    },
+    "/documents/item/{id}": {
+      "kind": "slug",
+      "target": "/p/documents.item._detail?id={id}"
+    },
+    "/documents/item/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/documents.item/{id}"
+    },
+    "/f/documents.item": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/documents.item/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/p/documents.item": {
+      "key": "documents.item",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "project_label",
+            "discipline_label",
+            "document-no",
+            "title",
+            "document-type",
+            "area",
+            "revision-no",
+            "status",
+            "comment-status",
+            "issue-purpose",
+            "actual-date",
+            "frozen",
+            "frozen-date",
+            "on-hold",
+            "document-kind",
+            "ai-stage",
+            "related-mr_label",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/documents/item/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "actual-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Actual date",
+                "fa": "تاریخ واقعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actual-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "ai-stage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Processing stage",
+                "fa": "مرحله پردازش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ai-stage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "comment-status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Comment status",
+                "fa": "وضعیت نظر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "comment-status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "discipline_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "document-kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document kind",
+                "fa": "گونه مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "document-kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "document-no": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document number",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "document-no",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "document-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document type",
+                "fa": "نوع مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "document-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "frozen": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Frozen",
+                "fa": "منجمد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frozen",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "frozen-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Frozen on",
+                "fa": "تاریخ انجماد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frozen-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "issue-purpose": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Purpose of issue",
+                "fa": "هدف صدور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issue-purpose",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "on-hold": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hold",
+                "fa": "نگه‌داشته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "on-hold",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "project_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "related-mr_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Requisition",
+                "fa": "درخواست خرید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "related-mr_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "revision-no": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision-no",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/documents.item"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Engineering document",
+        "fa": "مدرک مهندسی"
+      }
+    },
+    "/p/documents.item._detail": {
+      "key": "documents.item._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/documents/item"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "project_label",
+            "discipline_label",
+            "document-no",
+            "title",
+            "document-type",
+            "area",
+            "revision-no",
+            "status",
+            "comment-status",
+            "issue-purpose",
+            "description",
+            "actual-date",
+            "frozen",
+            "frozen-date",
+            "on-hold",
+            "document-kind",
+            "ai-stage",
+            "related-mr_label"
+          ],
+          "fields": {
+            "actual-date": {
+              "key": "actual-date",
+              "label": {
+                "en": "Actual date",
+                "fa": "تاریخ واقعی"
+              },
+              "type": "datetime"
+            },
+            "ai-stage": {
+              "key": "ai-stage",
+              "label": {
+                "en": "Processing stage",
+                "fa": "مرحله پردازش"
+              },
+              "type": "text"
+            },
+            "area": {
+              "key": "area",
+              "label": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "type": "text"
+            },
+            "comment-status": {
+              "key": "comment-status",
+              "label": {
+                "en": "Comment status",
+                "fa": "وضعیت نظر"
+              },
+              "type": "text"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Remark",
+                "fa": "ملاحظات"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "discipline_label": {
+              "key": "discipline_label",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "type": "text"
+            },
+            "document-kind": {
+              "key": "document-kind",
+              "label": {
+                "en": "Document kind",
+                "fa": "گونه مدرک"
+              },
+              "type": "text"
+            },
+            "document-no": {
+              "key": "document-no",
+              "label": {
+                "en": "Document number",
+                "fa": "شماره مدرک"
+              },
+              "type": "text"
+            },
+            "document-type": {
+              "key": "document-type",
+              "label": {
+                "en": "Document type",
+                "fa": "نوع مدرک"
+              },
+              "type": "text"
+            },
+            "frozen": {
+              "key": "frozen",
+              "label": {
+                "en": "Frozen",
+                "fa": "منجمد"
+              },
+              "type": "bool"
+            },
+            "frozen-date": {
+              "key": "frozen-date",
+              "label": {
+                "en": "Frozen on",
+                "fa": "تاریخ انجماد"
+              },
+              "type": "datetime"
+            },
+            "issue-purpose": {
+              "key": "issue-purpose",
+              "label": {
+                "en": "Purpose of issue",
+                "fa": "هدف صدور"
+              },
+              "type": "text"
+            },
+            "on-hold": {
+              "key": "on-hold",
+              "label": {
+                "en": "On hold",
+                "fa": "نگه‌داشته"
+              },
+              "type": "bool"
+            },
+            "project_label": {
+              "key": "project_label",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "type": "text"
+            },
+            "related-mr_label": {
+              "key": "related-mr_label",
+              "label": {
+                "en": "Requisition",
+                "fa": "درخواست خرید"
+              },
+              "type": "text"
+            },
+            "revision-no": {
+              "key": "revision-no",
+              "label": {
+                "en": "Revision",
+                "fa": "ویرایش"
+              },
+              "type": "text"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "title": {
+              "key": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Engineering document",
+        "fa": "مدرک مهندسی"
+      }
+    },
+    "GET /api/documents/item": {
+      "kind": "api",
+      "runs": "/d/documents.item"
+    },
+    "GET /api/documents/item/{id}": {
+      "kind": "api",
+      "runs": "/d/documents.item"
+    }
+  },
   "appliers": {},
   "definitions": {
+    "model": [
+      "documents.item"
+    ],
     "workflow": [
       "documents-engineering-document-approval",
       "documents-technical-query-response"
@@ -128,11 +800,2039 @@
         }
       }
     },
-    "records": {}
+    "records": {
+      "documents.item": {
+        "fields": {
+          "actual-date": {},
+          "ai-stage": {},
+          "area": {},
+          "comment-status": {},
+          "description": {},
+          "discipline": {},
+          "document-kind": {},
+          "document-no": {},
+          "document-type": {},
+          "frozen": {},
+          "frozen-date": {},
+          "issue-purpose": {},
+          "on-hold": {},
+          "project": {},
+          "related-mr": {},
+          "revision-no": {},
+          "status": {},
+          "title": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "EngineeringDocuments.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "create": "documents.item.write",
+          "delete": "documents.item.delete",
+          "edit": "documents.item.write"
+        }
+      }
+    }
   },
   "group": "platform/documents",
   "menus": {},
-  "roles": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/documents.item": true,
+        "/d/documents.item.options": true,
+        "/documents/item": true,
+        "/documents/item/{id}": true,
+        "/p/documents.item": true,
+        "/p/documents.item._detail": true,
+        "GET /api/documents/item": true,
+        "GET /api/documents/item/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/documents.item": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/documents.item._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
   "workflows": {
     "documents-engineering-document-approval": {
       "context": "Approval",

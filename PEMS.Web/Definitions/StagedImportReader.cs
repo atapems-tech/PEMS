@@ -44,6 +44,10 @@ public static class StagedImportReader
         public HeaderDetect? Detect { get; init; }
         /// <summary><c>skip-sheet</c> or <c>refuse</c>; null means refuse for one sheet and skip-sheet for mode all.</summary>
         public string? Missing { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, MDR): a blank header cell (a merged heading) takes the header of the nearest filled cell to its left.</summary>
+        public bool FillBlankHeaders { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, MDR): a header that stands over several columns reads the last filled one (<c>last</c>), not the first.</summary>
+        public bool RepeatedLast { get; init; }
         /// <summary>Fields whose column must be in the header row.</summary>
         public IReadOnlyList<string> RequiredHeaders { get; init; } = [];
         public IReadOnlyList<Column> Columns { get; init; } = [];
@@ -81,6 +85,8 @@ public static class StagedImportReader
                     EntityJson.Names(detect["keys"]).Select(NormaliseHeader).Where(k => k.Length > 0).ToList(),
                     EntityJson.Str(detect["match"]) == "contains"),
                 Missing = EntityJson.Str(header?["missing"]),
+                FillBlankHeaders = header?["fillBlank"] is JsonValue fb && fb.TryGetValue<bool>(out var fill) && fill,
+                RepeatedLast = EntityJson.Str(header?["repeated"]) == "last",
                 RequiredHeaders = EntityJson.Names(header?["required"]),
                 Columns = ColumnsOf(p["columns"] as JsonObject),
                 SkipRowWhenBlank = EntityJson.Str((p["skipRowWhen"] as JsonObject)?["blank"]),
@@ -217,19 +223,23 @@ public static class StagedImportReader
             }
 
             // header text (normalised) to column number; on a repeated header the first column wins (Equipment)
-            var headerMap = new Dictionary<string, int>(StringComparer.Ordinal);
+            var headerMap = new Dictionary<string, List<int>>(StringComparer.Ordinal);
             var headerTexts = new string[lastCol + 1];
+            var effective = new string[lastCol + 1];   // the normalised header of each column; with fillBlank a blank one is the header to its left
+            Array.Fill(effective, "");
             if (headerRow > 0)
                 for (var c = 1; c <= lastCol; c++)
                 {
                     headerTexts[c] = grid.Text(headerRow, c);
                     var h = NormaliseHeader(headerTexts[c]);
-                    if (h.Length > 0) headerMap.TryAdd(h, c);
+                    if (h.Length == 0 && o.FillBlankHeaders && c > 1) h = effective[c - 1];
+                    effective[c] = h;
+                    if (h.Length > 0) { if (!headerMap.TryGetValue(h, out var list)) headerMap[h] = list = []; list.Add(c); }
                 }
 
-            var columnsOf = o.Columns.ToDictionary(col => col.Field, col => Resolve(col, headerMap, lastCol), StringComparer.Ordinal);
+            var columnsOf = o.Columns.ToDictionary(col => col.Field, col => Resolve(col, headerMap, lastCol, o.RepeatedLast), StringComparer.Ordinal);
             // the repeated blocks of this sheet (E1-a): the normalised header of each column, and where each group's blocks are
-            var normalised = Enumerable.Range(0, lastCol + 1).Select(c => c == 0 || headerRow == 0 ? "" : NormaliseHeader(headerTexts[c])).ToList();
+            var normalised = Enumerable.Range(0, lastCol + 1).Select(c => c == 0 || headerRow == 0 ? "" : effective[c]).ToList();
             var blocksOf = o.Groups.ToDictionary(g => g.Name, g => StagedImportGroups.Blocks(g, normalised, lastCol), StringComparer.Ordinal);
             var missing = o.RequiredHeaders.Where(f => !columnsOf.TryGetValue(f, out var cols) || cols.Count == 0).ToList();
             if (missing.Count > 0)
@@ -297,12 +307,12 @@ public static class StagedImportReader
     }
 
     /// <summary>The columns of a profile column: each alias by its normalised header, else, when it is all digits, by column number.</summary>
-    private static List<int> Resolve(Column column, Dictionary<string, int> headerMap, int lastCol)
+    private static List<int> Resolve(Column column, Dictionary<string, List<int>> headerMap, int lastCol, bool repeatedLast)
     {
         var result = new List<int>();
         foreach (var source in column.Sources)
         {
-            if (headerMap.TryGetValue(NormaliseHeader(source), out var c)) result.Add(c);
+            if (headerMap.TryGetValue(NormaliseHeader(source), out var found)) result.AddRange(repeatedLast ? found.AsEnumerable().Reverse() : found.Take(1));
             else if (int.TryParse(source, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= lastCol) result.Add(index);
         }
         return result;

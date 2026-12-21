@@ -403,7 +403,17 @@ internal static class EntityCatalogDefaults
         // (the revision, head, submission, OCR queue and transmittal reads); the writes stay on their services until the B11 write slices
         .Add<DocumentRevision>("RevisionId", e => e.Read("EngineeringDocuments.View")
             .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
+            // SCRUM-1250 (wave 2, MDR): the revisions a staged document import makes (the chain of a revision to the one that supersedes it is set by the import)
+            .Writable("DocumentId", "RevisionNo", "PreviousRevisionNo", "Status", "IssuePurpose", "Comment", "RevisionDate", "IssuedDate", "SupersededRevisionId", "CreatedDate", "IsActive")
             .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
+        // SCRUM-1250 (wave 2, MDR): the workflow rows (submitted, reviewed, replied) a staged document import writes for each revision it makes; read and written by import profiles only
+        .Add<DocumentWorkflow>("WorkflowId", e => e.Read("EngineeringDocuments.View")
+            .Readable("DocumentId", "ActionType", "ActionDate")
+            .Writable("DocumentId", "FromStatus", "ToStatus", "ActionType", "Comment", "ActionDate", "IsActive"))
+        // SCRUM-1250 (wave 2, MDR): the quotation a staged document import adds to the requisition it makes (the vendor is not known yet)
+        .Add<MaterialRequisitionQuotation>("MRQId", e => e.Read("MaterialRequisition.View")
+            .Readable("MRId", "MRQNumber")
+            .Writable("MRQNumber", "MRId", "VendorName", "QuotationStatus", "IsActive", "CreatedDate"))
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)

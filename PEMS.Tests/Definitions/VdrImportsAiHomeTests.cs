@@ -13,15 +13,6 @@ public class VdrImportsAiHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "MdrImport", "ToggleRow", "MDRImport.Create", "Imports" },
-        { "MdrImport", "Commit", "MDRImport.Approve", "Imports" },
-        { "MdrImport", "Discard", "MDRImport.Delete", "Imports" },
-        { "MdrImport", "RematchDisciplines", "MDRImport.Approve", "Imports" },
-        { "MdrImport", "FixLegacyStatuses", "MDRImport.Approve", "Imports" },
-        { "MdrImport", "Upload", "MDRImport.Create", "Imports" },
-        { "DocImportPage", "MdrBatches", "MDRImport.View", "Imports" },
-        { "DocImportPage", "MdrBatch", "MDRImport.View", "Imports" },
-        { "DocImportPage", "MdrRows", "MDRImport.View", "Imports" },
         { "Intake", "Queue", null, "Ai" },
         { "Intake", "Detail", null, "Ai" },
         { "Intake", "Disciplines", null, "Ai" },
@@ -57,7 +48,6 @@ public class VdrImportsAiHomeTests
         { typeof(IIntakeService), "Ai" },
         { typeof(IDocumentAIIngestionService), "Ai" },
         { typeof(IRoutingRuleService), "Ai" },
-        { typeof(IMDRImportService), "Imports" },
         { typeof(ILetterService), "Correspondence" },
         { typeof(ILetterReferralService), "Correspondence" },
         { typeof(ILetterRoutingRuleService), "Correspondence" },

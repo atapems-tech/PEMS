@@ -456,6 +456,13 @@
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت"
       }
     },
+    "redirect /MDRImport/Review": {
+      "declared": "/p/staged-import-review?import=mdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=mdr-import",
+      "kind": "redirect",
+      "sample": "/MDRImport/Review"
+    },
     "redirect /VDRImport/Review": {
       "declared": "/p/staged-import-review?import=vdr-import",
       "definition": "legacy-redirects",

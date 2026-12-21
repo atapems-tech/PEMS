@@ -12,9 +12,30 @@ namespace PEMS.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             // SCRUM-1250 (wave 2, E1): the VDR import is a staged-import profile (action vdr-import-stage of the model vdr.item) that stages into the generic
-            // staged-import-batch and staged-import-row tables. The two tables of the old import service are dropped. A batch the old service left in
-            // status Staged is not carried over: its rows hold names, not the platform keys the new stage resolves (vendor, purchase order, discipline,
-            // requisition, transmittal), so they cannot be committed without the lookup the new stage does; the workbook is uploaded again.
+            // staged-import-batch and staged-import-row tables. The two tables of the old import service are dropped.
+            // A batch the old service left in status Staged cannot be carried row by row: its rows hold names, not the platform keys the new stage resolves
+            // (vendor, purchase order, discipline, requisition, transmittal), the values the stage derives from the revision blocks (status, dates) are not in them,
+            // and the old service kept no copy of the workbook, so the new stage cannot be run again over it. It is carried over as a batch record instead: one
+            // staged-import-batch row per old Staged batch with the status Discarded, its file name, project and counts, and a note that says to upload the workbook again.
+            // Nothing is lost silently: the batch list of the VDR import shows each one. When Staged batches exist and the staged-import-batch table is not there yet
+            // (it is made when the application starts), the migration stops, so the drop never takes an unreported batch.
+            migrationBuilder.Sql(@"
+IF EXISTS (SELECT 1 FROM [dbo].[VDRImportBatches] WHERE [Status] = N'Staged')
+BEGIN
+    IF OBJECT_ID(N'[mod].[staged_import_batch]', N'U') IS NULL
+        THROW 50001, N'VDR staged import batches exist, but [mod].[staged_import_batch] is not created yet. Start the application once, then apply the migration again.', 1;
+    EXEC(N'
+    INSERT INTO [mod].[staged_import_batch]
+        ([IsActive], [CreatedAtUtc], [CreatedBy], [profileKey], [targetRecordType], [mappingVersion], [fileName], [status],
+         [totalRows], [validRows], [invalidRows], [duplicateRows], [committedRows], [createdRows], [updatedRows], [skippedRows], [conflictRows], [unresolvedRows], [notes])
+    SELECT 1, b.[ImportDate], N''migration'', N''vdr-import-stage'', N''vdr.item'', N''legacy-vdr-import'', LEFT(b.[FileName], 260), N''Discarded'',
+           b.[RowsTotal], b.[RowsValid] + b.[RowsWarning], b.[RowsError], b.[RowsDuplicate], 0, 0, 0, 0, 0, 0,
+           N''Carried over from the old VDR import (batch '' + CAST(b.[VDRImportBatchId] AS nvarchar(20)) + N'', project '' + ISNULL(p.[ProjectName], CAST(b.[ProjectId] AS nvarchar(20))) + N'') that was still waiting for review. Its rows could not be carried: they hold names, not the keys the new import resolves, and the workbook was not kept. Upload the workbook again with Stage a VDR register workbook.''
+    FROM [dbo].[VDRImportBatches] b
+    LEFT JOIN [dbo].[Projects] p ON p.[ProjectId] = b.[ProjectId]
+    WHERE b.[Status] = N''Staged'';');
+END");
+
             migrationBuilder.DropTable(
                 name: "VDRImportRows");
 
