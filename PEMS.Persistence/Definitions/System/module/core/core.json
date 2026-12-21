@@ -302,14 +302,11 @@
         "core.table-extraction-review",
         "core.tags",
         "core.task-actions",
-        "core.task-admin",
-        "core.task-admin-space",
         "core.task-all-work",
         "core.task-backlog",
         "core.task-board",
         "core.task-details",
         "core.task-followup",
-        "core.task-manager",
         "core.team-details",
         "core.team-org-chart",
         "core.teams",
@@ -1415,6 +1412,17 @@
               "target": "/p/staged-import-review?import=mdr-import"
             },
             {
+              "pattern": "p/mdr-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=mdr-import"
+            },
+            {
+              "pattern": "p/mdr-import-review",
+              "target": "/p/staged-import-review?import=mdr-import"
+            },
+            {
               "pattern": "MechanicalEquipment/Passport/{id}",
               "target": "/p/mechanical-equipment-passport?id={id}"
             },
@@ -1788,6 +1796,17 @@
             },
             {
               "pattern": "VDRImport/Review",
+              "target": "/p/staged-import-review?import=vdr-import"
+            },
+            {
+              "pattern": "p/vdr-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=vdr-import"
+            },
+            {
+              "pattern": "p/vdr-import-review",
               "target": "/p/staged-import-review?import=vdr-import"
             },
             {

@@ -4252,6 +4252,9 @@
       "tasks.watcher",
       "tasks.work-space"
     ],
+    "module": [
+      "tasks"
+    ],
     "permission-set": [
       "tasks-access"
     ],
@@ -5270,7 +5273,7 @@
       }
     }
   },
-  "group": "platform/tasks",
+  "group": "tasks",
   "menus": {
     "tasks": {
       "active": false,

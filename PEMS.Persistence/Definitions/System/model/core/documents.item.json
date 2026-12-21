@@ -938,7 +938,8 @@
           "handler": "record.import.template",
           "parameters": {
             "recordType": "documents.item",
-            "profile": "mdr-import-stage"
+            "profile": "mdr-import-stage",
+            "get": true
           }
         }
       },
@@ -958,6 +959,7 @@
           "parameters": {
             "recordType": "documents.item",
             "profile": "mdr-import-stage",
+            "get": true,
             "batchField": "id"
           }
         }

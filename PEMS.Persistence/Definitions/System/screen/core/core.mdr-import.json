@@ -233,6 +233,135 @@
             }
           ]
         }
+      },
+      "mdr-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت MDR",
+          "en": "Commit MDR import batch"
+        },
+        "description": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت MDR",
+          "en": "Commit MDR import batch"
+        },
+        "payload": {
+          "id": "mdr-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ایمپورت MDR",
+            "en": "Commit MDR import batch"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
+          },
+          "actionKey": "mdr-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "mdr-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ایمپورت MDR",
+          "en": "Discard MDR import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ایمپورت MDR",
+          "en": "Discard MDR import batch"
+        },
+        "payload": {
+          "id": "mdr-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ایمپورت MDR",
+            "en": "Discard MDR import batch"
+          },
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
+          },
+          "actionKey": "mdr-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "mdr-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ایمپورت MDR",
+          "en": "Reject MDR import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ایمپورت MDR",
+          "en": "Reject MDR import rows"
+        },
+        "payload": {
+          "id": "mdr-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ایمپورت MDR",
+            "en": "Reject MDR import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "mdr-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
       }
     },
     "sources": {

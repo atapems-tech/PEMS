@@ -216,9 +216,13 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     public static bool Servable(System.Text.Json.Nodes.JsonObject? action)
         => action is not null && DataSourceDefinitionKind.Str(action["handler"]) == FileDownloadAction.HandlerKey && FileDownloadAction.IsInline(action["parameters"] as System.Text.Json.Nodes.JsonObject);
 
-    /// <summary>SCRUM-1250 (use train 1): a <c>file.export</c> that declares <c>"get": true</c>, a read only export a link downloads (saved under its name, as a function download is).</summary>
+    /// <summary>
+    /// SCRUM-1250 (use train 1): a <c>file.export</c> that declares <c>"get": true</c>, a read only export a link downloads (saved under its name, as a function download is). SCRUM-1250 (wave 2 wire):
+    /// the two read only file handlers of the staged import (<c>record.import.template</c>, <c>record.import.errors</c>) take the same <c>get</c>, so the review page links to them.
+    /// </summary>
     public static bool ExportByGet(System.Text.Json.Nodes.JsonObject? action)
-        => action is not null && DataSourceDefinitionKind.Str(action["handler"]) == FileExportAction.HandlerKey && FileExportAction.IsGet(action["parameters"] as System.Text.Json.Nodes.JsonObject);
+        => action is not null && DataSourceDefinitionKind.Str(action["handler"]) is FileExportAction.HandlerKey or StagedImportTemplateAction.HandlerKey or StagedImportErrorsAction.HandlerKey
+            && FileExportAction.IsGet(action["parameters"] as System.Text.Json.Nodes.JsonObject);
 
     /// <summary>
     /// SCRUM-1294 (E2 IB4): <c>GET /a/{key}?key=...&amp;id=...</c> shows a stored file of an inline <c>file.download</c> action in the page, under the rule of <c>/Files/Preview</c> (PDF, images and

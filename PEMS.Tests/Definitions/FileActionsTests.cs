@@ -466,6 +466,30 @@ public sealed class FileActionsTests
     }
 
     [Fact]
+    public void The_staged_import_template_and_error_report_are_downloaded_by_a_link_and_the_review_buttons_have_their_forms()
+    {
+        foreach (var handler in new[] { "record.import.template", "record.import.errors" })
+        {
+            Assert.True(PEMS.Web.Controllers.ActionHostController.ExportByGet(P("{ \"kind\": \"handler\", \"handler\": \"" + handler + "\", \"parameters\": { \"get\": true } }")));
+            Assert.False(PEMS.Web.Controllers.ActionHostController.ExportByGet(P("{ \"kind\": \"handler\", \"handler\": \"" + handler + "\", \"parameters\": { } }")));
+        }
+        foreach (var import in new[] { "mdr-import", "vdr-import" })
+        {
+            foreach (var verb in new[] { "template", "errors" })
+            {
+                var parameters = ShippedDefinitions.Payload("action", import + "-" + verb)["parameters"]!.AsObject();
+                Assert.True(FileExportAction.IsGet(parameters));
+                Assert.Empty((verb == "template" ? new StagedImportTemplateAction(null!).ValidateParameters(parameters) : new StagedImportErrorsAction(null!).ValidateParameters(parameters)));
+            }
+            foreach (var verb in new[] { "commit", "discard", "reject" })
+                Assert.Equal(import + "-" + verb, (string?)ShippedDefinitions.Payload("form", import + "-" + verb)["actionKey"]);
+        }
+        var review = ShippedDefinitions.Text("page", "staged-import-review");
+        Assert.Contains("/a/{{params.import|url}}-template", review);
+        Assert.Contains("/a/{{params.import|url}}-errors?id=", review);
+    }
+
+    [Fact]
     public void The_letter_compliance_csv_is_a_link_export_of_the_letter_audit_rows_with_the_old_columns()
     {
         var action = ShippedDefinitions.Payload("action", "letter-compliance-csv");

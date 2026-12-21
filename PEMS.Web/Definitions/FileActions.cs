@@ -260,6 +260,12 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 
     /// <summary>SCRUM-1250: whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
     public static bool IsGet(JsonObject? parameters) => parameters?["get"] is JsonValue v && v.TryGetValue<bool>(out var get) && get;
+
+    /// <summary>The error of a <c>get</c> that is not true or false (<c>file.export</c>, <c>record.import.template</c> and <c>.errors</c> take it).</summary>
+    public static void CheckGet(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
+    }
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public string Key => HandlerKey;
@@ -273,7 +279,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (EntityJson.Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf")) errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["landscape"] is { } land && !(land is JsonValue lv && lv.TryGetValue<bool>(out _))) errors.Add(new("/landscape", "wrong-type", "Def_Err_Type", "landscape is true or false."));
-        if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
+        CheckGet(parameters, errors);
         if (parameters?["dateSeparator"] is { } ds && EntityJson.Str(ds) is not ("-" or "_")) errors.Add(new("/dateSeparator", "wrong-type", "Def_Err_Type", "dateSeparator is - (default) or _: the character between the file name and its date."));
         if (parameters?["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !Name.IsMatch(name))) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
