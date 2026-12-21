@@ -29,6 +29,18 @@ The other names the engines still know (page, form, data-source, action, route, 
 8. **Each module leaves the engines better.** At the end of a module, its pull request lists the engine parts and components it improved, and the inputs it now uses. The next module starts from them. Engines grow more reusable module by module; they do not grow a part per module.
 9. **Touch a piece of code once per module.** Plan all engine changes a module needs first (`plan_check.py <module>`), then make them together, one engine file once, before the definitions. Do not refactor or optimize code that a later step deletes (the old entity engine, the old workflow platform, cut-over code). Do not reopen a part another module just finished unless the new need cannot be carried another way, and then extend it, do not rewrite it.
 
+## 0aa. Principles for every change, new work or modification (owner 2026-12-21)
+
+Each change, by any agent, is measured against these, and nothing goes backward:
+
+1. **Reusable.** A generic engine input or component serves every module; no module, model or table name in an engine or component, no slug condition, no one-off branch.
+2. **Editable in the database.** Everything specific is data in the four definitions (inputs, flags, names, fragments), so an administrator changes behaviour without a build.
+3. **Simple.** The logic is as simple as it can be and the cores of engines and components stay small: no growing special cases, no second way to do what one input already does.
+4. **Flexible UI/UX by components.** A screen need is met by a new or improved component with inputs, never by page code; components stay generic and look-and-behave the same everywhere.
+5. **Mostly definitions and generic parts.** Work is adding or editing definitions, making components, improving engines, components and definition structures; module C# and one-off code are the minimum possible.
+6. **Every task levels up.** It leaves engines and components more generic and the non-reusable patterns smaller, never larger and never copied into new work. New features use the new pattern only; touching old code that needs a better pattern raises it.
+7. **Nothing goes backward.** No capability, access or behaviour is lost (parity), no check is deleted without being mapped to a definition or test, no bypass and no dead or unpatterned code is left; the reviewer reads the diff for 'did the bad pattern shrink and did the core get simpler' before the pull request.
+
 ## 0b. Quality bar for a new or converted model, flow and module (owner 2026-12-18)
 
 A new or converted definition is merged only when every line holds. Nothing that broke before may break again: each line below exists because it went wrong once ([chapter 13](13-known-pitfalls.md)).
