@@ -80,7 +80,7 @@ public static class DefinitionSections
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
             ["screen"] = null,
-            ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f, Help): the shell reads the settings groups (ModuleSettings)
+            ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
         };
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own

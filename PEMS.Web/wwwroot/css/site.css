@@ -667,7 +667,7 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
 }
 
 /* =========================================
-   PEMS Bilingual Help & Knowledge System - محتوای پاک‌سازی‌شده‌ی HTML مقالات (IRichTextSanitizerService)
+   Article body - sanitized HTML of a context article (IRichTextSanitizerService)
    ========================================= */
 .pems-context-article-body h1, .pems-context-article-body h2, .pems-context-article-body h3,
 .pems-context-article-body h4, .pems-context-article-body h5, .pems-context-article-body h6 {
@@ -689,17 +689,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     margin: 0.75em 0;
 }
 
-/* طبق «PEMS Help System — Phase 3»: راهنمای گام‌به‌گام - فهرست شماره‌دار ساده، بدون JS/SVG */
-.pems-help-step-guide {
-    padding-inline-start: 1.5rem;
-}
-.pems-help-step-guide > li {
-    padding: 0.35rem 0;
-    border-bottom: 1px dashed var(--pems-surface-border);
-}
-.pems-help-step-guide > li:last-child {
-    border-bottom: none;
-}
 
 /* Global page header: one compact row (title + muted module label). Replaces the old breadcrumb chain + duplicate H1. */
 .pems-page-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
@@ -751,5 +740,3 @@ main.pems-content:focus { outline: none; }
 .pems-sidebar.collapsed .pems-sb-search,
 .pems-sidebar.collapsed .pems-sb-status { display: none; }
 
-/* SCRUM-337 TreeView: the help tree (_HelpNodeTree) is a <pems-tree>; only the edge label of a decision branch is styled here */
-.pems-help-node-tree .pems-help-tree-edge-label { display: block; font-size: .78rem; color: var(--pems-text-muted, var(--pems-color-6c757d)); }

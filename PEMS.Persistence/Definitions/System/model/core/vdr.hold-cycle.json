@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "vdr.hold",
+  "key": "vdr.hold-cycle",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -14,7 +14,7 @@
   "payload": {
     "model": {
       "module": "vdr",
-      "slug": "hold",
+      "slug": "hold-cycle",
       "titleField": "reason"
     },
     "storage": {

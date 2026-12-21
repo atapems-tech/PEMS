@@ -112,7 +112,7 @@ public sealed class ModelAdoptionTableTests
     [InlineData("vdr.item", "VDRItems")]
     [InlineData("vdr.submission", "VDRSubmissions")]
     [InlineData("vdr.comment", "DocumentComments")]
-    [InlineData("vdr.hold", "DocumentHolds")]
+    [InlineData("vdr.hold-cycle", "DocumentHolds")]
     [InlineData("vdr.file", "DocumentAttachments")]
     public void The_shipped_models_adopt_their_table_by_name(string model, string table)
     {

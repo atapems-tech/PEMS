@@ -236,7 +236,7 @@ public static class RecordWrites
         => (parameters?["defaults"] as JsonObject ?? []).Select(p => p.Value).Concat((type.Defaults ?? []).Select(p => p.Value)).Concat(type.Fields.Select(f => f.Default))
             .Any(v => EntityJson.Str(v) == RecordValues.EmployeeDefault);
 
-    /// <summary>SCRUM-1250 (wave 2, Tasks): whether an action default is <c>"$userId"</c>, so the user id is read once, and only then.</summary>
+    /// <summary>SCRUM-1250 (wave 2): whether an action default is <c>"$userId"</c>, so the user id is read once, and only then.</summary>
     public static bool AsksUserId(JsonObject? parameters)
         => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == RecordValues.UserIdDefault);
 
@@ -298,7 +298,7 @@ public static class RecordWrites
             var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == field.Name).Key;
             return formField is null ? ActionOutcome.Refused(problem) : ActionOutcome.Refused(formField, problem);
         }
-        // SCRUM-1250 (wave 2, Tasks): a lookup to an entity that must exist; its own message, for the form (as the check it replaces answered)
+        // SCRUM-1250 (wave 2): a lookup to an entity that must exist; its own message, for the form (as the check it replaces answered)
         foreach (var field in type.Fields.Where(f => f.MustExist is not null && row.ContainsKey(f.Name)))
             if (await EntityLookupProblemAsync(db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing) return ActionOutcome.Refused(missing);
         return null;
@@ -319,7 +319,7 @@ public static class RecordWrites
         return $"SELECT TOP (1) {e.Key} FROM {e.Table} WHERE {string.Join(" AND ", conditions)};";
     }
 
-    /// <summary>SCRUM-1250 (wave 2, Tasks): what is wrong with the new value of a <c>mustExist</c> lookup: nothing for an empty or unchanged value; else its message unless the row is found.</summary>
+    /// <summary>SCRUM-1250 (wave 2): what is wrong with the new value of a <c>mustExist</c> lookup: nothing for an empty or unchanged value; else its message unless the row is found.</summary>
     public static async Task<TranslatableText?> EntityLookupProblemAsync(PEMSDbContext db, RecordField field, object? newValue, object? oldValue, CancellationToken ct)
     {
         if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
@@ -377,7 +377,7 @@ public static class RecordWrites
     private static readonly System.Text.RegularExpressions.Regex MessageSlot = new(@"\{([a-z][a-z0-9-]{0,63})\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// SCRUM-1250 (wave 2, Help): the refusal text of a save rule or a unique rule may show a value of the record being saved: <c>{code}</c> is the value of the field <c>code</c> (as the
+    /// SCRUM-1250 (wave 2): the refusal text of a save rule or a unique rule may show a value of the record being saved: <c>{code}</c> is the value of the field <c>code</c> (as the
     /// rows show it; an empty one shows nothing). A brace that names no field of the row stays as it is, so a text without such a slot reads as before.
     /// </summary>
     public static TranslatableText Fill(TranslatableText message, IReadOnlyDictionary<string, object?>? row)
@@ -431,7 +431,7 @@ public static class RecordWrites
                 if (exists) break;
             }
             if (!exists) continue;
-            var message = Fill(rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد."), row);   // SCRUM-1250 (wave 2, Help): {field}
+            var message = Fill(rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد."), row);   // SCRUM-1250 (wave 2): {field}
             var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
             return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
         }

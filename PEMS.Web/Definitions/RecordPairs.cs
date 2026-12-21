@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, Tasks): two small grid sources of the record engine.
+// SCRUM-1250 (wave 2): two small grid sources of the record engine.
 //
 // record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may follow which).
 //   { "kind": "grid", "provider": "record-pairs", "parameters": {

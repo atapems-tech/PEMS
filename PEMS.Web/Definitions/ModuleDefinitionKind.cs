@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <see cref="ModuleSwitch"/> reads the published ones; an administrator switches a module by publishing its definition (no setting in env).
 /// SCRUM-1252 (design §3.4c): a module of the redesign keeps the same kind and key (its slug) and may also carry <c>order</c> (its place in the menu) and <c>license</c> (the licence key that
 /// switches it on); publishing it creates its SQL schema (<see cref="ModelSchemaOnPublish"/>).
-/// SCRUM-1250 (wave 2f, Help): <c>settings</c> are the groups the shell reads (<see cref="ModuleSettings"/>): <c>context</c> and <c>topbarLinks</c>.
+/// SCRUM-1250 (wave 2f): <c>settings</c> are the groups the shell reads (<see cref="ModuleSettings"/>): <c>context</c> and <c>topbarLinks</c>.
 /// </summary>
 public sealed class ModuleDefinitionKind : IDefinitionKind
 {
@@ -31,7 +31,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     private static readonly HashSet<string> ContextProperties = new(StringComparer.Ordinal) { "contextUrl", "articleUrl", "indexUrl", "icon", "buttonIcon", "texts" };
     private static readonly HashSet<string> ContextTexts = new(StringComparer.Ordinal) { "title", "label", "hint", "noContent", "browse", "diagram", "related", "open", "error" };
 
-    /// <summary>SCRUM-1250 (wave 2f, Help): the settings groups the shell reads: <c>context</c> (addresses of the context drawer, its icon and texts) and <c>topbarLinks</c> (links of the topbar).</summary>
+    /// <summary>SCRUM-1250 (wave 2f): the settings groups the shell reads: <c>context</c> (addresses of the context drawer, its icon and texts) and <c>topbarLinks</c> (links of the topbar).</summary>
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.Add(new("/settings", "wrong-type", "Def_Err_Type", "settings is an object of groups (context, topbarLinks).")); return; }

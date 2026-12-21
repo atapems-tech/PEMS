@@ -1426,7 +1426,7 @@
               {
                 "handler": "record.create",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "gate": "hold",
                   "map": {
                     "document": "document",
@@ -1501,7 +1501,7 @@
                 "as": "open",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "match": {
                     "document": "id"
                   },
@@ -1524,7 +1524,7 @@
               {
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "gate": "release",
                   "map": {
                     "releaseReason": "release-reason",
@@ -2487,7 +2487,7 @@
               },
               {
                 "name": "holdReason",
-                "recordType": "vdr.hold",
+                "recordType": "vdr.hold-cycle",
                 "parent": "document",
                 "measure": "latest",
                 "field": "reason",

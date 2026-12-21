@@ -36,7 +36,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
     public static bool IsTargetKey(string key) => key.Length <= 100 && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
 
     /// <summary>
-    /// SCRUM-1250 (wave 2f, Help): the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value": "false" }</c>: the field and the
+    /// SCRUM-1250 (wave 2f): the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value": "false" }</c>: the field and the
     /// value that switch a row the product stopped shipping off; without it the system column is-active), <c>defaults</c> (field to value, written only when a row is inserted), <c>ensure</c> (rows of a
     /// model that must exist before the rows, added when missing and never changed), <c>legacy</c> (<c>{ "list", "names", "keys" }</c>: the list key and the value names the rows were remembered under
     /// before the list moved here, so a row nobody edited keeps being the product's), <c>addMissing</c> (field slugs: the rows are only added, a row whose values of these fields match a stored row is
@@ -151,7 +151,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         return errors;
     }
 
-    // SCRUM-1250 (wave 2f, Help): the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is applied
+    // SCRUM-1250 (wave 2f): the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is applied
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
         var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
@@ -208,14 +208,14 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
 public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<string, string?> Values)
 {
-    /// <summary>SCRUM-1250 (wave 2f, Help): values written only into fields of the stored row that are still empty (never compared, remembered or changed after).</summary>
+    /// <summary>SCRUM-1250 (wave 2f): values written only into fields of the stored row that are still empty (never compared, remembered or changed after).</summary>
     public IReadOnlyDictionary<string, string?> Fill { get; init; } = new Dictionary<string, string?>(StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1250 (wave 2f, Help): link-list field to the row keys it links to; missing links are added after every list is applied, none is removed.</summary>
+    /// <summary>SCRUM-1250 (wave 2f): link-list field to the row keys it links to; missing links are added after every list is applied, none is removed.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Links { get; init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 }
 
-/// <summary>SCRUM-1250 (wave 2f, Help): the seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
+/// <summary>SCRUM-1250 (wave 2f): the seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
 public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure, SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing);
 
 /// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>

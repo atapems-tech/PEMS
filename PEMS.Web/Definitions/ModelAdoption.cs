@@ -10,15 +10,15 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1302 (E1-A9 part b, A7): a model may adopt the dbo table of a platform entity instead of having a table of its own:
-//   { "adopt": { "entity": "Meeting", "columns": { "title": "Title", "meeting-date": "MeetingDate" },
+//   { "adopt": { "entity": "Order", "columns": { "title": "Title", "order-date": "OrderDate" },
 //                "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
-//     "fields": [ { "slug": "title", "type": "text", ... }, { "slug": "meeting-date", "type": "date", ... } ] }
+//     "fields": [ { "slug": "title", "type": "text", ... }, { "slug": "order-date", "type": "date", ... } ] }
 // The entity must be in the EntityCatalog; its table and the columns of the named properties come from the EF metadata at start (Register), never from free text. The schema applier
 // plans no DDL for it (ModelSchemaPlanner). Every record path reads it through RecordSql (Quoted, Column, Sys) as it reads any model: id is the entity's key, each field and each
 // mapped system column is the property's column. A model maps is-active and created-at (the derived list reads them); a writable one (write: true) maps every system column, and
 // may not adopt an entity the catalog itself writes (one writer per table). A read-only adoption refuses every write (RecordWrites.ReadOnly).
 // SCRUM-1302 (A8): a reference field may map to the entity's two columns, its key column and (where the entity has one) its type or module column with the value each target holds:
-//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "desk.meeting": "Meeting" } } }
+//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "sales.order": "Order" } } }
 // A read composes the value target/id from them (a type value no target names reads empty); a write splits it into the two columns. With one target the type column may be left out.
 // SCRUM-1323 (G-WA, writable adoption of a table without every system column): a writable adoption names every system column, each mapped to a property or to null when the table has no such
 // column ("system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }); is-active and created-at are always
@@ -33,7 +33,7 @@ namespace PEMS.Web.Definitions;
 // "where": { "LanguageCode": "en" }, "column": "Title" } }. It reads as a sub-select and is written after the record's own row (RecordSideRows).
 // SCRUM-1250 (wave 2, P4): a text field may be the list of the ids a join table links the record to: "columns": { "related": { "links": "RelatedArticle", "key": "ArticleId",
 // "value": "RelatedArticleId", "exceptSelf": true, "set": { } } }. It reads as "3,7,12" (ascending) and a write replaces the record's link rows (RecordSideRows).
-// SCRUM-1250 (wave 2f, E0): a model may adopt a table without any CLR entity: "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "columns": { "key": "Key" } }.
+// SCRUM-1250 (wave 2f, E0): a model may adopt a table without any CLR entity: "adopt": { "entity": "Order", "table": { "name": "Orders", "key": "OrderId" }, "columns": { "key": "Key" } }.
 // The table, its key and the columns are the definition's own names (identifiers, bracketed at start; never free SQL); "entity" is then only the label of the audit trail and need not be in the
 // catalog. A table-per-type table names its base: "table": { "name": "Invoices", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the
 // base columns being the ones the base table owns (the model reads the view over both, as with "base" of an entity). No EF entity, no catalog row, no configuration, no DbSet is needed, so the
@@ -154,13 +154,13 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public string Entity { get; init; } = "";
     public string? RowKey { get; init; }
 
-    /// <summary>SCRUM-1250 (wave 2f, Help): the plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Where"/> and <see cref="Column"/> are plain column names.</summary>
+    /// <summary>SCRUM-1250 (wave 2f): the plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Where"/> and <see cref="Column"/> are plain column names.</summary>
     public string? Table { get; init; }
 
-    /// <summary>SCRUM-1250 (wave 2f, Help): with <see cref="Table"/>, the column that is the side row's own key (read back for the audit row).</summary>
+    /// <summary>SCRUM-1250 (wave 2f): with <see cref="Table"/>, the column that is the side row's own key (read back for the audit row).</summary>
     public string? RowKeyColumn { get; init; }
 
-    /// <summary>SCRUM-1250 (wave 2f, Help): with <see cref="Table"/>, the fixed values of the other required columns of a new side row; the text <c>{now}</c> is the time of the write.</summary>
+    /// <summary>SCRUM-1250 (wave 2f): with <see cref="Table"/>, the fixed values of the other required columns of a new side row; the text <c>{now}</c> is the time of the write.</summary>
     public IReadOnlyDictionary<string, string> New { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>Resolved: the other required columns of a new side row with the values a new entity has (its own defaults; an unset time is now), bracketed column to value.</summary>
@@ -186,7 +186,7 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
 /// </summary>
 public sealed record AdoptedLinks(string Links, string Key, string Value, bool ExceptSelf, IReadOnlyDictionary<string, string> Set)
 {
-    /// <summary>SCRUM-1250 (wave 2f, Help): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
+    /// <summary>SCRUM-1250 (wave 2f): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
     public string? Table { get; init; }
 
     /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set }</c>; null when it is not one.</summary>
@@ -450,10 +450,10 @@ public static class ModelAdoptions
                 if (part.Key is not ("child" or "key" or "where" or "column" or "table" or "rowKey" or "new")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column, table, rowKey, new)."));
             if (!IsName(EntityJson.Str(map["child"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["column"])))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است.")));
-            // SCRUM-1250 (wave 2, Help): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
+            // SCRUM-1250 (wave 2): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
             if (map["where"] is { } whereNode && (whereNode is not JsonObject { Count: >= 1 and <= 3 } fixedValues || fixedValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is not { Length: > 0 and <= 100 })))
                 errors.Add(new(mapAt + "/where", "required", "Def_Err_Required", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when the side table holds one row per record.", "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید.")));
-            // SCRUM-1250 (wave 2f, Help): a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row, {now} = the time of the write)
+            // SCRUM-1250 (wave 2f): a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row, {now} = the time of the write)
             if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the side table."));
             if (map["rowKey"] is not null && (map["table"] is null || !IsName(EntityJson.Str(map["rowKey"])))) errors.Add(new(mapAt + "/rowKey", "wrong-type", "Def_Err_Type", "rowKey is the plain name of the side row's own key column (with table)."));
             if (map["new"] is { } newNode && (map["table"] is null || newNode is not JsonObject { Count: <= 10 } newValues || newValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is null)))
@@ -585,7 +585,7 @@ public static class ModelAdoptions
         {
             foreach (var (slug, map) in adopt.Children)
             {
-                if (map.Table is { } plainTable)   // SCRUM-1250 (wave 2f, Help): a plain table, no EF entity
+                if (map.Table is { } plainTable)   // SCRUM-1250 (wave 2f): a plain table, no EF entity
                 {
                     var names = map.Where.Keys.Append(map.Key).Append(map.Column).Concat(map.New.Keys).Append(map.RowKeyColumn ?? map.Key).Append(plainTable);
                     if (names.Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the side table of '{slug}' names something that is not a plain identifier."); continue; }
@@ -612,7 +612,7 @@ public static class ModelAdoptions
             }
             foreach (var (slug, map) in adopt.Links)
             {
-                if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f, Help): a plain join table, no EF entity
+                if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
                 {
                     if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
                     var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable };

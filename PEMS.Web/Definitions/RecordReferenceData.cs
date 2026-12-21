@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1303 (G-RD): "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
 // of RecordKey (or by its system column record-key when "keyField" names it), with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
 
-// SCRUM-1250 (wave 2f, Help): the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure (rows that must exist
+// SCRUM-1250 (wave 2f): the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure (rows that must exist
 // first), legacy (the list key and value names the rows were remembered under, so an unedited row stays the product's), addMissing (rows only added, matched by field values), and per row fill (only
 // empty fields) and links (link-list fields, added after every list is applied). A field with sanitize: rich-text is cleaned before it is compared or written. An adopted model is written through
 // the record engine's insert (stamps, side rows, links), its side-row fields through RecordSideRows.
@@ -307,7 +307,7 @@ public static class RecordReferenceDataApplier
         var all = new SortedDictionary<string, string?>(StringComparer.Ordinal);
         foreach (var v in extra ?? new Dictionary<string, string?>()) all[v.Key] = v.Value;
         foreach (var v in row.Values) all[v.Key] = v.Value;
-        if (type.Adopt is not null)   // SCRUM-1250 (wave 2f, Help): an adopted model is written as the record engine writes it (stamps, side rows, links)
+        if (type.Adopt is not null)   // SCRUM-1250 (wave 2f): an adopted model is written as the record engine writes it (stamps, side rows, links)
         {
             var data = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (keyName is not null) data[keyName] = KeyValue(type, keyName, row.Key);

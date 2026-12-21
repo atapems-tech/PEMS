@@ -856,7 +856,7 @@
                 "holdBy": "hold-by",
                 "reason": "reason"
               },
-              "recordType": "vdr.hold"
+              "recordType": "vdr.hold-cycle"
             },
             "values": {
               "document": "field:vdrItemId",
@@ -1364,6 +1364,83 @@
         "recordType": "vdr.item"
       }
     },
+    "/a/vdr-intake-create": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "vdr-intake-create",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "ai-stage": "Classified",
+                "document-description": "$field:document-number",
+                "document-kind": "Vendor",
+                "document-no": "$field:document-number",
+                "document-type": "$field:document-type-code",
+                "frozen": false,
+                "on-hold": false,
+                "status": "Submitted",
+                "title": "$field:document-number",
+                "workflow-status": "Submitted"
+              },
+              "gate": "create",
+              "map": {
+                "disciplineId": "discipline",
+                "documentNumber": "document-number",
+                "documentTypeCode": "document-type-code",
+                "projectId": "project",
+                "vendorId": "vendor"
+              },
+              "recordType": "vdr.item",
+              "resolve": {
+                "vendorId": {
+                  "by": "Name",
+                  "create": {
+                    "permission": "Vendors.Create",
+                    "values": {
+                      "CreatedDate": "{now}",
+                      "IsActive": true,
+                      "Name": "{text}",
+                      "RiskLevel": "Unknown"
+                    }
+                  },
+                  "field": "vendor",
+                  "from": "vendorName"
+                }
+              },
+              "seed": [
+                {
+                  "parent": "vdr-item",
+                  "recordType": "vdr.submission",
+                  "values": {
+                    "main-file": "field:attachmentId",
+                    "revision-no": 0,
+                    "vendor-issued-date": "$now"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "attachmentId": "field:attachmentId",
+              "disciplineId": "field:disciplineId",
+              "documentNumber": "field:documentNumber",
+              "documentTypeCode": "field:documentTypeCode",
+              "projectId": "field:projectId",
+              "vendorName": "field:vendorName"
+            }
+          }
+        ]
+      },
+      "redirect": "/p/vdr-details?id={item.id}",
+      "success": {
+        "en": "VDR item created",
+        "fa": "مدرک VDR ثبت شد."
+      }
+    },
     "/a/vdr-lead-review": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -1484,7 +1561,7 @@
                 "fa": "رکورد Hold باز برای این مدرک یافت نشد."
               },
               "order": "created-at",
-              "recordType": "vdr.hold",
+              "recordType": "vdr.hold-cycle",
               "where": {
                 "release-date": {
                   "null": true
@@ -1503,7 +1580,7 @@
                 "releaseBy": "release-by",
                 "releaseReason": "release-reason"
               },
-              "recordType": "vdr.hold"
+              "recordType": "vdr.hold-cycle"
             },
             "values": {
               "id": "step:open.id",
@@ -2559,7 +2636,7 @@
             "name": "holdReason",
             "order": "created-at",
             "parent": "document",
-            "recordType": "vdr.hold",
+            "recordType": "vdr.hold-cycle",
             "where": {}
           },
           {
@@ -3195,6 +3272,7 @@
           "pin-x",
           "pin-y",
           "marks-revision-required",
+          "triggered-revision",
           "is-active",
           "created-at"
         ],
@@ -3218,6 +3296,11 @@
             "field": "reply-attachment",
             "label": "FileName",
             "name": "reply-attachment_label"
+          },
+          {
+            "field": "triggered-revision",
+            "label": "RevisionNo",
+            "name": "triggered-revision_label"
           }
         ],
         "recordType": "vdr.comment",
@@ -3298,8 +3381,8 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/vdr.hold": {
-      "key": "vdr.hold",
+    "/d/vdr.hold-cycle": {
+      "key": "vdr.hold-cycle",
       "kind": "data-source",
       "parameters": {
         "fields": [
@@ -3309,6 +3392,7 @@
           "release-date",
           "release-by",
           "release-reason",
+          "responsible-discipline",
           "is-active",
           "created-at"
         ],
@@ -3327,9 +3411,14 @@
             "field": "release-by",
             "label": "{FirstName} {LastName}",
             "name": "release-by_label"
+          },
+          {
+            "field": "responsible-discipline",
+            "label": "Name",
+            "name": "responsible-discipline_label"
           }
         ],
-        "recordType": "vdr.hold",
+        "recordType": "vdr.hold-cycle",
         "search": [
           "reason",
           "release-reason"
@@ -3338,17 +3427,17 @@
           "-created-at"
         ]
       },
-      "permission": "vdr.hold.read",
+      "permission": "vdr.hold-cycle.read",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/vdr.hold.options": {
-      "key": "vdr.hold.options",
+    "/d/vdr.hold-cycle.options": {
+      "key": "vdr.hold-cycle.options",
       "kind": "data-source",
       "parameters": {
         "label": "reason",
-        "recordType": "vdr.hold"
+        "recordType": "vdr.hold-cycle"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3399,6 +3488,7 @@
           "commercial-expeditor-name",
           "engineering-expeditor-name",
           "wrap-up-status-imported",
+          "area",
           "is-active",
           "created-at"
         ],
@@ -3464,7 +3554,8 @@
           "ftp-folder",
           "commercial-expeditor-name",
           "engineering-expeditor-name",
-          "wrap-up-status-imported"
+          "wrap-up-status-imported",
+          "area"
         ],
         "sort": [
           "-created-at"
@@ -8634,11 +8725,11 @@
       "found": false,
       "kind": "form"
     },
-    "/f/vdr.hold": {
+    "/f/vdr.hold-cycle": {
       "found": false,
       "kind": "form"
     },
-    "/f/vdr.hold/{id}": {
+    "/f/vdr.hold-cycle/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -11971,6 +12062,7 @@
             "pin-x",
             "pin-y",
             "marks-revision-required",
+            "triggered-revision_label",
             "_actions"
           ],
           "columns": {
@@ -12361,6 +12453,23 @@
               "type": "text",
               "width": 140
             },
+            "triggered-revision_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Revision it triggered",
+                "fa": "رویژن ایجادشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "triggered-revision_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
             "vdr-item_label": {
               "actions": [],
               "filterable": false,
@@ -12453,7 +12562,8 @@
             "page-number",
             "pin-x",
             "pin-y",
-            "marks-revision-required"
+            "marks-revision-required",
+            "triggered-revision_label"
           ],
           "fields": {
             "action-status": {
@@ -12621,6 +12731,14 @@
               "label": {
                 "en": "Revision",
                 "fa": "ویرایش"
+              },
+              "type": "text"
+            },
+            "triggered-revision_label": {
+              "key": "triggered-revision_label",
+              "label": {
+                "en": "Revision it triggered",
+                "fa": "رویژن ایجادشده"
               },
               "type": "text"
             },
@@ -12909,8 +13027,8 @@
         "fa": "فایل مدرک فروشنده"
       }
     },
-    "/p/vdr.hold": {
-      "key": "vdr.hold",
+    "/p/vdr.hold-cycle": {
+      "key": "vdr.hold-cycle",
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
@@ -12925,6 +13043,7 @@
             "release-date",
             "release-by_label",
             "release-reason",
+            "responsible-discipline_label",
             "_actions"
           ],
           "columns": {
@@ -12937,9 +13056,9 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
-                  "permission": "vdr.hold.read",
+                  "permission": "vdr.hold-cycle.read",
                   "tone": "secondary",
-                  "url": "/vdr/hold/{id}",
+                  "url": "/vdr/hold-cycle/{id}",
                   "values": {}
                 }
               ],
@@ -13059,23 +13178,40 @@
               "sortable": true,
               "type": "text",
               "width": 140
+            },
+            "responsible-discipline_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Responsible discipline",
+                "fa": "دیسیپلین مسئول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responsible-discipline_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/vdr.hold"
+            "url": "/d/vdr.hold-cycle"
           }
         }
       },
-      "permission": "vdr.hold.read",
+      "permission": "vdr.hold-cycle.read",
       "template": "entity-list",
       "title": {
         "en": "Hold of a vendor document",
         "fa": "Hold مدرک فروشنده"
       }
     },
-    "/p/vdr.hold._detail": {
-      "key": "vdr.hold._detail",
+    "/p/vdr.hold-cycle._detail": {
+      "key": "vdr.hold-cycle._detail",
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
@@ -13090,7 +13226,7 @@
             "fa": "بازگشت به فهرست"
           },
           "links": {
-            "href": "/vdr/hold"
+            "href": "/vdr/hold-cycle"
           }
         },
         "record": {
@@ -13101,7 +13237,8 @@
             "hold-by_label",
             "release-date",
             "release-by_label",
-            "release-reason"
+            "release-reason",
+            "responsible-discipline_label"
           ],
           "fields": {
             "document_label": {
@@ -13151,11 +13288,19 @@
                 "fa": "دلیل رفع"
               },
               "type": "text"
+            },
+            "responsible-discipline_label": {
+              "key": "responsible-discipline_label",
+              "label": {
+                "en": "Responsible discipline",
+                "fa": "دیسیپلین مسئول"
+              },
+              "type": "text"
             }
           }
         }
       },
-      "permission": "vdr.hold.read",
+      "permission": "vdr.hold-cycle.read",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
@@ -13215,6 +13360,7 @@
             "commercial-expeditor-name",
             "engineering-expeditor-name",
             "wrap-up-status-imported",
+            "area",
             "_actions"
           ],
           "columns": {
@@ -13275,6 +13421,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "ai-stage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14004,7 +14167,8 @@
             "ftp-folder",
             "commercial-expeditor-name",
             "engineering-expeditor-name",
-            "wrap-up-status-imported"
+            "wrap-up-status-imported",
+            "area"
           ],
           "fields": {
             "actual-date": {
@@ -14020,6 +14184,14 @@
               "label": {
                 "en": "Processing stage",
                 "fa": "مرحله پردازش"
+              },
+              "type": "text"
+            },
+            "area": {
+              "key": "area",
+              "label": {
+                "en": "Area",
+                "fa": "ناحیه"
               },
               "type": "text"
             },
@@ -14939,21 +15111,21 @@
       "kind": "slug",
       "target": "/f/vdr.file/{id}"
     },
-    "/vdr/hold": {
+    "/vdr/hold-cycle": {
       "kind": "slug",
-      "target": "/p/vdr.hold"
+      "target": "/p/vdr.hold-cycle"
     },
-    "/vdr/hold/new": {
+    "/vdr/hold-cycle/new": {
       "kind": "slug",
-      "target": "/f/vdr.hold"
+      "target": "/f/vdr.hold-cycle"
     },
-    "/vdr/hold/{id}": {
+    "/vdr/hold-cycle/{id}": {
       "kind": "slug",
-      "target": "/p/vdr.hold._detail?id={id}"
+      "target": "/p/vdr.hold-cycle._detail?id={id}"
     },
-    "/vdr/hold/{id}/edit": {
+    "/vdr/hold-cycle/{id}/edit": {
       "kind": "slug",
-      "target": "/f/vdr.hold/{id}"
+      "target": "/f/vdr.hold-cycle/{id}"
     },
     "/vdr/item": {
       "kind": "slug",
@@ -15003,13 +15175,13 @@
       "kind": "api",
       "runs": "/d/vdr.file"
     },
-    "GET /api/vdr/hold": {
+    "GET /api/vdr/hold-cycle": {
       "kind": "api",
-      "runs": "/d/vdr.hold"
+      "runs": "/d/vdr.hold-cycle"
     },
-    "GET /api/vdr/hold/{id}": {
+    "GET /api/vdr/hold-cycle/{id}": {
       "kind": "api",
-      "runs": "/d/vdr.hold"
+      "runs": "/d/vdr.hold-cycle"
     },
     "GET /api/vdr/item": {
       "kind": "api",
@@ -15079,6 +15251,7 @@
       "vdr-import-row-include",
       "vdr-import-stage",
       "vdr-import-template",
+      "vdr-intake-create",
       "vdr-lead-review",
       "vdr-release-hold",
       "vdr-reply-sheet",
@@ -15133,13 +15306,19 @@
     "model": [
       "vdr.comment",
       "vdr.file",
-      "vdr.hold",
+      "vdr.hold-cycle",
       "vdr.item",
       "vdr.submission"
+    ],
+    "module": [
+      "vdr"
     ],
     "page": [
       "vdr",
       "vdr-import"
+    ],
+    "permission-set": [
+      "vdr-defaults"
     ],
     "workflow": [
       "vdr.item"
@@ -15315,6 +15494,7 @@
           "response-text": {},
           "sheet": {},
           "submission": {},
+          "triggered-revision": {},
           "vdr-item": {},
           "zone": {}
         },
@@ -15354,7 +15534,7 @@
           "edit": "vdr.file.write"
         }
       },
-      "vdr.hold": {
+      "vdr.hold-cycle": {
         "fields": {
           "document": {},
           "hold-by": {},
@@ -15363,10 +15543,11 @@
           "release-date": {
             "formula": "isEmpty(values['release-reason']) ? values['release-date'] : coalesce(values['release-date'], now())"
           },
-          "release-reason": {}
+          "release-reason": {},
+          "responsible-discipline": {}
         },
         "read": {
-          "permission": "vdr.hold.read"
+          "permission": "vdr.hold-cycle.read"
         },
         "rowAccess": [
           {
@@ -15375,13 +15556,14 @@
           }
         ],
         "write": {
-          "delete": "vdr.hold.delete"
+          "delete": "vdr.hold-cycle.delete"
         }
       },
       "vdr.item": {
         "fields": {
           "actual-date": {},
           "ai-stage": {},
+          "area": {},
           "comment-status": {},
           "commercial-expeditor-name": {},
           "discipline": {},
@@ -15509,7 +15691,7 @@
       }
     }
   },
-  "group": "platform/vdr",
+  "group": "vdr",
   "menus": {
     "eng.vdr": {
       "kind": "Link",
@@ -17036,6 +17218,7 @@
         "/a/vdr-import-row-include": true,
         "/a/vdr-import-stage": true,
         "/a/vdr-import-template": true,
+        "/a/vdr-intake-create": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -17269,6 +17452,7 @@
         "/a/vdr-import-row-include": true,
         "/a/vdr-import-stage": true,
         "/a/vdr-import-template": true,
+        "/a/vdr-intake-create": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
@@ -23743,6 +23927,7 @@
         "/a/vdr-import-row-include": true,
         "/a/vdr-import-stage": true,
         "/a/vdr-import-template": true,
+        "/a/vdr-intake-create": true,
         "/a/vdr-lead-review": true,
         "/a/vdr-release-hold": true,
         "/a/vdr-reply-sheet": true,
@@ -23771,8 +23956,8 @@
         "/d/vdr.comment.options": true,
         "/d/vdr.file": true,
         "/d/vdr.file.options": true,
-        "/d/vdr.hold": true,
-        "/d/vdr.hold.options": true,
+        "/d/vdr.hold-cycle": true,
+        "/d/vdr.hold-cycle.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
@@ -23823,8 +24008,8 @@
         "/p/vdr.comment._detail": true,
         "/p/vdr.file": true,
         "/p/vdr.file._detail": true,
-        "/p/vdr.hold": true,
-        "/p/vdr.hold._detail": true,
+        "/p/vdr.hold-cycle": true,
+        "/p/vdr.hold-cycle._detail": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
         "/p/vdr.submission": true,
@@ -23833,8 +24018,8 @@
         "/vdr/comment/{id}": true,
         "/vdr/file": true,
         "/vdr/file/{id}": true,
-        "/vdr/hold": true,
-        "/vdr/hold/{id}": true,
+        "/vdr/hold-cycle": true,
+        "/vdr/hold-cycle/{id}": true,
         "/vdr/item": true,
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
@@ -23843,8 +24028,8 @@
         "GET /api/vdr/comment/{id}": true,
         "GET /api/vdr/file": true,
         "GET /api/vdr/file/{id}": true,
-        "GET /api/vdr/hold": true,
-        "GET /api/vdr/hold/{id}": true,
+        "GET /api/vdr/hold-cycle": true,
+        "GET /api/vdr/hold-cycle/{id}": true,
         "GET /api/vdr/item": true,
         "GET /api/vdr/item/{id}": true,
         "GET /api/vdr/submission": true,
@@ -23971,12 +24156,12 @@
           "back": true,
           "record": true
         },
-        "/p/vdr.hold": {
+        "/p/vdr.hold-cycle": {
           "grid": {
             "open": true
           }
         },
-        "/p/vdr.hold._detail": {
+        "/p/vdr.hold-cycle._detail": {
           "back": true,
           "record": true
         },

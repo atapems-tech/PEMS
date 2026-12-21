@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //       "where": { "help-key": "param:key", "is-published": true },          the record where (param: values from the request)
 //       "sort": [ { "first": { "article-type": "Page" } }, "display-order" ], which row wins when several match: rows with the value first, then fields ("-field" = descending)
 //       "fields": { "code": "code", "title": "title" },                     JSON name to field (a text field with a Persian twin reads in the reader's language)
-//       "add": { "url": "/Help/Article?code={code|url}", "languageCode": "$language" },   JSON name to a text with {field} ({field|url} escaped), or "$language"
+//       "add": { "url": "/docs/article?code={code|url}", "languageCode": "$language" },   JSON name to a text with {field} ({field|url} escaped), or "$language"
 //       "lists": { "related": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" }, "limit": 20 } },
 //       "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
 //       "found": "found" } }

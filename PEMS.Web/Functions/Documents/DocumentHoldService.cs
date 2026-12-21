@@ -14,7 +14,7 @@ namespace PEMS.Web.Functions.Documents;
 /// </summary>
 public class DocumentHoldService : IDocumentHoldService
 {
-    private const string Model = "vdr.hold";   // SCRUM-1250 (wave 2g): the hold rows are the model, its table is the one the entity had
+    private const string Model = "vdr.hold-cycle";   // SCRUM-1250 (wave 2g): the hold rows are the model, its table is the one the entity had
     private readonly PEMSDbContext _context;
     private readonly IRecordRows _rows;
     private readonly IRecordCreator _creator;

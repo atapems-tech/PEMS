@@ -2204,22 +2204,22 @@
                 "is-active": true,
                 "work-space": {
                   "from": {
-                    "entity": "WorkSpace",
-                    "pick": "WorkSpaceId",
+                    "model": "tasks.work-space",
+                    "pick": "id",
                     "where": {
-                      "Key": "param:key"
+                      "key": "param:key"
                     }
                   }
                 }
               }
             },
             {
-              "entity": "WorkSpace",
               "match": {
-                "OwnerDepartmentId": "DepartmentId"
+                "owner-department": "DepartmentId"
               },
+              "model": "tasks.work-space",
               "where": {
-                "Key": "param:key"
+                "key": "param:key"
               }
             }
           ],
@@ -2267,12 +2267,12 @@
               }
             },
             {
-              "entity": "WorkSpace",
               "match": {
-                "OwnerDepartmentId": "DepartmentId"
+                "owner-department": "DepartmentId"
               },
+              "model": "tasks.work-space",
               "where": {
-                "WorkSpaceId": "param:id"
+                "id": "param:id"
               }
             }
           ],
@@ -2377,12 +2377,12 @@
               }
             },
             {
-              "entity": "WorkSpace",
               "match": {
-                "OwnerDepartmentId": "DepartmentId"
+                "owner-department": "DepartmentId"
               },
+              "model": "tasks.work-space",
               "where": {
-                "WorkSpaceId": "param:id"
+                "id": "param:id"
               }
             }
           ],

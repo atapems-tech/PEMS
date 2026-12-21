@@ -14,9 +14,9 @@ namespace PEMS.Web.Definitions;
 //       "part": "grounded-answer",                                   the named part (PEMS.AI, IAiPart)
 //       "question": "question", "maxQuestion": 1000,                 the posted value with the question and its longest length
 //       "context": { "recordType": "help.article", "match": { "code": "articleCode" }, "where": { "is-published": true },
-//                    "text": "Help article: {code}\nTitle: {title}\nContent: {content}",   the content the answer is limited to ({field}; tags of a text are stripped)
-//                    "missing": "No matching Help article was found for the given context.", "none": "No specific Help article is open right now; ..." },
-//       "prompt": "You are ... Answer in {language} ...\n\nHELP CONTENT:\n{context}\n\nQUESTION:\n{question}",   the prompt wording, with {context}, {question} and {language}
+//                    "text": "Article: {code}\nTitle: {title}\nContent: {content}",   the content the answer is limited to ({field}; tags of a text are stripped)
+//                    "missing": "No matching article was found for the given context.", "none": "No specific article is open right now; ..." },
+//       "prompt": "You are ... Answer in {language} ...\n\nCONTENT:\n{context}\n\nQUESTION:\n{question}",   the prompt wording, with {context}, {question} and {language}
 //       "temperature": 0.2, "maxTokens": 300,
 //       "empty": { fa, en },                                         the refusal of a blank question
 //       "noAnswer": { fa, en }, "failure": { fa, en },               the answer when the part gives none, or cannot reach the engine ({detail})

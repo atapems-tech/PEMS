@@ -289,7 +289,7 @@ public class PermissionService : IPermissionService
             New(SystemRoles.Viewer, "EngineeringDocuments")
         });
 
-        // (the VDR rows are the permission set vdr-defaults of the module vdr, SCRUM-1250: hold and release like the engineering documents, SCRUM-559; the Viewer reads, so the VDR import link is no 403)
+        // (the rows of a module with its own permission set are that set's matrix, SCRUM-1250, added only for a role with no row)
 
         await SeedMissingRolesAsync("Contracts", new List<RolePermission>
         {

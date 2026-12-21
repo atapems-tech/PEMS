@@ -60,5 +60,5 @@ public class SearchProviderUrlTests
 
     [Fact]
     public void TheScan_FindsTheProviders()
-        => Assert.True(ProviderUrls().Count() >= 14, "the URL scan found too few search providers");
+        => Assert.True(ProviderUrls().Count() >= 13, "the URL scan found too few search providers");   // SCRUM-1250 (wave 2g): 13, was 15: the two providers of the help articles and the vendor documents were deleted, their results are the rows of the models' search (RecordSearchProvider)
 }

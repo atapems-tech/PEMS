@@ -77,7 +77,7 @@ public sealed record DataViewOptions : FrameOptions
     public required ViewTexts Texts { get; init; }
     /// <summary>Kanban columns, in order; rows with another value fall into an "uncategorized" column.</summary>
     public IReadOnlyList<ViewGroup> Groups { get; init; } = [];
-    /// <summary>SCRUM-835 (kanban): the columns come from a data source (/d/key, rows { value, label, tone }) instead of <see cref="Groups"/>: the statuses of a work space differ from space to space.</summary>
+    /// <summary>SCRUM-835 (kanban): the columns come from a data source (/d/key, rows { value, label, tone }) instead of <see cref="Groups"/>: the statuses differ from one board to the next.</summary>
     public string? GroupsUrl { get; init; }
     /// <summary>SCRUM-835 (kanban): the row property that lists the columns the card may be moved to (an array or comma separated values); a card without a target cannot be dragged and a drop on another column is refused.</summary>
     public string? AllowedField { get; init; }

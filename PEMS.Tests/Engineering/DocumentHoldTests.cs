@@ -9,7 +9,7 @@ namespace PEMS.Tests.Engineering;
 /// طبق بخش M ممیزی سخت‌سازی مهندسی (Hold Lifecycle): این تست‌ها مستقیماً روی
 /// DocumentHoldService اجرا می‌شوند - همان نقطه‌ی واقعی SaveChanges که تاریخچه‌ی چندچرخه‌ای
 /// در DocumentHold ثبت می‌شود، هم‌الگو با EngineeringDocumentFreezeTests.
-/// SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold (kept by the fake record rows).
+/// SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold-cycle (kept by the fake record rows).
 /// </summary>
 public class DocumentHoldTests
 {
@@ -44,7 +44,7 @@ public class DocumentHoldTests
         var reloaded = await ctx.EngineeringDocuments.FindAsync(doc.DocumentId);
         Assert.True(reloaded!.IsOnHold);
 
-        var holds = rows.Rows["vdr.hold"];
+        var holds = rows.Rows["vdr.hold-cycle"];
         Assert.Single(holds);
         Assert.Equal(doc.DocumentId, holds[0]["document"]);
         Assert.Equal("Pending vendor datasheet", holds[0]["reason"]);
@@ -109,7 +109,7 @@ public class DocumentHoldTests
         var reloaded = await ctx.EngineeringDocuments.FindAsync(doc.DocumentId);
         Assert.False(reloaded!.IsOnHold);
 
-        var hold = Assert.Single(rows.Rows["vdr.hold"]);
+        var hold = Assert.Single(rows.Rows["vdr.hold-cycle"]);
         Assert.Equal(7, hold["hold-by"]);
         Assert.Equal("hold reason", hold["reason"]);
         Assert.Equal(9, hold["release-by"]);

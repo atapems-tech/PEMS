@@ -10,7 +10,7 @@ namespace PEMS.Tests.Engineering;
 /// </summary>
 public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
 {
-    private readonly FakeRecordRows Holds = new();   // SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold
+    private readonly FakeRecordRows Holds = new();   // SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold-cycle
 
     private async Task<PEMS.Domain.Entities.EngineeringDocument> CreateCheckedDocumentAsync()
     {

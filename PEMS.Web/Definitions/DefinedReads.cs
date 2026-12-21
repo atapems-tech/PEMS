@@ -4,8 +4,8 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2c, Tasks): the way code outside the engine reads a data source definition and runs an action definition as the signed-in user, so no module keeps a service of its own for
-/// what a definition already says (the open task count of the sidebar, the tasks of a meeting, a new task from a meeting). The rights, row access and refusals are those of the
+/// SCRUM-1250 (wave 2c): the way code outside the engine reads a data source definition and runs an action definition as the signed-in user, so no module keeps a service of its own for
+/// what a definition already says (a count of the sidebar, the rows of a parent record, a new row made from another). The rights, row access and refusals are those of the
 /// definition (<see cref="DataSourceExecutor"/>, <see cref="ActionExecutor"/>); a source the user may not read gives no row.
 /// </summary>
 public interface IDefinedReads

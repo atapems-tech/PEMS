@@ -68,7 +68,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
 
     /// <summary>
-    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Meeting"</c>) that labels its rows in the lists, the detail and the options
+    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Order"</c>) that labels its rows in the lists, the detail and the options
     /// (<c>Title</c>); null for a lookup to a model or a record type (a record type names the label in its data source).
     /// </summary>
     public string? TargetLabel { get; init; }
@@ -81,7 +81,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
     /// </summary>
     public bool RequireActive { get; init; }
-    /// <summary>SCRUM-1250 (wave 2, Tasks): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
+    /// <summary>SCRUM-1250 (wave 2): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
     /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.EntityLookupProblemAsync"/>). A value left as it is is kept.</summary>
     public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
@@ -920,7 +920,7 @@ public static class RecordValues
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
 
-    /// <summary>SCRUM-1250 (wave 2, Tasks): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
+    /// <summary>SCRUM-1250 (wave 2): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
     public const string UserIdDefault = "$userId";
 
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)
