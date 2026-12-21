@@ -104,3 +104,12 @@ Before a wave is reported, run these and put the output in the report (a number 
 - grep the module's name, its entity types and its tables in C# (case-insensitive) and list what is left, by file and why: "what remains" is part of the report, never rounded to zero.
 - every new engine input has a shipped definition that uses it and a line in guideline 15; every trap found has an entry in guideline 13.
 - the lock files (`tools/module-guard/`, `.github/workflows/`, `.github/CODEOWNERS`) change only with a lock-exception comment of an admin on the pull request; list them in the pull request text, do not edit them in an ordinary slice.
+
+## 9. Jira audit at the end of a wave (SCRUM-1250, 2026-12-21)
+
+When a wave finishes, audit Jira once, before the report:
+
+1. List the open-sprint issues that are not Done and not In Review, and the backlog issues of the same area. Mark each as done by this wave, partly done, stale (old wording, superseded by translating) or unrelated.
+2. Comment on the done and partly done ones with what moved and where (branch or PR). Change a status only after the PR is merged and the result is checked on a running main.
+3. Put every accepted difference and every part left out into one new issue in the open sprint, unassigned, named "<wave> follow-ups". Do not leave them only in the PR body.
+4. Tell the owner which stale issues could be closed; the owner decides.
