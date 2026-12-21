@@ -44,7 +44,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("PreProcurement.View", "Code", "Name", "IsActive").ReadFields("ProcurementPackage.Create", "Name", "IsActive").ReadFields("ProcurementPackage.View", "Name")
             // SCRUM-1135: the discipline choices of the engineering documents list and forms (B11; B5 agrees)
             .ReadFields("EngineeringDocuments.View", "Name", "IsActive")
-            // SCRUM-1134: the discipline choices of the VDR submit-review form (B11; B5 agrees)
+            // SCRUM-1134: the discipline choices of the vendor-document submit-review form (B11; B5 agrees)
             .ReadFields("VDR.View", "Name", "IsActive")
             // SCRUM-1130: the discipline choices of the DCC register-incoming form (B11; B5 agrees)
             .ReadFields("Correspondence.Create", "Name", "IsActive")
@@ -54,7 +54,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaterialItem.View", "Name", "IsActive")
             // SCRUM-1063 (B9): the discipline choices of the material requisition forms, read with MaterialRequisition.Create
             .ReadFields("MaterialRequisition.Create", "Name", "IsActive")
-            // B5 PPL (SCRUM-1105): the discipline choices of the discipline workspace page and task form (DisciplineWorkspace.Disciplines checked DisciplineWorkspace.View)
+            // B5 PPL (SCRUM-1105): the discipline choices of the discipline page and task form (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "Name", "IsActive")
             // SCRUM-1091 (B8, B5 agrees): the discipline choices of the strategy forms and the bulk assignment filter, read with MaintenanceStrategy.View as StrategyForm.Disciplines checked
             .ReadFields("MaintenanceStrategy.View", "Name", "IsActive")
@@ -62,8 +62,8 @@ internal static class EntityCatalogDefaults
             // SCRUM-1129 (B7; B5 agrees): the discipline choices of the work order forms (WorkOrderDetail.DisciplineOptions checked WorkOrder.View)
             .ReadFields("WorkOrder.View", "Name", "IsActive")
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
-        // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of the discipline workspace, read with DisciplineWorkspace.View and written with DisciplineWorkspace.Create / Edit,
-        // the permissions the DisciplineWorkspace.Tasks, AddTask and SetTaskStatus operations checked
+        // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of a discipline, read with the view right and written with the create / edit rights,
+        // the rights the task list, add-task and set-status operations checked
         .Add<DisciplineTask>("DisciplineTaskId", e => e.Read("DisciplineWorkspace.View").Create("DisciplineWorkspace.Create").Edit("DisciplineWorkspace.Edit")
             .Readable("DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate", "IsActive", "CreatedDate")
             .Writable("DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate", "CreatedDate"))
@@ -86,7 +86,7 @@ internal static class EntityCatalogDefaults
                 "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate")
             .ReadFields("WorkOrder.View", "TagNumber", "Description")   // SCRUM-667: the choices of the AI tag approval form; SCRUM-1171: the equipment tag and description a work order shows (B3)
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
-            // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of the discipline workspace (DisciplineWorkspace.Equipment checked DisciplineWorkspace.View)
+            // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
@@ -98,7 +98,7 @@ internal static class EntityCatalogDefaults
             "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
             .ReadFields("DisciplineMaster.View", "DisciplineId")
-            // B5 PPL (SCRUM-1105, B11 OK): the documents list of the discipline workspace (DisciplineWorkspace.Documents checked DisciplineWorkspace.View)
+            // B5 PPL (SCRUM-1105, B11 OK): the documents list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate")
             // B11 DOC (SCRUM-1130): the approved documents waiting for issue on the DCC page (DocumentPage.DccPendingIssue checked DCC.View)
             .ReadFields("DCC.View", "DocumentNo", "Title", "Status", "IsActive", "ModifiedDate"))
@@ -110,7 +110,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1181: the "First Last" of work orders, crews, shift handovers (B7) and team members (B5)
             .ReadFields("WorkOrder.View", "FirstName", "LastName", "IsActive").ReadFields("Crew.View", "FirstName", "LastName", "IsActive")
             .ReadFields("ShiftHandover.View", "FirstName", "LastName", "IsActive").ReadFields("Team.View", "FirstName", "LastName", "IsActive")
-            // B5 PPL (SCRUM-1105): the "First Last" of the discipline workspace forms (the DisciplineWorkspace.Employees operation checked DisciplineWorkspace.View)
+            // B5 PPL (SCRUM-1105): the "First Last" of the discipline forms (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "FirstName", "LastName", "IsActive")
             .ReadFields("Production.View", "FirstName", "LastName", "IsActive")   // SCRUM-1078 (Robust DEC B2, B5 OK): the people choices of the production forms, read with Production.View as the Production operations did
             // SCRUM-1063 (B9): the engineer choices of the material requisition forms, read with MaterialRequisition.Create
@@ -175,7 +175,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("Tender.View", "Name")
             // SCRUM-1121: the vendor filter of the MDB list (B11; B10 agrees)
             .ReadFields("MDB.View", "Name", "IsActive")
-            // SCRUM-1134: the vendor filter of the VDR list, every vendor (B11; B10 agrees)
+            // SCRUM-1134: the vendor filter of the vendor-document list, every vendor (B11; B10 agrees)
             .ReadFields("VDR.View", "Name")
             // SCRUM-1061 (B9): the vendor choices of the material item forms, every vendor, read with MaterialItem.View
             .ReadFields("MaterialItem.View", "Name")
@@ -400,7 +400,7 @@ internal static class EntityCatalogDefaults
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
         // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today
-        // (EngDocDetail.Revisions, VdrDetail.Head/Submissions, OcrPage.Queue/Counts, DocumentPage.Transmittal*); the writes stay on their services until the B11 write slices
+        // (the revision, head, submission, OCR queue and transmittal reads); the writes stay on their services until the B11 write slices
         .Add<DocumentRevision>("RevisionId", e => e.Read("EngineeringDocuments.View")
             .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
             .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
@@ -447,7 +447,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
-            // B5 PPL (SCRUM-1105, B9 OK): the MR list of the discipline workspace (DisciplineWorkspace.Mrs checked DisciplineWorkspace.View)
+            // B5 PPL (SCRUM-1105, B9 OK): the MR list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
             // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
             .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))

@@ -954,7 +954,7 @@ public class PEMSDbContext
         // ==============================
         // Enterprise Document Core (Table-Per-Type inheritance)
         // ==============================
-        // پیکربندی Document, EngineeringDocument, VDRItem, ContractDocument, MaintenanceDocument,
+        // پیکربندی Document, EngineeringDocument, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
 
         modelBuilder.Entity<MDRImportBatch>()

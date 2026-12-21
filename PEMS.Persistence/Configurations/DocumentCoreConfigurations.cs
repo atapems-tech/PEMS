@@ -16,7 +16,7 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.ToTable("Documents");
 
         // فیلدهای مشترک (Project, Discipline) این‌جا تنظیم می‌شوند و خودکار برای همه‌ی
-        // زیرکلاس‌ها (EngineeringDocument, VDRItem, ...) اعمال می‌شوند
+        // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
         builder.HasOne(x => x.Project)
             .WithMany()
             .HasForeignKey(x => x.ProjectId)

@@ -701,3 +701,7 @@ No module, table or model name is in the engine or the frontend. Each input is u
 
 - No new engine input. Engine comments and examples no longer name a module (the ticket and the wave only); the model of the hold cycles is `vdr.hold-cycle` (was `vdr.hold`, which collided with the matrix row `VDR`/`Hold` in the permission spelling check, pitfall 60); the help and step-list rules left `site.css` (pitfall 62); the filter test fixtures are `ParentRow` and `ChildRow`.
 - Shipped tests updated to the shipped state, each with its reason in a comment: the search provider URL scan counts 13 (the help and vendor document providers are deleted), the layout test expects the context tags with the inputs the module settings give, the open-writes test reads a staged import row action through its record type.
+
+## Record grid count `everyRow` (SCRUM-1250, wave 2 final, hamid)
+
+- **`counts[].everyRow`** (record grid, `RecordReadColumns`): `"everyRow": true` on a count makes the total cover every child row under its `where`, not only the rows the reader may see (the child's row access is skipped, the child's read right is still asked, and only the number is shown, never a row). Default false. Shipped users: `tasks.work-space` (`openItems` and `members` counts: how many open tasks and members a space has, for who administers the spaces and sees none of the tasks). Spec tests: `RecordPairsProviderTests`, `TasksInputsWave2cTests`.
