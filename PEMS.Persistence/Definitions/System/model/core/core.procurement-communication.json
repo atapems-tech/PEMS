@@ -1,0 +1,277 @@
+{
+  "kind": "model",
+  "key": "core.procurement-communication",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات",
+    "en": "Procurement clarification"
+  },
+  "description": {
+    "fa": "استعلام‌ها، شفاف‌سازی‌ها و پاسخ‌های یک بسته‌ی تدارکات (و مناقصه‌ی آن) روی جدول ProcurementCommunications؛ آخرین پاسخ روی خود ردیف می‌ماند.",
+    "en": "The inquiries, clarifications and responses of a procurement package (and of its tender), on the table ProcurementCommunications; the latest response stays on the row."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "procurement-communication",
+      "titleField": "subject"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProcurementCommunication",
+        "table": {
+          "name": "ProcurementCommunications",
+          "key": "ProcurementCommunicationId"
+        },
+        "write": true,
+        "columns": {
+          "package": "ProcurementPackageId",
+          "tender": "TenderId",
+          "type": "Type",
+          "subject": "Subject",
+          "body": "Body",
+          "vendor": "VendorId",
+          "raised-by-name": "RaisedByName",
+          "raised-date": "RaisedDate",
+          "attachment": "AttachmentId",
+          "action-status": "ActionStatus",
+          "response-text": "ResponseText",
+          "responded-by-name": "RespondedByName",
+          "response-date": "ResponseDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "package",
+        "type": "lookup",
+        "title": {
+          "fa": "بسته",
+          "en": "Package"
+        },
+        "target": "core.procurement-package",
+        "required": true
+      },
+      {
+        "slug": "tender",
+        "type": "number",
+        "title": {
+          "fa": "مناقصه",
+          "en": "Tender"
+        }
+      },
+      {
+        "slug": "type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "slug": "body",
+        "type": "text",
+        "title": {
+          "fa": "متن",
+          "en": "Body"
+        },
+        "required": true,
+        "multiline": true
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "raised-by-name",
+        "type": "text",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Raised by"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "raised-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ثبت",
+          "en": "Raised"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "attachment",
+        "type": "number",
+        "title": {
+          "fa": "پیوست",
+          "en": "Attachment"
+        }
+      },
+      {
+        "slug": "action-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 50,
+        "default": "Open"
+      },
+      {
+        "slug": "response-text",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Response"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "responded-by-name",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Responded by"
+        }
+      },
+      {
+        "slug": "response-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ پاسخ",
+          "en": "Responded"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ProcurementPackage.View"
+          },
+          {
+            "permission": "Tender.View"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "ProcurementPackage.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "clarify": {
+          "permission": "Tender.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "sources": {
+      "procurement-package-communications": {
+        "version": 1,
+        "title": {
+          "fa": "شفاف‌سازی‌ها و مکاتبات بسته",
+          "en": "Package clarifications"
+        },
+        "description": {
+          "fa": "شفاف‌سازی‌ها و مکاتبات بسته",
+          "en": "Package clarifications"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.procurement-communication",
+            "fields": [
+              "id",
+              "type",
+              "subject",
+              "body",
+              "raised-by-name",
+              "raised-date",
+              "action-status",
+              "response-text",
+              "responded-by-name",
+              "response-date",
+              {
+                "name": "vendor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "package": "param:id"
+            },
+            "sort": [
+              "-raised-date",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "raisedBy": "raised-by-name",
+              "raisedDate": "raised-date",
+              "actionStatus": "action-status",
+              "response": "response-text",
+              "respondedBy": "responded-by-name",
+              "responseDate": "response-date"
+            }
+          }
+        }
+      }
+    }
+  }
+}

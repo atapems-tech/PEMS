@@ -1703,17 +1703,98 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
+          "permission": "Tender.Edit",
           "parameters": {
-            "function": "supply.tender-raise-clarification",
-            "args": {
-              "tenderId": "field:tenderId",
-              "procurementPackageId": "field:procurementPackageId",
-              "type": "field:type",
-              "subject": "field:subject",
-              "body": "field:body",
-              "vendorId": "field:vendorId"
-            }
+            "steps": [
+              {
+                "as": "package",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.procurement-package",
+                  "match": {
+                    "id": "packageId"
+                  },
+                  "missing": {
+                    "fa": "Package یافت نشد.",
+                    "en": "The package was not found."
+                  }
+                },
+                "values": {
+                  "packageId": "field:procurementPackageId"
+                }
+              },
+              {
+                "as": "communication",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "core.procurement-communication",
+                  "gate": "clarify",
+                  "map": {
+                    "packageId": "package",
+                    "type": "type",
+                    "subject": "subject",
+                    "body": "body",
+                    "vendorId": "vendor",
+                    "tenderId": "tender"
+                  }
+                },
+                "values": {
+                  "packageId": "field:procurementPackageId"
+                }
+              },
+              {
+                "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.procurement-package",
+                  "gate": "clarify",
+                  "map": {
+                    "stage": "stage",
+                    "status": "package-status"
+                  }
+                },
+                "values": {
+                  "id": "field:packageId",
+                  "stage": "literal:VendorInquiry",
+                  "status": "literal:InProgress"
+                }
+              },
+              {
+                "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.procurement-package",
+                  "gate": "clarify",
+                  "map": {
+                    "stage": "stage",
+                    "status": "package-status"
+                  }
+                },
+                "values": {
+                  "id": "field:packageId",
+                  "stage": "literal:TechnicalClarification",
+                  "status": "literal:InProgress"
+                }
+              },
+              {
+                "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.procurement-package",
+                  "gate": "clarify",
+                  "map": {
+                    "stage": "stage",
+                    "status": "package-status"
+                  }
+                },
+                "values": {
+                  "id": "field:packageId",
+                  "stage": "literal:Response",
+                  "status": "literal:InProgress"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The clarification was raised.",
@@ -1794,14 +1875,65 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
+          "permission": "Tender.Edit",
           "parameters": {
-            "function": "supply.tender-respond-clarification",
-            "args": {
-              "procurementPackageId": "field:procurementPackageId",
-              "communicationId": "field:communicationId",
-              "responseText": "field:responseText"
-            }
+            "steps": [
+              {
+                "as": "communication",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.procurement-communication",
+                  "match": {
+                    "id": "communicationId",
+                    "package": "packageId"
+                  },
+                  "missing": {
+                    "fa": "شفاف‌سازی در این بسته یافت نشد.",
+                    "en": "The clarification was not found in this package."
+                  }
+                },
+                "values": {
+                  "communicationId": "field:communicationId",
+                  "packageId": "field:procurementPackageId"
+                }
+              },
+              {
+                "as": "response",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "core.procurement-communication-response",
+                  "gate": "clarify",
+                  "map": {
+                    "communicationId": "communication",
+                    "responseText": "response-text"
+                  }
+                },
+                "values": {
+                  "communicationId": "field:communicationId"
+                }
+              },
+              {
+                "as": "answered",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.procurement-communication",
+                  "gate": "clarify",
+                  "map": {
+                    "responseText": "response-text",
+                    "respondedBy": "responded-by-name",
+                    "responseDate": "response-date",
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:communicationId",
+                  "respondedBy": "step:response.responded-by-name",
+                  "responseDate": "literal:$now",
+                  "actionStatus": "literal:Answered"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The response was recorded.",

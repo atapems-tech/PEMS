@@ -83,20 +83,4 @@ public class IdentifierValidationTests
         Assert.Equal("CT-9", contract.ContractNo);
         Assert.Equal("Draft", contract.Status);
     }
-
-    // -------------------------------------------------------------- Procurement package
-    [Fact]
-    public async Task Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage()
-    {
-        var ctx = NewCtx(nameof(Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage));
-        var service = new ProcurementPackageLifecycle(ctx);
-        await service.CreateAsync("PP-1", 1, null, "Pumps", null);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("   ", 1, null, "x", null));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(" PP-1 ", 1, null, "y", null));
-
-        var package = await ctx.ProcurementPackages.SingleAsync();
-        Assert.Equal("Open", package.Status);
-        Assert.Equal("MR", package.Stage);
-    }
 }

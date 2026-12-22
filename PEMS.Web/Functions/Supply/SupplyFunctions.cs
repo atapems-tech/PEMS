@@ -4,65 +4,9 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Supply;
 
-// SCRUM-1321 (W1-S): the procurement package and tender operations as named queries and named functions of the supply module. Each one calls the moved code unchanged (the same
-// permission, the same arguments, the same answers and texts); the separation of duties of the tender approvals stays in TenderApprovals and the package approval and closeout keep their
-// strict guard in the definition (function.call asks it as operation.invoke did).
-
-public sealed class ProcurementPackagesQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-packages";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).ListAsync();
-}
-
-public sealed class ProcurementPackageQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).DetailAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageStagesQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-stages";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).StagesAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageMrsQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-mrs";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).MrsAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageQuotationsQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-quotations";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).QuotationsAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageCommunicationsQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-communications";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).CommunicationsAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageTendersQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-tenders";
-    protected override string? Right => "ProcurementPackage.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).TendersAsync(Arg<int>(call, "id"));
-}
-
-public sealed class ProcurementPackageUnlinkedMrsQuery : NamedListQuery
-{
-    public override string Name => "supply.procurement-package-unlinked-mrs";
-    protected override string? Right => "ProcurementPackage.Edit";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<ProcurementPackageReads>(call).UnlinkedMrsAsync();
-}
+// SCRUM-1321 (W1-S): the tender operations as named queries and named functions of the supply module. Each one calls the moved code unchanged (the same permission, the same
+// arguments, the same answers and texts); the separation of duties of the tender approvals stays in TenderApprovals. SCRUM-1250 (ERP round 1): the procurement package (list, head,
+// stages, links, clarifications, approval, closeout) and the tender clarifications run on the models core.procurement-package, core.procurement-communication and their two history models.
 
 public sealed class TendersQuery : NamedListQuery
 {
@@ -104,75 +48,6 @@ public sealed class TenderPendingNegotiationQuery : NamedListQuery
     public override string Name => "supply.tender-pending-negotiation";
     protected override string? Right => "Tender.View";
     protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<TenderReads>(call).PendingNegotiationAsync(Arg<int>(call, "bidId"));
-}
-
-public sealed class ProcurementPackageCreateFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-create";
-    protected override string? Right => "ProcurementPackage.Create";
-    public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-    {
-        var (ok, error) = await Make<ProcurementPackageReads>(call).CreateAsync(Arg<string>(call, "packageNumber"), Arg<int>(call, "projectId"), Arg<int?>(call, "disciplineId", null),
-            Arg<string>(call, "title"), Arg<string?>(call, "description", null), Arg<int?>(call, "userId", null), Arg<string?>(call, "ip", null));
-        return Answer(ok, error);
-    }
-}
-
-public sealed class ProcurementPackageAdvanceStageFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-advance-stage";
-    protected override string? Right => "ProcurementPackage.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => Run(Make<ProcurementPackageLifecycle>(call).AdvanceStageAsync(Arg<int>(call, "packageId"), Arg<string>(call, "newStage")));
-}
-
-public sealed class ProcurementPackageCloseoutFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-closeout";
-    protected override string? Right => "ProcurementPackage.Approve";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) => Run(Make<ProcurementPackageLifecycle>(call).CloseoutAsync(Arg<int>(call, "packageId")));
-}
-
-public sealed class ProcurementPackageLinkMrFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-link-mr";
-    protected override string? Right => "ProcurementPackage.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => Run(Make<ProcurementPackageLifecycle>(call).LinkExistingMRAsync(Arg<int>(call, "packageId"), Arg<int>(call, "mrId")));
-}
-
-public sealed class ProcurementPackageAddCommunicationFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-add-communication";
-    protected override string? Right => "ProcurementPackage.Edit";
-    public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => NamedFunctionResult.Created(await Make<ProcurementPackageLifecycle>(call).AddCommunicationAsync(Arg<int>(call, "packageId"), Arg<string>(call, "type"), Arg<string>(call, "subject"),
-            Arg<string>(call, "body"), Arg<int?>(call, "vendorId", null), Arg<string?>(call, "raisedByName", null), Arg<int?>(call, "attachmentId", null), Arg<int?>(call, "tenderId", null)));
-}
-
-public sealed class ProcurementPackageRespondFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-respond";
-    protected override string? Right => "ProcurementPackage.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => Run(Make<ProcurementPackageLifecycle>(call).RespondToCommunicationAsync(Arg<int>(call, "packageId"), Arg<int>(call, "communicationId"), Arg<string>(call, "responseText"),
-            Arg<string?>(call, "respondedByName", null)));
-}
-
-public sealed class ProcurementPackageCommunicationStatusFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-communication-status";
-    protected override string? Right => "ProcurementPackage.Edit";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => Run(Make<ProcurementPackageLifecycle>(call).SetCommunicationStatusAsync(Arg<int>(call, "packageId"), Arg<int>(call, "communicationId"), Arg<string>(call, "actionStatus")));
-}
-
-public sealed class ProcurementPackageAddApprovalFunction : NamedCommand
-{
-    public override string Name => "supply.procurement-package-add-approval";
-    protected override string? Right => "ProcurementPackage.Approve";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-        => Run(Make<ProcurementPackageLifecycle>(call).AddApprovalAsync(Arg<int>(call, "packageId"), Arg<string>(call, "approverName"), Arg<string>(call, "decision"), Arg<string?>(call, "comment", null)));
 }
 
 public sealed class TenderCreateFunction : NamedCommand
@@ -262,29 +137,6 @@ public sealed class TenderSendInvitationsFunction : NamedCommand
     public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
     {
         var (ok, error) = await Make<TenderApprovals>(call).SendInvitationsAsync(Arg<string?>(call, "userName", null), Arg<int>(call, "tenderId"), Arg<int?>(call, "vendorId", null));
-        return Answer(ok, error);
-    }
-}
-
-public sealed class TenderRaiseClarificationFunction : NamedCommand
-{
-    public override string Name => "supply.tender-raise-clarification";
-    protected override string? Right => "Tender.Edit";
-    public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-    {
-        var (ok, error) = await Make<TenderApprovals>(call).RaiseClarificationAsync(Arg<int>(call, "tenderId"), Arg<int>(call, "procurementPackageId"), Arg<string>(call, "type"),
-            Arg<string>(call, "subject"), Arg<string>(call, "body"), Arg<int?>(call, "vendorId", null));
-        return Answer(ok, error);
-    }
-}
-
-public sealed class TenderRespondClarificationFunction : NamedCommand
-{
-    public override string Name => "supply.tender-respond-clarification";
-    protected override string? Right => "Tender.Edit";
-    public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-    {
-        var (ok, error) = await Make<TenderApprovals>(call).RespondClarificationAsync(Arg<int>(call, "procurementPackageId"), Arg<int>(call, "communicationId"), Arg<string>(call, "responseText"));
         return Answer(ok, error);
     }
 }

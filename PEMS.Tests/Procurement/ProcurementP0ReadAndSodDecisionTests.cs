@@ -213,7 +213,7 @@ public class ProcurementP0ReadAndSodDecisionTests
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
         var user = new FakeCurrentUserService { UserId = 7, UserName = "alice", Roles = new List<string> { SystemRoles.ContractManager } };
-        var operations = new PEMS.Web.Functions.Supply.TenderApprovals(ctx, null!, null!, null!, null!, null!, user, svc, permissions, access);
+        var operations = new PEMS.Web.Functions.Supply.TenderApprovals(ctx, null!, null!, null!, null!, user, svc, permissions, access);
 
         var result = await operations.ApproveNegotiationAsync(tenderId, negotiationId, null);
 

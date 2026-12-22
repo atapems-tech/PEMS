@@ -33,7 +33,7 @@ public class TenderOperationAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { UserId = 1, Roles = role != null ? new List<string> { role } : new List<string>() };
         var service = new TenderLifecycle(ctx, new FakeNumberingService());
-        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, currentUser, service, permissionService, accessControl);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, currentUser, service, permissionService, accessControl);
 
         return (operations, ctx);
     }

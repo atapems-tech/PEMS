@@ -11,11 +11,11 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
-/// SCRUM-759, 817; SCRUM-1321 (W1-S): the tender commands of the old TenderOperations, moved unchanged into the home of the supply functions: the list, the queued email invitations,
-/// raising and answering a clarification, and the guarded approvals (the negotiation, the winner, the contract from the winning bid) with the shared access decision (separation of
+/// SCRUM-759, 817; SCRUM-1321 (W1-S): the tender commands of the old TenderOperations, moved unchanged into the home of the supply functions: the list, the queued email invitations
+/// and the guarded approvals (the negotiation, the winner, the contract from the winning bid) with the shared access decision (separation of
 /// duties, audited) and the creator-approver separation in the same order as before. The supply functions (SupplyFunctions.cs) call it.
 /// </summary>
-public sealed class TenderApprovals(PEMSDbContext context, ProcurementPackageLifecycle packages, TenderInvitations invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
+public sealed class TenderApprovals(PEMSDbContext context, TenderInvitations invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
     IConfiguration configuration, ICurrentUserService currentUser, TenderLifecycle tenders, IPermissionService permissions, IAccessControlService accessControl)
 {
     public async Task<List<TenderRow>> TendersAsync(int? procurementPackageId = null)
@@ -31,18 +31,6 @@ public sealed class TenderApprovals(PEMSDbContext context, ProcurementPackageLif
         var result = await invitations.QueueAsync(tenderId, template, userName, vendorId.HasValue ? [vendorId.Value] : null);
         if (result.Error != null) return (false, localizer[result.Error].Value);
         foreach (var dispatchId in result.QueuedDispatchIds) jobs.Enqueue<TenderInvitations>(s => s.SendAsync(dispatchId));
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> RaiseClarificationAsync(int tenderId, int procurementPackageId, string type, string subject, string body, int? vendorId = null)
-    {
-        await packages.AddCommunicationAsync(procurementPackageId, type, subject, body, vendorId, currentUser.FullName, null, tenderId);
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> RespondClarificationAsync(int procurementPackageId, int communicationId, string responseText)
-    {
-        await packages.RespondToCommunicationAsync(procurementPackageId, communicationId, responseText, currentUser.FullName);
         return (true, null);
     }
 

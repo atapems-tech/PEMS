@@ -79,7 +79,7 @@ public class TenderOperationP0Tests
         await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", 1, "Engineering", "Passed", null);
         await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", 1, "Finance", "Passed", null);
 
-        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
         return new Arrange(operations, ctx, accessControl, user, tenderId, actorUserId) with { };
     }
 

@@ -1,0 +1,126 @@
+{
+  "kind": "model",
+  "key": "core.procurement-communication-response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ شفاف‌سازی",
+    "en": "Clarification response"
+  },
+  "description": {
+    "fa": "هر پاسخ به یک شفاف‌سازی روی جدول ProcurementCommunicationResponses؛ ردیف‌ها فقط افزوده می‌شوند.",
+    "en": "Each response to a clarification, on the table ProcurementCommunicationResponses; rows are only added."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "procurement-communication-response",
+      "titleField": "response-text"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProcurementCommunicationResponse",
+        "table": {
+          "name": "ProcurementCommunicationResponses",
+          "key": "ProcurementCommunicationResponseId"
+        },
+        "write": true,
+        "columns": {
+          "communication": "ProcurementCommunicationId",
+          "response-text": "ResponseText",
+          "responded-by-name": "RespondedByName",
+          "response-date": "ResponseDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "communication",
+        "type": "lookup",
+        "title": {
+          "fa": "شفاف‌سازی",
+          "en": "Clarification"
+        },
+        "target": "core.procurement-communication",
+        "required": true
+      },
+      {
+        "slug": "response-text",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Response"
+        },
+        "required": true,
+        "multiline": true
+      },
+      {
+        "slug": "responded-by-name",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Responded by"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "response-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ پاسخ",
+          "en": "Responded"
+        },
+        "default": "$now"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ProcurementPackage.View"
+          },
+          {
+            "permission": "Tender.View"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "ProcurementPackage.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "clarify": {
+          "permission": "Tender.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    }
+  }
+}

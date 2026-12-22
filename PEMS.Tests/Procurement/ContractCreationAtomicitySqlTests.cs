@@ -669,7 +669,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         // the approver and fails closed with Forbid
         var user2 = new FakeCurrentUserService { UserId = m1, UserName = ManagerOne, Roles = new[] { SystemRoles.ContractManager } };
         var tenderService = new TenderLifecycle(ctx, _numbering);
-        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
         ctx.CurrentUserName = ManagerOne;
         return new Rig(operations, ctx, user2, accessControl, faults, m1, m2);
     }
