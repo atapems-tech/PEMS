@@ -13,6 +13,8 @@ public sealed class OrganizationEmployeeRecordsShippedTests
 {
     private static readonly string[] Models = ["employee-skill", "employee-qualification", "employee-certification", "employee-labor-rate"];
 
+    private static readonly string[] Actions = ["employee-skill-add", "employee-skill-remove", "employee-qualification-add", "employee-qualification-remove", "employee-certification-add", "employee-certification-remove", "employee-labor-rate"];
+
     private static RecordType Type(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
@@ -69,18 +71,18 @@ public sealed class OrganizationEmployeeRecordsShippedTests
             var payload = ShippedDefinitions.Payload("model", "organization." + model);
             var type = Type(model);
 
-            Assert.True(payload["storage"]!["adopt"]!["write"]!.GetValue<bool>());
+            // the payload reads flat here (storage.adopt -> adopt, access.rowAccess -> rowAccess), as the stored head document
+            Assert.True(payload["adopt"]!["write"]!.GetValue<bool>());
             Assert.NotNull(type.Field("employee"));
-            var access = payload["access"]!;
-            Assert.Equal("none", access["rowAccess"]!["default"]!.GetValue<string>());
-            Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, access["rowAccess"]!["rules"]![0]!["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
-            // a create has no row for the row access to hide, so every write step carries the role rule itself
-            foreach (var (key, action) in payload["actions"]!.AsObject())
-            {
-                var writes = action!["payload"]!["parameters"]!["steps"]!.AsArray().Where(s => s!["handler"]!.GetValue<string>() is "record.create" or "record.save" or "record.update").ToList();
-                Assert.True(writes.Count == 1, key);
-                Assert.Contains("'EngineeringManager' in user.roles", writes[0]!["parameters"]!["deny"]![0]!["when"]!.GetValue<string>());
-            }
+            Assert.Equal("none", payload["rowAccess"]!["default"]!.GetValue<string>());
+            Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, payload["rowAccess"]!["rules"]![0]!["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
+        }
+        // a create has no row for the row access to hide, so every write step carries the role rule itself
+        foreach (var key in Actions)
+        {
+            var writes = Steps(key).Where(s => s!["handler"]!.GetValue<string>() is "record.create" or "record.save" or "record.update").ToList();
+            Assert.True(writes.Count == 1, key);
+            Assert.Contains("'EngineeringManager' in user.roles", writes[0]!["parameters"]!["deny"]![0]!["when"]!.GetValue<string>());
         }
     }
 
@@ -144,7 +146,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     [Fact]
     public void The_employee_page_reads_and_writes_these_records_through_no_operation()
     {
-        var text = ShippedDefinitions.Text("screen", "core.employee-details");
+        var text = ShippedDefinitions.Text("page", "employee-details");
 
         foreach (var gone in new[] { "AddSkill", "RemoveSkill", "AddQualification", "RemoveQualification", "AddCertification", "RemoveCertification", "SetLaborRate", "LaborRates", "\"Skills\"", "\"Qualifications\"", "\"Certifications\"" })
             Assert.DoesNotContain(gone, text);
