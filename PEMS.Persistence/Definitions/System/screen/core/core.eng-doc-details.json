@@ -721,13 +721,13 @@
                 "component": "def:related-table",
                 "inputs": {
                   "id": "transmittals",
-                  "url": "/d/eng-doc-transmittals?f.id={{params.id|url}}",
+                  "url": "/d/document-transmittals?f.id={{params.id|url}}",
                   "idField": "id",
                   "columns": [
                     {
                       "key": "no",
                       "width": 150,
-                      "href": "/Transmittal/Details/{id}",
+                      "href": "/p/transmittal-details?id={transmittalId}",
                       "header": {
                         "en": "No",
                         "fa": "شماره"
@@ -3487,28 +3487,6 @@
             "action": "SubmitDisciplines",
             "value": "value",
             "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "eng-doc-transmittals": {
-        "version": 1,
-        "title": {
-          "en": "Transmittals",
-          "fa": "ترنسمیتال‌ها"
-        },
-        "description": {
-          "en": "Transmittals",
-          "fa": "ترنسمیتال‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Transmittals",
             "args": {
               "id": "param:id"
             }

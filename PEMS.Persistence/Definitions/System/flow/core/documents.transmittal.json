@@ -1,0 +1,210 @@
+{
+  "kind": "flow",
+  "key": "documents.transmittal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی ترنسمیتال",
+    "en": "Transmittal lifecycle"
+  },
+  "description": {
+    "fa": "پیش‌نویس ارسال می‌شود (اگر پاسخ لازم باشد سررسید پاسخ ثبت می‌شود)، همه‌ی گیرندگان تایید می‌کنند یا لغو می‌شود؛ ترنسمیتال لغوشده به‌صورت پیش‌نویس جدیدی که جایگزین آن است دوباره صادر می‌شود.",
+    "en": "A draft is sent (the response due date is set when a response is required), acknowledged by every recipient, or cancelled; a cancelled transmittal is reissued as a new draft that supersedes it."
+  },
+  "payload": {
+    "flow": {
+      "slug": "transmittal",
+      "model": "transmittal",
+      "origin": {
+        "kind": "workflow",
+        "key": "documents.transmittal",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "sent",
+        "title": {
+          "fa": "ارسال‌شده",
+          "en": "Sent"
+        }
+      },
+      {
+        "slug": "acknowledged",
+        "title": {
+          "fa": "تاییدشده",
+          "en": "Acknowledged"
+        }
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "send",
+        "title": {
+          "fa": "علامت ارسال",
+          "en": "Mark as sent"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "sent",
+        "gate": "send",
+        "guards": [
+          {
+            "when": "counts.items == 0",
+            "message": {
+              "fa": "ترانسمیتال بدون مدرک قابل صدور نیست.",
+              "en": "A transmittal without documents cannot be sent."
+            },
+            "counts": {
+              "items": {
+                "recordType": "documents.transmittal-item",
+                "match": {
+                  "transmittal": "id"
+                }
+              }
+            }
+          },
+          {
+            "when": "counts.recipients == 0 and isEmpty(trim(values['to-party']))",
+            "message": {
+              "fa": "ترانسمیتال باید حداقل یک گیرنده داشته باشد.",
+              "en": "A transmittal needs at least one recipient."
+            },
+            "counts": {
+              "recipients": {
+                "recordType": "documents.transmittal-recipient",
+                "match": {
+                  "transmittal": "id"
+                },
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          }
+        ],
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "sent-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "sent-by",
+            "value": "employee"
+          },
+          {
+            "kind": "update-records",
+            "model": "documents.transmittal",
+            "match": {
+              "id": "id"
+            },
+            "set": {
+              "response-due-date": "record['response-required'] == true ? addWorkingDays(now(), coalesce(number(posted.responseDueWorkingDays), 10)) : null"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "acknowledge",
+        "title": {
+          "fa": "همه‌ی گیرندگان تایید کردند",
+          "en": "Every recipient acknowledged"
+        },
+        "from": [
+          "sent"
+        ],
+        "to": "acknowledged",
+        "gate": "acknowledge"
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "draft",
+          "sent",
+          "acknowledged"
+        ],
+        "to": "cancelled",
+        "gate": "cancel",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "cancelled-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "cancelled-by",
+            "value": "employee"
+          }
+        ]
+      },
+      {
+        "slug": "reissue",
+        "title": {
+          "fa": "صدور مجدد به‌عنوان پیش‌نویس جدید",
+          "en": "Reissue as a new draft"
+        },
+        "from": [
+          "cancelled"
+        ],
+        "to": "cancelled",
+        "gate": "reissue",
+        "effects": [
+          {
+            "kind": "clone-record",
+            "link": "supersedes",
+            "set": {
+              "transmittal-no": "record['transmittal-no'] + '-R' + digits(right(text(now()), 8))",
+              "transmittal-date": "now()",
+              "sent-date": "null",
+              "sent-by": "null",
+              "response-due-date": "null",
+              "response-received-date": "null",
+              "response-note": "null",
+              "cancelled-date": "null",
+              "cancelled-reason": "null",
+              "cancelled-by": "null"
+            },
+            "children": [
+              {
+                "model": "documents.transmittal-item",
+                "parent": "transmittal"
+              },
+              {
+                "model": "documents.transmittal-recipient",
+                "parent": "transmittal"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "kind": "model",
+  "key": "documents.transmittal-recipient",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گیرنده‌ی ترنسمیتال",
+    "en": "Transmittal recipient"
+  },
+  "description": {
+    "fa": "یک گیرنده‌ی ترنسمیتال روی جدول TransmittalRecipients و تایید دریافت همان گیرنده.",
+    "en": "One recipient of a transmittal, on the table TransmittalRecipients, and the acknowledgement of receipt of that recipient."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "transmittal-recipient",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TransmittalRecipient",
+        "write": true,
+        "columns": {
+          "transmittal": "TransmittalId",
+          "name": "Name",
+          "recipient-type": "RecipientType",
+          "organization": "Organization",
+          "response-required": "ResponseRequired",
+          "acknowledged-at": "AcknowledgedAt",
+          "acknowledged-by": "AcknowledgedById",
+          "acknowledgement-note": "AcknowledgementNote"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "transmittal",
+        "type": "lookup",
+        "title": {
+          "fa": "ترنسمیتال",
+          "en": "Transmittal"
+        },
+        "target": "documents.transmittal",
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "slug": "recipient-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 50,
+        "default": "External"
+      },
+      {
+        "slug": "organization",
+        "type": "text",
+        "title": {
+          "fa": "سازمان",
+          "en": "Organization"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "response-required",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند پاسخ",
+          "en": "Response required"
+        },
+        "default": false
+      },
+      {
+        "slug": "acknowledged-at",
+        "type": "datetime",
+        "title": {
+          "fa": "تایید دریافت",
+          "en": "Acknowledged"
+        },
+        "formula": "values['acknowledged-at']"
+      },
+      {
+        "slug": "acknowledged-by",
+        "type": "lookup",
+        "title": {
+          "fa": "تاییدکننده",
+          "en": "Acknowledged by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "formula": "values['acknowledged-by']"
+      },
+      {
+        "slug": "acknowledgement-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت تایید",
+          "en": "Acknowledgement note"
+        },
+        "multiline": true,
+        "formula": "values['acknowledgement-note']"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Transmittal.View"
+          }
+        ]
+      },
+      "gates": {
+        "acknowledge": {
+          "permission": "Transmittal.Edit",
+          "where": {
+            "acknowledged-at": {
+              "null": true
+            },
+            "transmittal.state": {
+              "in": [
+                "sent",
+                "acknowledged"
+              ]
+            }
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "actions": {
+      "transmittal-acknowledge": {
+        "version": 1,
+        "title": {
+          "fa": "تایید دریافت",
+          "en": "Acknowledge receipt"
+        },
+        "description": {
+          "fa": "تایید دریافت",
+          "en": "Acknowledge receipt"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "issued",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.transmittal",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "state": {
+                      "in": [
+                        "sent",
+                        "acknowledged"
+                      ]
+                    }
+                  },
+                  "missing": {
+                    "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند.",
+                    "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "ack",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.transmittal-recipient",
+                  "gate": "acknowledge",
+                  "map": {
+                    "note": "acknowledgement-note",
+                    "ackBy": "acknowledged-by",
+                    "ackAt": "acknowledged-at"
+                  },
+                  "deny": [
+                    {
+                      "when": "row['acknowledged-at'] != null",
+                      "message": {
+                        "fa": "این گیرنده قبلاً تایید دریافت کرده است.",
+                        "en": "This recipient has already acknowledged receipt."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:recipientId",
+                  "note": "field:note",
+                  "ackBy": "context:employeeId",
+                  "ackAt": "literal:$now"
+                }
+              },
+              {
+                "as": "open",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "pending",
+                      "recordType": "documents.transmittal-recipient",
+                      "where": {
+                        "transmittal": "param:id",
+                        "is-active": true,
+                        "acknowledged-at": {
+                          "null": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "when": "number(steps.open.pending) == 0",
+                "parameters": {
+                  "recordType": "documents.transmittal"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:acknowledge"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "تأیید دریافت ثبت شد.",
+            "en": "Acknowledgement recorded"
+          },
+          "redirect": "/p/transmittal-details?id={id}"
+        }
+      }
+    },
+    "sources": {
+      "transmittal-recipients": {
+        "version": 1,
+        "title": {
+          "fa": "گیرندگان ترنسمیتال",
+          "en": "Transmittal recipients"
+        },
+        "description": {
+          "fa": "گیرندگان فعال یک ترنسمیتال و اینکه هرکدام دریافت را تایید کرده‌اند یا نه.",
+          "en": "The active recipients of a transmittal and whether each has acknowledged receipt."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.transmittal-recipient",
+            "fields": [
+              "id",
+              "name",
+              "recipient-type",
+              "organization",
+              "response-required",
+              "acknowledged-at",
+              "acknowledgement-note",
+              {
+                "name": "acknowledged-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "transmittal": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "ackBy",
+                "field": "acknowledged-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "responseRequiredText",
+                "expression": "row['response-required'] == true ? 'x' : null",
+                "texts": {
+                  "x": {
+                    "fa": "بله",
+                    "en": "Yes"
+                  }
+                }
+              },
+              {
+                "name": "acknowledgement",
+                "expression": "row['acknowledged-at'] != null ? 'done' : 'pending'",
+                "texts": {
+                  "done": {
+                    "fa": "تایید شد",
+                    "en": "Acknowledged"
+                  },
+                  "pending": {
+                    "fa": "در انتظار",
+                    "en": "Pending"
+                  }
+                }
+              },
+              {
+                "name": "canAcknowledge",
+                "gate": "acknowledge"
+              }
+            ],
+            "as": {
+              "type": "recipient-type",
+              "ackAt": "acknowledged-at",
+              "ackNote": "acknowledgement-note"
+            }
+          },
+          "permission": "Transmittal.View"
+        }
+      }
+    }
+  }
+}

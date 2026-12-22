@@ -363,46 +363,6 @@
       }
     },
     "sources": {
-      "transmittal-documents-opts": {
-        "version": 1,
-        "title": {
-          "en": "Documents",
-          "fa": "مدارک"
-        },
-        "description": {
-          "en": "Documents",
-          "fa": "مدارک"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "TransmittalDocuments",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "transmittal-list": {
-        "version": 1,
-        "title": {
-          "en": "Transmittals",
-          "fa": "ترنسمیتال‌ها"
-        },
-        "description": {
-          "en": "Transmittals",
-          "fa": "ترنسمیتال‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "TransmittalList"
-          }
-        }
-      },
       "transmittal-projects-opts": {
         "version": 1,
         "title": {

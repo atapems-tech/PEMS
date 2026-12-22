@@ -17,13 +17,12 @@ namespace PEMS.Web.Functions.Documents;
 /// Contract: SCRUM-830: the read side (and the two files, the transmittal creation) of the controllers DocumentRegister, VDR (list), MDB, Transmittal, DCC (dashboard), DocumentUpload (project choices) and EngineeringDocumentIntelligence (queue) as operations. The same services and the same scope rule as the controllers (the document register shows a discipline-restricted user only the own discipline); the rights are the ones the controllers needed.
 /// </summary>
 public sealed class DocumentPagesFunctions(
-    IEngineeringDocumentService documents, IExcelExportService excel, IManufacturerDataBookService mdb, ITransmittalService transmittals, IEngineeringDocumentIntelligenceService intelligence,
-    IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
+    IEngineeringDocumentService documents, IExcelExportService excel, ITransmittalService transmittals, IEngineeringDocumentIntelligenceService intelligence,
+    IAccessControlService access, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private const int MaxExportRows = 20000;
     private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-    private string Loc(string prefix, string? value) => StoredValueText.Loc(localizer, prefix, value);
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
 
     // ---------------------------------------------------------------- document register (the same discipline scope as DocumentRegisterController)
@@ -137,86 +136,7 @@ public sealed class DocumentPagesFunctions(
         return new(true, null, EngineeringDocumentListExport.Build(items), $"EngineeringDocuments_{DateTime.Now:yyyyMMdd}.xlsx", Xlsx);
     }
 
-    // ---------------------------------------------------------------- manufacturer data books
-    private static string Copy(DateTime? d, string yes) => d.HasValue ? yes : "";
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbList", "MDB.View")]
-    public async Task<List<MdbListRow>> MdbListAsync(string? projectId = null, string? vendorId = null)
-        => (await mdb.GetPagedAsync(1, 100000, Int(projectId), Int(vendorId))).Items
-            .Select(m => new MdbListRow(m.MDBId, m.EquipmentTagNumber, m.VendorName, m.PoNumber, m.ProjectName, m.PlannedFinalIssueDate, m.IndexOfContentsDueDate, m.IsIndexOverdue, m.Status, Copy(m.HardCopyShippedDate, localizer["Mdb_Shipped"].Value), Copy(m.SoftCopyDeliveredDate, localizer["Mdb_Delivered"].Value))).ToList();
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbHead", "MDB.View")]
-    public async Task<List<MdbHeadRow>> MdbHeadAsync(int id)
-    {
-        var m = await mdb.GetByIdAsync(id);
-        if (m == null) return [];
-        return [new MdbHeadRow(m.MDBId, m.EquipmentTagNumber, m.VendorName, m.ProjectName, m.PoNumber, m.Status, m.PlannedFinalIssueDate, m.IndexOfContentsDueDate, m.IsIndexOverdue, m.IndexOfContentsSubmittedDate,
-            m.HardCopyShippedDate.HasValue ? $"Shipped {m.HardCopyShippedDate:yyyy-MM-dd} ({m.HardCopyCount} vol)" : "Not shipped", m.SoftCopyDeliveredDate.HasValue ? $"Delivered {m.SoftCopyDeliveredDate:yyyy-MM-dd}" : "Not delivered",
-            m.IndexOfContentsSubmittedDate == null, m.Status != "FinalIssued" && m.Status != "Delivered", !m.HardCopyShippedDate.HasValue, !m.SoftCopyDeliveredDate.HasValue)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbDocuments", "MDB.View")]
-    public async Task<List<MdbDocRow>> MdbDocumentsAsync(int id, string part)
-    {
-        var m = await mdb.GetByIdAsync(id);
-        if (m == null) return [];
-        var docs = part switch { "A" => m.DocumentsPartA, "B" => m.DocumentsPartB, "C" => m.DocumentsPartC, _ => [] };
-        return docs.Select(d => new MdbDocRow(d.MDBDocumentId, d.Part, d.DocumentNo, d.Title, d.DvdVolumeNo, d.IsNotApplicable ? "Not applicable" : "", d.Notes)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbDocumentOptions", "MDB.View")]
-    public async Task<List<DocChoice>> MdbDocumentOptionsAsync(int id)
-    {
-        var m = await mdb.GetByIdAsync(id);
-        if (m == null) return [];
-        return (await context.Documents.AsNoTracking().Where(x => x.IsActive && x.ProjectId == m.ProjectId).OrderByDescending(x => x.CreatedDate).Take(500).Select(x => new { x.DocumentId, x.DocumentNo, x.Title }).ToListAsync())
-            .Select(x => new DocChoice(x.DocumentId.ToString(), x.DocumentNo + " - " + x.Title)).ToList();
-    }
-
-    // ---------------------------------------------------------------- transmittals
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalList", "Transmittal.View")]
-    public async Task<List<TransmittalListRow>> TransmittalListAsync()
-        => (await transmittals.GetPagedAsync(1, 100000)).Items.Select(t => new TransmittalListRow(t.TransmittalId, t.TransmittalNo, t.ProjectName, t.From, t.To, Loc("Transmittal_Purpose_", t.Purpose), t.ItemsCount, Loc("St_", t.Status), t.IsResponseOverdue, t.TransmittalDate)).ToList();
-
-    private async Task<bool> Can(string action) => await permissions.HasPermissionAsync(currentUser.Roles, "Transmittal", action);
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalHead", "Transmittal.View")]
-    public async Task<List<TransmittalHeadRow>> TransmittalHeadAsync(int id)
-    {
-        var t = await transmittals.GetByIdAsync(id);
-        if (t == null) return [];
-        var sentLike = t.Status is "Sent" or "Acknowledged";
-        return [new TransmittalHeadRow(t.TransmittalId, t.TransmittalNo, Loc("St_", t.Status), t.ProjectName, t.From, t.To, Loc("Transmittal_Purpose_", t.Purpose), t.TransmittalDate, t.SentDate, t.Description,
-            t.SupersedesTransmittalNo, t.SupersededByTransmittalNo, t.Status == "Cancelled" ? $"{t.CancelledDate:yyyy-MM-dd} - {t.CancelledReason}" : null,
-            t.ResponseRequired, t.ResponseDueDate, t.IsResponseOverdue, t.ResponseReceivedDate, t.ResponseNote,
-            t.Status == "Draft" && await Can("Approve"), sentLike && await Can("Delete"), sentLike && t.ResponseRequired && t.ResponseReceivedDate == null && await Can("Edit"), t.Status == "Cancelled" && await Can("Create"), sentLike, t.SupersedesTransmittalId, t.SupersededByTransmittalId)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalRecipients", "Transmittal.View")]
-    public async Task<List<TransmittalRecipientRow>> TransmittalRecipientsAsync(int id)
-    {
-        var t = await transmittals.GetByIdAsync(id);
-        if (t == null) return [];
-        var canAck = t.IsIssued && await Can("Edit");
-        return t.Recipients.Select(r => new TransmittalRecipientRow(r.TransmittalRecipientId, r.Name, r.RecipientType, r.Organization, r.ResponseRequired ? localizer["Td_Yes"].Value : "",
-            r.AcknowledgedAt.HasValue ? $"{localizer["Td_Acknowledged"].Value} {r.AcknowledgedAt:yyyy-MM-dd} {r.AcknowledgedByName} {r.AcknowledgementNote}".Trim() : localizer["Td_Pending"].Value, canAck && !r.AcknowledgedAt.HasValue)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalItems", "Transmittal.View")]
-    public async Task<List<TransmittalItemRow>> TransmittalItemsAsync(int id)
-    {
-        var t = await transmittals.GetByIdAsync(id);
-        if (t == null) return [];
-        return t.Items.Select(i => new TransmittalItemRow(i.TransmittalItemId, i.DocumentNo, i.DocumentTitle, i.RevisionNo,
-            string.IsNullOrEmpty(i.SnapshotFileName) ? localizer["Td_NoFile"].Value : i.SnapshotFileName + (string.IsNullOrEmpty(i.SnapshotFileHash) ? "" : " (" + i.SnapshotFileHash[..Math.Min(8, i.SnapshotFileHash.Length)] + "...)"), i.Remarks)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalDocuments", "Transmittal.Create")]
-    public async Task<List<DocChoice>> TransmittalDocumentsAsync()
-        => (await context.EngineeringDocuments.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive && !x.IsOnHold)
-            .Select(x => new { x.DocumentId, x.DocumentNo, x.Title, x.RevisionNo, DisciplineName = x.Discipline != null ? x.Discipline.Name : "Unassigned", x.Status }).ToListAsync())
-            .Select(d => new DocChoice(d.DocumentId.ToString(), $"{d.DocumentNo} - {d.Title} ({localizer["Rev"].Value} {d.RevisionNo} - {(d.DisciplineName == "Unassigned" ? localizer["Unassigned"].Value : d.DisciplineName)} - {localizer[d.Status].Value})")).ToList();
-
+    // ---------------------------------------------------------------- transmittal creation (the one write left in C#: the snapshot of the official file of each document and the recipient lines)
     /// <summary>One recipient per line of <paramref name="recipients"/>: name | type (External, Internal, Vendor, Client) | organization | yes when a response is required.</summary>
     [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalCreate", "Transmittal.Create")]
     public async Task<TransmittalCreateAnswer> TransmittalCreateAsync(string transmittalNo, int projectId, string from, string? to, string purpose, string? description, bool responseRequired, string? recipients, List<int> documentIds)

@@ -15,7 +15,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Was: SCRUM-838: the engineering document page as read operations over the services of EngineeringDocumentsController.Details.
 /// Contract: SCRUM-838: the reads of the engineering document page (EngineeringDocumentsController.Details), with the discipline scope the controller applied, and the pin of the viewer, as operations.
 /// </summary>
-public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, IDocumentCommentService comments, IDocumentHoldService holds, ITransmittalService transmittals, ILetterService letters,
+public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, IDocumentCommentService comments, IDocumentHoldService holds, ILetterService letters,
     IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private static readonly string[] StageOrder = ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "ClientReview"];
@@ -106,10 +106,6 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Holds", "EngineeringDocuments.View")]
     public async Task<List<EngDocHoldRow>> HoldsAsync(int id)
         => await VisibleAsync(id) == null ? [] : (await holds.GetHistoryAsync(id)).Select(h => new EngDocHoldRow(h.DocumentHoldId, h.Reason, h.HoldDate, h.HoldByName, h.ResponsibleDisciplineName, h.ReleaseDate, h.ReleaseByName, h.ReleaseReason)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Transmittals", "EngineeringDocuments.View")]
-    public async Task<List<EngDocTransmittalRow>> TransmittalsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await transmittals.GetForDocumentAsync(id)).Select(t => new EngDocTransmittalRow(t.TransmittalId, t.TransmittalNo, t.Status, t.TransmittalDate, t.SentDate, t.Purpose, t.RevisionNoAtTransmittal)).ToList();
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Letters", "EngineeringDocuments.View")]
     public async Task<List<EngDocLetterRow>> LettersAsync(int id)
