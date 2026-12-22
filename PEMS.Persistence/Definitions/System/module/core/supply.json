@@ -2730,20 +2730,30 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
+          "permission": "Tender.Create",
           "parameters": {
-            "function": "supply.tender-create",
-            "args": {
-              "procurementPackageId": "field:procurementPackageId",
-              "title": "field:title",
-              "issueDate": "field:issueDate",
-              "responseDeadline": "field:responseDeadline",
-              "requiresVendorQualification": "field:requiresVendorQualification",
-              "technicalRequirements": "field:technicalRequirements",
-              "commercialRequirements": "field:commercialRequirements",
-              "inspectionRequirements": "field:inspectionRequirements",
-              "contractualRequirements": "field:contractualRequirements"
-            }
+            "steps": [
+              {
+                "as": "tender",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "gate": "create",
+                  "map": {
+                    "procurementPackageId": "package",
+                    "title": "title",
+                    "issueDate": "issue-date",
+                    "responseDeadline": "response-deadline",
+                    "requiresVendorQualification": "requires-vendor-qualification",
+                    "technicalRequirements": "technical-requirements",
+                    "commercialRequirements": "commercial-requirements",
+                    "inspectionRequirements": "inspection-requirements",
+                    "contractualRequirements": "contractual-requirements"
+                  }
+                }
+              }
+            ]
           },
           "success": {
             "en": "The tender was created.",

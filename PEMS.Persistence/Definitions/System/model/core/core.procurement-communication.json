@@ -271,6 +271,69 @@
             }
           }
         }
+      },
+      "tender-clarifications": {
+        "version": 1,
+        "title": {
+          "fa": "شفاف‌سازی‌های مناقصه",
+          "en": "Tender clarifications"
+        },
+        "description": {
+          "fa": "شفاف‌سازی‌های مناقصه",
+          "en": "Tender clarifications"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Tender.View",
+          "parameters": {
+            "recordType": "core.procurement-communication",
+            "fields": [
+              "id",
+              "type",
+              "subject",
+              "body",
+              "action-status",
+              {
+                "name": "vendor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "tender": "param:id"
+            },
+            "sort": [
+              "-raised-date",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "responses",
+                "recordType": "core.procurement-communication-response",
+                "parent": "communication",
+                "measure": "list",
+                "field": "response-text",
+                "order": "response-date"
+              }
+            ],
+            "computed": [
+              {
+                "name": "canRespond",
+                "expression": "row['action-status'] != 'Closed'"
+              }
+            ],
+            "as": {
+              "status": "action-status"
+            }
+          }
+        }
       }
     }
   }

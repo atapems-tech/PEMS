@@ -28,8 +28,18 @@
       "models": [
         "core.avl-entry",
         "core.avl-version",
+        "core.bid",
+        "core.bid-evaluation",
+        "core.bid-negotiation",
+        "core.procurement-approval",
+        "core.procurement-communication",
+        "core.procurement-communication-response",
+        "core.procurement-package",
         "core.staged-import-batch",
         "core.staged-import-row",
+        "core.tender",
+        "core.tender-invitation-dispatch",
+        "core.tender-invited-vendor",
         "core.vendor",
         "core.vendor-qualification"
       ],
