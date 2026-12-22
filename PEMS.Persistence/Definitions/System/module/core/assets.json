@@ -17,7 +17,12 @@
     },
     "contents": {
       "models": [
+        "assets.alarm",
+        "assets.calibration",
+        "assets.cause-effect",
+        "assets.control-loop",
         "assets.inspection",
+        "assets.instrument",
         "assets.mechanical-equipment",
         "assets.rotating-equipment",
         "assets.static-equipment"

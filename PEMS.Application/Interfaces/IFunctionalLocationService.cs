@@ -21,14 +21,6 @@ public interface IFunctionalLocationService
     /// </summary>
     Task<string?> GetBreadcrumbAsync(int? functionalLocationId);
 
-    Task<(bool Success, string? Error, int? Id)> CreateAsync(
-        string code, string name, int? parentId, string? plant, string? area, string? unit,
-        string? description, string? currentUserName);
-
-    Task<(bool Success, string? Error)> UpdateAsync(
-        int id, string code, string name, int? parentId, string? plant, string? area, string? unit,
-        string? description, string? currentUserName);
-
     /// <summary>
     /// طبق «PEMS CMMS — Bulk Define Maintenance Strategy»: رفع تفاوت Exact/Descendants برای
     /// یک یا چند Functional Location - با پیمایش درخت Parent/Child واقعی (نه فرض بر مبنای

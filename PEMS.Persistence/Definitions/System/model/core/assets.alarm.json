@@ -1,0 +1,175 @@
+{
+  "kind": "model",
+  "key": "assets.alarm",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آلارم",
+    "en": "Alarm"
+  },
+  "description": {
+    "fa": "آلارم یک ابزار روی جدول Alarms.",
+    "en": "The alarm of an instrument on the Alarms table."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "alarm",
+      "titleField": "alarm-tag"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Alarm",
+        "write": true,
+        "columns": {
+          "instrument": "InstrumentId",
+          "alarm-tag": "AlarmTag",
+          "alarm-type": "AlarmType",
+          "priority": "Priority",
+          "set-point": "SetPoint",
+          "unit": "Unit",
+          "description": "Description",
+          "action": "Action"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "instrument",
+        "type": "lookup",
+        "title": {
+          "fa": "ابزار",
+          "en": "Instrument"
+        },
+        "target": "assets.instrument",
+        "required": true
+      },
+      {
+        "slug": "alarm-tag",
+        "type": "text",
+        "title": {
+          "fa": "تگ آلارم",
+          "en": "Alarm tag"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "alarm-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "set-point",
+        "type": "decimal",
+        "title": {
+          "fa": "نقطه تنظیم",
+          "en": "Set point"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "actions": {
+      "instrument-add-alarm": {
+        "version": 1,
+        "title": {
+          "en": "Add alarm",
+          "fa": "ثبت آلارم"
+        },
+        "description": {
+          "en": "Add alarm",
+          "fa": "ثبت آلارم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "parameters": {
+            "recordType": "assets.alarm",
+            "map": {
+              "instrumentId": "instrument",
+              "alarmTag": "alarm-tag",
+              "alarmType": "alarm-type",
+              "priority": "priority",
+              "setPoint": "set-point",
+              "unit": "unit",
+              "description": "description",
+              "action": "action"
+            }
+          },
+          "success": {
+            "en": "Alarm recorded.",
+            "fa": "آلارم ثبت شد."
+          },
+          "redirect": "/p/instrument-passport?id={instrumentId}"
+        }
+      }
+    }
+  }
+}

@@ -13,16 +13,4 @@ public interface IAssetService
     Task<AssetDetailDto?> GetDetailsAsync(int assetId);
 
     Task<AssetSummaryDto?> GetByEquipmentIdAsync(int equipmentId);
-
-    Task<(bool Success, string? Error, int? AssetId)> CreateAsync(
-        int equipmentId, string assetNumber, string? functionalLocation, string? maintenanceClass,
-        DateTime? commissioningDate, string status, string? description, string? currentUserName,
-        int? functionalLocationId = null);
-
-    Task<(bool Success, string? Error)> UpdateAsync(
-        int assetId, string assetNumber, string? functionalLocation, string? maintenanceClass,
-        DateTime? commissioningDate, string status, string? description, string? currentUserName,
-        int? functionalLocationId = null);
-
-    Task ToggleActiveAsync(int assetId, string? currentUserName);
 }

@@ -68,37 +68,4 @@ public class FunctionalLocationControllerAuthorizationTests
         Assert.False((await ops.ValidateLocationAsync(child.FunctionalLocationId, "P")).Success);                                  // a code already used
         Assert.True((await ops.ValidateLocationAsync(child.FunctionalLocationId, "C", parent.FunctionalLocationId)).Success);
     }
-
-    // Create and Edit are the operations FunctionalLocation.Create / Edit (permissions FunctionalLocation.Create / Edit, SCRUM-700); the operation host refuses a role without them.
-    private static (PEMS.Web.Functions.Assets.AssetRegisterFunctions Ops, PEMS.Persistence.Context.PEMSDbContext Ctx) Operations(string name)
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"FLOps_{name}");
-        var ops = new PEMS.Web.Functions.Assets.AssetRegisterFunctions(null!, new FunctionalLocationService(ctx), null!, new FakeCurrentUserService { UserName = "tester" });
-        return (ops, ctx);
-    }
-
-    [Fact]
-    public async Task CreateOperation_CreatesFunctionalLocation()
-    {
-        var (ops, ctx) = Operations(nameof(CreateOperation_CreatesFunctionalLocation));
-
-        var result = await ops.CreateLocationAsync("FL-001", "Test");
-
-        Assert.True(result.Success, result.Error);
-        Assert.Single(ctx.FunctionalLocations);
-    }
-
-    [Fact]
-    public async Task EditOperation_UpdatesFunctionalLocation()
-    {
-        var (ops, ctx) = Operations(nameof(EditOperation_UpdatesFunctionalLocation));
-        var fl = new FunctionalLocation { FunctionalLocationId = 1, Code = "FL-001", Name = "Test", IsActive = true };
-        ctx.FunctionalLocations.Add(fl);
-        await ctx.SaveChangesAsync();
-
-        var result = await ops.EditLocationAsync(fl.FunctionalLocationId, "FL-001", "Renamed");
-
-        Assert.True(result.Success, result.Error);
-        Assert.Equal("Renamed", ctx.FunctionalLocations.Single().Name);
-    }
 }
