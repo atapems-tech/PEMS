@@ -86,13 +86,7 @@
           "en": "Batch"
         },
         "target": "production.batch",
-        "required": true,
-        "mustExist": {
-          "message": {
-            "fa": "بچ انتخاب‌شده معتبر نیست.",
-            "en": "The selected batch is not valid."
-          }
-        }
+        "required": true
       },
       {
         "slug": "quantity",
@@ -190,6 +184,18 @@
           "message": {
             "fa": "ثبت خروجی فقط برای اجرای در حال انجام (InProgress) مجاز است.",
             "en": "An output is recorded only on a run in progress."
+          }
+        },
+        {
+          "when": "isEmpty(lookups.batch['batch-number'])",
+          "on": "create",
+          "lookups": {
+            "batch": "batch"
+          },
+          "field": "batch",
+          "message": {
+            "fa": "بچ انتخاب‌شده معتبر نیست.",
+            "en": "The selected batch is not valid."
           }
         },
         {

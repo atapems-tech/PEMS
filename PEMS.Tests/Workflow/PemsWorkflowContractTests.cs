@@ -86,11 +86,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_fifteen_in_all()
+    public void There_is_one_contract_per_module_workflow_and_fourteen_in_all()
     {
-        Assert.Equal(15, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
-        Assert.Equal(15, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(15, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(14, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(14, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(14, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -140,7 +140,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(15, moduleRows.Count);   // SCRUM-1250: MOC's and VDR's workflows are the model flows moc.change and vdr.item
+        Assert.Equal(14, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);

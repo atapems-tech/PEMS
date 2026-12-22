@@ -18,6 +18,8 @@ public sealed class ProductionServicesGoneShippedTests
     private static Dictionary<string, JsonObject> Transitions(string flow)
         => ShippedDefinitions.Load("workflow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
+    // the texts of rules hold quotes and comparison signs: read them as written, not escaped
+    private static readonly System.Text.Json.JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private static string[] From(JsonObject transition) => transition["from"]!.AsArray().Select(s => s!.GetValue<string>()).ToArray();
 
     [Theory]
@@ -46,8 +48,8 @@ public sealed class ProductionServicesGoneShippedTests
 
         Assert.Equal(new[] { "released" }, From(t["hold"]));
         Assert.Equal(new[] { "in-progress" }, From(t["hold-running"]));
-        Assert.Contains("\"value\":\"released\"", t["hold"]["effects"]!.ToJsonString());
-        Assert.Contains("\"value\":\"in-progress\"", t["hold-running"]["effects"]!.ToJsonString());
+        Assert.Contains("\"value\":\"released\"", t["hold"]["effects"]!.ToJsonString(Plain));
+        Assert.Contains("\"value\":\"in-progress\"", t["hold-running"]["effects"]!.ToJsonString(Plain));
         Assert.Equal("released", t["resume"]["to"]!.GetValue<string>());
         Assert.Equal("record['pre-hold-status'] == 'released'", t["resume"]["condition"]!.GetValue<string>());
         Assert.Equal("in-progress", t["resume-running"]["to"]!.GetValue<string>());
@@ -60,9 +62,9 @@ public sealed class ProductionServicesGoneShippedTests
         var t = Transitions("production.order");
 
         Assert.Equal(new[] { "draft", "planned", "released", "on-hold" }, From(t["cancel"]));
-        Assert.Contains("\"in\":[\"in-progress\",\"paused\"]", t["cancel"]["guards"]!.ToJsonString());
+        Assert.Contains("\"in\":[\"in-progress\",\"paused\"]", t["cancel"]["guards"]!.ToJsonString(Plain));
         Assert.Equal(new[] { "in-progress" }, From(t["complete"]));
-        Assert.Contains("\"in\":[\"planned\",\"in-progress\",\"paused\",\"on-hold\"]", t["complete"]["guards"]!.ToJsonString());
+        Assert.Contains("\"in\":[\"planned\",\"in-progress\",\"paused\",\"on-hold\"]", t["complete"]["guards"]!.ToJsonString(Plain));
         Assert.Equal(new[] { "planned", "on-hold" }, From(t["release"]));
         Assert.Equal(new[] { "completed" }, From(t["close"]));
     }
@@ -71,10 +73,10 @@ public sealed class ProductionServicesGoneShippedTests
     public void The_start_of_a_run_needs_an_open_order_and_moves_a_released_order_on()
     {
         var start = Transitions("production.run")["start"];
-        var effects = start["effects"]!.ToJsonString();
+        var effects = start["effects"]!.ToJsonString(Plain);
 
         Assert.Equal(new[] { "planned" }, From(start));
-        Assert.Contains("lookups.order.status", start["guards"]!.ToJsonString());
+        Assert.Contains("lookups.order.status", start["guards"]!.ToJsonString(Plain));
         Assert.Contains("\"model\":\"production.order\"", effects);
         Assert.Contains("\"transition\":\"start\"", effects);
         Assert.Contains("\"where\":{\"status\":\"released\"}", effects);
@@ -86,7 +88,7 @@ public sealed class ProductionServicesGoneShippedTests
     {
         var t = Transitions("production.run");
 
-        Assert.Contains("counts.outputs == 0", t["complete"]["guards"]!.ToJsonString());
+        Assert.Contains("counts.outputs == 0", t["complete"]["guards"]!.ToJsonString(Plain));
         Assert.Equal(new[] { "paused", "on-hold" }, From(t["resume"]));
         Assert.Equal(new[] { "in-progress" }, From(t["pause"]));
         Assert.Equal(new[] { "in-progress" }, From(t["hold"]));
@@ -102,7 +104,7 @@ public sealed class ProductionServicesGoneShippedTests
         Assert.Equal(new[] { "produced" }, From(t["submit"]));
         foreach (var slug in new[] { "release", "block", "reject" }) Assert.Equal(new[] { "awaiting-qc" }, From(t[slug]));
         Assert.Equal(new[] { "blocked" }, From(t["unblock"]));
-        Assert.All(t.Values, step => Assert.Contains("production.event", step["effects"]!.ToJsonString()));
+        Assert.All(t.Values, step => Assert.Contains("production.event", step["effects"]!.ToJsonString(Plain)));
     }
 
     [Theory]
@@ -137,7 +139,7 @@ public sealed class ProductionServicesGoneShippedTests
 
         Assert.Equal("action.steps", action["handler"]!.GetValue<string>());
         Assert.Equal(permission, action["permission"]!.GetValue<string>());
-        Assert.DoesNotContain("operation.invoke", action.ToJsonString());
+        Assert.DoesNotContain("operation.invoke", action.ToJsonString(Plain));
     }
 
     [Theory]
@@ -160,7 +162,7 @@ public sealed class ProductionServicesGoneShippedTests
     {
         var steps = ShippedDefinitions.Payload("action", "production-run-post-output")["parameters"]!["steps"]!.AsArray();
         var post = steps.Single(s => s!["handler"]!.GetValue<string>() == "record.post")!["parameters"]!;
-        var refusals = post["refuse"]!.ToJsonString();
+        var refusals = post["refuse"]!.ToJsonString(Plain);
 
         Assert.Contains("posted.batchStatus != 'released'", refusals);
         Assert.Contains("record['inventory-transaction'] != null", refusals);
@@ -177,8 +179,8 @@ public sealed class ProductionServicesGoneShippedTests
 
         Assert.Equal("0 - record.quantity", leg["add"]!["on-hand-quantity"]!.GetValue<string>());
         Assert.Null(leg["create"]);
-        Assert.Contains("after['on-hand-quantity'] < 0", leg["refuse"]!.ToJsonString());
-        Assert.Contains("after['reserved-quantity']", leg["refuse"]!.ToJsonString());
+        Assert.Contains("after['on-hand-quantity'] < 0", leg["refuse"]!.ToJsonString(Plain));
+        Assert.Contains("after['reserved-quantity']", leg["refuse"]!.ToJsonString(Plain));
     }
 
     [Fact]
@@ -186,6 +188,6 @@ public sealed class ProductionServicesGoneShippedTests
     {
         Assert.NotNull(Type("batch").Field("quantity")!.Rollup);
         foreach (var slug in new[] { "input", "output", "loss" })
-            Assert.Contains("lookups.run.status != 'in-progress'", ShippedDefinitions.Payload("model", "production." + slug)["rules"]!.ToJsonString());
+            Assert.Contains("lookups.run.status != 'in-progress'", ShippedDefinitions.Payload("model", "production." + slug)["rules"]!.ToJsonString(Plain));
     }
 }

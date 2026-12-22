@@ -233,7 +233,7 @@ public static class RecordPosting
             parameters.Add(k.Value);
             return $"{RecordSql.Column(type, k.Key)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
         }).ToList();
-        if (activeOnly && RecordFields.Of(type, "is-active") is not null) conditions.Add(RecordSql.Sys(type, "is-active") + " = 1");
+        if (activeOnly && RecordFields.Of(type, RecordSql.SystemName(type, "isActive")) is not null) conditions.Add(RecordSql.Sys(type, "isActive") + " = 1");
         var id = RecordSql.Sys(type, "id");
         return ($"SELECT TOP ({MaxCandidates.ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE {string.Join(" AND ", conditions)} ORDER BY {id};", parameters);
     }

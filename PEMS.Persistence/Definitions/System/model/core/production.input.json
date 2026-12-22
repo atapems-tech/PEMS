@@ -93,13 +93,7 @@
           "fa": "بچ مبدأ",
           "en": "Source batch"
         },
-        "target": "production.batch",
-        "mustExist": {
-          "message": {
-            "fa": "بچ منبع انتخاب‌شده معتبر نیست.",
-            "en": "The selected source batch is not valid."
-          }
-        }
+        "target": "production.batch"
       },
       {
         "slug": "inventory-transaction",
@@ -170,6 +164,18 @@
           "message": {
             "fa": "ثبت ورودی فقط برای اجرای در حال انجام (InProgress) مجاز است.",
             "en": "An input is recorded only on a run in progress."
+          }
+        },
+        {
+          "when": "isEmpty(values['source-batch']) == false and isEmpty(lookups.source['batch-number'])",
+          "on": "create",
+          "lookups": {
+            "source": "source-batch"
+          },
+          "field": "source-batch",
+          "message": {
+            "fa": "بچ منبع انتخاب‌شده معتبر نیست.",
+            "en": "The selected source batch is not valid."
           }
         }
       ]
