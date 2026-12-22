@@ -176,8 +176,8 @@ public class DocumentFlowOperationsTests
     public void TheRetryButtonRunsTheNamedAction()
     {
         var payload = Shipped("action", "ocr-retry");
-        Assert.Equal("named-action", (string?)payload["handler"]);
-        Assert.Equal("documents.retry-ocr", (string?)payload["parameters"]!["action"]);
+        Assert.Equal("function.call", (string?)payload["handler"]);
+        Assert.Equal("documents.retry-ocr", (string?)payload["parameters"]!["function"]);
     }
 
     [Fact]

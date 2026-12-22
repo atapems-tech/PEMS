@@ -13,11 +13,15 @@ public class VdrMoreActionsTests
     [Fact]
     public void Hold_grants_follow_engineering_documents_for_new_and_existing_databases()
     {
-        var seed = Read("PEMS.Persistence", "Servises", "PermissionService.cs");
-        Assert.Contains("New(SystemRoles.EngineeringManager, \"VDR\", create: true, edit: true, del: true, approve: true, hold: true, releaseHold: true)", seed);
-        Assert.Contains("New(SystemRoles.EngineeringSupervisor, \"VDR\", hold: true, releaseHold: true)", seed);
-        Assert.Contains("New(SystemRoles.DocumentController, \"VDR\", create: true, edit: true, hold: true, releaseHold: true)", seed);
-        Assert.Contains("New(SystemRoles.DisciplineEngineer, \"VDR\", edit: true, approve: true, hold: true)", seed);
+        // SCRUM-1250: the VDR matrix rows are data of the module vdr (permission set vdr-defaults), not the C# seed of PermissionService
+        var seed = System.Text.Json.Nodes.JsonNode.Parse(Read("PEMS.Persistence", "Definitions", "System", "module", "core", "vdr.json"))!["payload"]!["permissions"]!.ToJsonString();
+        var rows = System.Text.Json.Nodes.JsonNode.Parse(seed)!.AsObject().Select(p => p.Value!["payload"]!["matrix"]!.AsArray()).First(m => m.Any(r => r!["module"]!.GetValue<string>() == "VDR"));
+        System.Text.Json.Nodes.JsonNode Row(string role) => rows.Single(r => r!["role"]!.GetValue<string>() == role)!;
+        foreach (var role in new[] { "EngineeringManager", "EngineeringSupervisor", "DocumentController", "DisciplineEngineer" })
+            Assert.True(Row(role)["hold"]!.GetValue<bool>(), role);
+        foreach (var role in new[] { "EngineeringManager", "EngineeringSupervisor", "DocumentController" })
+            Assert.True(Row(role)["releaseHold"]!.GetValue<bool>(), role);
+        Assert.Null(Row("DisciplineEngineer")["releaseHold"]);
 
         var file = Directory.GetFiles(Path.Combine(SupportedReleases.RepoRoot(), "PEMS.Migrations", "Migrations"), "*_Scrum559VdrHoldGrants.cs")
             .Single(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal));

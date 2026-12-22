@@ -33,6 +33,7 @@ public class PermissionSeedGapFixTests
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
         await service.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         foreach (var module in PreviouslyDeadModules)
         {
@@ -50,6 +51,7 @@ public class PermissionSeedGapFixTests
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
         await service.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         foreach (var module in AlreadyWorkingModules)
         {
@@ -65,10 +67,12 @@ public class PermissionSeedGapFixTests
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
         await service.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         var countsAfterFirstRun = (PreviouslyDeadModules.Concat(AlreadyWorkingModules))
             .ToDictionary(m => m, m => ctx.RolePermissions.Count(x => x.ModuleName == m));
 
         await service.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         foreach (var module in PreviouslyDeadModules.Concat(AlreadyWorkingModules))
         {
@@ -87,6 +91,7 @@ public class PermissionSeedGapFixTests
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
         await service.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder") > 0);
 
         foreach (var module in PreviouslyDeadModules)

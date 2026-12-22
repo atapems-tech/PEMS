@@ -33,7 +33,7 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_transmittal_flow_sends_with_the_response_due_date_and_reissues_by_cloning_with_its_documents_and_recipients()
     {
-        var flow = ShippedDefinitions.Load("flow", "documents.transmittal")["payload"]!;
+        var flow = ShippedDefinitions.Load("workflow", "documents.transmittal")["payload"]!;
         var transitions = flow["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
         Assert.Equal(new[] { "send", "acknowledge", "cancel", "reissue" }, transitions.Keys.ToArray());
@@ -48,7 +48,7 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_mdb_flow_moves_planned_to_index_submitted_final_issued_and_delivered()
     {
-        var flow = ShippedDefinitions.Load("flow", "documents.mdb")["payload"]!;
+        var flow = ShippedDefinitions.Load("workflow", "documents.mdb")["payload"]!;
 
         Assert.Equal(new[] { "submit-index", "issue-final", "deliver" }, flow["transitions"]!.AsArray().Select(t => t!["slug"]!.GetValue<string>()).ToArray());
         Assert.True(flow["statuses"]![0]!["initial"]!.GetValue<bool>());
@@ -61,9 +61,9 @@ public sealed class DocumentsServicesGoneShippedTests
             Assert.True(ShippedDefinitions.Exists("data-source", key), key);
         foreach (var key in new[] { "mdb-create", "mdb-add-document", "transmittal-mark-sent", "transmittal-cancel", "transmittal-reissue", "transmittal-acknowledge" })
             Assert.True(ShippedDefinitions.Exists("action", key), key);
-        foreach (var screen in new[] { "core.mdb", "core.transmittals", "core.transmittal-details" })
+        foreach (var screen in new[] { "mdb", "transmittals", "transmittal-details" })
         {
-            var text = ShippedDefinitions.Load("screen", screen).ToJsonString();
+            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
             Assert.DoesNotContain("\"model\":\"Mdb\"", text);
             Assert.DoesNotContain("\"model\":\"Transmittal\"", text);
             Assert.DoesNotContain("\"action\":\"MdbList\"", text);
@@ -73,7 +73,7 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_documents_module_seeds_the_matrix_rows_the_permission_service_seeded()
     {
-        var matrix = ShippedDefinitions.Load("module", "documents")["payload"]!["permissions"]!["documents-defaults"]!["payload"]!["matrix"]!.AsArray();
+        var matrix = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "documents.json")))!["payload"]!["permissions"]!["documents-defaults"]!["payload"]!["matrix"]!.AsArray();
         var modules = matrix.Select(r => r!["module"]!.GetValue<string>()).Distinct().ToHashSet();
 
         Assert.Equal(new[] { "DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal" }, modules.OrderBy(m => m).ToArray());

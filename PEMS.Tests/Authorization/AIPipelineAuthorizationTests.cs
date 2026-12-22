@@ -32,6 +32,7 @@ public class AIPipelineAuthorizationTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
