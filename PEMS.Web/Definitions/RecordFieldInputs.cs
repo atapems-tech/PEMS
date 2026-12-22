@@ -36,8 +36,8 @@ public static class FieldNormalize
         {
             if (EntityJson.Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
             else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut) steps.Add(new NormalizeStep("cut", n));
-            else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && EntityJson.Str(pair[0]) is { Length: >= 1 and <= 20 } from && pair[1] is JsonValue && EntityJson.Str(pair[1]) is { Length: <= 20 } to)
-                steps.Add(new NormalizeStep("replace", 0, from, to));   // SCRUM-1250 (ERP round 1): { "replace": [" ", "_"] }: every "from" becomes "to"
+            else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && EntityJson.Str(pair[0]) is { Length: >= 1 and <= 20 } find && pair[1] is JsonValue && EntityJson.Str(pair[1]) is { Length: <= 20 } put)
+                steps.Add(new NormalizeStep("replace", 0, find, put));   // SCRUM-1250 (ERP round 1): { "replace": [" ", "_"] }: every "from" becomes "to"
             else return null;
         }
         return steps;

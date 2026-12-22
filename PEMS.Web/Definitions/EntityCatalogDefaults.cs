@@ -230,7 +230,7 @@ internal static class EntityCatalogDefaults
             .Writable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"))
         .Add<FailureMode>("FailureModeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "FailureEffectId", "FailureConsequenceId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
-            .Writable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate")   // the fields FailureModeCatalogService.Save writes
+            .Writable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate")   // the fields the failure mode catalogue wrote (since SCRUM-1250 the model maintenance.failure-mode writes the table; the switch of a mode stays on entity.update)
             // SCRUM-1083 (B8, coordinator approval, B6 closed): the failure mode choices and the mode name of the findings list, read with CMFinding.View as the Finding operations did
             .ReadFields("CMFinding.View", "Name", "IsActive")
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the failure mode choices of the FMEA item form, the class's modes, read with RCMFMEA.View as RcmFmeaPage.FailureModeOptions checked
@@ -291,7 +291,7 @@ internal static class EntityCatalogDefaults
         .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureConsequence>("FailureConsequenceId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive", "DisplayOrder")   // the cause choices of the finding forms
-            .ReadFields("MaintenanceMasterData.View", "Name", "IsActive")   // SCRUM-1074: the cause choices of the failure mode forms, as FailureModePage.CauseOptions read them
+            .ReadFields("MaintenanceMasterData.View", "Name", "NameFa", "IsActive")   // SCRUM-1074: the cause choices of the failure mode form; SCRUM-1250: and the cause names of the catalogue list (name / Persian name)
             // SCRUM-1129 (B7; B8 agrees): the failure cause choices of the work order completion forms ("code - name", by display order; WorkOrderDetail.FailureCauseOptions checked WorkOrder.View)
             .ReadFields("WorkOrder.View", "Code", "Name", "DisplayOrder", "IsActive"))
         // the sources a finding is recorded from (copyFrom of finding-create-from-reading and -inspection): CreateFromReading and CreateFromInspection read them under CMFinding.Create, so the

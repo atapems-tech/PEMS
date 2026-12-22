@@ -15,6 +15,12 @@
     "module": {
       "slug": "maintenance"
     },
+    "contents": {
+      "models": [
+        "maintenance.failure-mode",
+        "maintenance.failure-cause"
+      ]
+    },
     "forms": {
       "spare-parts": {
         "version": 1,
@@ -851,30 +857,6 @@
           }
         }
       },
-      "strategy-failure-modes": {
-        "version": 1,
-        "title": {
-          "en": "Failure-mode picker",
-          "fa": "انتخاب حالت خرابی"
-        },
-        "description": {
-          "en": "Failure-mode picker",
-          "fa": "انتخاب حالت خرابی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "StrategyPage",
-            "action": "FailureModes",
-            "args": {
-              "classId": "param:classId",
-              "q": "param:q"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "strategy-form-causes": {
         "version": 1,
         "title": {
@@ -887,13 +869,36 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Causes",
-            "args": {
-              "modeId": "param:modeId"
-            }
+            "recordType": "maintenance.failure-cause",
+            "fields": [
+              "code",
+              "name"
+            ],
+            "asStored": true,
+            "where": {
+              "is-active": true,
+              "id": {
+                "linkedFrom": {
+                  "model": "maintenance.failure-mode",
+                  "field": "causes",
+                  "id": "param:modeId"
+                }
+              }
+            },
+            "sort": [
+              "name"
+            ],
+            "labels": [
+              {
+                "name": "codeName",
+                "template": "{code} {name}"
+              }
+            ],
+            "value": "id",
+            "label": "codeName"
           }
         }
       },
@@ -909,12 +914,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Causes",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-cause",
+            "value": "id",
+            "label": "{code} {name}",
+            "order": "name",
+            "where": {
+              "is-active": true
+            }
           }
         }
       },
@@ -930,13 +939,42 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Modes",
-            "args": {
-              "classId": "param:classId"
-            }
+            "recordType": "maintenance.failure-mode",
+            "fields": [
+              "code",
+              "name",
+              {
+                "name": "equipment-class",
+                "hidden": true
+              }
+            ],
+            "asStored": true,
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "inTree": {
+                  "entity": "EquipmentClass",
+                  "parent": "ParentEquipmentClassId",
+                  "of": "param:classId?",
+                  "side": "up",
+                  "orEmpty": true
+                }
+              }
+            },
+            "sort": [
+              "name"
+            ],
+            "labels": [
+              {
+                "name": "codeName",
+                "template": "{code} {name}"
+              }
+            ],
+            "value": "id",
+            "label": "codeName"
           }
         }
       },
@@ -952,12 +990,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Modes",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-mode",
+            "value": "id",
+            "label": "{code} {name}",
+            "order": "name",
+            "where": {
+              "is-active": true
+            }
           }
         }
       },

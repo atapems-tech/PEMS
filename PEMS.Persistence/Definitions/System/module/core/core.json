@@ -1258,7 +1258,7 @@
             },
             {
               "pattern": "FailureModeCatalog/Edit/{id}",
-              "target": "/f/failure-mode?formMode=edit&failureModeId={id}"
+              "target": "/f/failure-mode/{id}"
             },
             {
               "pattern": "FunctionalLocationImport",
@@ -1385,7 +1385,7 @@
             },
             {
               "pattern": "MaintenanceStrategy/FailureModes",
-              "target": "/x/strategy-failure-modes"
+              "target": "/d/strategy-form-modes"
             },
             {
               "pattern": "MaintenanceStrategy",

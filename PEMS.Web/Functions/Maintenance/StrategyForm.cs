@@ -22,7 +22,7 @@ public sealed record StrategyCandidateRow(int Id, string Tag, string Name, strin
 /// Was: SCRUM-829: the strategy forms and the bulk assignment as operations (see <see cref="IStrategyFormOperations"/>).
 /// Contract: SCRUM-829: the forms of the maintenance strategy (create, edit) and the bulk assignment (candidates, assign) as operations over the same services; the rules and the messages are the services'.
 /// </summary>
-public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStrategyService strategies, IMaintenanceStrategyCommandService commands, IStrategyAssignmentService assignments, IFailureModeCatalogService catalog,
+public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStrategyService strategies, IMaintenanceStrategyCommandService commands, IStrategyAssignmentService assignments,
     IPermissionService permissions, ICurrentUserService currentUser, IStringLocalizer<SharedResource> l)
 {
 
@@ -51,16 +51,6 @@ public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStr
     }
 
     private static List<StrategyChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> v, Func<T, string> t) => rows.Select(r => new StrategyChoice(v(r), t(r))).ToList();
-
-    [PemsOperation("StrategyForm", "Modes", "MaintenanceStrategy.View")]
-    public async Task<List<StrategyChoice>> ModesAsync(string? classId = null) => Pick(await catalog.SearchAsync(Int(classId), null, 2000), m => m.FailureModeId.ToString(), m => m.Code + " " + m.Name);
-    [PemsOperation("StrategyForm", "Causes", "MaintenanceStrategy.View")]
-    public async Task<List<StrategyChoice>> CausesAsync(string? modeId = null)
-    {
-        var mode = Int(modeId);
-        var modes = await catalog.SearchAsync(null, null, 3000);
-        return Pick(modes.Where(m => mode == null || m.FailureModeId == mode).SelectMany(m => m.Causes).DistinctBy(c => c.FailureCauseId), c => c.FailureCauseId.ToString(), c => c.Code + " " + c.Name);
-    }
 
     [PemsOperation("StrategyForm", "Strategies", "MaintenanceStrategy.Approve")]
     public async Task<List<StrategyChoice>> StrategiesAsync()
