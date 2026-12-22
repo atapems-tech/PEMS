@@ -21,7 +21,6 @@ public class AssetsReliabilityHomeTests
         { "EquipmentPage", "ProjectOptions", null, null },
         { "EquipmentPage", "DisciplineOptions", null, null },
         { "EquipmentPage", "DisciplineCounts", null, null },
-        { "EquipmentPage", "ByFunctionalLocation", null, null },
         { "EquipmentPage", "Hierarchy", null, null },
         { "EquipmentPage", "GetForEdit", null, null },
         { "FunctionalLocationImport", "Batches", "FunctionalLocationImport.View", null },

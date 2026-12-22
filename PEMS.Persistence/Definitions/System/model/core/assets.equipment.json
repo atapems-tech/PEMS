@@ -1,0 +1,263 @@
+{
+  "kind": "model",
+  "key": "assets.equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment",
+    "fa": "تجهیز"
+  },
+  "description": {
+    "en": "The equipment register on the Equipments table, read side: the equipment of a functional location and the equipment count of the location list are data. The writes are still the entity actions of the module.",
+    "fa": "رجیستر تجهیز روی جدول Equipments، سمت خواندن: تجهیزهای یک محل عملکردی و شمار تجهیز فهرست محل‌ها در تعریف است. نوشتن‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment",
+      "titleField": "tag-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Equipment",
+        "write": false,
+        "columns": {
+          "tag-number": "TagNumber",
+          "name": "Name",
+          "equipment-type": "EquipmentType",
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "manufacturer": "Manufacturer",
+          "model": "Model",
+          "serial-number": "SerialNumber",
+          "status": "Status",
+          "description": "Description",
+          "area": "Area",
+          "pid-number": "PIDNumber",
+          "functional-location": "FunctionalLocationId",
+          "parent-equipment": "ParentEquipmentId",
+          "installation-date": "InstallationDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "tag-number",
+        "type": "text",
+        "title": {
+          "en": "Tag number",
+          "fa": "شماره تگ"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "equipment-type",
+        "type": "text",
+        "title": {
+          "en": "Equipment type",
+          "fa": "نوع تجهیز"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "manufacturer",
+        "type": "text",
+        "title": {
+          "en": "Manufacturer",
+          "fa": "سازنده"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "en": "Model",
+          "fa": "مدل"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "serial-number",
+        "type": "text",
+        "title": {
+          "en": "Serial number",
+          "fa": "شماره سریال"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "en": "Area",
+          "fa": "ناحیه"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "pid-number",
+        "type": "text",
+        "title": {
+          "en": "P&ID number",
+          "fa": "شماره P&ID"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "en": "Functional location",
+          "fa": "محل عملکردی"
+        },
+        "target": "assets.functional-location"
+      },
+      {
+        "slug": "parent-equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Parent equipment",
+          "fa": "تجهیز والد"
+        },
+        "target": "assets.equipment",
+        "tree": true,
+        "maxDepth": 20
+      },
+      {
+        "slug": "installation-date",
+        "type": "datetime",
+        "title": {
+          "en": "Installation date",
+          "fa": "تاریخ نصب"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "sources": {
+      "equipment-by-location": {
+        "version": 1,
+        "title": {
+          "en": "equipment by location",
+          "fa": "equipment by location"
+        },
+        "description": {
+          "en": "equipment by location",
+          "fa": "equipment by location"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "discipline",
+              "pid-number",
+              "status",
+              "functional-location"
+            ],
+            "where": {
+              "functional-location": "param:functionalLocationId",
+              "is-active": true
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "pIDNumber": "pid-number",
+              "functionalLocationId": "functional-location"
+            }
+          }
+        }
+      }
+    }
+  }
+}

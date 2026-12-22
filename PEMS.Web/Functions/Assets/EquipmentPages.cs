@@ -63,33 +63,6 @@ public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentSer
             .ToList();
     }
 
-    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ByFunctionalLocation")]
-    public async Task<List<EquipmentDto>> ByFunctionalLocationAsync(int functionalLocationId)
-    {
-        return await context.Equipments
-            .AsNoTracking()
-            .Where(e => e.IsActive && e.FunctionalLocationId == functionalLocationId)
-            .OrderBy(e => e.TagNumber)
-            .Select(e => new EquipmentDto
-            {
-                EquipmentId = e.EquipmentId,
-                TagNumber = e.TagNumber,
-                Name = e.Name,
-                EquipmentType = e.EquipmentType,
-                ProjectId = e.ProjectId,
-                ProjectName = e.Project != null ? e.Project.ProjectName : "",
-                DisciplineId = e.DisciplineId,
-                DisciplineName = e.Discipline != null ? e.Discipline.Name : "",
-                Manufacturer = e.Manufacturer,
-                Model = e.Model,
-                Status = e.Status,
-                Area = e.Area,
-                PIDNumber = e.PIDNumber,
-                FunctionalLocationId = e.FunctionalLocationId
-            })
-            .ToListAsync();
-    }
-
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "Hierarchy")]
     public async Task<List<EquipmentHierarchyNodeRow>> HierarchyAsync(int id)
     {

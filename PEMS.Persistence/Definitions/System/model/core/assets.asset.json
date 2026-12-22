@@ -1,0 +1,133 @@
+{
+  "kind": "model",
+  "key": "assets.asset",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Asset",
+    "fa": "دارایی"
+  },
+  "description": {
+    "en": "The maintenance asset of an equipment on the Assets table, read side: the asset count of the location list is data. The writes are still the entity actions of the module.",
+    "fa": "دارایی نگهداری یک تجهیز روی جدول Assets، سمت خواندن: شمار دارایی فهرست محل‌ها در تعریف است. نوشتن‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "asset",
+      "titleField": "asset-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Asset",
+        "write": false,
+        "columns": {
+          "equipment": "EquipmentId",
+          "asset-number": "AssetNumber",
+          "location-text": "FunctionalLocation",
+          "functional-location": "FunctionalLocationId",
+          "maintenance-class": "MaintenanceClass",
+          "commissioning-date": "CommissioningDate",
+          "status": "Status",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "assets.equipment",
+        "required": true
+      },
+      {
+        "slug": "asset-number",
+        "type": "text",
+        "title": {
+          "en": "Asset number",
+          "fa": "شماره دارایی"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "location-text",
+        "type": "text",
+        "title": {
+          "en": "Location (text)",
+          "fa": "محل (متن)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "en": "Functional location",
+          "fa": "محل عملکردی"
+        },
+        "target": "assets.functional-location"
+      },
+      {
+        "slug": "maintenance-class",
+        "type": "text",
+        "title": {
+          "en": "Maintenance class",
+          "fa": "کلاس نگهداری"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "commissioning-date",
+        "type": "datetime",
+        "title": {
+          "en": "Commissioning date",
+          "fa": "تاریخ راه‌اندازی"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}
