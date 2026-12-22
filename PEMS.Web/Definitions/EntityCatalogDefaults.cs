@@ -88,6 +88,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
+            .ReadFields("MaintenancePlan.View", "TagNumber", "Name")   // SCRUM-1250 (ERP round 1): the equipment tag and name of the maintenance plan list, read with MaintenancePlan.View as MaintenancePlanPage.List did
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
@@ -374,10 +375,12 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaintenancePlan.Create", "JobPlanNumber", "Title", "IsActive"))
         // Robust DEC B7 MNT (SCRUM-1127): the maintenance plans, for now only the job plan they use and whether they are active: the plan usage count of the job plan list reads them under JobPlan.View;
         // the maintenance plan unit (SCRUM-1128) adds its own fields
-        // SCRUM-1128: a plan is deactivated by entity.delete (IsActive false) with MaintenancePlan.Edit, the permission MaintenancePlanPage.Deactivate checked; nothing else is written generically
-        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View").Create("MaintenancePlan.Create").Edit("MaintenancePlan.Edit").Delete("MaintenancePlan.Edit")
-            .Readable("JobPlanId", "IsActive").Writable("IsActive")
+        // SCRUM-1250 (ERP round 1): the model work.pm-plan adopts the plans table with write (one writer per table: the catalog writes nothing here; the deactivation is the model's record.delete)
+        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View")
+            .Readable("JobPlanId", "IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
+        // SCRUM-1250 (ERP round 1): the strategy a maintenance plan follows, only so the plan list labels it by its type (work.pm-plan strategy, "labelWith": "model"); read only
+        .Add<MaintenanceStrategy>("MaintenanceStrategyId", e => e.Read("MaintenanceStrategy.View").Readable("StrategyType", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
         // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")

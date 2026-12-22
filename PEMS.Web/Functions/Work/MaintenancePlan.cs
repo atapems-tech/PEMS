@@ -1,12 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Functions.Work;
-
-public sealed record MaintenancePlanRow(int MaintenancePlanId, string PlanNumber, int EquipmentId, string EquipmentTag, string EquipmentName, string EquipmentClass, string CriticalityClass, string Title, string StrategyType, int? StrategyId, int? StrategyVersion,
-    string FailureMode, string ScheduleMode, bool HasAssignment, string TriggerType, int? IntervalDays, string MeterType, decimal? MeterInterval, decimal? LastExecutionMeterReading, decimal? NextDueMeterReading, DateTime? LastExecutionDate, DateTime? NextDueDate, bool IsOverdue);
 
 public sealed record MaintenancePlanAssignmentRow(int AssignmentId, string Tag, string StrategyType, string FailureMode, int StrategyVersion, string EquipmentClass);
 
@@ -19,32 +14,10 @@ public sealed record MaintenancePlanCreateStep(bool Success, string? Error, obje
 /// <summary>
 /// SCRUM-1334 (W4-M): in the named-function home of the module work: the operations of the area MaintenancePlan, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-724: the list and the plan commands of MaintenancePlanController (it used the context inline), as operations.
-/// Contract: The maintenance plans (SCRUM-724) as operations: the list and the four commands of MaintenancePlanController other than the plan form (record a meter reading, generate one work order, generate every due work order, deactivate). A generated work order is brought under the work order lifecycle governance like before. The create form (SCRUM-817) is a choice page, a form with the assignment as its record and one create operation.
+/// Contract: The maintenance plans (SCRUM-724) as operations: generate one work order, generate every due work order (a generated work order is brought under the work order lifecycle governance like before), and the create form (SCRUM-817): a choice page, a form with the assignment as its record and one create operation. SCRUM-1250 (ERP round 1): the list, the meter reading and the deactivation are the source and the actions of the model work.pm-plan.
 /// </summary>
-public sealed class MaintenancePlanFunctions(IMaintenancePlanService plans, IPMGenerationService generation, IWorkOrderLifecycleService lifecycle, PEMSDbContext context,
-    IMaintenancePlanCommandService commands, IStrategyAssignmentService assignments)
+public sealed class MaintenancePlanFunctions(IPMGenerationService generation, IWorkOrderLifecycleService lifecycle, IMaintenancePlanCommandService commands, IStrategyAssignmentService assignments)
 {
-
-    [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "List", "MaintenancePlan.View")]
-    public async Task<List<MaintenancePlanRow>> PlansAsync() => (await plans.GetListAsync(1, 500)).Items.Select(p => new MaintenancePlanRow(p.MaintenancePlanId, p.PlanNumber, p.EquipmentId, p.EquipmentTagNumber, p.EquipmentName, p.EquipmentClassName ?? "", p.CriticalityClass ?? "",
-        p.Title, p.StrategyType ?? "", p.StrategyId, p.StrategyVersion, p.FailureModeName ?? "", p.ScheduleMode, p.HasAssignment, p.TriggerType, p.IntervalDays, p.MeterType ?? "", p.MeterInterval, p.LastExecutionMeterReading, p.NextDueMeterReading,
-        p.LastExecutionDate, p.NextDueDate, p.IsOverdue)).ToList();
-
-    // a meter-triggered plan is executed by recording the current reading, not only by a date
-    [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "RecordMeterReading", "MaintenancePlan.Edit")]
-    public async Task<(bool Success, string? Error)> RecordMeterReadingAsync(int planId, decimal currentReading)
-    {
-        var plan = await context.MaintenancePlans.FirstOrDefaultAsync(x => x.MaintenancePlanId == planId);
-        if (plan is null) return (false, "NotFound");
-        if (plan.TriggerType is "Meter" or "Both" && plan.MeterInterval.HasValue)
-        {
-            plan.LastExecutionMeterReading = currentReading;
-            plan.NextDueMeterReading = currentReading + plan.MeterInterval.Value;
-        }
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
     // the generated work order is governed (origin snapshot of the user and the start of the lifecycle)
     private async Task<string?> GovernAsync(List<string> roles, int? employeeId)
     {

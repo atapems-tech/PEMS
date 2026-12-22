@@ -1,0 +1,495 @@
+{
+  "kind": "model",
+  "key": "work.pm-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی نگهداری پیشگیرانه",
+    "en": "Preventive maintenance plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی نگهداری روی جدول MaintenancePlans: فهرست برنامه‌ها با تجهیز، استراتژی، بحرانیت و دیرکرد، و ثبت قرائت کنتور که سررسید کنتوری بعدی را جلو می‌برد.",
+    "en": "The maintenance plan on the MaintenancePlans table: the list of plans with equipment, strategy, criticality and the overdue flag, and the meter reading that moves the next meter due."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "pm-plan",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenancePlan",
+        "table": {
+          "name": "MaintenancePlans",
+          "key": "MaintenancePlanId"
+        },
+        "columns": {
+          "plan-number": "PlanNumber",
+          "title": "Title",
+          "equipment": "EquipmentId",
+          "strategy": "MaintenanceStrategyId",
+          "strategy-assignment": "MaintenanceStrategyAssignmentId",
+          "job-plan": "JobPlanId",
+          "trigger-type": "TriggerType",
+          "interval-days": "IntervalDays",
+          "meter-type": "MeterType",
+          "meter-interval": "MeterInterval",
+          "last-execution-meter-reading": "LastExecutionMeterReading",
+          "next-due-meter-reading": "NextDueMeterReading",
+          "schedule-mode": "ScheduleMode",
+          "last-execution-date": "LastExecutionDate",
+          "last-completion-date": "LastCompletionDate",
+          "next-due-date": "NextDueDate",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "plan-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره برنامه",
+          "en": "Plan number"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance strategy"
+        },
+        "target": "entity:MaintenanceStrategy",
+        "targetLabel": "StrategyType",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "strategy-assignment",
+        "type": "number",
+        "title": {
+          "fa": "تخصیص استراتژی",
+          "en": "Strategy assignment"
+        }
+      },
+      {
+        "slug": "job-plan",
+        "type": "lookup",
+        "title": {
+          "fa": "طرح کار",
+          "en": "Job plan"
+        },
+        "target": "entity:JobPlan",
+        "targetLabel": "JobPlanNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "trigger-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محرک",
+          "en": "Trigger type"
+        },
+        "maxLength": 20,
+        "default": "Calendar"
+      },
+      {
+        "slug": "interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه (روز)",
+          "en": "Interval (days)"
+        }
+      },
+      {
+        "slug": "meter-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع کنتور",
+          "en": "Meter type"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "meter-interval",
+        "type": "decimal",
+        "title": {
+          "fa": "بازه‌ی کنتور",
+          "en": "Meter interval"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "last-execution-meter-reading",
+        "type": "decimal",
+        "title": {
+          "fa": "قرائت کنتور در آخرین اجرا",
+          "en": "Meter reading at the last execution"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "next-due-meter-reading",
+        "type": "decimal",
+        "title": {
+          "fa": "قرائت کنتور سررسید بعدی",
+          "en": "Meter reading of the next due"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "schedule-mode",
+        "type": "text",
+        "title": {
+          "fa": "حالت زمان‌بندی",
+          "en": "Schedule mode"
+        },
+        "maxLength": 20,
+        "default": "Fixed"
+      },
+      {
+        "slug": "last-execution-date",
+        "type": "datetime",
+        "title": {
+          "fa": "آخرین اجرا",
+          "en": "Last execution"
+        }
+      },
+      {
+        "slug": "last-completion-date",
+        "type": "datetime",
+        "title": {
+          "fa": "آخرین تکمیل",
+          "en": "Last completion"
+        }
+      },
+      {
+        "slug": "next-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید بعدی",
+          "en": "Next due"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenancePlan.View"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "MaintenancePlan.Edit"
+        }
+      }
+    },
+    "forms": {
+      "maintenance-plan-record-meter": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "description": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "payload": {
+          "id": "maintenance-plan-record-meter",
+          "title": {
+            "fa": "ثبت قرائت Meter",
+            "en": "Record a meter reading"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Record"
+          },
+          "actionKey": "maintenance-plan-record-meter",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "planId",
+              "label": {
+                "fa": "شناسه‌ی برنامه",
+                "en": "Plan id"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "currentReading",
+              "label": {
+                "fa": "قرائت فعلی",
+                "en": "Current reading"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "maintenance-plan-list": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست برنامه‌های نگهداری",
+          "en": "Maintenance plans"
+        },
+        "description": {
+          "fa": "فهرست برنامه‌های نگهداری",
+          "en": "Maintenance plans"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenancePlan.View",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "fields": [
+              "plan-number",
+              "title",
+              "equipment",
+              "strategy",
+              "trigger-type",
+              "interval-days",
+              "meter-type",
+              "meter-interval",
+              "last-execution-meter-reading",
+              "next-due-meter-reading",
+              "schedule-mode",
+              "last-execution-date",
+              "next-due-date",
+              {
+                "name": "strategy-assignment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "next-due-date"
+            ],
+            "limit": 500,
+            "lookups": [
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "columns": {
+                  "equipmentName": "Name"
+                }
+              },
+              {
+                "name": "strategyType",
+                "field": "strategy",
+                "label": "StrategyType"
+              }
+            ],
+            "counts": [
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "equipment",
+                "measure": "min",
+                "field": "criticality-class",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "isOverdue",
+                "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || (row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading'])"
+              },
+              {
+                "name": "hasAssignment",
+                "expression": "row['strategy-assignment'] != null"
+              }
+            ],
+            "as": {
+              "maintenancePlanId": "id",
+              "planNumber": "plan-number",
+              "equipmentId": "equipment",
+              "strategyId": "strategy",
+              "triggerType": "trigger-type",
+              "intervalDays": "interval-days",
+              "meterType": "meter-type",
+              "meterInterval": "meter-interval",
+              "lastExecutionMeterReading": "last-execution-meter-reading",
+              "nextDueMeterReading": "next-due-meter-reading",
+              "scheduleMode": "schedule-mode",
+              "lastExecutionDate": "last-execution-date",
+              "nextDueDate": "next-due-date"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "maintenance-plan-record-meter": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "description": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "plan",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "missing": {
+                    "fa": "برنامه‌ی نگهداری پیدا نشد.",
+                    "en": "The maintenance plan was not found."
+                  }
+                },
+                "values": {
+                  "id": "field:planId"
+                }
+              },
+              {
+                "as": "meter",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "where": {
+                    "id": "param:planId",
+                    "trigger-type": {
+                      "in": [
+                        "Meter",
+                        "Both"
+                      ]
+                    },
+                    "meter-interval": {
+                      "null": false
+                    }
+                  },
+                  "set": {
+                    "last-execution-meter-reading": "number(values.currentReading)",
+                    "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']"
+                  }
+                },
+                "values": {
+                  "planId": "field:planId",
+                  "currentReading": "field:currentReading"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "قرائت Meter ثبت شد.",
+            "en": "The meter reading was recorded."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-deactivate": {
+        "version": 1,
+        "title": {
+          "fa": "غیرفعال‌سازی برنامه",
+          "en": "Deactivate a plan"
+        },
+        "description": {
+          "fa": "غیرفعال‌سازی برنامه",
+          "en": "Deactivate a plan"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "deactivate": true,
+            "gate": "edit"
+          },
+          "success": {
+            "fa": "برنامه غیرفعال شد.",
+            "en": "The plan was deactivated."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      }
+    }
+  }
+}

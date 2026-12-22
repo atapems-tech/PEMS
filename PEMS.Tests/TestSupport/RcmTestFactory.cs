@@ -32,7 +32,7 @@ public sealed class RcmEnv
 
     /// <summary>SCRUM-817: the plan create page is operations (formerly MaintenancePlanController.Create).</summary>
     public MaintenancePlanFunctions PlanOperations(IPMGenerationService? pm = null) => new MaintenancePlanFunctions(
-        new MaintenancePlanService(Ctx), pm ?? new PMGenerationService(Ctx, new FakeNumberingService()), null!, Ctx, Plans(), Assignments);
+        pm ?? new PMGenerationService(Ctx, new FakeNumberingService()), null!, Plans(), Assignments);
 }
 
 public static class RcmTestFactory

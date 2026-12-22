@@ -54,7 +54,7 @@ public class MaintenancePlanOperationAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
 
-        var operations = new MaintenancePlanFunctions(new MaintenancePlanService(ctx), new FakePMGenerationService(), null!, ctx,
+        var operations = new MaintenancePlanFunctions(new FakePMGenerationService(), null!,
             new MaintenancePlanCommandService(ctx, new FakeNumberingService()), new StrategyAssignmentService(ctx));
         return (operations, ctx);
     }
