@@ -341,17 +341,80 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "ShiftHandover.Create",
           "parameters": {
-            "model": "ShiftHandover",
-            "action": "Create",
-            "args": {
-              "outgoingEmployeeId": "field:outgoingEmployeeId",
-              "incomingEmployeeId": "field:incomingEmployeeId",
-              "shiftLabel": "field:shiftLabel",
-              "handoverDate": "field:handoverDate",
-              "notes": "field:notes"
-            }
+            "steps": [
+              {
+                "as": "h",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ShiftHandover",
+                  "permission": "ShiftHandover.Create",
+                  "map": {
+                    "outgoingEmployeeId": "OutgoingEmployeeId",
+                    "incomingEmployeeId": "IncomingEmployeeId",
+                    "shiftLabel": "ShiftLabel",
+                    "handoverDate": "HandoverDate",
+                    "notes": "Notes"
+                  },
+                  "required": [
+                    "OutgoingEmployeeId",
+                    "IncomingEmployeeId",
+                    "HandoverDate"
+                  ],
+                  "deny": [
+                    {
+                      "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
+                      "message": {
+                        "fa": "کارمند خروجی و ورودی باید متفاوت باشند.",
+                        "en": "The outgoing and the incoming employee must differ."
+                      }
+                    }
+                  ],
+                  "exists": [
+                    {
+                      "field": "OutgoingEmployeeId",
+                      "entity": "Employee",
+                      "active": "IsActive",
+                      "message": {
+                        "fa": "کارمند خروجی پیدا نشد.",
+                        "en": "The outgoing employee was not found."
+                      }
+                    },
+                    {
+                      "field": "IncomingEmployeeId",
+                      "entity": "Employee",
+                      "active": "IsActive",
+                      "message": {
+                        "fa": "کارمند ورودی پیدا نشد.",
+                        "en": "The incoming employee was not found."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "history",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ShiftHandoverStatusHistory",
+                  "permission": "ShiftHandover.Create",
+                  "map": {
+                    "handoverId": "ShiftHandoverId",
+                    "to": "ToStatus",
+                    "by": "ChangedById",
+                    "reason": "Reason"
+                  }
+                },
+                "values": {
+                  "handoverId": "step:h.ShiftHandoverId",
+                  "to": "literal:Draft",
+                  "by": "field:outgoingEmployeeId",
+                  "reason": "literal:ایجاد اولیه"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The shift handover was created.",

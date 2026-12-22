@@ -322,15 +322,22 @@ internal static class EntityCatalogDefaults
             .Readable("MaintenanceHistoryImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
         .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
-        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
-        // the prepare command still writes them through the shift handover service
-        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))
-        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the handover and its status history, read only, with ShiftHandover.View as the ShiftHandoverPage List/Head/History operations checked;
-        // create, prepare, acknowledge and complete stay on the shift handover service (they write the history and the carried items)
-        .Add<ShiftHandover>("ShiftHandoverId", e => e.Read("ShiftHandover.View")
-            .Readable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate", "IsActive", "CreatedDate"))
-        .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View")
-            .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
+        // SCRUM-1250 (ERP round 1): the prepare step writes them (entity.createMany of the action shift-handover-prepare, under ShiftHandover.Prepare)
+        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Prepare").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate")
+            .Writable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"))
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the handover and its status history, read with ShiftHandover.View as the ShiftHandoverPage List/Head/History operations checked;
+        // SCRUM-1250 (ERP round 1): create, prepare, acknowledge and complete are steps of the screen actions (each names its own permission); the shift handover service is deleted
+        .Add<ShiftHandover>("ShiftHandoverId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create").Edit("ShiftHandover.Prepare")
+            .Readable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate", "IsActive", "CreatedDate")
+            .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
+        .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
+            .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
+        // SCRUM-1250 (ERP round 1): what a shift handover carries at prepare, read with Permit.View (or under the permission a step names): permits, isolation points, gas tests and SIMOPS conflicts
+        .Add<Permit>("PermitId", e => e.Read("Permit.View").Readable("PermitNumber", "PermitType", "Title", "Status", "IsActive"))
+        .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
+        .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
+        .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
         // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
         .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
             .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
