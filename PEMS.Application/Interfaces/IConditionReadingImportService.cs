@@ -4,7 +4,7 @@ namespace PEMS.Application.Interfaces;
 
 /// <summary>
 /// طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۹:
-/// دقیقاً همون الگوی IMaintenanceHistoryImportService (Stage → Review/Toggle → Commit/Discard).
+/// دقیقاً همون الگوی the former maintenance history import (Stage → Review/Toggle → Commit/Discard).
 /// </summary>
 public interface IConditionReadingImportService
 {

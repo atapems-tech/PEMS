@@ -8,7 +8,7 @@ namespace PEMS.Tests.Cmms;
 
 /// <summary>
 /// طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۹/۱۱:
-/// همون الگوی MaintenanceHistoryImportServiceTests - Parsing، تطبیق قطعی (EquipmentTag+PointTag)،
+/// همون الگوی the former maintenance history import tests - Parsing، تطبیق قطعی (EquipmentTag+PointTag)،
 /// Idempotency (PointId+ReadingDate دقیق)، Commit، و یکپارچگی با منطق ارزیابی چندسطحی فاز ۵.
 /// </summary>
 public class ConditionReadingImportServiceTests

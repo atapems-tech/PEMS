@@ -1,7 +1,7 @@
 namespace PEMS.Application.DTOs;
 
 /// <summary>
-/// مقادیر خام یک ردیف اکسل قبل از Resolve - همون الگوی MaintenanceHistoryImportRowPayload.
+/// مقادیر خام یک ردیف اکسل قبل از Resolve - همون الگوی the former maintenance history import.
 /// نقطه‌ی پایش از ترکیب EquipmentTag + PointTag تشخیص داده می‌شود (نه یک ID خام در اکسل).
 /// </summary>
 public class ConditionReadingImportRowPayload

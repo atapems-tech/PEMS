@@ -17,7 +17,8 @@
     },
     "contents": {
       "models": [
-        "work.work-request"
+        "work.work-request",
+        "work.maintenance-history"
       ]
     },
     "forms": {

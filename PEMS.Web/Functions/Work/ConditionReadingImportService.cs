@@ -13,7 +13,7 @@ namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۹:
-/// دقیقاً همون الگوی MaintenanceHistoryImportService (تشخیص خودکار Header + Staging + Preview +
+/// دقیقاً همون الگوی the former maintenance history import (تشخیص خودکار Header + Staging + Preview +
 /// Commit صریح، بدون Fuzzy/AI). برخلاف MaintenanceHistory (که Equipment را مستقیم تطبیق می‌دهد)،
 /// این‌جا کلید تطبیق ترکیبی (EquipmentTag, PointTag) است - چون ConditionMonitoringPoint.Tag فقط
 /// در سطح یک Equipment یکتاست، نه کل سیستم.
@@ -572,7 +572,7 @@ public class ConditionReadingImportService : IConditionReadingImportService
     }
 
     // ==============================================================================
-    // Excel Header Parsing (عیناً همون الگوی MaintenanceHistoryImportService)
+    // Excel Header Parsing (عیناً همون الگوی the former maintenance history import)
     // ==============================================================================
 
     private static int FindHeaderRow(IXLWorksheet sheet, int lastCol, int maxRowsToScan)
