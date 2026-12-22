@@ -18,7 +18,7 @@ public sealed class PartCatalogueSettingsShippedTests
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal) { [Method] = method, [Format] = format };
         var context = new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, DateTime.Now);
-        return Model["rules"]!["validation"]!.AsArray()
+        return Model["rules"]!.AsArray()
             .Where(r => ExpressionCompiler.Compile(r!["when"]!.GetValue<string>(), ["values"]).EvaluateCondition(context))
             .Select(r => r!["message"]!["en"]!.GetValue<string>()).ToList();
     }
@@ -28,9 +28,10 @@ public sealed class PartCatalogueSettingsShippedTests
     {
         var type = ModelRecords.Parse("part-catalogue", "settings", Model.ToJsonString());
         Assert.True(type.Singleton);
-        Assert.Equal("PartCatalogueSettings", Model["storage"]!["adopt"]!["table"]!["name"]!.GetValue<string>());
+        Assert.Equal("PartCatalogueSettings", Model["adopt"]!["table"]!["name"]!.GetValue<string>());
         Assert.Equal(1, Model["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "singleton-key")!["default"]!.GetValue<int>());
-        Assert.Equal("PartCatalogue.Admin", Model["access"]!["permissions"]!["edit"]!.GetValue<string>());
+        Assert.Equal("PartCatalogue.Admin", Model["gates"]!["admin"]!["permission"]!.GetValue<string>());   // any signed-in user by the model, the admin right by the row rule and the gate of the save
+        Assert.Equal("PartCatalogue.Admin", Model["rowAccess"]!["rules"]![0]!["permission"]!.GetValue<string>());
     }
 
     [Fact]
@@ -50,6 +51,7 @@ public sealed class PartCatalogueSettingsShippedTests
         var action = (JsonObject)ShippedDefinitions.Payload("action", "pc-admin-save-settings");
         Assert.Equal("record.save", action["handler"]!.GetValue<string>());
         Assert.Empty(new RecordSaveAction(null!).ValidateParameters(action["parameters"]!.AsObject()));
+        Assert.Equal("admin", action["parameters"]!["gate"]!.GetValue<string>());
         Assert.Null(action["parameters"]!["key"]);   // no key: the save of a singleton is the save of its one row
         Assert.Equal(Method, action["parameters"]!["map"]!["partNoGenerationMethod"]!.GetValue<string>());
     }

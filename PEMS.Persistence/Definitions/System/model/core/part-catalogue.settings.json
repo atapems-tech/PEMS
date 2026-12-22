@@ -122,10 +122,23 @@
       ]
     },
     "access": {
-      "permissions": {
-        "read": "PartCatalogue.Admin",
-        "create": "PartCatalogue.Admin",
-        "edit": "PartCatalogue.Admin"
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PartCatalogue.Admin"
+          }
+        ]
+      },
+      "gates": {
+        "admin": {
+          "permission": "PartCatalogue.Admin"
+        }
       },
       "derivedOff": [
         "create",
@@ -262,6 +275,7 @@
           "handler": "record.save",
           "parameters": {
             "recordType": "part-catalogue.settings",
+            "gate": "admin",
             "map": {
               "partNoGenerationMethod": "part-no-generation-method",
               "partNoFormat": "part-no-format"
