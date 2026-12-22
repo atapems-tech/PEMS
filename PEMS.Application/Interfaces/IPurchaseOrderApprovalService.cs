@@ -66,10 +66,6 @@ public sealed record PoApprovalView(
     public bool ResponsibleNotSet => Status == "Submitted" && string.IsNullOrEmpty(ApproverRole);
 }
 
-public sealed record PoAuthorityRuleInput(int? Id, int Level, decimal MinAmount, decimal? MaxAmount, string Currency, string ApproverRole, string? Description, bool IsActive);
-
-public sealed record PoAuthorityRuleView(int Id, int Level, decimal MinAmount, decimal? MaxAmount, string Currency, string ApproverRole, string? Description, bool IsActive);
-
 /// <summary>
 /// SCRUM-470: purchase-order lines from the pre-procurement path (MR items) and approval by the PO authority table
 /// (owner decisions 2026-10-29). Draft → Submitted → Approved; Issue (Approved → Issued) stays in IPurchaseOrderService.
@@ -105,10 +101,6 @@ public interface IPurchaseOrderApprovalService
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Route", "PurchaseOrder.View")]
     Task<PoResult> RouteAsync(int poId, PoActor actor);
 
-    /// <summary>SCRUM-546: the roles that may be chosen as PO approver (those with PurchaseOrder Approve).</summary>
-    [PEMS.Application.Common.PemsOperation("PoAuthority", "ApproverRoles", Roles = "SystemAdmin")]
-    Task<IReadOnlyList<string>> GetApproverRolesAsync();
-
     /// <summary>Approval by a holder of the routed role who neither created nor submitted the PO.</summary>
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Approve", "PurchaseOrder.View")]
     Task<PoResult> ApproveAsync(int poId, PoActor actor);
@@ -116,10 +108,4 @@ public interface IPurchaseOrderApprovalService
     /// <summary>Back to Draft with a reason.</summary>
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Reject", "PurchaseOrder.View")]
     Task<PoResult> RejectAsync(int poId, string reason, PoActor actor);
-
-    [PEMS.Application.Common.PemsOperation("PoAuthority", "Rules", Roles = "SystemAdmin")]
-    Task<IReadOnlyList<PoAuthorityRuleView>> GetRulesAsync();
-
-    [PEMS.Application.Common.PemsOperation("PoAuthority", "Save", Roles = "SystemAdmin")]
-    Task<PoResult> SaveRuleAsync(PoAuthorityRuleInput input, PoActor actor);
 }

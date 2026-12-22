@@ -1,23 +1,216 @@
 {
-  "kind": "screen",
-  "key": "core.po-authority",
+  "kind": "model",
+  "key": "core.po-authority-rule",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "PO authority levels",
-    "fa": "سطوح اختیار سفارش خرید"
+    "en": "PO authority level",
+    "fa": "سطح اختیار سفارش خرید"
   },
   "description": {
-    "en": "PO authority levels list (page definition)",
-    "fa": "فهرست سطوح اختیار سفارش خرید (تعریف صفحه)"
+    "en": "The purchase-order authority table on the PurchaseOrderAuthorityRules table: which role approves an order of a currency by its amount. Its list, form, rules and actions; only the system administrator reads and writes it.",
+    "fa": "جدول اختیار سفارش خرید روی جدول PurchaseOrderAuthorityRules: کدام نقش سفارش یک ارز را بر پایه‌ی مبلغ تأیید می‌کند. فهرست، فرم، قاعده‌ها و کنش‌ها؛ فقط مدیر سامانه آن را می‌خواند و می‌نویسد."
   },
   "payload": {
-    "screen": {
+    "model": {
       "module": "core",
-      "slug": "po-authority",
-      "origin": {
-        "kind": "page",
-        "key": "po-authority"
+      "slug": "po-authority-rule",
+      "titleField": "approver-role"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "PurchaseOrderAuthorityRules",
+          "key": "PurchaseOrderAuthorityRuleId"
+        },
+        "columns": {
+          "level": "Level",
+          "min-amount": "MinAmount",
+          "max-amount": "MaxAmount",
+          "currency": "Currency",
+          "approver-role": "ApproverRole",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "level",
+        "type": "number",
+        "title": {
+          "en": "Level",
+          "fa": "سطح"
+        },
+        "required": true
+      },
+      {
+        "slug": "currency",
+        "type": "text",
+        "title": {
+          "en": "Currency",
+          "fa": "ارز"
+        },
+        "maxLength": 10,
+        "normalize": [
+          "trim",
+          "upper"
+        ]
+      },
+      {
+        "slug": "min-amount",
+        "type": "decimal",
+        "title": {
+          "en": "From",
+          "fa": "از مبلغ"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "max-amount",
+        "type": "decimal",
+        "title": {
+          "en": "To",
+          "fa": "تا مبلغ"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "approver-role",
+        "type": "text",
+        "title": {
+          "en": "Approver role",
+          "fa": "نقش تأییدکننده"
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 500,
+        "normalize": [
+          "trim",
+          {
+            "cut": 500
+          },
+          "emptyNull"
+        ]
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values['approver-role']) or isEmpty(values.currency)",
+          "field": "approver-role",
+          "message": {
+            "en": "Enter the currency and the approver role.",
+            "fa": "ارز و نقش تأییدکننده را وارد کنید."
+          }
+        },
+        {
+          "when": "values['min-amount'] < 0 or (not isEmpty(values['max-amount']) and values['max-amount'] < values['min-amount'])",
+          "field": "min-amount",
+          "message": {
+            "en": "The amounts are invalid (from must be zero or more and not above to).",
+            "fa": "مبالغ نامعتبر است (از مبلغ باید صفر یا بیشتر و از «تا مبلغ» بیشتر نباشد)."
+          }
+        },
+        {
+          "when": "not holds.known",
+          "field": "approver-role",
+          "holds": {
+            "known": {
+              "role": "approver-role"
+            }
+          },
+          "message": {
+            "en": "The approver role does not exist.",
+            "fa": "نقش تأییدکننده وجود ندارد."
+          }
+        },
+        {
+          "when": "values['is-active'] == true and not holds.approver",
+          "field": "approver-role",
+          "holds": {
+            "approver": {
+              "role": "approver-role",
+              "permission": "PurchaseOrder.Approve"
+            }
+          },
+          "message": {
+            "en": "This role has no purchase order approve permission, so it could not open or approve a purchase order routed to it.",
+            "fa": "این نقش مجوز تأیید سفارش خرید ندارد و سفارشی را که به آن ارجاع شود نمی‌تواند باز یا تأیید کند."
+          }
+        },
+        {
+          "when": "values['is-active'] == true and counts.clash > 0",
+          "field": "min-amount",
+          "counts": {
+            "clash": {
+              "recordType": "core.po-authority-rule",
+              "match": {
+                "currency": "currency"
+              },
+              "where": {
+                "is-active": true,
+                "min-amount": {
+                  "lte": "param:max-amount?"
+                },
+                "$or": [
+                  {
+                    "max-amount": {
+                      "gte": "param:min-amount"
+                    }
+                  },
+                  {
+                    "max-amount": null
+                  }
+                ]
+              }
+            }
+          },
+          "message": {
+            "en": "The amount range overlaps an active level of this currency. Change that level or choose another range.",
+            "fa": "بازه‌ی مبلغ با یک سطح فعال همین ارز هم‌پوشانی دارد. آن سطح را ویرایش کنید یا بازه‌ی دیگری انتخاب کنید."
+          }
+        }
+      ]
+    },
+    "access": {
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ]
       }
     },
     "pages": {
@@ -364,10 +557,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "role-options",
+          "permission": "core.po-authority-rule.write",
           "parameters": {
-            "model": "PoAuthority",
-            "action": "ApproverRoles"
+            "permission": "PurchaseOrder.Approve"
           }
         }
       },
@@ -383,26 +576,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PurchaseOrderAuthorityRule",
+            "recordType": "core.po-authority-rule",
             "fields": [
-              "Level",
-              "Currency",
-              "MinAmount",
-              "MaxAmount",
-              "ApproverRole",
-              "Description",
-              "IsActive"
+              "level",
+              "currency",
+              "min-amount",
+              "max-amount",
+              "approver-role",
+              "description",
+              "is-active"
             ],
             "search": [
-              "ApproverRole",
-              "Description"
+              "approver-role",
+              "description"
             ],
             "sort": [
-              "Level",
-              "Currency"
-            ]
+              "level",
+              "currency"
+            ],
+            "as": {
+              "purchaseOrderAuthorityRuleId": "id",
+              "minAmount": "min-amount",
+              "maxAmount": "max-amount",
+              "approverRole": "approver-role",
+              "isActive": "is-active"
+            }
           }
         }
       }
@@ -420,21 +620,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.create",
           "parameters": {
-            "model": "PoAuthority",
-            "action": "Save",
-            "args": {
-              "input": {
-                "id": "literal:",
-                "level": "field:level",
-                "minAmount": "field:minAmount",
-                "maxAmount": "field:maxAmount",
-                "currency": "field:currency",
-                "approverRole": "field:approverRole",
-                "description": "field:description",
-                "isActive": "field:isActive"
-              }
+            "recordType": "core.po-authority-rule",
+            "map": {
+              "level": "level",
+              "currency": "currency",
+              "minAmount": "min-amount",
+              "maxAmount": "max-amount",
+              "approverRole": "approver-role",
+              "description": "description",
+              "isActive": "is-active"
+            },
+            "defaults": {
+              "is-active": "false"
             }
           },
           "success": {
@@ -456,33 +655,17 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.update",
           "parameters": {
-            "model": "PoAuthority",
-            "action": "Save",
-            "args": {
-              "input": {
-                "id": "field:id",
-                "level": "field:level",
-                "minAmount": "field:minAmount",
-                "maxAmount": "field:maxAmount",
-                "currency": "field:currency",
-                "approverRole": "field:approverRole",
-                "description": "field:description",
-                "isActive": "field:isActive"
-              }
-            },
-            "load": {
-              "entity": "PurchaseOrderAuthorityRule",
-              "map": {
-                "level": "Level",
-                "currency": "Currency",
-                "minAmount": "MinAmount",
-                "maxAmount": "MaxAmount",
-                "approverRole": "ApproverRole",
-                "description": "Description",
-                "isActive": "IsActive"
-              }
+            "recordType": "core.po-authority-rule",
+            "map": {
+              "level": "level",
+              "currency": "currency",
+              "minAmount": "min-amount",
+              "maxAmount": "max-amount",
+              "approverRole": "approver-role",
+              "description": "description",
+              "isActive": "is-active"
             }
           },
           "success": {
@@ -504,10 +687,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
+          "handler": "record.toggle",
           "parameters": {
-            "entity": "PurchaseOrderAuthorityRule",
-            "property": "IsActive"
+            "recordType": "core.po-authority-rule"
           },
           "success": {
             "en": "Status updated.",

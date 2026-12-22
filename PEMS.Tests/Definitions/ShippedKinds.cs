@@ -45,7 +45,7 @@ internal static class ShippedKinds
         var cat = entities ?? EntityCatalog.Default();
         var sc = scopes!;
         var reader = new OperationReader(sc, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
-        return [new EntityOptionsProvider(sc, cat), new RecordOptionsProvider(sc), new UserOptionsProvider(sc), new OperationOptionsProvider(reader), new OperationFileProvider(reader), new PdfLayoutProvider(reader), new ComputedOptionsProvider(sc, ModuleQueries()), new FlowOptionsProvider(sc), new ModelTransitionOptionsProvider(sc), new RecordObjectProvider()];
+        return [new EntityOptionsProvider(sc, cat), new RecordOptionsProvider(sc), new UserOptionsProvider(sc), new RoleOptionsProvider(sc), new OperationOptionsProvider(reader), new OperationFileProvider(reader), new PdfLayoutProvider(reader), new ComputedOptionsProvider(sc, ModuleQueries()), new FlowOptionsProvider(sc), new ModelTransitionOptionsProvider(sc), new RecordObjectProvider()];
     }
 
     /// <summary>Every grid provider Program.cs registers (no scope unless one is given).</summary>

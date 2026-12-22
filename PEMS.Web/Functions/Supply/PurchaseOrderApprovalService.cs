@@ -313,15 +313,6 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
 
     private Task<bool> RoleCanApproveAsync(string role) => _permissions.HasPermissionAsync(new[] { role }, Module, "Approve");
 
-    public async Task<IReadOnlyList<string>> GetApproverRolesAsync()
-    {
-        var names = await _context.Roles.AsNoTracking().Where(r => r.Name != null).OrderBy(r => r.Name).Select(r => r.Name!).ToListAsync();
-        var result = new List<string>();
-        foreach (var n in names)
-            if (await RoleCanApproveAsync(n)) result.Add(n);
-        return result;
-    }
-
     /// <summary>Lowest-level active rule of the PO currency whose amount range holds the value; none = responsible not set.</summary>
     private async Task<PoResult> RouteCoreAsync(PurchaseOrder po, PoActor actor, string action)
     {
@@ -412,58 +403,6 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
             return PoResult.Fail("Po_Err_Concurrent");
         }
         return new PoResult(true, null, po.PoId);
-    }
-
-    // ================================================================== authority table
-
-    public async Task<IReadOnlyList<PoAuthorityRuleView>> GetRulesAsync() =>
-        await _context.PurchaseOrderAuthorityRules.AsNoTracking().OrderBy(r => r.Currency).ThenBy(r => r.Level).ThenBy(r => r.MinAmount)
-            .Select(r => new PoAuthorityRuleView(r.PurchaseOrderAuthorityRuleId, r.Level, r.MinAmount, r.MaxAmount, r.Currency, r.ApproverRole, r.Description, r.IsActive))
-            .ToListAsync();
-
-    public async Task<PoResult> SaveRuleAsync(PoAuthorityRuleInput input, PoActor actor)
-    {
-        if (string.IsNullOrWhiteSpace(input.ApproverRole) || string.IsNullOrWhiteSpace(input.Currency)) return PoResult.Fail("Po_Err_RuleIncomplete");
-        if (input.MinAmount < 0 || (input.MaxAmount.HasValue && input.MaxAmount.Value < input.MinAmount)) return PoResult.Fail("Po_Err_RuleRange");
-        if (!await _context.Roles.AnyAsync(r => r.Name == input.ApproverRole.Trim())) return PoResult.Fail("Po_Err_RuleRole");
-        // SCRUM-546: the approver of an active rule must be able to open and approve a PO, or a routed PO is stuck in that role's My
-        // Work. An inactive rule routes nothing, so the admin can still switch off an old rule whose role lost the permission.
-        if (input.IsActive && !await RoleCanApproveAsync(input.ApproverRole.Trim())) return PoResult.Fail("Po_Err_RuleRoleNoApprove");
-        // SCRUM-546: two active rules of one currency must not cover the same amount (which one routes would be undefined)
-        if (input.IsActive)
-        {
-            var cur = input.Currency.Trim().ToUpperInvariant();
-            var others = await _context.PurchaseOrderAuthorityRules.AsNoTracking()
-                .Where(r => r.IsActive && r.Currency == cur && (!input.Id.HasValue || r.PurchaseOrderAuthorityRuleId != input.Id.Value)).ToListAsync();
-            var clash = others.Where(r => r.MinAmount <= (input.MaxAmount ?? decimal.MaxValue) && input.MinAmount <= (r.MaxAmount ?? decimal.MaxValue))
-                .OrderBy(r => r.Level).FirstOrDefault();
-            if (clash != null)
-                return new PoResult(false, "Po_Err_RuleOverlap", null, new object[] { clash.Level, Money(clash.MinAmount), clash.MaxAmount.HasValue ? Money(clash.MaxAmount.Value) : "∞", clash.Currency });
-        }
-
-        var rule = input.Id.HasValue
-            ? await _context.PurchaseOrderAuthorityRules.FirstOrDefaultAsync(r => r.PurchaseOrderAuthorityRuleId == input.Id.Value)
-            : null;
-        if (input.Id.HasValue && rule == null) return PoResult.Fail("Po_Err_NotFound");
-        if (rule == null) { rule = new PurchaseOrderAuthorityRule(); _context.PurchaseOrderAuthorityRules.Add(rule); }
-
-        rule.Level = input.Level;
-        rule.MinAmount = input.MinAmount;
-        rule.MaxAmount = input.MaxAmount;
-        rule.Currency = input.Currency.Trim().ToUpperInvariant();
-        rule.ApproverRole = input.ApproverRole.Trim();
-        rule.Description = string.IsNullOrWhiteSpace(input.Description) ? null : Truncate(input.Description.Trim(), 500);
-        rule.IsActive = input.IsActive;
-        await _context.SaveChangesAsync();
-        _context.AuditLogs.Add(new AuditLog
-        {
-            EntityName = nameof(PurchaseOrderAuthorityRule), EntityKeyValue = rule.PurchaseOrderAuthorityRuleId.ToString(CultureInfo.InvariantCulture),
-            Action = input.Id.HasValue ? "Update" : "Create",
-            ChangedFieldsSummary = $"Level {rule.Level}: {Money(rule.MinAmount)} - {(rule.MaxAmount.HasValue ? Money(rule.MaxAmount.Value) : "no limit")} {rule.Currency} -> {rule.ApproverRole} ({(rule.IsActive ? "active" : "inactive")})",
-            UserName = actor.UserName, Timestamp = DateTime.Now
-        });
-        await _context.SaveChangesAsync();
-        return new PoResult(true, null, rule.PurchaseOrderAuthorityRuleId);
     }
 
     // ================================================================== helpers
