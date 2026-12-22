@@ -176,7 +176,8 @@ public sealed class TasksVdrHelpAccessShippedTests
         {
             var rules = (Access(model)["rowAccess"]!["rules"] as JsonArray)!.OfType<JsonObject>().ToList();
             var view = model.StartsWith("tasks.", StringComparison.Ordinal) ? "Task.View" : "VDR.View";
-            Assert.All(rules, r => Assert.Equal(view, r["permission"]?.GetValue<string>()));
+            // the engineering document module writes the same hold, comment and file rows: its own view permission is the second row rule of the shared models (pitfall 113)
+            Assert.All(rules, r => Assert.Contains(r["permission"]?.GetValue<string>(), new[] { view, "EngineeringDocuments.View" }));
         }
     }
 }
