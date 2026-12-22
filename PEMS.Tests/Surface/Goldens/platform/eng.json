@@ -96,17 +96,26 @@
       }
     },
     "/a/eng-doc-comment-action": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-comment-action",
       "kind": "action",
       "parameters": {
-        "action": "SetCommentAction",
-        "args": {
-          "actionStatus": "field:actionStatus",
-          "commentId": "field:commentId"
-        },
-        "model": "EngineeringDocument"
+        "steps": [
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "actionStatus": "action-status"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "actionStatus": "field:actionStatus",
+              "id": "field:commentId"
+            }
+          }
+        ]
       },
       "redirect": "/p/eng-doc-details?id={documentId}",
       "success": {
@@ -115,34 +124,99 @@
       }
     },
     "/a/eng-doc-comment-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-comment-add",
       "kind": "action",
       "parameters": {
-        "action": "AddComment",
-        "args": {
-          "attachment": "file:attachment",
-          "category": "field:category",
-          "commentText": "field:commentText",
-          "documentId": "field:documentId",
-          "dueDate": "field:dueDate",
-          "marksRevisionRequired": "field:marksRevisionRequired",
-          "pageNumber": "field:pageNumber",
-          "pinX": "field:pinX",
-          "pinY": "field:pinY",
-          "raisedByName": "field:raisedByName",
-          "reference": "field:reference",
-          "requiredAction": "field:requiredAction",
-          "severity": "field:severity",
-          "sheet": "field:sheet",
-          "zone": "field:zone"
-        },
-        "model": "EngineeringDocumentFiles",
-        "upload": {
-          "maxFileMb": 25,
-          "profile": "attachment"
-        }
+        "steps": [
+          {
+            "as": "up",
+            "handler": "file.upload",
+            "parameters": {
+              "field": "attachment",
+              "folder": "engineering-comments/comments",
+              "maxFileMb": 25,
+              "profile": "attachment"
+            }
+          },
+          {
+            "as": "att",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "ai-status": "NotApplicable"
+              },
+              "map": {
+                "fileExtension": "file-extension",
+                "fileName": "file-name",
+                "filePath": "file-path",
+                "fileSize": "file-size",
+                "mimeType": "mime-type"
+              },
+              "recordType": "vdr.file"
+            },
+            "values": {
+              "fileExtension": "step:up.extension",
+              "fileName": "step:up.fileName",
+              "filePath": "step:up.key",
+              "fileSize": "step:up.size",
+              "id": "literal:",
+              "mimeType": "step:up.contentType"
+            },
+            "when": "!isEmpty(steps.up.key)"
+          },
+          {
+            "as": "comment",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "action-status": "OpenComment"
+              },
+              "map": {
+                "attachment": "attachment",
+                "category": "comment-category",
+                "commentText": "comment-text",
+                "dueDate": "due-date",
+                "marksRevisionRequired": "marks-revision-required",
+                "pageNumber": "page-number",
+                "pinX": "pin-x",
+                "pinY": "pin-y",
+                "raisedByName": "raised-by",
+                "reference": "reference",
+                "requiredAction": "required-action",
+                "severity": "comment-severity",
+                "sheet": "sheet",
+                "vdrItemId": "vdr-item",
+                "vdrSubmissionId": "submission",
+                "zone": "zone"
+              },
+              "recordType": "vdr.comment",
+              "required": [
+                "comment-text"
+              ]
+            },
+            "values": {
+              "attachment": "step:att.id",
+              "category": "field:category",
+              "commentText": "field:commentText",
+              "dueDate": "field:dueDate",
+              "id": "literal:",
+              "marksRevisionRequired": "field:marksRevisionRequired",
+              "pageNumber": "field:pageNumber",
+              "pinX": "field:pinX",
+              "pinY": "field:pinY",
+              "raisedByName": "field:raisedByName",
+              "reference": "field:reference",
+              "requiredAction": "field:requiredAction",
+              "severity": "field:severity",
+              "sheet": "field:sheet",
+              "vdrItemId": "field:documentId",
+              "vdrSubmissionId": "field:vdrSubmissionId",
+              "zone": "field:zone"
+            }
+          }
+        ]
       },
       "redirect": "/p/eng-doc-details?id={documentId}",
       "success": {
@@ -151,21 +225,53 @@
       }
     },
     "/a/eng-doc-comment-pin": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-comment-pin",
       "kind": "action",
       "parameters": {
-        "action": "AddPin",
-        "args": {
-          "fileId": "field:fileId",
-          "note": "field:note",
-          "page": "field:page",
-          "userName": "context:userName",
-          "x": "field:x",
-          "y": "field:y"
-        },
-        "model": "EngDocDetail"
+        "steps": [
+          {
+            "as": "file",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "vdr.file"
+            },
+            "values": {
+              "id": "field:fileId"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "action-status": "OpenComment",
+                "marks-revision-required": false,
+                "raised-by": "$user"
+              },
+              "gate": "engEdit",
+              "map": {
+                "note": "comment-text",
+                "page": "page-number",
+                "vdrItemId": "vdr-item",
+                "x": "pin-x",
+                "y": "pin-y"
+              },
+              "recordType": "vdr.comment",
+              "required": [
+                "comment-text"
+              ]
+            },
+            "values": {
+              "id": "literal:",
+              "note": "field:note",
+              "page": "field:page",
+              "vdrItemId": "step:file.document",
+              "x": "field:x",
+              "y": "field:y"
+            }
+          }
+        ]
       },
       "success": {
         "en": "Comment added.",
@@ -173,22 +279,100 @@
       }
     },
     "/a/eng-doc-comment-reply": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-comment-reply",
       "kind": "action",
       "parameters": {
-        "action": "RecordCommentResponse",
-        "args": {
-          "commentId": "field:commentId",
-          "replyAttachment": "file:replyAttachment",
-          "responseText": "field:responseText"
-        },
-        "model": "EngineeringDocumentFiles",
-        "upload": {
-          "maxFileMb": 25,
-          "profile": "attachment"
-        }
+        "steps": [
+          {
+            "as": "rup",
+            "handler": "file.upload",
+            "parameters": {
+              "field": "replyAttachment",
+              "folder": "engineering-comments/replies",
+              "maxFileMb": 25,
+              "profile": "attachment"
+            }
+          },
+          {
+            "as": "ratt",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "ai-status": "NotApplicable"
+              },
+              "map": {
+                "fileExtension": "file-extension",
+                "fileName": "file-name",
+                "filePath": "file-path",
+                "fileSize": "file-size",
+                "mimeType": "mime-type"
+              },
+              "recordType": "vdr.file"
+            },
+            "values": {
+              "fileExtension": "step:rup.extension",
+              "fileName": "step:rup.fileName",
+              "filePath": "step:rup.key",
+              "fileSize": "step:rup.size",
+              "id": "literal:",
+              "mimeType": "step:rup.contentType"
+            },
+            "when": "!isEmpty(steps.rup.key)"
+          },
+          {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "id": "field:commentId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "responseText": "response-text"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "id": "field:commentId",
+              "responseText": "field:responseText"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "replyAttachment": "reply-attachment"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "id": "field:commentId",
+              "replyAttachment": "step:ratt.id"
+            },
+            "when": "!isEmpty(steps.ratt.id)"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "actionStatus": "action-status"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "actionStatus": "literal:Verified",
+              "id": "field:commentId"
+            },
+            "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'VendorResponsePending'"
+          }
+        ]
       },
       "redirect": "/p/eng-doc-details?id={documentId}",
       "success": {
@@ -335,19 +519,79 @@
       }
     },
     "/a/eng-doc-hold": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-hold",
       "kind": "action",
       "parameters": {
-        "action": "Hold",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason",
-          "responsibleDisciplineId": "field:responsibleDisciplineId"
-        },
-        "model": "EngineeringDocument"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required.",
+                    "fa": "دلیل الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.reason))"
+                },
+                {
+                  "message": {
+                    "en": "The document is frozen: a hold on a frozen document means nothing.",
+                    "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست."
+                  },
+                  "when": "row.frozen == true"
+                },
+                {
+                  "message": {
+                    "en": "The document is issued: create a new revision to correct it, not a hold.",
+                    "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold."
+                  },
+                  "when": "row.status == 'Issued'"
+                },
+                {
+                  "message": {
+                    "en": "The document is already on hold.",
+                    "fa": "مدرک از قبل در وضعیت Hold است."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
+              "gate": "hold",
+              "map": {
+                "onHold": "on-hold"
+              },
+              "recordType": "documents.item"
+            },
+            "values": {
+              "id": "field:id",
+              "onHold": "literal:true",
+              "reason": "field:reason"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "gate": "engHold",
+              "map": {
+                "document": "document",
+                "holdBy": "hold-by",
+                "reason": "reason",
+                "responsibleDiscipline": "responsible-discipline"
+              },
+              "recordType": "vdr.hold-cycle"
+            },
+            "values": {
+              "document": "field:id",
+              "holdBy": "context:employeeId",
+              "id": "literal:",
+              "reason": "field:reason",
+              "responsibleDiscipline": "field:responsibleDisciplineId"
+            }
+          }
+        ]
       },
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
@@ -433,18 +677,85 @@
       }
     },
     "/a/eng-doc-release-hold": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-doc-release-hold",
       "kind": "action",
       "parameters": {
-        "action": "ReleaseHold",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "EngineeringDocument"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required.",
+                    "fa": "دلیل الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.reason))"
+                },
+                {
+                  "message": {
+                    "en": "The document is not on hold.",
+                    "fa": "مدرک در وضعیت Hold نیست."
+                  },
+                  "when": "row['on-hold'] != true"
+                }
+              ],
+              "gate": "release",
+              "map": {
+                "onHold": "on-hold"
+              },
+              "recordType": "documents.item"
+            },
+            "values": {
+              "id": "field:id",
+              "onHold": "literal:false",
+              "reason": "field:reason"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "record.read",
+            "parameters": {
+              "desc": true,
+              "match": {
+                "document": "id"
+              },
+              "missing": {
+                "en": "No open hold record was found for this document.",
+                "fa": "رکورد Hold باز برای این مدرک یافت نشد."
+              },
+              "order": "created-at",
+              "recordType": "vdr.hold-cycle",
+              "where": {
+                "release-date": {
+                  "null": true
+                }
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "engRelease",
+              "map": {
+                "releaseBy": "release-by",
+                "releaseReason": "release-reason"
+              },
+              "recordType": "vdr.hold-cycle"
+            },
+            "values": {
+              "id": "step:open.id",
+              "releaseBy": "context:employeeId",
+              "releaseReason": "field:reason"
+            }
+          }
+        ]
       },
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
@@ -545,18 +856,62 @@
       }
     },
     "/a/eng-intel-add-comment": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-intel-add-comment",
       "kind": "action",
       "parameters": {
-        "action": "AddComment",
-        "args": {
-          "commentText": "field:commentText",
-          "documentId": "field:documentId",
-          "raisedByName": "context:userName"
-        },
-        "model": "EngineeringIntelligence"
+        "steps": [
+          {
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "action-status": "OpenComment",
+                "marks-revision-required": false,
+                "raised-by": "$user"
+              },
+              "gate": "engCreate",
+              "map": {
+                "commentText": "comment-text",
+                "documentId": "vdr-item"
+              },
+              "recordType": "vdr.comment",
+              "required": [
+                "comment-text"
+              ]
+            },
+            "values": {
+              "commentText": "field:commentText",
+              "documentId": "field:documentId",
+              "id": "literal:"
+            }
+          },
+          {
+            "as": "doc",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "documents.item"
+            },
+            "values": {
+              "id": "field:documentId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "aiStage",
+              "map": {
+                "stage": "ai-stage"
+              },
+              "recordType": "documents.item"
+            },
+            "values": {
+              "id": "field:documentId",
+              "stage": "literal:CommentOpen"
+            },
+            "when": "steps.doc['ai-stage'] != 'CommentOpen'"
+          }
+        ]
       },
       "redirect": "/p/eng-intel-review?id={documentId}",
       "success": {
@@ -627,17 +982,27 @@
       }
     },
     "/a/eng-intel-comment-action": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-intel-comment-action",
       "kind": "action",
       "parameters": {
-        "action": "SetCommentAction",
-        "args": {
-          "actionStatus": "field:actionStatus",
-          "commentId": "field:commentId"
-        },
-        "model": "EngineeringIntelligence"
+        "steps": [
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "engCreate",
+              "map": {
+                "actionStatus": "action-status"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "actionStatus": "field:actionStatus",
+              "id": "field:commentId"
+            }
+          }
+        ]
       },
       "redirect": "/p/eng-intel-review?id={documentId}",
       "success": {
@@ -646,17 +1011,52 @@
       }
     },
     "/a/eng-intel-comment-response": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "eng-intel-comment-response",
       "kind": "action",
       "parameters": {
-        "action": "RecordCommentResponse",
-        "args": {
-          "commentId": "field:commentId",
-          "responseText": "field:responseText"
-        },
-        "model": "EngineeringIntelligence"
+        "steps": [
+          {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "id": "field:commentId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "engCreate",
+              "map": {
+                "responseText": "response-text"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "id": "field:commentId",
+              "responseText": "field:responseText"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "engCreate",
+              "map": {
+                "actionStatus": "action-status"
+              },
+              "recordType": "vdr.comment"
+            },
+            "values": {
+              "actionStatus": "literal:Verified",
+              "id": "field:commentId"
+            },
+            "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'ResponsePending'"
+          }
+        ]
       },
       "redirect": "/p/eng-intel-review?id={documentId}",
       "success": {
@@ -822,13 +1222,154 @@
       "key": "eng-doc-comments",
       "kind": "data-source",
       "parameters": {
-        "action": "Comments",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "comment": "comment-text",
+          "marksRevision": "marks-revision-required",
+          "no": "comment-no",
+          "raised": "created-at",
+          "raisedBy": "raised-by",
+          "requiredAction": "required-action",
+          "response": "response-text"
         },
-        "model": "EngDocDetail"
+        "computed": [
+          {
+            "expression": "row['comment-category']",
+            "name": "category",
+            "texts": {
+              "Calculation": {
+                "en": "Calculation",
+                "fa": "محاسبات"
+              },
+              "Clarification": {
+                "en": "Clarification",
+                "fa": "شفاف‌سازی"
+              },
+              "Constructability": {
+                "en": "Constructability",
+                "fa": "قابلیت اجرا"
+              },
+              "Documentation": {
+                "en": "Documentation",
+                "fa": "مستندسازی"
+              },
+              "Safety": {
+                "en": "Safety",
+                "fa": "ایمنی"
+              },
+              "Specification": {
+                "en": "Specification",
+                "fa": "مشخصات"
+              },
+              "Technical": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "Typographical": {
+                "en": "Typographical",
+                "fa": "تایپی"
+              }
+            }
+          },
+          {
+            "expression": "row['comment-severity']",
+            "name": "severity",
+            "texts": {
+              "Critical": {
+                "en": "Critical",
+                "fa": "بحرانی"
+              },
+              "High": {
+                "en": "High",
+                "fa": "زیاد"
+              },
+              "Low": {
+                "en": "Low",
+                "fa": "کم"
+              },
+              "Medium": {
+                "en": "Medium",
+                "fa": "متوسط"
+              }
+            }
+          },
+          {
+            "expression": "row['action-status']",
+            "name": "status",
+            "texts": {
+              "Closed": {
+                "en": "Closed",
+                "fa": "بسته‌شده"
+              },
+              "NoActionRequired": {
+                "en": "No action required",
+                "fa": "نیازی به اقدام نیست"
+              },
+              "OpenComment": {
+                "en": "Open",
+                "fa": "باز"
+              },
+              "VendorResponsePending": {
+                "en": "Vendor response pending",
+                "fa": "در انتظار پاسخ فروشنده"
+              },
+              "Verified": {
+                "en": "Verified",
+                "fa": "تاییدشده"
+              }
+            }
+          },
+          {
+            "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))",
+            "name": "location"
+          },
+          {
+            "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null",
+            "name": "canReply"
+          },
+          {
+            "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment",
+            "name": "attachmentUrl"
+          },
+          {
+            "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']",
+            "name": "replyAttachmentUrl"
+          }
+        ],
+        "fields": [
+          "comment-no",
+          "submission",
+          "comment-category",
+          "comment-severity",
+          "sheet",
+          "zone",
+          "comment-text",
+          "required-action",
+          "raised-by",
+          "created-at",
+          "action-status",
+          "response-text",
+          "attachment",
+          "reply-attachment",
+          "marks-revision-required"
+        ],
+        "limit": 5000,
+        "lookups": [
+          {
+            "field": "submission",
+            "label": "revision-no",
+            "name": "revision"
+          }
+        ],
+        "recordType": "vdr.comment",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "vdr-item": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -964,13 +1505,48 @@
       "key": "eng-doc-holds",
       "kind": "data-source",
       "parameters": {
-        "action": "Holds",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "held": "created-at",
+          "releaseReason": "release-reason",
+          "released": "release-date"
         },
-        "model": "EngDocDetail"
+        "fields": [
+          "reason",
+          "created-at",
+          "hold-by",
+          "responsible-discipline",
+          "release-date",
+          "release-by",
+          "release-reason"
+        ],
+        "limit": 5000,
+        "lookups": [
+          {
+            "field": "hold-by",
+            "label": "{FirstName} {LastName}",
+            "name": "by"
+          },
+          {
+            "field": "responsible-discipline",
+            "label": "{Name}",
+            "name": "discipline"
+          },
+          {
+            "field": "release-by",
+            "label": "{FirstName} {LastName}",
+            "name": "releasedBy"
+          }
+        ],
+        "recordType": "vdr.hold-cycle",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "document": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1022,15 +1598,19 @@
       "key": "eng-doc-open-comments-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "OpenComments",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "EngDocDetail",
-        "value": "value"
+        "label": "{comment-no} - {comment-text}",
+        "recordType": "vdr.comment",
+        "value": "id",
+        "where": {
+          "marks-revision-required": true,
+          "triggered-revision": {
+            "null": true
+          },
+          "vdr-item": "param:id"
+        }
       },
-      "provider": "operation-options",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1038,13 +1618,42 @@
       "key": "eng-doc-pins",
       "kind": "data-source",
       "parameters": {
-        "action": "Pins",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "page": "page-number",
+          "x": "pin-x",
+          "y": "pin-y"
         },
-        "model": "EngDocDetail"
+        "computed": [
+          {
+            "expression": "row['comment-no'] + ': ' + row['comment-text']",
+            "name": "note"
+          }
+        ],
+        "fields": [
+          "comment-no",
+          "comment-text",
+          "page-number",
+          "pin-x",
+          "pin-y",
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 5000,
+        "recordType": "vdr.comment",
+        "sort": [
+          "created-at"
+        ],
+        "where": {
+          "page-number": {
+            "null": false
+          },
+          "vdr-item": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -14725,7 +15334,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -14805,7 +15413,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -14885,7 +15492,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -14965,7 +15571,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15045,7 +15650,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15125,7 +15729,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15205,7 +15808,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15285,7 +15887,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15365,7 +15966,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15445,7 +16045,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15525,7 +16124,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15605,7 +16203,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15685,7 +16282,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -15765,8 +16361,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-pin": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-create": true,
         "/a/eng-doc-create-revision": true,
         "/a/eng-doc-delete-attachment": true,
@@ -15780,7 +16374,6 @@
         "/a/eng-doc-upload-attachment": true,
         "/a/eng-intel-add-comment": true,
         "/a/eng-intel-comment-action": true,
-        "/a/eng-intel-comment-response": true,
         "/a/eng-intel-reject-classification": true,
         "/a/eng-intel-reject-tag-link": true,
         "/d/eng-dash-attention": true,
@@ -15790,7 +16383,6 @@
         "/d/eng-dash-revision-pressure": true,
         "/d/eng-dash-summary": true,
         "/d/eng-doc-all-disciplines-opts": true,
-        "/d/eng-doc-comments": true,
         "/d/eng-doc-departments-opts": true,
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
@@ -15800,12 +16392,9 @@
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,
-        "/d/eng-doc-holds": true,
         "/d/eng-doc-idc": true,
         "/d/eng-doc-incoming-letters-opts": true,
         "/d/eng-doc-letters": true,
-        "/d/eng-doc-open-comments-opts": true,
-        "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
@@ -16052,8 +16641,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-pin": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-create": true,
         "/a/eng-doc-create-revision": true,
         "/a/eng-doc-delete-attachment": true,
@@ -16063,14 +16650,12 @@
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
-        "/a/eng-doc-release-hold": true,
         "/a/eng-doc-revise-resubmit": true,
         "/a/eng-doc-submit": true,
         "/a/eng-doc-unfreeze": true,
         "/a/eng-doc-upload-attachment": true,
         "/a/eng-intel-add-comment": true,
         "/a/eng-intel-comment-action": true,
-        "/a/eng-intel-comment-response": true,
         "/a/eng-intel-reject-classification": true,
         "/a/eng-intel-reject-tag-link": true,
         "/d/eng-dash-attention": true,
@@ -16080,7 +16665,6 @@
         "/d/eng-dash-revision-pressure": true,
         "/d/eng-dash-summary": true,
         "/d/eng-doc-all-disciplines-opts": true,
-        "/d/eng-doc-comments": true,
         "/d/eng-doc-departments-opts": true,
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
@@ -16090,12 +16674,9 @@
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,
-        "/d/eng-doc-holds": true,
         "/d/eng-doc-idc": true,
         "/d/eng-doc-incoming-letters-opts": true,
         "/d/eng-doc-letters": true,
-        "/d/eng-doc-open-comments-opts": true,
-        "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
@@ -16343,8 +16924,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-pin": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-create": true,
         "/a/eng-doc-create-revision": true,
         "/a/eng-doc-delete": true,
@@ -16355,7 +16934,6 @@
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
-        "/a/eng-doc-release-hold": true,
         "/a/eng-doc-revise-resubmit": true,
         "/a/eng-doc-submit": true,
         "/a/eng-doc-unfreeze": true,
@@ -16365,7 +16943,6 @@
         "/a/eng-intel-approve-classification": true,
         "/a/eng-intel-approve-tag-link": true,
         "/a/eng-intel-comment-action": true,
-        "/a/eng-intel-comment-response": true,
         "/a/eng-intel-reject-classification": true,
         "/a/eng-intel-reject-tag-link": true,
         "/d/eng-dash-attention": true,
@@ -16375,7 +16952,6 @@
         "/d/eng-dash-revision-pressure": true,
         "/d/eng-dash-summary": true,
         "/d/eng-doc-all-disciplines-opts": true,
-        "/d/eng-doc-comments": true,
         "/d/eng-doc-departments-opts": true,
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
@@ -16385,12 +16961,9 @@
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,
-        "/d/eng-doc-holds": true,
         "/d/eng-doc-idc": true,
         "/d/eng-doc-incoming-letters-opts": true,
         "/d/eng-doc-letters": true,
-        "/d/eng-doc-open-comments-opts": true,
-        "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
@@ -16638,8 +17211,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-pin": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-create": true,
         "/a/eng-doc-create-revision": true,
         "/a/eng-doc-delete-attachment": true,
@@ -16648,7 +17219,6 @@
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
-        "/a/eng-doc-release-hold": true,
         "/a/eng-doc-revise-resubmit": true,
         "/a/eng-doc-submit": true,
         "/a/eng-doc-upload-attachment": true,
@@ -16657,7 +17227,6 @@
         "/a/eng-intel-approve-classification": true,
         "/a/eng-intel-approve-tag-link": true,
         "/a/eng-intel-comment-action": true,
-        "/a/eng-intel-comment-response": true,
         "/a/eng-intel-reject-classification": true,
         "/a/eng-intel-reject-tag-link": true,
         "/d/eng-dash-attention": true,
@@ -16667,7 +17236,6 @@
         "/d/eng-dash-revision-pressure": true,
         "/d/eng-dash-summary": true,
         "/d/eng-doc-all-disciplines-opts": true,
-        "/d/eng-doc-comments": true,
         "/d/eng-doc-departments-opts": true,
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
@@ -16677,12 +17245,9 @@
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,
-        "/d/eng-doc-holds": true,
         "/d/eng-doc-idc": true,
         "/d/eng-doc-incoming-letters-opts": true,
         "/d/eng-doc-letters": true,
-        "/d/eng-doc-open-comments-opts": true,
-        "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
@@ -16928,7 +17493,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17008,7 +17572,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17088,7 +17651,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17168,7 +17730,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17248,7 +17809,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17328,7 +17888,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17408,7 +17967,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17488,7 +18046,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17568,7 +18125,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17648,7 +18204,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17728,7 +18283,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17808,7 +18362,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17888,7 +18441,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -17968,7 +18520,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18048,7 +18599,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18128,7 +18678,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18208,7 +18757,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18288,7 +18836,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18368,7 +18915,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18448,7 +18994,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18528,7 +19073,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18608,7 +19152,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18688,7 +19231,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18768,7 +19310,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18848,7 +19389,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -18928,7 +19468,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19008,7 +19547,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19088,7 +19626,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19168,7 +19705,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19248,7 +19784,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19328,7 +19863,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19408,7 +19942,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19488,7 +20021,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19568,7 +20100,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19648,7 +20179,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19728,7 +20258,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19808,7 +20337,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19888,7 +20416,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -19968,7 +20495,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20048,7 +20574,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20128,7 +20653,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20208,7 +20732,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20288,7 +20811,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20368,7 +20890,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20448,7 +20969,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20528,7 +21048,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20608,7 +21127,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20688,7 +21206,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20768,7 +21285,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20848,7 +21364,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -20928,7 +21443,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21008,7 +21522,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21088,7 +21601,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21168,7 +21680,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21248,7 +21759,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21328,7 +21838,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21408,7 +21917,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21488,7 +21996,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21568,7 +22075,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21648,7 +22154,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21728,7 +22233,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -21808,7 +22312,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -22183,7 +22686,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -22196,7 +22698,6 @@
         "/d/eng-dash-revision-pressure": true,
         "/d/eng-dash-summary": true,
         "/d/eng-doc-all-disciplines-opts": true,
-        "/d/eng-doc-comments": true,
         "/d/eng-doc-departments-opts": true,
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
@@ -22205,12 +22706,9 @@
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,
-        "/d/eng-doc-holds": true,
         "/d/eng-doc-idc": true,
         "/d/eng-doc-incoming-letters-opts": true,
         "/d/eng-doc-letters": true,
-        "/d/eng-doc-open-comments-opts": true,
-        "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
@@ -22456,7 +22954,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
@@ -22536,7 +23033,6 @@
         "/a/eng-doc-client-response": true,
         "/a/eng-doc-comment-action": true,
         "/a/eng-doc-comment-add": true,
-        "/a/eng-doc-comment-reply": true,
         "/a/eng-doc-idc-respond": true,
         "/a/eng-doc-issue": true,
         "/a/eng-doc-reject": true,
