@@ -517,10 +517,6 @@ internal static class EntityCatalogDefaults
         .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View").Create("Contracts.Edit")
             .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate")
             .Writable("ContractId", "ProjectId", "DocumentKind", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status"))
-        // SCRUM-1250 (ERP round 1): the inspection and test plans of a contract, shown on the contract page to a reader of contracts (the three fields the page lists)
-        .Add<InspectionTestPlan>("InspectionTestPlanId", e => e.Read("Inspection.View")
-            .Readable("ITPNumber", "ContractId", "Status", "IsActive")
-            .ReadFields("Contracts.View", "ITPNumber", "ContractId", "Status"))
         // Robust DEC B10 PUR (SCRUM-1056): tenders, their invited vendors, bids and bid evaluations, read only with Tender.View, the permission the TenderPage and TenderDetails
         // reads checked; the fields those screens and the procurement reports (B3) read. Requirements texts, submission references and the awarding employee stay unreadable.
         // Award, invitations, clarifications and negotiation stay on the operations (E7)

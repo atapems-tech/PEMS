@@ -643,10 +643,10 @@
                     "fa": "ITPهای مرتبط"
                   },
                   "url": "/d/contract-itps?f.id={{params.id|url}}",
-                  "idField": "inspectionTestPlanId",
+                  "idField": "id",
                   "columns": [
                     {
-                      "key": "iTPNumber",
+                      "key": "itpNumber",
                       "header": {
                         "en": "ITP",
                         "fa": "ITP"
@@ -912,18 +912,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
-            "entity": "InspectionTestPlan",
+            "recordType": "quality.itp",
             "fields": [
-              "ITPNumber",
-              "ContractId",
-              "Status"
+              "itp-number",
+              "status"
             ],
-            "search": [],
             "where": {
-              "ContractId": "param:id"
+              "contract": "param:id"
+            },
+            "as": {
+              "itpNumber": "itp-number"
             }
           }
         }
