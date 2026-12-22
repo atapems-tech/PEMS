@@ -116,7 +116,7 @@ When a wave finishes, audit Jira once, before the report:
 
 ### 9a. Every job starts in Jira and ends in Jira (2026-12-23, owner)
 
-Chapter 00 already says it ("Never skip a status change", "no code without an issue"); waves 2 and 3 skipped it because they ran under the umbrella issue and the builder briefs never named Jira. From now on:
+This is not a new rule. Chapter 00 (sections 0 and 1) and AGENTS.md already say it: no code before the issue is In Progress, every issue of a block ends In Review with `qa-pending`. It was followed until 2026-12-15 (each stream had its own issue, SCRUM-1318 to SCRUM-1341). It stopped on 2026-12-16: the owner said "finish the open jobs, start no new issue" for that replanning moment, and the agent kept it as a standing rule, so about 125 commits in seven days (the MOC pilot, waves 2 and 3) went under the umbrella key SCRUM-1250 with no issue of their own, no start step and no In Review step; the builder briefs never named Jira. "No new issue" ends with the block it was said for. For the redesign waves:
 
 1. **Before the first builder starts:** the wave (or round) has its own issue in the open sprint, made with the chapter 00 checklist (Step 0 line, `[#n]` title, labels, Why / What to do / Done when / Depends on), assigned and **In Progress**. One issue per train; its description lists the jobs. A start comment names the jobs, the base commit and the branches.
 2. **Every brief carries the issue key.** Commits and the pull request use that key (not only the umbrella key).
