@@ -57,7 +57,6 @@ public class PemsWorkflowContractTests : IDisposable
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
-        await ShippedFlows.ShipAsync(sp, ShippedFlows.NcrApproval);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.IrnDisposition);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.MaintenanceStrategy);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.Contract);
@@ -155,7 +154,6 @@ public class PemsWorkflowContractTests : IDisposable
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
-        Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
         await Task.CompletedTask;
     }
 
@@ -242,14 +240,14 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task Edits_outside_the_contract_validate_publish_and_leave_running_instances_on_their_version()
     {
-        var c = Contract("NCR", "CriticalApproval");
+        var c = Contract("Permit", "PermitApproval");
         var v1 = await LegacyChoiceAsync(c);
         var runtime = new WorkflowRuntimeService(_ctx, new WorkflowBindingService(_ctx));
         var running = await runtime.StartInstanceAsync(c.Module, c.EntityType, 501, c.Category, null, null);
 
-        // a typical BPMS edit: labels, SLA, participants and an extra review stage before the QA approval
-        var v2 = await CloneAsync("NCR", "CriticalApproval");
-        var qa = Edit(await StageAsync(v2, "QAApproval"));
+        // a typical BPMS edit: labels, SLA, participants and an extra review stage before the HSE review
+        var v2 = await CloneAsync("Permit", "PermitApproval");
+        var qa = Edit(await StageAsync(v2, "HSEReview"));
         qa.NameFa = "تأیید تضمین کیفیت";
         qa.TimeoutHours = 48;
         Assert.True((await _admin.UpdateStageAsync(_actor, v2, null, qa)).Success);
