@@ -53,7 +53,7 @@ public static class DefinitionSections
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
-        [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index", "defaults", "seed", "pages", "forms", "sources", "actions"],
+        [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index", "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
         [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
         [Screen] = ["screen", "pages", "forms", "sources", "actions"],
         [Module] = ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
@@ -76,7 +76,8 @@ public static class DefinitionSections
                 ("everyone", "access", "everyone"), ("derivedOff", "access", "derivedOff"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // SCRUM-1250 (wave 2, P19): the named row gates
                 ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
-                ("attachments", "storage", "attachments")),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
+                ("attachments", "storage", "attachments"),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
+                ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
             ["screen"] = null,
@@ -93,7 +94,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions", "link", "palette" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 
@@ -130,6 +131,7 @@ public static class DefinitionSections
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (kind == Module && MenuSection.Read(key, payload, problems) is { } menu) found.Add(menu);
+        if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
@@ -378,6 +380,7 @@ public static class DefinitionSections
         foreach (var (name, value) in payload)
         {
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
+            if (kind == Model && name == ModelImportSection.Name) continue;   // SCRUM-1250 (E1): read whole by ModelImportSection
             var at = "/" + Escape(name);
             if (kind == Module && name == MenuSection.Name)
             {

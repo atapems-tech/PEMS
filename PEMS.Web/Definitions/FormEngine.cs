@@ -307,11 +307,11 @@ public static class FormEngine
             foreach (var (k, t) in new (string, TranslatableText?)[] { ("required", f.Messages?.Required), ("maxLength", f.Messages?.MaxLength), ("minLength", f.Messages?.MinLength), ("pattern", f.Messages?.Pattern), ("min", f.Messages?.Min), ("max", f.Messages?.Max), ("invalid", f.Messages?.Invalid), ("notAllowed", f.Messages?.NotAllowed) })
                 Text(t, $"{at}/messages/{k}");
             foreach (var (o, j) in (f.Options ?? []).Select((o, j) => (o, j))) Text(o.Label, $"{at}/options/{j}/label");
-            if (f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect && (f.Options is null || f.Options.Count == 0) && string.IsNullOrEmpty(f.OptionsFrom) && string.IsNullOrEmpty(f.SearchSource))
-                errors.Add(new(at + "/options", "required", "Def_Err_Required", "A Select or Radio field needs options, optionsFrom or searchSource."));
+            if (f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect && (f.Options is null || f.Options.Count == 0) && string.IsNullOrEmpty(f.OptionsFrom) && f.OptionsSource is null && string.IsNullOrEmpty(f.SearchSource))
+                errors.Add(new(at + "/options", "required", "Def_Err_Required", "A Select or Radio field needs options, optionsFrom, optionsSource or searchSource."));
             if (f.OptionsArgs is { Count: > 0 } optionsArgs)
             {
-                if (string.IsNullOrEmpty(f.OptionsFrom)) errors.Add(new(at + "/optionsArgs", "overlap", "Def_Err_Overlap", "optionsArgs needs optionsFrom."));
+                if (string.IsNullOrEmpty(f.OptionsFrom) && f.OptionsSource is null) errors.Add(new(at + "/optionsArgs", "overlap", "Def_Err_Overlap", "optionsArgs needs optionsFrom or optionsSource."));
                 foreach (var (argument, requestName) in optionsArgs)
                     if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.Add(new($"{at}/optionsArgs/{argument}", "pattern", "Def_Err_Pattern", "An argument and a request value are names of letters and digits."));
             }
@@ -330,6 +330,13 @@ public static class FormEngine
             if (!string.IsNullOrEmpty(f.UploadUrl) && (f.Kind != FieldKind.RichText || !Regex.IsMatch(f.UploadUrl, "^/a/[a-z0-9][a-z0-9._-]{0,80}$")))
                 errors.Add(new(at + "/uploadUrl", "pattern", "Def_Err_Pattern", "uploadUrl belongs to a richText field and is the address of an action: /a/{key}."));
             if (!string.IsNullOrEmpty(f.OptionsFrom) && f.Options is { Count: > 0 }) errors.Add(new(at + "/optionsFrom", "overlap", "Def_Err_Overlap", "A field takes its options from one place: options or optionsFrom, not both."));
+            if (f.OptionsSource is not null)
+            {
+                if (f.Kind is not (FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect) || !string.IsNullOrEmpty(f.OptionsFrom) || f.Options is { Count: > 0 } || !string.IsNullOrEmpty(f.SearchSource))
+                    errors.Add(new(at + "/optionsSource", "overlap", "Def_Err_Overlap", "optionsSource belongs to a select, radio or multiSelect field and replaces options and optionsFrom."));
+                else if (f.OptionsSource["kind"]?.ToString() is not ("provider" or "static"))
+                    errors.Add(new(at + "/optionsSource/kind", "pattern", "Def_Err_Pattern", "optionsSource is the payload of a data source: kind provider or static."));
+            }
             if (f.MergeFields is { Count: > 0 })
             {
                 if (f.Kind != FieldKind.RichText) errors.Add(new(at + "/mergeFields", "field-not-allowed", "Def_Err_Type", "mergeFields belong to a richText field."));

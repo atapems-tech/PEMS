@@ -204,9 +204,9 @@ public sealed class Wave2gGenericPartsTests
     // ---- the palette action
 
     [Fact]
-    public void The_new_vdr_palette_action_is_module_data_with_the_permission_of_its_page()
+    public void The_new_vdr_palette_action_is_model_data_with_the_permission_of_its_page()
     {
-        var action = ShippedDefinitions.Payload("module", "vdr")["settings"]!["paletteActions"]![0]!;
+        var action = ShippedDefinitions.Payload("model", "vdr.item")["palette"]![0]!;   // SCRUM-1250 (wave 3, E6): the palette of a model, no longer the module's settings
         Assert.Equal("VDR.Create", (string?)action["permission"]);
         Assert.Equal("/VDR/Create", (string?)action["url"]);
         Assert.DoesNotContain("NewVdr", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Navigation", "CommandPaletteActions.cs")), StringComparison.Ordinal);

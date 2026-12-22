@@ -25,7 +25,7 @@ public static class ScreenFields
     /// <summary>The properties that belong to the model; a screen that sets one on itself, a section, a tab or a field is refused.</summary>
     public static readonly IReadOnlyList<string> ModelOwned =
     [
-        "type", "label", "shortTitle", "help", "helpText", "required", "requiredWhen", "rule", "rules", "validation", "pattern", "default", "choices", "options", "optionsFrom", "lookup", "target",
+        "type", "label", "shortTitle", "help", "helpText", "required", "requiredWhen", "rule", "rules", "validation", "pattern", "default", "choices", "options", "optionsFrom", "optionsSource", "lookup", "target",
         "maxLength", "precision", "scale", "min", "max", "formula", "read", "write",
     ];
 
@@ -108,7 +108,7 @@ public static class ScreenFields
         if (choices.Count == 0) return errors;
         void Check(JsonObject field, string name, string at)
         {
-            foreach (var own in new[] { "options", "optionsFrom" })
+            foreach (var own in new[] { "options", "optionsFrom", "optionsSource" })
                 if (field.ContainsKey(own))
                     errors.Add(new($"{at}/{own}", "model-owned", "Def_Err_Overlap",
                         $"The choices of '{name}' belong to the model: the form lists the model's choices; change them in the model and every form follows."));

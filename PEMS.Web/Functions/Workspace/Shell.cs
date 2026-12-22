@@ -27,8 +27,8 @@ public sealed class ShellFunctions(INotificationService notifications, ICurrentU
     [PEMS.Application.Common.PemsOperation("Shell", "OpenDocument")]
     public async Task<ShellRedirect> OpenDocumentAsync(int id)
     {
-        // SCRUM-1250 (wave 2g): the page of each document type is the documentTargets of the module settings
-        var targets = definitions is null ? null : await PEMS.Application.Definitions.ModuleSettings.NodesAsync(definitions, PEMS.Application.Definitions.ModuleSettings.DocumentTargets);
+        // SCRUM-1250 (wave 2g, wave 3): the page of each document type is the link section of the model that holds it, else the documentTargets of the module settings
+        var targets = definitions is null ? null : await PEMS.Web.Definitions.ModelLinks.TargetsAsync(definitions);
         var target = PEMS.Web.Helpers.DocumentLinks.Target(await context.Documents.AsNoTracking().FirstOrDefaultAsync(d => d.DocumentId == id), targets);
         return target is not null ? new(true, null, target) : new(false, "Not found.", "");
     }

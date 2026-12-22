@@ -183,6 +183,16 @@ public sealed class FormEngineTests
     }
 
     [Fact]
+    public void An_options_source_written_in_the_field_replaces_options_and_options_from()
+    {
+        var inline = System.Text.Json.Nodes.JsonNode.Parse("""{"kind":"provider","provider":"record-options","parameters":{"recordType":"x"}}""")!.AsObject();
+        Assert.DoesNotContain(Codes(Form(F("s", FieldKind.Select) with { OptionsSource = inline })), c => c.Contains("options"));
+        Assert.Contains("overlap@/fields/0/optionsSource", Codes(Form(F("s", FieldKind.Select) with { OptionsSource = inline, OptionsFrom = "x" })));
+        Assert.Contains("overlap@/fields/0/optionsSource", Codes(Form(F("s", FieldKind.Text) with { OptionsSource = inline })));
+        Assert.Contains("pattern@/fields/0/optionsSource/kind", Codes(Form(F("s", FieldKind.Select) with { OptionsSource = System.Text.Json.Nodes.JsonNode.Parse("""{"kind":"grid"}""")!.AsObject() })));
+    }
+
+    [Fact]
     public void A_remote_search_source_supports_single_and_multiple_selects_only()
     {
         Assert.Empty(Codes(Form(F("one", FieldKind.Select) with { SearchSource = "Employee" })));

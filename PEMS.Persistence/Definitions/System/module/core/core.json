@@ -4572,12 +4572,6 @@
         }
       },
       "documentTargets": {
-        "EngineeringDocument": {
-          "address": "/EngineeringDocuments/Details/{id}"
-        },
-        "kind:Vendor": {
-          "address": "/VDR/Details/{id}"
-        },
         "ContractDocument": {
           "address": "/Contract/Details/{id}",
           "id": "ContractId"

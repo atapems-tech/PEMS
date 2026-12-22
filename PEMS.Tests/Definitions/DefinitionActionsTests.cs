@@ -163,6 +163,23 @@ public sealed class DefinitionActionsTests
     }
 
     [Fact]
+    public async Task A_field_takes_its_options_from_a_source_written_in_the_field_with_the_rights_and_request_of_the_user()
+    {
+        // SCRUM-1250 (model basis, E3): optionsSource is the payload of a data source inside the field; no data-source definition is read
+        var provider = new Provider("deps", "7", "8");
+        var hydrator = new FormOptionsHydrator(new Store(), new Access((p, _) => p is null), [provider]);
+        var form = new ResolvedDefinition(Def("form", "f", "{}"), System.Text.Json.Nodes.JsonNode.Parse(
+            """{"fields":[{"name":"own","optionsSource":{"kind":"provider","provider":"deps","parameters":{"active":"true"}}},{"name":"locked","optionsSource":{"kind":"static","permission":"Hr.View","items":[{"value":"a","label":{"fa":"الف","en":"A"}}]}}]}""")!);
+        await hydrator.HydrateAsync(form, Req("Admin"));
+        var options = (IReadOnlyDictionary<string, IReadOnlyList<FieldOption>>)form.Hydrated[FormOptionsHydrator.OptionsKey]!;
+        Assert.Equal(["7", "8"], options["own"].Select(o => o.Value));
+        Assert.Equal("true", provider.Last!.Parameters["active"]);
+        Assert.Empty(options["locked"]);   // the permission written in the inline source is asked too
+        Assert.Single((List<string>)form.Hydrated[FormOptionsHydrator.ProblemsKey]!);
+        Assert.Equal("inline:f:own", FormOptionsHydrator.InlineKey("f", "own"));
+    }
+
+    [Fact]
     public async Task Only_forms_are_hydrated()
     {
         var hydrator = new FormOptionsHydrator(new Store(), new Access((_, _) => true), []);
