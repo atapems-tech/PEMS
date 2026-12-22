@@ -104,7 +104,7 @@ public static class RecordWrites
                 Insert => await InsertAsync(db, type, row, userName, ct, tokens),
                 History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
-                Index => await IndexedAsync(services, type, row),
+                Index => Indexed(services, db, type, row),
                 _ => throw new InvalidOperationException(step),
             };
             if (refused is not null) return refused;
@@ -113,9 +113,9 @@ public static class RecordWrites
     }
 
     /// <summary>SCRUM-1250 (wave 2f): the <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
-    private static async Task<ActionOutcome?> IndexedAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> row)
+    private static ActionOutcome? Indexed(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
     {
-        await RecordIndex.ApplyAsync(services, type, row);
+        RecordIndex.Apply(services, db, type, row);   // queued, never awaited: a background service makes the entry after the commit
         return null;
     }
 
@@ -176,7 +176,7 @@ public static class RecordWrites
                     refused = await RollupsAsync(services, db, type, [current, merged], userName, ct);   // SCRUM-35: the parent before and after
                     break;
                 case Index:
-                    refused = await IndexedAsync(services, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id });
+                    refused = Indexed(services, db, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id });
                     break;
                 default:
                     throw new InvalidOperationException(step);
@@ -481,7 +481,8 @@ public static class RecordWrites
             var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now) : RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now, tokens);   // SCRUM-1302 (A9)
             parameters.Add(prefix);
             columns.Add(RecordSql.Column(type, numbered.Name));
-            values.Add(RecordNumbering.NextSql(type, numbered, "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture), prefix.Length));
+            var prefixParam = "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
+            values.Add(RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, RecordNumbering.ScopeWhere(type, numbered, row, parameters)));   // SCRUM-1250: numberingScope, the sequence per document
             output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";

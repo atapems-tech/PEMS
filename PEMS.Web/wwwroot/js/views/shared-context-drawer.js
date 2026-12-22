@@ -23,13 +23,13 @@
                         body.replaceChildren(empty);
                         return;
                     }
-                    // the title, summary and content come from the context endpoint as finished HTML: parsed inertly, never concatenated
+                    // the title and summary are plain text (the definition's fields): set as text, never parsed. Only the content is a finished, sanitized HTML fragment: parsed inertly, never concatenated
                     var article = PemsTemplate.fragment('context-article');
                     var root = article;
-                    PemsTemplate.html(root.querySelector('[data-slot="title"]'), data.title);
-                    PemsTemplate.html(root.querySelector('[data-slot="summary"]'), data.summary);
                     PemsTemplate.html(root.querySelector('[data-slot="content"]'), data.content);
                     PemsTemplate.fill(root, {
+                        title: data.title,
+                        summary: data.summary,
                         diagram: data.hasVisual ? { attrs: { href: data.articleUrl } } : null,
                         diagramText: drawer.dataset.textDiagram,
                         open: { attrs: { href: data.articleUrl } },
@@ -44,7 +44,7 @@
                         var host = root.querySelector('[data-slot="related"]');
                         relatedList.forEach(function (r) {
                             var link = PemsTemplate.clone('context-related-link');
-                            PemsTemplate.html(link, r.title);
+                            link.textContent = r.title;
                             link.setAttribute('href', drawer.dataset.articleUrl.replace('{code}', encodeURIComponent(r.code)));
                             host.appendChild(link);
                         });

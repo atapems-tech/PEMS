@@ -85,7 +85,10 @@
           "en": "No"
         },
         "maxLength": 30,
-        "numbering": "C-{seq:3}"
+        "numbering": "C-{seq:3}",
+        "numberingScope": [
+          "vdr-item"
+        ]
       },
       {
         "slug": "sheet",

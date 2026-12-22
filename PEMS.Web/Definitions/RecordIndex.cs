@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 // After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and joined by one space, are given to
 // the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record with no text keeps its old entry. "plain" names the fields whose HTML
 // is reduced to its text first (a rich-text body): every tag becomes one space. Best effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is
-// down or any failure of the entry never refuses or undoes the write of the record.
+// down or any failure of the entry never refuses or undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
 
 /// <summary>The index input of a model: the entry type, the fields whose texts make the entry and which of them hold HTML.</summary>
 public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain);
@@ -56,18 +56,93 @@ public static class RecordIndex
             return spec.Plain.Contains(n) && !string.IsNullOrWhiteSpace(value) ? Tag.Replace(value, " ") : value;
         }).Where(s => !string.IsNullOrWhiteSpace(s)));
 
-    /// <summary>Keeps the record in the knowledge base (best effort, see above). Nothing happens for a type without the input, a record without an id or a text, or a host without a knowledge base.</summary>
-    public static async Task ApplyAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> row)
+    /// <summary>
+    /// The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is written, so the write pipeline never waits on the
+    /// embedding service (SCRUM-1250, review finding 7).
+    /// </summary>
+    public static RecordIndexEntry? Plan(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
-        if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id) return;
+        if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id) return null;
+        var content = Content(spec, row);
+        return content.Length > 0 ? new RecordIndexEntry(spec.Type, id, content) : null;
+    }
+
+    /// <summary>
+    /// The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own scope and context. In an open transaction the entry
+    /// is held (<see cref="RecordIndexPending"/>) and goes to the queue only when <see cref="RecordTransaction"/> commits it, so a rolled-back write leaves no entry. Never waits, never refuses.
+    /// </summary>
+    public static void Apply(IServiceProvider services, PEMS.Persistence.Context.PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
+    {
+        if (Plan(type, row) is not { } entry || services.GetService<RecordIndexQueue>() is not { } queue) return;
+        if (db.Database.CurrentTransaction is null) queue.Publish(entry);
+        else RecordIndexPending.Hold(db, queue, entry);
+    }
+}
+
+/// <summary>One knowledge-base entry to make: the type and id of the record and the text of its entry.</summary>
+public sealed record RecordIndexEntry(string Type, int Id, string Content);
+
+/// <summary>
+/// The hand-over from the write pipeline to the background indexer (SCRUM-1250): a bounded queue shared by the whole host. When it is full the oldest waiting entry is dropped (a bulk import never
+/// slows or blocks the write; the entry of a record is made again by its next write).
+/// </summary>
+public sealed class RecordIndexQueue
+{
+    private readonly System.Threading.Channels.Channel<RecordIndexEntry> _channel =
+        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000) { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
+
+    public bool Publish(RecordIndexEntry entry) => _channel.Writer.TryWrite(entry);
+
+    public IAsyncEnumerable<RecordIndexEntry> ReadAllAsync(CancellationToken ct) => _channel.Reader.ReadAllAsync(ct);
+}
+
+/// <summary>The entries of the writes of one context that wait for their transaction to commit; <see cref="RecordTransaction"/> releases them after the commit and drops them on a rollback.</summary>
+internal static class RecordIndexPending
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMS.Persistence.Context.PEMSDbContext, List<(RecordIndexQueue Queue, RecordIndexEntry Entry)>> Held = new();
+
+    public static void Hold(PEMS.Persistence.Context.PEMSDbContext db, RecordIndexQueue queue, RecordIndexEntry entry)
+    {
+        var list = Held.GetOrCreateValue(db);
+        lock (list) list.Add((queue, entry));
+    }
+
+    public static void Release(PEMS.Persistence.Context.PEMSDbContext db)
+    {
+        if (!Held.TryGetValue(db, out var list)) return;
+        lock (list) { foreach (var (queue, entry) in list) queue.Publish(entry); list.Clear(); }
+    }
+
+    public static void Discard(PEMS.Persistence.Context.PEMSDbContext db)
+    {
+        if (!Held.TryGetValue(db, out var list)) return;
+        lock (list) list.Clear();
+    }
+}
+
+/// <summary>Makes the knowledge-base entries of <see cref="RecordIndexQueue"/> in a scope of its own, best effort: a knowledge base that is not set up or an embedding service that is down only skips the entry.</summary>
+public sealed class RecordIndexBackgroundService(IServiceScopeFactory scopes, RecordIndexQueue queue, ILogger<RecordIndexBackgroundService> log) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
         try
         {
-            var content = Content(spec, row);
-            if (content.Length > 0 && services.GetService<IKnowledgeBaseService>() is { } knowledge) await knowledge.IndexAsync(spec.Type, id, content);
+            await foreach (var entry in queue.ReadAllAsync(stoppingToken))
+            {
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    if (scope.ServiceProvider.GetService<IKnowledgeBaseService>() is { } knowledge) await knowledge.IndexAsync(entry.Type, entry.Id, entry.Content);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    log.LogDebug(ex, "The knowledge-base entry of {Type} {Id} was not made.", entry.Type, entry.Id);   // the entry is a convenience for the search, never the record
+                }
+            }
         }
-        catch
+        catch (OperationCanceledException)
         {
-            // the entry is a convenience for the search: a failure never stops the write of the record
+            // the host is stopping
         }
     }
 }

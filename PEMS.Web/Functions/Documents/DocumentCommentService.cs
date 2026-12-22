@@ -94,11 +94,10 @@ public class DocumentCommentService : IDocumentCommentService
         int? attachmentId = null, int? pageNumber = null, double? pinX = null, double? pinY = null,
         bool marksRevisionRequired = false)
     {
-        // طبق استاندارد: شماره‌ی یکتای ترتیبی به‌ازای هر مدرک (C-001, C-002, ...) - نه یک شماره‌ی سراسری (the model's own numbering counts the whole table, so the number is given)
-        var existingCount = await _rows.CountAsync(Model, new JsonObject { ["vdr-item"] = documentId });
+        // the number C-001, C-002, ... per document is the model's own (the field numbering with numberingScope vdr-item), given inside the insert
         var created = await _creator.CreateAsync(Model, new Dictionary<string, object?>
         {
-            ["vdr-item"] = documentId, ["comment-no"] = $"C-{(existingCount + 1):000}", ["submission"] = vdrSubmissionId, ["sheet"] = sheet, ["zone"] = zone, ["reference"] = reference, ["comment-category"] = category, ["comment-severity"] = severity,
+            ["vdr-item"] = documentId, ["submission"] = vdrSubmissionId, ["sheet"] = sheet, ["zone"] = zone, ["reference"] = reference, ["comment-category"] = category, ["comment-severity"] = severity,
             ["required-action"] = requiredAction, ["due-date"] = dueDate, ["comment-text"] = commentText, ["raised-by"] = raisedByName, ["action-status"] = "OpenComment", ["attachment"] = attachmentId,
             ["page-number"] = pageNumber, ["pin-x"] = pinX, ["pin-y"] = pinY, ["marks-revision-required"] = marksRevisionRequired,
         });
