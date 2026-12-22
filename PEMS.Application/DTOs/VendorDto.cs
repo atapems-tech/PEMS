@@ -14,6 +14,4 @@ public class VendorDto
     public DateTime? RiskAssessedDate { get; set; }
     public bool IsActive { get; set; }
     public int ContractsCount { get; set; }
-    public int VDRItemsCount { get; set; }
-    public int OverdueVDRItemsCount { get; set; }
 }

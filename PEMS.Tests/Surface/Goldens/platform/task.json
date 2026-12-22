@@ -62,6 +62,7 @@
           }
         ]
       },
+      "redirect": "/Meeting/Details/{relatedId}",
       "success": {
         "en": "The action item was added.",
         "fa": "اقدام افزوده شد."
@@ -2166,6 +2167,36 @@
           }
         }
       },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/task-overdue-count": {
+      "key": "task-overdue-count",
+      "kind": "data-source",
+      "parameters": {
+        "allRows": true,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "tasks.item",
+        "where": {
+          "assigned-to": "param:employee",
+          "due-date": {
+            "lt": "$now"
+          },
+          "status": {
+            "notIn": [
+              "completed",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "permission": "Task.View",
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
@@ -8415,6 +8446,7 @@
       "task-manager-head",
       "task-manager-spaces",
       "task-open-count",
+      "task-overdue-count",
       "task-related-items",
       "task-sprint-head",
       "task-subtasks"
@@ -8433,6 +8465,9 @@
       "task-details",
       "task-followup",
       "task-manager"
+    ],
+    "permission-set": [
+      "task-defaults"
     ]
   },
   "facts": {
@@ -8551,6 +8586,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -8864,6 +8900,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -9076,6 +9113,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -9288,6 +9326,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -9503,6 +9542,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -10065,6 +10105,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -10445,6 +10486,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -10985,6 +11027,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,
@@ -11200,6 +11243,7 @@
         "/d/task-manager-head": true,
         "/d/task-manager-spaces": true,
         "/d/task-open-count": true,
+        "/d/task-overdue-count": true,
         "/d/task-related-items": true,
         "/d/task-sprint-head": true,
         "/d/task-subtasks": true,

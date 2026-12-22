@@ -219,7 +219,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
 {
     public const string HandlerKey = "record.import.template";
     public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template", "fileName" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template", "fileName", "get" };
     private static readonly Regex FileName = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
 
     public string Key => HandlerKey;
@@ -235,6 +235,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
         foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of {HandlerKey}."));
         if (!Standalone(parameters)) RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
+        FileExportAction.CheckGet(parameters, errors);
         if (parameters["profile"] is null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // its own columns are the profile
         if (parameters["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !FileName.IsMatch(name)))
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
@@ -276,7 +277,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
 public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.import.errors";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "batchField" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "batchField", "get" };
     private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "sourceRowNumber", "sheetName"];
 
     public string Key => HandlerKey;
@@ -289,6 +290,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : IAct
         foreach (var p in parameters) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of {HandlerKey}."));
         RecordFields.CheckKey(parameters, errors);
         StagedImportProfile.CheckProfileKey(parameters, errors);
+        FileExportAction.CheckGet(parameters, errors);
         return errors;
     }
 

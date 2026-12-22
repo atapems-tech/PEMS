@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -84,37 +85,37 @@ public sealed class EntityFiltersTests
         Assert.Empty(EntityFilters.Validate(Projects, null, "/where"));
     }
 
-    // SCRUM-1051 (E1): the "has no related rows" test on a list navigation, as the vendor list counts its overdue VDR items (open, planned before now, never submitted)
-    private static readonly EntityCatalog Vdr = new EntityCatalog()
-        .Add<VDRItem>("DocumentId", e => e.Readable("WorkflowStatus", "PlannedFirstIssueDate", "VendorId"))
-        .Add<VDRSubmission>("VDRSubmissionId", e => e.Readable("VDRItemId", "ReviewCategory"));   // VendorTransmittalNo is a property this registration does not make readable
+    // SCRUM-1051 (E1): the "has no related rows" test on a list navigation, as a list counts its overdue parents (open, planned before now, never submitted)
+    private static readonly EntityCatalog ParentCatalog = new EntityCatalog()
+        .Add<ParentRow>("DocumentId", e => e.Readable("WorkflowStatus", "PlannedFirstIssueDate", "VendorId"))
+        .Add<ChildRow>("ChildRowId", e => e.Readable("ParentRowId", "ReviewCategory"));   // VendorTransmittalNo is a property this registration does not make readable
 
-    private static readonly EntityRegistration VdrItems = Vdr.Get("VDRItem")!;
+    private static readonly EntityRegistration ParentRows = ParentCatalog.Get("ParentRow")!;
 
-    private static readonly List<VDRItem> Items =
+    private static readonly List<ParentRow> Items =
     [
         new() { DocumentId = 1, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1) },
-        new() { DocumentId = 2, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { VDRSubmissionId = 20, VDRItemId = 2, ReviewCategory = "B" }] },
+        new() { DocumentId = 2, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { ChildRowId = 20, ParentRowId = 2, ReviewCategory = "B" }] },
         new() { DocumentId = 3, WorkflowStatus = "Closed", PlannedFirstIssueDate = new DateTime(2026, 1, 1) },
         new() { DocumentId = 4, WorkflowStatus = "Planned", PlannedFirstIssueDate = null },
-        new() { DocumentId = 5, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { VDRSubmissionId = 50, VDRItemId = 5, ReviewCategory = "A" }] },
+        new() { DocumentId = 5, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { ChildRowId = 50, ParentRowId = 5, ReviewCategory = "A" }] },
     ];
 
-    private static int[] ItemIds(IEnumerable<VDRItem> rows) => rows.Select(v => v.DocumentId).Order().ToArray();
+    private static int[] ItemIds(IEnumerable<ParentRow> rows) => rows.Select(v => v.DocumentId).Order().ToArray();
 
     [Fact]
     public void None_keeps_the_rows_without_related_rows_and_combines_with_the_other_operators()
     {
         var overdue = EntityFilters.FromWhere(JsonNode.Parse("""{ "WorkflowStatus": { "ne": "Closed" }, "PlannedFirstIssueDate": { "lt": "$now" }, "Submissions": { "none": true } }""") as JsonObject);
         Assert.Contains(new GridFilter("Submissions", EntityFilters.None, ""), overdue);
-        Assert.Equal([1], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, overdue, Vdr)));
+        Assert.Equal([1], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, overdue, ParentCatalog)));
         // with conditions: no related row that matches them (item 5 has a submission, but not of category B)
         var noB = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "ReviewCategory": "B" } } }""") as JsonObject);
-        Assert.Equal([1, 3, 4, 5], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, noB, Vdr)));
+        Assert.Equal([1, 3, 4, 5], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, noB, ParentCatalog)));
         var noAorB = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "ReviewCategory": { "in": ["A", "B"] } } } }""") as JsonObject);
-        Assert.Equal([1, 3, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, noAorB, Vdr)));
+        Assert.Equal([1, 3, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, noAorB, ParentCatalog)));
         // the predicate (a filtered count) selects the same rows
-        var predicate = EntityFilters.Predicate<VDRItem>(VdrItems, overdue, Vdr)!.Compile();
+        var predicate = EntityFilters.Predicate<ParentRow>(ParentRows, overdue, ParentCatalog)!.Compile();
         Assert.Equal([1], ItemIds(Items.Where(predicate)));
     }
 
@@ -123,22 +124,22 @@ public sealed class EntityFiltersTests
     {
         // a related condition on a property the related registration does not make readable
         var hidden = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "VendorTransmittalNo": "T-1" } } }""") as JsonObject);
-        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), VdrItems, hidden, Vdr).ToList());
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), ParentRows, hidden, ParentCatalog).ToList());
         // the related entity is not registered in this catalog
-        var itemsOnly = new EntityCatalog().Add<VDRItem>("DocumentId", e => e.Readable("WorkflowStatus"));
-        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), itemsOnly.Get("VDRItem")!, [new GridFilter("Submissions", EntityFilters.None, "")], itemsOnly).ToList());
+        var itemsOnly = new EntityCatalog().Add<ParentRow>("DocumentId", e => e.Readable("WorkflowStatus"));
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), itemsOnly.Get("ParentRow")!, [new GridFilter("Submissions", EntityFilters.None, "")], itemsOnly).ToList());
         // not a list navigation
-        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), VdrItems, [new GridFilter("WorkflowStatus", EntityFilters.None, "")], Vdr).ToList());
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), ParentRows, [new GridFilter("WorkflowStatus", EntityFilters.None, "")], ParentCatalog).ToList());
 
-        string[] Codes(string json, EntityCatalog catalog) => EntityFilters.Validate(catalog.Get("VDRItem")!, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
-        Assert.Empty(Codes("""{ "Submissions": { "none": true }, "WorkflowStatus": { "ne": "Closed" } }""", Vdr));
-        Assert.Empty(Codes("""{ "Submissions": { "none": { "ReviewCategory": { "in": ["A", "B"] } } } }""", Vdr));
-        Assert.Equal(["/where/Submissions/none/VendorTransmittalNo not-readable"], Codes("""{ "Submissions": { "none": { "VendorTransmittalNo": "T-1" } } }""", Vdr));
+        string[] Codes(string json, EntityCatalog catalog) => EntityFilters.Validate(catalog.Get("ParentRow")!, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "Submissions": { "none": true }, "WorkflowStatus": { "ne": "Closed" } }""", ParentCatalog));
+        Assert.Empty(Codes("""{ "Submissions": { "none": { "ReviewCategory": { "in": ["A", "B"] } } } }""", ParentCatalog));
+        Assert.Equal(["/where/Submissions/none/VendorTransmittalNo not-readable"], Codes("""{ "Submissions": { "none": { "VendorTransmittalNo": "T-1" } } }""", ParentCatalog));
         Assert.Equal(["/where/Submissions not-readable"], Codes("""{ "Submissions": { "none": true } }""", itemsOnly));
-        Assert.Equal(["/where/WorkflowStatus not-readable"], Codes("""{ "WorkflowStatus": { "none": true } }""", Vdr));
-        Assert.Equal(["/where/Submissions wrong-type"], Codes("""{ "Submissions": { "none": true, "eq": 1 } }""", Vdr));
-        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": false } }""", Vdr));
-        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": { } } }""", Vdr));
+        Assert.Equal(["/where/WorkflowStatus not-readable"], Codes("""{ "WorkflowStatus": { "none": true } }""", ParentCatalog));
+        Assert.Equal(["/where/Submissions wrong-type"], Codes("""{ "Submissions": { "none": true, "eq": 1 } }""", ParentCatalog));
+        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": false } }""", ParentCatalog));
+        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": { } } }""", ParentCatalog));
     }
 
     // SCRUM-1177: a path through a reference (B7's crew members of active crews) and the signed-in user's values (B5's "my" rows)
@@ -332,17 +333,17 @@ public sealed class EntityFiltersTests
     public void An_or_group_keeps_the_rows_that_pass_one_branch_and_the_null_test_keeps_the_rows_without_a_value()
     {
         var openOrUndated = EntityFilters.FromWhere(JsonNode.Parse("""{ "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "WorkflowStatus": "Closed" } ] }""") as JsonObject);
-        Assert.Equal([3, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, openOrUndated, Vdr)));
-        Assert.Equal([3, 4], ItemIds(Items.Where(EntityFilters.Predicate<VDRItem>(VdrItems, openOrUndated, Vdr)!.Compile())));
+        Assert.Equal([3, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, openOrUndated, ParentCatalog)));
+        Assert.Equal([3, 4], ItemIds(Items.Where(EntityFilters.Predicate<ParentRow>(ParentRows, openOrUndated, ParentCatalog)!.Compile())));
         // the rest of the where is ANDed with the group
         var andOpen = EntityFilters.FromWhere(JsonNode.Parse("""{ "WorkflowStatus": { "ne": "Closed" }, "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "DocumentId": 1 } ] }""") as JsonObject);
-        Assert.Equal([1, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, andOpen, Vdr)));
+        Assert.Equal([1, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, andOpen, ParentCatalog)));
         // null: true keeps the empty ones, false the ones with a value
-        Assert.Equal([4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, EntityFilters.FromWhere(JsonNode.Parse("""{ "PlannedFirstIssueDate": { "null": true } }""") as JsonObject), Vdr)));
-        Assert.Equal([1, 2, 3, 5], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, EntityFilters.FromWhere(JsonNode.Parse("""{ "PlannedFirstIssueDate": { "null": false } }""") as JsonObject), Vdr)));
+        Assert.Equal([4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, EntityFilters.FromWhere(JsonNode.Parse("""{ "PlannedFirstIssueDate": { "null": true } }""") as JsonObject), ParentCatalog)));
+        Assert.Equal([1, 2, 3, 5], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, EntityFilters.FromWhere(JsonNode.Parse("""{ "PlannedFirstIssueDate": { "null": false } }""") as JsonObject), ParentCatalog)));
         // a parameter in a branch is bound like any other: "no related document, or the given one"
         var bound = EntityFilters.BindParams(JsonNode.Parse("""{ "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "DocumentId": "param:id" } ] }""") as JsonObject, _ => "2");
-        Assert.Equal([2, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, EntityFilters.FromWhere(bound), Vdr)));
+        Assert.Equal([2, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), ParentRows, EntityFilters.FromWhere(bound), ParentCatalog)));
         Assert.True(EntityFilters.IsFilterForm(EntityFilters.OrKey, new JsonArray()));
         Assert.Equal(["Status", "PlannedFirstIssueDate", "DocumentId"], EntityFilters.EntryNames(JsonNode.Parse("""{ "Status": "x", "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "DocumentId": 1 } ] }""") as JsonObject).ToArray());
         // a branch is filtered with the same rights: a property it may not read is refused, not ignored
@@ -354,29 +355,29 @@ public sealed class EntityFiltersTests
     public void An_or_group_the_null_test_and_a_lookup_are_checked_before_they_are_used()
     {
         string[] Codes(EntityRegistration entity, string json, bool allowParams = true, EntityCatalog? catalog = null)
-            => EntityFilters.Validate(entity, JsonNode.Parse(json) as JsonObject, "/where", catalog ?? Vdr, allowParams).Select(e => e.Pointer + " " + e.Code).ToArray();
-        Assert.Empty(Codes(VdrItems, """{ "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "DocumentId": "param:id" } ] }"""));
+            => EntityFilters.Validate(entity, JsonNode.Parse(json) as JsonObject, "/where", catalog ?? ParentCatalog, allowParams).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes(ParentRows, """{ "$or": [ { "PlannedFirstIssueDate": { "null": true } }, { "DocumentId": "param:id" } ] }"""));
         Assert.Empty(Codes(Projects, """{ "Status": { "null": false } }""", catalog: new EntityCatalog()));
         Assert.Equal(["/where/CreatedDate/null wrong-type"], Codes(Projects, """{ "CreatedDate": { "null": true } }""", catalog: new EntityCatalog()));   // always has a value
         Assert.Equal(["/where/Status/null wrong-type"], Codes(Projects, """{ "Status": { "null": "yes" } }""", catalog: new EntityCatalog()));
-        Assert.Equal(["/where/$or wrong-type"], Codes(VdrItems, """{ "$or": [ { "WorkflowStatus": "Closed" } ] }"""));               // one branch is no group
-        Assert.Equal(["/where/$or wrong-type"], Codes(VdrItems, """{ "$or": [ { "WorkflowStatus": "Closed" }, { } ] }"""));
-        Assert.Equal(["/where/$or wrong-type"], Codes(VdrItems, """{ "$or": { "WorkflowStatus": "Closed" } }"""));
-        Assert.Equal(["/where/$or/1/$or wrong-type"], Codes(VdrItems, """{ "$or": [ { "WorkflowStatus": "Closed" }, { "$or": [ { "DocumentId": 1 }, { "DocumentId": 2 } ] } ] }"""));
-        Assert.Equal(["/where/$or/1 wrong-type"], Codes(VdrItems, """{ "$or": [ { "WorkflowStatus": "Closed" }, { "DocumentId": "param:id?" } ] }"""));   // a dropped branch would widen the group
+        Assert.Equal(["/where/$or wrong-type"], Codes(ParentRows, """{ "$or": [ { "WorkflowStatus": "Closed" } ] }"""));               // one branch is no group
+        Assert.Equal(["/where/$or wrong-type"], Codes(ParentRows, """{ "$or": [ { "WorkflowStatus": "Closed" }, { } ] }"""));
+        Assert.Equal(["/where/$or wrong-type"], Codes(ParentRows, """{ "$or": { "WorkflowStatus": "Closed" } }"""));
+        Assert.Equal(["/where/$or/1/$or wrong-type"], Codes(ParentRows, """{ "$or": [ { "WorkflowStatus": "Closed" }, { "$or": [ { "DocumentId": 1 }, { "DocumentId": 2 } ] } ] }"""));
+        Assert.Equal(["/where/$or/1 wrong-type"], Codes(ParentRows, """{ "$or": [ { "WorkflowStatus": "Closed" }, { "DocumentId": "param:id?" } ] }"""));   // a dropped branch would widen the group
         Assert.Equal(["/where/$or/1/ClientName not-readable"], Codes(Projects, """{ "$or": [ { "Status": "Open" }, { "ClientName": "A" } ] }""", catalog: new EntityCatalog()));
 
         // a lookup: eq or ne, in a grid or options where only, a readable property of the same type, a required parameter or a key value
-        const string lookup = """{ "DocumentId": { "eq": { "entity": "VDRSubmission", "key": "param:s", "property": "VDRItemId" } } }""";
-        Assert.Empty(Codes(VdrItems, lookup));
-        Assert.Empty(Codes(VdrItems, """{ "DocumentId": { "ne": { "entity": "VDRSubmission", "key": 20, "property": "VDRItemId" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq wrong-type"], Codes(VdrItems, lookup, allowParams: false));   // a row rule, an aggregate: never resolved there
-        Assert.Equal(["/where/DocumentId/gt wrong-type"], Codes(VdrItems, """{ "DocumentId": { "gt": { "entity": "VDRSubmission", "key": "param:s", "property": "VDRItemId" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq/entity unknown-entity"], Codes(VdrItems, """{ "DocumentId": { "eq": { "entity": "Nope", "key": "param:s", "property": "VDRItemId" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq/property not-readable"], Codes(VdrItems, """{ "DocumentId": { "eq": { "entity": "VDRSubmission", "key": "param:s", "property": "VendorTransmittalNo" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq/property wrong-type"], Codes(VdrItems, """{ "DocumentId": { "eq": { "entity": "VDRSubmission", "key": "param:s", "property": "ReviewCategory" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq/key wrong-type"], Codes(VdrItems, """{ "DocumentId": { "eq": { "entity": "VDRSubmission", "key": "param:s?", "property": "VDRItemId" } } }"""));
-        Assert.Equal(["/where/DocumentId/eq/key wrong-type"], Codes(VdrItems, """{ "DocumentId": { "eq": { "entity": "VDRSubmission", "key": "abc", "property": "VDRItemId" } } }"""));
+        const string lookup = """{ "DocumentId": { "eq": { "entity": "ChildRow", "key": "param:s", "property": "ParentRowId" } } }""";
+        Assert.Empty(Codes(ParentRows, lookup));
+        Assert.Empty(Codes(ParentRows, """{ "DocumentId": { "ne": { "entity": "ChildRow", "key": 20, "property": "ParentRowId" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq wrong-type"], Codes(ParentRows, lookup, allowParams: false));   // a row rule, an aggregate: never resolved there
+        Assert.Equal(["/where/DocumentId/gt wrong-type"], Codes(ParentRows, """{ "DocumentId": { "gt": { "entity": "ChildRow", "key": "param:s", "property": "ParentRowId" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq/entity unknown-entity"], Codes(ParentRows, """{ "DocumentId": { "eq": { "entity": "Nope", "key": "param:s", "property": "ParentRowId" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq/property not-readable"], Codes(ParentRows, """{ "DocumentId": { "eq": { "entity": "ChildRow", "key": "param:s", "property": "VendorTransmittalNo" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq/property wrong-type"], Codes(ParentRows, """{ "DocumentId": { "eq": { "entity": "ChildRow", "key": "param:s", "property": "ReviewCategory" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq/key wrong-type"], Codes(ParentRows, """{ "DocumentId": { "eq": { "entity": "ChildRow", "key": "param:s?", "property": "ParentRowId" } } }"""));
+        Assert.Equal(["/where/DocumentId/eq/key wrong-type"], Codes(ParentRows, """{ "DocumentId": { "eq": { "entity": "ChildRow", "key": "abc", "property": "ParentRowId" } } }"""));
     }
 
     [Fact]

@@ -29,7 +29,7 @@ public sealed record HomeWidgetRow(string Title, string Value);
 /// Contract: The home dashboard as read operations (SCRUM-705): the same counts, the same My Work rules (permits, work orders, referrals, document reviews with the discipline restriction, other approvals), the setup progress for users with Setup.View and the personal widgets.
 /// </summary>
 public sealed class HomeFunctions(PEMSDbContext context, ILogger<HomeFunctions> logger, IUserDashboardService dashboard, IRoleModuleActionService roleActions, IPermissionService permissions,
-    ISetupService setup, IAccessControlService access, IMyWorkService myWork, IStringLocalizer<SharedResource> loc)
+    ISetupService setup, IAccessControlService access, IMyWorkService myWork, IStringLocalizer<SharedResource> loc, PEMS.Web.Definitions.IDefinedReads defined)
 {
     private string T(string key) => loc[key].Value;
 
@@ -151,10 +151,9 @@ public sealed class HomeFunctions(PEMSDbContext context, ILogger<HomeFunctions> 
                     "PendingDocuments" => await context.EngineeringDocuments.CountAsync(x => x.IsActive && (x.Status == "Submitted" || x.Status == "Checked")),
                     "OverdueLetters" => await context.LetterReferrals.CountAsync(x => x.Status != "Completed" && x.DueDate.HasValue && x.DueDate.Value < DateTime.Now),
                     "RecentDocuments" => await context.EngineeringDocuments.Where(x => x.IsActive).OrderByDescending(x => x.CreatedDate).Take(5).Select(x => x.DocumentNo + " - " + x.Title).ToListAsync(),
-                    "VDRSummary" => await context.VDRItems.CountAsync(x => x.IsActive && x.WorkflowStatus != "Closed"),
                     "IntakeSummary" => await context.DocumentAttachments.CountAsync(x => x.IntakeStage != null && x.IntakeStage != "Routed" && x.IntakeStage != "Rejected"),
                     "MyReferrals" => await context.LetterReferrals.Where(r => r.Status != "Completed" && context.Users.Any(u => u.Id == userId && u.EmployeeId == r.ReferredToEmployeeId)).CountAsync(),
-                    _ => 0
+                    _ => await defined.CountAsync("widget-" + w.WidgetKey.ToLowerInvariant()),   // SCRUM-1250 (E6): a widget that is a count is the data source widget-<key>; no such source reads 0
                 };
             }
             catch { value = 0; }

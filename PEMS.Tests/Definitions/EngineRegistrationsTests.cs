@@ -59,7 +59,7 @@ public class EngineRegistrationsTests
             "builder.Services.AddSingleton<PEMS.Web.Definitions.EntityRecordLoader>();",
             "builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan("),
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);",
-            "builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.HelpArticleSearchProvider>();",
+            "builder.Services.AddScoped<IExcelExportService, ExcelExportService>();",
             null),
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);",
             "builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();",

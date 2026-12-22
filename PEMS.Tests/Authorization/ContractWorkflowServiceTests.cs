@@ -21,7 +21,7 @@ namespace PEMS.Tests.Authorization;
 public class ContractWorkflowServiceTests
 {
     private static async Task<(PEMSDbContext Ctx, ContractWorkflowService Workflow, AccessControlService AccessControl, int ContractId)>
-        CreateAsync(string dbName)
+        CreateAsync(string dbName, FakeDefinedReads? defined = null)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"ContractWorkflow_{dbName}");
         foreach (var roleName in SystemRoles.All)
@@ -59,7 +59,7 @@ public class ContractWorkflowServiceTests
         await ctx.SaveChangesAsync();
 
         var runtime = new WorkflowRuntimeService(ctx);
-        var workflow = new ContractWorkflowService(ctx, runtime, accessControl, new FakeNumberingService());
+        var workflow = new ContractWorkflowService(ctx, runtime, accessControl, new FakeNumberingService(), defined);
 
         return (ctx, workflow, accessControl, contract.ContractId);
     }
@@ -303,16 +303,19 @@ public class ContractWorkflowServiceTests
     [Fact]
     public async Task ScheduleKickoff_AfterEffective_CreatesMeeting_LinkedToContract()
     {
-        var (ctx, workflow, _, contractId) = await CreateAsync(nameof(ScheduleKickoff_AfterEffective_CreatesMeeting_LinkedToContract));
+        var defined = new FakeDefinedReads();
+        var (ctx, workflow, _, contractId) = await CreateAsync(nameof(ScheduleKickoff_AfterEffective_CreatesMeeting_LinkedToContract), defined);
         ctx.Contracts.Single().Status = "Effective";
         await ctx.SaveChangesAsync();
 
         var result = await workflow.ScheduleKickoffMeetingAsync(contractId, DateTime.Today.AddDays(3), "Site Office", "Ops", "Kick-off agenda");
 
         Assert.True(result.Success);
-        var meeting = ctx.Meetings.Single();
-        Assert.Equal(contractId, meeting.ContractId);
-        Assert.Equal("KickOff", meeting.MeetingType);
+        // the meeting is written by the shipped action contract-kickoff-schedule (models tasks.meeting), with the contract and the agenda
+        var run = Assert.Single(defined.Runs);
+        Assert.Equal("contract-kickoff-schedule", run.Key);
+        Assert.Equal(contractId, (int)run.Values.GetType().GetProperty("contractId")!.GetValue(run.Values)!);
+        Assert.Equal("Kick-off agenda", run.Values.GetType().GetProperty("agenda")!.GetValue(run.Values));
     }
 
     // ================= Final Hardening Gap #1: Contract completion/termination lifecycle =================

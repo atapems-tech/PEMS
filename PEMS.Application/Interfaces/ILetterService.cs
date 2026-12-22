@@ -41,11 +41,6 @@ public interface ILetterService
 
     Task<bool> CanViewAsync(int letterId, LetterViewer viewer);
 
-    Task<int> CreateAsync(string letterType, string letterNumber, DateTime letterDate, string? sender,
-        string? receiver, string subject, string? body, string priority, string confidentialityLevel,
-        int? projectId, int? disciplineId, int? relatedDocumentId, int? relatedMRId, int? registeredById,
-        bool responseRequired = false, DateTime? responseDueDate = null);
-
     // تنظیم/اصلاح پاسخ‌خواهی بعد از ثبت. فقط ثبت‌کننده‌ی نامه یا کسی با اختیار مدیریت (canManageAny)؛ نه برای نامه‌ی Closed/Rejected.
     // اگر پاسخ لازم است، مهلت الزامی است و نباید قبل از تاریخ نامه باشد. تغییر در AuditLog خودکار ثبت می‌شود.
     Task<(bool Success, string? Error)> SetResponseDueAsync(int letterId, bool responseRequired, DateTime? dueDate,

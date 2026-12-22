@@ -276,13 +276,15 @@ public class LetterComposeServiceTests
     [Fact]
     public async Task Warnings_FlagManyRecipients_ExternalPeople_SelfAndPendingWork_WithoutBlockingTheSave()
     {
-        var (compose, _, ctx, _) = Services(nameof(Warnings_FlagManyRecipients_ExternalPeople_SelfAndPendingWork_WithoutBlockingTheSave));
+        // the overdue tasks of an employee come from the shipped source task-overdue-count (SCRUM-1250, wave 2g); here one overdue task of employee 2
+        var counts = new FakeDefinedReads();
+        counts.FilteredCounts["task-overdue-count?employee=2"] = 1;
+        var (compose, _, ctx, _) = Services(nameof(Warnings_FlagManyRecipients_ExternalPeople_SelfAndPendingWork_WithoutBlockingTheSave), counts);
         for (var i = 8; i < 60; i++)
             ctx.Employees.Add(new Employee { EmployeeId = i, FirstName = "X" + i, LastName = "Y", IsActive = true, DepartmentId = 1 });
         ctx.Employees.Single(e => e.EmployeeId == 3).PersonnelType = "Contractor";
         ctx.Letters.Add(new Letter { LetterId = 900, LetterNumber = "OLD-1", LetterType = "Incoming", Subject = "x", IsActive = true });
         ctx.LetterReferrals.Add(new LetterReferral { LetterId = 900, ReferredToEmployeeId = 2, Status = "Pending", DueDate = DateTime.Now.AddDays(-2) });
-        ctx.TaskItems.Add(new TaskItem { Title = "late task", AssignedToEmployeeId = 2, DueDate = DateTime.Now.AddDays(-1), Status = "Open" });
         await ctx.SaveChangesAsync();
 
         var input = ValidInput();

@@ -40,7 +40,7 @@ public static class HostFiles
 
 /// <summary>
 /// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
-/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>vdr/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
+/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
 {
@@ -67,7 +67,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         foreach (var p in parameters ?? []) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of file.upload."));
         if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field)) errors.Add(new("/field", "required", "Def_Err_Required", "field is the form field the file comes in."));
         if (EntityJson.Str(parameters?["profile"]) is not { } profile || !Profiles.ContainsKey(profile)) errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", Profiles.Keys)}."));
-        if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example vdr/comments)."));
+        if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
         if (parameters?["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= 500)) errors.Add(new("/maxFileMb", "range", "Def_Err_Range", "maxFileMb is a whole number from 1 to 500."));
         if (parameters?["required"] is { } req && !(req is JsonValue rv && rv.TryGetValue<bool>(out _))) errors.Add(new("/required", "wrong-type", "Def_Err_Type", "required is true or false."));
         return errors;
@@ -260,6 +260,12 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 
     /// <summary>SCRUM-1250: whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
     public static bool IsGet(JsonObject? parameters) => parameters?["get"] is JsonValue v && v.TryGetValue<bool>(out var get) && get;
+
+    /// <summary>The error of a <c>get</c> that is not true or false (<c>file.export</c>, <c>record.import.template</c> and <c>.errors</c> take it).</summary>
+    public static void CheckGet(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
+    }
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public string Key => HandlerKey;
@@ -273,7 +279,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (EntityJson.Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf")) errors.Add(new("/format", "unknown-format", "Def_Err_Type", "format is csv, xlsx or pdf."));
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["landscape"] is { } land && !(land is JsonValue lv && lv.TryGetValue<bool>(out _))) errors.Add(new("/landscape", "wrong-type", "Def_Err_Type", "landscape is true or false."));
-        if (parameters?["get"] is { } get && !(get is JsonValue gv && gv.TryGetValue<bool>(out _))) errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false."));
+        CheckGet(parameters, errors);
         if (parameters?["dateSeparator"] is { } ds && EntityJson.Str(ds) is not ("-" or "_")) errors.Add(new("/dateSeparator", "wrong-type", "Def_Err_Type", "dateSeparator is - (default) or _: the character between the file name and its date."));
         if (parameters?["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !Name.IsMatch(name))) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
@@ -457,7 +463,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 
 /// <summary>
 /// <c>file.download</c>: a stored file for the user to download, by the key the upload gave (SCRUM-615). Parameters: <c>field</c> (the posted value that holds the key, default <c>key</c>), <c>prefix</c> (the logical folder the key must
-/// be in, for example <c>vdr/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
+/// be in, for example <c>docs/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
 /// The action's own permission and roles decide who may run it. <c>authorizeBy</c> (SCRUM-801) is the record-level decision: <c>{ "dataSource": "key", "filter": "fileKey" }</c> reads the grid data source of the owning record, filtered by the file key (<c>f.fileKey=eq:key</c>),
 /// with the rights of the user (its permission and row-level rules); the file is served only when that read returns a record, so a user who may not read the record that owns the file gets nothing.
 /// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>GET /a/{key}</c>
@@ -541,7 +547,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2d, Vdr): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
+/// SCRUM-1250 (wave 2d): <c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and returns <c>remotePath</c>
 /// and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record. Parameters: <c>field</c> (the form field of the file), <c>profile</c> (default attachment) and
 /// <c>maxFileMb</c> (as file.upload: the same upload checks run first), <c>required</c>, <c>failed</c> (the fa/en refusal when the server is not set up or refuses; the file is not kept in PEMS).
 /// The remote folder is the step value <c>folder</c> (a step before it makes it, for example a record.number into a folder field). No file and not required: nothing is sent, <c>remotePath</c> is empty.

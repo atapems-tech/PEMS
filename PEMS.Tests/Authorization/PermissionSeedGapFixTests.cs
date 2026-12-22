@@ -17,7 +17,7 @@ public class PermissionSeedGapFixTests
 {
     private static readonly string[] PreviouslyDeadModules =
     {
-        "EngineeringDocuments", "VDR", "Contracts", "Vendors",
+        "EngineeringDocuments", "Contracts", "Vendors",   // (VDR: the permission set vdr-defaults, SCRUM-1250)
         "MaterialRequisition", "Equipment", "DisciplineWorkspace", "Correspondence"
     };
 

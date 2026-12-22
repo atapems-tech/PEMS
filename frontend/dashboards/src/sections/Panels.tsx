@@ -2,7 +2,7 @@ import { AlertTriangle, ArrowUpRight, CircleAlert, Info } from "lucide-react";
 import { SEVERITY_COLOR } from "@/colors";
 import { linkFor, num, percent, t } from "@/format";
 import { Card, Empty, ProgressBar } from "@/ui/primitives";
-import type { Attention, Completeness, DashboardData, RevisionPressure } from "@/types";
+import type { Attention, Completeness, DashboardData, RevisionPressure, SectionData } from "@/types";
 
 const SEVERITY_ICON = { High: CircleAlert, Medium: AlertTriangle, Info } as const;
 
@@ -88,7 +88,7 @@ export function QualityCard({ completeness }: { completeness: Completeness }) {
   );
 }
 
-export function SideStats({ data }: { data: DashboardData }) {
+export function SideStats({ data, sections }: { data: DashboardData; sections: SectionData[] }) {
   const rows: [string, string][] = [];
   if (data.transmittals) rows.push([t("Exec_Transmittals"), num(data.transmittals.sent)]);
   if (data.correspondence) {
@@ -96,7 +96,7 @@ export function SideStats({ data }: { data: DashboardData }) {
     rows.push([t("Exec_ResponsesOverdue"), num(data.correspondence.overdueResponses + data.correspondence.overdueReferrals)]);
   }
   if (data.operations) rows.push([t("Exec_OpenWorkOrders"), num(data.operations.openWorkOrders)]);
-  if (data.vdr) rows.push([t("Exec_VdrOverdue"), num(data.vdr.overdue)]);
+  for (const s of sections) for (const stat of s.spec.stats ?? []) rows.push([t(stat.label), num(s.numbers[stat.number] ?? 0)]);
   if (rows.length === 0) return null;
   return (
     <Card title={t("Exec_OtherTitle")} className="h-full">

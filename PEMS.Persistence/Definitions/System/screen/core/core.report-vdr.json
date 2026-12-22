@@ -181,11 +181,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalItems",
+                    "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalItems"
                     }
                   }
                 },
@@ -210,11 +209,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "ClosedCount",
+                    "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "ClosedCount"
                     }
                   }
                 },
@@ -238,11 +236,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "UnderReviewCount",
+                    "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "UnderReviewCount"
                     }
                   }
                 },
@@ -266,11 +263,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "PendingResubmissionCount",
+                    "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "PendingResubmissionCount"
                     }
                   }
                 },
@@ -294,11 +290,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "OverdueCount",
+                    "source": "/d/report-vdr-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "OverdueCount"
                     }
                   }
                 },
@@ -322,11 +317,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalSubmissions",
+                    "source": "/d/report-vdr-submission-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalSubmissions"
                     }
                   }
                 },
@@ -340,7 +334,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-vdr-chart-submissions-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "vendor-issued-date",
                   "series": [
                     {
                       "field": "number",
@@ -377,7 +371,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-vdr-chart-by-workflow-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "workflow-status",
                   "series": [
                     {
                       "field": "number",
@@ -459,7 +453,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-vdr-chart-by-review-category?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "review-category",
                   "series": [
                     {
                       "field": "number",
@@ -501,6 +495,183 @@
       }
     },
     "sources": {
+      "report-vdr-totals": {
+        "version": 1,
+        "title": {
+          "en": "VDR report totals",
+          "fa": "جمع‌های گزارش VDR"
+        },
+        "description": {
+          "en": "The active vendor documents: total, closed, under review, pending resubmission and overdue (filtered by project, discipline and creation date)",
+          "fa": "مدارک فعال فروشندگان: کل، بسته، در حال بازبینی، در انتظار ارسال مجدد و معوق (با فیلتر پروژه، دیسیپلین و تاریخ ایجاد)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalItems",
+                "fn": "count"
+              },
+              {
+                "name": "ClosedCount",
+                "fn": "count",
+                "where": {
+                  "workflow-status": "Closed"
+                }
+              },
+              {
+                "name": "UnderReviewCount",
+                "fn": "count",
+                "where": {
+                  "workflow-status": "UnderReview"
+                }
+              },
+              {
+                "name": "PendingResubmissionCount",
+                "fn": "count",
+                "where": {
+                  "workflow-status": "PendingResubmission"
+                }
+              },
+              {
+                "name": "OverdueCount",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "notExists": {
+                    "model": "vdr.submission",
+                    "match": {
+                      "vdr-item": "id"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-vdr-submission-totals": {
+        "version": 1,
+        "title": {
+          "en": "VDR report submissions",
+          "fa": "ارسال‌های گزارش VDR"
+        },
+        "description": {
+          "en": "The submissions of the active vendor documents that pass the filters",
+          "fa": "ارسال‌های مدارک فعال فروشندگان که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalSubmissions",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-vdr-chart-submissions-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Vdr chart: Submissions by month",
+          "fa": "نمودار vdr: ارسال‌ها به تفکیک ماه"
+        },
+        "description": {
+          "en": "The submissions issued in each of the last 12 months, a month without any counting 0",
+          "fa": "ارسال‌های صادرشده در هر یک از ۱۲ ماه اخیر؛ ماه بدون ارسال صفر شمرده می‌شود"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.submission",
+            "groupBy": "vendor-issued-date",
+            "bucket": "month",
+            "months": 12,
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-vdr-chart-by-workflow-status": {
+        "version": 1,
+        "title": {
+          "en": "Vdr chart: By workflow status",
+          "fa": "نمودار vdr: بر اساس وضعیت گردش"
+        },
+        "description": {
+          "en": "The active vendor documents by workflow status",
+          "fa": "مدارک فعال فروشندگان بر اساس وضعیت گردش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "groupBy": "workflow-status",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
+          }
+        }
+      },
       "report-vdr-chart-by-review-category": {
         "version": 1,
         "title": {
@@ -513,100 +684,30 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
           "parameters": {
-            "model": "Report",
-            "action": "Vdr",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "vdr.submission",
+            "groupBy": "review-category",
             "where": {
-              "key": "ByReviewCategory"
-            }
-          }
-        }
-      },
-      "report-vdr-chart-by-workflow-status": {
-        "version": 1,
-        "title": {
-          "en": "Vdr chart: By workflow status",
-          "fa": "نمودار vdr: بر اساس وضعیت گردش"
-        },
-        "description": {
-          "en": "Vdr chart: By workflow status",
-          "fa": "نمودار vdr: بر اساس وضعیت گردش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Vdr",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "$expr": "!isEmpty(row['review-category'])"
             },
-            "where": {
-              "key": "ByWorkflowStatus"
-            }
-          }
-        }
-      },
-      "report-vdr-chart-submissions-by-month": {
-        "version": 1,
-        "title": {
-          "en": "Vdr chart: Submissions by month",
-          "fa": "نمودار vdr: ارسال‌ها به تفکیک ماه"
-        },
-        "description": {
-          "en": "Vdr chart: Submissions by month",
-          "fa": "نمودار vdr: ارسال‌ها به تفکیک ماه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Vdr",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
-            "where": {
-              "key": "SubmissionsByMonth"
-            }
-          }
-        }
-      },
-      "report-vdr-grid": {
-        "version": 1,
-        "title": {
-          "en": "VDR report rows",
-          "fa": "ردیف‌های گزارش VDR"
-        },
-        "description": {
-          "en": "VDR report rows",
-          "fa": "ردیف‌های گزارش VDR"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Vdr",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            }
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
@@ -617,24 +718,42 @@
           "fa": "فروشندگان برتر"
         },
         "description": {
-          "en": "Top Vendors",
-          "fa": "فروشندگان برتر"
+          "en": "The ten vendors with the most active documents",
+          "fa": "ده فروشنده با بیشترین مدارک فعال"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
           "parameters": {
-            "model": "Report",
-            "action": "Vdr",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "vdr.item",
+            "groupBy": "vendor",
             "where": {
-              "key": "ByVendor"
-            }
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "lookups": [
+              {
+                "name": "name",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10
           }
         }
       }

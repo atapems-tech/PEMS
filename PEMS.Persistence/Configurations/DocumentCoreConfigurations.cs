@@ -16,7 +16,7 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.ToTable("Documents");
 
         // فیلدهای مشترک (Project, Discipline) این‌جا تنظیم می‌شوند و خودکار برای همه‌ی
-        // زیرکلاس‌ها (EngineeringDocument, VDRItem, ...) اعمال می‌شوند
+        // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
         builder.HasOne(x => x.Project)
             .WithMany()
             .HasForeignKey(x => x.ProjectId)
@@ -146,38 +146,6 @@ public class EngineeringDocumentConfiguration : IEntityTypeConfiguration<Enginee
     }
 }
 
-public class VDRItemConfiguration : IEntityTypeConfiguration<VDRItem>
-{
-    public void Configure(EntityTypeBuilder<VDRItem> builder)
-    {
-        builder.ToTable("VDRItems");
-
-        builder.HasOne(x => x.MR)
-            .WithMany()
-            .HasForeignKey(x => x.MRId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Vendor)
-            .WithMany(x => x.VDRItems)
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Po)
-            .WithMany(x => x.VDRItems)
-            .HasForeignKey(x => x.PoId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(x => x.DocumentNumber);
-
-        builder.Property(x => x.ReviewStep).HasMaxLength(50);   // SCRUM-1250 (wave 2d): the step of the review flow
-    }
-}
-
 public class ContractDocumentConfiguration : IEntityTypeConfiguration<ContractDocument>
 {
     public void Configure(EntityTypeBuilder<ContractDocument> builder)
@@ -237,37 +205,6 @@ public class DocumentRevisionClientReviewConfiguration : IEntityTypeConfiguratio
         builder.HasOne(x => x.ClientReviewLetter)
             .WithMany()
             .HasForeignKey(x => x.ClientReviewLetterId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public class DocumentCommentConfiguration : IEntityTypeConfiguration<DocumentComment>
-{
-    public void Configure(EntityTypeBuilder<DocumentComment> builder)
-    {
-        builder.HasOne(x => x.Document)
-            .WithMany(x => x.Comments)
-            .HasForeignKey(x => x.DocumentId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(x => x.VDRSubmission)
-            .WithMany()
-            .HasForeignKey(x => x.VDRSubmissionId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Attachment)
-            .WithMany()
-            .HasForeignKey(x => x.AttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ReplyAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.ReplyAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ParentComment)
-            .WithMany()
-            .HasForeignKey(x => x.ParentCommentId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -15,13 +15,13 @@ namespace PEMS.Web.Definitions;
 //   nothing, refuse answers existsMessage; no such row is a create. remove is an expression over the posted values: when it holds, the matching row is deleted instead (record.delete
 //   with the action's recordType, gate and deny; no row = success), so one action toggles a pair.
 //
-// record.create with seeded rows:   "seed": [ { "recordType": "tasks.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "sort-order": 1 } },
-//                                             { "recordType": "tasks.transition", "parent": "work-space", "values": { "from-status": "seed:todo", "to-status": "seed:doing" } } ],
-//                                   "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" }
+// record.create with seeded rows:   "seed": [ { "recordType": "example.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "sort-order": 1 } },
+//                                             { "recordType": "example.transition", "parent": "work-space", "values": { "from-status": "seed:todo", "to-status": "seed:doing" } } ],
+//                                   "seedPairs": { "recordType": "example.transition", "parent": "work-space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" }
 //   After the record, in its transaction, each seed row is written through the record engine (defaults, rules, unique, audit) with parent = the new record; "seed:<as>" is the id of
 //   an earlier seeded row. seedPairs writes every ordered pair of the named rows (6 rows for 3). The seeded rows are the engine's part of the create: the create right decides.
 //
-// record.read (a step):   { "recordType": "vdr.submission", "match": { "vdr-item": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
+// record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
 //   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; with a match, the text of "missing": { fa, en } when given).
 
@@ -125,6 +125,8 @@ public static class RecordSeeds
     public const int MaxSeeds = 30;
     public const int MaxPairsOf = 8;
     public const string Reference = "seed:";
+    /// <summary>SCRUM-1250 (wave 2g): a seed value <c>field:name</c> is the posted value of the action named <c>name</c> (a file or a text the new record's child row carries).</summary>
+    public const string Posted = "field:";
 
     public static bool Has(JsonObject? parameters) => parameters?["seed"] is JsonArray { Count: > 0 } || parameters?["seedPairs"] is JsonObject;
 
@@ -143,7 +145,8 @@ public static class RecordSeeds
                 { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values.")); continue; }
                 foreach (var (field, value) in values)
                 {
-                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A seed value is a field to a text, a number, true or false, or seed:name."));
+                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name."));
+                    else if (EntityJson.Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..])) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "field: names a posted value (field:name)."));
                     else if (EntityJson.Str(value) is { } text && text.StartsWith(Reference, StringComparison.Ordinal) && !names.Contains(text[Reference.Length..]))
                         errors.Add(new($"{at}/values/{field}", "unknown-step", "Def_Err_UnknownField", $"'{text[Reference.Length..]}' is not an earlier seed row (as)."));
                 }
@@ -196,6 +199,7 @@ public static class RecordSeeds
                 if (RecordFields.Of(child, name) is not { } field) return notSetUp;
                 object? value;
                 if (text is not null && text.StartsWith(Reference, StringComparison.Ordinal)) { if (!ids.TryGetValue(text[Reference.Length..], out var earlier)) return notSetUp; value = earlier; }
+                else if (text is not null && text.StartsWith(Posted, StringComparison.Ordinal)) value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(text[Posted.Length..]), invocation.UserName);   // SCRUM-1250 (wave 2g)
                 else value = RecordValues.Convert(field, text, invocation.UserName);
                 if (value is EntityJson.NotConvertible) return notSetUp;
                 row[field.Name] = value;
@@ -231,7 +235,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
-        // SCRUM-1250 (wave 2, Vdr): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
+        // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         if (parameters["missing"] is { } missing) { if (parameters["match"] is null) errors.Add(new("/missing", "required", "Def_Err_Required", "missing is the refusal of a match that finds no row.")); else DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors); }
         return errors;
     }
@@ -279,7 +283,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         {
             if (PickSql(type, p, invocation.Values, invocation.Roles, invocation.UserName) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
-            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2, Vdr)
+            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2)
         }
         else
         {

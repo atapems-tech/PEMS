@@ -65,7 +65,7 @@
                 "inputs": {
                   "id": "meetings",
                   "url": "/d/meeting-list",
-                  "idField": "meetingId",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "title",
@@ -255,50 +255,89 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Meeting",
+            "recordType": "tasks.meeting",
             "fields": [
-              "Title",
-              "MeetingDate",
-              "Location",
-              "OrganizerName",
-              "ProjectId",
-              "Status"
+              "title",
+              "meeting-date",
+              "location",
+              "organizer-name",
+              "project",
+              "status"
             ],
             "search": [
-              "Title",
-              "Location",
-              "OrganizerName"
+              "title",
+              "location",
+              "organizer-name"
             ],
             "sort": [
-              "-MeetingDate"
+              "-meeting-date"
             ],
             "where": {
-              "IsActive": true
+              "is-active": true
             },
             "lookups": [
               {
                 "name": "projectName",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName"
+                "field": "project",
+                "label": "{ProjectName}"
               }
             ],
             "counts": [
               {
                 "name": "attendeeCount",
-                "entity": "MeetingAttendee",
-                "foreignKey": "MeetingId"
+                "recordType": "tasks.attendee",
+                "parent": "meeting"
               },
               {
                 "name": "actionItemCount",
-                "entity": "TaskItem",
-                "foreignKey": "RelatedId",
+                "recordType": "tasks.item",
+                "parent": "related-id",
+                "on": "id",
                 "where": {
-                  "RelatedType": "Meeting"
-                }
+                  "related-type": "Meeting"
+                },
+                "everyRow": true
               }
+            ],
+            "as": {
+              "meetingId": "id",
+              "meetingDate": "meeting-date",
+              "organizerName": "organizer-name"
+            }
+          }
+        }
+      },
+      "contract-kickoff-status": {
+        "version": 1,
+        "title": {
+          "fa": "جلسه‌های Kick-off یک قرارداد",
+          "en": "Kick-off meetings of a contract"
+        },
+        "description": {
+          "fa": "جلسه‌های Kick-off یک قرارداد برای سرویس‌های زنجیره‌ی روابط و گزارش خرید (بدون مجوز جداگانه، مانند خواندن مستقیم قبلی).",
+          "en": "The kick-off meetings of a contract, for the relationship explorer and the procurement report (no permission of its own, as the direct read before)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "tasks.meeting",
+            "fields": [
+              "title",
+              "status",
+              {
+                "name": "meeting-date",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "contract": "param:contract",
+              "meeting-type": "KickOff"
+            },
+            "sort": [
+              "-meeting-date"
             ]
           }
         }
@@ -317,20 +356,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Meeting",
+            "recordType": "tasks.meeting",
             "map": {
-              "title": "Title",
-              "meetingDate": "MeetingDate",
-              "location": "Location",
-              "organizerName": "OrganizerName",
-              "projectId": "ProjectId",
-              "agenda": "Agenda"
+              "title": "title",
+              "meetingDate": "meeting-date",
+              "location": "location",
+              "organizerName": "organizer-name",
+              "projectId": "project",
+              "agenda": "agenda"
             },
             "required": [
-              "Title",
-              "MeetingDate"
+              "title",
+              "meeting-date"
             ]
           },
           "success": {
@@ -338,6 +377,42 @@
             "fa": "جلسه برنامه‌ریزی شد."
           },
           "redirect": "/p/meetings"
+        }
+      },
+      "contract-kickoff-schedule": {
+        "version": 1,
+        "title": {
+          "fa": "برنامه‌ریزی جلسه‌ی Kick-off قرارداد",
+          "en": "Schedule the kick-off meeting of a contract"
+        },
+        "description": {
+          "fa": "یک جلسه از نوع Kick-off برای قرارداد می‌نویسد؛ شرط وضعیت قرارداد را سرویس قرارداد پیش از آن بررسی می‌کند.",
+          "en": "Writes a kick-off meeting for a contract; the contract state is checked by the contract service before it."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "parameters": {
+            "recordType": "tasks.meeting",
+            "map": {
+              "title": "title",
+              "meetingDate": "meeting-date",
+              "location": "location",
+              "organizerName": "organizer-name",
+              "projectId": "project",
+              "contractId": "contract",
+              "agenda": "agenda"
+            },
+            "required": [
+              "title",
+              "meeting-date",
+              "contract"
+            ],
+            "defaults": {
+              "meeting-type": "KickOff",
+              "status": "Scheduled"
+            }
+          }
         }
       }
     }

@@ -21,7 +21,7 @@
     "storage": {
       "adopt": {
         "entity": "VDRItem",
-        "base": "Document",
+        "table": { "name": "VDRItems", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": ["AIWorkflowStage", "ActualDate", "Area", "CommentStatus", "CreatedDate", "DisciplineId", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedDate", "PlannedDate", "ProjectId", "RevisionNo", "Status", "Title"] } },
         "write": true,
         "columns": {
           "document-number": "DocumentNumber",
@@ -64,7 +64,11 @@
             "key": "DocumentId",
             "value": "DisciplineId"
           },
-          "ftp-folder": "FolderNoOnFtp"
+          "ftp-folder": "FolderNoOnFtp",
+          "commercial-expeditor-name": "CommercialExpeditorName",
+          "engineering-expeditor-name": "EngineeringExpeditorName",
+          "wrap-up-status-imported": "WrapUpStatusImported",
+          "area": "Area"
         },
         "system": {
           "is-active": "IsActive",
@@ -418,6 +422,38 @@
           "en": "FTP folder"
         },
         "maxLength": 500
+      },
+      {
+        "slug": "commercial-expeditor-name",
+        "type": "text",
+        "title": {
+          "fa": "مسئول پیگیری بازرگانی",
+          "en": "Commercial expeditor"
+        }
+      },
+      {
+        "slug": "engineering-expeditor-name",
+        "type": "text",
+        "title": {
+          "fa": "مسئول پیگیری مهندسی",
+          "en": "Engineering expeditor"
+        }
+      },
+      {
+        "slug": "wrap-up-status-imported",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت جمع‌بندی (واردشده)",
+          "en": "Wrap-up status (imported)"
+        }
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "fa": "ناحیه",
+          "en": "Area"
+        }
       }
     ],
     "access": {
@@ -629,6 +665,86 @@
             "fa": "ذخیره شد."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-intake-create": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت مدرک فروشنده از ورودی هوشمند",
+          "en": "Register a vendor document from the intake"
+        },
+        "description": {
+          "fa": "مدرک VDR را از فایل ورودی می‌سازد: فروشنده با نام پیدا می‌شود و اگر نبود ساخته می‌شود، و نخستین ارسال (ویرایش صفر) با فایل همراه مدرک ثبت می‌شود.",
+          "en": "Makes the VDR item of an intake file: the vendor is found by name and made when missing, and the first submission (revision 0) with the file is made with the item."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "create",
+                  "resolve": {
+                    "vendorId": {
+                      "from": "vendorName",
+                      "field": "vendor",
+                      "by": "Name",
+                      "create": {
+                        "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }
+                      }
+                    }
+                  },
+                  "map": {
+                    "projectId": "project",
+                    "vendorId": "vendor",
+                    "disciplineId": "discipline",
+                    "documentTypeCode": "document-type-code",
+                    "documentNumber": "document-number",
+                    "area": "area"
+                  },
+                  "defaults": {
+                    "document-description": "$field:document-number",
+                    "workflow-status": "Submitted",
+                    "document-kind": "Vendor",
+                    "document-no": "$field:document-number",
+                    "title": "$field:document-number",
+                    "document-type": "$field:document-type-code",
+                    "status": "Submitted",
+                    "frozen": false,
+                    "on-hold": false,
+                    "multi-discipline": false,
+                    "sequence-no": 0,
+                    "ai-stage": "Uploaded"
+                  },
+                  "seed": [
+                    {
+                      "recordType": "vdr.submission",
+                      "parent": "vdr-item",
+                      "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" }
+                    }
+                  ]
+                },
+                "values": {
+                  "projectId": "field:projectId",
+                  "vendorName": "field:vendorName",
+                  "disciplineId": "field:disciplineId",
+                  "documentTypeCode": "field:documentTypeCode",
+                  "documentNumber": "field:documentNumber",
+                  "area": "field:area",
+                  "attachmentId": "field:attachmentId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "VDR item created",
+            "fa": "مدرک VDR ثبت شد."
+          },
+          "redirect": "/p/vdr-details?id={item.id}"
         }
       },
       "vdr-deactivate": {
@@ -1313,7 +1429,7 @@
               {
                 "handler": "record.create",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "gate": "hold",
                   "map": {
                     "document": "document",
@@ -1388,7 +1504,7 @@
                 "as": "open",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "match": {
                     "document": "id"
                   },
@@ -1411,7 +1527,7 @@
               {
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "vdr.hold",
+                  "recordType": "vdr.hold-cycle",
                   "gate": "release",
                   "map": {
                     "releaseReason": "release-reason",
@@ -1431,6 +1547,515 @@
             "en": "The hold is released."
           },
           "redirect": "/p/vdr-details?id={vdrItemId}"
+        }
+      },
+      "vdr-import-stage": {
+        "version": 1,
+        "title": {
+          "fa": "بارگذاری و مرحله‌بندی فایل رجیستر VDR",
+          "en": "Stage a VDR register workbook"
+        },
+        "description": {
+          "fa": "بارگذاری و مرحله‌بندی فایل رجیستر VDR",
+          "en": "Stage a VDR register workbook"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.stage",
+          "parameters": {
+            "profile": "vdr-import-stage",
+            "recordType": "vdr.item",
+            "file": "file",
+            "folder": "vdr/imports",
+            "maxRows": 20000,
+            "mappingVersion": "vdr-register-v1",
+            "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import",
+            "contextMap": {
+              "projectId": "project"
+            },
+            "sheets": {
+              "mode": "first",
+              "prefer": [
+                "VDR"
+              ]
+            },
+            "header": {
+              "row": 3
+            },
+            "skipRowWhen": {
+              "blank": "sequence-no"
+            },
+            "columns": {
+              "sequence-no": 1,
+              "discipline-code": 2,
+              "discipline": 2,
+              "multi-discipline": 2,
+              "mr-number": 3,
+              "mr": 3,
+              "commercial-expeditor-name": 4,
+              "engineering-expeditor-name": 5,
+              "vendor": 6,
+              "ftp-folder": 7,
+              "po": 8,
+              "package-description": 9,
+              "document-type-code": 11,
+              "document-type": 11,
+              "document-number": 12,
+              "document-no": 12,
+              "document-description": 13,
+              "title": [
+                "13",
+                "12"
+              ],
+              "responsible-party-code": 14,
+              "document-class": 15,
+              "document-class-raw": 15,
+              "wrap-up-status-imported": 17
+            },
+            "required": [
+              "document-number"
+            ],
+            "normalizers": {
+              "document-number": "trim",
+              "document-description": "collapse-spaces"
+            },
+            "values": {
+              "multi-discipline": {
+                "PM": "true",
+                "*": "false"
+              },
+              "discipline": {
+                "PM": ""
+              }
+            },
+            "defaults": {
+              "sequence-no": 1,
+              "document-kind": "Vendor",
+              "multi-discipline": false,
+              "workflow-status": "Planned",
+              "status": "Planned",
+              "frozen": false,
+              "on-hold": false,
+              "ai-stage": "Uploaded"
+            },
+            "identityKey": [
+              "document-number"
+            ],
+            "existing": "update",
+            "inFileDuplicate": "warn",
+            "lenient": [
+              "sequence-no",
+              "document-class",
+              "planned-first-issue-date"
+            ],
+            "lookups": {
+              "vendor": {
+                "match": [
+                  "name"
+                ],
+                "name": "Name",
+                "missing": "create",
+                "whenBlank": "Unknown Vendor",
+                "create": {
+                  "values": {
+                    "Name": "{text}",
+                    "RiskLevel": "Unknown",
+                    "IsActive": true,
+                    "CreatedDate": "{now}"
+                  }
+                }
+              },
+              "po": {
+                "match": [
+                  "code"
+                ],
+                "code": "PoNumber",
+                "name": "PoNumber",
+                "scope": {
+                  "ProjectId": "project"
+                },
+                "missing": "create",
+                "create": {
+                  "values": {
+                    "PoNumber": "{text}",
+                    "ProjectId": "{project}",
+                    "VendorId": "{vendor}",
+                    "Status": "Issued",
+                    "IsActive": true,
+                    "CreatedDate": "{now}"
+                  }
+                }
+              },
+              "discipline": {
+                "match": [
+                  "code",
+                  "aliases",
+                  "name",
+                  "loose"
+                ],
+                "code": "Code",
+                "name": "Name",
+                "aliases": "ImportAliases",
+                "else": "first"
+              },
+              "mr": {
+                "match": [
+                  "code"
+                ],
+                "code": "MRNumber",
+                "name": "MRNumber",
+                "scope": {
+                  "ProjectId": "project"
+                },
+                "missing": "create",
+                "create": {
+                  "requires": [
+                    "discipline"
+                  ],
+                  "values": {
+                    "MRNumber": "{text}",
+                    "ProjectId": "{project}",
+                    "DisciplineId": "{discipline}",
+                    "Description": "Auto-created from VDR import (MR/MRQ No: {text})",
+                    "Status": "Draft",
+                    "IsActive": true,
+                    "CreatedDate": "{now}"
+                  }
+                }
+              }
+            },
+            "groups": {
+              "submissions": {
+                "recordType": "vdr.submission",
+                "link": "vdr-item",
+                "replace": true,
+                "start": {
+                  "header": "vendortransmittal",
+                  "match": "starts-with",
+                  "skip": 1
+                },
+                "lead": "planned-first-issue-date",
+                "fields": [
+                  {
+                    "field": "vendor-transmittal-no",
+                    "header": {
+                      "startsWith": [
+                        "vendortransmittal"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "client-transmittal-no",
+                    "header": {
+                      "startsWith": [
+                        "clienttransmittal"
+                      ]
+                    },
+                    "also": [
+                      "client-transmittal"
+                    ]
+                  },
+                  {
+                    "field": "vendor-issued-date",
+                    "type": "date",
+                    "header": {
+                      "contains": [
+                        "vendoractualissueddate"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "revision-no",
+                    "type": "int",
+                    "header": {
+                      "is": [
+                        "rev"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "purpose-code",
+                    "header": {
+                      "is": [
+                        "poi"
+                      ]
+                    },
+                    "normalize": "upper"
+                  },
+                  {
+                    "field": "comment-sheet-no",
+                    "header": {
+                      "contains": [
+                        "commentsheet",
+                        "csno",
+                        "reviewsheetno"
+                      ],
+                      "not": [
+                        "date"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "comment-date",
+                    "type": "date",
+                    "header": {
+                      "contains": [
+                        "actualissuedateofeng",
+                        "commentsheetdate"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "review-category",
+                    "header": {
+                      "is": [
+                        "status"
+                      ]
+                    },
+                    "normalize": "upper,trim-end:*"
+                  },
+                  {
+                    "field": "reply-sheet-no",
+                    "header": {
+                      "contains": [
+                        "replysheetno"
+                      ],
+                      "not": [
+                        "date"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "reply-sheet-date",
+                    "type": "date",
+                    "header": {
+                      "all": [
+                        "replysheet",
+                        "date"
+                      ]
+                    }
+                  }
+                ],
+                "emptyWhen": [
+                  "vendor-transmittal-no",
+                  "vendor-issued-date"
+                ],
+                "indexField": "revision-no",
+                "unique": {
+                  "field": "revision-no",
+                  "prefer": [
+                    "vendor-transmittal-no",
+                    "vendor-issued-date",
+                    "review-category"
+                  ]
+                },
+                "lookups": {
+                  "client-transmittal": {
+                    "match": [
+                      "code"
+                    ],
+                    "code": "TransmittalNo",
+                    "name": "TransmittalNo",
+                    "scope": {
+                      "ProjectId": "project"
+                    },
+                    "missing": "create",
+                    "create": {
+                      "values": {
+                        "TransmittalNo": "{text}",
+                        "ProjectId": "{project}",
+                        "From": "VDR Import",
+                        "To": "-",
+                        "Purpose": "For Information",
+                        "Status": "Sent",
+                        "TransmittalDate": "{now}",
+                        "IsActive": true
+                      }
+                    }
+                  }
+                },
+                "links": [
+                  {
+                    "entity": "TransmittalItem",
+                    "when": "client-transmittal",
+                    "unique": [
+                      "TransmittalId",
+                      "DocumentId"
+                    ],
+                    "values": {
+                      "TransmittalId": "{client-transmittal}",
+                      "DocumentId": "{parent.id}",
+                      "RevisionNo": "{revision-no:00}"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "comment-sheet-no": "client-transmittal-no"
+                }
+              }
+            },
+            "derive": [
+              {
+                "field": "planned-date",
+                "copy": "planned-first-issue-date"
+              },
+              {
+                "field": "comment-status",
+                "group": "submissions",
+                "from": "review-category",
+                "pick": "last-filled",
+                "order": "revision-no"
+              },
+              {
+                "field": "actual-date",
+                "group": "submissions",
+                "from": "vendor-issued-date",
+                "pick": "latest",
+                "order": "revision-no",
+                "keep": true
+              },
+              {
+                "field": "revision-no",
+                "group": "submissions",
+                "from": "revision-no",
+                "pick": "latest",
+                "order": "revision-no",
+                "keep": true
+              },
+              {
+                "field": "workflow-status",
+                "from": "comment-status",
+                "blank": "Submitted",
+                "else": "UnderReview",
+                "cases": {
+                  "AP": "Closed",
+                  "NC": "Closed",
+                  "AC": "Closed",
+                  "CO": "PendingResubmission",
+                  "RE": "PendingResubmission"
+                }
+              },
+              {
+                "field": "status",
+                "copy": "workflow-status"
+              }
+            ],
+            "permissions": {
+              "stage": "VDR.Create",
+              "commit": "VDR.Approve",
+              "discard": "VDR.Delete",
+              "reject": "VDR.Approve",
+              "read": "VDR.View"
+            }
+          },
+          "success": {
+            "fa": "فایل برای بازبینی مرحله‌بندی شد.",
+            "en": "The workbook was staged for review."
+          }
+        }
+      },
+      "vdr-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی ردیف‌های مرحله‌ای VDR",
+          "en": "Commit the staged VDR rows"
+        },
+        "description": {
+          "fa": "ثبت نهایی ردیف‌های مرحله‌ای VDR",
+          "en": "Commit the staged VDR rows"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.commit",
+          "parameters": {
+            "recordType": "vdr.item",
+            "profile": "vdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import"
+          }
+        }
+      },
+      "vdr-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard a staged VDR batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard a staged VDR batch"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.discard",
+          "parameters": {
+            "recordType": "vdr.item",
+            "profile": "vdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/vdr-import"
+          }
+        }
+      },
+      "vdr-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد دسته‌ی ایمپورت VDR",
+          "en": "Reject a staged VDR batch"
+        },
+        "description": {
+          "fa": "رد دسته‌ی ایمپورت VDR",
+          "en": "Reject a staged VDR batch"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.reject",
+          "parameters": {
+            "recordType": "vdr.item",
+            "profile": "vdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/vdr-import"
+          }
+        }
+      },
+      "vdr-import-template": {
+        "version": 1,
+        "title": {
+          "fa": "دریافت قالب ایمپورت VDR",
+          "en": "Download the VDR import template"
+        },
+        "description": {
+          "fa": "دریافت قالب ایمپورت VDR",
+          "en": "Download the VDR import template"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.template",
+          "parameters": {
+            "recordType": "vdr.item",
+            "profile": "vdr-import-stage",
+            "get": true
+          }
+        }
+      },
+      "vdr-import-errors": {
+        "version": 1,
+        "title": {
+          "fa": "دریافت گزارش خطای ایمپورت VDR",
+          "en": "Download the VDR import error report"
+        },
+        "description": {
+          "fa": "دریافت گزارش خطای ایمپورت VDR",
+          "en": "Download the VDR import error report"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.errors",
+          "parameters": {
+            "recordType": "vdr.item",
+            "profile": "vdr-import-stage",
+            "get": true,
+            "batchField": "id"
+          }
         }
       }
     },
@@ -1867,7 +2492,7 @@
               },
               {
                 "name": "holdReason",
-                "recordType": "vdr.hold",
+                "recordType": "vdr.hold-cycle",
                 "parent": "document",
                 "measure": "latest",
                 "field": "reason",
@@ -2002,6 +2627,65 @@
             }
           }
         }
+      },
+      "widget-vdrsummary": {
+        "version": 1,
+        "title": {
+          "fa": "خلاصه مدارک فروشندگان",
+          "en": "Vendor documents summary"
+        },
+        "description": {
+          "fa": "شمار مدارک فعال فروشندگان که بسته نشده‌اند (ویجت صفحه‌ی اصلی).",
+          "en": "The number of active vendor documents that are not closed (the home page widget)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "VDR.View",
+          "parameters": {
+            "recordType": "vdr.item",
+            "where": {
+              "is-active": true,
+              "workflow-status": {
+                "ne": "Closed"
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "search": {
+      "fields": [
+        "document-number",
+        "vendor.Name",
+        "document-description",
+        "workflow-status",
+        "discipline-code"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6,
+        0.5,
+        0.5
+      ],
+      "label": "document-number",
+      "subLabel": [
+        "document-description",
+        "vendor.Name",
+        "workflow-status"
+      ],
+      "project": "project",
+      "url": "/VDR/Details/{id}",
+      "title": {
+        "fa": "مدارک وندور (VDR)",
+        "en": "Vendor documents (VDR)"
       }
     }
   }

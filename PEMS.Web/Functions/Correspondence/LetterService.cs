@@ -863,47 +863,6 @@ public class LetterService : ILetterService
         };
     }
 
-    public async Task<int> CreateAsync(string letterType, string letterNumber, DateTime letterDate, string? sender,
-        string? receiver, string subject, string? body, string priority, string confidentialityLevel,
-        int? projectId, int? disciplineId, int? relatedDocumentId, int? relatedMRId, int? registeredById,
-        bool responseRequired = false, DateTime? responseDueDate = null)
-    {
-        // Controller قبلاً اعتبارسنجی می‌کند؛ این‌جا دفاع در عمق است تا هیچ مسیر دیگری (DCC/VDR/...) نامه‌ی ناسازگار نسازد
-        var responseError = LetterResponseRules.Validate(responseRequired, responseDueDate, letterDate);
-        if (responseError != null) throw new ArgumentException(responseError, nameof(responseDueDate));
-
-        var letter = new Letter
-        {
-            ResponseRequired = responseRequired,
-            ResponseDueDate = responseRequired ? responseDueDate!.Value.Date : null,
-            LetterType = letterType,
-            LetterNumber = letterNumber,
-            LetterDate = letterDate,
-            Sender = sender,
-            Receiver = receiver,
-            Subject = subject,
-            Body = _sanitizer.Sanitize(body),
-            Priority = string.IsNullOrWhiteSpace(priority) ? "Normal" : priority,
-            ConfidentialityLevel = string.IsNullOrWhiteSpace(confidentialityLevel) ? "Internal" : confidentialityLevel,
-            ProjectId = projectId,
-            DisciplineId = disciplineId,
-            RelatedDocumentId = relatedDocumentId,
-            RelatedMRId = relatedMRId,
-            RegisteredById = registeredById,
-            Status = letterType == "Outgoing" ? "Draft" : letterType == "Incoming" ? "Registered" : "Sent",
-            IsActive = true,
-            CreatedDate = DateTime.Now
-        };
-
-        await _context.Letters.AddAsync(letter);
-        await _context.SaveChangesAsync();
-
-        // طبق فاز D: قبلاً هیچ نامه‌ای برای Semantic Search Index نمی‌شد
-        await IndexLetterForSemanticSearchAsync(letter);
-
-        return letter.LetterId;
-    }
-
     private async Task IndexLetterForSemanticSearchAsync(Letter letter)
     {
         try

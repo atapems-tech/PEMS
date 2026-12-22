@@ -5592,7 +5592,9 @@
                   "tone": "secondary",
                   "url": "/a/inspection-raise-work-request",
                   "values": {
-                    "inspectionRecordId": "{id}"
+                    "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+                    "equipmentId": "{raw.equipmentId}",
+                    "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
                   }
                 }
               ],
@@ -5801,7 +5803,9 @@
                   "tone": "secondary",
                   "url": "/a/inspection-raise-work-request",
                   "values": {
-                    "inspectionRecordId": "{id}"
+                    "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+                    "equipmentId": "{raw.equipmentId}",
+                    "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
                   }
                 }
               ],

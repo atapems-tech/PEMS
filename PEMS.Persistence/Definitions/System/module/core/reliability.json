@@ -581,11 +581,15 @@
           "kind": "handler",
           "handler": "operation.invoke",
           "parameters": {
-            "model": "Inspection",
-            "action": "RaiseWorkRequest",
+            "model": "WorkRequestPage",
+            "action": "Create",
             "args": {
               "employeeId": "context:employeeId",
-              "inspectionRecordId": "field:inspectionRecordId"
+              "title": "field:title",
+              "priority": "literal:High",
+              "description": "field:description",
+              "equipmentId": "field:equipmentId",
+              "reportedCondition": "field:description"
             }
           },
           "success": {
@@ -607,57 +611,26 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MeetingAttendee",
+            "recordType": "tasks.attendee",
             "map": {
-              "meetingId": "MeetingId",
-              "employeeId": "EmployeeId",
-              "externalName": "ExternalName"
+              "meeting": "meeting",
+              "employee": "employee",
+              "external-name": "external-name"
             },
             "required": [
-              "MeetingId"
+              "meeting"
             ],
             "defaults": {
-              "IsRequired": true
+              "is-required": true
             }
           },
           "success": {
             "en": "The attendee was added.",
             "fa": "شرکت‌کننده افزوده شد."
           },
-          "redirect": "/Meeting/Details/{meetingId}"
-        }
-      },
-      "relationship-confirm-link": {
-        "version": 1,
-        "title": {
-          "en": "Confirm suggested link",
-          "fa": "تأیید اتصال پیشنهادی"
-        },
-        "description": {
-          "en": "Confirm suggested link",
-          "fa": "تأیید اتصال پیشنهادی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Relationship",
-            "action": "ConfirmSuggestedLink",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "targetType": "field:targetType",
-              "targetId": "field:targetId",
-              "force": "field:force"
-            }
-          },
-          "success": {
-            "en": "اتصال تایید و برقرار شد.",
-            "fa": "اتصال تایید و برقرار شد."
-          },
-          "redirect": "/Relationship/Index",
-          "redirectBack": true
+          "redirect": "/Meeting/Details/{meeting}"
         }
       }
     }

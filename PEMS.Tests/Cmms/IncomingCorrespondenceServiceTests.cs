@@ -33,7 +33,7 @@ public class IncomingCorrespondenceServiceTests
         public Task DeleteAsync(string key) { Deleted.Add(key); return Task.CompletedTask; }
     }
 
-    private sealed record Rig(IncomingCorrespondenceService Service, PEMSDbContext Ctx, FakeFiles Files, LetterTestNotifications Notes);
+    private sealed record Rig(IncomingCorrespondenceService Service, PEMSDbContext Ctx, FakeFiles Files, LetterTestNotifications Notes, FakeRecordRows Vdr);
 
     private static Rig NewRig(string name)
     {
@@ -45,7 +45,8 @@ public class IncomingCorrespondenceServiceTests
 
         var files = new FakeFiles();
         var notes = new LetterTestNotifications();
-        return new Rig(new IncomingCorrespondenceService(ctx, new LetterNumberingService(ctx), files, new FakeKnowledgeBaseService(), notes), ctx, files, notes);
+        var vdr = new FakeRecordRows();   // SCRUM-1250 (wave 2g): the vendor documents are the rows of the model vdr.item
+        return new Rig(new IncomingCorrespondenceService(ctx, new LetterNumberingService(ctx), files, new FakeKnowledgeBaseService(), notes, null, vdr), ctx, files, notes, vdr);
     }
 
     private static IncomingFileInput Pdf(string name = "scan.pdf", string role = "Original", byte[]? bytes = null)
@@ -412,13 +413,13 @@ public class IncomingCorrespondenceServiceTests
     {
         var rig = NewRig("link1");
         rig.Ctx.Set<EngineeringDocument>().Add(new EngineeringDocument { DocumentNo = "ENG-001", Title = "PFD", ProjectId = 1, DocumentType = "PFD" });
-        rig.Ctx.Set<VDRItem>().Add(new VDRItem { DocumentNo = "VDR-009", Title = "Pump datasheet", ProjectId = 1, DocumentType = "DS", DocumentKind = "Vendor" });
+        const int vdrId = 31;
+        rig.Vdr.Add("vdr.item", vdrId, ("document-no", "VDR-009"), ("title", "Pump datasheet"), ("project", 1), ("is-active", true));
         rig.Ctx.MaterialRequisitions.Add(new MaterialRequisition { MRNumber = "MR-77", ProjectId = 1 });
         rig.Ctx.Transmittals.Add(new Transmittal { TransmittalNo = "TR-5", ProjectId = 1, From = "A", To = "B" });
         await rig.Ctx.SaveChangesAsync();
 
         var docId = rig.Ctx.Set<EngineeringDocument>().Single().DocumentId;
-        var vdrId = rig.Ctx.Set<VDRItem>().Single().DocumentId;
         var input = Valid();
         input.Links = new()
         {

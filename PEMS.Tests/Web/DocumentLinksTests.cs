@@ -16,23 +16,51 @@ public class DocumentLinksTests
     [Fact]
     public void EachDocumentType_OpensItsOwnDetailsPage()
     {
-        Assert.Equal(("EngineeringDocuments", 4), DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }));
-        Assert.Equal(("VDR", 6), DocumentLinks.Target(new VDRItem { DocumentId = 6 }));
-        Assert.Equal(("Contract", 12), DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }));
-        Assert.Equal(("WorkOrder", 30), DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }));
-        Assert.Equal(("Equipment", 21), DocumentLinks.Target(new MaintenanceDocument { DocumentId = 9, EquipmentId = 21 }));
-        Assert.Null(DocumentLinks.Target(null));
+        var targets = Shipped();
+        Assert.Equal("/EngineeringDocuments/Details/4", DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, targets));
+        Assert.Equal("/VDR/Details/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));   // SCRUM-1250 (wave 2g): the vendor document is no entity any more, it is found by its kind
+        Assert.Null(DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Unknown" }, targets));
+        Assert.Equal("/Contract/Details/12", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
+        Assert.Equal("/WorkOrder/Details/30", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }, targets));
+        Assert.Equal("/Equipment/Details/21", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 9, EquipmentId = 21 }, targets));
+        Assert.Null(DocumentLinks.Target(null, targets));
+        Assert.Null(DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, null));   // no registry, no guessed link
+        Assert.Null(DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, new Dictionary<string, System.Text.Json.Nodes.JsonNode>()));
+    }
+
+    [Fact]
+    public void An_entry_may_name_a_model_page_and_a_when_property_skips_an_entry_without_a_value()
+    {
+        var targets = new Dictionary<string, System.Text.Json.Nodes.JsonNode>
+        {
+            ["kind:Vendor"] = System.Text.Json.Nodes.JsonNode.Parse("""{ "model": "vdr.item" }""")!,
+            ["ContractDocument"] = System.Text.Json.Nodes.JsonNode.Parse("""[ { "address": "/a/{id}", "id": "ContractId", "when": "MissingProperty" }, { "address": "/b/{id}" } ]""")!,
+        };
+        Assert.Equal("/vdr/item/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));
+        Assert.Equal("/b/7", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
+    }
+
+    private static IReadOnlyDictionary<string, System.Text.Json.Nodes.JsonNode> Shipped()
+        => PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject().ToDictionary(p => p.Key, p => p.Value!);
+
+    [Fact]
+    public void A_type_of_the_registry_that_names_no_document_type_of_the_product_is_a_typing_mistake()
+    {
+        var known = typeof(Document).Assembly.GetTypes().Where(t => typeof(Document).IsAssignableFrom(t)).Select(t => t.Name).ToHashSet();
+        foreach (var type in Shipped().Keys.Where(k => !k.StartsWith("kind:", StringComparison.Ordinal))) Assert.Contains(type, known);
+        Assert.Contains("kind:Vendor", Shipped().Keys);   // the vendor documents have no entity: their page is found by the kind
     }
 
     [Fact]
     public async Task Open_RedirectsByTheStoredType_AndIsNotFoundForAnUnknownId()
     {
         using var db = PemsDbContextFactory.CreateInMemory("doclinks_" + Guid.NewGuid().ToString("N"));
-        db.Add(new VDRItem { DocumentId = 6, DocumentNo = "QPC-IN-DS-003" });
+        db.Add(new Document { DocumentId = 6, DocumentNo = "QPC-IN-DS-003", DocumentKind = "Vendor" });
         db.Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "PEMS-001-PR-DWG-0001" });
         await db.SaveChangesAsync();
 
-        var shell = new PEMS.Web.Functions.Workspace.ShellFunctions(null!, null!, db);
+        var shell = new PEMS.Web.Functions.Workspace.ShellFunctions(null!, null!, db, new PEMS.Tests.TestSupport.StubDefinitionStore(
+            new PEMS.Application.Definitions.PublishedDefinition("module", "core", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core").ToJsonString(), "h")));
 
         Assert.Equal("/VDR/Details/6", (await shell.OpenDocumentAsync(6)).RedirectUrl);
         Assert.Equal("/EngineeringDocuments/Details/1", (await shell.OpenDocumentAsync(1)).RedirectUrl);

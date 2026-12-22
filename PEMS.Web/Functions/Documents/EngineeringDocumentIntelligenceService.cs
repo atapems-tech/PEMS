@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -16,6 +17,9 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
 {
     private readonly PEMSDbContext _context;
     private readonly IVendorService _vendorService;
+    private readonly IRecordRows _rows;
+    private readonly IRecordCreator _creator;
+    private const string CommentModel = "vdr.comment";   // SCRUM-1250 (wave 2g): the comment rows are the model, its table is the one the entity had
 
     private static readonly string[] StageOrder =
     {
@@ -23,10 +27,12 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
         "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase"
     };
 
-    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IVendorService vendorService)
+    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IVendorService vendorService, IRecordRows rows, IRecordCreator creator)
     {
         _context = context;
         _vendorService = vendorService;
+        _rows = rows;
+        _creator = creator;
     }
 
     public async Task<DocumentIntelligenceDashboardDto> GetDashboardAsync()
@@ -39,7 +45,7 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
             ByStage = documents.GroupBy(x => x.AIWorkflowStage).ToDictionary(g => g.Key, g => g.Count()),
             PendingClassificationReview = await _context.AIDocumentClassifications.CountAsync(x => x.ReviewStatus == "Draft"),
             PendingTagLinkReview = await _context.DocumentTagLinks.CountAsync(x => x.IsAIProposed && x.ReviewStatus == "Draft"),
-            OpenComments = await _context.DocumentComments.CountAsync(x => x.ActionStatus != "Closed" && x.ActionStatus != "NoActionRequired")
+            OpenComments = await _rows.CountAsync(CommentModel, new JsonObject { ["action-status"] = new JsonObject { ["notIn"] = new JsonArray("Closed", "NoActionRequired") } })
         };
     }
 
@@ -77,10 +83,7 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
             .Where(x => x.DocumentId == documentId)
             .ToListAsync();
 
-        var comments = await _context.DocumentComments
-            .Where(x => x.DocumentId == documentId)
-            .OrderByDescending(x => x.RaisedDate)
-            .ToListAsync();
+        var comments = await _rows.RowsAsync(CommentModel, ["comment-text", "raised-by", "created-at", "action-status", "response-text", "response-date"], new JsonObject { ["vdr-item"] = documentId }, "-created-at");
 
         var aiProcessingStatus = await _context.DocumentAttachments
             .Where(x => x.DocumentId == documentId)
@@ -124,13 +127,13 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
 
             Comments = comments.Select(c => new EngineeringDocumentCommentDto
             {
-                EngineeringDocumentCommentId = c.DocumentCommentId,
-                CommentText = c.CommentText,
-                RaisedByName = c.RaisedByName,
-                RaisedDate = c.RaisedDate,
-                ActionStatus = c.ActionStatus,
-                ResponseText = c.ResponseText,
-                ResponseDate = c.ResponseDate
+                EngineeringDocumentCommentId = Convert.ToInt32(c["id"], System.Globalization.CultureInfo.InvariantCulture),
+                CommentText = Convert.ToString(c["comment-text"]) ?? "",
+                RaisedByName = c["raised-by"] as string,
+                RaisedDate = c["created-at"] as DateTime? ?? default,
+                ActionStatus = Convert.ToString(c["action-status"]) ?? "",
+                ResponseText = c["response-text"] as string,
+                ResponseDate = c["response-date"] as DateTime?
             }).ToList()
         };
     }
@@ -247,50 +250,36 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
 
     public async Task<int> AddCommentAsync(int documentId, string commentText, string? raisedByName)
     {
-        var comment = new DocumentComment
+        var created = await _creator.CreateAsync(CommentModel, new Dictionary<string, object?>
         {
-            DocumentId = documentId,
-            CommentText = commentText,
-            RaisedByName = raisedByName,
-            RaisedDate = DateTime.Now,
-            ActionStatus = "OpenComment"
-        };
-
-        await _context.DocumentComments.AddAsync(comment);
+            ["vdr-item"] = documentId, ["comment-text"] = commentText, ["raised-by"] = raisedByName, ["action-status"] = "OpenComment",
+        });
+        if (created.Id is not { } id) throw new InvalidOperationException(created.Refusal ?? "The comment was not written.");
 
         var document = await _context.EngineeringDocuments.FirstOrDefaultAsync(x => x.DocumentId == documentId);
         if (document != null && document.AIWorkflowStage != "CommentOpen")
+        {
             document.AIWorkflowStage = "CommentOpen";
+            await _context.SaveChangesAsync();
+        }
 
-        await _context.SaveChangesAsync();
-
-        return comment.DocumentCommentId;
+        return id;
     }
 
     public async Task SetCommentActionStatusAsync(int commentId, string actionStatus)
     {
-        var comment = await _context.DocumentComments.FirstOrDefaultAsync(x => x.DocumentCommentId == commentId);
-        if (comment == null) return;
-
-        comment.ActionStatus = actionStatus;
-
-        if (actionStatus == "Closed")
-            comment.ClosedDate = DateTime.Now;
-
-        await _context.SaveChangesAsync();
+        // closed-date is the model's own formula: set when the status is Closed
+        if (await _rows.UpdateAsync(CommentModel, commentId, new Dictionary<string, object?> { ["action-status"] = actionStatus }) is { } refusal) throw new InvalidOperationException(refusal);
     }
 
     public async Task RecordCommentResponseAsync(int commentId, string responseText)
     {
-        var comment = await _context.DocumentComments.FirstOrDefaultAsync(x => x.DocumentCommentId == commentId);
+        var comment = (await _rows.RowsAsync(CommentModel, ["action-status"], new JsonObject { ["id"] = commentId })).FirstOrDefault();
         if (comment == null) return;
 
-        comment.ResponseText = responseText;
-        comment.ResponseDate = DateTime.Now;
-
-        if (comment.ActionStatus is "OpenComment" or "ResponsePending")
-            comment.ActionStatus = "Verified";
-
-        await _context.SaveChangesAsync();
+        // the response date is the model's own formula (set once there is a response text)
+        var changes = new Dictionary<string, object?> { ["response-text"] = responseText };
+        if (comment["action-status"] as string is "OpenComment" or "ResponsePending") changes["action-status"] = "Verified";
+        if (await _rows.UpdateAsync(CommentModel, commentId, changes) is { } refusal) throw new InvalidOperationException(refusal);
     }
 }

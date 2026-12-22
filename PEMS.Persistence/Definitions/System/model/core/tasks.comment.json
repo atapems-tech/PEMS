@@ -19,6 +19,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkItemComment",
+        "table": { "name": "WorkItemComments", "key": "WorkItemCommentId" },
         "columns": {
           "item": "TaskItemId",
           "author-employee": "AuthorEmployeeId",

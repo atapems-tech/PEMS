@@ -1105,7 +1105,6 @@
   <data name="Nav_Badge_MyWorkPending" xml:space="preserve"><value>My Work: pending</value></data>
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>My Work: overdue</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>Unread notifications</value></data>
-  <data name="Nav_Badge_TasksOpen" xml:space="preserve"><value>My open action items</value></data>
   <data name="Nav_Badge_MyWorkPartCatalogue" xml:space="preserve"><value>My Work: Part Catalogue</value></data>
   <data name="Nav_Badge_MyWorkWorkOrder" xml:space="preserve"><value>My Work: Work Orders</value></data>
   <data name="Nav_Badge_MyWorkWorkRequest" xml:space="preserve"><value>My Work: Work Requests</value></data>
@@ -2969,7 +2968,6 @@ Regards,
   <data name="Palette_Count" xml:space="preserve"><value>{0} results</value></data>
   <data name="Palette_Action_NewLetter" xml:space="preserve"><value>New letter</value></data>
   <data name="Palette_Action_NewDocument" xml:space="preserve"><value>New engineering document</value></data>
-  <data name="Palette_Action_NewVdr" xml:space="preserve"><value>New VDR item</value></data>
   <data name="Palette_Action_NewWorkRequest" xml:space="preserve"><value>New work request</value></data>
   <data name="Palette_Action_NewWorkOrder" xml:space="preserve"><value>New work order</value></data>
   <data name="Palette_Action_NewEquipment" xml:space="preserve"><value>New equipment</value></data>
@@ -2977,7 +2975,6 @@ Regards,
   <data name="Palette_Action_NewContract" xml:space="preserve"><value>New contract</value></data>
   <data name="Palette_Action_MyWork" xml:space="preserve"><value>My work</value></data>
   <data name="Palette_Action_Notifications" xml:space="preserve"><value>Notifications</value></data>
-  <data name="Palette_Action_Help" xml:space="preserve"><value>Help center</value></data>
   <data name="Palette_Action_ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Palette_Action_Theme" xml:space="preserve"><value>Theme: {0}</value></data>
   <data name="Palette_Action_Language" xml:space="preserve"><value>Language: {0}</value></data>

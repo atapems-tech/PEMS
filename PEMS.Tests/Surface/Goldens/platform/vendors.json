@@ -11,22 +11,25 @@
             "name": "contracts"
           },
           {
-            "entity": "VDRItem",
-            "foreignKey": "VendorId",
+            "foreignKey": "vendor",
+            "model": "vdr.item",
             "name": "vdrItems"
           },
           {
-            "entity": "VDRItem",
-            "foreignKey": "VendorId",
+            "foreignKey": "vendor",
+            "model": "vdr.item",
             "name": "overdueVdrItems",
             "where": {
-              "PlannedFirstIssueDate": {
+              "notExists": {
+                "match": {
+                  "vdr-item": "id"
+                },
+                "model": "vdr.submission"
+              },
+              "planned-first-issue-date": {
                 "lt": "$now"
               },
-              "Submissions": {
-                "none": true
-              },
-              "WorkflowStatus": {
+              "workflow-status": {
                 "ne": "Closed"
               }
             }

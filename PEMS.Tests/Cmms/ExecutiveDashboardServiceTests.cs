@@ -12,8 +12,8 @@ namespace PEMS.Tests.Cmms;
 /// <summary>داشبورد مدیریتی: گروه‌بندی وضعیت، تعریف رد/بازگشته، دیسیپلین، فیلتر پروژه، سری رویژن، ردیف «سایر»، توجه مدیریت و ایزوله‌بودن خطای هر بخش.</summary>
 public class ExecutiveDashboardServiceTests
 {
-    private static ExecutiveDashboardService NewService(PEMSDbContext ctx, IVDRReportService? vdr = null)
-        => new(ctx, vdr ?? new VDRReportService(ctx), new ProcurementReportService(ctx), new CmmsReportService(ctx), new CorrespondenceReportService(ctx),
+    private static ExecutiveDashboardService NewService(PEMSDbContext ctx, IProcurementReportService? procurement = null)
+        => new(ctx, procurement ?? new ProcurementReportService(ctx), new CmmsReportService(ctx), new CorrespondenceReportService(ctx),
             NullLogger<ExecutiveDashboardService>.Instance);
 
     private static PEMSDbContext NewContext(string name)
@@ -39,8 +39,8 @@ public class ExecutiveDashboardServiceTests
             Status = status, CommentStatus = comment, IsActive = active, PlannedDate = planned, ActualDate = actual
         };
 
-    private static async Task<ExecutiveDashboardDto> Run(PEMSDbContext ctx, ExecutiveDashboardRequest? request = null, IVDRReportService? vdr = null)
-        => await NewService(ctx, vdr).GetAsync(request ?? new ExecutiveDashboardRequest());
+    private static async Task<ExecutiveDashboardDto> Run(PEMSDbContext ctx, ExecutiveDashboardRequest? request = null, IProcurementReportService? procurement = null)
+        => await NewService(ctx, procurement).GetAsync(request ?? new ExecutiveDashboardRequest());
 
     // ------------------------------------------------------------------ status buckets
 
@@ -259,11 +259,10 @@ public class ExecutiveDashboardServiceTests
 
         var none = await Run(ctx, new ExecutiveDashboardRequest
         {
-            CanViewEngineering = false, CanViewVdr = false, CanViewProcurement = false, CanViewCmms = false, CanViewCorrespondence = false
+            CanViewEngineering = false, CanViewProcurement = false, CanViewCmms = false, CanViewCorrespondence = false
         });
 
         Assert.Null(none.Engineering);
-        Assert.Null(none.Vdr);
         Assert.Null(none.Procurement);
         Assert.Null(none.Transmittals);
         Assert.Null(none.Operations);
@@ -271,15 +270,18 @@ public class ExecutiveDashboardServiceTests
         Assert.Empty(none.Projects);   // the project list is derived from documents the user may not see
         Assert.Empty(none.Attention);
 
-        var onlyEngineering = await Run(ctx, new ExecutiveDashboardRequest { CanViewVdr = false, CanViewProcurement = false, CanViewCmms = false, CanViewCorrespondence = false });
+        var onlyEngineering = await Run(ctx, new ExecutiveDashboardRequest { CanViewProcurement = false, CanViewCmms = false, CanViewCorrespondence = false });
         Assert.NotNull(onlyEngineering.Engineering);
-        Assert.Null(onlyEngineering.Vdr);
+        Assert.Null(onlyEngineering.Procurement);
     }
 
-    private sealed class ThrowingVdr : IVDRReportService
+    private sealed class ThrowingProcurement : IProcurementReportService
     {
-        public Task<VDRReportDto> GetReportAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
-            => throw new InvalidOperationException("Invalid object name 'VDRItems'.");
+        public Task<ProcurementReportDto> GetReportAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
+            => throw new InvalidOperationException("Invalid object name 'ProcurementPackages'.");
+
+        public Task<PagedResult<ProcurementPipelineRowDto>> GetPipelineAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null, int page = 1, int pageSize = 25)
+            => throw new InvalidOperationException("Invalid object name 'ProcurementPackages'.");
     }
 
     [Fact]
@@ -289,12 +291,12 @@ public class ExecutiveDashboardServiceTests
         ctx.EngineeringDocuments.Add(Doc("Approved"));
         await ctx.SaveChangesAsync();
 
-        var result = await Run(ctx, vdr: new ThrowingVdr());
+        var result = await Run(ctx, procurement: new ThrowingProcurement());
 
-        Assert.Equal(new[] { "Vdr" }, result.FailedSections);
-        Assert.Null(result.Vdr);
+        Assert.Equal(new[] { "Procurement" }, result.FailedSections);
+        Assert.Null(result.Procurement);
         Assert.Equal(1, result.Engineering!.Total);
-        Assert.NotNull(result.Procurement);
+        Assert.NotNull(result.Transmittals);
     }
 
     // ------------------------------------------------------------------ procurement, transmittals, correspondence
@@ -373,14 +375,14 @@ public class ExecutiveDashboardServiceTests
         var dto = new ExecutiveDashboardDto
         {
             Engineering = new DashboardEngineeringDto { RejectedTrue = 5, Overdue = 0, ReturnedWithComments = 40, InReview = 9 },
-            Vdr = new DashboardVdrDto { Overdue = 12, PendingResubmission = 0 },
+            Correspondence = new DashboardCorrespondenceDto { OverdueResponses = 12 },
             Operations = new DashboardOperationsDto { CriticalWorkOrders = 1 },
             Procurement = new DashboardProcurementDto { MrByStatus = { new DashboardCountDto { Label = "Draft", Value = 7 } } }
         };
 
         var items = ExecutiveDashboardService.BuildAttention(dto);
 
-        Assert.Equal(new[] { "VdrOverdue", "EngRejected", "CriticalWorkOrders", "EngReturned", "EngInReview", "MrDraft" }, items.Select(i => i.Key));
+        Assert.Equal(new[] { "LetterResponseOverdue", "EngRejected", "CriticalWorkOrders", "EngReturned", "EngInReview", "MrDraft" }, items.Select(i => i.Key));
         Assert.Equal(new[] { "High", "High", "High", "Medium", "Info", "Info" }, items.Select(i => i.Severity));
         Assert.DoesNotContain(items, i => i.Count == 0);
     }

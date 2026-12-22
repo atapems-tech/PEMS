@@ -36,7 +36,7 @@ public sealed class DefinitionPipelineTests
         Assert.Contains("record-type", kinds);
         var o = new DefinitionOwnership();
         Assert.All(kinds, k => Assert.Equal(DefinitionOwner.Database, o.OwnerOf(k!)));
-        foreach (var kind in new[] { "record-type", "reference-data", "permission-set", "workflow", "help-article", "theme" }) Assert.Equal(DefinitionOwner.Database, o.OwnerOf(kind));
+        foreach (var kind in new[] { "record-type", "reference-data", "permission-set", "workflow", "theme" }) Assert.Equal(DefinitionOwner.Database, o.OwnerOf(kind));
     }
 
     [Fact]

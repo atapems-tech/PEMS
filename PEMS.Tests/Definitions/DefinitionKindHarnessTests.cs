@@ -18,7 +18,6 @@ public sealed class DefinitionKindHarnessTests
         ["record-type"] = typeof(RecordTypeTests),
         ["permission-set"] = typeof(PermissionSetTests),
         ["workflow"] = typeof(WorkflowDefinitionKindTests),
-        ["help-article"] = typeof(HelpArticleKindTests),
         ["model"] = typeof(ModelSchemaTests),    // SCRUM-1252; the admin module ships models too
         ["screen"] = typeof(ModelSchemaTests),   // SCRUM-1252
     };
@@ -46,7 +45,6 @@ public sealed class DefinitionKindHarnessTests
         nameof(RecordTypeKind) => "record-type",
         nameof(PermissionSetKind) => "permission-set",
         nameof(WorkflowDefinitionKind) => "workflow",
-        nameof(HelpArticleKind) => "help-article",
         nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)
         nameof(ModelDefinitionKind) => "model",     // SCRUM-1252
         nameof(ScreenDefinitionKind) => "screen",   // SCRUM-1252

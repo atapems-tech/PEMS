@@ -21,7 +21,6 @@ public sealed class ExecutiveDashboardFunctions(IExecutiveDashboardService dashb
         {
             ProjectId = projectId,
             CanViewEngineering = await permissions.HasPermissionAsync(roles, "EngineeringDocuments", "View"),
-            CanViewVdr = await permissions.HasPermissionAsync(roles, "VDR", "View"),
             CanViewProcurement = await permissions.HasPermissionAsync(roles, "MaterialRequisition", "View")
                                  || await permissions.HasPermissionAsync(roles, "ProcurementPackage", "View"),
             CanViewCmms = await permissions.HasPermissionAsync(roles, "WorkOrder", "View"),

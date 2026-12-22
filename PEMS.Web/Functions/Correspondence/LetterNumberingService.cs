@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
+using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
@@ -18,17 +19,42 @@ public class LetterNumberingService : ILetterNumberingService
 {
     private const int MaxAttempts = 8;
 
-    private readonly PEMSDbContext _context;
+    /// <summary>
+    /// SCRUM-1250 (wave 2f): the platform counter of the department numbers, shared with the number pattern of the model correspondence.letter
+    /// (<c>{counter:Letter:{user:department.Code:GEN}-{yyyy}:5}</c>): one sequence per (department code, year) whoever makes the number, the model's action or this service.
+    /// </summary>
+    public const string CounterType = "Letter";
 
-    public LetterNumberingService(PEMSDbContext context)
+    private readonly PEMSDbContext _context;
+    private readonly INumberingService? _counters;
+
+    /// <param name="counters">The platform counters (the application's own); without them (a test world) the department numbers keep their own table <c>LetterNumberSequences</c>.</param>
+    public LetterNumberingService(PEMSDbContext context, INumberingService? counters = null)
     {
         _context = context;
+        _counters = counters;
     }
 
     public async Task<string> GenerateNextNumberAsync(string letterType, int? projectId, int? departmentId = null)
     {
         var scope = await ResolveScopeAsync(departmentId);
-        return await AllocateAsync(scope, DateTime.Now.Year, 5);
+        return _counters is null ? await AllocateAsync(scope, DateTime.Now.Year, 5) : await AllocateFromCountersAsync(_counters, scope, DateTime.Now.Year, 5);
+    }
+
+    private async Task<string> AllocateFromCountersAsync(INumberingService counters, string scope, int year, int digits)
+    {
+        var key = $"{scope}-{year}";
+        var raised = false;
+        for (var attempt = 0; attempt < MaxAttempts; attempt++)
+        {
+            var candidate = Format(scope, year, await counters.GetNextValueAsync(CounterType, key), digits);
+            // a number typed by hand (ManualNumber permission) or an old one may have it already: the counter is lifted once to the highest number there is (as AllocateAsync seeds its own), then the next one is taken
+            if (!await _context.Letters.AnyAsync(l => l.LetterNumber == candidate)) return candidate;
+            if (raised) continue;
+            raised = true;
+            await counters.RaiseValueAsync(CounterType, key, await ExistingMaxAsync(scope, year));
+        }
+        throw new InvalidOperationException("Could not allocate a unique letter number; please retry.");
     }
 
     public async Task<string> GenerateNextIncomingNumberAsync(int? projectId, DateTime receivedDate)
@@ -100,10 +126,7 @@ public class LetterNumberingService : ILetterNumberingService
     {
         var prefix = $"{scope}-{year}-";
         var numbers = await _context.Letters.Where(l => l.LetterNumber.StartsWith(prefix)).Select(l => l.LetterNumber).ToListAsync();
-
-        var max = 0;
-        foreach (var n in numbers)
-            if (int.TryParse(n[prefix.Length..], out var v) && v > max) max = v;
-        return max;
+        // the one rule of the counter's place (NumberTokens.CounterMax), shared with the model engine
+        return NumberTokens.CounterMax(prefix + NumberTokens.CounterMark, numbers);
     }
 }

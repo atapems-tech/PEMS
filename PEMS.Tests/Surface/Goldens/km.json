@@ -2214,12 +2214,15 @@
       "key": "km-meeting-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Meeting",
-        "label": "Title",
-        "value": "MeetingId"
+        "label": "title",
+        "order": "title",
+        "recordType": "tasks.meeting",
+        "value": "id",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -20390,9 +20393,6 @@
       "km-transfer-plan",
       "km-transfer-step"
     ],
-    "help-article": [
-      "km-help"
-    ],
     "menu": [
       "km-menu"
     ],
@@ -20454,6 +20454,7 @@
       "km-transfer-step"
     ],
     "reference-data": [
+      "km-help",
       "km-reference-data"
     ],
     "workflow": [

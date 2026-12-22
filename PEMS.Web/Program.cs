@@ -147,7 +147,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Defi
 // SCRUM-596 and 615: a file that comes in (file.upload) and a file that goes out (file.export) are settings of an action definition
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.FileUploadAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ImageSaveAction>();   // SCRUM-1173
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.FtpUploadAction>();   // SCRUM-1250 (wave 2d, Vdr): file.ftp
+builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.FtpUploadAction>();   // SCRUM-1250 (wave 2d): file.ftp
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.FileDownloadAction>();   // SCRUM-615: a stored file by key, inside the folder the definition names
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.FileExportAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.DefinitionExportAction>();   // SCRUM-784
@@ -234,6 +234,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.OperationFileProvider>();   // 6b: a file or JSON from a read operation, served by GET /x/{key}
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.PdfLayoutProvider>();   // SCRUM-839: the PDF engine (a layout as a data source, served by /x/{key})
 builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
+builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinedCounts>(sp => (PEMS.Web.Definitions.DefinedReads)sp.GetRequiredService<PEMS.Web.Definitions.IDefinedReads>());   // SCRUM-1250 (wave 2g): the same reader, for the services outside the web project
 builder.Services.AddScoped<PEMS.Web.Definitions.IDefinedReads, PEMS.Web.Definitions.DefinedReads>();   // SCRUM-1250 (wave 2c): code outside the engine reads a source and runs an action by definition
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
@@ -531,7 +532,6 @@ builder.Services.AddSingleton<PEMS.Web.Navigation.CommandPaletteActions>();
 builder.Services.AddScoped<PEMS.Web.Functions.Workspace.CommandPaletteService>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EngineeringDocumentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VdrItemSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.LetterSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VendorSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ProjectSearchProvider>();
@@ -562,8 +562,6 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
 
 
-// طبق «PEMS Bilingual Help & Knowledge System»
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.HelpArticleSearchProvider>();
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 
@@ -668,7 +666,6 @@ builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinat
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService>();
 
 
-// Task Manager (فضا/Backlog/Board/Sprint روی همان TaskItem) - دسترسی سطح-شیء در TaskAccess
 
 
 

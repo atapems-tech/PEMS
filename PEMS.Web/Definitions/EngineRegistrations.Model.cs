@@ -9,6 +9,8 @@ public static partial class EngineRegistrations
     {
         // SCRUM-34/38 (ADR-0017): record types of modules: reads (record, record-options, record-aggregate), writes (record.create/update/delete/toggle) and the edit-form loader; no code per module
         services.AddScoped<PEMS.Web.Definitions.RecordTypeRegistry>();
+        services.AddScoped<PEMS.Application.Interfaces.IRecordCreator, PEMS.Web.Definitions.RecordCreator>();   // SCRUM-1250 (wave 2f): a record of a model written by server code through the write pipeline
+        services.AddScoped<PEMS.Application.Interfaces.IRecordRows, PEMS.Web.Definitions.RecordRows>();   // SCRUM-1250 (wave 2g): trusted reads and changes of the rows of a model by server code
         services.AddSingleton<PEMS.Web.Definitions.RecordFormLoader>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordGridProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAggregateProvider>();
@@ -16,7 +18,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordWorkflowProvider>();   // SCRUM-1012: the workflow of a record (stages, actions, history) for a definition detail page
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelWorkflowProvider>();   // SCRUM-1264: the workflow of a model record (statuses, transitions, history) for its derived detail screen
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RecordOptionsProvider>();
-        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.ModelTransitionOptionsProvider>();   // SCRUM-1250 (wave 2c, Tasks): the steps a record may take, as the options of a select
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.ModelTransitionOptionsProvider>();   // SCRUM-1250 (wave 2c): the steps a record may take, as the options of a select
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.UserOptionsProvider>();   // SCRUM-1006: the options of a user field
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateAction>();
@@ -27,13 +29,12 @@ public static partial class EngineRegistrations
         // SCRUM-1250 (wave 2): engine parts of batch A
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.FlowOptionsProvider>();   // P7: the flows a help picture can be drawn from
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAuditProvider>();   // P9: the audit history of one record
-        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2, Tasks): the cells of a matrix of pairs
-        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2, Tasks): one row about the reader
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2): the cells of a matrix of pairs
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2): one row about the reader
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNumberAction>();   // P11: a composed number for an existing record
-        // P11: the named code matchers of a number pattern ({code:discipline}, {code:document-type}, {code:typology}); the engine finds them by key
-        services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.DisciplineNumberCodeMatcher>();
-        services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.DocumentTypeNumberCodeMatcher>();
-        services.AddScoped<PEMS.Application.Numbering.INumberCodeMatcher, PEMS.Persistence.Services.TypologyNumberCodeMatcher>();
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMeasureAction>();   // SCRUM-1250 (wave 2e): a step that counts rows of record types for the steps after it
+        // P11: the named code matchers of a number pattern ({code:key}); wave 2g: they are the codeMatchers of the module settings
+        services.AddScoped<PEMS.Application.Numbering.ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher>();   // SCRUM-1250 (wave 2g): the code lists are data (settings.codeMatchers)
         // SCRUM-1250 (wave 2): engine parts of batch B
         services.AddSingleton<PEMS.Web.Definitions.IFieldCodec, PEMS.Web.Definitions.NodeEdgeLinesCodec>();   // P15: a small graph edited as text lines
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordReadAction>();   // P14: a step that loads one row for the steps after it

@@ -8,10 +8,10 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-1250 (wave 2, P7): two inputs the option providers share (<c>record-options</c>, <c>entity-options</c>).
 /// <c>"first": [ { "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } } ]</c>: 1 to 5 fixed options put before the rows ("no sprint", "all").
-/// <c>"exclude": { "model": "tasks.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } }</c>: the rows for which a row of the named model (or
+/// <c>"exclude": { "model": "example.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } }</c>: the rows for which a row of the named model (or
 /// <c>entity</c>) exists with <c>match</c> (its field to a field of the option row) and the fixed <c>where</c> are left out; the short form of a <c>notExists</c> in the where.
-/// SCRUM-1250 (wave 2d), entity options only: <c>"only": { "when": "id", "any": [ { "model": "tasks.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
-/// { "entity": "WorkSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "WorkSpaceId": "param:id" } } ] }</c>: the opposite of <c>exclude</c>, a union of 1 to 5 sets: a row is
+/// SCRUM-1250 (wave 2d), entity options only: <c>"only": { "when": "id", "any": [ { "model": "example.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
+/// { "entity": "ExampleSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "ExampleSpaceId": "param:id" } } ] }</c>: the opposite of <c>exclude</c>, a union of 1 to 5 sets: a row is
 /// kept when its own property (the right side of <c>match</c>) is among the values of the left side over the rows that hold <c>where</c>; with <c>when</c> (a request parameter) the restriction
 /// applies only while the request gives it. <c>"keepCurrent": { "id": "param:id", "suffix": { fa, en } }</c> (with <c>model</c> and <c>field</c>): the value the stored row of that id holds
 /// in the field stays in the list, marked with the suffix, when the rows above left it out.

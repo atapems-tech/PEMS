@@ -32,15 +32,17 @@ public class DocumentWorkflowService
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
     private readonly ILetterService _letterService;
+    private readonly PEMS.Application.Interfaces.IRecordCreator _records;
     private readonly PEMS.Application.Interfaces.IAccessControlService _accessControlService;
 
     public DocumentWorkflowService(
-        PEMSDbContext context, IWorkflowRuntime runtime, ILetterService letterService,
+        PEMSDbContext context, IWorkflowRuntime runtime, ILetterService letterService, PEMS.Application.Interfaces.IRecordCreator records,
         PEMS.Application.Interfaces.IAccessControlService accessControlService)
     {
         _context = context;
         _runtime = runtime;
         _letterService = letterService;
+        _records = records;
         _accessControlService = accessControlService;
     }
 
@@ -280,21 +282,9 @@ public class DocumentWorkflowService
             ? GenerateLetterNumber(document.DocumentNo, "OUT")
             : letterNumber!;
 
-        var letterId = await _letterService.CreateAsync(
-            letterType: letterType,
-            letterNumber: generatedNumber,
-            letterDate: DateTime.Now,
-            sender: null,
-            receiver: deliveryUnitType == DeliveryUnitExternal ? externalReceiverName : null,
-            subject: string.IsNullOrWhiteSpace(letterSubject) ? $"صدور مدرک {document.DocumentNo}" : letterSubject!,
-            body: letterBody,
-            priority: "Normal",
-            confidentialityLevel: "Internal",
-            projectId: document.ProjectId,
-            disciplineId: document.DisciplineId,
-            relatedDocumentId: documentId,
-            relatedMRId: null,
-            registeredById: actionByEmployeeId);
+        // SCRUM-1250 (wave 2f): the letter is a record of the model correspondence.letter (its defaults, rules, rich-text cleaning and knowledge-base index), not LetterService.CreateAsync
+        var letterId = await CreateLetterAsync(letterType, generatedNumber, deliveryUnitType == DeliveryUnitExternal ? externalReceiverName : null,
+            string.IsNullOrWhiteSpace(letterSubject) ? $"صدور مدرک {document.DocumentNo}" : letterSubject!, letterBody, "Normal", document.ProjectId, document.DisciplineId, documentId, actionByEmployeeId);
 
         if (deliveryUnitType == DeliveryUnitInternalDepartment && deliveryDepartmentId.HasValue)
         {
@@ -539,22 +529,20 @@ public class DocumentWorkflowService
     private async Task CreateInternalRejectionLetterAsync(
         EngineeringDocument document, string rejectedAtStage, string? comment, int? actionByEmployeeId)
     {
-        await _letterService.CreateAsync(
-            letterType: "Internal",
-            letterNumber: GenerateLetterNumber(document.DocumentNo, "REJ"),
-            letterDate: DateTime.Now,
-            sender: null,
-            receiver: null,
-            subject: $"رد مدرک {document.DocumentNo} در مرحله‌ی {rejectedAtStage}",
-            body: string.IsNullOrWhiteSpace(comment) ? "بدون توضیح ثبت‌شده." : comment,
-            priority: "High",
-            confidentialityLevel: "Internal",
-            projectId: document.ProjectId,
-            disciplineId: document.DisciplineId,
-            relatedDocumentId: document.DocumentId,
-            relatedMRId: null,
-            registeredById: actionByEmployeeId);
+        await CreateLetterAsync("Internal", GenerateLetterNumber(document.DocumentNo, "REJ"), null, $"رد مدرک {document.DocumentNo} در مرحله‌ی {rejectedAtStage}",
+            string.IsNullOrWhiteSpace(comment) ? "بدون توضیح ثبت‌شده." : comment, "High", document.ProjectId, document.DisciplineId, document.DocumentId, actionByEmployeeId);
     }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2f): a letter of the workflow as a record of the model correspondence.letter. The model gives what LetterService.CreateAsync gave: the response rule, the cleaned body,
+    /// the default confidentiality, the knowledge-base entry; the status of a letter made here is Draft for an outgoing one and Sent for the others, as before.
+    /// </summary>
+    private async Task<int> CreateLetterAsync(string type, string number, string? receiver, string subject, string? body, string priority, int? project, int? discipline, int document, int? by)
+        => (await _records.CreateAsync("correspondence.letter", new Dictionary<string, object?>()
+        {
+            ["letter-type"] = type, ["letter-number"] = number, ["letter-date"] = DateTime.Now, ["receiver"] = receiver, ["subject"] = subject, ["body"] = body, ["priority"] = priority,
+            ["project"] = project, ["discipline"] = discipline, ["related-document"] = document, ["registered-by"] = by, ["status"] = type == "Outgoing" ? "Draft" : "Sent",
+        })) is { Id: { } id } ? id : throw new InvalidOperationException("The letter was not written.");
 
     private static string GenerateLetterNumber(string documentNo, string prefix)
         => $"{prefix}-{documentNo}-{DateTime.Now:yyyyMMdd-HHmmss}";

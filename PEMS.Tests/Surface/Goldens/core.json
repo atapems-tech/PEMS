@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "module": [
+      "core"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "core",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

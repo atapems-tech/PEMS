@@ -35303,9 +35303,6 @@
       "corp-strategy-unit-importance",
       "corp-strategy-unit-strategy"
     ],
-    "help-article": [
-      "corp-strategy-help"
-    ],
     "menu": [
       "corp-strategy-menu"
     ],
@@ -35400,6 +35397,7 @@
       "corp-strategy-unit-strategy"
     ],
     "reference-data": [
+      "corp-strategy-help",
       "corp-strategy-reference-data"
     ],
     "workflow": [

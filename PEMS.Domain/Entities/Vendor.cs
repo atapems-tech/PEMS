@@ -56,8 +56,6 @@ public class Vendor : BaseEntity
 
     public ICollection<Contract> Contracts { get; set; } = new List<Contract>();
 
-    public ICollection<VDRItem> VDRItems { get; set; } = new List<VDRItem>();
-
     // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability) - سمت معکوس EngineeringDocument.VendorId
     public ICollection<EngineeringDocument> EngineeringDocuments { get; set; } = new List<EngineeringDocument>();
 

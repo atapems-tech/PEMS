@@ -49,7 +49,7 @@
           "fa": "جلسه",
           "en": "Meeting"
         },
-        "target": "entity:Meeting",
+        "target": "tasks.meeting",
         "required": true
       },
       {

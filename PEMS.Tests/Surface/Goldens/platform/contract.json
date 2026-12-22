@@ -227,6 +227,33 @@
         "fa": "NTP صادر شد."
       }
     },
+    "/a/contract-kickoff-schedule": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "contract-kickoff-schedule",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "meeting-type": "KickOff",
+          "status": "Scheduled"
+        },
+        "map": {
+          "agenda": "agenda",
+          "contractId": "contract",
+          "location": "location",
+          "meetingDate": "meeting-date",
+          "organizerName": "organizer-name",
+          "projectId": "project",
+          "title": "title"
+        },
+        "recordType": "tasks.meeting",
+        "required": [
+          "title",
+          "meeting-date",
+          "contract"
+        ]
+      }
+    },
     "/a/contract-mark-effective": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -492,17 +519,54 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/contract-kickoff-status": {
+      "key": "contract-kickoff-status",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "title",
+          "status",
+          {
+            "hidden": true,
+            "name": "meeting-date"
+          }
+        ],
+        "recordType": "tasks.meeting",
+        "sort": [
+          "-meeting-date"
+        ],
+        "where": {
+          "contract": "param:contract",
+          "meeting-type": "KickOff"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/contract-kickoffs": {
       "key": "contract-kickoffs",
       "kind": "data-source",
       "parameters": {
-        "action": "Kickoffs",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "meetingDate": "meeting-date"
         },
-        "model": "ContractPage"
+        "fields": [
+          "title",
+          "meeting-date",
+          "status"
+        ],
+        "recordType": "tasks.meeting",
+        "sort": [
+          "-meeting-date"
+        ],
+        "where": {
+          "contract": "param:id",
+          "meeting-type": "KickOff"
+        }
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -5300,6 +5364,7 @@
       "contract-complete",
       "contract-create",
       "contract-issue-ntp",
+      "contract-kickoff-schedule",
       "contract-mark-effective",
       "contract-record-discipline-review",
       "contract-reject",
@@ -5315,6 +5380,7 @@
       "contract-documents",
       "contract-head",
       "contract-itps",
+      "contract-kickoff-status",
       "contract-kickoffs",
       "contract-list",
       "contract-ntps",
@@ -5361,6 +5427,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5410,6 +5478,8 @@
     },
     "Admin": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5459,6 +5529,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5508,6 +5580,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5557,6 +5631,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5612,6 +5688,7 @@
         "/a/contract-complete": true,
         "/a/contract-create": true,
         "/a/contract-issue-ntp": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-reject": true,
@@ -5623,6 +5700,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -5709,6 +5787,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5758,6 +5838,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5807,6 +5889,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5856,6 +5940,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5905,6 +5991,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -5954,6 +6042,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6003,6 +6093,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6052,6 +6144,8 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6101,6 +6195,8 @@
     },
     "DocumentController": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6154,6 +6250,7 @@
         "/a/contract-approve-revision": true,
         "/a/contract-complete": true,
         "/a/contract-issue-ntp": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
         "/a/contract-sign": true,
@@ -6161,6 +6258,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -6245,6 +6343,8 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6294,6 +6394,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6343,6 +6445,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6392,6 +6496,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6441,6 +6547,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6490,6 +6598,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6540,6 +6650,7 @@
     "Finance": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
@@ -6547,6 +6658,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -6632,6 +6744,7 @@
     "HSE": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
@@ -6639,6 +6752,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -6723,6 +6837,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6772,6 +6888,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6821,6 +6939,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6870,6 +6990,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6919,6 +7041,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -6968,6 +7092,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7017,6 +7143,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7066,6 +7194,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7115,6 +7245,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7164,6 +7296,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7213,6 +7347,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7263,6 +7399,7 @@
     "Legal": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
@@ -7270,6 +7407,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -7354,6 +7492,8 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7403,6 +7543,8 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7452,6 +7594,8 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7501,6 +7645,8 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7550,6 +7696,8 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7599,6 +7747,8 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7648,6 +7798,8 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7697,6 +7849,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7746,6 +7900,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7795,6 +7951,8 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7844,6 +8002,8 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7893,6 +8053,8 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7942,6 +8104,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -7991,6 +8155,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8040,6 +8206,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8089,6 +8257,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8138,6 +8308,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8187,6 +8359,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8236,6 +8410,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8286,6 +8462,7 @@
     "QAManager": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
@@ -8293,6 +8470,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -8377,6 +8555,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8426,6 +8606,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8475,6 +8657,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8524,6 +8708,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8573,6 +8759,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8622,6 +8810,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8671,6 +8861,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8720,6 +8912,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8769,6 +8963,8 @@
     },
     "Services.Security": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8818,6 +9014,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8867,6 +9065,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8916,6 +9116,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -8965,6 +9167,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9014,6 +9218,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9063,6 +9269,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9112,6 +9320,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9161,6 +9371,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9210,6 +9422,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9259,6 +9473,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9308,6 +9524,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9357,6 +9575,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9406,6 +9626,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9455,6 +9677,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9509,6 +9733,7 @@
         "/a/contract-approval-authority-edit": true,
         "/a/contract-approval-authority-toggle": true,
         "/a/contract-create": true,
+        "/a/contract-kickoff-schedule": true,
         "/a/contract-record-discipline-review": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
@@ -9518,6 +9743,7 @@
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
+        "/d/contract-kickoff-status": true,
         "/d/contract-kickoffs": true,
         "/d/contract-list": true,
         "/d/contract-ntps": true,
@@ -9606,6 +9832,8 @@
     },
     "Viewer": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9655,6 +9883,8 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,
@@ -9704,6 +9934,8 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/contract-kickoff-schedule": true,
+        "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
         "/f/contract-approval-authority": true,

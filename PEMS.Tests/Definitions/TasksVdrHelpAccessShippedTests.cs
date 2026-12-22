@@ -35,8 +35,10 @@ public sealed class TasksVdrHelpAccessShippedTests
 
     private static IEnumerable<string> ActionKeys() => ShippedDefinitions.All("action").Select(d => d.Key).Where(k => Prefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal)));
 
+    // SCRUM-1250 (wave 2g): the vendor document import ships its row actions on the generic staged import rows, which are a shipped record type (the old kind, no module part in its name), not a model:
+    // its access is read from there, so such a write is judged by its own rows (no everyone entry, the rows are granted by the import profile) and not skipped.
     /// <summary>The model's access properties (gates, conditions, everyone, rowAccess) as the record engine reads them: <see cref="ShippedDefinitions"/> gives the flat old-kind payload, the sectioned container's access section is already flattened into it.</summary>
-    private static JsonObject Access(string model) => ShippedDefinitions.Payload("model", model);
+    private static JsonObject Access(string model) => ShippedDefinitions.Payload(ShippedDefinitions.Exists("model", model) ? "model" : "record-type", model);
 
     /// <summary>The model as the record engine reads it, bound to a user who holds <paramref name="permissions"/> (and no looked-up model: a gate through a lookup fails closed).</summary>
     private static RecordType Bound(string key, params string[] permissions)
@@ -155,6 +157,7 @@ public sealed class TasksVdrHelpAccessShippedTests
         foreach (var model in ModelKeys())
         {
             if (model == "help.category") continue;   // reference data every reader lists
+            if (model is "tasks.meeting" or "tasks.attendee") { Assert.Contains("read", Access(model)["everyone"]!.AsArray().Select(x => x!.GetValue<string>())); continue; }   // meetings need no permission beyond signing in (SCRUM-1100): the old catalog rows had no row scope, so the models read for everyone, as before
             var rowAccess = Access(model)["rowAccess"] as JsonObject;
             Assert.True(rowAccess is not null, $"{model} has no row access.");
             Assert.Equal("none", rowAccess!["default"]?.GetValue<string>());   // a row no rule lets through is not read

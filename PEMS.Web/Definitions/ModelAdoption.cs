@@ -10,15 +10,15 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1302 (E1-A9 part b, A7): a model may adopt the dbo table of a platform entity instead of having a table of its own:
-//   { "adopt": { "entity": "Meeting", "columns": { "title": "Title", "meeting-date": "MeetingDate" },
+//   { "adopt": { "entity": "Order", "columns": { "title": "Title", "order-date": "OrderDate" },
 //                "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
-//     "fields": [ { "slug": "title", "type": "text", ... }, { "slug": "meeting-date", "type": "date", ... } ] }
+//     "fields": [ { "slug": "title", "type": "text", ... }, { "slug": "order-date", "type": "date", ... } ] }
 // The entity must be in the EntityCatalog; its table and the columns of the named properties come from the EF metadata at start (Register), never from free text. The schema applier
 // plans no DDL for it (ModelSchemaPlanner). Every record path reads it through RecordSql (Quoted, Column, Sys) as it reads any model: id is the entity's key, each field and each
 // mapped system column is the property's column. A model maps is-active and created-at (the derived list reads them); a writable one (write: true) maps every system column, and
 // may not adopt an entity the catalog itself writes (one writer per table). A read-only adoption refuses every write (RecordWrites.ReadOnly).
 // SCRUM-1302 (A8): a reference field may map to the entity's two columns, its key column and (where the entity has one) its type or module column with the value each target holds:
-//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "desk.meeting": "Meeting" } } }
+//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "sales.order": "Order" } } }
 // A read composes the value target/id from them (a type value no target names reads empty); a write splits it into the two columns. With one target the type column may be left out.
 // SCRUM-1323 (G-WA, writable adoption of a table without every system column): a writable adoption names every system column, each mapped to a property or to null when the table has no such
 // column ("system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }); is-active and created-at are always
@@ -33,6 +33,11 @@ namespace PEMS.Web.Definitions;
 // "where": { "LanguageCode": "en" }, "column": "Title" } }. It reads as a sub-select and is written after the record's own row (RecordSideRows).
 // SCRUM-1250 (wave 2, P4): a text field may be the list of the ids a join table links the record to: "columns": { "related": { "links": "RelatedArticle", "key": "ArticleId",
 // "value": "RelatedArticleId", "exceptSelf": true, "set": { } } }. It reads as "3,7,12" (ascending) and a write replaces the record's link rows (RecordSideRows).
+// SCRUM-1250 (wave 2f, E0): a model may adopt a table without any CLR entity: "adopt": { "entity": "Order", "table": { "name": "Orders", "key": "OrderId" }, "columns": { "key": "Key" } }.
+// The table, its key and the columns are the definition's own names (identifiers, bracketed at start; never free SQL); "entity" is then only the label of the audit trail and need not be in the
+// catalog. A table-per-type table names its base: "table": { "name": "Invoices", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the
+// base columns being the ones the base table owns (the model reads the view over both, as with "base" of an entity). No EF entity, no catalog row, no configuration, no DbSet is needed, so the
+// class can be deleted from the model (an empty "forget" migration keeps the tables).
 
 /// <summary>The <c>adopt</c> of a model: the catalog entity, its field and system columns (slug to property), and whether the record engine may write it.</summary>
 public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, string> Columns, IReadOnlyDictionary<string, string> System, bool Write)
@@ -40,7 +45,9 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
     /// <summary>The adoption of a valid <c>adopt</c> node; null when the model has none.</summary>
     public static ModelAdoption? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || EntityJson.Str(o["entity"]) is not { } entity) return null;
+        if (node is not JsonObject o) return null;
+        var store = AdoptedStore.Parse(o["table"]);   // SCRUM-1250 (wave 2f): a table named by the definition
+        if ((EntityJson.Str(o["entity"]) ?? store?.Name) is not { } entity) return null;
         static Dictionary<string, string> Map(JsonNode? n) => (n as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null)
             .ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
         var references = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Reference: AdoptedReference.Parse(p.Value))).Where(p => p.Reference is not null)
@@ -53,11 +60,14 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
             .ToDictionary(p => p.Key, p => p.Links!, StringComparer.Ordinal);   // SCRUM-1250 (P4)
         return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), o["write"] is JsonValue w && w.TryGetValue<bool>(out var write) && write)
         {
-            References = references, Values = values, Children = children, Links = links,
+            References = references, Values = values, Children = children, Links = links, Store = store,
             Base = EntityJson.Str(o["base"]),   // SCRUM-1250 (P1)
             Absent = (o["system"] as JsonObject ?? []).Where(p => p.Value is null).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),   // SCRUM-1250 (P2)
         };
     }
+
+    /// <summary>SCRUM-1250 (wave 2f): the table the definition names (no CLR entity); null for an adoption of a catalog entity.</summary>
+    public AdoptedStore? Store { get; init; }
 
     /// <summary>SCRUM-1250 (P1): the mapped base entity of a table-per-type <see cref="Entity"/> (its base table holds part of the columns); null for an entity on one table.</summary>
     public string? Base { get; init; }
@@ -80,6 +90,29 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
     /// <summary>SCRUM-1302 (A8): the reference fields mapped to two columns of the entity, slug to their map (property names).</summary>
     public IReadOnlyDictionary<string, AdoptedReference> References { get; init; } = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
 }
+
+/// <summary>
+/// SCRUM-1250 (wave 2f): the table of a table-only adoption, as the definition names it: <see cref="Schema"/> (default dbo), <see cref="Name"/>, <see cref="Key"/>, and for a table-per-type table its
+/// <see cref="Base"/> (the base table, its key and the columns it owns).
+/// </summary>
+public sealed record AdoptedStore(string Schema, string Name, string Key, AdoptedBaseStore? Base)
+{
+    /// <summary>A safe SQL identifier: a letter first, then letters, digits and underscore (never free text).</summary>
+    public static bool IsIdentifier(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+
+    /// <summary>The store of a <c>table</c> node; null when the node is not an object with a name and a key.</summary>
+    public static AdoptedStore? Parse(JsonNode? node)
+    {
+        if (node is not JsonObject o || EntityJson.Str(o["name"]) is not { } name || EntityJson.Str(o["key"]) is not { } key) return null;
+        AdoptedBaseStore? baseStore = null;
+        if (o["base"] is JsonObject b && EntityJson.Str(b["name"]) is { } baseName && EntityJson.Str(b["key"]) is { } baseKey)
+            baseStore = new AdoptedBaseStore(EntityJson.Str(b["schema"]) ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
+        return new AdoptedStore(EntityJson.Str(o["schema"]) ?? "dbo", name, key, baseStore);
+    }
+}
+
+/// <summary>SCRUM-1250 (wave 2f): the base table of a table-per-type store: its schema, name, key and the columns (names) it owns.</summary>
+public sealed record AdoptedBaseStore(string Schema, string Name, string Key, IReadOnlySet<string> Columns);
 
 /// <summary>
 /// SCRUM-1302 (A8): the two columns of a reference field on an adopted table: <see cref="Id"/> the key, <see cref="Type"/> the type (or module) column (null: the field has one target and
@@ -121,6 +154,15 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public string Entity { get; init; } = "";
     public string? RowKey { get; init; }
 
+    /// <summary>SCRUM-1250 (wave 2f): the plain table the side row lives in (no EF entity); null: <see cref="Child"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Where"/> and <see cref="Column"/> are plain column names.</summary>
+    public string? Table { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2f): with <see cref="Table"/>, the column that is the side row's own key (read back for the audit row).</summary>
+    public string? RowKeyColumn { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2f): with <see cref="Table"/>, the fixed values of the other required columns of a new side row; the text <c>{now}</c> is the time of the write.</summary>
+    public IReadOnlyDictionary<string, string> New { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>Resolved: the other required columns of a new side row with the values a new entity has (its own defaults; an unset time is now), bracketed column to value.</summary>
     public Func<IReadOnlyList<(string Column, object? Value)>> Defaults { get; init; } = () => [];
 
@@ -128,6 +170,10 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
     public static AdoptedChild? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["child"]) is { } child && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["column"]) is { } column
             ? new AdoptedChild(child, key, (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal), column)
+            {
+                Table = EntityJson.Str(o["table"]), RowKeyColumn = EntityJson.Str(o["rowKey"]),
+                New = (o["new"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
+            }
             : null;
 
     /// <summary>The side row the field lives in: fields with the same child, key and fixed values share one row.</summary>
@@ -140,11 +186,14 @@ public sealed record AdoptedChild(string Child, string Key, IReadOnlyDictionary<
 /// </summary>
 public sealed record AdoptedLinks(string Links, string Key, string Value, bool ExceptSelf, IReadOnlyDictionary<string, string> Set)
 {
+    /// <summary>SCRUM-1250 (wave 2f): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
+    public string? Table { get; init; }
+
     /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
-                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]) }
             : null;
 
     /// <summary>
@@ -361,31 +410,54 @@ public static class ModelAdoptions
         const string at = "/adopt";
         static string Both(string en, string fa) => en + " | " + fa;
         if (node is not JsonObject adopt) { errors.Add(new(at, "wrong-type", "Def_Err_Type", Both("adopt is { entity, columns, system, write }.", "adopt به شکل { entity, columns, system, write } است."))); return; }
-        foreach (var p in adopt) if (p.Key is not ("entity" or "columns" or "system" or "write" or "base")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of adopt."));
+        foreach (var p in adopt) if (p.Key is not ("entity" or "columns" or "system" or "write" or "base" or "table")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of adopt."));
         if (root["legacy"] is not null) errors.Add(new("/legacy", "not-applicable", "Def_Err_Type", Both("An adopted model takes no legacy record type: its table is the entity's.", "مدلِ پذیرفته‌شده legacy ندارد: جدول آن جدولِ موجودیت است.")));
         if (root["indexes"] is not null) errors.Add(new("/indexes", "not-applicable", "Def_Err_Type", Both("An adopted model declares no indexes: its table is the entity's.", "مدلِ پذیرفته‌شده ایندکس تعریف نمی‌کند: جدول آن جدولِ موجودیت است.")));
-        if (catalog.Get(EntityJson.Str(adopt["entity"])) is not { } entity)
+        // SCRUM-1250 (wave 2f): a table named by the definition has no CLR entity: names are checked as identifiers, the field types are the model's own
+        var store = AdoptedStore.Parse(adopt["table"]);
+        var tableOnly = adopt["table"] is not null;
+        EntityRegistration? entity = null;
+        if (tableOnly)
+        {
+            if (store is null || !AdoptedStore.IsIdentifier(store.Name) || !AdoptedStore.IsIdentifier(store.Key) || !AdoptedStore.IsIdentifier(store.Schema)
+                || (store.Base is { } sb && (!AdoptedStore.IsIdentifier(sb.Name) || !AdoptedStore.IsIdentifier(sb.Key) || !AdoptedStore.IsIdentifier(sb.Schema) || sb.Columns.Any(c => !AdoptedStore.IsIdentifier(c)))))
+            {
+                errors.Add(new($"{at}/table", "wrong-type", "Def_Err_Type", Both("table is { name, key, schema (optional), base (optional: { name, key, schema, columns }) } with plain identifiers.", "table به شکل { name, key, schema, base } با شناسه‌های ساده است.")));
+                return;
+            }
+            if (adopt["base"] is not null) errors.Add(new($"{at}/base", "not-allowed", "Def_Err_Type", Both("A table-only adoption names its base table inside table.base.", "پذیرشِ فقط‌جدول جدولِ پایه را در table.base می‌آورد.")));
+        }
+        else if (catalog.Get(EntityJson.Str(adopt["entity"])) is not { } found)
         {
             errors.Add(new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", Both($"entity is one of the catalog: {string.Join(", ", catalog.Names)}.", "entity یکی از موجودیت‌های کاتالوگ است.")));
             return;
         }
-        PropertyInfo? Property(string name) => entity.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+        else entity = found;
+        var label = entity?.Name ?? EntityJson.Str(adopt["entity"]) ?? store!.Name;
+        PropertyInfo? Property(string name) => entity?.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+        // the column or property a map names: a CLR property of the right type for an entity, a plain identifier for a table (its type is the field's)
+        bool Named(string? name, Func<Type, bool> fits) => tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null && Property(name) is { } pr && IsScalar(pr.PropertyType) && fits(pr.PropertyType);
         var columns = adopt["columns"] as JsonObject ?? [];
         // SCRUM-1250 (P1): base names the catalog entity that is the mapped base type of the adopted one (its base table holds part of the columns)
-        if (adopt["base"] is { } baseNode && (catalog.Get(EntityJson.Str(baseNode)) is not { } baseEntity || baseEntity.ClrType == entity.ClrType || !baseEntity.ClrType.IsAssignableFrom(entity.ClrType)))
-            errors.Add(new($"{at}/base", "unknown-entity", "Def_Err_UnknownEntity", Both($"base is the catalog entity {entity.Name} inherits from (its base table).", $"base موجودیتِ کاتالوگ است که {entity.Name} از آن ارث می‌برد (جدولِ پایه‌ی آن).")));
+        if (!tableOnly && adopt["base"] is { } baseNode && (catalog.Get(EntityJson.Str(baseNode)) is not { } baseEntity || baseEntity.ClrType == entity!.ClrType || !baseEntity.ClrType.IsAssignableFrom(entity.ClrType)))
+            errors.Add(new($"{at}/base", "unknown-entity", "Def_Err_UnknownEntity", Both($"base is the catalog entity {entity.Name} inherits from (its base table).", $"base موجودیتِ کاتالوگ است که {entity!.Name} از آن ارث می‌برد (جدولِ پایه‌ی آن).")));
         static bool IsName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
         // SCRUM-1250 (P3): a field stored in a side row: { child, key, where, column }; the entity and its properties are resolved from the EF model at start (Register)
         void SideRow(string slug, string? type, JsonObject map)
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("child" or "key" or "where" or "column")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column)."));
+                if (part.Key is not ("child" or "key" or "where" or "column" or "table" or "rowKey" or "new")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column, table, rowKey, new)."));
             if (!IsName(EntityJson.Str(map["child"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["column"])))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است.")));
-            // SCRUM-1250 (wave 2, Help): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
+            // SCRUM-1250 (wave 2): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
             if (map["where"] is { } whereNode && (whereNode is not JsonObject { Count: >= 1 and <= 3 } fixedValues || fixedValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is not { Length: > 0 and <= 100 })))
                 errors.Add(new(mapAt + "/where", "required", "Def_Err_Required", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when the side table holds one row per record.", "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید.")));
+            // SCRUM-1250 (wave 2f): a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row, {now} = the time of the write)
+            if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the side table."));
+            if (map["rowKey"] is not null && (map["table"] is null || !IsName(EntityJson.Str(map["rowKey"])))) errors.Add(new(mapAt + "/rowKey", "wrong-type", "Def_Err_Type", "rowKey is the plain name of the side row's own key column (with table)."));
+            if (map["new"] is { } newNode && (map["table"] is null || newNode is not JsonObject { Count: <= 10 } newValues || newValues.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is null)))
+                errors.Add(new(mapAt + "/new", "wrong-type", "Def_Err_Type", "new gives the fixed values (column to text, {now} for the time) of the other required columns of a new side row (with table)."));
             if (type is not ("text" or "number" or "decimal" or "date" or "datetime" or "bool" or "choice"))
                 errors.Add(new(mapAt, "not-allowed", "Def_Err_Type", Both($"A {type} field cannot be stored in a side row.", $"فیلدِ {type} در ردیفِ جانبی ذخیره نمی‌شود.")));
             SideUse(slug, mapAt);
@@ -395,7 +467,8 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("links" or "key" or "value" or "exceptSelf" or "set")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set)."));
+                if (part.Key is not ("links" or "key" or "value" or "exceptSelf" or "set" or "table")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
+            if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the join table (instead of a mapped entity)."));
             if (!IsName(EntityJson.Str(map["links"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["value"])) || EntityJson.Str(map["key"]) == EntityJson.Str(map["value"]))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است.")));
             if (map["exceptSelf"] is { } es && !(es is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(mapAt + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
@@ -421,14 +494,14 @@ public static class ModelAdoptions
             var refAt = $"{at}/columns/{slug}";
             foreach (var refPart in refMap)
                 if (refPart.Key is not ("id" or "type" or "types")) errors.Add(new($"{refAt}/{refPart.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{refPart.Key}' is not a property of a reference column map (id, type, types)."));
-            if (EntityJson.Str(refMap["id"]) is not { } idName || Property(idName) is not { } idProperty || !IsScalar(idProperty.PropertyType) || !Fits("number", idProperty.PropertyType))
+            if (!Named(EntityJson.Str(refMap["id"]), t => Fits("number", t)))
                 errors.Add(new(refAt + "/id", "unknown-property", "Def_Err_UnknownProperty", Both($"id is a whole-number property of {entity.Name}, the key of the row the reference points to.", $"id ویژگیِ عددیِ {entity.Name} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند.")));
             if (refMap["type"] is null)
             {
                 if (targets.Count != 1) errors.Add(new(refAt + "/type", "required", "Def_Err_Required", Both("A reference with more than one target maps the type (or module) column too.", "ارجاعِ چندمقصدی ستونِ نوع (یا ماژول) را هم نگاشت می‌کند.")));
                 return;
             }
-            if (EntityJson.Str(refMap["type"]) is not { } typeName || Property(typeName) is not { } typeProperty || !IsScalar(typeProperty.PropertyType) || !Fits("text", typeProperty.PropertyType))
+            if (!Named(EntityJson.Str(refMap["type"]), t => Fits("text", t)))
                 errors.Add(new(refAt + "/type", "unknown-property", "Def_Err_UnknownProperty", Both($"type is a text property of {entity.Name}, the type or module of the row.", $"type ویژگیِ متنیِ {entity.Name} است، نوع یا ماژولِ ردیف.")));
             var refTypes = refMap["types"] as JsonObject;
             var storedValues = new HashSet<string>(StringComparer.Ordinal);
@@ -444,7 +517,7 @@ public static class ModelAdoptions
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
                 if (part.Key is not ("column" or "values")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a stored-values column map (column, values)."));
-            if (EntityJson.Str(map["column"]) is not { } columnName || Property(columnName) is not { } columnProperty || !IsScalar(columnProperty.PropertyType) || !Fits("text", columnProperty.PropertyType) || !Fits(type, columnProperty.PropertyType))
+            if (!Named(EntityJson.Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
                 errors.Add(new(mapAt + "/column", "unknown-property", "Def_Err_UnknownProperty", Both($"column is a text property of {entity.Name} that holds the field '{slug}'.", $"column ویژگیِ متنیِ {entity.Name} است که فیلدِ «{slug}» را نگه می‌دارد.")));
             if (map["values"] is not JsonObject listed || listed.Count == 0) { errors.Add(new(mapAt + "/values", "required", "Def_Err_Required", Both("values maps each slug of the field to the value the column stores.", "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."))); return; }
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -459,25 +532,24 @@ public static class ModelAdoptions
             if (columns[slug] is JsonObject linkMap && linkMap["links"] is not null) { LinkList(slug, type, linkMap); continue; }   // SCRUM-1250 (P4)
             if (columns[slug] is JsonObject storedMap) { StoredValues(slug, type, storedMap); continue; }
             if (EntityJson.Str(columns[slug]) is not { } propertyName) { errors.Add(new($"{at}/columns/{slug}", "required", "Def_Err_Required", Both($"The field '{slug}' is mapped to a property of {entity.Name}.", $"فیلد «{slug}» به ویژگی‌ای از {entity.Name} نگاشت می‌شود."))); continue; }
-            if (Property(propertyName) is not { } property || !IsScalar(property.PropertyType))
-                errors.Add(new($"{at}/columns/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"'{propertyName}' is not a mapped property of {entity.Name}.", $"«{propertyName}» ویژگیِ نگاشت‌شده‌ی {entity.Name} نیست.")));
-            else if (!Fits(type, property.PropertyType))
-                errors.Add(new($"{at}/columns/{slug}", "wrong-type", "Def_Err_Type", Both($"The field '{slug}' ({type}) does not fit {propertyName} ({property.PropertyType.Name}).", $"فیلد «{slug}» با نوعِ {propertyName} جور نیست.")));
+            if (!Named(propertyName, _ => true))
+                errors.Add(new($"{at}/columns/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"'{propertyName}' is not a mapped property of {label}.", $"«{propertyName}» ویژگیِ نگاشت‌شده‌ی {label} نیست.")));
+            else if (!tableOnly && !Fits(type, Property(propertyName)!.PropertyType))
+                errors.Add(new($"{at}/columns/{slug}", "wrong-type", "Def_Err_Type", Both($"The field '{slug}' ({type}) does not fit {propertyName} ({Property(propertyName)!.PropertyType.Name}).", $"فیلد «{slug}» با نوعِ {propertyName} جور نیست.")));
         }
         foreach (var (slug, _) in columns) if (!fieldTypes.ContainsKey(slug)) errors.Add(new($"{at}/columns/{slug}", "unknown-field", "Def_Err_UnknownField", Both($"'{slug}' is not a field of the model.", $"«{slug}» فیلدِ مدل نیست.")));
         var system = adopt["system"] as JsonObject ?? [];
         foreach (var (slug, value) in system)
             if (value is null && SystemSlugs.Contains(slug, StringComparer.Ordinal)) continue;   // SCRUM-1323 (G-WA): the table has no such column; SCRUM-1250 (P2): is-active and created-at too
-            else if (!(SystemSlugs.Contains(slug, StringComparer.Ordinal) || slug == VersionSlug) || EntityJson.Str(value) is not { } name || Property(name) is not { } p
-                || (slug == VersionSlug ? p.PropertyType != typeof(byte[]) : !IsScalar(p.PropertyType)))
-                errors.Add(new($"{at}/system/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"system maps {string.Join(", ", SystemSlugs)} (and {VersionSlug}, a byte[] row version) to properties of {entity.Name}.", "system ستون‌های سیستمی (و row-version، نسخه‌ی ردیف از نوع byte[]) را به ویژگی‌های موجودیت نگاشت می‌کند.")));
+            else if (!(SystemSlugs.Contains(slug, StringComparer.Ordinal) || slug == VersionSlug) || !Named(EntityJson.Str(value), t => slug == VersionSlug ? t == typeof(byte[]) : true) && !(slug == VersionSlug && !tableOnly && EntityJson.Str(value) is { } vn && Property(vn)?.PropertyType == typeof(byte[])))
+                errors.Add(new($"{at}/system/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"system maps {string.Join(", ", SystemSlugs)} (and {VersionSlug}, a byte[] row version) to properties of {label}.", "system ستون‌های سیستمی (و row-version، نسخه‌ی ردیف از نوع byte[]) را به ویژگی‌های موجودیت نگاشت می‌کند.")));
         var write = adopt["write"] is JsonValue wv && wv.TryGetValue<bool>(out var w) ? w : (bool?)null;
         if (adopt["write"] is not null && write is null) errors.Add(new($"{at}/write", "wrong-type", "Def_Err_Type", "write is true or false."));
         // SCRUM-1323 (G-WA): a writable one names every system column, null for one its table lacks (is-active and created-at are always properties)
         foreach (var slug in write == true ? SystemSlugs : Required)
             if (!system.ContainsKey(slug))   // SCRUM-1250 (P2): null says the table has no such column; a name left out is still refused
                 errors.Add(new($"{at}/system/{slug}", "required", "Def_Err_Required", Both($"An adopted model maps '{slug}'{(write == true ? " when it is writable (null when its table has no such column)" : "")}.", $"مدلِ پذیرفته‌شده «{slug}» را نگاشت می‌کند.")));
-        if (write == true && (entity.Writable.Count > 0 || entity.CreatePermission is not null || entity.EditPermission is not null || entity.DeletePermission is not null))
+        if (write == true && entity is not null && (entity.Writable.Count > 0 || entity.CreatePermission is not null || entity.EditPermission is not null || entity.DeletePermission is not null))
             errors.Add(new($"{at}/write", "not-allowed", "Def_Err_Type", Both($"The catalog writes {entity.Name}; an adoption of it is read only (one writer per table).", $"کاتالوگ {entity.Name} را می‌نویسد؛ پذیرش آن فقط‌خواندنی است.")));
     }
 
@@ -485,6 +557,143 @@ public static class ModelAdoptions
     {
         var t = Nullable.GetUnderlyingType(clr) ?? clr;
         return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(DateTimeOffset) || t == typeof(DateOnly) || t == typeof(Guid);
+    }
+
+    private static string Bracket(string name) => "[" + name.Replace("]", "]]") + "]";
+
+    private static string TableName(IEntityType t) => $"{Bracket(t.GetSchema() ?? "dbo")}.{Bracket(t.GetTableName()!)}";
+
+    /// <summary>SCRUM-1250 (P3, P4): the side tables of the fields stored outside the row, by the name of their mapped entity (not required in the catalog: nothing of them is read but the named columns).</summary>
+    private static void ResolveSides(ModelAdoption adopt, IModel model, string where, Dictionary<string, string> columns, List<string> problems,
+        out Dictionary<string, AdoptedChild> children, out Dictionary<string, AdoptedLinks> linkLists)
+    {
+        (IEntityType Type, Func<string, string?> Column)? Side(string entityName, string slug)
+        {
+            var side = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entityName && t.GetTableName() is not null);
+            if (side is null) { problems.Add($"{where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table."); return null; }
+            var sideStore = StoreObjectIdentifier.Table(side.GetTableName()!, side.GetSchema());
+            return (side, name =>
+            {
+                if (side.FindProperty(name)?.GetColumnName(sideStore) is { } found) return Bracket(found);
+                problems.Add($"{where}: '{name}' is not a mapped column of {entityName} (the field '{slug}').");
+                return null;
+            });
+        }
+        children = new Dictionary<string, AdoptedChild>(StringComparer.Ordinal);
+        linkLists = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
+        if (columns.TryGetValue("id", out var ownKey))
+        {
+            foreach (var (slug, map) in adopt.Children)
+            {
+                if (map.Table is { } plainTable)   // SCRUM-1250 (wave 2f): a plain table, no EF entity
+                {
+                    var names = map.Where.Keys.Append(map.Key).Append(map.Column).Concat(map.New.Keys).Append(map.RowKeyColumn ?? map.Key).Append(plainTable);
+                    if (names.Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the side table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedChild($"[dbo].{Bracket(plainTable)}", Bracket(map.Key), map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Bracket(map.Column))
+                    {
+                        Entity = map.Child, RowKey = Bracket(map.RowKeyColumn ?? map.Key), Table = plainTable,
+                        Defaults = () => map.New.Select(n => (Bracket(n.Key), n.Value == "{now}" ? (object?)DateTime.Now : n.Value)).ToList(),
+                    };
+                    children[slug] = plain;
+                    columns[slug] = ChildReadSql(plain, ownKey);
+                    continue;
+                }
+                if (Side(map.Child, slug) is not { } side) continue;
+                var fixedValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
+                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Column) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
+                var resolved = new AdoptedChild(TableName(side.Type), keyColumn, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal), valueColumn)
+                {
+                    Entity = side.Type.ClrType.Name,
+                    RowKey = side.Type.FindPrimaryKey()?.Properties is [var rowKey] && rowKey.GetColumnName(StoreObjectIdentifier.Table(side.Type.GetTableName()!, side.Type.GetSchema())) is { } rk ? Bracket(rk) : null,
+                    Defaults = NewRowDefaults(side.Type),
+                };
+                children[slug] = resolved;
+                columns[slug] = ChildReadSql(resolved, ownKey);
+            }
+            foreach (var (slug, map) in adopt.Links)
+            {
+                if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
+                {
+                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable };
+                    linkLists[slug] = plain;
+                    columns[slug] = LinksReadSql(plain, ownKey);
+                    continue;
+                }
+                if (Side(map.Links, slug) is not { } side) continue;
+                var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
+                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
+                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal));
+                linkLists[slug] = resolved;
+                columns[slug] = LinksReadSql(resolved, ownKey);
+            }
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (wave 2f): the table of a table-only adoption, read from the definition (no EF entity, no catalog row): the bracketed names of the table, the key and every mapped column; a
+    /// table-per-type store reads the view over the child and the base table like an entity with a <c>base</c>. A name is a plain identifier (checked by <see cref="Validate"/>; here again
+    /// before it is bracketed). The side tables of a child or link field still resolve from the EF model by their entity name.
+    /// </summary>
+    private static IReadOnlyList<string> RegisterTable(RecordType type, ModelAdoption adopt, AdoptedStore store, IModel model, string where)
+    {
+        if (!AdoptedStore.IsIdentifier(store.Name) || !AdoptedStore.IsIdentifier(store.Schema) || !AdoptedStore.IsIdentifier(store.Key)) return [$"{where}: the table name is not a plain identifier."];
+        var baseColumns = new HashSet<string>(StringComparer.Ordinal);
+        var childColumns = new HashSet<string>(StringComparer.Ordinal);
+        var problems = new List<string>();
+        string? ColumnOf(string name)
+        {
+            if (!AdoptedStore.IsIdentifier(name)) { problems.Add($"{where}: '{name}' is not a plain column name."); return null; }
+            if (store.Base is { } b && b.Columns.Contains(name)) { baseColumns.Add(Bracket(name)); return Bracket(name); }
+            childColumns.Add(Bracket(name));
+            return Bracket(name);
+        }
+        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (slug, name) in adopt.Columns.Concat(adopt.System).Append(new KeyValuePair<string, string>("id", store.Key)))
+            if (ColumnOf(name) is { } column) columns[slug] = column;
+        var constants = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var slug in Required.Where(adopt.Absent.Contains))
+        {
+            columns[slug] = ConstantSql(slug);
+            constants.Add(slug);
+        }
+        var values = new Dictionary<string, AdoptedValues>(StringComparer.Ordinal);
+        foreach (var (slug, map) in adopt.Values)
+        {
+            if (ColumnOf(map.Column) is not { } valueColumn) continue;
+            values[slug] = new AdoptedValues(valueColumn, map.Values);
+            columns[slug] = ValuesReadSql(valueColumn, map.Values);
+        }
+        var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
+        foreach (var (slug, map) in adopt.References)
+        {
+            var idColumn = ColumnOf(map.Id);
+            var typeColumn = map.Type is null ? null : ColumnOf(map.Type);
+            if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
+            var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
+            references[slug] = resolved;
+            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? []);
+        }
+        ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
+        if (problems.Count > 0) return problems;
+        var tableName = $"{Bracket(store.Schema)}.{Bracket(store.Name)}";
+        if (store.Base is not { } baseStore)
+        {
+            Set(type.Key, new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists });
+            return [];
+        }
+        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return [$"{where}: only a model adopts a table over two tables."];
+        var key = columns["id"];
+        if (!AdoptedStore.IsIdentifier(baseStore.Name) || !AdoptedStore.IsIdentifier(baseStore.Schema) || !AdoptedStore.IsIdentifier(baseStore.Key)) return [$"{where}: the base table name is not a plain identifier."];
+        baseColumns.Remove(key);
+        if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
+            return [$"{where}: the column {twice} is mapped in both tables; the view cannot carry both under one name."];
+        Set(type.Key, new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
+        {
+            References = references, Values = values, Constants = constants, Children = children, Links = linkLists, BaseColumns = baseColumns,
+            Parts = new AdoptedParts(tableName, $"{Bracket(baseStore.Schema)}.{Bracket(baseStore.Name)}", key, Bracket(baseStore.Key)),
+        });
+        return [];
     }
 
     /// <summary>
@@ -495,10 +704,9 @@ public static class ModelAdoptions
     {
         if (type.Adopt is not { } adopt) return [];
         var where = $"model {type.Key}: adopt";
+        if (adopt.Store is { } named) return RegisterTable(type, adopt, named, model, where);   // SCRUM-1250 (wave 2f): no entity, the definition names the table
         if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
             return [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."];
-        static string Bracket(string name) => "[" + name.Replace("]", "]]") + "]";
-        static string TableName(IEntityType t) => $"{Bracket(t.GetSchema() ?? "dbo")}.{Bracket(t.GetTableName()!)}";
         var store = StoreObjectIdentifier.Table(tableName, efType.GetSchema());
         var problems = new List<string>();
         // SCRUM-1250 (P1): a table-per-type entity: each property is a column of the child table or of the base table
@@ -550,47 +758,7 @@ public static class ModelAdoptions
             references[slug] = resolved;
             columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? []);
         }
-        // SCRUM-1250 (P3, P4): the side tables, by the name of their mapped entity (not required in the catalog: nothing of them is read but the named columns)
-        (IEntityType Type, Func<string, string?> Column)? Side(string entityName, string slug)
-        {
-            var side = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entityName && t.GetTableName() is not null);
-            if (side is null) { problems.Add($"{where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table."); return null; }
-            var sideStore = StoreObjectIdentifier.Table(side.GetTableName()!, side.GetSchema());
-            return (side, name =>
-            {
-                if (side.FindProperty(name)?.GetColumnName(sideStore) is { } found) return Bracket(found);
-                problems.Add($"{where}: '{name}' is not a mapped column of {entityName} (the field '{slug}').");
-                return null;
-            });
-        }
-        var children = new Dictionary<string, AdoptedChild>(StringComparer.Ordinal);
-        var linkLists = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
-        if (columns.TryGetValue("id", out var ownKey))
-        {
-            foreach (var (slug, map) in adopt.Children)
-            {
-                if (Side(map.Child, slug) is not { } side) continue;
-                var fixedValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
-                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Column) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var resolved = new AdoptedChild(TableName(side.Type), keyColumn, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal), valueColumn)
-                {
-                    Entity = side.Type.ClrType.Name,
-                    RowKey = side.Type.FindPrimaryKey()?.Properties is [var rowKey] && rowKey.GetColumnName(StoreObjectIdentifier.Table(side.Type.GetTableName()!, side.Type.GetSchema())) is { } rk ? Bracket(rk) : null,
-                    Defaults = NewRowDefaults(side.Type),
-                };
-                children[slug] = resolved;
-                columns[slug] = ChildReadSql(resolved, ownKey);
-            }
-            foreach (var (slug, map) in adopt.Links)
-            {
-                if (Side(map.Links, slug) is not { } side) continue;
-                var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
-                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal));
-                linkLists[slug] = resolved;
-                columns[slug] = LinksReadSql(resolved, ownKey);
-            }
-        }
+        ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
         if (problems.Count > 0) return problems;
         if (baseType is null)
         {

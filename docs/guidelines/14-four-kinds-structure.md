@@ -29,6 +29,18 @@ The other names the engines still know (page, form, data-source, action, route, 
 8. **Each module leaves the engines better.** At the end of a module, its pull request lists the engine parts and components it improved, and the inputs it now uses. The next module starts from them. Engines grow more reusable module by module; they do not grow a part per module.
 9. **Touch a piece of code once per module.** Plan all engine changes a module needs first (`plan_check.py <module>`), then make them together, one engine file once, before the definitions. Do not refactor or optimize code that a later step deletes (the old entity engine, the old workflow platform, cut-over code). Do not reopen a part another module just finished unless the new need cannot be carried another way, and then extend it, do not rewrite it.
 
+## 0aa. Principles for every change, new work or modification (owner 2026-12-21)
+
+Each change, by any agent, is measured against these, and nothing goes backward:
+
+1. **Reusable.** A generic engine input or component serves every module; no module, model or table name in an engine or component, no slug condition, no one-off branch.
+2. **Editable in the database.** Everything specific is data in the four definitions (inputs, flags, names, fragments), so an administrator changes behaviour without a build.
+3. **Simple.** The logic is as simple as it can be and the cores of engines and components stay small: no growing special cases, no second way to do what one input already does.
+4. **Flexible UI/UX by components.** A screen need is met by a new or improved component with inputs, never by page code; components stay generic and look-and-behave the same everywhere.
+5. **Mostly definitions and generic parts.** Work is adding or editing definitions, making components, improving engines, components and definition structures; module C# and one-off code are the minimum possible.
+6. **Every task levels up.** It leaves engines and components more generic and the non-reusable patterns smaller, never larger and never copied into new work. New features use the new pattern only; touching old code that needs a better pattern raises it.
+7. **Nothing goes backward.** No capability, access or behaviour is lost (parity), no check is deleted without being mapped to a definition or test, no bypass and no dead or unpatterned code is left; the reviewer reads the diff for 'did the bad pattern shrink and did the core get simpler' before the pull request.
+
 ## 0b. Quality bar for a new or converted model, flow and module (owner 2026-12-18)
 
 A new or converted definition is merged only when every line holds. Nothing that broke before may break again: each line below exists because it went wrong once ([chapter 13](13-known-pitfalls.md)).
@@ -124,6 +136,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `pdf` | template, paper, header/footer, sections of field slugs |
 | `reminders` | old `reminders` |
 | `search` | old `search` |
+| `index` | `{ target: knowledge-base, type, text: [fields], plain: [fields with HTML] }`: the entry a written record leaves in the knowledge base (SCRUM-1250 wave 2f; guideline 15) |
 | `defaults` | old record-type `defaults` |
 | `seed` | shipped rows (old reference-data whose target is this model or record type), by old key |
 | `pages` | old page payloads owned by this model, by old key |
@@ -171,7 +184,7 @@ A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "pa
 | `menu` | the menu tree: the module's sidebar section (`rule`, `order`, `title`, `titleKey`, `icon`, `badge`, `activeControllers`, `activeArea`, `hidden`, `menuTitle`, `linkSuffix`, `items`: `key`, `parent`, `kind`, `order`, `title`, `titleKey`, `icon`, `rule`, `page`, `form`, `url`, `newTab`, `badge`, `activeControllers`, `activeArea`, `hidden`). SCRUM-1250: the runtime source of the module's sidebar section (`ModuleMenus.Data.cs` is gone): served as the menu definition `<slug>-menu` (kind `menu`), its first item the module's section (key the slug, kind section), each item with the defaults of its place (key `page` + `linkSuffix`, parent the module, kind link, rule the section's); a link to a page without a title takes its page's title; a menu row an administrator changed keeps winning |
 | `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
 | `help` | old help-article payloads, by old key |
-| `settings` | module settings (SCRUM-1250: nothing reads them yet, so a filled `settings` is an unread section, see section 6) |
+| `settings` | module settings (SCRUM-1250 wave 2f: groups `context` and `topbarLinks`, read by the layout and the command palette; other groups stay unread, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions` | old payloads shared across models of the module, by old key |
@@ -223,6 +236,7 @@ the platform permission sets.
 | model | `singleton` | `model.singleton` (SCRUM-1250) |
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
+| model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
@@ -450,3 +464,6 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
   record (read right, then row access), else 403; several models on one column must all allow it. A file no model claims keeps the controller's own rules.
+
+## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
+The four kinds name the module: the module definition holds its slug, menu, permissions and settings; models hold their tables (`adopt.table`), columns, rules and search; screens hold their sources. An engine or component C# file therefore holds no module slug (`vdr.item`, `help-article-view`), no module table name and no module entity type. `python tools/module-guard/module_code.py --base origin/main --report` lists each new one as `engine-names`; existing ones (mostly the entity catalog `EntityCatalogDefaults`, the old menu registrations and `ReferenceDataApplier`) only go down.

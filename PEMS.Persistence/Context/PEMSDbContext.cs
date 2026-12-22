@@ -72,7 +72,6 @@ public class PEMSDbContext
 
     public DbSet<AIDocumentClassification> AIDocumentClassifications { get; set; }
     public DbSet<DocumentTagLink> DocumentTagLinks { get; set; }
-    public DbSet<DocumentComment> DocumentComments { get; set; }
 
     public DbSet<Document> Documents { get; set; }
     public DbSet<ContractDocument> ContractDocuments { get; set; }
@@ -279,7 +278,6 @@ public class PEMSDbContext
 
     public DbSet<Transmittal> Transmittals { get; set; }
     public DbSet<TransmittalRecipient> TransmittalRecipients { get; set; }
-    public DbSet<DocumentHold> DocumentHolds { get; set; }
     public DbSet<TransmittalItem> TransmittalItems { get; set; }
 
     public DbSet<MaterialRequisition> MaterialRequisitions { get; set; }
@@ -296,24 +294,9 @@ public class PEMSDbContext
 
     public DbSet<ChatMessage> ChatMessages { get; set; }
 
-    // طبق «PEMS Bilingual Help & Knowledge System»
-    public DbSet<HelpCategory> HelpCategories { get; set; }
-    public DbSet<HelpArticle> HelpArticles { get; set; }
-    public DbSet<HelpArticleTranslation> HelpArticleTranslations { get; set; }
-    public DbSet<HelpRelatedArticle> HelpRelatedArticles { get; set; }
-    public DbSet<HelpVisual> HelpVisuals { get; set; }
-    public DbSet<HelpStandardReference> HelpStandardReferences { get; set; }
-
-
     public DbSet<Vendor> Vendors { get; set; }
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
-    public DbSet<VDRItem> VDRItems { get; set; }
-    public DbSet<VDRSubmission> VDRSubmissions { get; set; }
-    public DbSet<VDRImportBatch> VDRImportBatches { get; set; }
-    public DbSet<VDRImportRow> VDRImportRows { get; set; }
-    public DbSet<MDRImportBatch> MDRImportBatches { get; set; }
-    public DbSet<MDRImportRow> MDRImportRows { get; set; }
     public DbSet<ManufacturerDataBook> ManufacturerDataBooks { get; set; }
     public DbSet<MDBDocument> MDBDocuments { get; set; }
 
@@ -506,21 +489,8 @@ public class PEMSDbContext
 
     public DbSet<Tag> Tags { get; set; }
     public DbSet<LetterTag> LetterTags { get; set; }
-    public DbSet<TaskItem> TaskItems { get; set; }
 
-    // Task Manager (فضا، طرح وضعیت، Sprint، نظر، پیوند، ناظر) - روی همان TaskItem، نه موجودیت موازی
-    public DbSet<WorkSpace> WorkSpaces { get; set; }
-    public DbSet<WorkSpaceMember> WorkSpaceMembers { get; set; }
-    public DbSet<WorkItemType> WorkItemTypes { get; set; }
-    public DbSet<WorkItemStatus> WorkItemStatuses { get; set; }
-    public DbSet<WorkItemStatusTransition> WorkItemStatusTransitions { get; set; }
-    public DbSet<Sprint> Sprints { get; set; }
-    public DbSet<WorkItemComment> WorkItemComments { get; set; }
-    public DbSet<WorkItemLink> WorkItemLinks { get; set; }
-    public DbSet<WorkItemWatcher> WorkItemWatchers { get; set; }
-
-    public DbSet<Meeting> Meetings { get; set; }
-    public DbSet<MeetingAttendee> MeetingAttendees { get; set; }
+    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity here)
 
     public DbSet<Letter> Letters { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }
@@ -982,68 +952,8 @@ public class PEMSDbContext
         // ==============================
         // Enterprise Document Core (Table-Per-Type inheritance)
         // ==============================
-        // پیکربندی Document, EngineeringDocument, VDRItem, ContractDocument, MaintenanceDocument,
+        // پیکربندی Document, EngineeringDocument, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.VDRItem)
-            .WithMany(x => x.Submissions)
-            .HasForeignKey(x => x.VDRItemId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.Attachment)
-            .WithMany()
-            .HasForeignKey(x => x.AttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.CommentSheetAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.CommentSheetAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.ReplySheetAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.ReplySheetAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // طبق درخواست: شماره رویژن تکراری برای یک قلم VDR هرگز نباید ثبت شود - حتی در
-        // شرایط مسابقه یا وارد کردن دوباره‌ی همان فایل اکسل
-        modelBuilder.Entity<VDRSubmission>()
-            .HasIndex(x => new { x.VDRItemId, x.RevisionNo })
-            .IsUnique();
-
-        modelBuilder.Entity<VDRSubmission>()
-            .HasOne(x => x.ClientTransmittal)
-            .WithMany()
-            .HasForeignKey(x => x.ClientTransmittalId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<VDRImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.VDRImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<MDRImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<MDRImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.MDRImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         // طبق درخواست: ایمپورت اکسل تجهیزات (CMMS)
         modelBuilder.Entity<EquipmentImportBatch>()
@@ -1209,31 +1119,6 @@ public class PEMSDbContext
             .HasOne(x => x.SupersedesTransmittal)
             .WithMany()
             .HasForeignKey(x => x.SupersedesTransmittalId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // طبق بخش M ممیزی (Hold Model)
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.Document)
-            .WithMany(x => x.Holds)
-            .HasForeignKey(x => x.DocumentId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.HoldByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.HoldByEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.ReleaseByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.ReleaseByEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<DocumentHold>()
-            .HasOne(x => x.ResponsibleDiscipline)
-            .WithMany()
-            .HasForeignKey(x => x.ResponsibleDisciplineId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Vendor.RiskScore precision -> منتقل شد به VendorConfiguration.cs

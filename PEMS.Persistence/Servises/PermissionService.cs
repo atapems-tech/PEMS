@@ -289,18 +289,7 @@ public class PermissionService : IPermissionService
             New(SystemRoles.Viewer, "EngineeringDocuments")
         });
 
-        await SeedMissingRolesAsync("VDR", new List<RolePermission>
-        {
-            // SCRUM-559 owner decision 2026-11-10: VDR hold / release like Engineering Documents (existing databases: migration Scrum559VdrHoldGrants)
-            New(SystemRoles.EngineeringManager, "VDR", create: true, edit: true, del: true, approve: true, hold: true, releaseHold: true),
-            New(SystemRoles.EngineeringSupervisor, "VDR", hold: true, releaseHold: true),
-            New(SystemRoles.DocumentController, "VDR", create: true, edit: true, hold: true, releaseHold: true),
-            New(SystemRoles.DisciplineEngineer, "VDR", edit: true, approve: true, hold: true),
-            // طبق بند ۱۰ ممیزی: Viewer روی MDR/EquipmentImport/MrsImport از قبل دید فقط‌خواندنی
-            // دارد؛ برای این‌که لینک VDR Import هم زیر Administration > Import Center برای همون
-            // نقش به یک صفحه‌ی 403 ختم نشود، همون سطح فقط‌خواندنی این‌جا هم اضافه شد.
-            New(SystemRoles.Viewer, "VDR")
-        });
+        // (the rows of a module with its own permission set are that set's matrix, SCRUM-1250, added only for a role with no row)
 
         await SeedMissingRolesAsync("Contracts", new List<RolePermission>
         {
@@ -375,27 +364,12 @@ public class PermissionService : IPermissionService
         });
 
         // ==============================================================================
-        // طبق ممیزی مستقل فاز ۶B Wave A (P0): Task/FunctionalLocation/EquipmentCriticality
+        // طبق ممیزی مستقل فاز ۶B Wave A (P0): FunctionalLocation/EquipmentCriticality
         // قبلاً هیچ بررسی مجوزی نداشتند - یعنی هر کاربر احرازهویت‌شده‌ای (بدون توجه به نقش)
         // می‌توانست از آن‌ها استفاده کند. برای این‌که افزودن گیت مجوز، این رفتار فعلی را برای
         // نقش‌های واقعاً درگیر نشکند، همه‌ی نقش‌های غیر-SystemAdmin زیر دریافت کرده‌اند:
         //
-        // Task: ابزار عمومی کارتابل شخصی («اقدام وظایف»/«پیگیری وظایف») است - نه یک ماژول
-        // دامنه‌محور. GetMyActionItemsAsync/GetAssignedByMeAsync از قبل نتیجه را به همین کاربر
-        // محدود می‌کنند (AssignedToEmployeeId/AssignedByApplicationUserId)، پس اعطای گسترده
-        // اینجا هیچ داده‌ی بین-کاربری را افشا نمی‌کند. Edit لازم است چون UpdateStatus (خودِ
-        // عملکرد اصلی صفحه) به آن گیت شده.
-        await SeedMissingRolesAsync("Task", new List<RolePermission>
-        {
-            New(SystemRoles.EngineeringManager, "Task", create: true, edit: true),
-            New(SystemRoles.EngineeringSupervisor, "Task", create: true, edit: true),
-            New(SystemRoles.DisciplineEngineer, "Task", create: true, edit: true),
-            New(SystemRoles.DocumentController, "Task", create: true, edit: true),
-            New(SystemRoles.MaintenanceEngineer, "Task", create: true, edit: true),
-            New(SystemRoles.ContractManager, "Task", create: true, edit: true),
-            New(SystemRoles.QAManager, "Task", create: true, edit: true),
-            New(SystemRoles.Viewer, "Task", create: true, edit: true)
-        });
+        // (the Task rows are the permission set task-defaults of the module tasks, SCRUM-1250)
 
         // FunctionalLocation: داده‌ی مرجع/پایه (سلسله‌مراتب Plant/Area/Unit) که از صفحات
         // Equipment/Asset هم به‌عنوان Picker List خوانده می‌شود - View باید گسترده باشد؛

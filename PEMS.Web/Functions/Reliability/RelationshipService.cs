@@ -16,10 +16,40 @@ namespace PEMS.Web.Functions.Reliability;
 public class RelationshipService : IRelationshipService
 {
     private readonly PEMSDbContext _context;
+    private readonly PEMS.Web.Definitions.IDefinedReads? _defined;
+    private readonly IRecordRows? _rows;
 
-    public RelationshipService(PEMSDbContext context)
+    public RelationshipService(PEMSDbContext context, PEMS.Web.Definitions.IDefinedReads? defined = null, IRecordRows? rows = null)
     {
         _context = context;
+        _defined = defined;
+        _rows = rows;
+    }
+
+    // the vendor documents (the rows of the model vdr.item, SCRUM-1250 wave 2g) with the columns this service reads; the vendor, equipment and order are read from their own tables by id
+    private sealed record VdrRef(int DocumentId, string DocumentNumber, string? DocumentDescription, string WorkflowStatus, int VendorId, int? EquipmentId, int? PoId, DateTime? PlannedDate);
+
+    private static int? Int(object? value) => value is null ? null : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
+
+    private static readonly string[] VdrFields = ["document-number", "document-description", "workflow-status", "vendor", "equipment", "po", "planned-date"];
+
+    private static VdrRef ToRef(Dictionary<string, object?> r) => new(Int(r["id"])!.Value, Convert.ToString(r["document-number"]) ?? "", r["document-description"] as string, Convert.ToString(r["workflow-status"]) ?? "",
+        Int(r["vendor"]) ?? 0, Int(r["equipment"]), Int(r["po"]), r["planned-date"] as DateTime?);
+
+    private async Task<List<VdrRef>> VdrAsync(System.Text.Json.Nodes.JsonObject where)
+        => _rows is null ? [] : (await _rows.RowsAsync("vdr.item", VdrFields, where, null, 5000)).Select(ToRef).ToList();
+
+    private Task<Vendor?> VendorAsync(int id) => _context.Vendors.AsNoTracking().FirstOrDefaultAsync(x => x.VendorId == id);
+    private Task<Equipment?> EquipmentAsync(int? id) => id is null ? Task.FromResult<Equipment?>(null) : _context.Equipments.AsNoTracking().FirstOrDefaultAsync(x => x.EquipmentId == id.Value);
+    private Task<PurchaseOrder?> OrderAsync(int? id) => id is null ? Task.FromResult<PurchaseOrder?>(null) : _context.PurchaseOrders.AsNoTracking().Include(p => p.Contract).FirstOrDefaultAsync(x => x.PoId == id.Value);
+
+    // the kick-off meetings of contracts (the source contract-kickoff-status of the meetings model, SCRUM-1250 wave 2g), added once each
+    private async Task AddKickoffsAsync(RelationshipExplorationDto result, IEnumerable<int> contractIds)
+    {
+        if (_defined is null) return;
+        foreach (var contractId in contractIds.Distinct())
+            foreach (var m in await _defined.RowsAsync("contract-kickoff-status", [new("f.contract", contractId.ToString(System.Globalization.CultureInfo.InvariantCulture))]))
+                AddUnique(result.KickoffMeetings, "Meeting", Convert.ToInt32(m["id"], System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(m["title"]) ?? "", Convert.ToString(m["status"]) ?? "");
     }
 
     public async Task<RelationshipExplorationDto?> ExploreFromEquipmentAsync(int equipmentId)
@@ -79,18 +109,17 @@ public class RelationshipService : IRelationshipService
         }
 
         // شاید مدرک Vendor (VDRItem) باشد
-        var vdrItem = await _context.VDRItems
-            .Include(x => x.Vendor)
-            .Include(x => x.Equipment)
-            .Include(x => x.Po)!.ThenInclude(p => p!.Contract)
-            .FirstOrDefaultAsync(x => x.DocumentId == documentId);
+        var vdrItem = (await VdrAsync(new System.Text.Json.Nodes.JsonObject { ["id"] = documentId })).FirstOrDefault();
+        var vdrVendor = vdrItem is null ? null : await VendorAsync(vdrItem.VendorId);
+        var vdrEquipment = vdrItem is null ? null : await EquipmentAsync(vdrItem.EquipmentId);
+        var vdrPo = vdrItem is null ? null : await OrderAsync(vdrItem.PoId);
 
         if (vdrItem != null)
         {
             RelationshipExplorationDto result;
 
-            if (vdrItem.Equipment != null)
-                result = (await BuildFromEquipmentAsync(vdrItem.Equipment))!;
+            if (vdrEquipment != null)
+                result = (await BuildFromEquipmentAsync(vdrEquipment))!;
             else
                 result = new RelationshipExplorationDto();
 
@@ -100,15 +129,15 @@ public class RelationshipService : IRelationshipService
 
             AddUnique(result.VendorDocuments, "VDR", vdrItem.DocumentId, vdrItem.DocumentNumber, vdrItem.WorkflowStatus);
 
-            if (vdrItem.Vendor != null)
-                AddUnique(result.Vendors, "Vendor", vdrItem.Vendor.VendorId, vdrItem.Vendor.Name, vdrItem.Vendor.RiskLevel);
+            if (vdrVendor != null)
+                AddUnique(result.Vendors, "Vendor", vdrVendor.VendorId, vdrVendor.Name, vdrVendor.RiskLevel);
 
-            if (vdrItem.Po != null)
+            if (vdrPo != null)
             {
-                AddUnique(result.PurchaseOrders, "PurchaseOrder", vdrItem.Po.PoId, vdrItem.Po.PoNumber, vdrItem.Po.Status);
+                AddUnique(result.PurchaseOrders, "PurchaseOrder", vdrPo.PoId, vdrPo.PoNumber, vdrPo.Status);
 
-                if (vdrItem.Po.Contract != null)
-                    AddUnique(result.Contracts, "Contract", vdrItem.Po.Contract.ContractId, vdrItem.Po.Contract.ContractNo, vdrItem.Po.Contract.Status);
+                if (vdrPo.Contract != null)
+                    AddUnique(result.Contracts, "Contract", vdrPo.Contract.ContractId, vdrPo.Contract.ContractNo, vdrPo.Contract.Status);
             }
 
             await MergeAIProposedRelationshipsAsync(result, "Document", documentId);
@@ -133,17 +162,14 @@ public class RelationshipService : IRelationshipService
 
         AddUnique(result.Vendors, "Vendor", vendor.VendorId, vendor.Name, vendor.RiskLevel);
 
-        var vdrItems = await _context.VDRItems
-            .Include(x => x.Equipment)
-            .Where(x => x.VendorId == vendorId && x.IsActive)
-            .ToListAsync();
+        var vdrItems = await VdrAsync(new System.Text.Json.Nodes.JsonObject { ["vendor"] = vendorId, ["is-active"] = true });
 
         foreach (var v in vdrItems)
         {
             AddUnique(result.VendorDocuments, "VDR", v.DocumentId, v.DocumentNumber, v.WorkflowStatus);
 
-            if (v.Equipment != null)
-                AddUnique(result.Equipment, "Equipment", v.Equipment.EquipmentId, v.Equipment.TagNumber, v.Equipment.Name);
+            if (await EquipmentAsync(v.EquipmentId) is { } vdrEq)
+                AddUnique(result.Equipment, "Equipment", vdrEq.EquipmentId, vdrEq.TagNumber, vdrEq.Name);
         }
 
         var contracts = await _context.Contracts.Where(x => x.VendorId == vendorId).ToListAsync();
@@ -176,11 +202,7 @@ public class RelationshipService : IRelationshipService
             AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
         // جلسات Kick-off همان قراردادها - از همان زیرساخت Meeting موجود
-        var kickoffs = await _context.Meetings
-            .Where(x => x.MeetingType == "KickOff" && x.ContractId != null && contracts.Select(c => c.ContractId).Contains(x.ContractId!.Value))
-            .ToListAsync();
-        foreach (var m in kickoffs)
-            AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+        await AddKickoffsAsync(result, contracts.Select(c => c.ContractId));
 
         var quotations = await _context.MaterialRequisitionQuotations
             .Where(x => x.VendorName == vendor.Name)
@@ -250,11 +272,7 @@ public class RelationshipService : IRelationshipService
                 foreach (var n in ntps)
                     AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
-                var kickoffs = await _context.Meetings
-                    .Where(x => x.MeetingType == "KickOff" && x.ContractId == t.Contract.ContractId)
-                    .ToListAsync();
-                foreach (var m in kickoffs)
-                    AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+                await AddKickoffsAsync(result, [t.Contract.ContractId]);
 
                 var pos = await _context.PurchaseOrders.Where(x => x.ContractId == t.Contract.ContractId).ToListAsync();
                 foreach (var p in pos)
@@ -310,11 +328,7 @@ public class RelationshipService : IRelationshipService
         foreach (var n in ntps)
             AddUnique(result.ContractNTPs, "ContractNTP", n.ContractNTPId, n.NTPNumber, n.Status);
 
-        var kickoffs = await _context.Meetings
-            .Where(x => x.MeetingType == "KickOff" && x.ContractId == contractId)
-            .ToListAsync();
-        foreach (var m in kickoffs)
-            AddUnique(result.KickoffMeetings, "Meeting", m.MeetingId, m.Title, m.Status);
+        await AddKickoffsAsync(result, [contractId]);
 
         var pos = await _context.PurchaseOrders.Where(x => x.ContractId == contractId).ToListAsync();
         foreach (var p in pos)
@@ -450,26 +464,22 @@ public class RelationshipService : IRelationshipService
             }
         }
 
-        var vdrItems = await _context.VDRItems
-            .Include(x => x.Vendor)
-            .Include(x => x.Po)!.ThenInclude(p => p!.Contract)
-            .Where(x => x.EquipmentId == equipment.EquipmentId && x.IsActive)
-            .ToListAsync();
+        var vdrItems = await VdrAsync(new System.Text.Json.Nodes.JsonObject { ["equipment"] = equipment.EquipmentId, ["is-active"] = true });
 
         foreach (var v in vdrItems)
         {
             AddUnique(result.VendorDocuments, "VDR", v.DocumentId, v.DocumentNumber, v.WorkflowStatus,
                 plannedOrDueDate: v.PlannedDate);
 
-            if (v.Vendor != null)
-                AddUnique(result.Vendors, "Vendor", v.Vendor.VendorId, v.Vendor.Name, v.Vendor.RiskLevel);
+            if (await VendorAsync(v.VendorId) is { } vendor)
+                AddUnique(result.Vendors, "Vendor", vendor.VendorId, vendor.Name, vendor.RiskLevel);
 
-            if (v.Po != null)
+            if (await OrderAsync(v.PoId) is { } po)
             {
-                AddUnique(result.PurchaseOrders, "PurchaseOrder", v.Po.PoId, v.Po.PoNumber, v.Po.Status);
+                AddUnique(result.PurchaseOrders, "PurchaseOrder", po.PoId, po.PoNumber, po.Status);
 
-                if (v.Po.Contract != null)
-                    AddUnique(result.Contracts, "Contract", v.Po.Contract.ContractId, v.Po.Contract.ContractNo, v.Po.Contract.Status);
+                if (po.Contract != null)
+                    AddUnique(result.Contracts, "Contract", po.Contract.ContractId, po.Contract.ContractNo, po.Contract.Status);
             }
         }
 
@@ -581,10 +591,14 @@ public class RelationshipService : IRelationshipService
 
         if (!string.IsNullOrWhiteSpace(equipment.PONumberRaw))
         {
-            var candidateVdrItem = await _context.VDRItems
-                .Include(x => x.Po)
-                .Where(x => x.EquipmentId == null && x.Po != null && x.Po.PoNumber.ToLower() == equipment.PONumberRaw!.Trim().ToLower())
-                .FirstOrDefaultAsync();
+            // an unlinked vendor document of an order with that number (the orders by number, then the first document of them)
+            var poNumber = equipment.PONumberRaw!.Trim().ToLower();
+            var poIds = await _context.PurchaseOrders.AsNoTracking().Where(p => p.PoNumber.ToLower() == poNumber).Select(p => p.PoId).Take(40).ToListAsync();
+            var candidateVdrItem = poIds.Count == 0 ? null : (await VdrAsync(new System.Text.Json.Nodes.JsonObject
+            {
+                ["equipment"] = new System.Text.Json.Nodes.JsonObject { ["null"] = true },
+                ["po"] = new System.Text.Json.Nodes.JsonObject { ["in"] = new System.Text.Json.Nodes.JsonArray(poIds.Select(i => (System.Text.Json.Nodes.JsonNode?)i).ToArray()) },
+            })).FirstOrDefault();
 
             if (candidateVdrItem != null)
             {
@@ -638,7 +652,7 @@ public class RelationshipService : IRelationshipService
         }
         else if (targetType == "VDR")
         {
-            var vdrItem = await _context.VDRItems.FirstOrDefaultAsync(x => x.DocumentId == targetId);
+            var vdrItem = (await VdrAsync(new System.Text.Json.Nodes.JsonObject { ["id"] = targetId })).FirstOrDefault();
             if (vdrItem == null) throw new Exception("قلم VDR یافت نشد.");
 
             if (!force && vdrItem.EquipmentId.HasValue && vdrItem.EquipmentId.Value != equipmentId)
@@ -651,7 +665,7 @@ public class RelationshipService : IRelationshipService
                     "اگه مطمئنی می‌خوای جایگزینش کنی، دوباره با تایید صریح (force) امتحان کن.");
             }
 
-            vdrItem.EquipmentId = equipmentId;
+            if (await _rows!.UpdateAsync("vdr.item", vdrItem.DocumentId, new Dictionary<string, object?> { ["equipment"] = equipmentId }) is { } refusal) throw new Exception(refusal);
         }
         else
         {
@@ -683,11 +697,8 @@ public class RelationshipService : IRelationshipService
             .Distinct()
             .ToListAsync());
 
-        var vdrEquipmentIds = new HashSet<int>(await _context.VDRItems
-            .Where(x => x.IsActive && x.EquipmentId.HasValue && equipmentIds.Contains(x.EquipmentId.Value))
-            .Select(x => x.EquipmentId!.Value)
-            .Distinct()
-            .ToListAsync());
+        var vdrEquipmentIds = new HashSet<int>(_rows is null ? [] : (await _rows.RowsByAsync("vdr.item", ["equipment"], "equipment", equipmentIds, new System.Text.Json.Nodes.JsonObject { ["is-active"] = true }))
+            .Select(x => Int(x["equipment"])!.Value));
 
         var mrTagNumbers = new HashSet<string>(await _context.MaterialRequisitions
             .Where(x => x.EquipmentTagNumber != null)
@@ -766,12 +777,15 @@ public class RelationshipService : IRelationshipService
             .GroupBy(x => x.MRNumber.Trim().ToLower())
             .ToDictionary(g => g.Key, g => g.First());
 
-        var unlinkedVdrItems = await _context.VDRItems
-            .Include(x => x.Po)
-            .Where(x => x.EquipmentId == null && x.Po != null)
-            .ToListAsync();
+        var unlinkedRows = await VdrAsync(new System.Text.Json.Nodes.JsonObject
+        {
+            ["equipment"] = new System.Text.Json.Nodes.JsonObject { ["null"] = true },
+            ["po"] = new System.Text.Json.Nodes.JsonObject { ["null"] = false },
+        });
+        var orderNumbers = await _context.PurchaseOrders.AsNoTracking().ToDictionaryAsync(p => p.PoId, p => p.PoNumber);
+        var unlinkedVdrItems = unlinkedRows.Where(x => orderNumbers.ContainsKey(x.PoId!.Value)).ToList();
         var vdrByPoNumber = unlinkedVdrItems
-            .GroupBy(x => x.Po!.PoNumber.Trim().ToLower())
+            .GroupBy(x => orderNumbers[x.PoId!.Value].Trim().ToLower())
             .ToDictionary(g => g.Key, g => g.First());
 
         var results = new List<BulkSuggestedLinkItemDto>();
@@ -877,7 +891,7 @@ public class RelationshipService : IRelationshipService
                     continue;
                 }
 
-                var vdr = await _context.VDRItems.FirstOrDefaultAsync(x => x.DocumentId == link.TargetId);
+                var vdr = (await VdrAsync(new System.Text.Json.Nodes.JsonObject { ["id"] = link.TargetId })).FirstOrDefault();
 
                 if (vdr != null)
                     AddAIProposed(result.VendorDocuments, "Document", vdr.DocumentId, vdr.DocumentNumber, "AI-detected reference");

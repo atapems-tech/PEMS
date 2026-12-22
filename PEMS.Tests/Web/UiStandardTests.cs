@@ -56,7 +56,7 @@ public class UiStandardTests
     // ---------------------------------------------------------------- D2: overlays must not live inside the topbar stacking context
 
     [Fact]
-    public void Layout_RendersHelpDrawerOutsideTheTopbarHeader_AndOnlyTheButtonInside()
+    public void Layout_RendersContextDrawerOutsideTheTopbarHeader_AndOnlyTheButtonInside()
     {
         var layout = Web("Views", "Shared", "_Layout.cshtml");
         var open = layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal);
@@ -64,9 +64,9 @@ public class UiStandardTests
         Assert.True(open >= 0 && close > open);
         var header = layout.Substring(open, close - open);
 
-        Assert.DoesNotContain("<pems-help-drawer", header);
-        Assert.Contains("<pems-help-button", header);
-        Assert.True(layout.IndexOf("<pems-help-drawer", close, StringComparison.Ordinal) > close, "the help drawer must be rendered after </header>");
+        Assert.DoesNotContain("<pems-context-drawer", header);
+        Assert.Contains("<pems-context-button", header);
+        Assert.True(layout.IndexOf("<pems-context-drawer", close, StringComparison.Ordinal) > close, "the context drawer must be rendered after </header>");
     }
 
     [Fact]
@@ -79,16 +79,20 @@ public class UiStandardTests
         Assert.DoesNotMatch(new Regex(@"class=""[^""]*\b(offcanvas|modal)\b"), header);
     }
 
-    // B12 (SCRUM-1172): the button and the drawer are the registered help-button and help-drawer components (their markup is tested in
-    // PEMS.UI.Tests/HelpComponentTests: the drawer holds no trigger button, the button targets #pemsHelpDrawer); the partials are gone.
+    // B12 (SCRUM-1172): the button and the drawer are the registered context-button and context-drawer components (their markup is tested in
+    // PEMS.UI.Tests/ContextComponentTests: the drawer holds no trigger button, the button targets #pemsContextDrawer); the partials are gone.
     [Fact]
-    public void HelpPartials_AreGone_TheLayoutUsesTheHelpComponents()
+    public void ContextPartials_AreGone_TheLayoutUsesTheContextComponents()
     {
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpDrawer.cshtml")));
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpButton.cshtml")));
         var layout = Web("Views", "Shared", "_Layout.cshtml");
-        Assert.Contains("<pems-help-button help-key=\"@(ViewData[\"HelpKey\"] as string)\" />", layout);
-        Assert.Contains("<pems-help-drawer ", layout);
+        // SCRUM-1250 (wave 2f): the addresses, icon and texts of both components come from the settings.context of a module definition (ModuleSettings), so the tags carry those inputs
+        // and show only when a module has the settings; the layout names no module and no address of one.
+        Assert.Contains("<pems-context-button context-key=\"@(ViewData[\"ContextKey\"] as string)\" icon=\"@contextButtonIcon\" texts=\"@contextTexts\" />", layout);
+        Assert.Contains("<pems-context-drawer context-url=\"@contextUrl\" article-url=\"@contextArticleUrl\" index-url=\"@contextIndexUrl\" icon=\"@contextIcon\" texts=\"@contextTexts\" />", layout);
+        Assert.Contains("@if (contextSettings is not null)", layout);
+        Assert.DoesNotContain("/Help/", layout);
     }
 
     // ---------------------------------------------------------------- D3: content inserted after load is enhanced

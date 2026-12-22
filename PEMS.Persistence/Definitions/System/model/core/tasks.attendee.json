@@ -1,0 +1,114 @@
+{
+  "kind": "model",
+  "key": "tasks.attendee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حاضر جلسه",
+    "en": "Meeting attendee"
+  },
+  "description": {
+    "fa": "حاضران یک جلسه روی جدول MeetingAttendees: کارمند یا نام بیرونی، الزامی‌بودن و حضور.",
+    "en": "The attendees of a meeting on the MeetingAttendees table: an employee or an outside name, whether required, and whether present."
+  },
+  "payload": {
+    "model": {
+      "module": "tasks",
+      "slug": "attendee",
+      "titleField": "external-name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MeetingAttendee",
+        "table": {
+          "name": "MeetingAttendees",
+          "key": "MeetingAttendeeId"
+        },
+        "columns": {
+          "meeting": "MeetingId",
+          "employee": "EmployeeId",
+          "external-name": "ExternalName",
+          "is-required": "IsRequired",
+          "attended": "Attended"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "meeting",
+        "type": "lookup",
+        "title": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        },
+        "target": "tasks.meeting",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "external-name",
+        "type": "text",
+        "title": {
+          "fa": "نام بیرونی",
+          "en": "Outside name"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "is-required",
+        "type": "bool",
+        "title": {
+          "fa": "الزامی",
+          "en": "Required"
+        },
+        "default": true
+      },
+      {
+        "slug": "attended",
+        "type": "bool",
+        "title": {
+          "fa": "حاضر",
+          "en": "Attended"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

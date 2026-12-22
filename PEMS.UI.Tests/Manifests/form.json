@@ -1072,6 +1072,12 @@
                   "null"
                 ]
               },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "args": {
                 "type": [
                   "object",

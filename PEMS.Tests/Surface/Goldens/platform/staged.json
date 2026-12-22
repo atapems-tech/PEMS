@@ -106,8 +106,8 @@
           "links": {
             "blocks[0].href": "/f/{{params.import|url}}-commit?id={{params.batchId|url}}",
             "blocks[1].href": "/f/{{params.import|url}}-reject?id={{params.batchId|url}}",
-            "blocks[2].href": "/f/{{params.import|url}}-errors?id={{params.batchId|url}}",
-            "blocks[3].href": "/f/{{params.import|url}}-template",
+            "blocks[2].href": "/a/{{params.import|url}}-errors?id={{params.batchId|url}}",
+            "blocks[3].href": "/a/{{params.import|url}}-template",
             "blocks[4].href": "/f/{{params.import|url}}-discard?id={{params.batchId|url}}",
             "blocks[5].href": "/p/import-center"
           }
@@ -456,6 +456,48 @@
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت"
       }
     },
+    "redirect /MDRImport/Review": {
+      "declared": "/p/staged-import-review?import=mdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=mdr-import",
+      "kind": "redirect",
+      "sample": "/MDRImport/Review"
+    },
+    "redirect /VDRImport/Review": {
+      "declared": "/p/staged-import-review?import=vdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=vdr-import",
+      "kind": "redirect",
+      "sample": "/VDRImport/Review"
+    },
+    "redirect /p/mdr-import-review": {
+      "declared": "/p/staged-import-review?import=mdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=mdr-import",
+      "kind": "redirect",
+      "sample": "/p/mdr-import-review"
+    },
+    "redirect /p/mdr-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=mdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=mdr-import",
+      "kind": "redirect",
+      "sample": "/p/mdr-import-review?batchId=1"
+    },
+    "redirect /p/vdr-import-review": {
+      "declared": "/p/staged-import-review?import=vdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=vdr-import",
+      "kind": "redirect",
+      "sample": "/p/vdr-import-review"
+    },
+    "redirect /p/vdr-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=vdr-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=vdr-import",
+      "kind": "redirect",
+      "sample": "/p/vdr-import-review?batchId=1"
+    },
     "redirect /staged-import-review": {
       "declared": "/p/staged-import-review",
       "definition": "staged-import-review",
@@ -675,7 +717,157 @@
         }
       }
     },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
     "SystemAdmin": {
+      "may": {
+        "/d/staged-import-review-batch": true,
+        "/d/staged-import-review-rows": true,
+        "/p/staged-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/staged-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-conflict": true,
+          "t-created": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-sheets": true,
+          "t-skipped": true,
+          "t-status": true,
+          "t-total": true,
+          "t-unresolved": true,
+          "t-updated": true,
+          "t-valid": true
+        }
+      }
+    },
+    "Viewer": {
       "may": {
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,

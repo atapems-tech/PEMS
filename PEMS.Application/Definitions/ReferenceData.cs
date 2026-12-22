@@ -35,6 +35,27 @@ public sealed class ReferenceDataKind : IDefinitionKind
     /// <summary>SCRUM-1303 (G-RD): a target of the rows: a record type key, or the address <c>m.x</c> of a model.</summary>
     public static bool IsTargetKey(string key) => key.Length <= 100 && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
 
+    /// <summary>
+    /// SCRUM-1250 (wave 2f): the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value": "false" }</c>: the field and the
+    /// value that switch a row the product stopped shipping off; without it the system column is-active), <c>defaults</c> (field to value, written only when a row is inserted), <c>ensure</c> (rows of a
+    /// model that must exist before the rows, added when missing and never changed), <c>legacy</c> (<c>{ "list", "names", "keys" }</c>: the list key and the value names the rows were remembered under
+    /// before the list moved here, so a row nobody edited keeps being the product's), <c>addMissing</c> (field slugs: the rows are only added, a row whose values of these fields match a stored row is
+    /// skipped, nothing is changed, retired or remembered). A row may also carry <c>fill</c> (values written only into fields that are still empty) and <c>links</c> (link-list field to the keys of the rows it links to).
+    /// </summary>
+    public static SeedOptions Options(string payloadJson)
+    {
+        var root = JsonNode.Parse(payloadJson) as JsonObject ?? [];
+        static IReadOnlyDictionary<string, string?> Texts(JsonNode? node) => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var t) ? t : p.Value?.ToJsonString(), StringComparer.Ordinal);
+        var retire = root["retire"] as JsonObject;
+        var legacy = root["legacy"] as JsonObject;
+        return new SeedOptions(
+            Str(retire?["field"]), retire?["value"] is { } rv ? (rv is JsonValue rj && rj.TryGetValue<string>(out var rt) ? rt : rv.ToJsonString()) : null,
+            Texts(root["defaults"]),
+            (root["ensure"] as JsonArray ?? []).OfType<JsonObject>().Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
+            legacy is null ? null : new SeedLegacy(Str(legacy["list"]) ?? "", Texts(legacy["names"])!, (legacy["keys"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()),
+            root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null);
+    }
+
     public string Key => "reference-data";
 
     /// <summary>SCRUM-1230: a definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module. Each inner key is the list's own key
@@ -93,7 +114,8 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        ValidateSeedInputs(root, prefix, errors);
         // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
         // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
         if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType))) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
@@ -112,7 +134,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         {
             var at = $"{prefix}/rows/{i}";
             if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object.")); continue; }
-            foreach (var p in row) if (p.Key is not ("key" or "owner" or "values")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a row."));
+            foreach (var p in row) if (p.Key is not ("key" or "owner" or "values" or "fill" or "links")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a row."));
             if (Str(row["key"]) is not { } key || !KeyShape.IsMatch(key) || key.Length > 80) errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "A row has a stable key (letters, digits and . _ -)."));
             else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The row key '{key}' is used twice."));
             if (row["owner"] is { } owner && !DataOwners.IsOwner(Str(owner))) errors.Add(new($"{at}/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
@@ -129,6 +151,37 @@ public sealed class ReferenceDataKind : IDefinitionKind
         return errors;
     }
 
+    // SCRUM-1250 (wave 2f): the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is applied
+    private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
+    {
+        var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
+        foreach (var input in new[] { "retire", "defaults", "ensure", "legacy", "addMissing" })
+            if (root[input] is not null && !isModel) errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose recordType is a model (module.model)."));
+        if (root["retire"] is { } retire && (retire is not JsonObject r || Str(r["field"]) is not { } rf || !Slug.IsValid(rf) || r["value"] is not JsonValue || r.Any(p => p.Key is not ("field" or "value"))))
+            errors.Add(new(prefix + "/retire", "wrong-type", "Def_Err_Type", "retire is { field (a field slug), value (the value that switches a row off) }."));
+        if (root["defaults"] is { } defaults && (defaults is not JsonObject d || d.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue)))
+            errors.Add(new(prefix + "/defaults", "wrong-type", "Def_Err_Type", "defaults maps a field slug to a text, number, true or false."));
+        if (root["ensure"] is { } ensure)
+        {
+            if (ensure is not JsonArray list || list.Count > 50) errors.Add(new(prefix + "/ensure", "wrong-type", "Def_Err_Type", "ensure is a list of at most 50 rows: { recordType (a model), key, values }."));
+            else for (var i = 0; i < list.Count; i++)
+                if (list[i] is not JsonObject e || Str(e["recordType"]) is not { } target || !IsTargetKey(target) || !target.Contains('.') || Str(e["key"]) is not { } key || !KeyShape.IsMatch(key) || e["values"] is not JsonObject { Count: > 0 } v || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || e.Any(p => p.Key is not ("recordType" or "key" or "values")))
+                    errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
+        }
+        if (root["legacy"] is { } legacy && (legacy is not JsonObject l || Str(l["list"]) is not { } ll || !KeyShape.IsMatch(ll) || l["names"] is not JsonObject names || names.Any(p => !Slug.IsValid(p.Key) || Str(p.Value) is null) || (l["keys"] is { } keys && (keys is not JsonArray ka || ka.Any(k => Str(k) is not { } ks || !Slug.IsValid(ks)))) || l.Any(p => p.Key is not ("list" or "names" or "keys"))))
+            errors.Add(new(prefix + "/legacy", "wrong-type", "Def_Err_Type", "legacy is { list (the old list key), names (field slug to the value name it was remembered under), keys (lookup slugs remembered by the key of their target) }."));
+        if (root["addMissing"] is { } add && (add is not JsonArray fields || fields.Count == 0 || fields.Any(f => Str(f) is not { } fs || !Slug.IsValid(fs))))
+            errors.Add(new(prefix + "/addMissing", "wrong-type", "Def_Err_Type", "addMissing is the list of field slugs that identify a row (a row whose values of them match a stored row is skipped)."));
+        if (root["rows"] is JsonArray rows)
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (rows[i] is not JsonObject row) continue;
+                if (row["fill"] is { } fill && (fill is not JsonObject f || f.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue))) errors.Add(new($"{prefix}/rows/{i}/fill", "wrong-type", "Def_Err_Type", "fill maps a field slug to a text, number, true or false."));
+                if (row["links"] is { } links && (!isModel || links is not JsonObject lk || lk.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonArray keys || keys.Any(k => Str(k) is not { } ks || !KeyShape.IsMatch(ks)))))
+                    errors.Add(new($"{prefix}/rows/{i}/links", "wrong-type", "Def_Err_Type", "links maps a link-list field slug to the list of row keys it links to (a list for a model)."));
+            }
+    }
+
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
@@ -143,13 +196,33 @@ public sealed class ReferenceDataKind : IDefinitionKind
         {
             var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
             foreach (var v in (JsonObject)row["values"]!) values[v.Key] = v.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : v.Value?.ToJsonString();
-            result.Add(new ShippedRow(Str(row["key"])!, Str(row["owner"]) ?? listOwner, values));
+            result.Add(new ShippedRow(Str(row["key"])!, Str(row["owner"]) ?? listOwner, values)
+            {
+                Fill = (row["fill"] as JsonObject ?? []).ToDictionary(p => p.Key, p => p.Value is JsonValue fv && fv.TryGetValue<string>(out var ft) ? ft : p.Value?.ToJsonString(), StringComparer.Ordinal),
+                Links = (row["links"] as JsonObject ?? []).ToDictionary(p => p.Key, p => (IReadOnlyList<string>)((JsonArray)p.Value!).Select(Str).OfType<string>().ToList(), StringComparer.Ordinal),
+            });
         }
         return result;
     }
 }
 
-public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<string, string?> Values);
+public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<string, string?> Values)
+{
+    /// <summary>SCRUM-1250 (wave 2f): values written only into fields of the stored row that are still empty (never compared, remembered or changed after).</summary>
+    public IReadOnlyDictionary<string, string?> Fill { get; init; } = new Dictionary<string, string?>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1250 (wave 2f): link-list field to the row keys it links to; missing links are added after every list is applied, none is removed.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Links { get; init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+}
+
+/// <summary>SCRUM-1250 (wave 2f): the seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
+public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure, SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing);
+
+/// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>
+public sealed record SeedEnsure(string RecordType, string Key, IReadOnlyDictionary<string, string?> Values);
+
+/// <summary>The list key, value names and remembered-by-key lookups a row was remembered under before the list moved.</summary>
+public sealed record SeedLegacy(string List, IReadOnlyDictionary<string, string?> Names, IReadOnlyList<string> Keys);
 
 /// <summary>A row as stored: <see cref="ShippedHash"/> is the fingerprint of the values the product last wrote (null for a row that was not written by the product); <see cref="IsShipped"/> is false for a row the customer created.</summary>
 public sealed record StoredRow(string Key, string Owner, IReadOnlyDictionary<string, string?> Values, string? ShippedHash, bool IsActive, bool IsShipped);

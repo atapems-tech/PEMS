@@ -373,7 +373,11 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [InlineData("WorkOrder", "WorkOrderMultiDisciplineReview", 18, "/WorkOrder/Details/18")]
     [InlineData("WorkRequest", "WorkRequest", 19, "/WorkRequest/Details/19")]
     public void Links_MapKnownBusinessObjectTypes(string module, string type, int id, string expected)
-        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(module, type, id));
+        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets()));
+
+    /// <summary>SCRUM-1250 (wave 2g): the link targets the shipped module core declares (settings.linkTargets), as the module settings read them.</summary>
+    private static Dictionary<string, string> ShippedTargets()
+        => ((System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["linkTargets"]!).ToDictionary(x => x.Key, x => x.Value!.GetValue<string>());
 
     [Theory]
     [InlineData("X", "Unknown", 5)]
@@ -384,7 +388,7 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [InlineData("X", "../../Admin/Users", 5)]
     [InlineData("X", "Permit/../Admin", 5)]
     public void Links_UnknownOrUnsafeInput_YieldsNoLink(string module, string? type, int id)
-        => Assert.Null(WorkflowTaskLinks.TryGetPath(module, type, id));
+        => Assert.Null(WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets()));
 
     // ---------------------------------------------------------------- controller: identity comes from the server principal
 

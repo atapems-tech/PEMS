@@ -21,7 +21,7 @@ public class PermissionSeedHardeningTests
         // طبق «PEMS — Global Engineering Management UI/UX, Navigation & RBAC Hardening» بند ۱۰:
         // Viewer به VDR اضافه شد تا لینک VDR Import زیر Administration > Import Center برای این
         // نقش (که روی MDR/EquipmentImport/MrsImport از قبل دید فقط‌خواندنی دارد) به 403 ختم نشود.
-        { "VDR", new[] { SystemRoles.EngineeringManager, SystemRoles.EngineeringSupervisor, SystemRoles.DocumentController, SystemRoles.DisciplineEngineer, SystemRoles.Viewer } },   // SCRUM-559: EngineeringSupervisor holds and releases VDR items
+        // (VDR left: its rows are the permission set vdr-defaults of the module vdr, tested in Wave2gGenericPartsTests, SCRUM-1250)
         // طبق ممیزی Package Procurement Contract Finalization (§F، Phase 2.6): QAManager/Legal/
         // Finance/HSE اضافه شدند تا هر رشته بتواند تصمیم بازبینی چند-رشته‌ای خودش را در
         // ContractDisciplineReview ثبت کند (کنترل دقیق‌تر این‌که هر کاربر فقط رشته‌ی خودش را
@@ -147,6 +147,6 @@ public class PermissionSeedHardeningTests
         await service.SeedDefaultsAsync();
 
         Assert.Equal(0, ctx.RolePermissionGrants.Count());
-        Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "VDR") > 0);
+        Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "Contracts") > 0);
     }
 }

@@ -1,0 +1,195 @@
+{
+  "kind": "model",
+  "key": "tasks.meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه",
+    "en": "Meeting"
+  },
+  "description": {
+    "fa": "جلسه‌ها روی جدول Meetings: دستور جلسه، صورت‌جلسه، حاضران و اقدام‌های پیگیری (وظیفه‌هایی که به جلسه مربوط‌اند).",
+    "en": "Meetings on the Meetings table: the agenda, the minutes, the attendees and the follow-up action items (tasks related to the meeting)."
+  },
+  "payload": {
+    "model": {
+      "module": "tasks",
+      "slug": "meeting",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Meeting",
+        "table": {
+          "name": "Meetings",
+          "key": "MeetingId"
+        },
+        "columns": {
+          "title": "Title",
+          "meeting-date": "MeetingDate",
+          "location": "Location",
+          "organizer-name": "OrganizerName",
+          "project": "ProjectId",
+          "meeting-type": "MeetingType",
+          "contract": "ContractId",
+          "package": "ProcurementPackageId",
+          "agenda": "Agenda",
+          "minutes-notes": "MinutesNotes",
+          "status": "Status"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 300,
+        "required": true,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "meeting-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ و ساعت",
+          "en": "Date and time"
+        },
+        "required": true
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "fa": "محل",
+          "en": "Location"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "organizer-name",
+        "type": "text",
+        "title": {
+          "fa": "برگزارکننده",
+          "en": "Organizer"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "fa": "پروژه",
+          "en": "Project"
+        },
+        "target": "entity:Project",
+        "targetLabel": "{ProjectName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "meeting-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع جلسه",
+          "en": "Meeting type"
+        },
+        "maxLength": 30,
+        "default": "General"
+      },
+      {
+        "slug": "contract",
+        "type": "lookup",
+        "title": {
+          "fa": "قرارداد",
+          "en": "Contract"
+        },
+        "target": "entity:Contract",
+        "targetLabel": "{ContractNo}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "package",
+        "type": "lookup",
+        "title": {
+          "fa": "بسته‌ی تدارکات",
+          "en": "Procurement package"
+        },
+        "target": "entity:ProcurementPackage",
+        "targetLabel": "{PackageNumber}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "agenda",
+        "type": "text",
+        "title": {
+          "fa": "دستور جلسه",
+          "en": "Agenda"
+        },
+        "multiline": true,
+        "maxLength": 4000,
+        "normalize": [
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "minutes-notes",
+        "type": "text",
+        "title": {
+          "fa": "صورت‌جلسه",
+          "en": "Minutes"
+        },
+        "multiline": true,
+        "maxLength": 4000,
+        "normalize": [
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "default": "Scheduled"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

@@ -33,6 +33,10 @@ public static class StagedImportReader
         /// <summary><c>all</c>, <c>first</c>, <c>named</c> or <c>most-rows</c>.</summary>
         public string SheetMode { get; init; } = "first";
         public string? SheetName { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, E1-a): in mode <c>first</c> a sheet whose name contains one of these words (case-insensitive) is taken before the first sheet.</summary>
+        public IReadOnlyList<string> SheetPrefer { get; init; } = [];
+        /// <summary>SCRUM-1250 (wave 2, E1-a): the repeated column blocks (<see cref="StagedImportGroups"/>); each becomes the child rows of its data row.</summary>
+        public IReadOnlyList<StagedImportGroups.Spec> Groups { get; init; } = [];
         /// <summary>Sheets whose name contains one of these words (case-insensitive) are not read, except a sheet chosen by name.</summary>
         public IReadOnlyList<string> SkipSheetWords { get; init; } = [];
         /// <summary>The header row when <see cref="Detect"/> is null; 0 means no header row (columns by position only).</summary>
@@ -40,6 +44,10 @@ public static class StagedImportReader
         public HeaderDetect? Detect { get; init; }
         /// <summary><c>skip-sheet</c> or <c>refuse</c>; null means refuse for one sheet and skip-sheet for mode all.</summary>
         public string? Missing { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, MDR): a blank header cell (a merged heading) takes the header of the nearest filled cell to its left.</summary>
+        public bool FillBlankHeaders { get; init; }
+        /// <summary>SCRUM-1250 (wave 2, MDR): a header that stands over several columns reads the last filled one (<c>last</c>), not the first.</summary>
+        public bool RepeatedLast { get; init; }
         /// <summary>Fields whose column must be in the header row.</summary>
         public IReadOnlyList<string> RequiredHeaders { get; init; } = [];
         public IReadOnlyList<Column> Columns { get; init; } = [];
@@ -68,6 +76,8 @@ public static class StagedImportReader
             {
                 SheetMode = EntityJson.Str(sheets?["mode"]) ?? "first",
                 SheetName = EntityJson.Str(sheets?["name"]),
+                SheetPrefer = EntityJson.Names(sheets?["prefer"]),
+                Groups = StagedImportGroups.From(p),
                 SkipSheetWords = EntityJson.Names(sheets?["skip"]),
                 HeaderRow = Int(header?["row"]) ?? Int(p["skipRows"]) ?? 1,
                 Detect = detect is null ? null : new HeaderDetect(
@@ -75,6 +85,8 @@ public static class StagedImportReader
                     EntityJson.Names(detect["keys"]).Select(NormaliseHeader).Where(k => k.Length > 0).ToList(),
                     EntityJson.Str(detect["match"]) == "contains"),
                 Missing = EntityJson.Str(header?["missing"]),
+                FillBlankHeaders = header?["fillBlank"] is JsonValue fb && fb.TryGetValue<bool>(out var fill) && fill,
+                RepeatedLast = EntityJson.Str(header?["repeated"]) == "last",
                 RequiredHeaders = EntityJson.Names(header?["required"]),
                 Columns = ColumnsOf(p["columns"] as JsonObject),
                 SkipRowWhenBlank = EntityJson.Str((p["skipRowWhen"] as JsonObject)?["blank"]),
@@ -121,7 +133,8 @@ public static class StagedImportReader
     }
 
     /// <summary>A data row: its sheet, its 1-based row number in the source, the field texts and the raw cells (by header text and by column number).</summary>
-    public sealed record Row(string Sheet, int RowNumber, IReadOnlyDictionary<string, string> Values, IReadOnlyDictionary<string, string> Cells);
+    public sealed record Row(string Sheet, int RowNumber, IReadOnlyDictionary<string, string> Values, IReadOnlyDictionary<string, string> Cells,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
     public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns);
@@ -186,7 +199,7 @@ public static class StagedImportReader
                 "all" => candidates,
                 // the most used rows; OrderByDescending is stable, so on a tie the first sheet in workbook order wins (MRS)
                 "most-rows" => candidates.OrderByDescending(g => g.LastRow).Take(1).ToList(),
-                _ => candidates.Take(1).ToList(),
+                _ => (o.SheetPrefer.Count > 0 && candidates.FirstOrDefault(g => o.SheetPrefer.Any(w => w.Length > 0 && g.Name.Contains(w, StringComparison.OrdinalIgnoreCase))) is { } preferred ? new List<IGrid> { preferred } : candidates.Take(1).ToList()),
             };
         }
 
@@ -210,17 +223,24 @@ public static class StagedImportReader
             }
 
             // header text (normalised) to column number; on a repeated header the first column wins (Equipment)
-            var headerMap = new Dictionary<string, int>(StringComparer.Ordinal);
+            var headerMap = new Dictionary<string, List<int>>(StringComparer.Ordinal);
             var headerTexts = new string[lastCol + 1];
+            var effective = new string[lastCol + 1];   // the normalised header of each column; with fillBlank a blank one is the header to its left
+            Array.Fill(effective, "");
             if (headerRow > 0)
                 for (var c = 1; c <= lastCol; c++)
                 {
                     headerTexts[c] = grid.Text(headerRow, c);
                     var h = NormaliseHeader(headerTexts[c]);
-                    if (h.Length > 0) headerMap.TryAdd(h, c);
+                    if (h.Length == 0 && o.FillBlankHeaders && c > 1) h = effective[c - 1];
+                    effective[c] = h;
+                    if (h.Length > 0) { if (!headerMap.TryGetValue(h, out var list)) headerMap[h] = list = []; list.Add(c); }
                 }
 
-            var columnsOf = o.Columns.ToDictionary(col => col.Field, col => Resolve(col, headerMap, lastCol), StringComparer.Ordinal);
+            var columnsOf = o.Columns.ToDictionary(col => col.Field, col => Resolve(col, headerMap, lastCol, o.RepeatedLast), StringComparer.Ordinal);
+            // the repeated blocks of this sheet (E1-a): the normalised header of each column, and where each group's blocks are
+            var normalised = Enumerable.Range(0, lastCol + 1).Select(c => c == 0 || headerRow == 0 ? "" : effective[c]).ToList();
+            var blocksOf = o.Groups.ToDictionary(g => g.Name, g => StagedImportGroups.Blocks(g, normalised, lastCol), StringComparer.Ordinal);
             var missing = o.RequiredHeaders.Where(f => !columnsOf.TryGetValue(f, out var cols) || cols.Count == 0).ToList();
             if (missing.Count > 0)
             {
@@ -266,21 +286,33 @@ public static class StagedImportReader
                     values[field] = value;
                 }
                 if (o.SheetField is { Length: > 0 } sheetField) values[sheetField] = grid.Name;
+                // a group's lead column is the one just before its first block (the plan date that sits in front of the first revision), read as a field of the row
+                foreach (var g in o.Groups)
+                    if (g.Lead is { Length: > 0 } lead && blocksOf[g.Name] is { Count: > 0 } leadBlocks && leadBlocks[0].Start > 1)
+                        values[lead] = o.DateFields.Contains(lead) ? DateText(grid, r, leadBlocks[0].Start - 1) : grid.Text(r, leadBlocks[0].Start - 1);
                 if (o.SkipRowWhenBlank is { } key && values.GetValueOrDefault(key) is null or "") continue;
 
-                rows.Add(new Row(grid.Name, grid.RowNumber(r), values, cells));
+                Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? groupRows = null;
+                if (o.Groups.Count > 0)
+                {
+                    groupRows = new(StringComparer.Ordinal);
+                    foreach (var g in o.Groups)
+                        groupRows[g.Name] = StagedImportGroups.Extract(g, blocksOf[g.Name], normalised, c => grid.Text(r, c), c => TryDate(grid, r, c));
+                }
+
+                rows.Add(new Row(grid.Name, grid.RowNumber(r), values, cells, groupRows));
             }
         }
         return new Result(rows, sheets, skipped, null, null);
     }
 
     /// <summary>The columns of a profile column: each alias by its normalised header, else, when it is all digits, by column number.</summary>
-    private static List<int> Resolve(Column column, Dictionary<string, int> headerMap, int lastCol)
+    private static List<int> Resolve(Column column, Dictionary<string, List<int>> headerMap, int lastCol, bool repeatedLast)
     {
         var result = new List<int>();
         foreach (var source in column.Sources)
         {
-            if (headerMap.TryGetValue(NormaliseHeader(source), out var c)) result.Add(c);
+            if (headerMap.TryGetValue(NormaliseHeader(source), out var found)) result.AddRange(repeatedLast ? found.AsEnumerable().Reverse() : found.Take(1));
             else if (int.TryParse(source, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= lastCol) result.Add(index);
         }
         return result;
@@ -313,6 +345,14 @@ public static class StagedImportReader
         return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) || DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out d)
             ? d.ToString("s", CultureInfo.InvariantCulture)
             : text;
+    }
+
+    /// <summary>A date cell as ISO text: a typed date, else a text date parsed in the current culture; null when it is no date.</summary>
+    private static string? TryDate(IGrid grid, int r, int c)
+    {
+        if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);
+        var text = grid.Text(r, c);
+        return text.Length > 0 && DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var d) ? d.ToString("s", CultureInfo.InvariantCulture) : null;
     }
 
     private interface IGrid

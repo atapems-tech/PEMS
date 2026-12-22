@@ -85,6 +85,35 @@ public sealed class RecordNumbersTests
         Assert.Equal("TSK-58", NumberTokens.Compose(item, DateTime.Today, null, space.GetValueOrDefault, p => NumberTokens.Counter(p, 58)));
     }
 
+    // SCRUM-1250 (wave 2 letters): a number typed above the counter is skipped, not given twice (the rule record.create and record.number share with the letter service)
+    [Fact]
+    public void The_counter_is_lifted_to_the_highest_number_the_field_holds()
+    {
+        var parts = NumberTokens.Parse("{field:dept}-{yyyy}-{counter:Letter:{field:dept}-{yyyy}:5}", out _)!;
+        var counter = parts.Single(p => p.Kind == "counter");
+        var values = new Dictionary<string, string?> { ["dept"] = "ENG" };
+        var shape = NumberTokens.Compose(parts, new DateTime(2026, 5, 1), null, values.GetValueOrDefault, p => p == counter ? NumberTokens.CounterMark : null);
+        Assert.Equal("ENG-2026-\u0001", shape);
+        // 1..5 made by the counter, 6 typed by hand above it; other years, other departments and other shapes do not count
+        string?[] held = ["ENG-2026-00001", "ENG-2026-00005", "ENG-2026-00006", "ENG-2025-00099", "OPS-2026-00500", "ENG-2026-00007x", "ENG-2026-", null];
+        Assert.Equal(6, NumberTokens.CounterMax(shape, held));
+        Assert.Equal(0, NumberTokens.CounterMax(shape, ["OPS-2026-00500"]));
+        Assert.Equal("ENG-2026-%", NumberTokens.CounterLike(shape));
+        Assert.Equal("A[[]B[%]C[_]D%", NumberTokens.CounterLike("A[B%C_D" + NumberTokens.CounterMark));
+    }
+
+    // the counter and the held numbers meet only through the max: the counter at 5 with 6 typed by hand gives 7 next, and a later hand-typed 8 is skipped the same way
+    [Theory]
+    [InlineData(5, new[] { 6 }, 7)]
+    [InlineData(7, new[] { 8 }, 9)]
+    [InlineData(9, new int[0], 10)]
+    public void The_next_value_after_a_lift_is_above_every_held_number(int counterAt, int[] typed, int expectedNext)
+    {
+        var shape = "ENG-2026-" + NumberTokens.CounterMark;
+        var held = typed.Select(n => "ENG-2026-" + n.ToString("D5")).Append("ENG-2026-" + counterAt.ToString("D5")).ToList<string?>();
+        Assert.Equal(expectedNext, Math.Max(counterAt, NumberTokens.CounterMax(shape, held)) + 1);
+    }
+
     private static string Model(string numbering, string more = "") => $$"""
         { "fields": [
             { "slug": "item-key", "type": "text", "numbering": "{{numbering}}", "title": { "fa": "کلید", "en": "Key" } },
@@ -142,15 +171,14 @@ public sealed class RecordNumbersTests
     }
 
     [Fact]
-    public void The_code_matchers_are_named_parts_found_by_key()
+    public void The_code_matchers_are_one_engine_and_the_lists_are_module_data()
     {
-        var keys = typeof(PEMS.Persistence.Services.DisciplineNumberCodeMatcher).Assembly.GetTypes()
-            .Where(t => typeof(INumberCodeMatcher).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
-            .Select(t => ((INumberCodeMatcher)Activator.CreateInstance(t, [null])!).Key).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(new[] { "discipline", "document-type", "typology" }, keys);
-        // the engine registers each of them, so a pattern's {code:key} finds its matcher
+        // wave 2g: no matcher class per list; the engine registers the one matcher and the shipped module settings name the lists
         var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
-        foreach (var name in new[] { "DisciplineNumberCodeMatcher", "DocumentTypeNumberCodeMatcher", "TypologyNumberCodeMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
+        foreach (var name in new[] { "ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
+        Assert.DoesNotContain("NumberCodeMatcher", registered, StringComparison.Ordinal);
+        var lists = (System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!;
+        Assert.Equal(new[] { "discipline", "document-type", "typology" }, lists.Select(l => l.Key).Order(StringComparer.Ordinal));
     }
 
     private static string Root()

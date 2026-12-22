@@ -68,7 +68,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
 
     /// <summary>
-    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Meeting"</c>) that labels its rows in the lists, the detail and the options
+    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Order"</c>) that labels its rows in the lists, the detail and the options
     /// (<c>Title</c>); null for a lookup to a model or a record type (a record type names the label in its data source).
     /// </summary>
     public string? TargetLabel { get; init; }
@@ -81,7 +81,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
     /// </summary>
     public bool RequireActive { get; init; }
-    /// <summary>SCRUM-1250 (wave 2, Tasks): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
+    /// <summary>SCRUM-1250 (wave 2): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
     /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.EntityLookupProblemAsync"/>). A value left as it is is kept.</summary>
     public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
@@ -168,6 +168,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1210: the daily reminders of the rows (null = none); see <see cref="RecordReminders"/>.</summary>
     public IReadOnlyList<RecordReminder>? Reminders { get; init; }
+
+    /// <summary>SCRUM-1250 (wave 2f): the entry a written row leaves in the knowledge base (null = none); see <see cref="RecordIndex"/>.</summary>
+    public RecordIndexSpec? Index { get; init; }
 
     /// <summary>SCRUM-1233: the address of the list page of the record type (a path of this site, e.g. <c>/p/km-category-list</c>); null = <c>/p/{key}</c>.</summary>
     public string? ListPage { get; init; }
@@ -854,6 +857,7 @@ public static class ModelRecords
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
+            Index = RecordIndex.Parse(root["index"]),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };
     }
@@ -916,7 +920,7 @@ public static class RecordValues
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
 
-    /// <summary>SCRUM-1250 (wave 2, Tasks): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
+    /// <summary>SCRUM-1250 (wave 2): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
     public const string UserIdDefault = "$userId";
 
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)

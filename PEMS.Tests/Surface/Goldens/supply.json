@@ -15513,9 +15513,6 @@
       "supply-supplier-evaluation",
       "supply-supplier-level"
     ],
-    "help-article": [
-      "supply-help"
-    ],
     "menu": [
       "supply-menu"
     ],
@@ -15570,6 +15567,7 @@
       "supply-supplier-level"
     ],
     "reference-data": [
+      "supply-help",
       "supply-reference-data"
     ],
     "workflow": [

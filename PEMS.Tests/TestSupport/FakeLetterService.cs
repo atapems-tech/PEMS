@@ -7,25 +7,12 @@ namespace PEMS.Tests.TestSupport;
 /// طبق Phase E-02: DocumentWorkflowService به ILetterService وابسته است (نامه‌ی خودکار رد/صدور)،
 /// اما این تست‌ها روی گردش‌کار تمرکز دارند، نه ماژول نامه‌نگاری. به‌جای واردکردن LetterService
 /// واقعی (که خودش به IRichTextSanitizerService و IKnowledgeBaseService وابسته است)، یک Fake
-/// حداقلی فقط برای دو متدی که DocumentWorkflowService واقعاً صدا می‌زند (CreateAsync,
-/// AddRecipientAsync) نوشته شده - نه یک معماری Mock جدید، فقط پیاده‌سازی حداقلی همان اینترفیس
+/// حداقلی فقط برای متدی که DocumentWorkflowService واقعاً صدا می‌زند (AddRecipientAsync؛ خودِ نامه
+/// رکوردی از مدل correspondence.letter است و با FakeRecordCreator ساخته می‌شود) نوشته شده - نه یک معماری Mock جدید، فقط پیاده‌سازی حداقلی همان اینترفیس
 /// موجود برای ایزوله‌کردن تست از زیرسیستم نامه‌نگاری.
 /// </summary>
 public class FakeLetterService : ILetterService
 {
-    public List<(string LetterType, string LetterNumber, string Subject, int? RelatedDocumentId)> CreatedLetters { get; } = new();
-
-    private int _nextId = 1;
-
-    public Task<int> CreateAsync(string letterType, string letterNumber, DateTime letterDate, string? sender,
-        string? receiver, string subject, string? body, string priority, string confidentialityLevel,
-        int? projectId, int? disciplineId, int? relatedDocumentId, int? relatedMRId, int? registeredById,
-        bool responseRequired = false, DateTime? responseDueDate = null)
-    {
-        CreatedLetters.Add((letterType, letterNumber, subject, relatedDocumentId));
-        return Task.FromResult(_nextId++);
-    }
-
     public Task AddRecipientAsync(int letterId, string recipientType, int? employeeId, int? departmentId, string? externalName)
         => Task.CompletedTask;
 

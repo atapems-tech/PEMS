@@ -10,7 +10,6 @@ public sealed class ExecutiveDashboardRequest
     public int? OwnDisciplineId { get; set; }
 
     public bool CanViewEngineering { get; set; } = true;
-    public bool CanViewVdr { get; set; } = true;
     public bool CanViewProcurement { get; set; } = true;
     public bool CanViewCmms { get; set; } = true;
     public bool CanViewCorrespondence { get; set; } = true;
@@ -115,18 +114,6 @@ public sealed class DashboardEngineeringDto
     public DashboardCompletenessDto Completeness { get; set; } = new();
 }
 
-public sealed class DashboardVdrDto
-{
-    public int Total { get; set; }
-    public int Closed { get; set; }
-    public int UnderReview { get; set; }
-    public int PendingResubmission { get; set; }
-    public int Overdue { get; set; }
-    public int Submissions { get; set; }
-    public List<DashboardCountDto> ByWorkflow { get; set; } = new();
-    public List<DashboardCountDto> ByVendor { get; set; } = new();
-}
-
 public sealed class DashboardProcurementDto
 {
     public int Packages { get; set; }
@@ -192,7 +179,6 @@ public sealed class ExecutiveDashboardDto
     public List<DashboardProjectOptionDto> Projects { get; set; } = new();
 
     public DashboardEngineeringDto? Engineering { get; set; }
-    public DashboardVdrDto? Vdr { get; set; }
     public DashboardProcurementDto? Procurement { get; set; }
     public DashboardTransmittalDto? Transmittals { get; set; }
     public DashboardOperationsDto? Operations { get; set; }

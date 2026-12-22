@@ -7,12 +7,12 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, Tasks): two small grid sources of the record engine.
+// SCRUM-1250 (wave 2): two small grid sources of the record engine.
 //
 // record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may follow which).
 //   { "kind": "grid", "provider": "record-pairs", "parameters": {
-//       "recordType": "tasks.status", "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"], "label": "name",
-//       "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
+//       "recordType": "example.status", "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"], "label": "name",
+//       "pair": { "recordType": "example.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
 //       "id": "id" } }
 //   Rows: from, fromLabel, to, toLabel, allowed ("true" | "false") and id (the request parameter named by "id", so a cell's action knows what the matrix belongs to).
 //   The rows and the pair rows are read under their read right and row access; at most MaxRows rows (so MaxRows * (MaxRows - 1) cells).

@@ -106,7 +106,7 @@
                 "bindings": {
                   "record": {
                     "source": "/d/meeting-head",
-                    "idField": "meetingId",
+                    "idField": "id",
                     "id": "{{params.id}}"
                   }
                 }
@@ -127,7 +127,15 @@
                     },
                     {
                       "type": "link",
-                      "href": "/f/meeting-add-action-item?meetingId={{params.id}}",
+                      "href": "/f/meeting-add-attendee?meeting={{params.id}}",
+                      "text": {
+                        "en": "Add an attendee",
+                        "fa": "افزودن شرکت‌کننده"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/meeting-add-action-item?relatedId={{params.id}}",
                       "text": {
                         "en": "Add an action item",
                         "fa": "افزودن اقدام"
@@ -260,6 +268,58 @@
       }
     },
     "forms": {
+      "meeting-add-attendee": {
+        "version": 1,
+        "title": {
+          "en": "Add an attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "description": {
+          "en": "Add an attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "payload": {
+          "id": "meeting-add-attendee",
+          "title": {
+            "en": "Add an attendee",
+            "fa": "افزودن شرکت‌کننده"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "meeting-add-attendee",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "meeting",
+              "label": {
+                "en": "Meeting id",
+                "fa": "شناسه‌ی جلسه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "employee",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه‌ی کارمند"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "external-name",
+              "label": {
+                "en": "Outside name",
+                "fa": "نام فرد بیرونی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
       "meeting-add-action-item": {
         "version": 1,
         "title": {
@@ -280,11 +340,11 @@
             "en": "Add",
             "fa": "افزودن"
           },
-          "actionKey": "meeting-add-action-item",
+          "actionKey": "task-add-meeting-item",
           "columns": 1,
           "fields": [
             {
-              "name": "meetingId",
+              "name": "relatedId",
               "label": {
                 "en": "Meeting id",
                 "fa": "شناسه‌ی جلسه"
@@ -447,13 +507,48 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "Meeting",
-            "action": "ActionItems",
-            "args": {
-              "id": "param:id"
-            }
+            "recordType": "tasks.item",
+            "fields": [
+              "title",
+              "assigned-to",
+              "due-date",
+              "priority",
+              "status",
+              "is-active",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "related-type": "Meeting",
+              "related-id": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "assigneeName",
+                "field": "assigned-to",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'"
+              }
+            ],
+            "as": {
+              "dueDate": "due-date",
+              "assignedTo": "assigneeName",
+              "isOverdue": "overdue"
+            },
+            "allRows": true
           }
         }
       },
@@ -469,12 +564,36 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "Meeting",
-            "action": "Attendees",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.attendee",
+            "fields": [
+              "external-name",
+              "is-required",
+              "attended",
+              {
+                "name": "employee",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "meeting": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "name",
+                "expression": "coalesce(row.employeeName, row['external-name'], '-')"
+              }
+            ],
+            "as": {
+              "isRequired": "is-required"
             }
           }
         }
@@ -491,62 +610,40 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Meeting",
+            "recordType": "tasks.meeting",
             "fields": [
-              "Title",
-              "MeetingDate",
-              "Location",
-              "OrganizerName",
-              "ProjectId",
-              "Status",
-              "Agenda",
-              "MinutesNotes"
+              "title",
+              "meeting-date",
+              "location",
+              "organizer-name",
+              "project",
+              "status",
+              "agenda",
+              "minutes-notes"
             ],
+            "where": {
+              "id": "param:id"
+            },
             "lookups": [
               {
                 "name": "projectName",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName"
+                "field": "project",
+                "label": "{ProjectName}"
               }
-            ]
+            ],
+            "as": {
+              "meetingId": "id",
+              "meetingDate": "meeting-date",
+              "organizerName": "organizer-name",
+              "minutesNotes": "minutes-notes"
+            }
           }
         }
       }
     },
     "actions": {
-      "meeting-add-action-item": {
-        "version": 1,
-        "title": {
-          "en": "Add an action item",
-          "fa": "افزودن اقدام"
-        },
-        "description": {
-          "en": "Add an action item",
-          "fa": "افزودن اقدام"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Meeting",
-            "action": "AddActionItem",
-            "args": {
-              "meetingId": "field:meetingId",
-              "title": "field:title",
-              "assignedToEmployeeId": "field:assignedToEmployeeId",
-              "dueDate": "field:dueDate"
-            }
-          },
-          "success": {
-            "en": "Action item added.",
-            "fa": "اقدام افزوده شد."
-          },
-          "redirect": "/Meeting/Details/{meetingId}"
-        }
-      },
       "meeting-mark-attended": {
         "version": 1,
         "title": {
@@ -559,11 +656,11 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MeetingAttendee",
+            "recordType": "tasks.attendee",
             "map": {
-              "attended": "Attended"
+              "attended": "attended"
             }
           },
           "success": {
@@ -585,16 +682,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Meeting",
+            "recordType": "tasks.meeting",
             "map": {
-              "minutesNotes": "MinutesNotes",
-              "status": "Status"
+              "minutesNotes": "minutes-notes",
+              "status": "status"
             },
             "required": [
-              "MinutesNotes",
-              "Status"
+              "minutes-notes",
+              "status"
             ]
           },
           "success": {

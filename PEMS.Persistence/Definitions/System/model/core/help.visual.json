@@ -19,7 +19,10 @@
     },
     "storage": {
       "adopt": {
-        "entity": "HelpVisual",
+        "table": {
+          "name": "HelpVisuals",
+          "key": "HelpVisualId"
+        },
         "columns": {
           "article": "HelpArticleId",
           "visual-type": "VisualType",

@@ -44,7 +44,7 @@
       {
         "name": "meetingId",
         "type": "lookup",
-        "target": "entity:Meeting",
+        "target": "tasks.meeting",
         "required": true,
         "title": {
           "fa": "جلسه",

@@ -48,13 +48,6 @@ public class NumberingService : INumberingService
         // گرفته می‌شود - رشته‌ی نمایشی کامل (TV-X-UU-AAAA-NNNN) را TransmittalNumberingService
         // می‌سازد، دقیقاً مثل الگوی EngineeringDocument/DocumentNumberingService.
         ["Transmittal"] = new("TV", 4, false, () => ""),
-        // طبق بخش ۴.۳.۱ همان سند: فقط بخش سریال ۳-رقمی از این‌جا گرفته می‌شود -
-        // VdrDocumentNumberingService رشتهٔ کامل CONTRACTOR (J-85-XXX-ME-DSH-0611-0001-001-0) را می‌سازد.
-        ["VdrDocument"] = new("VD", 3, false, () => ""),
-        // طبق بخش ۴.۳.۲ همان سند: سریال ۳-رقمی مستقل از فرمت CONTRACTOR بالا -
-        // VdrDocumentNumberingService.GenerateVendorNumberAsync رشتهٔ کامل SUB-CONTRACTOR/Vendor
-        // (3863-XX-VD-TT-UU-MMMM-NNNNNN-YYY) را می‌سازد.
-        ["VdrVendorDocument"] = new("VD", 3, false, () => ""),
         // طبق «PEMS Operations & Production Architecture Spec v1» فاز ۱ (بند ۲۶ - Numbering):
         // سه نوع سند جدید، هم‌الگو با WorkOrder (سالانه) برای Order، Scope به‌ازای هر سفارش برای
         // Run (شماره‌ی اجرا زیرمجموعه‌ی همان سفارش معنی دارد)، و سالانه با پدینگ بزرگ‌تر برای
@@ -71,17 +64,24 @@ public class NumberingService : INumberingService
         // عمداً «NTP» نه «IRN» - طبق §K ریسک ۹ ممیزی: پرهیز از برخورد نام با
         // IrnReceipt (Incoming Receipt Note) موجود در ماژول Material Management
         ["NTP"] = new("NTP", 4, true, () => DateTime.Now.Year.ToString()),
-        // Task Manager: شمارنده به‌ازای هر فضا (ScopeKey = کلید فضا)؛ قالب کلید «{فضا}-{n}» را خود ماژول می‌سازد (GetNextValueAsync)
-        ["WorkItem"] = new("WI", 1, true, () => throw new InvalidOperationException("WorkItem numbering requires the workspace key as scope.")),
     };
 
+    /// <summary>
+    /// The next value of the counter <paramref name="documentType"/> inside <paramref name="scopeKey"/>. A counter that is not registered above is made on first use
+    /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text around the value.
+    /// </summary>
     public async Task<int> GetNextValueAsync(string documentType, string scopeKey)
     {
         if (string.IsNullOrWhiteSpace(scopeKey)) throw new ArgumentException("A scope key is required.", nameof(scopeKey));
-        var formatted = await GetNextNumberAsync(documentType, scopeKey);
-        // قالب ثابت Prefix-Scope-Value؛ مقدار آخرین بخش است (کلید فضا خط تیره ندارد - اعتبارسنجی WorkSpace.Key)
-        return int.Parse(formatted[(formatted.LastIndexOf('-') + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+        if (string.IsNullOrWhiteSpace(documentType)) throw new ArgumentException("A counter type is required.", nameof(documentType));
+        var config = Defaults.TryGetValue(documentType, out var known) ? known : new Config(documentType.Length > 20 ? documentType[..20] : documentType, 1, true, () => throw new InvalidOperationException("A counter that is not registered needs a scope."));
+        return await NextValueAsync(documentType, scopeKey, config);
     }
+
+    public async Task RaiseValueAsync(string documentType, string scopeKey, int floor)
+        => await _context.Database.ExecuteSqlRawAsync(
+            "UPDATE NumberingSequences SET CurrentValue = {0} WHERE DocumentType = {1} AND ScopeKey = {2} AND CurrentValue < {0}",
+            floor, documentType, scopeKey);
 
     public NumberingService(PEMSDbContext context)
     {

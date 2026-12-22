@@ -52859,9 +52859,6 @@
       "productivity.saving.by-status",
       "productivity.saving.total"
     ],
-    "help-article": [
-      "productivity-help"
-    ],
     "menu": [
       "productivity-menu"
     ],
@@ -52899,6 +52896,7 @@
       "productivity-access"
     ],
     "reference-data": [
+      "productivity-help",
       "productivity-reference-data"
     ],
     "screen": [

@@ -11,7 +11,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Contract: SCRUM-690: the lifecycle commands of the engineering document details page as operations (freeze, hold, the review and approval steps, the issue, the client response, the comment action and the relationship analysis). Each keeps the status rule and the messages of EngineeringDocumentsController; the module permission is the floor of the operation, and the separation-of-duties guard of the approval is the <c>guard</c> of the action definition. The actor (employee, discipline, roles, address, browser) comes from the context of the signed-in user. The list, the details page, create, edit, delete, the attachments and the new revision stay on the controller until the form engine can express them.
 /// </summary>
 public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEngineeringDocumentService service, IDocumentHoldService holdService, IDocumentWorkflowService workflow,
-    IDocumentCommentService comments, IEngineeringCopilotService copilot, IAccessControlService access)
+    IDocumentCommentService comments, IEngineeringCopilotService copilot, IAccessControlService access, IRecordRows rows)
 {
     private const string NotFound = "Document not found.";
 
@@ -213,12 +213,9 @@ public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEnginee
         // the revision made to answer a comment marked for revision is linked to it
         if (triggeringCommentId.HasValue)
         {
-            var comment = await context.DocumentComments.FirstOrDefaultAsync(c => c.DocumentCommentId == triggeringCommentId.Value && c.DocumentId == id);
-            if (comment is not null)
-            {
-                comment.TriggeredRevisionId = revision.RevisionId;
-                await context.SaveChangesAsync();
-            }
+            // the comment of this document (the model of the comment rows); its link to the new revision is a change of that row
+            var comment = (await rows.RowsAsync("vdr.comment", [], new System.Text.Json.Nodes.JsonObject { ["id"] = triggeringCommentId.Value, ["vdr-item"] = id }, take: 1)).FirstOrDefault();
+            if (comment is not null) await rows.UpdateAsync("vdr.comment", triggeringCommentId.Value, new Dictionary<string, object?> { ["triggered-revision"] = revision.RevisionId });
         }
         return (true, null);
     }

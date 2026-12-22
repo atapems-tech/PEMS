@@ -21,16 +21,3 @@ public class LetterTagConfiguration : IEntityTypeConfiguration<LetterTag>
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
-
-public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
-{
-    public void Configure(EntityTypeBuilder<TaskItem> builder)
-    {
-        builder.HasOne(x => x.AssignedToEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.AssignedToEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasIndex(x => new { x.RelatedType, x.RelatedId });
-    }
-}

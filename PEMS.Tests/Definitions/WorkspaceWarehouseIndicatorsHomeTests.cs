@@ -54,7 +54,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
         { "Report", "Correspondence", null, "Workspace" },
         { "Report", "Engineering", null, "Workspace" },
-        { "Report", "Vdr", null, "Workspace" },
         { "Report", "Cmms", null, "Workspace" },
         { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
         { "Report", "ProcurementPipeline", "ProcurementPackage.View", "Workspace" },
@@ -86,9 +85,9 @@ public class WorkspaceWarehouseIndicatorsHomeTests
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
-                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(IVDRReportService), typeof(ICmmsReportService),
+                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService), typeof(IOperationsReportService),
-                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService), typeof(IVDRService),
+                     typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }
@@ -111,11 +110,10 @@ public class WorkspaceWarehouseIndicatorsHomeTests
     /// <summary>The order the providers had before the move: the search shows the groups in it, and the palette keeps it for equal scores (the engines' RecordSearchProvider comes after them).</summary>
     private static readonly string[] ProviderOrder =
     [
-        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "VdrItemSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
+        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
         "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
         "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
         "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
-        "HelpArticleSearchProvider",
     ];
 
     [Fact]

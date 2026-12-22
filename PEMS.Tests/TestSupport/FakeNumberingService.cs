@@ -24,4 +24,11 @@ public class FakeNumberingService : INumberingService
         _scoped[key] = _scoped.TryGetValue(key, out var v) ? v + 1 : 1;
         return Task.FromResult(_scoped[key]);
     }
+
+    public Task RaiseValueAsync(string documentType, string scopeKey, int floor)
+    {
+        var key = documentType + "|" + scopeKey;
+        if (_scoped.TryGetValue(key, out var v) && v < floor) _scoped[key] = floor;
+        return Task.CompletedTask;
+    }
 }

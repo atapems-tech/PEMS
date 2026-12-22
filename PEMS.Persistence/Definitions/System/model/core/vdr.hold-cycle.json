@@ -1,0 +1,147 @@
+{
+  "kind": "model",
+  "key": "vdr.hold-cycle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "Hold مدرک فروشنده",
+    "en": "Hold of a vendor document"
+  },
+  "description": {
+    "fa": "یک چرخه‌ی Hold مدرک (دلیل، چه کسی، چه زمانی و رفع) روی جدول DocumentHolds؛ برای هر چرخه یک ردیف افزوده می‌شود.",
+    "en": "One hold cycle of a document (reason, who, when, and the release), on the table DocumentHolds: one append-only row per cycle."
+  },
+  "payload": {
+    "model": {
+      "module": "vdr",
+      "slug": "hold-cycle",
+      "titleField": "reason"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentHold",
+        "table": { "name": "DocumentHolds", "key": "DocumentHoldId" },
+        "write": true,
+        "columns": {
+          "document": "DocumentId",
+          "reason": "Reason",
+          "hold-by": "HoldByEmployeeId",
+          "release-date": "ReleaseDate",
+          "release-by": "ReleaseByEmployeeId",
+          "release-reason": "ReleaseReason",
+          "responsible-discipline": "ResponsibleDisciplineId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "HoldDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "vdr.item",
+        "required": true
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "required": true,
+        "maxLength": 1000
+      },
+      {
+        "slug": "hold-by",
+        "type": "lookup",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Held by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "release-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ رفع",
+          "en": "Released"
+        },
+        "formula": "isEmpty(values['release-reason']) ? values['release-date'] : coalesce(values['release-date'], now())"
+      },
+      {
+        "slug": "release-by",
+        "type": "lookup",
+        "title": {
+          "fa": "رفع‌کننده",
+          "en": "Released by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "release-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل رفع",
+          "en": "Release reason"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "responsible-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین مسئول",
+          "en": "Responsible discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "VDR.View"
+          }
+        ]
+      },
+      "gates": {
+        "hold": {
+          "permission": "VDR.Hold"
+        },
+        "release": {
+          "permission": "VDR.ReleaseHold"
+        }
+      }
+    }
+  }
+}

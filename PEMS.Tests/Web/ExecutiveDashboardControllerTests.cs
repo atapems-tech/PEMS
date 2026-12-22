@@ -65,7 +65,7 @@ public class ExecutiveDashboardControllerTests
 
         var permissions = new FakePermissionService { AllowAll = true };
         var user = new FakeCurrentUserService { UserId = userId, UserName = "u", FullName = "U", Roles = new[] { "Staff" } };
-        var service = new ExecutiveDashboardService(ctx, new VDRReportService(ctx), new ProcurementReportService(ctx), new CmmsReportService(ctx),
+        var service = new ExecutiveDashboardService(ctx, new ProcurementReportService(ctx), new CmmsReportService(ctx),
             new CorrespondenceReportService(ctx), NullLogger<ExecutiveDashboardService>.Instance);
         var controller = new ExecutiveDashboardFunctions(service, user, permissions, new FakeAccess(viewAllDisciplines), ctx);
         return new Rig(controller, ctx, permissions);
@@ -86,14 +86,12 @@ public class ExecutiveDashboardControllerTests
         var rig = NewRig("perm");
         rig.Ctx.EngineeringDocuments.Add(Doc(1));
         await rig.Ctx.SaveChangesAsync();
-        rig.Permissions.Denied.Add(("VDR", "View"));
         rig.Permissions.Denied.Add(("WorkOrder", "View"));
         rig.Permissions.Denied.Add(("Correspondence", "View"));
 
         var json = J(await rig.Controller.DataAsync(null));
 
         Assert.Equal(1, json.GetProperty("engineering").GetProperty("total").GetInt32());
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("vdr").ValueKind);
         Assert.Equal(JsonValueKind.Null, json.GetProperty("operations").ValueKind);
         Assert.Equal(JsonValueKind.Null, json.GetProperty("correspondence").ValueKind);
         Assert.NotEqual(JsonValueKind.Null, json.GetProperty("procurement").ValueKind);

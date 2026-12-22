@@ -21,6 +21,7 @@
     "storage": {
       "adopt": {
         "entity": "Sprint",
+        "table": { "name": "Sprints", "key": "SprintId" },
         "columns": {
           "work-space": "WorkSpaceId",
           "name": "Name",

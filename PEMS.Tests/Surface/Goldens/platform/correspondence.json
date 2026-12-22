@@ -815,20 +815,28 @@
       "correspondence.letter": {
         "fields": {
           "body": {},
-          "confidentiality": {},
+          "confidentiality": {
+            "default": "Internal"
+          },
           "discipline": {},
           "letter-date": {},
-          "letter-number": {},
+          "letter-number": {
+            "numbering": "{user:department.Code:GEN}-{yyyy}-{counter:Letter:{user:department.Code:GEN}-{yyyy}:5}"
+          },
           "letter-type": {},
           "parent-letter": {},
-          "priority": {},
+          "priority": {
+            "default": "Normal"
+          },
           "project": {},
           "receiver": {},
           "registered-by": {},
           "related-document": {},
           "related-mr": {},
           "response-due-date": {},
-          "response-required": {},
+          "response-required": {
+            "default": false
+          },
           "sender": {},
           "status": {},
           "subject": {}
@@ -929,6 +937,41 @@
                   "Rejected"
                 ]
               }
+            }
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "response-due-date",
+            "lookups": {},
+            "message": {
+              "en": "A letter that needs a response needs a response due date.",
+              "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است."
+            },
+            "missing": false,
+            "when": "values['response-required'] == true and isEmpty(values['response-due-date'])"
+          },
+          {
+            "counts": [],
+            "field": "response-due-date",
+            "lookups": {},
+            "message": {
+              "en": "The response due date cannot be before the letter date.",
+              "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد."
+            },
+            "missing": false,
+            "when": "values['response-required'] == true and not isEmpty(values['response-due-date']) and diffDays(values['letter-date'], values['response-due-date']) >= 1"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "letter-number"
+            ],
+            "message": {
+              "en": "This letter number is already registered.",
+              "fa": "این شماره‌ی نامه از قبل ثبت شده است."
             }
           }
         ],

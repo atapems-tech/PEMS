@@ -10,9 +10,9 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, batch B; P19, P22): named row gates of a model. Row access says which rows a user SEES; a gate says what the user may DO with a row he sees:
 //   "access": { "gates": { "edit":   { "permission": "Task.Edit", "where": { "is-active": true }, "any": ["involved", "lead"], "message": { "fa": "...", "en": "..." } },
 //                          "unlink": { "anyOf": [ { "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" } ] },
-//                          "create": { "permission": "Task.Create", "values": { "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee" } } } },
+//                          "create": { "permission": "Item.Create", "values": { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee" } } } },
 //               "conditions": { "involved": { "$or": [ { "assigned-to": "$userEmployee" }, { "reporter": "$userEmployee" } ] },
-//                               "lead":     { "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "role": "Lead" } } } } }
+//                               "lead":     { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "role": "Lead" } } } } }
 // A gate lets a row through when every part it names holds: the user holds its permission, the row fits its where, one of its named conditions (any) holds, and one of its anyOf
 // entries lets the row through (another gate of this model by name, or { on, gate }: a gate of the model a lookup of this record points to, asked for that row).
 // A where and a condition have the grammar of the row access rules (RecordRowAccess: field values, $user values, in, notIn, exists, $or, a path, activeEmployee).
@@ -177,7 +177,7 @@ public static class RecordGates
     {
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
-        // SCRUM-1250 (wave 2, Vdr): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
+        // SCRUM-1250 (wave 2): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
         if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";
         string OnPosted(GateRef r)   // SCRUM-1250 (wave 2d): { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model

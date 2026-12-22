@@ -372,12 +372,12 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s) && !(LabelSort(s) is { } sl && fields.Contains(sl.Lookup))) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them."));   // SCRUM-1250 (G5)
         if (parameters?["searchParam"] is { } sparam && !(EntityJson.Str(sparam) is { } spn && RecordLookups.Label.IsMatch(spn))) errors.Add(new("/searchParam", "wrong-type", "Def_Err_Type", "searchParam names the request parameter whose text searches the grid (letters and digits)."));
         RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
-        // SCRUM-1250 (wave 2, Help): "category.name" orders by a field of the record a lookup field (one of the fields) points to
+        // SCRUM-1250 (wave 2): "category.name" orders by a field of the record a lookup field (one of the fields) points to
         foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
-        foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c, Tasks)
+        foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
             if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
                 errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
         if (parameters?["asStored"] is { } stored && !(stored is JsonValue sv0 && sv0.TryGetValue<bool>(out _))) errors.Add(new("/asStored", "wrong-type", "Def_Err_Type", "asStored is true or false: the fields as they are stored, without the Persian twin."));
@@ -416,7 +416,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         return errors;
     }
 
-    /// <summary>SCRUM-1250 (wave 2, Help): a default sort by a field of a looked-up record, <c>"category.name"</c> (or <c>"-category.name"</c>): the lookup field and the field of its target; null for a plain name.</summary>
+    /// <summary>SCRUM-1250 (wave 2): a default sort by a field of a looked-up record, <c>"category.name"</c> (or <c>"-category.name"</c>): the lookup field and the field of its target; null for a plain name.</summary>
     public static (string Lookup, string Field)? LabelSort(string sort)
         => sort.TrimStart('-').Split('.') is { Length: 2 } parts && parts[0].Length > 0 && parts[1].Length > 0 ? (parts[0], parts[1]) : null;
 
@@ -425,13 +425,25 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
     public static string LabelOrderSql(RecordType type, string lookup, RecordType target, string field, string? culture)
         => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM {RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
-    /// <summary>SCRUM-1250 (wave 2, Tasks): the order by a property of the entity row the lookup field points to; null when the field is no lookup to an entity or the property is unknown.</summary>
+    /// <summary>SCRUM-1250 (wave 2): the order by a property of the entity row the lookup field points to; null when the field is no lookup to an entity or the property is unknown.</summary>
     public static string? EntityLabelOrderSql(RecordType type, string lookup, string property)
     {
         if (type.Field(lookup) is not { Type: "lookup", Target: { } target } || RecordEntityLookups.EntityName(target) is not { } entityName
             || RecordWhere.EntityKeyTable(entityName) is not { } entity || !entity.Columns.TryGetValue(property, out var column)) return null;
         var own = RecordSql.Column(type, lookup);
         return $"(SELECT TOP (1) e_s.{column} FROM {entity.Table} e_s WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{own})";
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (G5): the SQL value of <paramref name="field"/> of the row a lookup field points to (a property of the entity row, or a text field of the target model that the reader may read), for a
+    /// search over <c>lookup.property</c>; null when the lookup or the property does not fit. Shared by a grid's quick search and the global search of a record type.
+    /// </summary>
+    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (EntityLabelOrderSql(type, lookup, field) is { } viaEntity) return viaEntity;
+        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
+            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
+            ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
     }
 
     /// <summary>The field a sort names: the field its second name ("as") stands for, else the field of that very name (the second name stands for a looked-up label), else none.</summary>
@@ -452,7 +464,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         // SCRUM-1263: a field the reader may not read (its read roles) is read as empty and is never filtered, searched or sorted by, so no value of it leaks (grid, detail, export, API)
         var hidden = type.HiddenFrom(request.Roles);
         var open = hidden.Count == 0 ? fields : fields.Where(n => !hidden.Contains(n)).ToList();
-        // SCRUM-1250 (wave 2, Tasks): "asStored": true reads and sorts the fields as they are stored, without the Persian twin: a list that shows both names side by side, or feeds an edit
+        // SCRUM-1250 (wave 2): "asStored": true reads and sorts the fields as they are stored, without the Persian twin: a list that shows both names side by side, or feeds an edit
         var shownIn = string.Equals(request.Parameters.GetValueOrDefault("asStored"), "true", StringComparison.OrdinalIgnoreCase) ? null : request.Culture;
         string Read(string n) => hidden.Contains(n) ? "NULL" : RecordFields.Shown(type, n, shownIn);
 
@@ -461,14 +473,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
         // SCRUM-1250 (P8): a parameter of the where comes from the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query
         var consumed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        // SCRUM-1250 (wave 2c, Tasks): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
+        // SCRUM-1250 (wave 2c): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
         if (request.Parameters.GetValueOrDefault("inactiveParam") is { Length: > 0 } inactiveName)
         {
             consumed.Add(inactiveName);
             var withInactive = request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, inactiveName, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(inactiveName);
             if (!string.Equals(withInactive?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
         }
-        if (request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchName) consumed.Add(searchName);   // SCRUM-1250 (wave 2c, Tasks): the url filter "f.name=text" of the search parameter is the search text, no column filter
+        if (request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchName) consumed.Add(searchName);   // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
         var fixedWhere = await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, name =>
         {
             consumed.Add(name);
@@ -490,10 +502,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var dotted in Names("search").Where(n => n.Contains('.')))
         {
             if (LabelSort(dotted) is not { } via || hidden.Contains(via.Lookup) || !fields.Contains(via.Lookup)) continue;
-            if (EntityLabelOrderSql(type, via.Lookup, via.Field) is { } viaEntity) searchedVia.Add(viaEntity);
-            else if (type.Field(via.Lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
-                && await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, via.Field) is { IsText: true } && !viaTarget.HiddenFrom(request.Roles).Contains(via.Field))
-                searchedVia.Add(LabelOrderSql(type, via.Lookup, viaTarget, via.Field, null));
+            if (await SearchViaSqlAsync(scope.ServiceProvider, type, via.Lookup, via.Field, request.Roles, ct) is { } viaSql) searchedVia.Add(viaSql);
         }
         filter.Search(searchText, Names("search").Where(s => !s.Contains('.') && !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList(), searchedVia);
         // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
@@ -509,9 +518,9 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var order = new List<string>();
         foreach (var s in sorts.Take(5))
         {
-            if (request.Grid.Sort.Count == 0 && LabelSort(s.Field) is { } label)   // SCRUM-1250 (wave 2, Help): only a default sort names a field of a looked-up record
+            if (request.Grid.Sort.Count == 0 && LabelSort(s.Field) is { } label)   // SCRUM-1250 (wave 2): only a default sort names a field of a looked-up record
             {
-                // SCRUM-1250 (wave 2, Tasks): and by a property of the entity row a lookup to an entity points to ("employee.FirstName")
+                // SCRUM-1250 (wave 2): and by a property of the entity row a lookup to an entity points to ("employee.FirstName")
                 if (!hidden.Contains(label.Lookup) && fields.Contains(label.Lookup) && EntityLabelOrderSql(type, label.Lookup, label.Field) is { } entityOrder)
                 {
                     order.Add(entityOrder + (s.Descending ? " DESC" : " ASC"));
@@ -523,7 +532,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
                 if (!target.HiddenFrom(request.Roles).Contains(label.Field)) order.Add(LabelOrderSql(type, label.Lookup, target, label.Field, request.Culture) + (s.Descending ? " DESC" : " ASC"));
                 continue;
             }
-            // SCRUM-1250 (wave 2, Help): a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
+            // SCRUM-1250 (wave 2): a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
             var name = SortField(fields, Source(s.Field), s.Field) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
             if (hidden.Contains(name)) continue;   // SCRUM-1263: the order of a hidden field would show its values
             order.Add(RecordFields.Shown(type, name, shownIn) + (s.Descending ? " DESC" : " ASC"));
@@ -565,13 +574,13 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var lookupType = RecordOtherSide.Apply(type, rows, request.Parameters.GetValueOrDefault(RecordOtherSide.Parameter),
             name => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value);
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, lookupType, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
-        // SCRUM-1250 (wave 2c, Tasks): "versionAs": a column with the row version (hex) of each row, for a page that posts it back to an update or a move with a stale check
+        // SCRUM-1250 (wave 2c): "versionAs": a column with the row version (hex) of each row, for a page that posts it back to an update or a move with a stale check
         if (request.Parameters.GetValueOrDefault("versionAs") is { Length: > 0 } versionName)
         {
             var versions = await ModelViews.VersionsAsync(db, type, rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList(), ct);
             foreach (var row in rows) row[versionName] = RecordLookups.Id(row.GetValueOrDefault("id")) is { } versionId ? versions.GetValueOrDefault(versionId) : null;
         }
-        // SCRUM-1250: the second names. (wave 2, Tasks) Each takes the value its source had as read, whatever the order of the names (a second name may be the name of another field),
+        // SCRUM-1250: the second names. (wave 2) Each takes the value its source had as read, whatever the order of the names (a second name may be the name of another field),
         // and a second name of an added column waits for that column
         var addedColumns = new[] { "counts", "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => EntityJson.Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -583,7 +592,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
         // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
         await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);
-        // SCRUM-1250 (wave 2, Tasks): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name
+        // SCRUM-1250 (wave 2): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name
         if (addedColumns.Count > 0) foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) if (addedColumns.Contains(aliasSource!)) row[aliasName] = row.GetValueOrDefault(aliasSource!);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
         var valueField = request.Parameters.GetValueOrDefault("value");
@@ -807,12 +816,20 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
 
     public static IReadOnlyList<string> GroupNames(string? text) => text is null ? Array.Empty<string>() : GroupNames(JsonValue.Create(text));
 
+    /// <summary>SCRUM-1250 (E6): the group field is a date taken by month (<c>yyyy-MM</c>); with <see cref="Months"/> only the last months up to the one of <see cref="Now"/> are kept, a month without rows counting 0.</summary>
+    public sealed record MonthBucket(int? Months, DateTime Now);
+
+    /// <summary>SCRUM-1250 (E6): <c>"bucket": "month"</c> (and <c>"months": n</c>) of the parameters; null when the source does not bucket.</summary>
+    private static MonthBucket? BucketOf(IReadOnlyDictionary<string, string?> parameters)
+        => parameters.GetValueOrDefault("bucket") == "month"
+            ? new MonthBucket(int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, EntityAggregateProvider.MaxMonths) : null, DateTime.Now) : null;
+
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
     public sealed record DerivedMeasure(string Name, string Function, string Of, string? By, string? Expr = null, string? Settings = null);
 
     /// <summary>Groups the rows (the group values first, then the measured values) by one or two fields and adds the derived measures. Pure, so it is tested without a database.</summary>
     public static List<Dictionary<string, object?>> Compute(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures, IReadOnlyList<DerivedMeasure> derived,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null, MonthBucket? bucket = null)
     {
         List<Dictionary<string, object?>> result;
         if (groups.Count == 0)
@@ -824,7 +841,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                 .Select(row => row.Where(kv => kv.Key != all).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal)).ToList();
             if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
         }
-        else if (groups.Count == 1) result = EntityAggregateProvider.Aggregate(rows, groups[0], measures);
+        else if (groups.Count == 1)
+            result = bucket is null ? EntityAggregateProvider.Aggregate(rows, groups[0], measures) : EntityAggregateProvider.Months(rows, groups[0], measures, bucket.Months, bucket.Now);   // SCRUM-1250 (E6)
         else
         {
             const string sep = "\u001F", key = "\u001Fgroup";
@@ -904,6 +922,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var groupNode = parameters?["groupBy"];
         if ((groupNode is not null && groups.Count == 0) || groups.Count > 2 || groups.Any(g => !RecordSql.IsName(g)) || groups.Distinct(StringComparer.Ordinal).Count() != groups.Count)
             errors.Add(new("/groupBy", "invalid-name", "Def_Err_Key", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals."));
+        if (parameters?["bucket"] is { } bucketNode && (EntityJson.Str(bucketNode) != "month" || groups.Count != 1))   // SCRUM-1250 (E6)
+            errors.Add(new("/bucket", "wrong-type", "Def_Err_Type", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM)."));
+        if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
+            errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > 10) { errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates.")); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
@@ -963,6 +985,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var measureNodes = allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).ToList();
         var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        var bucket = BucketOf(request.Parameters);   // SCRUM-1250 (E6)
+        if (bucket is not null && groups.Count == 1 && RecordFields.Of(type, groups[0]) is not { Type: "date" or "datetime" }) throw new GridQueryException($"'{groups[0]}' is not a date field of {type.Key}: a month bucket groups a date.");
         if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
         // SCRUM-1250 (E13): each distinct measure where is one bit column after the values; its measure counts or totals the rows where it is 1
         var measureWheres = measureNodes.Select(m => m["where"]).OfType<JsonObject>().Select(w => w.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
@@ -1003,12 +1027,14 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         selected.AddRange(extra.Select(e => e.Sql));
+        if (selected.Count == 0) selected.Add("CAST(1 AS int)");   // SCRUM-1250 (E6): a count with no group, value or measure where reads no column; the rows are still counted
         var sql = $"SELECT TOP (@p0) {string.Join(", ", selected)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         var names = selected.Select((c, i) => "c" + i.ToString(CultureInfo.InvariantCulture)).ToList();
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         var settingsKeys = derived.Select(d => d.Settings).OfType<string>().Distinct(StringComparer.Ordinal).ToList();   // SCRUM-1209
         var settings = settingsKeys.Count == 0 ? null : await RecordRules.SettingsAsync(scope.ServiceProvider, db, settingsKeys, ct);
-        var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings);
+        // SCRUM-1250 (E6): a month bucket reads the date itself (not its text), so the months are cut from the value
+        var grouped = Compute(rows.Select(r => names.Select((n, at) => bucket is not null && at == 0 ? r[n] : RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings, bucket);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order

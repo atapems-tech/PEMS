@@ -1,180 +1,717 @@
 {
   "addresses": {
     "/a/mdr-import-commit": {
-      "handler": "operation.invoke",
+      "handler": "record.import.commit",
       "handlerGate": true,
       "key": "mdr-import-commit",
       "kind": "action",
       "parameters": {
-        "action": "Commit",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "MdrImport"
-      },
-      "redirect": "/DocumentRegister",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item",
+        "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import"
       }
     },
     "/a/mdr-import-discard": {
-      "handler": "operation.invoke",
+      "handler": "record.import.discard",
       "handlerGate": true,
       "key": "mdr-import-discard",
       "kind": "action",
       "parameters": {
-        "action": "Discard",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "MdrImport"
-      },
-      "redirect": "/MDRImport",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item",
+        "redirect": "/p/mdr-import"
       }
     },
-    "/a/mdr-import-exclude": {
-      "handler": "operation.invoke",
+    "/a/mdr-import-errors": {
+      "handler": "record.import.errors",
       "handlerGate": true,
-      "key": "mdr-import-exclude",
+      "key": "mdr-import-errors",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "literal:false",
-          "rowId": "field:id"
-        },
-        "model": "MdrImport"
-      },
-      "redirect": "/p/mdr-import",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "get": true,
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item"
       }
     },
-    "/a/mdr-import-fix-statuses": {
-      "handler": "operation.invoke",
+    "/a/mdr-import-reject": {
+      "handler": "record.import.reject",
       "handlerGate": true,
-      "key": "mdr-import-fix-statuses",
+      "key": "mdr-import-reject",
       "kind": "action",
       "parameters": {
-        "action": "FixLegacyStatuses",
-        "args": {
-          "projectId": "field:projectId"
-        },
-        "model": "MdrImport"
-      },
-      "redirect": "/MDRImport",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "batchField": "id",
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item",
+        "redirect": "/p/mdr-import"
       }
     },
-    "/a/mdr-import-include": {
-      "handler": "operation.invoke",
+    "/a/mdr-import-row-exclude": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "mdr-import-include",
+      "key": "mdr-import-row-exclude",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "literal:true",
-          "rowId": "field:id"
+        "defaults": {
+          "decision": "Exclude"
         },
-        "model": "MdrImport"
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/p/mdr-import",
       "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "en": "Row excluded from commit.",
+        "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
       }
     },
-    "/a/mdr-import-rematch": {
-      "handler": "operation.invoke",
+    "/a/mdr-import-row-include": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "mdr-import-rematch",
+      "key": "mdr-import-row-include",
       "kind": "action",
       "parameters": {
-        "action": "RematchDisciplines",
-        "args": {
-          "projectId": "field:projectId"
+        "defaults": {
+          "decision": "Include"
         },
-        "model": "MdrImport"
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/MDRImport",
       "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "en": "Row included for commit.",
+        "fa": "ردیف برای ثبت نهایی انتخاب شد."
       }
     },
-    "/a/mdr-import-toggle-row": {
-      "handler": "operation.invoke",
+    "/a/mdr-import-stage": {
+      "handler": "record.import.stage",
       "handlerGate": true,
-      "key": "mdr-import-toggle-row",
+      "key": "mdr-import-stage",
       "kind": "action",
       "parameters": {
-        "action": "ToggleRow",
-        "args": {
-          "include": "field:include",
-          "rowId": "field:rowId"
+        "columns": {
+          "area": [
+            "area",
+            "stage",
+            "plantarea"
+          ],
+          "description": [
+            "remark"
+          ],
+          "discipline": [
+            "discipline",
+            "disc"
+          ],
+          "document-no": [
+            "documentno",
+            "documentnumber",
+            "docno"
+          ],
+          "document-type": [
+            "type",
+            "doctype"
+          ],
+          "extra-work": [
+            "exrawork"
+          ],
+          "final-status": [
+            "finalstatus"
+          ],
+          "frozen-text": [
+            "freezeddocuments",
+            "frozen"
+          ],
+          "material-code": [
+            "materialcode"
+          ],
+          "mrq-number": [
+            "mrqno",
+            "mrq",
+            "mrno",
+            "mr"
+          ],
+          "plant-no": [
+            "plantno"
+          ],
+          "responsible-company": [
+            "responsiblecompanycode",
+            "resp",
+            "respcompany"
+          ],
+          "scope": [
+            "scope"
+          ],
+          "serial-no": [
+            "serialno"
+          ],
+          "title": [
+            "documenttitle",
+            "description",
+            "title"
+          ],
+          "train-unit-no": [
+            "trainno+unitno"
+          ],
+          "transmittal-link": [
+            "transmittallink"
+          ]
         },
-        "model": "MdrImport"
-      },
-      "redirect": "/MDRImport/Review?batchId={batchId}",
-      "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
-      }
-    },
-    "/a/mdr-import-upload": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "mdr-import-upload",
-      "kind": "action",
-      "parameters": {
-        "action": "Upload",
-        "args": {
-          "employeeId": "context:employeeId",
-          "file": "file:file",
-          "projectId": "field:projectId"
+        "contextMap": {
+          "projectId": "project"
         },
-        "model": "MdrImport",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
-        }
+        "derive": [
+          {
+            "field": "area",
+            "fromSheet": {
+              "after": "Docs"
+            },
+            "whenBlank": true
+          },
+          {
+            "field": "frozen",
+            "set": "true",
+            "whenSheet": {
+              "contains": [
+                "freez"
+              ]
+            }
+          },
+          {
+            "field": "frozen",
+            "set": "true",
+            "whenField": "frozen-text"
+          },
+          {
+            "field": "frozen-date",
+            "set": "{now}",
+            "whenField": "frozen"
+          },
+          {
+            "field": "revision-no",
+            "from": "revision-no",
+            "group": "revisions",
+            "keep": true
+          },
+          {
+            "field": "issue-purpose",
+            "from": "poi",
+            "group": "revisions",
+            "keep": true
+          },
+          {
+            "field": "comment-status",
+            "from": "comment-status",
+            "group": "revisions",
+            "keep": true
+          },
+          {
+            "field": "actual-date",
+            "from": "transmittal-date",
+            "group": "revisions",
+            "keep": true
+          },
+          {
+            "cases": {
+              "AC": "Rejected",
+              "AP": "Approved",
+              "CO": "Rejected",
+              "NC": "Approved",
+              "RE": "Rejected",
+              "W.F.C": "Submitted",
+              "WFC": "Submitted"
+            },
+            "field": "status",
+            "from": "comment-status",
+            "keep": true
+          }
+        ],
+        "existing": {
+          "keepWhenBlank": [
+            "title",
+            "document-type",
+            "discipline",
+            "area",
+            "description"
+          ],
+          "mode": "update",
+          "skipWhen": {
+            "frozen": "true"
+          }
+        },
+        "file": "file",
+        "folder": "mdr/imports",
+        "groups": {
+          "revisions": {
+            "bounds": "midpoint",
+            "derive": [
+              {
+                "blank": "Draft",
+                "cases": {
+                  "AC": "Rejected",
+                  "AP": "Approved",
+                  "CO": "Rejected",
+                  "NC": "Approved",
+                  "RE": "Rejected",
+                  "W.F.C": "Submitted",
+                  "WFC": "Submitted"
+                },
+                "else": "Draft",
+                "field": "status",
+                "from": "comment-status"
+              },
+              {
+                "field": "comment",
+                "join": [
+                  "Comment Sheet: {comment-no}",
+                  "Reply Transmittal: {reply-transmittal-no}",
+                  "Reply No: {reply-no}",
+                  "Reply Status: {reply-status}"
+                ],
+                "separator": " | "
+              }
+            ],
+            "dropWhen": {
+              "revision-no": [
+                "W.F.C",
+                "WFC",
+                "N/A",
+                "NA",
+                "NO",
+                "YES",
+                "-",
+                "TBD"
+              ]
+            },
+            "emptyWhen": [
+              "revision-no"
+            ],
+            "fields": [
+              {
+                "field": "transmittal-no",
+                "header": {
+                  "is": [
+                    "transmittalno"
+                  ]
+                }
+              },
+              {
+                "field": "transmittal-date",
+                "header": {
+                  "is": [
+                    "transmittaldate",
+                    "issuedate",
+                    "1stissuedate",
+                    "jscfinalissuedate",
+                    "tna/jscfinalissuedate",
+                    "date"
+                  ]
+                },
+                "type": "date"
+              },
+              {
+                "field": "poi",
+                "header": {
+                  "is": [
+                    "poi",
+                    "purposeofissue"
+                  ]
+                },
+                "normalize": "upper,trim"
+              },
+              {
+                "field": "comment-no",
+                "header": {
+                  "is": [
+                    "commentno",
+                    "commentsheetno",
+                    "csno",
+                    "clientcommentno",
+                    "jsccommentno"
+                  ]
+                }
+              },
+              {
+                "field": "comment-date",
+                "header": {
+                  "is": [
+                    "commentdate",
+                    "commentsheetdate",
+                    "clientcommentdate",
+                    "jsccommentdate"
+                  ]
+                },
+                "type": "date"
+              },
+              {
+                "field": "revision-no",
+                "header": {
+                  "is": [
+                    "rev",
+                    "revision",
+                    "docrev"
+                  ]
+                },
+                "normalize": "trim"
+              },
+              {
+                "field": "comment-status",
+                "header": {
+                  "is": [
+                    "commentstatus",
+                    "reviewstatus"
+                  ]
+                },
+                "normalize": "upper,trim-end:*"
+              },
+              {
+                "field": "reply-transmittal-no",
+                "header": {
+                  "is": [
+                    "transmittalreply",
+                    "trreply"
+                  ]
+                }
+              },
+              {
+                "field": "reply-date",
+                "header": {
+                  "is": [
+                    "replydate"
+                  ]
+                },
+                "type": "date"
+              },
+              {
+                "field": "reply-no",
+                "header": {
+                  "is": [
+                    "replyno"
+                  ]
+                }
+              },
+              {
+                "field": "reply-status",
+                "header": {
+                  "is": [
+                    "replystatus"
+                  ]
+                }
+              }
+            ],
+            "links": [
+              {
+                "chain": "SupersededRevisionId",
+                "entity": "DocumentRevision",
+                "name": "revision",
+                "unique": [
+                  "DocumentId",
+                  "RevisionNo"
+                ],
+                "values": {
+                  "Comment": "{comment}",
+                  "CreatedDate": "{now}",
+                  "DocumentId": "{parent.id}",
+                  "IsActive": true,
+                  "IssuePurpose": "{poi}",
+                  "IssuedDate": "{transmittal-date}",
+                  "PreviousRevisionNo": "{previous.revision-no}",
+                  "RevisionDate": "{transmittal-date|now}",
+                  "RevisionNo": "{revision-no}",
+                  "Status": "{status}"
+                }
+              },
+              {
+                "entity": "DocumentWorkflow",
+                "ifMade": "revision",
+                "values": {
+                  "ActionDate": "{transmittal-date|now}",
+                  "ActionType": "Submit",
+                  "Comment": "MDR Import: Submitted via Transmittal {transmittal-no}",
+                  "DocumentId": "{parent.id}",
+                  "FromStatus": "Draft",
+                  "IsActive": true,
+                  "ToStatus": "Submitted"
+                },
+                "when": "transmittal-no"
+              },
+              {
+                "entity": "DocumentWorkflow",
+                "ifMade": "revision",
+                "values": {
+                  "ActionDate": "{comment-date|transmittal-date|now}",
+                  "ActionType": "Review",
+                  "Comment": "MDR Import: Client Status {comment-status}. Comment Sheet: {comment-no|'N/A'}",
+                  "DocumentId": "{parent.id}",
+                  "FromStatus": "Submitted",
+                  "IsActive": true,
+                  "ToStatus": "{status}"
+                },
+                "when": "comment-status"
+              },
+              {
+                "entity": "DocumentWorkflow",
+                "ifMade": "revision",
+                "values": {
+                  "ActionDate": "{reply-date|comment-date|now}",
+                  "ActionType": "ReplyToClient",
+                  "Comment": "MDR Import: Reply Transmittal {reply-transmittal-no|'N/A'}, Reply No {reply-no|'N/A'}, Status {reply-status|'N/A'}",
+                  "DocumentId": "{parent.id}",
+                  "FromStatus": "{status}",
+                  "IsActive": true,
+                  "ToStatus": "{status}"
+                },
+                "when": [
+                  "reply-status",
+                  "reply-transmittal-no"
+                ]
+              },
+              {
+                "entity": "Transmittal",
+                "name": "transmittal",
+                "only": "last",
+                "unique": [
+                  "TransmittalNo",
+                  "ProjectId"
+                ],
+                "values": {
+                  "From": "MDR Import",
+                  "IsActive": true,
+                  "ProjectId": "{project}",
+                  "Purpose": "For Information",
+                  "Status": "Sent",
+                  "To": "-",
+                  "TransmittalDate": "{now}",
+                  "TransmittalNo": "{transmittal-no}"
+                },
+                "when": "transmittal-no"
+              },
+              {
+                "entity": "TransmittalItem",
+                "only": "last",
+                "unique": [
+                  "TransmittalId",
+                  "DocumentId"
+                ],
+                "values": {
+                  "DocumentId": "{parent.id}",
+                  "RevisionNo": "{revision-no}",
+                  "TransmittalId": "{transmittal}"
+                },
+                "when": "transmittal-no"
+              }
+            ],
+            "pick": "nearest",
+            "start": {
+              "header": [
+                "rev",
+                "revision",
+                "docrev"
+              ],
+              "match": "equals",
+              "skip": 0
+            }
+          }
+        },
+        "header": {
+          "detect": {
+            "keys": [
+              "documentno",
+              "documentnumber",
+              "docno"
+            ],
+            "scan": 10
+          },
+          "fillBlank": true,
+          "missing": "skip-sheet",
+          "repeated": "last"
+        },
+        "identityKey": [
+          "document-no"
+        ],
+        "inFileDuplicate": "warn",
+        "links": [
+          {
+            "entity": "MaterialRequisition",
+            "into": "related-mr",
+            "name": "mr",
+            "unique": [
+              "MRNumber",
+              "ProjectId"
+            ],
+            "values": {
+              "CreatedDate": "{now}",
+              "Description": "Auto-created from MDR/VDR import (MR/MRQ No: {mrq-number})",
+              "DisciplineId": "{mr-discipline}",
+              "IsActive": true,
+              "MRNumber": "{mrq-number}",
+              "ProjectId": "{project}",
+              "Status": "Draft"
+            },
+            "when": "mrq-number"
+          },
+          {
+            "entity": "MaterialRequisitionQuotation",
+            "unique": [
+              "MRId",
+              "MRQNumber"
+            ],
+            "values": {
+              "CreatedDate": "{now}",
+              "IsActive": true,
+              "MRId": "{mr}",
+              "MRQNumber": "{mrq-number}",
+              "QuotationStatus": "Not Sent",
+              "VendorName": "Unknown (from import)"
+            },
+            "when": "mrq-number"
+          }
+        ],
+        "lookups": {
+          "discipline": {
+            "aliases": "ImportAliases",
+            "code": "Code",
+            "match": [
+              "code",
+              "aliases",
+              "name",
+              "loose"
+            ],
+            "missing": "ignore",
+            "name": "Name",
+            "warnWhenBlank": true
+          },
+          "mr-discipline": {
+            "aliases": "ImportAliases",
+            "code": "Code",
+            "else": "first",
+            "entity": "Discipline",
+            "match": [
+              "code",
+              "aliases",
+              "name",
+              "loose"
+            ],
+            "missing": "ignore",
+            "name": "Name",
+            "source": "discipline"
+          }
+        },
+        "mappingVersion": "mdr-register-v1",
+        "maxRows": 20000,
+        "normalizers": {
+          "document-no": "trim",
+          "mrq-number": "trim",
+          "title": "trim"
+        },
+        "onCreate": {
+          "ai-stage": "Uploaded",
+          "document-kind": "Engineering",
+          "document-type": "GEN",
+          "frozen": false,
+          "on-hold": false,
+          "status": "Draft",
+          "title": "{document-no}"
+        },
+        "permissions": {
+          "commit": "MDRImport.Approve",
+          "discard": "MDRImport.Delete",
+          "read": "MDRImport.View",
+          "reject": "MDRImport.Approve",
+          "stage": "MDRImport.Create"
+        },
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item",
+        "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import",
+        "required": [
+          "document-no"
+        ],
+        "sheets": {
+          "mode": "all",
+          "skip": [
+            "report",
+            "annex",
+            "sheet2"
+          ]
+        },
+        "transient": [
+          "mrq-number",
+          "frozen-text",
+          "final-status",
+          "scope",
+          "responsible-company",
+          "plant-no",
+          "material-code",
+          "train-unit-no",
+          "serial-no",
+          "transmittal-link",
+          "extra-work"
+        ],
+        "warnWhen": [
+          {
+            "count": 0,
+            "equals": "ISSUED",
+            "field": "final-status",
+            "group": "revisions",
+            "ignoreSpaces": true,
+            "message": {
+              "en": "The final status is ISSUED but no revision was found in the Rev columns; check the revision headers.",
+              "fa": "وضعیت نهایی ISSUED است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید."
+            }
+          }
+        ]
       },
-      "redirect": "/MDRImport/Review?batchId={result}",
       "success": {
         "en": "The workbook was staged for review.",
-        "fa": "فایل برای بازبینی مرحله‌بندی شد."
+        "fa": "فایل برای بازبینی مرحله‌ای شد."
       }
     },
-    "/d/mdr-import-batch": {
-      "key": "mdr-import-batch",
-      "kind": "data-source",
+    "/a/mdr-import-template": {
+      "handler": "record.import.template",
+      "handlerGate": true,
+      "key": "mdr-import-template",
+      "kind": "action",
       "parameters": {
-        "action": "MdrBatch",
-        "args": {
-          "batchId": "param:batchId"
-        },
-        "model": "DocImportPage"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
+        "get": true,
+        "profile": "mdr-import-stage",
+        "recordType": "documents.item"
+      }
     },
-    "/d/mdr-import-batches": {
-      "key": "mdr-import-batches",
+    "/d/mdr-import-batches-grid": {
+      "key": "mdr-import-batches-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "MdrBatches",
-        "model": "DocImportPage"
+        "fields": [
+          "mappingVersion",
+          "parentRecordId",
+          "fileName",
+          "fileSha256",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "mappingVersion",
+          "fileSha256"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ],
+        "where": {
+          "targetRecordType": "documents.item"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -192,40 +729,26 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/mdr-import-rows": {
-      "key": "mdr-import-rows",
-      "kind": "data-source",
-      "parameters": {
-        "action": "MdrRows",
-        "args": {
-          "batchId": "param:batchId"
-        },
-        "model": "DocImportPage"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/f/mdr-import-commit": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -240,30 +763,30 @@
       "mode": "create",
       "submits": "/a/mdr-import-commit",
       "title": {
-        "en": "Commit the selected rows",
-        "fa": "ثبت ردیف‌های انتخاب‌شده"
+        "en": "Commit MDR import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت MDR"
       }
     },
     "/f/mdr-import-commit/{id}": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -278,30 +801,30 @@
       "mode": "edit",
       "submits": "/a/mdr-import-commit",
       "title": {
-        "en": "Commit the selected rows",
-        "fa": "ثبت ردیف‌های انتخاب‌شده"
+        "en": "Commit MDR import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت MDR"
       }
     },
     "/f/mdr-import-discard": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -316,30 +839,30 @@
       "mode": "create",
       "submits": "/a/mdr-import-discard",
       "title": {
-        "en": "Discard this import batch",
-        "fa": "دور انداختن این بسته"
+        "en": "Discard MDR import batch",
+        "fa": "لغو دسته‌ی ایمپورت MDR"
       }
     },
     "/f/mdr-import-discard/{id}": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه بسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -354,28 +877,77 @@
       "mode": "edit",
       "submits": "/a/mdr-import-discard",
       "title": {
-        "en": "Discard this import batch",
-        "fa": "دور انداختن این بسته"
+        "en": "Discard MDR import batch",
+        "fa": "لغو دسته‌ی ایمپورت MDR"
       }
     },
-    "/f/mdr-import-fix-statuses": {
+    "/f/mdr-import-reject": {
       "fieldOrder": [
-        "projectId"
+        "id",
+        "rows",
+        "status"
       ],
       "fields": {
-        "projectId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "select",
+          "kind": "number",
           "label": {
-            "en": "Project (optional, empty = all)",
-            "fa": "پروژه (اختیاری، خالی = همه)"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "projectId",
-          "optionsFrom": "mdr-import-project-options-opts",
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -388,33 +960,82 @@
           "slugFrozen": false
         }
       },
-      "key": "mdr-import-fix-statuses",
+      "key": "mdr-import-reject",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/mdr-import-fix-statuses",
+      "submits": "/a/mdr-import-reject",
       "title": {
-        "en": "Fix status values",
-        "fa": "اصلاح مقادیر وضعیت"
+        "en": "Reject MDR import rows",
+        "fa": "رد ردیف‌های ایمپورت MDR"
       }
     },
-    "/f/mdr-import-fix-statuses/{id}": {
+    "/f/mdr-import-reject/{id}": {
       "fieldOrder": [
-        "projectId"
+        "id",
+        "rows",
+        "status"
       ],
       "fields": {
-        "projectId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "select",
+          "kind": "number",
           "label": {
-            "en": "Project (optional, empty = all)",
-            "fa": "پروژه (اختیاری، خالی = همه)"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "projectId",
-          "optionsFrom": "mdr-import-project-options-opts",
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -427,91 +1048,13 @@
           "slugFrozen": false
         }
       },
-      "key": "mdr-import-fix-statuses",
+      "key": "mdr-import-reject",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/mdr-import-fix-statuses",
+      "submits": "/a/mdr-import-reject",
       "title": {
-        "en": "Fix status values",
-        "fa": "اصلاح مقادیر وضعیت"
-      }
-    },
-    "/f/mdr-import-rematch": {
-      "fieldOrder": [
-        "projectId"
-      ],
-      "fields": {
-        "projectId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Project (optional, empty = all)",
-            "fa": "پروژه (اختیاری، خالی = همه)"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "projectId",
-          "optionsFrom": "mdr-import-project-options-opts",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "mdr-import-rematch",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/mdr-import-rematch",
-      "title": {
-        "en": "Fix discipline matching",
-        "fa": "اصلاح تطبیق دیسیپلین"
-      }
-    },
-    "/f/mdr-import-rematch/{id}": {
-      "fieldOrder": [
-        "projectId"
-      ],
-      "fields": {
-        "projectId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Project (optional, empty = all)",
-            "fa": "پروژه (اختیاری، خالی = همه)"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "projectId",
-          "optionsFrom": "mdr-import-project-options-opts",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "mdr-import-rematch",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/mdr-import-rematch",
-      "title": {
-        "en": "Fix discipline matching",
-        "fa": "اصلاح تطبیق دیسیپلین"
+        "en": "Reject MDR import rows",
+        "fa": "رد ردیف‌های ایمپورت MDR"
       }
     },
     "/f/mdr-import-upload": {
@@ -571,7 +1114,7 @@
       "key": "mdr-import-upload",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/mdr-import-upload",
+      "submits": "/a/mdr-import-stage",
       "title": {
         "en": "Upload a MDR workbook",
         "fa": "بارگذاری فایل MDR"
@@ -634,7 +1177,7 @@
       "key": "mdr-import-upload",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/mdr-import-upload",
+      "submits": "/a/mdr-import-stage",
       "title": {
         "en": "Upload a MDR workbook",
         "fa": "بارگذاری فایل MDR"
@@ -646,20 +1189,20 @@
       "layout": "list-page",
       "partOrder": [
         "links",
+        "h-batches",
         "batches"
       ],
       "parts": {
         "batches": {
           "columnOrder": [
-            "file",
-            "project",
-            "importDate",
-            "total",
-            "valid",
-            "warning",
-            "error",
-            "duplicate",
+            "fileName",
             "status",
+            "totalRows",
+            "validRows",
+            "invalidRows",
+            "duplicateRows",
+            "committedRows",
+            "createdAtUtc",
             "_actions"
           ],
           "columns": {
@@ -673,7 +1216,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/mdr-import-review?batchId={id}",
+                  "url": "/p/staged-import-review?batchId={id}&import=mdr-import",
                   "values": {}
                 }
               ],
@@ -690,60 +1233,26 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 120
             },
-            "duplicate": {
+            "committedRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
+                "en": "Committed",
+                "fa": "ثبت‌شده"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "duplicate",
+              "key": "committedRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 100
             },
-            "error": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Error",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "error",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "file": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "File",
-                "fa": "فایل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "file",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            },
-            "importDate": {
+            "createdAtUtc": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -753,29 +1262,63 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "importDate",
+              "key": "createdAtUtc",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 150
             },
-            "project": {
+            "duplicateRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Project",
-                "fa": "پروژه"
+                "en": "Duplicate",
+                "fa": "تکراری"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "duplicateRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 180
+              "width": 240
+            },
+            "invalidRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
             },
             "status": {
               "actions": [],
@@ -794,7 +1337,7 @@
               "type": "text",
               "width": 110
             },
-            "total": {
+            "totalRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -804,14 +1347,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "total",
+              "key": "totalRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 80
             },
-            "valid": {
+            "validRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -821,43 +1364,27 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "valid",
+              "key": "validRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
               "width": 80
-            },
-            "warning": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "warning",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/mdr-import-batches"
+            "url": "/d/mdr-import-batches-grid"
           }
+        },
+        "h-batches": {
+          "component": "content-blocks"
         },
         "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mdr-import-upload",
-            "blocks[1].href": "/f/mdr-import-rematch",
-            "blocks[2].href": "/f/mdr-import-fix-statuses",
-            "blocks[3].href": "/p/import-center"
+            "blocks[1].href": "/f/mdr-import-upload",
+            "blocks[2].href": "/p/import-center"
           }
         }
       },
@@ -868,555 +1395,12 @@
         "fa": "ورود MDR"
       }
     },
-    "/p/mdr-import-review": {
-      "key": "mdr-import-review",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "head",
-        "tools",
-        "rows"
-      ],
-      "parts": {
-        "head": {
-          "component": "record-view",
-          "fieldOrder": [
-            "file",
-            "project",
-            "total",
-            "valid",
-            "warning",
-            "error",
-            "duplicate",
-            "status",
-            "headerWarnings"
-          ],
-          "fields": {
-            "duplicate": {
-              "key": "duplicate",
-              "label": {
-                "en": "Duplicates",
-                "fa": "تکراری"
-              },
-              "type": "number"
-            },
-            "error": {
-              "key": "error",
-              "label": {
-                "en": "Error",
-                "fa": "خطا"
-              },
-              "type": "number"
-            },
-            "file": {
-              "key": "file",
-              "label": {
-                "en": "File",
-                "fa": "فایل"
-              }
-            },
-            "headerWarnings": {
-              "key": "headerWarnings",
-              "label": {
-                "en": "Columns not recognized in the workbook",
-                "fa": "ستون‌های شناسایی‌نشده در فایل اکسل"
-              },
-              "wide": true
-            },
-            "project": {
-              "key": "project",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              }
-            },
-            "status": {
-              "key": "status",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              }
-            },
-            "total": {
-              "key": "total",
-              "label": {
-                "en": "Total",
-                "fa": "کل"
-              },
-              "type": "number"
-            },
-            "valid": {
-              "key": "valid",
-              "label": {
-                "en": "Valid",
-                "fa": "معتبر"
-              },
-              "type": "number"
-            },
-            "warning": {
-              "key": "warning",
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "type": "number"
-            }
-          }
-        },
-        "rows": {
-          "columnOrder": [
-            "rowNumber",
-            "include",
-            "sheet",
-            "documentNumber",
-            "title",
-            "scope",
-            "area",
-            "discipline",
-            "revision",
-            "commentStatus",
-            "finalStatus",
-            "remark",
-            "frozen",
-            "validation",
-            "message",
-            "duplicate",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "include",
-                  "label": {
-                    "en": "Include",
-                    "fa": "شمول"
-                  },
-                  "method": "post",
-                  "showWhen": "row.canInclude == true",
-                  "tone": "secondary",
-                  "url": "/a/mdr-import-include",
-                  "values": {}
-                },
-                {
-                  "key": "exclude",
-                  "label": {
-                    "en": "Exclude",
-                    "fa": "حذف از شمول"
-                  },
-                  "method": "post",
-                  "showWhen": "row.canExclude == true",
-                  "tone": "secondary",
-                  "url": "/a/mdr-import-exclude",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 220
-            },
-            "area": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Area",
-                "fa": "ناحیه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "area",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "commentStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Comment status",
-                "fa": "وضعیت نظر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "commentStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "discipline": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "discipline",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "documentNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Document number",
-                "fa": "شماره مدرک"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "documentNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "duplicate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "duplicate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "finalStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Final status",
-                "fa": "وضعیت نهایی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "finalStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "frozen": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Frozen",
-                "fa": "منجمد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "frozen",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 80
-            },
-            "include": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Include",
-                "fa": "شامل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "include",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "message": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Message",
-                "fa": "پیام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "message",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "remark": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Remark",
-                "fa": "ملاحظات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "remark",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "revision": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Revision",
-                "fa": "ویرایش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "revision",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 80
-            },
-            "rowNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Row",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rowNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
-            },
-            "scope": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Scope",
-                "fa": "دامنه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "scope",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "sheet": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Sheet",
-                "fa": "شیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "sheet",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "title": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "validation": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Validation",
-                "fa": "اعتبارسنجی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validation",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/mdr-import-rows?f.batchId={{params.batchId|url}}"
-          }
-        },
-        "tools": {
-          "columnOrder": [
-            "status",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "commit",
-                  "label": {
-                    "en": "Commit",
-                    "fa": "تأیید نهایی"
-                  },
-                  "method": "get",
-                  "showWhen": "row.staged == true",
-                  "tone": "secondary",
-                  "url": "/f/mdr-import-commit?batchId={id}",
-                  "values": {}
-                },
-                {
-                  "key": "discard",
-                  "label": {
-                    "en": "Discard",
-                    "fa": "دور انداختن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.staged == true",
-                  "tone": "danger",
-                  "url": "/f/mdr-import-discard?batchId={id}",
-                  "values": {}
-                },
-                {
-                  "key": "back",
-                  "label": {
-                    "en": "Back",
-                    "fa": "بازگشت"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mdr-import",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 520
-            },
-            "status": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 120
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/mdr-import-batch?f.batchId={{params.batchId|url}}"
-          }
-        }
-      },
-      "permission": "MDRImport.View",
-      "problems": {
-        "Instance \"head\": the record cannot be read here.": true
-      },
-      "route": "mdr-import-review",
-      "title": {
-        "en": "Review the MDR import",
-        "fa": "بازبینی ورود MDR"
-      }
-    },
-    "redirect /MDRImport/Review": {
-      "declared": "/p/mdr-import-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mdr-import-review",
-      "kind": "redirect",
-      "sample": "/MDRImport/Review"
-    },
     "redirect /mdr-import": {
       "declared": "/p/mdr-import",
       "definition": "mdr-import",
       "goesTo": "/p/mdr-import",
       "kind": "redirect",
       "sample": "/mdr-import"
-    },
-    "redirect /mdr-import-review": {
-      "declared": "/p/mdr-import-review",
-      "definition": "mdr-import-review",
-      "goesTo": "/p/mdr-import-review",
-      "kind": "redirect",
-      "sample": "/mdr-import-review"
     }
   },
   "appliers": {},
@@ -1424,29 +1408,25 @@
     "action": [
       "mdr-import-commit",
       "mdr-import-discard",
-      "mdr-import-exclude",
-      "mdr-import-fix-statuses",
-      "mdr-import-include",
-      "mdr-import-rematch",
-      "mdr-import-toggle-row",
-      "mdr-import-upload"
+      "mdr-import-errors",
+      "mdr-import-reject",
+      "mdr-import-row-exclude",
+      "mdr-import-row-include",
+      "mdr-import-stage",
+      "mdr-import-template"
     ],
     "data-source": [
-      "mdr-import-batch",
-      "mdr-import-batches",
-      "mdr-import-project-options-opts",
-      "mdr-import-rows"
+      "mdr-import-batches-grid",
+      "mdr-import-project-options-opts"
     ],
     "form": [
       "mdr-import-commit",
       "mdr-import-discard",
-      "mdr-import-fix-statuses",
-      "mdr-import-rematch",
+      "mdr-import-reject",
       "mdr-import-upload"
     ],
     "page": [
-      "mdr-import",
-      "mdr-import-review"
+      "mdr-import"
     ]
   },
   "facts": {
@@ -1458,14 +1438,14 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1474,14 +1454,14 @@
     },
     "Admin": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1490,14 +1470,15 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1506,14 +1487,15 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1522,14 +1504,15 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1538,14 +1521,14 @@
     },
     "ContractManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1554,14 +1537,14 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1570,14 +1553,14 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1586,14 +1569,14 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1602,14 +1585,14 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1618,14 +1601,14 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1634,14 +1617,14 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1650,14 +1633,14 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1666,14 +1649,15 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1684,28 +1668,23 @@
       "may": {
         "/a/mdr-import-commit": true,
         "/a/mdr-import-discard": true,
-        "/a/mdr-import-exclude": true,
-        "/a/mdr-import-fix-statuses": true,
-        "/a/mdr-import-include": true,
-        "/a/mdr-import-rematch": true,
-        "/a/mdr-import-toggle-row": true,
-        "/a/mdr-import-upload": true,
-        "/d/mdr-import-batch": true,
-        "/d/mdr-import-batches": true,
+        "/a/mdr-import-errors": true,
+        "/a/mdr-import-reject": true,
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/a/mdr-import-stage": true,
+        "/a/mdr-import-template": true,
+        "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
-        "/d/mdr-import-rows": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
-        "/p/mdr-import": true,
-        "/p/mdr-import-review": true
+        "/p/mdr-import": true
       },
       "menu": {},
       "shows": {
@@ -1713,19 +1692,8 @@
           "batches": {
             "review": true
           },
+          "h-batches": true,
           "links": true
-        },
-        "/p/mdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         }
       }
     },
@@ -1733,28 +1701,23 @@
       "may": {
         "/a/mdr-import-commit": true,
         "/a/mdr-import-discard": true,
-        "/a/mdr-import-exclude": true,
-        "/a/mdr-import-fix-statuses": true,
-        "/a/mdr-import-include": true,
-        "/a/mdr-import-rematch": true,
-        "/a/mdr-import-toggle-row": true,
-        "/a/mdr-import-upload": true,
-        "/d/mdr-import-batch": true,
-        "/d/mdr-import-batches": true,
+        "/a/mdr-import-errors": true,
+        "/a/mdr-import-reject": true,
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/a/mdr-import-stage": true,
+        "/a/mdr-import-template": true,
+        "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
-        "/d/mdr-import-rows": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
-        "/p/mdr-import": true,
-        "/p/mdr-import-review": true
+        "/p/mdr-import": true
       },
       "menu": {},
       "shows": {
@@ -1762,32 +1725,22 @@
           "batches": {
             "review": true
           },
+          "h-batches": true,
           "links": true
-        },
-        "/p/mdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         }
       }
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1796,14 +1749,14 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1812,14 +1765,14 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1828,14 +1781,14 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1844,14 +1797,14 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1860,14 +1813,14 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1876,14 +1829,14 @@
     },
     "Finance": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1892,14 +1845,14 @@
     },
     "HSE": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1908,14 +1861,14 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1924,14 +1877,14 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1940,14 +1893,14 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1956,14 +1909,14 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1972,14 +1925,14 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -1988,14 +1941,14 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2004,14 +1957,14 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2020,14 +1973,14 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2036,14 +1989,14 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2052,14 +2005,14 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2068,14 +2021,14 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2084,14 +2037,14 @@
     },
     "Legal": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2100,14 +2053,14 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2116,14 +2069,14 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2132,14 +2085,14 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2148,14 +2101,14 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2164,14 +2117,14 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2180,14 +2133,14 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2196,14 +2149,14 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2212,14 +2165,14 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2228,14 +2181,14 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2244,14 +2197,14 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2260,14 +2213,14 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2276,14 +2229,14 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2292,14 +2245,14 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2308,14 +2261,14 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2324,14 +2277,14 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2340,14 +2293,14 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2356,14 +2309,14 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2372,14 +2325,14 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2388,14 +2341,14 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2404,14 +2357,14 @@
     },
     "QAManager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2420,14 +2373,14 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2436,14 +2389,14 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2452,14 +2405,14 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2468,14 +2421,14 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2484,14 +2437,14 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2500,14 +2453,14 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2516,14 +2469,14 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2532,14 +2485,14 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2548,14 +2501,14 @@
     },
     "Services.Security": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2564,14 +2517,14 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2580,14 +2533,14 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2596,14 +2549,14 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2612,14 +2565,14 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2628,14 +2581,14 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2644,14 +2597,14 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2660,14 +2613,14 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2676,14 +2629,14 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2692,14 +2645,14 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2708,14 +2661,14 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2724,14 +2677,14 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2740,14 +2693,14 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2756,14 +2709,14 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2772,14 +2725,14 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2790,28 +2743,23 @@
       "may": {
         "/a/mdr-import-commit": true,
         "/a/mdr-import-discard": true,
-        "/a/mdr-import-exclude": true,
-        "/a/mdr-import-fix-statuses": true,
-        "/a/mdr-import-include": true,
-        "/a/mdr-import-rematch": true,
-        "/a/mdr-import-toggle-row": true,
-        "/a/mdr-import-upload": true,
-        "/d/mdr-import-batch": true,
-        "/d/mdr-import-batches": true,
+        "/a/mdr-import-errors": true,
+        "/a/mdr-import-reject": true,
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/a/mdr-import-stage": true,
+        "/a/mdr-import-template": true,
+        "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
-        "/d/mdr-import-rows": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
-        "/p/mdr-import": true,
-        "/p/mdr-import-review": true
+        "/p/mdr-import": true
       },
       "menu": {},
       "shows": {
@@ -2819,40 +2767,26 @@
           "batches": {
             "review": true
           },
+          "h-batches": true,
           "links": true
-        },
-        "/p/mdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         }
       }
     },
     "Viewer": {
       "may": {
-        "/d/mdr-import-batch": true,
-        "/d/mdr-import-batches": true,
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/d/mdr-import-project-options-opts": true,
-        "/d/mdr-import-rows": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true,
-        "/p/mdr-import": true,
-        "/p/mdr-import-review": true
+        "/p/mdr-import": true
       },
       "menu": {},
       "shows": {
@@ -2860,32 +2794,21 @@
           "batches": {
             "review": true
           },
+          "h-batches": true,
           "links": true
-        },
-        "/p/mdr-import-review": {
-          "head": true,
-          "rows": {
-            "exclude": true,
-            "include": true
-          },
-          "tools": {
-            "back": true,
-            "commit": true,
-            "discard": true
-          }
         }
       }
     },
     "WH.Manager": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },
@@ -2894,14 +2817,14 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/mdr-import-row-exclude": true,
+        "/a/mdr-import-row-include": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
         "/f/mdr-import-discard/{id}": true,
-        "/f/mdr-import-fix-statuses": true,
-        "/f/mdr-import-fix-statuses/{id}": true,
-        "/f/mdr-import-rematch": true,
-        "/f/mdr-import-rematch/{id}": true,
+        "/f/mdr-import-reject": true,
+        "/f/mdr-import-reject/{id}": true,
         "/f/mdr-import-upload": true,
         "/f/mdr-import-upload/{id}": true
       },

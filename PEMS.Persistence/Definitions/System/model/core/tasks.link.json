@@ -19,6 +19,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkItemLink",
+        "table": { "name": "WorkItemLinks", "key": "WorkItemLinkId" },
         "columns": {
           "source": "SourceTaskItemId",
           "link-type": "LinkType",

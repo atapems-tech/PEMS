@@ -2,7 +2,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-767: the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
-/// default grants), the reference data, the workflows and the help articles. Each is idempotent and additive. The application runs them
+/// default grants), the reference data (the help articles are reference data of the help models) and the workflows. Each is idempotent and additive. The application runs them
 /// at start; SCRUM-1272: a package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
 /// the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a menu takes effect at once.
 /// </summary>
@@ -40,15 +40,13 @@ public static class ModuleDataAppliers
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
         // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)
         problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
-        // SCRUM-985: help articles and reference procedures into the Help Center (customer edits kept)
-        problems.AddRange(await HelpArticleApplier.ApplyAsync(services, ct));
         return problems;
     }
 }
 
 /// <summary>
 /// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
-/// rolling back a menu runs the sidebar sync, and a permission set, a record type, reference data or a help article runs the module-data appliers, so it takes effect without a restart.
+/// rolling back a menu runs the sidebar sync, and a permission set, a record type or reference data (help articles too) runs the module-data appliers, so it takes effect without a restart.
 /// SCRUM-1250: a workflow of the old engine is published as its next version.
 /// SCRUM-767: also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
 /// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
@@ -56,7 +54,7 @@ public static class ModuleDataAppliers
 public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionsChanged
 {
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
-    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data", "help-article" };
+    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data" };
 
     /// <summary>
     /// SCRUM-1250 (X1): the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model (the

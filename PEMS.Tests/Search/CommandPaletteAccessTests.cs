@@ -42,7 +42,6 @@ public class CommandPaletteAccessTests
         ["EngineeringDocument"] = "any user + row scope",
         ["Equipment"] = "any user",
         ["EquipmentTag"] = "any user",
-        ["HelpArticle"] = "any user + row scope",
         ["Letter"] = "any user + row scope",
         ["MaterialRequisition"] = "MaterialRequisition/View",
         ["Notification"] = "any user + row scope",
@@ -50,7 +49,6 @@ public class CommandPaletteAccessTests
         ["Project"] = "any user",
         ["SparePart"] = "any user",
         ["TechnicalQuery"] = "any user",
-        ["VDRItem"] = "any user",
         ["Vendor"] = "Vendors/View",
         ["WorkOrder"] = "WorkOrder/View",
     };
@@ -313,6 +311,21 @@ public class CommandPaletteAccessTests
         Assert.Contains("/MaterialRequisition/Create", urls);
         Assert.Contains("/Letter/Create", urls);
         Assert.DoesNotContain(urls, u => u.Contains("theme=light"));   // the current theme is not offered again
+    }
+
+    [Fact]
+    public async Task A_module_action_of_the_settings_follows_the_permission_it_names()   // SCRUM-1250 (wave 2g): New VDR item is module data
+    {
+        var store = new PEMS.Tests.TestSupport.StubDefinitionStore(new PEMS.Application.Definitions.PublishedDefinition("module", "vdr", "core", 1,
+            PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "vdr").ToJsonString(), "h"));
+        var denied = new FakePermissionService();
+        denied.Denied.Add(("VDR", "Create"));
+        var without = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), denied, User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
+        var with = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
+
+        Assert.DoesNotContain("/VDR/Create", (await without.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url));
+        var action = Assert.Single((await with.ActionsAsync(new FakeUrl(), "/Home", "light")).Where(a => a.Url == "/VDR/Create"));
+        Assert.Equal("bi-journal-plus", action.Icon);
     }
 
     [Fact]

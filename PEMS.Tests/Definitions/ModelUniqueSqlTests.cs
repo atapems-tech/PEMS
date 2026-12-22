@@ -129,6 +129,7 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
             .AddSingleton<IDefinitionAccess>(new Access())
             .AddScoped<RecordTypeRegistry>()
+            .AddSingleton<PEMS.Application.Interfaces.INumberingService>(new PEMS.Tests.TestSupport.FakeNumberingService())   // the platform counters of {counter:..} patterns
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()   // SCRUM-1302 (A13): rich-text fields
             .BuildServiceProvider();
 

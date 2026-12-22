@@ -91,11 +91,11 @@
                 "component": "data-grid",
                 "inputs": {
                   "id": "vdr-import-batches",
-                  "url": "/d/vdr-import-batches",
+                  "url": "/d/vdr-import-batches-grid",
                   "idField": "id",
                   "columns": [
                     {
-                      "key": "file",
+                      "key": "fileName",
                       "width": 240,
                       "header": {
                         "en": "File",
@@ -103,20 +103,11 @@
                       }
                     },
                     {
-                      "key": "project",
-                      "width": 180
+                      "key": "status",
+                      "width": 110
                     },
                     {
-                      "key": "importDate",
-                      "width": 140,
-                      "type": "date",
-                      "header": {
-                        "en": "Import date",
-                        "fa": "تاریخ ورود"
-                      }
-                    },
-                    {
-                      "key": "total",
+                      "key": "totalRows",
                       "width": 80,
                       "type": "number",
                       "header": {
@@ -125,7 +116,7 @@
                       }
                     },
                     {
-                      "key": "valid",
+                      "key": "validRows",
                       "width": 80,
                       "type": "number",
                       "header": {
@@ -134,16 +125,7 @@
                       }
                     },
                     {
-                      "key": "warning",
-                      "width": 90,
-                      "type": "number",
-                      "header": {
-                        "en": "Warning",
-                        "fa": "هشدار"
-                      }
-                    },
-                    {
-                      "key": "error",
+                      "key": "invalidRows",
                       "width": 80,
                       "type": "number",
                       "header": {
@@ -152,7 +134,7 @@
                       }
                     },
                     {
-                      "key": "duplicate",
+                      "key": "duplicateRows",
                       "width": 100,
                       "type": "number",
                       "header": {
@@ -161,24 +143,39 @@
                       }
                     },
                     {
-                      "key": "status",
-                      "width": 110
+                      "key": "committedRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Committed",
+                        "fa": "ثبت‌شده"
+                      }
+                    },
+                    {
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
+                      "header": {
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
                     },
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 160,
+                      "width": 120,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
                         {
                           "key": "review",
-                          "url": "/p/vdr-import-review?batchId={id}",
+                          "url": "/p/staged-import-review?batchId={id}&import=vdr-import",
                           "method": "get"
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "viewsKey": "vdr-import-batches"
                 },
                 "settings": {
                   "variant": "minimal",
@@ -212,7 +209,7 @@
             "en": "Upload a VDR workbook",
             "fa": "بارگذاری فایل VDR"
           },
-          "actionKey": "vdr-import-upload",
+          "actionKey": "vdr-import-stage",
           "columns": 2,
           "fields": [
             {
@@ -236,28 +233,138 @@
             }
           ]
         }
+      },
+      "vdr-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+          "en": "Commit VDR import batch"
+        },
+        "description": {
+          "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+          "en": "Commit VDR import batch"
+        },
+        "payload": {
+          "id": "vdr-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ایمپورت VDR",
+            "en": "Commit VDR import batch"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
+          },
+          "actionKey": "vdr-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "vdr-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard VDR import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ایمپورت VDR",
+          "en": "Discard VDR import batch"
+        },
+        "payload": {
+          "id": "vdr-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ایمپورت VDR",
+            "en": "Discard VDR import batch"
+          },
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
+          },
+          "actionKey": "vdr-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "vdr-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ایمپورت VDR",
+          "en": "Reject VDR import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ایمپورت VDR",
+          "en": "Reject VDR import rows"
+        },
+        "payload": {
+          "id": "vdr-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ایمپورت VDR",
+            "en": "Reject VDR import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "vdr-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
       }
     },
     "sources": {
-      "vdr-import-batches": {
-        "version": 1,
-        "title": {
-          "en": "VDR import batches",
-          "fa": "بسته‌های ورود VDR"
-        },
-        "description": {
-          "en": "VDR import batches",
-          "fa": "بسته‌های ورود VDR"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocImportPage",
-            "action": "VdrBatches"
-          }
-        }
-      },
       "vdr-import-project-options-opts": {
         "version": 1,
         "title": {
@@ -278,41 +385,6 @@
             "active": "IsActive"
           },
           "permission": "VDR.View"
-        }
-      }
-    },
-    "actions": {
-      "vdr-import-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload a VDR workbook",
-          "fa": "بارگذاری فایل VDR"
-        },
-        "description": {
-          "en": "Upload a VDR workbook",
-          "fa": "بارگذاری فایل VDR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrImport",
-            "action": "Upload",
-            "args": {
-              "file": "file:file",
-              "projectId": "field:projectId",
-              "employeeId": "context:employeeId"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
-            }
-          },
-          "success": {
-            "en": "The workbook was staged for review.",
-            "fa": "فایل برای بازبینی مرحله‌بندی شد."
-          },
-          "redirect": "/VDRImport/Review?batchId={result}"
         }
       }
     }

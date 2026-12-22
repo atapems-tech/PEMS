@@ -107,22 +107,22 @@ public class WorkOrderReviewService : IWorkOrderReviewService
     }
 
 
-    public async Task<IReadOnlyList<VdrReviewStatusItemDto>> GetDisciplineReviewStatusAsync(int workOrderId)
+    public async Task<IReadOnlyList<(int DisciplineId, string DisciplineName, string Status)>> GetDisciplineReviewStatusAsync(int workOrderId)
     {
         var instance = (await WorkOrderWorkflow.ReviewInstancesAsync(_context, workOrderId, runningOnly: false)).FirstOrDefault();
 
-        if (instance == null) return Array.Empty<VdrReviewStatusItemDto>();
+        if (instance == null) return [];
 
         var stage = await _context.WorkflowStages
             .FirstOrDefaultAsync(s => s.WorkflowVersionId == instance.WorkflowVersionId && s.Name == "DisciplineReview");
 
-        if (stage == null) return Array.Empty<VdrReviewStatusItemDto>();
+        if (stage == null) return [];
 
         var instanceStages = await _context.WorkflowInstanceStages
             .Where(x => x.WorkflowInstanceId == instance.WorkflowInstanceId && x.WorkflowStageId == stage.WorkflowStageId)
             .ToListAsync();
 
-        if (instanceStages.Count == 0) return Array.Empty<VdrReviewStatusItemDto>();
+        if (instanceStages.Count == 0) return [];
 
         var disciplineIds = instanceStages
             .Select(x => ParseDisciplineId(x.AssignedToRole))
@@ -139,12 +139,7 @@ public class WorkOrderReviewService : IWorkOrderReviewService
             .Select(x =>
             {
                 var did = ParseDisciplineId(x.AssignedToRole);
-                return new VdrReviewStatusItemDto
-                {
-                    DisciplineId = did ?? 0,
-                    DisciplineName = did.HasValue ? disciplineNames.GetValueOrDefault(did.Value, "?") : "?",
-                    Status = x.Status
-                };
+                return (did ?? 0, did.HasValue ? disciplineNames.GetValueOrDefault(did.Value, "?") : "?", x.Status);
             })
             .ToList();
     }

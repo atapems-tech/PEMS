@@ -37,7 +37,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         {
             ["pages"] = ("page", "{\"layout\":\"list-page\",\"route\":\"/p/a\"}"), ["forms"] = ("form", "{\"id\":\"f\",\"fields\":[]}"),
             ["sources"] = ("data-source", "{\"kind\":\"provider\",\"provider\":\"x\"}"), ["actions"] = ("action", "{\"kind\":\"handler\",\"handler\":\"y\"}"),
-            ["permissions"] = ("permission-set", "{\"module\":\"M\",\"permissions\":[]}"), ["help"] = ("help-article", "{\"category\":\"c\",\"articles\":[]}"),
+            ["permissions"] = ("permission-set", "{\"module\":\"M\",\"permissions\":[]}"),
             ["routes"] = ("route", "{\"routes\":[]}"), ["seed"] = ("reference-data", "{\"lists\":[]}"),
         };
         foreach (var (section, (_, json)) in expected)
@@ -46,7 +46,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         var container = DefinitionSections.Expand("module", "m", payload);
 
         Assert.Empty(container.Problems);
-        Assert.Equal(8, container.Definitions.Count);   // no module section: the container gives no module of its own
+        Assert.Equal(7, container.Definitions.Count);   // no module section: the container gives no module of its own
         foreach (var (section, (kind, json)) in expected)
         {
             var held = Assert.Single(container.Definitions, d => d.Key == "old-" + section);
@@ -184,7 +184,7 @@ public sealed class DefinitionSectionsTests : IDisposable
     [InlineData("model", "{ \"pages\": {} }")]
     [InlineData("flow", "{ \"actors\": {} }")]
     [InlineData("screen", "{ \"screen\": { \"module\": \"m\", \"slug\": \"x\", \"origin\": { \"kind\": \"page\", \"key\": \"x\", \"props\": [] } }, \"pages\": { \"x\": { \"title\": { \"en\": \"C\", \"fa\": \"س\" }, \"payload\": { \"layout\": \"x\" } } } }")]
-    [InlineData("module", "{ \"module\": { \"slug\": \"core\" }, \"contents\": { \"models\": [] }, \"settings\": {} }")]
+    [InlineData("module", "{ \"module\": { \"slug\": \"core\" }, \"contents\": { \"models\": [] } }")]
     public void A_container_without_a_head_of_its_own_gives_only_what_it_holds(string kind, string payload)
     {
         var container = DefinitionSections.Expand(kind, "m.x", O(payload));
@@ -284,7 +284,6 @@ public sealed class DefinitionSectionsTests : IDisposable
     // ---- SCRUM-1250 (N5): a filled section nothing reads and an unknown property of a read section are told ----
 
     [Theory]
-    [InlineData("module", "{ \"module\": { \"slug\": \"shop\" }, \"settings\": { \"x\": 1 } }", "/settings", true)]                                  // module settings has no reader
     [InlineData("flow", "{ \"flow\": { \"slug\": \"x\", \"model\": \"x\" }, \"actors\": { \"clerk\": {} } }", "/actors", true)]
     [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\" }, \"fields\": [], \"numbering\": { \"prefix\": \"A\" } }", "/numbering", true)]
     [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\", \"colour\": \"red\" }, \"fields\": [] }", "/model/colour", false)]
@@ -666,6 +665,7 @@ internal static class SpecSections
             ["indexes"] = ("storage", "indexes"), ["unique"] = ("rules", "unique"), ["rules"] = ("rules", "validation"), ["rowAccess"] = ("access", "rowAccess"), ["rights"] = ("access", "rights"),
             ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
             ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
+            ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
             ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["detailPage"] = ("detail", "page"),   // rows added by SCRUM-1250 (MOC pilot, sections 12)
         },
@@ -676,7 +676,7 @@ internal static class SpecSections
             ["timers"] = ("timers", null),   // row added by SCRUM-1250 (N4)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
         },
-        ["module"] = new() { ["enabled"] = ("module", "enabled"), ["order"] = ("module", "order") },
+        ["module"] = new() { ["enabled"] = ("module", "enabled"), ["order"] = ("module", "order"), ["settings"] = ("settings", null) },   // SCRUM-1250 (wave 2f, Help)
     };
 
     /// <summary>(container kind, container key, sectioned payload) of an old head document.</summary>

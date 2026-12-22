@@ -23,7 +23,7 @@ public sealed class ContentBlocksTests
         Assert.Contains("<h2 class=\"h3 mb-3\">Notes</h2>", en);
         Assert.Contains("alert alert-warning", en);
         Assert.Contains("<li>Second</li>", en);
-        Assert.Contains("<a class=\"link-primary\" href=\"/Help\">Help</a>", en);
+        Assert.Contains("<a class=\"link-primary\" href=\"/more\">More</a>", en);
         Assert.Contains("<hr", en);
         Assert.Contains("یادداشت‌ها", fa);
         Assert.Contains("<li>دوم</li>", fa);

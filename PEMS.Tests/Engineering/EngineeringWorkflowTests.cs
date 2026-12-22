@@ -115,7 +115,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
 
         // IDC دیگر نباید نامه‌ی رد خودکار بسازد - این فقط اقدام رسمی Reject/ReviseAndResubmit
         // در مرحله‌ی Approval است که باید نامه بسازد
-        Assert.DoesNotContain(Letters.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
+        Assert.DoesNotContain(Records.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
         await WorkflowService.RejectAsync(doc.DocumentId, "confirmed by manager after IDC comments", 1, ManagerRole);
 
         Assert.Equal("Rejected", doc.Status);
-        Assert.Contains(Letters.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
+        Assert.Contains(Records.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
         await WorkflowService.RejectAsync(doc.DocumentId, "insufficient data", 1, SupervisorRole);
 
         Assert.Equal("Rejected", doc.Status);
-        Assert.Contains(Letters.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
+        Assert.Contains(Records.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
     }
 
     // طبق Phase E-04 (Revise & Resubmit)
@@ -219,7 +219,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
         await WorkflowService.ReviseAndResubmitAsync(doc.DocumentId, "please add missing data", 1, SupervisorRole);
 
         Assert.Equal("Revise & Resubmit", doc.Status);
-        Assert.Contains(Letters.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
+        Assert.Contains(Records.CreatedLetters, l => l.RelatedDocumentId == doc.DocumentId);
     }
 
     [Fact]

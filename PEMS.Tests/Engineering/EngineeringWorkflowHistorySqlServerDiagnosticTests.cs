@@ -51,7 +51,7 @@ public class EngineeringWorkflowHistorySqlServerDiagnosticTests
 
             var runtime = new WorkflowRuntimeService(ctx);
             var letters = new FakeLetterService();
-            var workflowService = new DocumentWorkflowService(ctx, runtime, letters, new AccessControlService(ctx));
+            var workflowService = new DocumentWorkflowService(ctx, runtime, letters, new FakeRecordCreator(), new AccessControlService(ctx));
 
             var doc = new EngineeringDocument
             {

@@ -25,6 +25,9 @@ public class GlobalSearchResultItemDto
 
     // امتیاز تطبیق - برای مرتب‌سازی بر اساس Relevance (Exact > StartsWith > Contains > Fuzzy)
     public int Score { get; set; }
+
+    // SCRUM-1250: the icon of a hit when its record type declares one (search.icon); null = the icon of the group
+    public string? Icon { get; set; }
 }
 
 public class GlobalSearchResponseDto

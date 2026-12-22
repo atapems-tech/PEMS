@@ -17,13 +17,23 @@ public class EquipmentService : IEquipmentService
     private readonly PEMSDbContext _context;
     private readonly IRelationshipService _relationshipService;
     private readonly IFunctionalLocationService _functionalLocationService;
+    private readonly IRecordRows? _rows;
 
     public EquipmentService(PEMSDbContext context, IRelationshipService relationshipService,
-        IFunctionalLocationService functionalLocationService)
+        IFunctionalLocationService functionalLocationService, IRecordRows? rows = null)
     {
+        _rows = rows;
         _context = context;
         _relationshipService = relationshipService;
         _functionalLocationService = functionalLocationService;
+    }
+
+    // the active vendor documents of each equipment (the rows of the model vdr.item, one count for the page)
+    private async Task FillVdrCountsAsync(List<EquipmentDto> items)
+    {
+        if (_rows is null || items.Count == 0) return;
+        var counts = await _rows.CountByAsync(await _rows.RecordTypeOfAsync("vendor-document"), "equipment", items.Select(x => x.EquipmentId).ToList(), new System.Text.Json.Nodes.JsonObject { ["is-active"] = true });
+        foreach (var item in items) item.VDRItemsCount = counts.GetValueOrDefault(item.EquipmentId);
     }
 
     public async Task<List<EquipmentDto>> GetAllAsync(
@@ -49,7 +59,7 @@ public class EquipmentService : IEquipmentService
                 || (x.SerialNumber != null && x.SerialNumber.ToLower().Contains(term)));
         }
 
-        return await query
+        var list = await query
             .OrderBy(x => x.TagNumber)
             .Select(x => new EquipmentDto
             {
@@ -65,10 +75,11 @@ public class EquipmentService : IEquipmentService
                 Model = x.Model,
                 Status = x.Status,
                 DocumentsCount = x.EngineeringDocuments.Count(d => d.IsActive),
-                VDRItemsCount = _context.VDRItems.Count(v => v.EquipmentId == x.EquipmentId && v.IsActive),
                 WorkOrdersCount = _context.WorkOrders.Count(w => w.EquipmentId == x.EquipmentId && w.IsActive)
             })
             .ToListAsync();
+        await FillVdrCountsAsync(list);
+        return list;
     }
 
 
@@ -162,10 +173,10 @@ public class EquipmentService : IEquipmentService
                 Model = x.Model,
                 Status = x.Status,
                 DocumentsCount = x.EngineeringDocuments.Count(d => d.IsActive),
-                VDRItemsCount = _context.VDRItems.Count(v => v.EquipmentId == x.EquipmentId && v.IsActive),
                 WorkOrdersCount = _context.WorkOrders.Count(w => w.EquipmentId == x.EquipmentId && w.IsActive)
             })
             .ToListAsync();
+        await FillVdrCountsAsync(items);
 
         return new PagedResult<EquipmentDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
     }
@@ -385,29 +396,34 @@ public class EquipmentService : IEquipmentService
         }
 
         // VDR Items (Direct FK)
-        var vdrItems = await _context.VDRItems
-            .Include(x => x.Vendor)
-            .Include(x => x.Submissions)
-            .Include(x => x.Project)
-            .Where(x => x.EquipmentId == equipmentId && x.IsActive)
-            .ToListAsync();
+        var vdrRows = _rows is null ? [] : await _rows.RowsAsync(await _rows.RecordTypeOfAsync("vendor-document"), ["document-number", "document-description", "document-type-code", "vendor", "workflow-status", "project"],
+            new System.Text.Json.Nodes.JsonObject { ["equipment"] = equipmentId, ["is-active"] = true });
+        int? Int(object? value) => value is null ? null : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
+        var vdrIds = vdrRows.Select(v => Int(v["id"])!.Value).ToList();
+        var submissionRows = vdrIds.Count == 0 || _rows is null ? [] : await _rows.RowsByAsync(await _rows.RecordTypeOfAsync("vendor-submission"), ["vdr-item", "revision-no", "review-category"], "vdr-item", vdrIds);
+        var vendorIds = vdrRows.Select(v => Int(v["vendor"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
+        var vendorNames = await _context.Vendors.AsNoTracking().Where(v => vendorIds.Contains(v.VendorId)).ToDictionaryAsync(v => v.VendorId, v => v.Name);
+        var projectIds = vdrRows.Select(v => Int(v["project"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
+        var projectNames = await _context.Projects.AsNoTracking().Where(p => projectIds.Contains(p.ProjectId)).ToDictionaryAsync(p => p.ProjectId, p => p.ProjectName);
 
-        passport.VDRItems = vdrItems.Select(v =>
+        passport.VDRItems = vdrRows.Select(v =>
         {
-            var latest = v.Submissions.OrderBy(s => s.RevisionNo).LastOrDefault();
+            var id = Int(v["id"])!.Value;
+            var latest = submissionRows.Where(s => Int(s["vdr-item"]) == id).OrderBy(s => Int(s["revision-no"])).LastOrDefault();
+            var vendorId = Int(v["vendor"]) ?? 0;
 
             return new VDRItemDto
             {
-                VDRItemId = v.DocumentId,
-                DocumentNumber = v.DocumentNumber,
-                DocumentDescription = v.DocumentDescription,
-                DocumentTypeCode = v.DocumentTypeCode,
-                VendorId = v.VendorId,
-                VendorName = v.Vendor?.Name ?? "",
-                WorkflowStatus = v.WorkflowStatus,
-                LatestRevisionNo = latest?.RevisionNo,
-                LatestReviewCategory = latest?.ReviewCategory,
-                ProjectName = v.Project?.ProjectName ?? ""
+                VDRItemId = id,
+                DocumentNumber = Convert.ToString(v["document-number"]) ?? "",
+                DocumentDescription = v["document-description"] as string,
+                DocumentTypeCode = Convert.ToString(v["document-type-code"]) ?? "",
+                VendorId = vendorId,
+                VendorName = vendorNames.GetValueOrDefault(vendorId) ?? "",
+                WorkflowStatus = Convert.ToString(v["workflow-status"]) ?? "",
+                LatestRevisionNo = latest is null ? null : Int(latest["revision-no"]),
+                LatestReviewCategory = latest?["review-category"] as string,
+                ProjectName = Int(v["project"]) is { } p ? projectNames.GetValueOrDefault(p) ?? "" : ""
             };
         }).ToList();
 

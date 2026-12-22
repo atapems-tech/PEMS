@@ -40,19 +40,6 @@ public class ImportPipelineAuthorizationTests
         return (ctx, permissionService, currentUser);
     }
 
-    private class FakeMDRImportService : IMDRImportService
-    {
-        public bool CommitCalled;
-        public Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById) => Task.FromResult(1);
-        public Task<MDRImportBatchDto?> GetBatchAsync(int batchId) => Task.FromResult<MDRImportBatchDto?>(null);
-        public Task<List<MDRImportBatchDto>> GetRecentBatchesAsync() => Task.FromResult(new List<MDRImportBatchDto>());
-        public Task SetRowIncludeAsync(int rowId, bool include) => Task.CompletedTask;
-        public Task<(int created, int updated, int skipped)> CommitBatchAsync(int batchId) { CommitCalled = true; return Task.FromResult((1, 0, 0)); }
-        public Task DiscardBatchAsync(int batchId) => Task.CompletedTask;
-        public Task<int> RematchDisciplinesAsync(int? projectId = null) => Task.FromResult(0);
-        public Task<int> FixLegacyStatusValuesAsync(int? projectId = null) => Task.FromResult(0);
-    }
-
     private class FakeEquipmentImportService : IEquipmentImportService
     {
         public bool CommitCalled;
@@ -69,17 +56,6 @@ public class ImportPipelineAuthorizationTests
         public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
     }
 
-    private class FakeVDRImportService : IVDRImportService
-    {
-        public bool CommitCalled;
-        public Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById) => Task.FromResult(1);
-        public Task<VDRImportBatchDto?> GetBatchAsync(int batchId) => Task.FromResult<VDRImportBatchDto?>(null);
-        public Task<List<VDRImportBatchDto>> GetRecentBatchesAsync() => Task.FromResult(new List<VDRImportBatchDto>());
-        public Task SetRowIncludeAsync(int rowId, bool include) => Task.CompletedTask;
-        public Task<(int created, int updated, int skipped)> CommitBatchAsync(int batchId) { CommitCalled = true; return Task.FromResult((1, 0, 0)); }
-        public Task DiscardBatchAsync(int batchId) => Task.CompletedTask;
-    }
-
     private class FakeMrsImportService : IMrsImportService
     {
         public bool CommitCalled;
@@ -94,8 +70,6 @@ public class ImportPipelineAuthorizationTests
         { CommitCalled = true; return Task.FromResult<(bool, string?, int, int)>((true, null, 1, 0)); }
         public Task<(bool Success, string? Error, int Count)> RejectByStatusAsync(int batchId, string matchStatusFilter, int? reviewedById) => Task.FromResult<(bool, string?, int)>((true, null, 0));
     }
-
-    // ================= MDR Import =================
 
     // ================= Equipment Import =================
 

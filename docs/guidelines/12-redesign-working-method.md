@@ -96,3 +96,35 @@ Three checks for every translating job (wave 2 audit, 2026-12-20):
 - Never re-record goldens blind: read the diff, and fix or accept (with a reason) every role, row or address change.
 - Map every check in a service before deleting it: eligibility, row filters, validation, refusals, normalize, limits. Each one becomes a definition rule or an engine input, and a spec test on the shipped definition shows it.
 - Replace deleted tests with spec tests on the shipped actions: at least refusal for a user without rights, and row visibility.
+
+## 8. Closing sweep of a wave (SCRUM-1250, 2026-12-21)
+Before a wave is reported, run these and put the output in the report (a number you did not measure is "converted, not verified"):
+- `python tools/module-guard/guard.py --base origin/main`, `python tools/module-guard/g3_literals.py`, `python tools/module-guard/module_code.py --base origin/main --report` (its `engine-names` lines: every new item is a module name a wave put into an engine), and `module_code.py --places` for the converted modules.
+- grep every deleted class, interface, DTO and key under `PEMS.*` for `*.cs`, `*.cshtml`, `*.razor`, `*.js`, `*.css`, `*.json`; only docs, `.claude`, `.github` and the changelog may still name it.
+- grep the module's name, its entity types and its tables in C# (case-insensitive) and list what is left, by file and why: "what remains" is part of the report, never rounded to zero.
+- every new engine input has a shipped definition that uses it and a line in guideline 15; every trap found has an entry in guideline 13.
+- the lock files (`tools/module-guard/`, `.github/workflows/`, `.github/CODEOWNERS`) change only with a lock-exception comment of an admin on the pull request; list them in the pull request text, do not edit them in an ordinary slice.
+
+## 9. Jira audit at the end of a wave (SCRUM-1250, 2026-12-21)
+
+When a wave finishes, audit Jira once, before the report:
+
+1. List the open-sprint issues that are not Done and not In Review, and the backlog issues of the same area. Mark each as done by this wave, partly done, stale (old wording, superseded by translating) or unrelated.
+2. Comment on the done and partly done ones with what moved and where (branch or PR). Change a status only after the PR is merged and the result is checked on a running main.
+3. Put every accepted difference and every part left out into one new issue in the open sprint, unassigned, named "<wave> follow-ups". Do not leave them only in the PR body.
+4. Tell the owner which stale issues could be closed; the owner decides.
+
+## 10. Findings of wave 2 (Vdr, Tasks, Help) for the next waves (SCRUM-1250, 2026-12-21)
+
+What made wave 2 slow, and what to do the next time:
+
+1. **Plan the order once:** logic sheet, then the generic engine parts, then the definitions, then delete the C#, then the closing run. Builders that were told "convert" before the parts existed stopped on "engine part missing". Brief them to build the part in the same job.
+2. **"Needs a database" is not a stop.** This machine has no SQLEXPRESS and the disposable-database guard must stay. Verify by running main on PEMS_MAIN_TRY (start from the worktree, stop by process id) and compare old and new on the same database back to back. Say "converted, not verified" only when that was impossible.
+3. **Find the leftovers with four greps before the report:** deleted class names, module slugs and entity names in engine and catalog files and comments, adoption names such as `"entity": "X"` in JSON, and literal keys (`vdr.item`) used from C#. The last one is the "JSON called from C#" pattern in reverse; it was the biggest hidden leftover.
+4. **Every new engine input** needs a shipped definition user and an entry in guideline 15 on the same day (`everyRow` had neither).
+5. **Lock files:** a wave that adds a check or changes `tools/module-guard` needs the owner's chat yes for `module-code-lock`. Plan the request for the end, list the exact edits (stale strings, accepted-legacy entries) in the report.
+6. **Cost of a closing run:** build about 9 minutes under the lock, light suite about 55 minutes. Run it once per train, in the background, after the last builder.
+7. **Parallel work:** a session started by another session cannot start sessions under Remote Control. Use a Workflow with one git worktree per builder, cut from the train tip, disjoint files, merged by the parent. Three builders at a time at most (11.7 GB machine).
+8. **API outages kill all running agents.** Relaunch with a note that the worktree may hold partial uncommitted work, and keep the brief short enough to restart.
+9. **Record a wave's accepted differences in Jira** (one "follow-ups" issue in the open sprint) and in the PR body; the Accepted golden files are emptied by the recorder.
+10. **Where growth hides:** module folders that grow during another wave's work (see `module_code.py --report`). Check the report before and after every builder.

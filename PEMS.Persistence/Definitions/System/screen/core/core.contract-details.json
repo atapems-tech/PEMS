@@ -1432,12 +1432,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Contracts.View",
           "parameters": {
-            "model": "ContractPage",
-            "action": "Kickoffs",
-            "args": {
-              "id": "param:id"
+            "recordType": "tasks.meeting",
+            "fields": [
+              "title",
+              "meeting-date",
+              "status"
+            ],
+            "where": {
+              "contract": "param:id",
+              "meeting-type": "KickOff"
+            },
+            "sort": [
+              "-meeting-date"
+            ],
+            "as": {
+              "meetingDate": "meeting-date"
             }
           }
         }

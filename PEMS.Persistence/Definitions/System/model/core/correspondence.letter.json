@@ -58,7 +58,8 @@
           "fa": "شماره نامه",
           "en": "Letter number"
         },
-        "maxLength": 100
+        "maxLength": 100,
+        "numbering": "{user:department.Code:GEN}-{yyyy}-{counter:Letter:{user:department.Code:GEN}-{yyyy}:5}"
       },
       {
         "slug": "letter-type",
@@ -112,7 +113,8 @@
           "fa": "سطح محرمانگی",
           "en": "Confidentiality"
         },
-        "maxLength": 50
+        "maxLength": 50,
+        "default": "Internal"
       },
       {
         "slug": "priority",
@@ -121,7 +123,8 @@
           "fa": "اولویت",
           "en": "Priority"
         },
-        "maxLength": 50
+        "maxLength": 50,
+        "default": "Normal"
       },
       {
         "slug": "sender",
@@ -179,7 +182,8 @@
         "title": {
           "fa": "نیاز به پاسخ",
           "en": "Response required"
-        }
+        },
+        "default": false
       },
       {
         "slug": "response-due-date",
@@ -209,6 +213,37 @@
         }
       }
     ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values['response-required'] == true and isEmpty(values['response-due-date'])",
+          "field": "response-due-date",
+          "message": {
+            "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.",
+            "en": "A letter that needs a response needs a response due date."
+          }
+        },
+        {
+          "when": "values['response-required'] == true and not isEmpty(values['response-due-date']) and diffDays(values['letter-date'], values['response-due-date']) >= 1",
+          "field": "response-due-date",
+          "message": {
+            "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.",
+            "en": "The response due date cannot be before the letter date."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "letter-number"
+          ],
+          "message": {
+            "fa": "این شماره‌ی نامه از قبل ثبت شده است.",
+            "en": "This letter number is already registered."
+          }
+        }
+      ]
+    },
     "access": {
       "derivedOff": [
         "create",
@@ -309,6 +344,78 @@
             }
           }
         ]
+      }
+    },
+    "index": {
+      "target": "knowledge-base",
+      "type": "Letter",
+      "text": [
+        "letter-number",
+        "subject",
+        "body"
+      ],
+      "plain": [
+        "body"
+      ]
+    },
+    "actions": {
+      "letter-register-incoming": {
+        "version": 1,
+        "title": {
+          "en": "Register an incoming letter",
+          "fa": "ثبت نامه‌ی وارده"
+        },
+        "description": {
+          "en": "Registers a letter received from outside: numbered by the department of the registering user (a typed number only for a holder of the manual number permission), response rule, knowledge-base entry and defaults as the letter model says.",
+          "fa": "نامه‌ی دریافتی از بیرون را ثبت می‌کند: شماره‌ی دپارتمان ثبت‌کننده (شماره‌ی دستی فقط برای دارنده‌ی مجوز شماره‌ی دستی)، قاعده‌ی پاسخ، ثبت در پایگاه دانش و پیش‌فرض‌ها همان‌طور که مدل نامه می‌گوید."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "map": {
+              "letterNumber": "letter-number",
+              "letterDate": "letter-date",
+              "sender": "sender",
+              "subject": "subject",
+              "body": "body",
+              "priority": "priority",
+              "confidentialityLevel": "confidentiality",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "relatedDocumentId": "related-document",
+              "relatedMRId": "related-mr",
+              "responseRequired": "response-required",
+              "responseDueDate": "response-due-date"
+            },
+            "required": [
+              "subject",
+              "sender"
+            ],
+            "takes": {
+              "letterNumber": {
+                "when": "values.useManualNumber == 'true'",
+                "permission": "Correspondence.ManualNumber"
+              },
+              "responseDueDate": {
+                "when": "values.responseRequired == 'true'"
+              }
+            },
+            "defaults": {
+              "letter-type": "Incoming",
+              "status": "Registered",
+              "registered-by": "$userId",
+              "response-required": false
+            }
+          },
+          "success": {
+            "en": "Letter registered successfully.",
+            "fa": "نامه با موفقیت ثبت شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
       }
     }
   }

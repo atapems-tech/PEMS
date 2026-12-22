@@ -20,6 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkItemType",
+        "table": { "name": "WorkItemTypes", "key": "WorkItemTypeId" },
         "columns": {
           "work-space": "WorkSpaceId",
           "name": "Name",

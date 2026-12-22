@@ -61,11 +61,6 @@ public sealed class PilotPagesTests
         var (_, kinds) = Setup();
         var package = SystemDefinitionSeeder.LoadPackage(kinds, new DefinitionLimits(), Package);
         var shipped = package.Select(d => (d.Kind, d.Key)).ToHashSet();
-        // a help article names its related articles by their code (SCRUM-985, ST-PROC-01), so a shipped code counts as well as a key
-        foreach (var article in package.Where(d => d.Kind == "help-article"))
-            if (System.Text.Json.Nodes.JsonNode.Parse(article.PayloadJson) is System.Text.Json.Nodes.JsonObject root)   // SCRUM-1232: a bundle holds many articles
-                foreach (var a in PEMS.Web.Definitions.HelpArticleKind.Articles(root))
-                    if (a["code"]?.GetValue<string>() is { } code) shipped.Add(("help-article", code));
         // what ships without a file of its own is resolved the way the product resolves it: the definitions registered in code (SCRUM-1245, 1246), the lists of a reference data bundle
         // (SCRUM-1230), the {recordType}-options data sources (SCRUM-1235), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
         var store = new DerivedModelStore(new DerivedDataSourceStore(new PackageStore(package)));

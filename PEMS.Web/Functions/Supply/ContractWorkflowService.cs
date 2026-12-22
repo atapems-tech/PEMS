@@ -40,9 +40,12 @@ public class ContractWorkflowService : IContractWorkflowService
     private readonly IAccessControlService _accessControlService;
     private readonly INumberingService _numbering;
 
+    private readonly PEMS.Web.Definitions.IDefinedReads? _defined;
+
     public ContractWorkflowService(
-        PEMSDbContext context, IWorkflowRuntime runtime, IAccessControlService accessControlService, INumberingService numbering)
+        PEMSDbContext context, IWorkflowRuntime runtime, IAccessControlService accessControlService, INumberingService numbering, PEMS.Web.Definitions.IDefinedReads? defined = null)
     {
+        _defined = defined;
         _context = context;
         _runtime = runtime;
         _accessControlService = accessControlService;
@@ -430,31 +433,24 @@ public class ContractWorkflowService : IContractWorkflowService
         return (true, null, ntp.ContractNTPId);
     }
 
-    public async Task<(bool Success, string? Error, int? MeetingId)> ScheduleKickoffMeetingAsync(
+    public async Task<(bool Success, string? Error)> ScheduleKickoffMeetingAsync(
         int contractId, DateTime meetingDate, string? location, string? organizerName, string? agenda)
     {
         var contract = await _context.Contracts.FirstOrDefaultAsync(x => x.ContractId == contractId);
-        if (contract == null) return (false, "قرارداد یافت نشد.", null);
+        if (contract == null) return (false, "قرارداد یافت نشد.");
 
         // طبق §I قاعده‌ی ۱۰: جلسه‌ی Kick-off رسمی نباید پیش از رسیدن قرارداد به وضعیت اجراپذیر برگزار شود
         if (contract.Status != "Signed" && contract.Status != "Effective")
-            return (false, $"جلسه‌ی Kick-off فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {contract.Status}).", null);
+            return (false, $"جلسه‌ی Kick-off فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {contract.Status}).");
 
-        var meeting = new Meeting
+        // the meeting is a record of the model tasks.meeting, written by the shipped action contract-kickoff-schedule (type KickOff, state Scheduled); the date keeps its time
+        if (_defined is null) return (false, "Meetings are not available.");
+        var refusal = await _defined.RunAsync("contract-kickoff-schedule", new
         {
-            Title = $"Kick-off — {contract.ContractNo}",
-            MeetingDate = meetingDate,
-            Location = location,
-            OrganizerName = organizerName,
-            ProjectId = contract.ProjectId,
-            MeetingType = "KickOff",
-            ContractId = contractId,
-            Agenda = agenda,
-            Status = "Scheduled"
-        };
-        _context.Meetings.Add(meeting);
-        await _context.SaveChangesAsync();
-
-        return (true, null, meeting.MeetingId);
+            title = $"Kick-off — {contract.ContractNo}",
+            meetingDate = meetingDate.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture),
+            location, organizerName, projectId = contract.ProjectId, contractId, agenda,
+        });
+        return (refusal is null, refusal);
     }
 }

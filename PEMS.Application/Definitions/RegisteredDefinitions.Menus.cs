@@ -126,16 +126,6 @@ public static partial class RegisteredDefinitions
                   "page": "document-workflow"
                 },
                 {
-                  "key": "eng.vdr",
-                  "parent": "sec.eng",
-                  "kind": "link",
-                  "order": 70,
-                  "titleKey": "VDR",
-                  "icon": "bi-journal-check",
-                  "rule": "Always",
-                  "page": "vdr"
-                },
-                {
                   "key": "eng.transmittal",
                   "parent": "sec.eng",
                   "kind": "link",
@@ -576,29 +566,7 @@ public static partial class RegisteredDefinitions
                   "titleKey": "ProjectControls",
                   "icon": "bi-sliders",
                   "rule": "Module:ProjectControls",
-                  "activeControllers": "Task,TaskManager,Tag,Report,Meeting"
-                },
-                {
-                  "key": "proj.tasks",
-                  "parent": "sec.projctrl",
-                  "kind": "link",
-                  "order": 10,
-                  "titleKey": "Tasks",
-                  "icon": "bi-check2-square",
-                  "rule": "Perm:Task.View",
-                  "page": "task-actions",
-                  "badge": "tasks.open",
-                  "activeControllers": "Task"
-                },
-                {
-                  "key": "proj.taskmanager",
-                  "parent": "sec.projctrl",
-                  "kind": "link",
-                  "order": 15,
-                  "titleKey": "Nav_TaskManager",
-                  "icon": "bi-kanban",
-                  "rule": "Perm:Task.View",
-                  "page": "task-manager"
+                  "activeControllers": "Tag,Report,Meeting"
                 },
                 {
                   "key": "proj.meetings",
@@ -1029,16 +997,6 @@ public static partial class RegisteredDefinitions
                   "icon": "bi-menu-button-wide",
                   "rule": "Module:Administration&Role:SystemAdmin",
                   "page": "navigation-menu"
-                },
-                {
-                  "key": "admin.help",
-                  "parent": "admin.sub.access",
-                  "kind": "link",
-                  "order": 40,
-                  "titleKey": "Help Administration",
-                  "icon": "bi-life-preserver",
-                  "rule": "Module:Administration",
-                  "page": "help-admin"
                 },
                 {
                   "key": "admin.sub.org",

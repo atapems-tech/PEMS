@@ -13,7 +13,87 @@
   },
   "payload": {
     "module": {
-      "slug": "vdr"
+      "slug": "vdr",
+      "enabled": true,
+      "origin": { "kind": "module", "key": "vdr", "props": ["enabled", "settings"] }
+    },
+    "menu": {
+      "rule": "Always",
+      "order": 620,
+      "title": {
+        "fa": "مدارک سازندگان (VDR)",
+        "en": "Vendor documents (VDR)"
+      },
+      "icon": "bi-journal-check",
+      "menuTitle": {
+        "fa": "منوی مدارک سازندگان",
+        "en": "Vendor documents menu"
+      },
+      "hidden": true,
+      "items": [
+        {
+          "key": "eng.vdr",
+          "parent": "sec.eng",
+          "order": 70,
+          "titleKey": "VDR",
+          "icon": "bi-journal-check",
+          "rule": "Always",
+          "page": "vdr"
+        }
+      ]
+    },
+    "permissions": {
+      "vdr-defaults": {
+        "version": 1,
+        "title": {
+          "fa": "دسترسی پیش‌فرض VDR",
+          "en": "VDR default access"
+        },
+        "description": {
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز VDR (توقف و رفع توقف مانند مدارک مهندسی؛ نقش Viewer فقط‌خواندنی تا لینک ورود VDR به صفحه‌ی 403 نرسد). فقط برای نقشی که ردیفی ندارد افزوده می‌شود.",
+          "en": "The default rows of the VDR matrix (hold and release like the engineering documents; the Viewer reads only, so the VDR import link does not end on a 403 page). Added only for a role that has no row."
+        },
+        "payload": {
+          "module": "VDR",
+          "matrix": [
+            {
+              "role": "EngineeringManager",
+              "module": "VDR",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "VDR",
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "VDR",
+              "create": true,
+              "edit": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "VDR",
+              "edit": true,
+              "approve": true,
+              "hold": true
+            },
+            {
+              "role": "Viewer",
+              "module": "VDR"
+            }
+          ]
+        }
+      }
     },
     "forms": {
       "numbering-vdr-official": {
@@ -372,6 +452,24 @@
           "redirect": "/p/numbering-vdr"
         }
       }
+    },
+    "settings": {
+      "roles": {
+        "vendor-document": "vdr.item",
+        "vendor-submission": "vdr.submission",
+        "intake-create-vdr": "vdr-intake-create"
+      },
+      "paletteActions": [
+        {
+          "url": "/VDR/Create",
+          "icon": "bi-journal-plus",
+          "title": {
+            "fa": "آیتم VDR جدید",
+            "en": "New VDR item"
+          },
+          "permission": "VDR.Create"
+        }
+      ]
     }
   }
 }

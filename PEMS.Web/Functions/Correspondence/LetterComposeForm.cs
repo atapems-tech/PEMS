@@ -14,7 +14,7 @@ namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <c>ILetterComposeFormOperations</c> (removed, SCRUM-1324)): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
 public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, LetterCartableFunctions? cartableOperations = null)
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, LetterCartableFunctions? cartableOperations = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
@@ -327,31 +327,6 @@ public sealed class LetterComposeFormFunctions(ILetterComposeService compose, IL
             row = row with { Subject = LetterTemplatePlaceholders.Apply(t.Subject, values, htmlEncode: false), Body = LetterTemplatePlaceholders.Apply(t.Body, values, htmlEncode: true), Priority = t.Priority, ConfidentialityLevel = t.ConfidentialityLevel };
         }
         return [row];
-    }
-
-    private async Task<int?> DepartmentIdAsync()
-    {
-        if (!currentUser.UserId.HasValue) return null;
-        var userId = currentUser.UserId.Value;
-        var employeeId = await context.Users.Where(u => u.Id == userId).Select(u => u.EmployeeId).FirstOrDefaultAsync();
-        return employeeId.HasValue ? await context.Employees.Where(e => e.EmployeeId == employeeId.Value).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync() : null;
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "RegisterIncoming", "Correspondence.Create")]
-    public async Task<LetterComposeCommandResult> RegisterIncomingAsync(string? letterNumber, DateTime? letterDate, string? sender, string? subject, string? body, string? priority, string? confidentialityLevel, int? projectId, int? disciplineId,
-        int? relatedDocumentId, int? relatedMRId, string? useManualNumber, string? responseRequired, DateTime? responseDueDate)
-    {
-        var date = letterDate ?? DateTime.Today;
-        var respond = Flag(responseRequired);
-        if (string.IsNullOrWhiteSpace(subject)) return new(false, "The subject is required.", 0);
-        if (string.IsNullOrWhiteSpace(sender)) return new(false, "The sender is required.", 0);
-        if (LetterResponseRules.Validate(respond, responseDueDate, date) is { } responseError) return new(false, responseError, 0);   // before a number is taken
-
-        var canManual = await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "ManualNumber");
-        var number = Flag(useManualNumber) && canManual && !string.IsNullOrWhiteSpace(letterNumber) ? letterNumber : await numbering.GenerateNextNumberAsync("Incoming", projectId, await DepartmentIdAsync());
-        var id = await letters.CreateAsync("Incoming", number, date, sender, null, subject, body, string.IsNullOrWhiteSpace(priority) ? "Normal" : priority, string.IsNullOrWhiteSpace(confidentialityLevel) ? "Internal" : confidentialityLevel,
-            projectId, disciplineId, relatedDocumentId, relatedMRId, currentUser.UserId, respond, responseDueDate);
-        return new(true, null, id);
     }
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Documents", "Correspondence.Create")]

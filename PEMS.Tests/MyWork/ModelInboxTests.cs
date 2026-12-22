@@ -122,7 +122,7 @@ public sealed class ModelInboxTests
     public async Task The_module_and_stage_labels_follow_the_culture()
     {
         // the model module has no resx key MyWork_Module_desk, so the localizer is never asked
-        var operations = new MyWorkFunctions(new OnePage(Items(Row(7, "draft", 70))), null!, null!, null!);
+        var operations = new MyWorkFunctions(new OnePage(Items(Row(7, "draft", 70))), null!, null!);
 
         var fa = Assert.Single(await operations.ApprovalsAsync(Me, ["Desk.Requester"], "fa"));
         Assert.Equal(("میز خدمت", "پیش‌نویس"), (fa.ModuleLabel, fa.Stage));
@@ -135,5 +135,5 @@ public sealed class ModelInboxTests
     [InlineData("desk", "desk.request", 7, "/desk/request/7")]
     [InlineData("services", "services.taxi-request", 12, "/services/taxi-request/12")]
     public void Links_MapModelKeys(string module, string type, int id, string expected)
-        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(module, type, id));
+        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, null));
 }

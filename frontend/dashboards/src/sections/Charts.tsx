@@ -15,7 +15,7 @@ import { YAxis } from "@/components/charts/y-axis";
 import { BUCKET_COLOR, C, CATEGORICAL } from "@/colors";
 import { locale, month, num, t } from "@/format";
 import { Card, ChartBox, Empty } from "@/ui/primitives";
-import type { Bucket, Count, DisciplineRow, Engineering, ProjectRow } from "@/types";
+import type { Bucket, Count, DisciplineRow, Engineering, ProjectRow, SectionData } from "@/types";
 
 // created per call: the locale is only known after initFormat() ran at start-up
 const oneDecimal = (n: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(n);
@@ -181,11 +181,15 @@ export function ProjectsCard({ rows }: { rows: ProjectRow[] }) {
   );
 }
 
-export function VdrCard({ vdr }: { vdr: NonNullable<import("@/types").DashboardData["vdr"]> }) {
-  const data = vdr.byWorkflow.map((w, i) => ({ label: t(`Exec_Wf_${w.label}`, undefined, w.label), value: w.value, color: CATEGORICAL[i % CATEGORICAL.length] }));
+/** A section a definition declares (see SectionSpec): a donut of its series, titled and sub-titled by the texts it names, with its numbers in the subtitle. */
+export function SectionCard({ section }: { section: SectionData }) {
+  const { spec, numbers, items } = section;
+  const prefix = spec.series?.labelPrefix ?? "";
+  const data = items.map((w, i) => ({ label: t(`${prefix}${w.label}`, undefined, w.label), value: w.value, color: CATEGORICAL[i % CATEGORICAL.length] }));
+  const vars = Object.fromEntries(Object.entries(numbers).map(([name, value]) => [name, num(value)]));
   return (
-    <Card title={t("Exec_VdrTitle")} subtitle={t("Exec_VdrSub", { total: num(vdr.total), submissions: num(vdr.submissions) })}>
-      {data.length === 0 ? <Empty>{t("Exec_NoData")}</Empty> : <DonutWithLegend data={data} defaultLabel={t("Exec_Items")} />}
+    <Card title={t(spec.title)} subtitle={spec.subtitle ? t(spec.subtitle, vars) : undefined}>
+      {data.length === 0 ? <Empty>{t("Exec_NoData")}</Empty> : <DonutWithLegend data={data} defaultLabel={t(spec.defaultLabel ?? "Exec_NoData")} />}
     </Card>
   );
 }

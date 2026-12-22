@@ -1,0 +1,969 @@
+{
+  "kind": "model",
+  "key": "documents.item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدرک مهندسی",
+    "en": "Engineering document"
+  },
+  "description": {
+    "fa": "یک مدرک مهندسی (MDR) روی جدول‌های Documents و EngineeringDocuments؛ ویرایش‌ها، ردیف‌های گردش‌کار و ترنسمیتال‌های آن را ایمپورت مرحله‌ای MDR می‌نویسد.",
+    "en": "One engineering document (MDR) on the tables Documents and EngineeringDocuments; its revisions, workflow rows and transmittals are written by the staged MDR import."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "item",
+      "titleField": "document-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EngineeringDocument",
+        "table": {
+          "name": "EngineeringDocuments",
+          "key": "DocumentId",
+          "base": {
+            "name": "Documents",
+            "key": "DocumentId",
+            "columns": [
+              "AIWorkflowStage",
+              "ActualDate",
+              "Area",
+              "CommentStatus",
+              "CreatedDate",
+              "DisciplineId",
+              "DocumentKind",
+              "DocumentNo",
+              "DocumentType",
+              "FrozenDate",
+              "IsActive",
+              "IsFrozen",
+              "IsOnHold",
+              "ModifiedDate",
+              "ProjectId",
+              "RevisionNo",
+              "Status",
+              "Title"
+            ]
+          }
+        },
+        "write": true,
+        "columns": {
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "document-no": "DocumentNo",
+          "title": "Title",
+          "document-type": "DocumentType",
+          "area": "Area",
+          "revision-no": "RevisionNo",
+          "status": "Status",
+          "comment-status": "CommentStatus",
+          "issue-purpose": "IssuePurpose",
+          "description": "Description",
+          "actual-date": "ActualDate",
+          "frozen": "IsFrozen",
+          "frozen-date": "FrozenDate",
+          "on-hold": "IsOnHold",
+          "document-kind": "DocumentKind",
+          "ai-stage": "AIWorkflowStage",
+          "related-mr": "RelatedMRId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": "ModifiedDate",
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "fa": "پروژه",
+          "en": "Project"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "document-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره مدرک",
+          "en": "Document number"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "document-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مدرک",
+          "en": "Document type"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "fa": "ناحیه",
+          "en": "Area"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "revision-no",
+        "type": "text",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Revision"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "comment-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت نظر",
+          "en": "Comment status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "issue-purpose",
+        "type": "text",
+        "title": {
+          "fa": "هدف صدور",
+          "en": "Purpose of issue"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remark"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "slug": "actual-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ واقعی",
+          "en": "Actual date"
+        }
+      },
+      {
+        "slug": "frozen",
+        "type": "bool",
+        "title": {
+          "fa": "منجمد",
+          "en": "Frozen"
+        }
+      },
+      {
+        "slug": "frozen-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ انجماد",
+          "en": "Frozen on"
+        }
+      },
+      {
+        "slug": "on-hold",
+        "type": "bool",
+        "title": {
+          "fa": "نگه‌داشته",
+          "en": "On hold"
+        }
+      },
+      {
+        "slug": "document-kind",
+        "type": "text",
+        "title": {
+          "fa": "گونه مدرک",
+          "en": "Document kind"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "ai-stage",
+        "type": "text",
+        "title": {
+          "fa": "مرحله پردازش",
+          "en": "Processing stage"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "related-mr",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست خرید",
+          "en": "Requisition"
+        },
+        "target": "entity:MaterialRequisition",
+        "targetLabel": "MRNumber",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "EngineeringDocuments.View"
+          }
+        ]
+      }
+    },
+    "actions": {
+      "mdr-import-stage": {
+        "version": 1,
+        "title": {
+          "fa": "بارگذاری و مرحله‌بندی فایل رجیستر MDR",
+          "en": "Stage an MDR register workbook"
+        },
+        "description": {
+          "fa": "بارگذاری و مرحله‌بندی فایل رجیستر MDR",
+          "en": "Stage an MDR register workbook"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.stage",
+          "parameters": {
+            "profile": "mdr-import-stage",
+            "recordType": "documents.item",
+            "file": "file",
+            "folder": "mdr/imports",
+            "maxRows": 20000,
+            "mappingVersion": "mdr-register-v1",
+            "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import",
+            "contextMap": {
+              "projectId": "project"
+            },
+            "sheets": {
+              "mode": "all",
+              "skip": [
+                "report",
+                "annex",
+                "sheet2"
+              ]
+            },
+            "header": {
+              "detect": {
+                "scan": 10,
+                "keys": [
+                  "documentno",
+                  "documentnumber",
+                  "docno"
+                ]
+              },
+              "missing": "skip-sheet",
+              "fillBlank": true,
+              "repeated": "last"
+            },
+            "columns": {
+              "document-no": [
+                "documentno",
+                "documentnumber",
+                "docno"
+              ],
+              "title": [
+                "documenttitle",
+                "description",
+                "title"
+              ],
+              "document-type": [
+                "type",
+                "doctype"
+              ],
+              "discipline": [
+                "discipline",
+                "disc"
+              ],
+              "area": [
+                "area",
+                "stage",
+                "plantarea"
+              ],
+              "mrq-number": [
+                "mrqno",
+                "mrq",
+                "mrno",
+                "mr"
+              ],
+              "frozen-text": [
+                "freezeddocuments",
+                "frozen"
+              ],
+              "final-status": [
+                "finalstatus"
+              ],
+              "description": [
+                "remark"
+              ],
+              "scope": [
+                "scope"
+              ],
+              "responsible-company": [
+                "responsiblecompanycode",
+                "resp",
+                "respcompany"
+              ],
+              "plant-no": [
+                "plantno"
+              ],
+              "material-code": [
+                "materialcode"
+              ],
+              "train-unit-no": [
+                "trainno+unitno"
+              ],
+              "serial-no": [
+                "serialno"
+              ],
+              "transmittal-link": [
+                "transmittallink"
+              ],
+              "extra-work": [
+                "exrawork"
+              ]
+            },
+            "required": [
+              "document-no"
+            ],
+            "normalizers": {
+              "document-no": "trim",
+              "title": "trim",
+              "mrq-number": "trim"
+            },
+            "transient": [
+              "mrq-number",
+              "frozen-text",
+              "final-status",
+              "scope",
+              "responsible-company",
+              "plant-no",
+              "material-code",
+              "train-unit-no",
+              "serial-no",
+              "transmittal-link",
+              "extra-work"
+            ],
+            "identityKey": [
+              "document-no"
+            ],
+            "existing": {
+              "mode": "update",
+              "keepWhenBlank": [
+                "title",
+                "document-type",
+                "discipline",
+                "area",
+                "description"
+              ],
+              "skipWhen": {
+                "frozen": "true"
+              }
+            },
+            "inFileDuplicate": "warn",
+            "onCreate": {
+              "title": "{document-no}",
+              "document-type": "GEN",
+              "status": "Draft",
+              "document-kind": "Engineering",
+              "ai-stage": "Uploaded",
+              "frozen": false,
+              "on-hold": false
+            },
+            "warnWhen": [
+              {
+                "field": "final-status",
+                "equals": "ISSUED",
+                "ignoreSpaces": true,
+                "group": "revisions",
+                "count": 0,
+                "message": {
+                  "fa": "وضعیت نهایی ISSUED است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید.",
+                  "en": "The final status is ISSUED but no revision was found in the Rev columns; check the revision headers."
+                }
+              }
+            ],
+            "lookups": {
+              "discipline": {
+                "match": [
+                  "code",
+                  "aliases",
+                  "name",
+                  "loose"
+                ],
+                "code": "Code",
+                "name": "Name",
+                "aliases": "ImportAliases",
+                "missing": "ignore",
+                "warnWhenBlank": true
+              },
+              "mr-discipline": {
+                "match": [
+                  "code",
+                  "aliases",
+                  "name",
+                  "loose"
+                ],
+                "code": "Code",
+                "name": "Name",
+                "aliases": "ImportAliases",
+                "missing": "ignore",
+                "entity": "Discipline",
+                "source": "discipline",
+                "else": "first"
+              }
+            },
+            "groups": {
+              "revisions": {
+                "start": {
+                  "header": [
+                    "rev",
+                    "revision",
+                    "docrev"
+                  ],
+                  "match": "equals",
+                  "skip": 0
+                },
+                "bounds": "midpoint",
+                "pick": "nearest",
+                "fields": [
+                  {
+                    "field": "transmittal-no",
+                    "header": {
+                      "is": [
+                        "transmittalno"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "transmittal-date",
+                    "header": {
+                      "is": [
+                        "transmittaldate",
+                        "issuedate",
+                        "1stissuedate",
+                        "jscfinalissuedate",
+                        "tna/jscfinalissuedate",
+                        "date"
+                      ]
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "field": "poi",
+                    "header": {
+                      "is": [
+                        "poi",
+                        "purposeofissue"
+                      ]
+                    },
+                    "normalize": "upper,trim"
+                  },
+                  {
+                    "field": "comment-no",
+                    "header": {
+                      "is": [
+                        "commentno",
+                        "commentsheetno",
+                        "csno",
+                        "clientcommentno",
+                        "jsccommentno"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "comment-date",
+                    "header": {
+                      "is": [
+                        "commentdate",
+                        "commentsheetdate",
+                        "clientcommentdate",
+                        "jsccommentdate"
+                      ]
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "field": "revision-no",
+                    "header": {
+                      "is": [
+                        "rev",
+                        "revision",
+                        "docrev"
+                      ]
+                    },
+                    "normalize": "trim"
+                  },
+                  {
+                    "field": "comment-status",
+                    "header": {
+                      "is": [
+                        "commentstatus",
+                        "reviewstatus"
+                      ]
+                    },
+                    "normalize": "upper,trim-end:*"
+                  },
+                  {
+                    "field": "reply-transmittal-no",
+                    "header": {
+                      "is": [
+                        "transmittalreply",
+                        "trreply"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "reply-date",
+                    "header": {
+                      "is": [
+                        "replydate"
+                      ]
+                    },
+                    "type": "date"
+                  },
+                  {
+                    "field": "reply-no",
+                    "header": {
+                      "is": [
+                        "replyno"
+                      ]
+                    }
+                  },
+                  {
+                    "field": "reply-status",
+                    "header": {
+                      "is": [
+                        "replystatus"
+                      ]
+                    }
+                  }
+                ],
+                "emptyWhen": [
+                  "revision-no"
+                ],
+                "dropWhen": {
+                  "revision-no": [
+                    "W.F.C",
+                    "WFC",
+                    "N/A",
+                    "NA",
+                    "NO",
+                    "YES",
+                    "-",
+                    "TBD"
+                  ]
+                },
+                "derive": [
+                  {
+                    "field": "status",
+                    "from": "comment-status",
+                    "cases": {
+                      "AP": "Approved",
+                      "NC": "Approved",
+                      "CO": "Rejected",
+                      "AC": "Rejected",
+                      "RE": "Rejected",
+                      "W.F.C": "Submitted",
+                      "WFC": "Submitted"
+                    },
+                    "blank": "Draft",
+                    "else": "Draft"
+                  },
+                  {
+                    "field": "comment",
+                    "join": [
+                      "Comment Sheet: {comment-no}",
+                      "Reply Transmittal: {reply-transmittal-no}",
+                      "Reply No: {reply-no}",
+                      "Reply Status: {reply-status}"
+                    ],
+                    "separator": " | "
+                  }
+                ],
+                "links": [
+                  {
+                    "entity": "DocumentRevision",
+                    "name": "revision",
+                    "chain": "SupersededRevisionId",
+                    "unique": [
+                      "DocumentId",
+                      "RevisionNo"
+                    ],
+                    "values": {
+                      "DocumentId": "{parent.id}",
+                      "RevisionNo": "{revision-no}",
+                      "PreviousRevisionNo": "{previous.revision-no}",
+                      "Status": "{status}",
+                      "IssuePurpose": "{poi}",
+                      "Comment": "{comment}",
+                      "RevisionDate": "{transmittal-date|now}",
+                      "IssuedDate": "{transmittal-date}",
+                      "CreatedDate": "{now}",
+                      "IsActive": true
+                    }
+                  },
+                  {
+                    "entity": "DocumentWorkflow",
+                    "ifMade": "revision",
+                    "when": "transmittal-no",
+                    "values": {
+                      "DocumentId": "{parent.id}",
+                      "FromStatus": "Draft",
+                      "ToStatus": "Submitted",
+                      "ActionType": "Submit",
+                      "Comment": "MDR Import: Submitted via Transmittal {transmittal-no}",
+                      "ActionDate": "{transmittal-date|now}",
+                      "IsActive": true
+                    }
+                  },
+                  {
+                    "entity": "DocumentWorkflow",
+                    "ifMade": "revision",
+                    "when": "comment-status",
+                    "values": {
+                      "DocumentId": "{parent.id}",
+                      "FromStatus": "Submitted",
+                      "ToStatus": "{status}",
+                      "ActionType": "Review",
+                      "Comment": "MDR Import: Client Status {comment-status}. Comment Sheet: {comment-no|'N/A'}",
+                      "ActionDate": "{comment-date|transmittal-date|now}",
+                      "IsActive": true
+                    }
+                  },
+                  {
+                    "entity": "DocumentWorkflow",
+                    "ifMade": "revision",
+                    "when": [
+                      "reply-status",
+                      "reply-transmittal-no"
+                    ],
+                    "values": {
+                      "DocumentId": "{parent.id}",
+                      "FromStatus": "{status}",
+                      "ToStatus": "{status}",
+                      "ActionType": "ReplyToClient",
+                      "Comment": "MDR Import: Reply Transmittal {reply-transmittal-no|'N/A'}, Reply No {reply-no|'N/A'}, Status {reply-status|'N/A'}",
+                      "ActionDate": "{reply-date|comment-date|now}",
+                      "IsActive": true
+                    }
+                  },
+                  {
+                    "entity": "Transmittal",
+                    "name": "transmittal",
+                    "only": "last",
+                    "when": "transmittal-no",
+                    "unique": [
+                      "TransmittalNo",
+                      "ProjectId"
+                    ],
+                    "values": {
+                      "TransmittalNo": "{transmittal-no}",
+                      "ProjectId": "{project}",
+                      "From": "MDR Import",
+                      "To": "-",
+                      "Purpose": "For Information",
+                      "Status": "Sent",
+                      "TransmittalDate": "{now}",
+                      "IsActive": true
+                    }
+                  },
+                  {
+                    "entity": "TransmittalItem",
+                    "only": "last",
+                    "when": "transmittal-no",
+                    "unique": [
+                      "TransmittalId",
+                      "DocumentId"
+                    ],
+                    "values": {
+                      "TransmittalId": "{transmittal}",
+                      "DocumentId": "{parent.id}",
+                      "RevisionNo": "{revision-no}"
+                    }
+                  }
+                ]
+              }
+            },
+            "derive": [
+              {
+                "field": "area",
+                "fromSheet": {
+                  "after": "Docs"
+                },
+                "whenBlank": true
+              },
+              {
+                "field": "frozen",
+                "set": "true",
+                "whenSheet": {
+                  "contains": [
+                    "freez"
+                  ]
+                }
+              },
+              {
+                "field": "frozen",
+                "set": "true",
+                "whenField": "frozen-text"
+              },
+              {
+                "field": "frozen-date",
+                "set": "{now}",
+                "whenField": "frozen"
+              },
+              {
+                "field": "revision-no",
+                "group": "revisions",
+                "from": "revision-no",
+                "keep": true
+              },
+              {
+                "field": "issue-purpose",
+                "group": "revisions",
+                "from": "poi",
+                "keep": true
+              },
+              {
+                "field": "comment-status",
+                "group": "revisions",
+                "from": "comment-status",
+                "keep": true
+              },
+              {
+                "field": "actual-date",
+                "group": "revisions",
+                "from": "transmittal-date",
+                "keep": true
+              },
+              {
+                "field": "status",
+                "from": "comment-status",
+                "cases": {
+                  "AP": "Approved",
+                  "NC": "Approved",
+                  "CO": "Rejected",
+                  "AC": "Rejected",
+                  "RE": "Rejected",
+                  "W.F.C": "Submitted",
+                  "WFC": "Submitted"
+                },
+                "keep": true
+              }
+            ],
+            "links": [
+              {
+                "entity": "MaterialRequisition",
+                "name": "mr",
+                "into": "related-mr",
+                "when": "mrq-number",
+                "unique": [
+                  "MRNumber",
+                  "ProjectId"
+                ],
+                "values": {
+                  "MRNumber": "{mrq-number}",
+                  "ProjectId": "{project}",
+                  "DisciplineId": "{mr-discipline}",
+                  "Description": "Auto-created from MDR/VDR import (MR/MRQ No: {mrq-number})",
+                  "Status": "Draft",
+                  "IsActive": true,
+                  "CreatedDate": "{now}"
+                }
+              },
+              {
+                "entity": "MaterialRequisitionQuotation",
+                "when": "mrq-number",
+                "unique": [
+                  "MRId",
+                  "MRQNumber"
+                ],
+                "values": {
+                  "MRQNumber": "{mrq-number}",
+                  "MRId": "{mr}",
+                  "VendorName": "Unknown (from import)",
+                  "QuotationStatus": "Not Sent",
+                  "IsActive": true,
+                  "CreatedDate": "{now}"
+                }
+              }
+            ],
+            "permissions": {
+              "stage": "MDRImport.Create",
+              "commit": "MDRImport.Approve",
+              "discard": "MDRImport.Delete",
+              "reject": "MDRImport.Approve",
+              "read": "MDRImport.View"
+            }
+          },
+          "success": {
+            "fa": "فایل برای بازبینی مرحله‌ای شد.",
+            "en": "The workbook was staged for review."
+          }
+        }
+      },
+      "mdr-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی ردیف‌های مرحله‌ای MDR",
+          "en": "Commit the staged MDR rows"
+        },
+        "description": {
+          "fa": "ثبت نهایی ردیف‌های مرحله‌ای MDR",
+          "en": "Commit the staged MDR rows"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.commit",
+          "parameters": {
+            "recordType": "documents.item",
+            "profile": "mdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import"
+          }
+        }
+      },
+      "mdr-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "دورریختن بسته مرحله‌ای MDR",
+          "en": "Discard the staged MDR batch"
+        },
+        "description": {
+          "fa": "دورریختن بسته مرحله‌ای MDR",
+          "en": "Discard the staged MDR batch"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.discard",
+          "parameters": {
+            "recordType": "documents.item",
+            "profile": "mdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/mdr-import"
+          }
+        }
+      },
+      "mdr-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد بسته مرحله‌ای MDR",
+          "en": "Reject the staged MDR batch"
+        },
+        "description": {
+          "fa": "رد بسته مرحله‌ای MDR",
+          "en": "Reject the staged MDR batch"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.reject",
+          "parameters": {
+            "recordType": "documents.item",
+            "profile": "mdr-import-stage",
+            "batchField": "id",
+            "redirect": "/p/mdr-import"
+          }
+        }
+      },
+      "mdr-import-template": {
+        "version": 1,
+        "title": {
+          "fa": "دریافت قالب ایمپورت MDR",
+          "en": "Download the MDR import template"
+        },
+        "description": {
+          "fa": "دریافت قالب ایمپورت MDR",
+          "en": "Download the MDR import template"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.template",
+          "parameters": {
+            "recordType": "documents.item",
+            "profile": "mdr-import-stage",
+            "get": true
+          }
+        }
+      },
+      "mdr-import-errors": {
+        "version": 1,
+        "title": {
+          "fa": "دریافت گزارش خطای ایمپورت MDR",
+          "en": "Download the MDR import error report"
+        },
+        "description": {
+          "fa": "دریافت گزارش خطای ایمپورت MDR",
+          "en": "Download the MDR import error report"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.import.errors",
+          "parameters": {
+            "recordType": "documents.item",
+            "profile": "mdr-import-stage",
+            "get": true,
+            "batchField": "id"
+          }
+        }
+      }
+    }
+  }
+}
