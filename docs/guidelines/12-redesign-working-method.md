@@ -114,6 +114,18 @@ When a wave finishes, audit Jira once, before the report:
 3. Put every accepted difference and every part left out into one new issue in the open sprint, unassigned, named "<wave> follow-ups". Do not leave them only in the PR body.
 4. Tell the owner which stale issues could be closed; the owner decides.
 
+### 9a. Every job starts in Jira and ends in Jira (2026-12-23, owner)
+
+Chapter 00 already says it ("Never skip a status change", "no code without an issue"); waves 2 and 3 skipped it because they ran under the umbrella issue and the builder briefs never named Jira. From now on:
+
+1. **Before the first builder starts:** the wave (or round) has its own issue in the open sprint, made with the chapter 00 checklist (Step 0 line, `[#n]` title, labels, Why / What to do / Done when / Depends on), assigned and **In Progress**. One issue per train; its description lists the jobs. A start comment names the jobs, the base commit and the branches.
+2. **Every brief carries the issue key.** Commits and the pull request use that key (not only the umbrella key).
+3. **When a job ends**, a comment on the issue, starting "Agent: Claude Code": the branch and commit, the C# deleted, the engine inputs added, what is left (file and why), the differences. A builder that has the Atlassian tools writes it itself; otherwise the parent session writes it from the hand-over note, on the same day.
+4. **When the pull request merges:** comment with the PR, the checks run and what is not verified; move the issue to **In Review** with `qa-pending` (Done is the owner's). Leftovers go to one "follow-ups" issue (section 9 point 3), never only in the PR text.
+5. **A stopped or failed job** also gets its comment: what is in the worktree and who continues.
+
+A wave report is not complete until the Jira comments of its jobs exist.
+
 ## 10. Findings of wave 2 (Vdr, Tasks, Help) for the next waves (SCRUM-1250, 2026-12-21)
 
 What made wave 2 slow, and what to do the next time:
