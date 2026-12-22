@@ -50,13 +50,7 @@
           "en": "Mechanical equipment"
         },
         "target": "assets.mechanical-equipment",
-        "required": true,
-        "mustExist": {
-          "message": {
-            "fa": "تجهیز مکانیکی یافت نشد.",
-            "en": "Mechanical equipment not found."
-          }
-        }
+        "required": true
       },
       {
         "slug": "equipment-type",
