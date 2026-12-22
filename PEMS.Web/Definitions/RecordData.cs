@@ -388,7 +388,9 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })
-            if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
+            if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"
+                || (parameters["labels"] as JsonArray ?? []).OfType<JsonObject>().Any(l => EntityJson.Str(l["name"]) == vn))))   // SCRUM-1250 (ERP round 1): or a "labels" column, so a choice may read "name-code"
+                errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields, or a labels column."));
         foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
             if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
                 errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
