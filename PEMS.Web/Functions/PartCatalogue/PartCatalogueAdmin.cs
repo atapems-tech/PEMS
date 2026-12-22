@@ -22,7 +22,7 @@ public sealed record PcAdminStageLine(string Name, int Order, string Responsibil
 /// Was: SCRUM-658: what PartCatalogueAdminController showed and did, as operations over the Part Catalogue admin, lookup and settings services.
 /// Contract: The Part Catalogue administration (SCRUM-658) as operations: the overview (settings, sections and their commodity groups, workflow steps and approvers, group maps, responsibilities, findings) as read operations, the diagnosis of who would be resolved for a responsibility and the two lookups of the page as file-host answers, and every command of the old controller (settings, the reference imports, sections, group maps, steps, approvers, responsibilities, commodity responsibles). Every operation checks the PartCatalogue Admin action like the controller did (the services check it again). The service messages are shown as text of the page language.
 /// </summary>
-public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin, IPartCatalogueLookupService lookups, IPartCatalogueSettingsService settings, IRoleModuleActionService actions,
+public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin, IPartCatalogueSettingsService settings, IRoleModuleActionService actions,
     IStringLocalizer<SharedResource> localizer)
 {
     private const long MaxImportBytes = 15L * 1024 * 1024;
@@ -97,13 +97,6 @@ public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Preview")]
     public async Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null)
         => await admin.PreviewResolutionAsync(key, requesterEmployeeId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId));
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "CommodityGroups")]
-    public async Task<object?> CommodityGroupsAsync(List<string> userRoles, string? q = null)
-    {
-        await ActorAsync(userRoles, null, null);
-        return await lookups.SearchCommodityGroupsAsync(q);
-    }
 
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Employees")]
     public async Task<object?> EmployeesAsync(List<string> userRoles, string? q = null)

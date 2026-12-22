@@ -22,12 +22,8 @@ public sealed record PcReportSummaryRow(int Total, int Add, int Change, int Open
 public sealed record PcReportEquipmentLine(string EquipmentKey, string Tag, string Name, bool InRegister, int Requests, int RegisteredPartNumbers, int InProgress, int Critical);
 
 /// <summary>A file of the Part Catalogue (a workbook): served by the file host.</summary>
-/// <summary>SCRUM-947: one technical class the free format text points to (the resolved class, or one of the candidates).</summary>
-public sealed record PcClassSuggestionRow(int Id, string Code, string Text);
 /// <summary>SCRUM-947: one existing part that matches the part numbers of a request (the baseline duplicate check, read only).</summary>
 public sealed record PcDuplicateLine(string PartNumber, string MatchedOn, string Description, string Manufacturer, string ManufacturerPartNumber, string Source);
-/// <summary>SCRUM-947: one manufacturer whose name equals (Exact) or resembles (Similar) the typed new manufacturer name.</summary>
-public sealed record PcManufacturerMatchLine(string Name, string Match);
 public sealed record PcFileResult(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
 
 /// <summary>
@@ -35,7 +31,7 @@ public sealed record PcFileResult(bool Success, string? Error, byte[] Bytes, str
 /// Was: SCRUM-659, 660, 661: what the Part Catalogue lookup, dedup and report controllers answered, as operations; the services and the workbook builder are the same.
 /// Contract: The machine answers and the reports of the Part Catalogue (SCRUM-659, 660, 661) as operations served by the file host: the lookups and the duplicate checks that the request form scripts call (the same services, the same JSON; the old addresses redirect to /x/{key}), and the report with its workbook. Each is allowed to the users the old controller allowed (any Part Catalogue action for the lookups and checks; View, Review, Approve or Admin for the reports); a user without any gets a refusal.
 /// </summary>
-public sealed class PartCatalogueFunctions(IPartCatalogueLookupService lookups, IPartCatalogueDuplicateService duplicates, IPartCatalogueReportService reports, IRoleModuleActionService actions,
+public sealed class PartCatalogueFunctions(IPartCatalogueDuplicateService duplicates, IPartCatalogueReportService reports, IRoleModuleActionService actions,
     IStringLocalizer<SharedResource> localizer, PEMSDbContext context)
 {
     private static readonly string[] AnyAction = ["Create", "View", "Review", "Approve", "Admin"];
@@ -48,51 +44,6 @@ public sealed class PartCatalogueFunctions(IPartCatalogueLookupService lookups, 
         throw new UnauthorizedAccessException();
     }
 
-    // ---- lookups
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "TechnicalClasses")]
-    public async Task<object?> TechnicalClassesAsync(List<string> userRoles, string? q = null) { await RequireAsync(userRoles, AnyAction); return await lookups.SearchTechnicalClassesAsync(q); }
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "TechnicalClass")]
-    public async Task<object?> TechnicalClassAsync(List<string> userRoles, int id) { await RequireAsync(userRoles, AnyAction); return await lookups.GetTechnicalClassAsync(id); }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "ResolveTechnicalClass")]
-    public async Task<object?> ResolveTechnicalClassAsync(List<string> userRoles, string? text = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        return await lookups.ResolveTechnicalClassAsync(text != null && text.Length > PEMS.Application.PartCatalogue.TechnicalClassMatcher.MaxTextLength ? text[..PEMS.Application.PartCatalogue.TechnicalClassMatcher.MaxTextLength] : text);
-    }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Manufacturers")]
-    public async Task<object?> ManufacturersAsync(List<string> userRoles, string? q = null) { await RequireAsync(userRoles, AnyAction); return await lookups.SearchManufacturersAsync(q); }
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Suppliers")]
-    public async Task<object?> SuppliersAsync(List<string> userRoles, string? q = null) { await RequireAsync(userRoles, AnyAction); return await lookups.SearchSuppliersAsync(q); }
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Equipment")]
-    public async Task<object?> EquipmentAsync(List<string> userRoles, string? q = null) { await RequireAsync(userRoles, AnyAction); return await lookups.SearchEquipmentAsync(q); }
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Group1")]
-    public async Task<object?> Group1Async(List<string> userRoles, int? sectionId = null) { await RequireAsync(userRoles, AnyAction); return await lookups.GetCommodityGroup1Async(sectionId); }
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Group2")]
-    public async Task<object?> Group2Async(List<string> userRoles, int? group1Id = null) { await RequireAsync(userRoles, AnyAction); return await lookups.GetCommodityGroup2Async(group1Id); }
-
-    // SCRUM-947: the same answers as rows, for the form field suggest and check inputs (GridPage items)
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "ClassSuggestions")]
-    public async Task<List<PcClassSuggestionRow>> ClassSuggestionsAsync(List<string> userRoles, string? text = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        if (string.IsNullOrWhiteSpace(text)) return [];
-        var max = PEMS.Application.PartCatalogue.TechnicalClassMatcher.MaxTextLength;
-        var r = await lookups.ResolveTechnicalClassAsync(text.Length > max ? text[..max] : text);
-        var items = r.Resolved is not null ? new List<PcLookupItem> { r.Resolved } : r.Candidates;
-        return items.Select(c => new PcClassSuggestionRow(c.Id, c.Code, c.Text)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "ManufacturerMatches")]
-    public async Task<List<PcManufacturerMatchLine>> ManufacturerMatchesAsync(List<string> userRoles, string? name = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 2) return [];
-        var (exact, similar) = await lookups.CheckManufacturerNameAsync(name.Trim());
-        return exact.Select(x => new PcManufacturerMatchLine(x, "Exact")).Concat(similar.Select(x => new PcManufacturerMatchLine(x, "Similar"))).ToList();
-    }
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueDedup", "DuplicateLines")]
     public async Task<List<PcDuplicateLine>> DuplicateLinesAsync(List<string> userRoles, string? manufacturerPartNumber = null, string? supplierPartNumber = null, int? manufacturerId = null, string? newManufacturerName = null, int? excludeRequestId = null)
     {
@@ -100,14 +51,6 @@ public sealed class PartCatalogueFunctions(IPartCatalogueLookupService lookups, 
         if (string.IsNullOrWhiteSpace(manufacturerPartNumber) && string.IsNullOrWhiteSpace(supplierPartNumber)) return [];
         var r = await duplicates.FindDuplicateCandidatesAsync(new PcDuplicateProbe { ManufacturerPartNumber = manufacturerPartNumber, SupplierPartNumber = supplierPartNumber, ManufacturerId = manufacturerId, NewManufacturerName = newManufacturerName, ExcludeRequestId = excludeRequestId });
         return r.Candidates.Select(h => new PcDuplicateLine(h.PartNumber, h.MatchedOn, h.Description ?? "", h.ManufacturerName ?? "", h.ManufacturerPartNumber ?? "", h.Source)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "CheckManufacturer")]
-    public async Task<object?> CheckManufacturerAsync(List<string> userRoles, string? name = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        var (exact, similar) = await lookups.CheckManufacturerNameAsync(name ?? string.Empty);
-        return new { exact, similar };
     }
 
     // ---- duplicate checks

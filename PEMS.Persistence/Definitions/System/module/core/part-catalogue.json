@@ -175,7 +175,7 @@
                 "fill": {
                   "technicalClassId": "id"
                 },
-                "labelField": "text",
+                "labelField": "label",
                 "firstLine": true,
                 "ambiguous": {
                   "en": "Several technical classes fit this description. Pick one explicitly:",
@@ -718,30 +718,6 @@
       }
     },
     "sources": {
-      "pc-admin-commodity-groups": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue admin: commodity groups",
-          "fa": "مدیریت کاتالوگ قطعه: گروه‌های کالا"
-        },
-        "description": {
-          "en": "Part Catalogue admin: commodity groups",
-          "fa": "مدیریت کاتالوگ قطعه: گروه‌های کالا"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "CommodityGroups",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "pc-admin-employees": {
         "version": 1,
         "title": {
@@ -818,30 +794,6 @@
           }
         }
       },
-      "pc-check-manufacturer": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: CheckManufacturer",
-          "fa": "جستجوی کاتالوگ قطعه: CheckManufacturer"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: CheckManufacturer",
-          "fa": "جستجوی کاتالوگ قطعه: CheckManufacturer"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "CheckManufacturer",
-            "args": {
-              "userRoles": "context:roles",
-              "name": "param:name"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "pc-class-suggestions": {
         "version": 1,
         "title": {
@@ -854,14 +806,18 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-text-match",
           "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "ClassSuggestions",
-            "args": {
-              "userRoles": "context:roles",
-              "text": "param:text"
-            }
+            "recordType": "part-catalogue.technical-class",
+            "where": {
+              "is-active": true
+            },
+            "code": "code",
+            "name": "description",
+            "text": "text",
+            "codePattern": "IR\\d{3,}",
+            "label": "{code} - {name}",
+            "max": 10
           }
         }
       },
@@ -917,30 +873,6 @@
               "newManufacturerName": "param:newManufacturerName",
               "excludeRequestId": "param:excludeRequestId"
             }
-          }
-        }
-      },
-      "pc-equipment": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: Equipment",
-          "fa": "جستجوی کاتالوگ قطعه: Equipment"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: Equipment",
-          "fa": "جستجوی کاتالوگ قطعه: Equipment"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "Equipment",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
-            },
-            "disposition": "inline"
           }
         }
       },
@@ -1028,12 +960,47 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PcForm",
-            "action": "Group1",
-            "args": {
-              "sectionId": "param:sectionId"
+            "recordType": "part-catalogue.commodity-group",
+            "fields": [
+              "code",
+              "description"
+            ],
+            "labels": [
+              {
+                "name": "label",
+                "template": "{description}-{code}"
+              }
+            ],
+            "value": "id",
+            "label": "label",
+            "sort": [
+              "description"
+            ],
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "exists": {
+                    "model": "part-catalogue.section-group",
+                    "match": {
+                      "commodity-group": "id"
+                    },
+                    "where": {
+                      "section": "param:sectionId?"
+                    }
+                  }
+                },
+                {
+                  "notExists": {
+                    "model": "part-catalogue.section-group",
+                    "where": {
+                      "section": "param:sectionId?"
+                    }
+                  }
+                }
+              ]
             }
           }
         }
@@ -1050,12 +1017,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "PcForm",
-            "action": "Group1",
-            "value": "value",
-            "label": "label"
+            "recordType": "part-catalogue.commodity-group",
+            "value": "id",
+            "label": "{description}-{code}",
+            "order": "description",
+            "where": {
+              "is-active": true
+            }
           }
         }
       },
@@ -1071,12 +1041,47 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PcForm",
-            "action": "Group2",
-            "args": {
-              "group1Id": "param:group1Id"
+            "recordType": "part-catalogue.commodity-group",
+            "fields": [
+              "code",
+              "description"
+            ],
+            "labels": [
+              {
+                "name": "label",
+                "template": "{description}-{code}"
+              }
+            ],
+            "value": "id",
+            "label": "label",
+            "sort": [
+              "description"
+            ],
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "exists": {
+                    "model": "part-catalogue.group-child",
+                    "match": {
+                      "child-group": "id"
+                    },
+                    "where": {
+                      "parent-group": "param:group1Id?"
+                    }
+                  }
+                },
+                {
+                  "notExists": {
+                    "model": "part-catalogue.group-child",
+                    "where": {
+                      "parent-group": "param:group1Id?"
+                    }
+                  }
+                }
+              ]
             }
           }
         }
@@ -1093,12 +1098,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "PcForm",
-            "action": "Group2",
-            "value": "value",
-            "label": "label"
+            "recordType": "part-catalogue.commodity-group",
+            "value": "id",
+            "label": "{description}-{code}",
+            "order": "description",
+            "where": {
+              "is-active": true
+            }
           }
         }
       },
@@ -1303,54 +1311,6 @@
           }
         }
       },
-      "pc-group1": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: Group1",
-          "fa": "جستجوی کاتالوگ قطعه: Group1"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: Group1",
-          "fa": "جستجوی کاتالوگ قطعه: Group1"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "Group1",
-            "args": {
-              "userRoles": "context:roles",
-              "sectionId": "param:sectionId"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-group2": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: Group2",
-          "fa": "جستجوی کاتالوگ قطعه: Group2"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: Group2",
-          "fa": "جستجوی کاتالوگ قطعه: Group2"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "Group2",
-            "args": {
-              "userRoles": "context:roles",
-              "group1Id": "param:group1Id"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "pc-manufacturer-matches": {
         "version": 1,
         "title": {
@@ -1363,38 +1323,18 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-similar",
           "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "ManufacturerMatches",
-            "args": {
-              "userRoles": "context:roles",
-              "name": "param:name"
-            }
-          }
-        }
-      },
-      "pc-manufacturers": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: Manufacturers",
-          "fa": "جستجوی کاتالوگ قطعه: Manufacturers"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: Manufacturers",
-          "fa": "جستجوی کاتالوگ قطعه: Manufacturers"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "Manufacturers",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
+            "recordType": "part-catalogue.manufacturer",
+            "where": {
+              "is-active": true,
+              "is-wrong": false
             },
-            "disposition": "inline"
+            "field": "name",
+            "normalized": "normalized-name",
+            "text": "name",
+            "min": 2,
+            "max": 10
           }
         }
       },
@@ -1974,102 +1914,6 @@
               "id": "param:id"
             },
             "disposition": "attachment"
-          }
-        }
-      },
-      "pc-resolve-technical-class": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: ResolveTechnicalClass",
-          "fa": "جستجوی کاتالوگ قطعه: ResolveTechnicalClass"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: ResolveTechnicalClass",
-          "fa": "جستجوی کاتالوگ قطعه: ResolveTechnicalClass"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "ResolveTechnicalClass",
-            "args": {
-              "userRoles": "context:roles",
-              "text": "param:text"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-suppliers": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: Suppliers",
-          "fa": "جستجوی کاتالوگ قطعه: Suppliers"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: Suppliers",
-          "fa": "جستجوی کاتالوگ قطعه: Suppliers"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "Suppliers",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-technical-class": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: TechnicalClass",
-          "fa": "جستجوی کاتالوگ قطعه: TechnicalClass"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: TechnicalClass",
-          "fa": "جستجوی کاتالوگ قطعه: TechnicalClass"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "TechnicalClass",
-            "args": {
-              "userRoles": "context:roles",
-              "id": "param:id"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-technical-classes": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue lookup: TechnicalClasses",
-          "fa": "جستجوی کاتالوگ قطعه: TechnicalClasses"
-        },
-        "description": {
-          "en": "Part Catalogue lookup: TechnicalClasses",
-          "fa": "جستجوی کاتالوگ قطعه: TechnicalClasses"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueLookup",
-            "action": "TechnicalClasses",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
-            },
-            "disposition": "inline"
           }
         }
       }

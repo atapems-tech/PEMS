@@ -10,14 +10,13 @@ namespace PEMS.Web.Functions.PartCatalogue;
 
 public sealed record PcFormAnswer(bool Success, string? Error, int NewId);
 public sealed record PcFormRow(int Id, string RowVersion, string RequestType, string Status, string? RequestNumber, string? Requester, string Attributes, string? Urgent, string? SectionId, string? IsNewEquipment, string? IsRd, string? ExistingPartNumber, string? ChangesMatchInventory, string? TechnicalClassId, string? AssetType, string? CommodityGroup1Id, string? CommodityGroup2Id, string? ProductFamilyId, string? UnitOfMeasureId, string? ManufacturerId, string? IsNewManufacturer, string? NewManufacturerName, string? ManufacturerPartNumber, string? SupplierId, string? SupplierPartNumber, string? PartPrice, string? CurrencyId, string? TypeDesignationId, string? SparePartSerialNo, string? EquipmentSerialNo, string? ManufacturerDrawingNo, string? DocumentNo, string? PlanningMethodId, string? MinimumStock, string? MaxConsumptionRate, string? FirstPurchaseQuantity, string? PrimaryIssuedRequired, string? IssuedQty, string? StockGradeId, string? WantedReceiptDate, string? StorageVolume);
-public sealed record PcFormChoice(string Value, string Label);
 
 /// <summary>
 /// SCRUM-1336 (W4-S): in the named-function home of the module part-catalogue: the operations of the area PcForm, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-826: the part catalogue request form as operations (see the Contract below): the actor is the employee and roles of the user, every rule is the service's, messages are the old ones.
 /// Contract: SCRUM-826: the part catalogue request form (PartCatalogueRequestController Edit and its side commands) as operations over IPartCatalogueService with the same actor, rules and messages; numbers are text on the form and parsed here.
 /// </summary>
-public sealed class PcFormFunctions(IPartCatalogueService service, IPartCatalogueLookupService lookups, IRoleModuleActionService actions, ICurrentUserContext user, IStringLocalizer<SharedResource> l)
+public sealed class PcFormFunctions(IPartCatalogueService service, IRoleModuleActionService actions, ICurrentUserContext user, IStringLocalizer<SharedResource> l)
 {
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
     private static decimal? Dec(string? s) => decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : null;
@@ -87,10 +86,4 @@ public sealed class PcFormFunctions(IPartCatalogueService service, IPartCatalogu
         await using var stream = new MemoryStream(file.Bytes);
         return Answer(await service.UploadAttachmentAsync(id, file.FileName, file.ContentType, kind ?? "Document", stream, file.Bytes.Length, a), id);
     }
-
-    private static List<PcFormChoice> Pick(IEnumerable<PcLookupItem> items) => items.Select(x => new PcFormChoice(x.Id.ToString(), x.Text)).ToList();
-    [PEMS.Application.Common.PemsOperation("PcForm", "Group1")]
-    public async Task<List<PcFormChoice>> Group1Async(string? sectionId = null) => Pick(await lookups.GetCommodityGroup1Async(Int(sectionId)));
-    [PEMS.Application.Common.PemsOperation("PcForm", "Group2")]
-    public async Task<List<PcFormChoice>> Group2Async(string? group1Id = null) => Pick(await lookups.GetCommodityGroup2Async(Int(group1Id)));
 }
