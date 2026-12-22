@@ -20,6 +20,10 @@
     "storage": {
       "adopt": {
         "entity": "TransmittalRecipient",
+        "table": {
+          "name": "TransmittalRecipients",
+          "key": "TransmittalRecipientId"
+        },
         "write": true,
         "columns": {
           "transmittal": "TransmittalId",
@@ -95,8 +99,7 @@
         "title": {
           "fa": "تایید دریافت",
           "en": "Acknowledged"
-        },
-        "formula": "values['acknowledged-at']"
+        }
       },
       {
         "slug": "acknowledged-by",
@@ -107,8 +110,7 @@
         },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "formula": "values['acknowledged-by']"
+        "labelWith": "model"
       },
       {
         "slug": "acknowledgement-note",
@@ -117,8 +119,7 @@
           "fa": "یادداشت تایید",
           "en": "Acknowledgement note"
         },
-        "multiline": true,
-        "formula": "values['acknowledgement-note']"
+        "multiline": true
       }
     ],
     "access": {
@@ -148,9 +149,7 @@
         "acknowledge": {
           "permission": "Transmittal.Edit",
           "where": {
-            "acknowledged-at": {
-              "null": true
-            },
+            "acknowledged-at": null,
             "transmittal.state": {
               "in": [
                 "sent",
@@ -245,9 +244,7 @@
                       "where": {
                         "transmittal": "param:id",
                         "is-active": true,
-                        "acknowledged-at": {
-                          "null": true
-                        }
+                        "acknowledged-at": null
                       }
                     }
                   ]

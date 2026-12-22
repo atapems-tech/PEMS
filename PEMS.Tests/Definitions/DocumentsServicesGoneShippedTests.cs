@@ -57,10 +57,10 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_screens_keep_no_source_or_action_of_the_deleted_operations_and_the_models_own_them()
     {
-        foreach (var key in new[] { "mdb-list", "mdb-head", "mdb-documents", "mdb-document-options-opts" })
-            Assert.NotNull(ShippedDefinitions.Payload("model", "documents.mdb")["sources"]![key]);
-        foreach (var key in new[] { "transmittal-list", "transmittal-head", "transmittal-documents-opts" })
-            Assert.NotNull(ShippedDefinitions.Payload("model", "documents.transmittal")["sources"]![key]);
+        foreach (var key in new[] { "mdb-list", "mdb-head", "mdb-documents", "mdb-document-options-opts", "transmittal-list", "transmittal-head", "transmittal-documents-opts", "document-transmittals" })
+            Assert.True(ShippedDefinitions.Exists("data-source", key), key);
+        foreach (var key in new[] { "mdb-create", "mdb-add-document", "transmittal-mark-sent", "transmittal-cancel", "transmittal-reissue", "transmittal-acknowledge" })
+            Assert.True(ShippedDefinitions.Exists("action", key), key);
         foreach (var screen in new[] { "core.mdb", "core.transmittals", "core.transmittal-details" })
         {
             var text = ShippedDefinitions.Load("screen", screen).ToJsonString();

@@ -21,6 +21,10 @@
     "storage": {
       "adopt": {
         "entity": "Transmittal",
+        "table": {
+          "name": "Transmittals",
+          "key": "TransmittalId"
+        },
         "write": true,
         "columns": {
           "transmittal-no": "TransmittalNo",
@@ -225,8 +229,7 @@
           "fa": "صدور مجدد از",
           "en": "Reissued from"
         },
-        "target": "documents.transmittal",
-        "targetLabel": "transmittal-no"
+        "target": "documents.transmittal"
       }
     ],
     "rules": {
@@ -301,9 +304,7 @@
               ]
             },
             "response-required": true,
-            "response-received-date": {
-              "null": true
-            }
+            "response-received-date": null
           },
           "message": {
             "fa": "شما مجاز به انجام این کار نیستید.",

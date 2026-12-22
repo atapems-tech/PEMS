@@ -199,7 +199,12 @@
               },
               {
                 "model": "documents.transmittal-recipient",
-                "parent": "transmittal"
+                "parent": "transmittal",
+                "skip": [
+                  "acknowledged-at",
+                  "acknowledged-by",
+                  "acknowledgement-note"
+                ]
               }
             ]
           }

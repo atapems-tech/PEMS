@@ -20,6 +20,10 @@
     "storage": {
       "adopt": {
         "entity": "TransmittalItem",
+        "table": {
+          "name": "TransmittalItems",
+          "key": "TransmittalItemId"
+        },
         "write": true,
         "columns": {
           "transmittal": "TransmittalId",

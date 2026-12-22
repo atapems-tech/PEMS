@@ -358,7 +358,9 @@ public static class SlugWorkflowShape
         if (node is not JsonArray children || children.Count is 0 or > 5) { errors.Add(new(e + "/children", "wrong-type", "Def_Err_Type", "children is a list of 1 to 5 { model, parent }.")); return; }
         for (var c = 0; c < children.Count; c++)
             if (children[c] is not JsonObject child || !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(child["model"]), out _, out _, out _) || !Slug.IsValid(KindChecks.Str(child["parent"])))
-                errors.Add(new($"{e}/children/{c}", "wrong-type", "Def_Err_Type", "A child is { model, parent }: the model as module.model and its lookup to this model."));
+                errors.Add(new($"{e}/children/{c}", "wrong-type", "Def_Err_Type", "A child is { model, parent, skip? }: the model as module.model, its lookup to this model and the fields a copy leaves empty."));
+            else if (child["skip"] is { } skip && !(skip is JsonArray skipList && skipList.All(n => Slug.IsValid(KindChecks.Str(n)))))
+                errors.Add(new($"{e}/children/{c}/skip", "wrong-type", "Def_Err_Type", "skip is a list of field slugs of the child model."));
     }
 
     /// <summary>
@@ -400,6 +402,9 @@ public static class SlugWorkflowShape
                     if (children[c] is JsonObject child && KindChecks.Str(child["model"]) is { } key
                         && (!models.TryGetValue(key, out var childModel) || childModel.Field(KindChecks.Str(child["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != model.Key))
                         errors.Add(new($"{at}/children/{c}", "unknown-field", "Def_Err_UnknownField", $"{key} is a model with a lookup to this model named parent."));
+                    else if (children[c] is JsonObject skipped && KindChecks.Str(skipped["model"]) is { } skippedKey && models.TryGetValue(skippedKey, out var skippedModel))
+                        foreach (var name in skipped["skip"] as JsonArray ?? [])
+                            if (skippedModel.Field(KindChecks.Str(name) ?? "") is null) errors.Add(new($"{at}/children/{c}/skip", "unknown-field", "Def_Err_UnknownField", $"'{KindChecks.Str(name)}' is not a field of {skippedKey}."));
             }
         }
         return errors;

@@ -10,8 +10,6 @@ public sealed record ReviewStageRow(string Stage, bool Current);
 public sealed record ReviewClassificationRow(int Id, string Confidence, string Status, string? Discipline, string? Vendor, string? Mr, string? Revision, string? Purpose, string? Type, bool CanReview, string HasVendor, string HasMr, string HasRevision, string HasPurpose);
 public sealed record ReviewTagRow(int Id, string Tag, string Source, string Status, string Confidence, bool CanReview);
 public sealed record ReviewCommentRow(int Id, string Comment, string? RaisedBy, DateTime Raised, string Status, string? Response, bool CanRespond);
-    bool CanIndex, bool CanFinal, bool CanHardCopy, bool CanSoftCopy);
-    bool ResponseRequired, DateTime? ResponseDue, bool ResponseOverdue, DateTime? ResponseReceived, string? ResponseNote, bool CanSend, bool CanCancel, bool CanRecordResponse, bool CanReissue, bool Locked, int? SupersedesId, int? SupersededById);
 public sealed record TransmittalCreateAnswer(bool Success, string? Error, int NewId);
 public sealed record DccCountsRow(int Id, int PendingIssue, int UnlinkedIncoming);
 public sealed record DccLetterRow(int Id, string Number, string? Sender, string? Subject, DateTime Date, string Link);

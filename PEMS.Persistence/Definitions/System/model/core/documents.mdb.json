@@ -21,6 +21,10 @@
     "storage": {
       "adopt": {
         "entity": "ManufacturerDataBook",
+        "table": {
+          "name": "ManufacturerDataBooks",
+          "key": "MDBId"
+        },
         "write": true,
         "columns": {
           "equipment-id": "EquipmentId",

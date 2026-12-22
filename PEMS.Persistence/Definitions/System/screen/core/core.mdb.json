@@ -409,7 +409,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-a",
-                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=A",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
                       "idField": "id",
                       "columns": [
                         {
@@ -476,7 +476,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=A",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a",
                           "text": {
                             "en": "Add a document to part A",
                             "fa": "افزودن مدرک به بخش A"
@@ -507,7 +507,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-b",
-                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=B",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b",
                       "idField": "id",
                       "columns": [
                         {
@@ -574,7 +574,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=B",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b",
                           "text": {
                             "en": "Add a document to part B",
                             "fa": "افزودن مدرک به بخش B"
@@ -605,7 +605,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-c",
-                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=C",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c",
                       "idField": "id",
                       "columns": [
                         {
@@ -672,7 +672,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=C",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c",
                           "text": {
                             "en": "Add a document to part C",
                             "fa": "افزودن مدرک به بخش C"
