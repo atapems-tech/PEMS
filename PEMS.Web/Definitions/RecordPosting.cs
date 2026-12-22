@@ -242,8 +242,7 @@ public static class RecordPosting
     public static TranslatableText Ambiguous(RecordType type, IEnumerable<int> ids)
     {
         var list = string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)));
-        return Msg($"Several rows of {type.Key} hold this key (ids {list}); the posting was stopped and nothing was changed. Reconcile the rows first.",
-            $"چند ردیف از {type.Key} همین کلید را دارند (شناسه‌ها: {list})؛ ثبت متوقف شد و هیچ چیزی تغییر نکرد. ابتدا ردیف‌ها را یکی کنید.");
+        return Msg($"Several rows of {type.Key} hold this key (ids {list}); the posting was stopped and nothing was changed. Reconcile the rows first.", $"چند ردیف از {type.Key} همین کلید را دارند (شناسه‌ها: {list})؛ ثبت متوقف شد و هیچ چیزی تغییر نکرد. ابتدا ردیف‌ها را یکی کنید.");
     }
 
     // ---- the run
