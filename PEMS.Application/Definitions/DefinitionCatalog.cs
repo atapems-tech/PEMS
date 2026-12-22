@@ -22,7 +22,7 @@ public static class DefinitionCatalog
 {
     public const string Resource = "PEMS.Definitions.definition-catalog.json";
 
-    private static readonly Lazy<JsonObject> Document = new(Load);
+    private static readonly Lazy<JsonObject> Loaded = new(Load);
     private static readonly ConcurrentDictionary<string, JsonNode?> HeadSchemas = new(StringComparer.Ordinal);
 
     private static JsonObject Load()
@@ -33,14 +33,14 @@ public static class DefinitionCatalog
     }
 
     /// <summary>The whole catalog: the root every <c>$ref</c> of a schema is resolved in.</summary>
-    public static JsonNode Root => Document.Value;
+    public static JsonNode Root => Loaded.Value;
 
     /// <summary>The section names of each container kind, in the catalog's order (the engines' section table).</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Sections { get; } = ReadSections();
 
     private static IReadOnlyDictionary<string, IReadOnlyList<string>> ReadSections()
     {
-        var kinds = Document.Value["kinds"] as JsonObject ?? throw new InvalidOperationException("The definition catalog has no kinds.");
+        var kinds = Loaded.Value["kinds"] as JsonObject ?? throw new InvalidOperationException("The definition catalog has no kinds.");
         return kinds.ToDictionary(k => k.Key,
             k => (IReadOnlyList<string>)((k.Value as JsonObject)?["properties"] as JsonObject ?? throw new InvalidOperationException($"The kind '{k.Key}' of the definition catalog has no sections."))
                 .Select(p => p.Key).ToList(),
@@ -49,10 +49,10 @@ public static class DefinitionCatalog
 
     /// <summary>The property names that tell two parts of the same place apart (handler, provider, component, kind, type): examples are narrowed to the ones that agree with the edited part.</summary>
     public static IReadOnlyList<string> Discriminators { get; } =
-        (Document.Value["discriminators"] as JsonArray)?.Select(d => d?.ToString()).Where(d => !string.IsNullOrEmpty(d)).Select(d => d!).ToList() ?? [];
+        (Loaded.Value["discriminators"] as JsonArray)?.Select(d => d?.ToString()).Where(d => !string.IsNullOrEmpty(d)).Select(d => d!).ToList() ?? [];
 
     /// <summary>The schema of a container kind as it is stored (its sections); null for another kind.</summary>
-    public static JsonNode? Schema(string kind) => (Document.Value["kinds"] as JsonObject)?[kind];
+    public static JsonNode? Schema(string kind) => (Loaded.Value["kinds"] as JsonObject)?[kind];
 
     /// <summary>The sections of a container kind with their descriptions; empty for another kind.</summary>
     public static IReadOnlyList<CatalogSection> SectionsOf(string kind)
@@ -65,7 +65,7 @@ public static class DefinitionCatalog
     /// </summary>
     public static JsonNode? HeadSchema(string oldKind) => HeadSchemas.GetOrAdd(oldKind, static kind =>
     {
-        if ((Document.Value["heads"] as JsonObject)?[kind]?.ToString() is not { Length: > 0 } container || Schema(container)?["properties"] is not JsonObject sections) return null;
+        if ((Loaded.Value["heads"] as JsonObject)?[kind]?.ToString() is not { Length: > 0 } container || Schema(container)?["properties"] is not JsonObject sections) return null;
         if (!DefinitionSections.Heads.TryGetValue(kind, out var rows)) return null;
         if (rows is null) return sections[container]?.DeepClone();   // a screen: every property of its head section is the old screen's
         var properties = new JsonObject();
