@@ -20,6 +20,3 @@ public sealed class InventorySummary(PEMSDbContext context)
 
 /// <summary>The totals of the inventory dashboard (one row).</summary>
 public sealed record InventorySummaryRow(int Materials, int StockItems, int Critical, int OutOfStock, int Warehouses, int Reservations, int PendingRequisitions);
-
-/// <summary>One inventory transaction line (the material item transactions; the ledger page is an entity grid since SCRUM-1058).</summary>
-public sealed record InventoryTransactionRow(int InventoryTransactionId, DateTime Date, string Material, string Type, string Warehouse, decimal Quantity, string Reference, string By, string Reason);

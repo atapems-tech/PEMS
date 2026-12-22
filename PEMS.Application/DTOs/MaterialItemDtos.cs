@@ -44,8 +44,6 @@ public class MaterialItemDetailDto
     public bool IsStockItem { get; set; }
     public bool IsCritical { get; set; }
     public bool IsActive { get; set; }
-    public List<MaterialStockRowDto> Stocks { get; set; } = new();
-    public List<InventoryTransactionRowDto> RecentTransactions { get; set; } = new();
 
     // طبق سند Metadata Extraction بخش ۱۰ (UI Requirements): ردیابی تا Import Batch مبدأ -
     // یک متریال ممکن است از چند Batch/فایل مختلف (وارداتِ مکرر) تغذیه شده باشد

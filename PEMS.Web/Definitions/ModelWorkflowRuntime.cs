@@ -132,6 +132,9 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     /// <summary>SCRUM-1250 (wave 2d): create-record, the labels of rows this record's lookups point to (<c>lookups: [ { name, field, label } ]</c>), readable in <c>values</c> as <c>record.name</c>; null for none.</summary>
     public JsonArray? Lookups { get; init; }
 
+    /// <summary>SCRUM-1250 (ERP round 1): post, the quantity posting of <see cref="RecordPosting"/> as written; null for every other effect.</summary>
+    public JsonObject? Post { get; init; }
+
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the copy's lookup back to this record (a lookup of the model to itself); null for none.</summary>
     public string? Link { get; init; }
 
@@ -240,7 +243,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                     Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
                     Raw = RecordAllocations.IsKind(KindChecks.Str(e["kind"])) ? e : null,   // SCRUM-1250 (ERP round 1)
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
-                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray,
+                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray, Post = e[RecordPosting.Kind] as JsonObject,
                     Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
                         .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "", Names(c["skip"]))).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
@@ -815,6 +818,8 @@ public static class ModelFlows
                 return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation));
             case "clone-record":
                 return await CloneRecordAsync(services, db, type, id, row, effect, invocation, ct);
+            case RecordPosting.Kind:   // SCRUM-1250 (ERP round 1): in the step's transaction, a refusal undoes the step
+                return effect.Post is { } post ? await RecordPosting.RunAsync(services, db, post, id, row, invocation, ct) : NotSetUp();
             case "resolve-notifications":
                 await RecordNotify.ResolveAsync(services, id, effect.Types);
                 return null;
