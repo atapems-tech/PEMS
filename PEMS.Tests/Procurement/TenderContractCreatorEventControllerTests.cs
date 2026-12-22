@@ -68,6 +68,7 @@ public class TenderContractCreatorEventControllerTests
     private static void ActAs(Arrange a, Actor actor)
     {
         a.User.UserId = actor.UserId;
+        a.User.UserName = actor.UserName;   // SCRUM-1250: the tender is stamped "system" now, so the approver is a named user for the separation check
         a.User.Roles = new[] { actor.Role };
         a.Ctx.CurrentUserName = actor.UserName;       // در برنامه‌ی واقعی Middleware این مقدار را برای هر درخواست تنظیم می‌کند
     }

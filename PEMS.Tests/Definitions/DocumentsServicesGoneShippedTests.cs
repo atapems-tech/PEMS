@@ -77,6 +77,6 @@ public sealed class DocumentsServicesGoneShippedTests
         var modules = matrix.Select(r => r!["module"]!.GetValue<string>()).Distinct().ToHashSet();
 
         Assert.Equal(new[] { "DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal" }, modules.OrderBy(m => m).ToArray());
-        Assert.Equal(22, matrix.Count);
+        Assert.Equal(21, matrix.Count);   // 5 + 5 + 5 + 1 + 3 + 2 rows: one per role the C# seeds named
     }
 }
