@@ -84,7 +84,9 @@ public static class EntityCreateManyInputs
             var pi = child.ClrType.GetProperty(prop);
             if (!child.Writable.Contains(prop) || pi is null || !EntityJson.Supported(pi.PropertyType))
                 yield return new($"{at}/map/{prop}", "not-writable", "Def_Err_NotWritable", $"'{prop}' is not a writable property of {child.Name}.");
-            var fits = spec is JsonObject { Count: 1 } s && s.First() is var (kind, node) && kind switch
+            var kind = spec is JsonObject { Count: 1 } one ? one.First().Key : null;
+            var node = kind is null ? null : ((JsonObject)spec!)[kind];
+            var fits = kind switch
             {
                 "from" => EntityJson.Str(node) == "line",
                 "value" => node is null or JsonValue,
