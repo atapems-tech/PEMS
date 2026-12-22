@@ -1,0 +1,382 @@
+{
+  "kind": "model",
+  "key": "organization.employee-qualification",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صلاحیت کارمند",
+    "en": "Employee qualification"
+  },
+  "description": {
+    "fa": "صلاحیت یک کارمند با صادرکننده، تاریخ صدور و انقضا.",
+    "en": "A qualification of an employee with its issuer, issue date and expiry."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "employee-qualification"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EmployeeQualification",
+        "table": {
+          "name": "EmployeeQualifications",
+          "key": "EmployeeQualificationId"
+        },
+        "columns": {
+          "employee": "EmployeeId",
+          "qualification": "QualificationId",
+          "issuer": "Issuer",
+          "issue-date": "IssueDate",
+          "expiry-date": "ExpiryDate",
+          "evidence-document-path": "EvidenceDocumentPath"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "qualification",
+        "type": "lookup",
+        "title": {
+          "fa": "صلاحیت",
+          "en": "Qualification"
+        },
+        "target": "entity:Qualification",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "issuer",
+        "type": "text",
+        "title": {
+          "fa": "صادرکننده",
+          "en": "Issuer"
+        }
+      },
+      {
+        "slug": "issue-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ صدور",
+          "en": "Issue date"
+        },
+        "required": true
+      },
+      {
+        "slug": "expiry-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ انقضا",
+          "en": "Expiry date"
+        }
+      },
+      {
+        "slug": "evidence-document-path",
+        "type": "text",
+        "title": {
+          "fa": "سند مدرک",
+          "en": "Evidence document"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          }
+        ]
+      }
+    },
+    "forms": {
+      "employee-qualification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "description": {
+          "en": "Add a qualification to an employee",
+          "fa": "افزودن صلاحیت به کارمند"
+        },
+        "payload": {
+          "id": "employee-qualification-add",
+          "openIn": "dialog",
+          "title": {
+            "en": "Qualification",
+            "fa": "صلاحیت"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "employee-qualification-add",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "qualificationId",
+              "label": {
+                "en": "Qualification",
+                "fa": "صلاحیت"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-qualification-choices",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Qualification is required.",
+                  "fa": "صلاحیت الزامی است."
+                }
+              }
+            },
+            {
+              "name": "issuer",
+              "label": {
+                "en": "Issuer",
+                "fa": "صادرکننده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "issueDate",
+              "label": {
+                "en": "Issue date",
+                "fa": "تاریخ صدور"
+              },
+              "kind": "date",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Issue date is required.",
+                  "fa": "تاریخ صدور الزامی است."
+                }
+              }
+            },
+            {
+              "name": "expiryDate",
+              "label": {
+                "en": "Expiry date",
+                "fa": "تاریخ انقضا"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "employee-qualifications": {
+        "version": 1,
+        "title": {
+          "en": "Employee qualifications",
+          "fa": "صلاحیت‌های کارمند"
+        },
+        "description": {
+          "en": "Employee qualifications",
+          "fa": "صلاحیت‌های کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "organization.employee-qualification",
+            "fields": [
+              "qualification",
+              "issuer",
+              "issue-date",
+              "expiry-date"
+            ],
+            "where": {
+              "employee": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-issue-date"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "qualificationName",
+                "field": "qualification",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "issueDate",
+                "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)"
+              },
+              {
+                "name": "expiryDate",
+                "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)"
+              },
+              {
+                "name": "expiry",
+                "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))"
+              }
+            ],
+            "as": {
+              "qualification": "qualificationName"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "employee-qualification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "description": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "qualification",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.employee-qualification",
+                  "map": {
+                    "employeeId": "employee",
+                    "qualificationId": "qualification",
+                    "issuer": "issuer",
+                    "issueDate": "issue-date",
+                    "expiryDate": "expiry-date"
+                  },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": {
+                        "fa": "اجازه‌ی انجام این کار را ندارید.",
+                        "en": "You may not do this."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "qualificationId": "field:qualificationId",
+                  "issuer": "field:issuer",
+                  "issueDate": "field:issueDate",
+                  "expiryDate": "field:expiryDate"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "صلاحیت ثبت شد.",
+            "en": "Qualification added."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-qualification-remove": {
+        "version": 1,
+        "title": {
+          "en": "Remove a qualification",
+          "fa": "حذف صلاحیت"
+        },
+        "description": {
+          "en": "Remove a qualification",
+          "fa": "حذف صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "row",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee-qualification",
+                  "map": {
+                    "isActive": "is-active"
+                  },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": {
+                        "fa": "اجازه‌ی انجام این کار را ندارید.",
+                        "en": "You may not do this."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "isActive": "literal:false"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "صلاحیت حذف شد.",
+            "en": "Qualification removed."
+          }
+        }
+      }
+    }
+  }
+}

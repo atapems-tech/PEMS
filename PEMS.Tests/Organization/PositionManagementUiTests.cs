@@ -105,7 +105,7 @@ public class PositionManagementUiTests
         services.AddSingleton(db); services.AddLogging();
         services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>();
         var sp = services.BuildServiceProvider();
-        return new PEMS.Web.Functions.Organization.EmployeeFunctions(db, sp.GetRequiredService<UserManager<ApplicationUser>>(), null!, null!, new UserRoleAssignmentSynchronizer(db), Svc(db));
+        return new PEMS.Web.Functions.Organization.EmployeeFunctions(db, sp.GetRequiredService<UserManager<ApplicationUser>>(), new UserRoleAssignmentSynchronizer(db), Svc(db));
     }
 
     [Fact]
