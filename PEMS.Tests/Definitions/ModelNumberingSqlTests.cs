@@ -81,4 +81,43 @@ public sealed class ModelNumberingSqlTests
         Assert.Equal(new[] { "NT-001" }, await h.ColumnAsync("note", "note-no"));
         Assert.Equal(new[] { created.Returned!["id"] }, await h.ColumnAsync("note", "request"));
     }
+
+    private const string Letter = """
+        { "titleField": "letter-no",
+          "fields": [
+            { "slug": "letter-no", "type": "text", "maxLength": 30, "unique": true, "numbering": "ENG-{yyyy}-{counter:Letter:ENG-{yyyy}:5}", "title": { "fa": "شماره", "en": "No." } },
+            { "slug": "subject", "type": "text", "maxLength": 200, "title": { "fa": "موضوع", "en": "Subject" } } ] }
+        """;
+
+    private static readonly JsonObject LetterMap = new() { ["letter-no"] = "letter-no", ["subject"] = "subject" };
+
+    private static Dictionary<string, string?> LetterValues(string? number, string subject) => new(StringComparer.Ordinal) { ["letter-no"] = number, ["subject"] = subject };
+
+    // SCRUM-1250 (wave 2 letters): a number typed above the counter is never given twice; the counter is lifted to the highest number the field holds
+    [Fact]
+    public async Task A_counter_pattern_skips_a_number_typed_above_the_counter()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("letter", Letter));
+        var year = DateTime.Now.Year;
+        string No(int n) => $"ENG-{year}-{n:D5}";
+        for (var i = 0; i < 5; i++) Assert.True((await h.CreateAsync("letter", LetterMap, LetterValues(null, "Auto"))).Ok);
+        Assert.True((await h.CreateAsync("letter", LetterMap, LetterValues(No(6), "Typed"))).Ok);   // above the counter (at 5)
+        var next = await h.CreateAsync("letter", LetterMap, LetterValues(null, "Auto"));
+        Assert.True(next.Ok);
+        Assert.Equal(No(7), next.Returned!["letter-no"]);
+        Assert.True((await h.CreateAsync("letter", LetterMap, LetterValues(No(8), "Typed"))).Ok);
+        var after = await h.CreateAsync("letter", LetterMap, LetterValues(null, "Auto"));
+        Assert.Equal(No(9), after.Returned!["letter-no"]);
+        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }.Select(No), await h.ColumnAsync("letter", "letter-no"));
+    }
+
+    [Fact]
+    public async Task Two_counter_numbers_in_a_row_are_consecutive()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("letter", Letter));
+        var first = await h.CreateAsync("letter", LetterMap, LetterValues(null, "One"));
+        var second = await h.CreateAsync("letter", LetterMap, LetterValues(null, "Two"));
+        Assert.Equal($"ENG-{DateTime.Now.Year}-00001", first.Returned!["letter-no"]);
+        Assert.Equal($"ENG-{DateTime.Now.Year}-00002", second.Returned!["letter-no"]);
+    }
 }

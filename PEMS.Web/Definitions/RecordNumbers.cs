@@ -68,9 +68,9 @@ public static class RecordNumbers
     /// the definition lists them; a code no matcher finds and a counter that cannot be read refuse too. Counters are asked last, so a refused number uses none.
     /// </summary>
     internal static async Task<(string? Number, TranslatableText? Refusal)> ComposeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, string pattern,
-        JsonObject? require, CancellationToken ct, string? userName = null)
+        JsonObject? require, CancellationToken ct, string? userName = null, string? field = null, int? self = null)
     {
-        try { return await ComposedAsync(services, db, type, row, pattern, require, ct, userName); }
+        try { return await ComposedAsync(services, db, type, row, pattern, require, ct, userName, field, self); }
         catch (PEMS.Application.Grids.GridQueryException) { return (null, NotSetUp); }   // a property the catalog does not let a lookup read
     }
 
@@ -91,7 +91,7 @@ public static class RecordNumbers
     }
 
     private static async Task<(string? Number, TranslatableText? Refusal)> ComposedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, string pattern,
-        JsonObject? require, CancellationToken ct, string? userName)
+        JsonObject? require, CancellationToken ct, string? userName, string? field, int? self)
     {
         if (NumberTokens.Parse(pattern, out _) is not { } parts) return (null, NotSetUp);
         var values = await ValuesAsync(services, db, type, row, parts, ct);
@@ -118,14 +118,57 @@ public static class RecordNumbers
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
         foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode != "int"))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
-        foreach (var part in parts.Where(p => p.Kind == "counter"))
+        var counterParts = parts.Where(p => p.Kind == "counter").ToList();
+        var scopes = new Dictionary<NumberPart, string>();
+        foreach (var part in counterParts)
         {
             var scope = NumberTokens.Compose(part.Scope!, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
-            if (scope.Length == 0 || services.GetService<INumberingService>() is not { } counters) return (null, NotSetUp);
-            try { resolved[part] = NumberTokens.Counter(part, await counters.GetNextValueAsync(part.Text, scope)); }
-            catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return (null, NotSetUp); }
+            if (scope.Length == 0) return (null, NotSetUp);
+            scopes[part] = scope;
         }
-        return (NumberTokens.Compose(parts, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p)), null);
+        if (counterParts.Count > 0 && services.GetService<INumberingService>() is null) return (null, NotSetUp);
+        var raised = false;
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            foreach (var part in counterParts)
+            {
+                var counters = services.GetRequiredService<INumberingService>();
+                try { resolved[part] = NumberTokens.Counter(part, await counters.GetNextValueAsync(part.Text, scopes[part])); }
+                catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return (null, NotSetUp); }
+            }
+            var number = NumberTokens.Compose(parts, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
+            // SCRUM-1250: a number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the highest number there is, then the next one is taken
+            if (field is null || counterParts.Count == 0 || !await TakenAsync(db, type, field, number, self, userName, ct)) return (number, null);
+            if (raised) continue;
+            raised = true;
+            var lifting = services.GetRequiredService<INumberingService>();
+            foreach (var part in counterParts)
+                await lifting.RaiseValueAsync(part.Text, scopes[part], await ExistingMaxAsync(db, type, field, parts, part, DateTime.Now, id, values, resolved, ct));
+        }
+        return (null, NotSetUp);
+    }
+
+    /// <summary>True when another row already has <paramref name="number"/> in the numbered field: the field's own unique rule and the rules of the model on that field alone (with their <c>where</c>), or the whole table when none is declared.</summary>
+    private static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName, CancellationToken ct)
+    {
+        var rules = (type.UniqueRules ?? []).Where(u => EntityJson.Names(u["fields"]) is [var only] && only == field).Select(u => u["where"] as JsonObject).ToList();
+        if (rules.Count == 0) rules.Add(null);
+        foreach (var where in rules)
+        {
+            var (sql, parameters) = RecordWrites.UniqueSql(type, [field], [number], where, self, userName);
+            if (Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture) == 1) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The highest counter value inside the numbers the numbered field already holds: the pattern's text around <paramref name="counter"/> is fixed, the counter's place is read as digits.</summary>
+    private static async Task<int> ExistingMaxAsync(PEMSDbContext db, RecordType type, string field, IReadOnlyList<NumberPart> parts, NumberPart counter, DateTime now, string? id,
+        IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<NumberPart, string> resolved, CancellationToken ct)
+    {
+        var shape = NumberTokens.Compose(parts, now, id, p => values.GetValueOrDefault(p), p => p == counter ? NumberTokens.CounterMark : resolved.GetValueOrDefault(p));
+        var column = RecordSql.Column(type, field);
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {column} FROM {RecordSql.Quoted(type.Key)} WHERE {column} LIKE @p0", [NumberTokens.CounterLike(shape)], [field], ct);
+        return NumberTokens.CounterMax(shape, rows.Select(r => r.GetValueOrDefault(field) as string));
     }
 
     private static TranslatableText NotSetUp => TranslatableText.Of(("en", "The number is not set up."), ("fa", "شماره‌گذاری درست تنظیم نشده است."));
@@ -172,7 +215,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            var (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName);
+            var (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);
             if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
