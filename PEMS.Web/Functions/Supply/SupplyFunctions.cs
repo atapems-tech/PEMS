@@ -4,16 +4,9 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Supply;
 
-// SCRUM-1321 (W1-S): the vendor, procurement package and tender operations as named queries and named functions of the supply module. Each one calls the moved code unchanged (the same
+// SCRUM-1321 (W1-S): the procurement package and tender operations as named queries and named functions of the supply module. Each one calls the moved code unchanged (the same
 // permission, the same arguments, the same answers and texts); the separation of duties of the tender approvals stays in TenderApprovals and the package approval and closeout keep their
 // strict guard in the definition (function.call asks it as operation.invoke did).
-
-public sealed class VendorQualificationHistoryQuery : NamedListQuery
-{
-    public override string Name => "supply.vendor-qualification-history";
-    protected override string? Right => "Vendors.View";
-    protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<VendorReads>(call).QualificationHistoryAsync(Arg<int>(call, "id"));
-}
 
 public sealed class ProcurementPackagesQuery : NamedListQuery
 {
@@ -111,19 +104,6 @@ public sealed class TenderPendingNegotiationQuery : NamedListQuery
     public override string Name => "supply.tender-pending-negotiation";
     protected override string? Right => "Tender.View";
     protected override async Task<IEnumerable?> ReadAsync(NamedQueryCall call, CancellationToken ct) => await Make<TenderReads>(call).PendingNegotiationAsync(Arg<int>(call, "bidId"));
-}
-
-public sealed class VendorSetQualificationFunction : NamedCommand
-{
-    public override string Name => "supply.vendor-set-qualification";
-    protected override string? Right => "Vendors.Edit";
-    public override async Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-    {
-        var (ok, error) = await Make<VendorQualification>(call).SetQualificationAsync(Arg<int>(call, "vendorId"), Arg<string>(call, "newStatus"), Arg<string?>(call, "category", null),
-            Arg<DateTime?>(call, "effectiveDate", null), Arg<DateTime?>(call, "expiryDate", null), Arg<string?>(call, "evidenceReference", null), Arg<string?>(call, "reason", null),
-            Arg<int?>(call, "actorEmployeeId", null));
-        return Answer(ok, error);
-    }
 }
 
 public sealed class ProcurementPackageCreateFunction : NamedCommand

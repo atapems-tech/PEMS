@@ -52,35 +52,6 @@ public class GlobalGridHardeningWaveC1Tests
         Assert.Equal(22, allIds.Distinct().Count());
     }
 
-    // ================= Vendor =================
-
-    [Fact]
-    public async Task Vendor_GetPagedAsync_PagesCorrectly_AndIncludesInactiveVendors()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"WaveC1Vendor_{nameof(Vendor_GetPagedAsync_PagesCorrectly_AndIncludesInactiveVendors)}");
-        var service = new VendorService(ctx);
-
-        for (var i = 0; i < 24; i++)
-        {
-            ctx.Vendors.Add(new Vendor
-            {
-                VendorId = i + 1,
-                Name = $"Vendor {i:D2}",
-                // نیمی غیرفعال - طبق GetAllAsync موجود، فیلتر IsActive عمداً اعمال نمی‌شود
-                IsActive = i % 2 == 0
-            });
-        }
-        await ctx.SaveChangesAsync();
-
-        var page1 = await service.GetPagedAsync(1, 20);
-        Assert.Equal(24, page1.TotalCount);
-        Assert.Equal(20, page1.Items.Count);
-        Assert.Contains(page1.Items, x => !x.IsActive);
-
-        var page2 = await service.GetPagedAsync(2, 20);
-        Assert.Equal(4, page2.Items.Count);
-    }
-
     // ================= ProcurementPackage =================
 
     [Fact]
