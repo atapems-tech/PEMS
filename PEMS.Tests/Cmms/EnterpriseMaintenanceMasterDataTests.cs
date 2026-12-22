@@ -242,8 +242,6 @@ public class EnterpriseMaintenanceMasterDataTests
 
     // ================= Integrity: duplicate codes rejected (controller-level, mutation-proof) =================
 
-    private static PEMS.Web.Functions.Maintenance.MaintenanceMasterDataFunctions CreateController(PEMS.Persistence.Context.PEMSDbContext ctx, string role) => new(ctx, new OrganizationStructureService(ctx));
-
     // SCRUM-1144: the simple creates and toggles are shipped definitions on the generic entity handlers; the tests run the shipped action
     private sealed class AllowAll : PEMS.Application.Definitions.IDefinitionAccess
     {
@@ -297,16 +295,42 @@ public class EnterpriseMaintenanceMasterDataTests
         Assert.Equal(countBefore, await ctx.StandardReferences.CountAsync());
     }
 
+    // SCRUM-1250: the activity, sub-group, move, evaluation profile and limit writes are shipped definitions on the generic entity handlers (exists, tree, fallbacks, deny)
+    private static string? Said(ActionOutcome outcome) => (outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? outcome.Message)?.Texts.GetValueOrDefault("en");
+    private static Task<ActionOutcome> Create(string db, string action, params (string, string?)[] values) => new EntityCreateAction(Scopes(db), Catalog).ExecuteAsync(Run(action, values), CancellationToken.None);
+
     [Fact]
     public async Task CreateMaintenanceActivity_InvalidMaintenanceGroup_Rejected_NoOrphan()
     {
         // طبق بند ۱۹: «orphan Maintenance Activities are prohibited»
         var ctx = await SeedFullBaselineAsync(nameof(CreateMaintenanceActivity_InvalidMaintenanceGroup_Rejected_NoOrphan));
         var countBefore = await ctx.MaintenanceActivities.CountAsync();
-        var controller = CreateController(ctx, SystemRoles.MaintenanceEngineer);
 
-        await controller.CreateMaintenanceActivityAsync("ACT_ORPHAN_TEST", "Orphan Test", null, maintenanceGroupId: 999999, maintenanceTypeId: null, description: null);
+        var result = await Create(nameof(CreateMaintenanceActivity_InvalidMaintenanceGroup_Rejected_NoOrphan), "mmd-create-maintenance-activity", ("code", "ACT_ORPHAN_TEST"), ("name", "Orphan Test"), ("maintenanceGroupId", "999999"));
 
+        Assert.False(result.Ok);
+        Assert.Equal("The selected maintenance group is not valid or not active.", Said(result));
+        Assert.Equal(countBefore, await ctx.MaintenanceActivities.CountAsync());
+    }
+
+    [Fact]
+    public async Task CreateMaintenanceActivity_InactiveGroup_MissingName_DuplicateCode_Rejected()
+    {
+        var db = nameof(CreateMaintenanceActivity_InactiveGroup_MissingName_DuplicateCode_Rejected);
+        var ctx = await SeedFullBaselineAsync(db);
+        var group = await ctx.MaintenanceGroups.SingleAsync(x => x.Code == "MECH-ROT");
+        var id = group.MaintenanceGroupId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var existing = await ctx.MaintenanceActivities.Select(x => x.Code).FirstAsync();
+        var countBefore = await ctx.MaintenanceActivities.CountAsync();
+
+        var noName = await Create(db, "mmd-create-maintenance-activity", ("code", "ACT_X1"), ("name", " "), ("maintenanceGroupId", id));
+        Assert.Equal("The maintenance activity code and name are required.", Said(noName));
+        var duplicate = await Create(db, "mmd-create-maintenance-activity", ("code", existing), ("name", "Again"), ("maintenanceGroupId", id));
+        Assert.Equal("A maintenance activity with this code already exists.", Said(duplicate));
+        group.IsActive = false;
+        await ctx.SaveChangesAsync();
+        var inactive = await Create(db, "mmd-create-maintenance-activity", ("code", "ACT_X2"), ("name", "X"), ("maintenanceGroupId", id));
+        Assert.Equal("The selected maintenance group is not valid or not active.", Said(inactive));
         Assert.Equal(countBefore, await ctx.MaintenanceActivities.CountAsync());
     }
 
@@ -315,12 +339,87 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(CreateMaintenanceActivity_ValidGroup_Succeeds));
         var groupId = await ctx.MaintenanceGroups.Where(x => x.Code == "MECH-ROT").Select(x => x.MaintenanceGroupId).SingleAsync();
-        var controller = CreateController(ctx, SystemRoles.MaintenanceEngineer);
 
-        var result = await controller.CreateMaintenanceActivityAsync("ACT_CUSTOM_TEST", "Custom Activity", null, groupId, null, null);
+        var result = await Create(nameof(CreateMaintenanceActivity_ValidGroup_Succeeds), "mmd-create-maintenance-activity", ("code", " ACT_CUSTOM_TEST "), ("name", "Custom Activity"), ("maintenanceGroupId", groupId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
-        Assert.True(result.Success);
-        Assert.True(await ctx.MaintenanceActivities.AnyAsync(x => x.Code == "ACT_CUSTOM_TEST" && !x.IsSystemDefault));
+        Assert.True(result.Ok);
+        Assert.True(await ctx.MaintenanceActivities.AnyAsync(x => x.Code == "ACT_CUSTOM_TEST" && !x.IsSystemDefault && x.IsActive));
+    }
+
+    [Fact]
+    public async Task CreateSubGroup_NeedsDisciplineParentAndFreeCode()
+    {
+        var db = nameof(CreateSubGroup_NeedsDisciplineParentAndFreeCode);
+        var ctx = await SeedFullBaselineAsync(db);
+        var parent = await ctx.MaintenanceGroups.SingleAsync(x => x.Code == "MECH-ROT");
+        string P(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        var made = await Create(db, "mmd-create-sub-group", ("code", "MECH-ROT-SUB"), ("name", "Rotating sub"), ("disciplineId", P(parent.DisciplineId)), ("parentMaintenanceGroupId", P(parent.MaintenanceGroupId)));
+        Assert.True(made.Ok);
+        Assert.True(await ctx.MaintenanceGroups.AnyAsync(x => x.Code == "MECH-ROT-SUB" && x.ParentMaintenanceGroupId == parent.MaintenanceGroupId && x.IsActive));
+
+        var duplicate = await Create(db, "mmd-create-sub-group", ("code", "MECH-ROT-SUB"), ("name", "Other"), ("disciplineId", P(parent.DisciplineId)), ("parentMaintenanceGroupId", P(parent.MaintenanceGroupId)));
+        Assert.Equal("A maintenance group with the same code or name already exists.", Said(duplicate));
+        var noParent = await Create(db, "mmd-create-sub-group", ("code", "SUB-2"), ("name", "Sub 2"), ("disciplineId", P(parent.DisciplineId)), ("parentMaintenanceGroupId", "999999"));
+        Assert.Equal("The parent group was not found.", Said(noParent));
+        var noDiscipline = await Create(db, "mmd-create-sub-group", ("code", "SUB-3"), ("name", "Sub 3"), ("disciplineId", "999999"), ("parentMaintenanceGroupId", P(parent.MaintenanceGroupId)));
+        Assert.Equal("The discipline was not found.", Said(noDiscipline));
+        var noCode = await Create(db, "mmd-create-sub-group", ("code", ""), ("name", "Sub 4"), ("disciplineId", P(parent.DisciplineId)), ("parentMaintenanceGroupId", P(parent.MaintenanceGroupId)));
+        Assert.Equal("The code and the name of the maintenance group are required.", Said(noCode));
+    }
+
+    [Fact]
+    public async Task MoveGroup_MovesAndRefusesItselfAndItsDescendants()
+    {
+        var db = nameof(MoveGroup_MovesAndRefusesItselfAndItsDescendants);
+        var ctx = await SeedFullBaselineAsync(db);
+        var root = await ctx.MaintenanceGroups.SingleAsync(x => x.Code == "MECH-ROT");
+        var other = await ctx.MaintenanceGroups.FirstAsync(x => x.MaintenanceGroupId != root.MaintenanceGroupId);
+        string P(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Task<ActionOutcome> Move(int id, string? parent) => new EntityUpdateAction(Scopes(db), Catalog).ExecuteAsync(Run("mmd-move-group", ("id", P(id)), ("newParentMaintenanceGroupId", parent)), CancellationToken.None);
+
+        Assert.True((await Move(other.MaintenanceGroupId, P(root.MaintenanceGroupId))).Ok);
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(root.MaintenanceGroupId, (await ctx.MaintenanceGroups.SingleAsync(x => x.MaintenanceGroupId == other.MaintenanceGroupId)).ParentMaintenanceGroupId);
+
+        Assert.False((await Move(root.MaintenanceGroupId, P(root.MaintenanceGroupId))).Ok);    // its own parent
+        Assert.False((await Move(root.MaintenanceGroupId, P(other.MaintenanceGroupId))).Ok);   // under its own descendant
+        Assert.False((await Move(root.MaintenanceGroupId, "999999")).Ok);                      // a parent that does not exist
+        ctx.ChangeTracker.Clear();
+        Assert.Null((await ctx.MaintenanceGroups.SingleAsync(x => x.MaintenanceGroupId == root.MaintenanceGroupId)).ParentMaintenanceGroupId);
+
+        Assert.True((await Move(other.MaintenanceGroupId, null)).Ok);                           // back to the root level
+        ctx.ChangeTracker.Clear();
+        Assert.Null((await ctx.MaintenanceGroups.SingleAsync(x => x.MaintenanceGroupId == other.MaintenanceGroupId)).ParentMaintenanceGroupId);
+    }
+
+    [Fact]
+    public async Task EvaluationProfileAndLimit_KeepTheRulesOfTheOldOperations()
+    {
+        var db = nameof(EvaluationProfileAndLimit_KeepTheRulesOfTheOldOperations);
+        var ctx = await SeedFullBaselineAsync(db);
+
+        var missing = await Create(db, "mmd-create-evaluation-profile", ("code", "EP-1"), ("name", "Vibration"), ("variableType", ""));
+        Assert.Equal("The code, name and variable type are required.", Said(missing));
+        var made = await Create(db, "mmd-create-evaluation-profile", ("code", "EP-1"), ("name", "Vibration"), ("variableType", "Vibration"));
+        Assert.True(made.Ok);
+        var profile = await ctx.EvaluationProfiles.SingleAsync(x => x.Code == "EP-1");
+        Assert.Equal(1, profile.Version);
+        Assert.True(profile.IsActive);
+        Assert.True(profile.EffectiveFrom > DateTime.Now.AddMinutes(-5));   // empty on the form: the moment of the save
+        var duplicate = await Create(db, "mmd-create-evaluation-profile", ("code", "EP-1"), ("name", "Again"), ("variableType", "Vibration"));
+        Assert.Equal("An evaluation profile with this code already exists.", Said(duplicate));
+
+        var id = profile.EvaluationProfileId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var noStatus = await Create(db, "mmd-add-evaluation-limit", ("evaluationProfileId", id), ("status", " "), ("lowValue", "1"));
+        Assert.Equal("The status is required.", Said(noStatus));
+        var noValue = await Create(db, "mmd-add-evaluation-limit", ("evaluationProfileId", id), ("status", "Alarm"));
+        Assert.StartsWith("Enter at least one of the low or high values", Said(noValue));
+        var noProfile = await Create(db, "mmd-add-evaluation-limit", ("evaluationProfileId", "999999"), ("status", "Alarm"), ("highValue", "7.1"));
+        Assert.Equal("The evaluation profile is not valid.", Said(noProfile));
+        var limit = await Create(db, "mmd-add-evaluation-limit", ("evaluationProfileId", id), ("status", "Alarm"), ("highValue", "7.1"), ("highInclusive", "true"));
+        Assert.True(limit.Ok);
+        Assert.True(await ctx.EvaluationLimits.AnyAsync(x => x.EvaluationProfileId == profile.EvaluationProfileId && x.Status == "Alarm" && x.HighValue == 7.1m && x.HighInclusive && x.IsActive));
     }
 
     // ================= Integrity: inactive behavior =================

@@ -48,7 +48,6 @@ namespace PEMS.Tests.Definitions
         [Theory]
         [InlineData("FailureMode", "Create", "MaintenanceMasterData.Create")]
         [InlineData("FailureModePage", "One", "MaintenanceMasterData.Edit")]
-        [InlineData("MaintenanceMasterData", "MoveGroup", "MaintenanceMasterData.Edit")]
         [InlineData("MaintenanceStrategy", "Review", "MaintenanceStrategy.Approve")]
         [InlineData("StrategyPage", "CoverageSummary", "MaintenanceStrategy.View")]
         [InlineData("StrategyForm", "Candidates", "MaintenanceStrategy.Approve")]
