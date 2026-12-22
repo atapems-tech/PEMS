@@ -1,0 +1,181 @@
+{
+  "kind": "model",
+  "key": "documents.mdb-document",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدرک کتاب اطلاعات",
+    "en": "Data book document"
+  },
+  "description": {
+    "fa": "یک سطر مدرک از یک بخش (A، B یا C) کتاب اطلاعات سازنده: مدرک پیوندشده یا عنوان تایپ‌شده، جلد DVD و یادداشت، روی جدول MDBDocuments.",
+    "en": "One document line of a manufacturer data book part (A, B or C): a linked document or a typed title, the DVD volume and a note, on the table MDBDocuments."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "mdb-document",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MDBDocument",
+        "table": {
+          "name": "MDBDocuments",
+          "key": "MDBDocumentId"
+        },
+        "write": true,
+        "columns": {
+          "mdb": "MDBId",
+          "part": {
+            "column": "Part",
+            "values": {
+              "a": "A",
+              "b": "B",
+              "c": "C"
+            }
+          },
+          "document": "DocumentId",
+          "title": "Title",
+          "dvd-volume-no": "DvdVolumeNo",
+          "is-not-applicable": "IsNotApplicable",
+          "notes": "Notes"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "mdb",
+        "type": "lookup",
+        "title": {
+          "fa": "کتاب اطلاعات",
+          "en": "Data book"
+        },
+        "target": "documents.mdb",
+        "required": true
+      },
+      {
+        "slug": "part",
+        "type": "choice",
+        "title": {
+          "fa": "بخش",
+          "en": "Part"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "a",
+            "title": {
+              "fa": "بخش A - پرونده مهندسی",
+              "en": "Part A - Engineering Dossier"
+            }
+          },
+          {
+            "slug": "b",
+            "title": {
+              "fa": "بخش B - کتاب بازرسی سازنده",
+              "en": "Part B - Manufacturer's Inspection Data Book"
+            }
+          },
+          {
+            "slug": "c",
+            "title": {
+              "fa": "بخش C - راهنمای نصب، راه‌اندازی، بهره‌برداری و نگهداری",
+              "en": "Part C - Installation / Startup / Commissioning / O&M Manual"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک پیوندشده",
+          "en": "Linked document"
+        },
+        "target": "entity:Document",
+        "targetLabel": "DocumentNo",
+        "labelWith": "model"
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "dvd-volume-no",
+        "type": "number",
+        "title": {
+          "fa": "شماره جلد DVD",
+          "en": "DVD volume no."
+        },
+        "min": 0
+      },
+      {
+        "slug": "is-not-applicable",
+        "type": "bool",
+        "title": {
+          "fa": "قابل اجرا نیست",
+          "en": "Not applicable"
+        },
+        "default": false
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values.document) and isEmpty(values.title)",
+          "field": "title",
+          "message": {
+            "fa": "عنوان بدهید یا یک مدرک را پیوند کنید.",
+            "en": "Give a title or link a document."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MDB.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "kind": "model",
+  "key": "documents.transmittal-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم ترنسمیتال",
+    "en": "Transmittal item"
+  },
+  "description": {
+    "fa": "یک مدرک در یک ترنسمیتال روی جدول TransmittalItems: ویرایش و فایل رسمی همان لحظه‌ی ساخت ترنسمیتال (بعدا هرگز تغییر نمی‌کنند).",
+    "en": "One document in a transmittal, on the table TransmittalItems: the revision and the official file as they were when the transmittal was made (they never change afterwards)."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "transmittal-item",
+      "titleField": "revision-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TransmittalItem",
+        "table": {
+          "name": "TransmittalItems",
+          "key": "TransmittalItemId"
+        },
+        "write": true,
+        "columns": {
+          "transmittal": "TransmittalId",
+          "document": "DocumentId",
+          "revision-no": "RevisionNo",
+          "remarks": "Remarks",
+          "revision-id": "DocumentRevisionId",
+          "attachment-id": "DocumentAttachmentId",
+          "snapshot-file-name": "SnapshotFileName",
+          "snapshot-file-hash": "SnapshotFileHash",
+          "snapshot-file-size": "SnapshotFileSize"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "transmittal",
+        "type": "lookup",
+        "title": {
+          "fa": "ترنسمیتال",
+          "en": "Transmittal"
+        },
+        "target": "documents.transmittal",
+        "required": true
+      },
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "entity:Document",
+        "targetLabel": "DocumentNo",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "revision-no",
+        "type": "text",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Revision"
+        },
+        "required": true,
+        "maxLength": 50,
+        "default": "00"
+      },
+      {
+        "slug": "remarks",
+        "type": "text",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "revision-id",
+        "type": "number",
+        "title": {
+          "fa": "رکورد ویرایش",
+          "en": "Revision record"
+        }
+      },
+      {
+        "slug": "attachment-id",
+        "type": "number",
+        "title": {
+          "fa": "رکورد فایل رسمی",
+          "en": "Official file record"
+        }
+      },
+      {
+        "slug": "snapshot-file-name",
+        "type": "text",
+        "title": {
+          "fa": "نام فایل هنگام ارسال",
+          "en": "File name at sending"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "snapshot-file-hash",
+        "type": "text",
+        "title": {
+          "fa": "هش فایل هنگام ارسال",
+          "en": "File hash at sending"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "snapshot-file-size",
+        "type": "decimal",
+        "title": {
+          "fa": "اندازه‌ی فایل هنگام ارسال",
+          "en": "File size at sending"
+        },
+        "precision": 18,
+        "scale": 0
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "transmittal",
+            "document"
+          ],
+          "message": {
+            "fa": "این مدرک از قبل در ترنسمیتال هست.",
+            "en": "This document is already in the transmittal."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Transmittal.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "transmittal-items": {
+        "version": 1,
+        "title": {
+          "fa": "مدارک ترنسمیتال",
+          "en": "Transmittal documents"
+        },
+        "description": {
+          "fa": "مدارکی که یک ترنسمیتال دارد، با ویرایش و فایل همان لحظه‌ی ارسال.",
+          "en": "The documents a transmittal carries, with the revision and the file as they were at sending."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.transmittal-item",
+            "fields": [
+              "id",
+              "revision-no",
+              "remarks",
+              "snapshot-file-name",
+              "snapshot-file-hash",
+              {
+                "name": "document",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "transmittal": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "documentNo",
+                "field": "document",
+                "label": "DocumentNo"
+              },
+              {
+                "name": "title",
+                "field": "document",
+                "label": "Title"
+              }
+            ],
+            "computed": [
+              {
+                "name": "file",
+                "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+                "texts": {
+                  "none": {
+                    "fa": "در زمان ارسال فایل رسمی ثبت نشده بود",
+                    "en": "No official file was on record at time of sending"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "revision": "revision-no"
+            }
+          },
+          "permission": "Transmittal.View"
+        }
+      },
+      "document-transmittals": {
+        "version": 1,
+        "title": {
+          "fa": "ترنسمیتال‌های یک مدرک",
+          "en": "Transmittals of a document"
+        },
+        "description": {
+          "fa": "ترنسمیتال‌هایی که مدرک در آن‌ها فرستاده شده، با ویرایشی که فرستاده شد.",
+          "en": "The transmittals a document was sent in, with the revision it was sent as."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.transmittal-item",
+            "fields": [
+              "id",
+              "revision-no",
+              {
+                "name": "transmittal",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "document": "param:id"
+            },
+            "sort": [
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "no",
+                "field": "transmittal",
+                "label": "transmittal-no"
+              },
+              {
+                "name": "status",
+                "field": "transmittal",
+                "label": "state"
+              },
+              {
+                "name": "date",
+                "field": "transmittal",
+                "label": "transmittal-date"
+              },
+              {
+                "name": "sent",
+                "field": "transmittal",
+                "label": "sent-date"
+              },
+              {
+                "name": "purpose",
+                "field": "transmittal",
+                "label": "purpose-code"
+              }
+            ],
+            "as": {
+              "revision": "revision-no",
+              "transmittalId": "transmittal"
+            }
+          },
+          "permission": "EngineeringDocuments.View"
+        }
+      }
+    }
+  }
+}

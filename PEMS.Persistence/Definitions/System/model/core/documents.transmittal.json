@@ -1,0 +1,844 @@
+{
+  "kind": "model",
+  "key": "documents.transmittal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ترنسمیتال",
+    "en": "Transmittal"
+  },
+  "description": {
+    "fa": "ترنسمیتال روی جدول Transmittals: مدارک ارسال‌شده (اقلام)، گیرندگان، سررسید و دریافت پاسخ، لغو و زنجیره‌ی صدور مجدد؛ چرخه‌ی کار همان گردش documents.transmittal است.",
+    "en": "A transmittal on the table Transmittals: the documents sent (its items), who they went to (its recipients), the response due and received, the cancel and the reissue chain; the lifecycle is the flow documents.transmittal."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "transmittal",
+      "titleField": "transmittal-no",
+      "workflow": "transmittal"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Transmittal",
+        "table": {
+          "name": "Transmittals",
+          "key": "TransmittalId"
+        },
+        "write": true,
+        "columns": {
+          "transmittal-no": "TransmittalNo",
+          "project-id": "ProjectId",
+          "from-party": "From",
+          "to-party": "To",
+          "purpose-code": "Purpose",
+          "description": "Description",
+          "state": {
+            "column": "Status",
+            "values": {
+              "draft": "Draft",
+              "sent": "Sent",
+              "acknowledged": "Acknowledged",
+              "cancelled": "Cancelled"
+            }
+          },
+          "transmittal-date": "TransmittalDate",
+          "sent-date": "SentDate",
+          "sent-by": "SentById",
+          "response-required": "ResponseRequired",
+          "response-due-date": "ResponseDueDate",
+          "response-received-date": "ResponseReceivedDate",
+          "response-note": "ResponseNote",
+          "cancelled-date": "CancelledDate",
+          "cancelled-reason": "CancelledReason",
+          "cancelled-by": "CancelledById",
+          "supersedes": "SupersedesTransmittalId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "transmittal-no",
+        "type": "text",
+        "title": {
+          "fa": "کد ترنسمیتال",
+          "en": "Transmittal code"
+        },
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "slug": "project-id",
+        "type": "lookup",
+        "title": {
+          "fa": "پروژه",
+          "en": "Project"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "from-party",
+        "type": "text",
+        "title": {
+          "fa": "از",
+          "en": "From"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "to-party",
+        "type": "text",
+        "title": {
+          "fa": "به",
+          "en": "To"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "purpose-code",
+        "type": "text",
+        "title": {
+          "fa": "هدف",
+          "en": "Purpose"
+        },
+        "required": true,
+        "maxLength": 100,
+        "default": "For Information"
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "transmittal-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ترنسمیتال",
+          "en": "Transmittal date"
+        }
+      },
+      {
+        "slug": "sent-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ارسال",
+          "en": "Sent"
+        }
+      },
+      {
+        "slug": "sent-by",
+        "type": "lookup",
+        "title": {
+          "fa": "ارسال‌کننده",
+          "en": "Sent by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "response-required",
+        "type": "bool",
+        "title": {
+          "fa": "نیاز به پاسخ",
+          "en": "Response required"
+        },
+        "default": false
+      },
+      {
+        "slug": "response-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید پاسخ",
+          "en": "Response due"
+        }
+      },
+      {
+        "slug": "response-received-date",
+        "type": "datetime",
+        "title": {
+          "fa": "دریافت پاسخ",
+          "en": "Response received"
+        }
+      },
+      {
+        "slug": "response-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت پاسخ",
+          "en": "Response note"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "cancelled-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ لغو",
+          "en": "Cancelled"
+        }
+      },
+      {
+        "slug": "cancelled-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل لغو",
+          "en": "Cancel reason"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "cancelled-by",
+        "type": "lookup",
+        "title": {
+          "fa": "لغوکننده",
+          "en": "Cancelled by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "supersedes",
+        "type": "lookup",
+        "title": {
+          "fa": "صدور مجدد از",
+          "en": "Reissued from"
+        },
+        "target": "documents.transmittal"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "transmittal-no"
+          ],
+          "message": {
+            "fa": "این کد ترنسمیتال از قبل وجود دارد.",
+            "en": "This transmittal code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Transmittal.View"
+          }
+        ]
+      },
+      "gates": {
+        "send": {
+          "permission": "Transmittal.Approve",
+          "where": {
+            "state": "draft"
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "cancel": {
+          "permission": "Transmittal.Delete",
+          "where": {
+            "state": {
+              "in": [
+                "sent",
+                "acknowledged"
+              ]
+            }
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "respond": {
+          "permission": "Transmittal.Edit",
+          "where": {
+            "state": {
+              "in": [
+                "sent",
+                "acknowledged"
+              ]
+            },
+            "response-required": true,
+            "response-received-date": null
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "reissue": {
+          "permission": "Transmittal.Create",
+          "where": {
+            "state": "cancelled"
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "acknowledge": {
+          "permission": "Transmittal.Edit",
+          "where": {
+            "state": {
+              "in": [
+                "sent",
+                "acknowledged"
+              ]
+            }
+          },
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "actions": {
+      "transmittal-mark-sent": {
+        "version": 1,
+        "title": {
+          "fa": "علامت ارسال",
+          "en": "Mark as sent"
+        },
+        "description": {
+          "fa": "علامت ارسال",
+          "en": "Mark as sent"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "documents.transmittal"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:send",
+                  "responseDueWorkingDays": "field:responseDueWorkingDays"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.",
+            "en": "Transmittal marked as Sent"
+          },
+          "redirect": "/p/transmittal-details?id={id}"
+        }
+      },
+      "transmittal-cancel": {
+        "version": 1,
+        "title": {
+          "fa": "لغو ترنسمیتال",
+          "en": "Cancel a transmittal"
+        },
+        "description": {
+          "fa": "لغو ترنسمیتال",
+          "en": "Cancel a transmittal"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "reason",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.transmittal",
+                  "gate": "cancel",
+                  "map": {
+                    "reason": "cancelled-reason"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل لغو (Cancel Reason) الزامی است.",
+                        "en": "A cancel reason is required."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "documents.transmittal"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:cancel"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "ترانسمیتال لغو شد.",
+            "en": "Transmittal cancelled"
+          },
+          "redirect": "/p/transmittal-details?id={id}"
+        }
+      },
+      "transmittal-record-response": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت پاسخ",
+          "en": "Record the response"
+        },
+        "description": {
+          "fa": "ثبت پاسخ",
+          "en": "Record the response"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "response",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.transmittal",
+                  "gate": "respond",
+                  "map": {
+                    "responseNote": "response-note",
+                    "responseReceivedDate": "response-received-date"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "responseNote": "field:responseNote",
+                  "responseReceivedDate": "literal:$now"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "پاسخ ثبت شد.",
+            "en": "Response recorded"
+          },
+          "redirect": "/p/transmittal-details?id={id}"
+        }
+      },
+      "transmittal-reissue": {
+        "version": 1,
+        "title": {
+          "fa": "صدور مجدد",
+          "en": "Reissue"
+        },
+        "description": {
+          "fa": "صدور مجدد",
+          "en": "Reissue"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "copy",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "documents.transmittal"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:reissue"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "پیش‌نویس جدید از ترنسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید.",
+            "en": "Draft created from cancelled transmittal - update transmittal number and re-send."
+          },
+          "redirect": "/p/transmittals"
+        }
+      }
+    },
+    "sources": {
+      "transmittal-list": {
+        "version": 1,
+        "title": {
+          "fa": "ترنسمیتال‌ها",
+          "en": "Transmittals"
+        },
+        "description": {
+          "fa": "ترنسمیتال‌ها از جدید به قدیم، با پروژه، طرف‌ها، هدف، تعداد مدارک، وضعیت و دیرکرد پاسخ.",
+          "en": "The transmittals, newest first, with project, parties, purpose, number of documents, status and whether a response is overdue."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.transmittal",
+            "fields": [
+              "id",
+              "transmittal-no",
+              "from-party",
+              "to-party",
+              "purpose-code",
+              "state",
+              "transmittal-date",
+              "response-required",
+              "response-due-date",
+              "response-received-date",
+              {
+                "name": "project-id",
+                "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "-transmittal-date",
+              "-id"
+            ],
+            "counts": [
+              {
+                "name": "items",
+                "recordType": "documents.transmittal-item",
+                "parent": "transmittal"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "project",
+                "field": "project-id",
+                "label": "ProjectName"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "fa": "پیش‌نویس",
+                    "en": "Draft"
+                  },
+                  "sent": {
+                    "fa": "ارسال‌شده",
+                    "en": "Sent"
+                  },
+                  "acknowledged": {
+                    "fa": "تاییدشده",
+                    "en": "Acknowledged"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "purpose",
+                "expression": "row['purpose-code']",
+                "texts": {
+                  "IFA": {
+                    "fa": "IFA - صدور برای تأیید",
+                    "en": "IFA - Issued for Approval"
+                  },
+                  "IFR": {
+                    "fa": "IFR - صدور برای بازبینی و نظر",
+                    "en": "IFR - Issue for Review and Comments"
+                  },
+                  "IFI": {
+                    "fa": "IFI - صدور برای اطلاع",
+                    "en": "IFI - Issue for Information"
+                  },
+                  "FI": {
+                    "fa": "FI - صدور نهایی (بدون نظر)",
+                    "en": "FI - Final Issue (without comments)"
+                  },
+                  "For Approval": {
+                    "fa": "برای تأیید",
+                    "en": "For Approval"
+                  },
+                  "For Construction": {
+                    "fa": "برای ساخت",
+                    "en": "For Construction"
+                  },
+                  "For Information": {
+                    "fa": "برای اطلاع",
+                    "en": "For Information"
+                  },
+                  "For Review": {
+                    "fa": "برای بازبینی",
+                    "en": "For Review"
+                  }
+                }
+              },
+              {
+                "name": "responseOverdue",
+                "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
+              }
+            ],
+            "as": {
+              "no": "transmittal-no",
+              "from": "from-party",
+              "to": "to-party",
+              "date": "transmittal-date"
+            }
+          },
+          "permission": "Transmittal.View"
+        }
+      },
+      "transmittal-head": {
+        "version": 1,
+        "title": {
+          "fa": "ترنسمیتال",
+          "en": "Transmittal"
+        },
+        "description": {
+          "fa": "یک ترنسمیتال با نام‌ها، تاریخ‌ها و کارهایی که کاربر می‌تواند روی آن بکند.",
+          "en": "One transmittal with its labels, dates and what the user may do with it."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.transmittal",
+            "fields": [
+              "id",
+              "transmittal-no",
+              "from-party",
+              "to-party",
+              "purpose-code",
+              "state",
+              "description",
+              "transmittal-date",
+              "sent-date",
+              "supersedes",
+              "response-required",
+              "response-due-date",
+              "response-received-date",
+              "response-note",
+              "cancelled-date",
+              "cancelled-reason",
+              {
+                "name": "project-id",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "counts": [
+              {
+                "name": "supersededById",
+                "recordType": "documents.transmittal",
+                "parent": "supersedes",
+                "measure": "max",
+                "field": "id"
+              },
+              {
+                "name": "supersededBy",
+                "recordType": "documents.transmittal",
+                "parent": "supersedes",
+                "measure": "latest",
+                "field": "transmittal-no",
+                "order": "id"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "project",
+                "field": "project-id",
+                "label": "ProjectName"
+              },
+              {
+                "name": "reissuedFrom",
+                "field": "supersedes",
+                "label": "transmittal-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "fa": "پیش‌نویس",
+                    "en": "Draft"
+                  },
+                  "sent": {
+                    "fa": "ارسال‌شده",
+                    "en": "Sent"
+                  },
+                  "acknowledged": {
+                    "fa": "تاییدشده",
+                    "en": "Acknowledged"
+                  },
+                  "cancelled": {
+                    "fa": "لغوشده",
+                    "en": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "purpose",
+                "expression": "row['purpose-code']",
+                "texts": {
+                  "IFA": {
+                    "fa": "IFA - صدور برای تأیید",
+                    "en": "IFA - Issued for Approval"
+                  },
+                  "IFR": {
+                    "fa": "IFR - صدور برای بازبینی و نظر",
+                    "en": "IFR - Issue for Review and Comments"
+                  },
+                  "IFI": {
+                    "fa": "IFI - صدور برای اطلاع",
+                    "en": "IFI - Issue for Information"
+                  },
+                  "FI": {
+                    "fa": "FI - صدور نهایی (بدون نظر)",
+                    "en": "FI - Final Issue (without comments)"
+                  },
+                  "For Approval": {
+                    "fa": "برای تأیید",
+                    "en": "For Approval"
+                  },
+                  "For Construction": {
+                    "fa": "برای ساخت",
+                    "en": "For Construction"
+                  },
+                  "For Information": {
+                    "fa": "برای اطلاع",
+                    "en": "For Information"
+                  },
+                  "For Review": {
+                    "fa": "برای بازبینی",
+                    "en": "For Review"
+                  }
+                }
+              },
+              {
+                "name": "responseOverdue",
+                "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
+              },
+              {
+                "name": "cancelled",
+                "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null"
+              },
+              {
+                "name": "canSend",
+                "gate": "send"
+              },
+              {
+                "name": "canCancel",
+                "gate": "cancel"
+              },
+              {
+                "name": "canRecordResponse",
+                "gate": "respond"
+              },
+              {
+                "name": "canReissue",
+                "gate": "reissue"
+              }
+            ],
+            "as": {
+              "no": "transmittal-no",
+              "from": "from-party",
+              "to": "to-party",
+              "created": "transmittal-date",
+              "sent": "sent-date",
+              "supersedesId": "supersedes",
+              "responseDue": "response-due-date",
+              "responseReceived": "response-received-date"
+            }
+          },
+          "permission": "Transmittal.View"
+        }
+      },
+      "transmittal-documents-opts": {
+        "version": 1,
+        "title": {
+          "fa": "مدارک",
+          "en": "Documents"
+        },
+        "description": {
+          "fa": "مدارک فعالی که در توقف نیستند، برای درج در ترنسمیتال جدید.",
+          "en": "The active documents that are not on hold, to put into a new transmittal."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "documents.item",
+            "value": "id",
+            "label": "{document-no} - {title} (Rev {revision-no} - {status})",
+            "order": "document-no",
+            "where": {
+              "is-active": true,
+              "on-hold": false
+            }
+          },
+          "permission": "Transmittal.Create"
+        }
+      }
+    }
+  }
+}

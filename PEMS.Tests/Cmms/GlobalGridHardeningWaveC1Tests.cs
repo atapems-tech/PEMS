@@ -2,133 +2,17 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Supply;
-using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// طبق «PEMS — Global Grid Hardening» Wave C1 (P1): این ۶ Grid قبلاً کل جدول (بعضی‌هاشون
+/// طبق «PEMS — Global Grid Hardening» Wave C1 (P1): این Grid‌ها قبلاً کل جدول (بعضی‌هاشون
 /// دو بار - مثل Transmittal که یک Query جدا برای SupersededBy می‌زد) بدون Skip/Take بارگذاری
 /// می‌کردند. این تست‌ها GetPagedAsync تازه‌اضافه‌شده را روی هر ۶ سرویس تأیید می‌کنند: صفحه‌بندی
 /// واقعی، TotalCount درست، و محاسبات Subquery همبسته (ItemsCount/ActionItemCount/...).
 /// </summary>
 public class GlobalGridHardeningWaveC1Tests
 {
-    // ================= Transmittal =================
-
-    [Fact]
-    public async Task Transmittal_GetPagedAsync_PagesCorrectly_AndComputesSupersededBy()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"WaveC1Transmittal_{nameof(Transmittal_GetPagedAsync_PagesCorrectly_AndComputesSupersededBy)}");
-        var service = new TransmittalService(ctx);
-
-        // طبق کشف تست (EF InMemory): Select به x.Project ارجاع می‌دهد - ردیف Project باید
-        // واقعاً وجود داشته باشد وگرنه Provider تست (نه SQL Server واقعی) کل نتیجه را خالی می‌کند
-        ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
-
-        for (var i = 0; i < 25; i++)
-        {
-            ctx.Transmittals.Add(new Transmittal
-            {
-                TransmittalId = i + 1,
-                TransmittalNo = $"TR-{i:D3}",
-                ProjectId = 1,
-                From = "A",
-                To = "B",
-                Purpose = "For Information",
-                Status = "Draft",
-                TransmittalDate = DateTime.Today.AddDays(-i)
-            });
-        }
-
-        // زنجیره‌ی Supersedes: #1 توسط #2 جایگزین شده
-        ctx.Transmittals.Add(new Transmittal
-        {
-            TransmittalId = 100,
-            TransmittalNo = "TR-ORIG",
-            ProjectId = 1,
-            From = "A",
-            To = "B",
-            Purpose = "For Information",
-            Status = "Cancelled",
-            TransmittalDate = DateTime.Today.AddDays(-100)
-        });
-        ctx.Transmittals.Add(new Transmittal
-        {
-            TransmittalId = 101,
-            TransmittalNo = "TR-REISSUE",
-            ProjectId = 1,
-            From = "A",
-            To = "B",
-            Purpose = "For Information",
-            Status = "Draft",
-            TransmittalDate = DateTime.Today.AddDays(-99),
-            SupersedesTransmittalId = 100
-        });
-
-        await ctx.SaveChangesAsync();
-
-        var page1 = await service.GetPagedAsync(1, 20);
-        Assert.Equal(27, page1.TotalCount);
-        Assert.Equal(20, page1.Items.Count);
-
-        var page2 = await service.GetPagedAsync(2, 20);
-        Assert.Equal(7, page2.Items.Count);
-
-        var allIds = page1.Items.Select(x => x.TransmittalId).Concat(page2.Items.Select(x => x.TransmittalId)).ToList();
-        Assert.Equal(allIds.Count, allIds.Distinct().Count());
-
-        var orig = page1.Items.Concat(page2.Items).First(x => x.TransmittalId == 100);
-        Assert.Equal(101, orig.SupersededByTransmittalId);
-        Assert.Equal("TR-REISSUE", orig.SupersededByTransmittalNo);
-    }
-
-    // ================= ManufacturerDataBook (MDB) =================
-
-    [Fact]
-    public async Task MDB_GetPagedAsync_PagesCorrectly_AndAppliesFilters_AndComputesOverdue()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"WaveC1MDB_{nameof(MDB_GetPagedAsync_PagesCorrectly_AndAppliesFilters_AndComputesOverdue)}");
-        var service = new ManufacturerDataBookService(ctx);
-
-        // طبق کشف تست (EF InMemory): وقتی Select به یک Navigation Property ارجاع می‌دهد
-        // (حتی با گارد != null)، ردیف والدِ FK باید واقعاً وجود داشته باشد وگرنه EF InMemory
-        // (برخلاف SQL Server واقعی که LEFT JOIN می‌زند) کل نتیجه را خالی برمی‌گرداند - این یک
-        // محدودیت شناخته‌شده‌ی خودِ Provider تست است، نه رفتار واقعی SQL Server.
-        ctx.Equipments.Add(new Equipment { EquipmentId = 1, TagNumber = "EQ-001", Name = "EQ-001", EquipmentType = "Pump", IsActive = true });
-        ctx.Vendors.Add(new Vendor { VendorId = 1, Name = "Vendor One", IsActive = true });
-        ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
-        ctx.Projects.Add(new Project { ProjectId = 2, ProjectCode = "P2", ProjectName = "Project Two", IsActive = true });
-
-        for (var i = 0; i < 25; i++)
-        {
-            ctx.ManufacturerDataBooks.Add(new ManufacturerDataBook
-            {
-                MDBId = i + 1,
-                EquipmentId = 1,
-                VendorId = 1,
-                ProjectId = i < 10 ? 1 : 2,
-                Status = "Planned",
-                IsActive = true,
-                CreatedDate = DateTime.Today.AddDays(-i),
-                // پلن گذشته -> IndexOfContentsDueDate هم گذشته و هنوز Submit نشده -> باید Overdue باشد
-                PlannedFinalIssueDate = DateTime.Today.AddDays(-i)
-            });
-        }
-        await ctx.SaveChangesAsync();
-
-        var all = await service.GetPagedAsync(1, 20);
-        Assert.Equal(25, all.TotalCount);
-        Assert.Equal(20, all.Items.Count);
-
-        var filtered = await service.GetPagedAsync(1, 50, projectId: 1);
-        Assert.Equal(10, filtered.TotalCount);
-
-        // طبق ManufacturerDataBook.IsIndexOverdue: PlannedFinalIssueDate در گذشته -> Due هم گذشته -> Overdue=true
-        Assert.All(filtered.Items, x => Assert.True(x.IsIndexOverdue));
-        Assert.All(filtered.Items, x => Assert.NotNull(x.IndexOfContentsDueDate));
-    }
-
     // Meeting: SCRUM-1100 removed MeetingService; the list pages and counts its action items through the generic entity grid (MeetingDefinitionsTests).
 
     // ================= Contract =================

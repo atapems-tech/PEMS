@@ -950,13 +950,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "TransmittalList",
+            "recordType": "documents.transmittal",
             "value": "id",
-            "label": "no"
-          }
+            "label": "{transmittal-no}",
+            "order": "transmittal-date"
+          },
+          "permission": "Transmittal.View"
         }
       },
       "dcc-party-thread-items": {

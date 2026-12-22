@@ -137,6 +137,11 @@ public sealed class ModelAdoptionTableTests
     [InlineData("vdr.comment", "DocumentComments")]
     [InlineData("vdr.hold-cycle", "DocumentHolds")]
     [InlineData("vdr.file", "DocumentAttachments")]
+    [InlineData("documents.mdb", "ManufacturerDataBooks")]
+    [InlineData("documents.mdb-document", "MDBDocuments")]
+    [InlineData("documents.transmittal", "Transmittals")]
+    [InlineData("documents.transmittal-item", "TransmittalItems")]
+    [InlineData("documents.transmittal-recipient", "TransmittalRecipients")]
     public void The_shipped_models_adopt_their_table_by_name(string model, string table)
     {
         var adopt = ShippedDefinitions.Payload("model", model)["adopt"]!.AsObject();

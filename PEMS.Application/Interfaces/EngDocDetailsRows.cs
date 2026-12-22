@@ -9,7 +9,6 @@ public sealed record EngDocFileRow(int Id, string FileName, string? Revision, st
 public sealed record EngDocIdcRow(int Id, string Discipline, string Status, string? Comment, string? RespondedBy, DateTime? Responded);
 public sealed record EngDocRevisionRow(int Id, string Revision, string Status, string? Reason, string? CreatedBy, string? Reviewer, string? ApprovedBy, DateTime Created, DateTime? Issued, DateTime? Effective, string? Supersedes, string? Change, string? VendorComment, string? ClientReview);
 public sealed record EngDocHistoryRow(int Id, DateTime When, string Action, string? From, string? To, string? Decision, string? By, string? Comment);
-public sealed record EngDocTransmittalRow(int Id, string No, string Status, DateTime Date, DateTime? Sent, string Purpose, string Revision);
 public sealed record EngDocLetterRow(int Id, string Type, string Number, string Subject, DateTime Date, string Status);
 public sealed record EngDocPreviewRow(int Id, string Src, string Title);
 public sealed record EngDocOption(string Value, string Label);

@@ -15,6 +15,160 @@
     "module": {
       "slug": "documents"
     },
+    "permissions": {
+      "documents-defaults": {
+        "version": 1,
+        "title": {
+          "fa": "دسترسی پیش‌فرض اسناد",
+          "en": "Documents default access"
+        },
+        "description": {
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های ترنسمیتال، اسناد مهندسی، فضای کار و داده‌ی پایه‌ی دیسیپلین، ورود MDR و OCR. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود.",
+          "en": "The default rows of the permission matrix of the transmittal, engineering documents, discipline workspace and master, MDR import and OCR modules. Added only for a role that has no row of that module."
+        },
+        "payload": {
+          "module": "Documents",
+          "matrix": [
+            {
+              "role": "DocumentController",
+              "module": "Transmittal",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Transmittal",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Transmittal",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Transmittal",
+              "create": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Transmittal"
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EngineeringDocuments",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true,
+              "manualNumber": true,
+              "freeze": true,
+              "unfreeze": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "EngineeringDocuments",
+              "create": true,
+              "edit": true,
+              "approve": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "EngineeringDocuments",
+              "create": true,
+              "edit": true,
+              "hold": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "EngineeringDocuments",
+              "create": true,
+              "edit": true,
+              "manualNumber": true,
+              "freeze": true,
+              "unfreeze": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EngineeringDocuments"
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "DisciplineWorkspace",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "DisciplineWorkspace",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "DisciplineWorkspace",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "DisciplineWorkspace"
+            },
+            {
+              "role": "Viewer",
+              "module": "DisciplineWorkspace"
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "DisciplineMaster",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "MDRImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MDRImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MDRImport"
+            },
+            {
+              "role": "DocumentController",
+              "module": "OCRProcessing",
+              "create": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "OCRProcessing",
+              "create": true
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "document-upload": {
         "version": 1,

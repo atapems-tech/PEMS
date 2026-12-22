@@ -139,7 +139,7 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     public IReadOnlyList<string> Types { get; init; } = [];
 
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the child models copied under the copy, each with its lookup to this model.</summary>
-    public IReadOnlyList<(string Model, string Parent)> Children { get; init; } = [];
+    public IReadOnlyList<(string Model, string Parent, IReadOnlyList<string> Skip)> Children { get; init; } = [];
 }
 
 /// <summary>One transition of a model workflow.</summary>
@@ -238,7 +238,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
                     Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray,
                     Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
-                        .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "")).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
+                        .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "", Names(c["skip"]))).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
                 .ToList();
             var from = Names(t["from"]);
@@ -884,7 +884,7 @@ public static class ModelFlows
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var (model, parent) in effect.Children)
+        foreach (var (model, parent, skip) in effect.Children)
         {
             if (await registry.GetAsync(model, ct) is not { IsModel: true } child || child.Field(parent) is not { Type: "lookup" }) return NotSetUp();
             var where = $" WHERE {RecordSql.Column(child, parent)} = @p0";
@@ -894,6 +894,7 @@ public static class ModelFlows
             foreach (var source in await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{where} ORDER BY {RecordSql.Sys(child, "id")};", [id], names, ct))
             {
                 var childCopy = Copied(child, source);
+                foreach (var name in skip) childCopy.Remove(name);   // a copy does not carry what the child names in skip (a transmittal recipient's acknowledgement)
                 childCopy[parent] = copyId;
                 if (await RecordWrites.CreateAsync(services, db, child, childCopy, invocation.UserName, invocation.Roles, null, ct) is { } childRefused) return childRefused;
             }
