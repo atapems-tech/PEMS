@@ -1,0 +1,100 @@
+{
+  "kind": "flow",
+  "key": "documents.mdb",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی کتاب اطلاعات سازنده",
+    "en": "Manufacturer data book lifecycle"
+  },
+  "description": {
+    "fa": "برنامه‌ریزی‌شده، فهرست محتوا ارسال‌شده، صدور نهایی، تحویل‌شده (صدور نهایی، یا نسخه‌ی نرم پس از ارسال نسخه‌ی کاغذی).",
+    "en": "Planned, index of contents submitted, final issued, delivered (the final issue, or the soft copy once the hard copy has shipped)."
+  },
+  "payload": {
+    "flow": {
+      "slug": "mdb",
+      "model": "mdb",
+      "origin": {
+        "kind": "workflow",
+        "key": "documents.mdb",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        },
+        "initial": true
+      },
+      {
+        "slug": "index-submitted",
+        "title": {
+          "fa": "فهرست محتوا ارسال شد",
+          "en": "Index submitted"
+        }
+      },
+      {
+        "slug": "final-issued",
+        "title": {
+          "fa": "صدور نهایی",
+          "en": "Final issued"
+        }
+      },
+      {
+        "slug": "delivered",
+        "title": {
+          "fa": "تحویل‌شده",
+          "en": "Delivered"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit-index",
+        "title": {
+          "fa": "ارسال فهرست محتوا",
+          "en": "Index of contents submitted"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "index-submitted"
+      },
+      {
+        "slug": "issue-final",
+        "title": {
+          "fa": "صدور نهایی",
+          "en": "Final issued"
+        },
+        "from": [
+          "planned",
+          "index-submitted"
+        ],
+        "to": "final-issued"
+      },
+      {
+        "slug": "deliver",
+        "title": {
+          "fa": "تحویل",
+          "en": "Delivered"
+        },
+        "from": [
+          "planned",
+          "index-submitted",
+          "final-issued"
+        ],
+        "to": "delivered"
+      }
+    ]
+  }
+}

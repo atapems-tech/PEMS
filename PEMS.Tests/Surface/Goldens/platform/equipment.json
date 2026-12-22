@@ -5594,6 +5594,7 @@
                   "values": {
                     "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
                     "equipmentId": "{raw.equipmentId}",
+                    "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
                     "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
                   }
                 }
@@ -5805,6 +5806,7 @@
                   "values": {
                     "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
                     "equipmentId": "{raw.equipmentId}",
+                    "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
                     "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
                   }
                 }

@@ -60,11 +60,11 @@ public sealed class CommandPaletteService
         foreach (var a in _actions.All)
             if (await _search.IsAllowedAsync(a.Access))
                 list.Add(new CommandPaletteItem(a.Title ?? _text["Palette_Action_" + a.Key], null, a.Url ?? url.Action(a.Action, a.Controller, new { area = "" })!, a.Icon));
-        // SCRUM-1250 (wave 2g): the actions the modules name in their settings (group paletteActions: url, icon, title, and the permission the page needs, else any user), by the same rule check
+        // SCRUM-1250 (wave 2g, wave 3): the actions the models (palette) and the modules (settings group paletteActions) name ( url, icon, title, and the permission the page needs, else any user), by the same rule check
         if (_definitions is not null)
         {
             var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? "fa" : "en";
-            foreach (var action in await PEMS.Application.Definitions.ModuleSettings.ListAsync(_definitions, PEMS.Application.Definitions.ModuleSettings.PaletteActions))
+            foreach (var action in await PEMS.Web.Definitions.ModelLinks.PaletteAsync(_definitions))
             {
                 var permission = (action["permission"]?.GetValue<string>() ?? "").Split('.', 2);
                 var rule = permission.Length == 2 ? PEMS.Application.DTOs.SearchAccessRule.Permission(permission[0], permission[1]) : PEMS.Application.DTOs.SearchAccessRule.AnyUser();

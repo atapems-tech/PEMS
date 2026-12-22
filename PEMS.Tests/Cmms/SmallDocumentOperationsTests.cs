@@ -3,17 +3,12 @@ using Xunit;
 
 namespace PEMS.Tests.Cmms;
 
-/// <summary>SCRUM-718, 760, 719, 762, 689: the commands of the MDB, transmittal, MDR/VDR import review and document intelligence pages keep the permission of the controller action they replaced.</summary>
+/// <summary>SCRUM-718, 760, 719, 762, 689: the commands of the MDR/VDR import review and document intelligence pages keep the permission of the controller action they replaced.</summary>
 public class SmallDocumentOperationsTests
 {
     private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
 
     [Theory]
-    [InlineData("Transmittal", "MarkSent", "Transmittal.Approve")]
-    [InlineData("Transmittal", "Cancel", "Transmittal.Delete")]
-    [InlineData("Transmittal", "Reissue", "Transmittal.Create")]
-    [InlineData("Transmittal", "RecordResponse", "Transmittal.Edit")]
-    [InlineData("Transmittal", "Acknowledge", "Transmittal.Edit")]
     [InlineData("EngineeringIntelligence", "ApproveClassification", "EngineeringDocuments.Approve")]
     [InlineData("EngineeringIntelligence", "RejectClassification", "EngineeringDocuments.Create")]
     [InlineData("EngineeringIntelligence", "ApproveTagLink", "EngineeringDocuments.Approve")]
@@ -23,7 +18,6 @@ public class SmallDocumentOperationsTests
     [InlineData("TableExtraction", "BulkConfirm", "TableExtraction.Approve")]
     [InlineData("TableExtraction", "ConfirmRowManual", "TableExtraction.Approve")]
     [InlineData("TableExtraction", "RejectRow", "TableExtraction.Create")]
-    [InlineData("EngineeringIntelligence", "AddComment", "EngineeringDocuments.Create")]
     public void TheOperationsKeepTheFloorOfTheOldController(string model, string action, string permission)
         => Assert.Equal(permission, Catalog.Get(model, action)!.Permission);
 
@@ -31,7 +25,7 @@ public class SmallDocumentOperationsTests
     [InlineData("Mdb", "AddDocument")]
     [InlineData("Mdb", "MarkFinalIssued")]
     [InlineData("Mdb", "Create")]
-    public void TheMdbCommandsAreOperations(string model, string action) => Assert.NotNull(Catalog.Get(model, action));
+    public void TheMdbCommandsAreNoOperationsAnyMore(string model, string action) => Assert.Null(Catalog.Get(model, action));   // SCRUM-1250: the model documents.mdb owns them
 
     [Fact]
     public async Task TheUploadIntoTheIntakeQueueKeepsTheRoleGateOfTheImportCard()

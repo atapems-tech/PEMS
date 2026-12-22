@@ -25,7 +25,7 @@ public sealed record InstrumentCauseEffectRow(int Id, string AlarmTag, string Ca
 /// Was: SCRUM-708: the instrument passport, the logic of InstrumentController moved without change (see <see cref="IInstrumentOperations"/>).
 /// Contract: The instrument passport as operations (SCRUM-708): the list, the passport head and its calibrations and cause and effect (reads; the alarm, control loop and IO point lists and the active switch are entity definitions, SCRUM-1156); the calibration, alarm, cause and effect and control loop commands (append-only calibrations cache the due dates on the instrument); and the two commands that make another record from the passport: a work request from a cause and effect and a calibration work order. The controller checked no module permission, so the operations carry none (signed-in users only, as before). Create and edit are entity definitions.
 /// </summary>
-public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentService instruments, IWorkRequestService workRequests, INumberingService numbering, ICurrentUserService currentUser,
+public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentService instruments, IRecordCreator records, INumberingService numbering, ICurrentUserService currentUser,
     IWorkOrderLifecycleService? workOrderLifecycle = null)
 {
     private const int RowLimit = 5000;
@@ -159,8 +159,12 @@ public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentServic
             (string.IsNullOrWhiteSpace(causeEffect.TripSignal) ? "" : $" (سیگنال: {causeEffect.TripSignal})") + ".";
         var priority = causeEffect.Alarm.Priority is "Critical" or "High" ? causeEffect.Alarm.Priority : "High";
 
-        var (success, error, _) = await workRequests.CreateAsync(title, reportedCondition, employeeId.Value, instrument.EquipmentId, null, null, reportedCondition, priority, null);
-        return success ? (true, null) : (false, error);
+        // SCRUM-1250 (wave 3): the work request is made by the record engine on the model work.work-request
+        var created = await records.CreateAsync("work.work-request", new Dictionary<string, object?>
+        {
+            ["title"] = title, ["description"] = reportedCondition, ["requested-by"] = employeeId.Value, ["equipment"] = instrument.EquipmentId, ["reported-condition"] = reportedCondition, ["requested-priority"] = priority,
+        });
+        return created.Id.HasValue ? (true, null) : (false, created.Refusal);
     }
 
     [PEMS.Application.Common.PemsOperation("Instrument", "GenerateCalibrationWorkOrder")]

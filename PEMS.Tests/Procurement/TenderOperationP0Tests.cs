@@ -46,6 +46,7 @@ public class TenderOperationP0Tests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         // نقشی که فقط Tender.Approve دارد (Contracts.Create ندارد) - برای اثبات اینکه ساخت قرارداد مجوز جداگانه می‌خواهد
         ctx.RolePermissions.Add(new RolePermission { RoleName = TenderOnlyRole, ModuleName = "Tender", CanView = true, CanApprove = true, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
@@ -57,7 +58,8 @@ public class TenderOperationP0Tests
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         var actorUserId = await CreateUserWithRoleAsync(ctx, actorRole);
-        var user = new FakeCurrentUserService { UserId = actorUserId, Roles = new[] { actorRole } };
+        // SCRUM-1250: a tender made with no user is stamped "system" now (was empty), so the approver must be a named user for the separation check
+        var user = new FakeCurrentUserService { UserId = actorUserId, UserName = (await ctx.Users.FindAsync(actorUserId))!.UserName, Roles = new[] { actorRole } };
 
         var project = new Project { ProjectCode = "P1", ProjectName = "Project One", IsActive = true };
         ctx.Projects.Add(project);

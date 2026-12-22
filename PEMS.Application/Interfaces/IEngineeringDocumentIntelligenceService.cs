@@ -33,11 +33,4 @@ public interface IEngineeringDocumentIntelligenceService
     // پیشرفت دستی در گردش کار: UnderReview -> CommentOpen -> Revision -> Approved -> KnowledgeBase
     [PEMS.Application.Common.PemsOperation("EngineeringIntelligence", "AdvanceStage", "EngineeringDocuments.Approve")]   // SCRUM-689
     Task AdvanceStageAsync(int documentId, string newStage);
-
-    [PEMS.Application.Common.PemsOperation("EngineeringIntelligence", "AddComment", "EngineeringDocuments.Create")]   // SCRUM-689
-    Task<int> AddCommentAsync(int documentId, string commentText, string? raisedByName);
-    [PEMS.Application.Common.PemsOperation("EngineeringIntelligence", "SetCommentAction", "EngineeringDocuments.Create")]   // SCRUM-689
-    Task SetCommentActionStatusAsync(int commentId, string actionStatus);
-    [PEMS.Application.Common.PemsOperation("EngineeringIntelligence", "RecordCommentResponse", "EngineeringDocuments.Create")]   // SCRUM-689
-    Task RecordCommentResponseAsync(int commentId, string responseText);
 }

@@ -28,6 +28,7 @@ public class AuthorizationArchitectureCompletionTests
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

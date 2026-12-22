@@ -104,7 +104,7 @@ public static class RecordWrites
                 Insert => await InsertAsync(db, type, row, userName, ct, tokens),
                 History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
-                Index => await IndexedAsync(services, type, row),
+                Index => Indexed(services, db, type, row),
                 _ => throw new InvalidOperationException(step),
             };
             if (refused is not null) return refused;
@@ -113,9 +113,9 @@ public static class RecordWrites
     }
 
     /// <summary>SCRUM-1250 (wave 2f): the <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
-    private static async Task<ActionOutcome?> IndexedAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> row)
+    private static ActionOutcome? Indexed(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
     {
-        await RecordIndex.ApplyAsync(services, type, row);
+        RecordIndex.Apply(services, db, type, row);   // queued, never awaited: a background service makes the entry after the commit
         return null;
     }
 
@@ -176,7 +176,7 @@ public static class RecordWrites
                     refused = await RollupsAsync(services, db, type, [current, merged], userName, ct);   // SCRUM-35: the parent before and after
                     break;
                 case Index:
-                    refused = await IndexedAsync(services, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id });
+                    refused = Indexed(services, db, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id });
                     break;
                 default:
                     throw new InvalidOperationException(step);
@@ -454,7 +454,7 @@ public static class RecordWrites
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
-        var parameters = new List<object?> { userName };
+        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
         // SCRUM-1323 (G-WA): created-by only where the table has it (an adopted table may not)
         var columns = ModelAdoptions.HasSystem(type, "createdBy") ? new List<string> { RecordSql.Sys(type, "createdBy") } : new List<string>();
         var values = columns.Count > 0 ? new List<string> { "@p0" } : new List<string>();
@@ -481,7 +481,8 @@ public static class RecordWrites
             var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now) : RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now, tokens);   // SCRUM-1302 (A9)
             parameters.Add(prefix);
             columns.Add(RecordSql.Column(type, numbered.Name));
-            values.Add(RecordNumbering.NextSql(type, numbered, "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture), prefix.Length));
+            var prefixParam = "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
+            values.Add(RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, RecordNumbering.ScopeWhere(type, numbered, row, parameters)));   // SCRUM-1250: numberingScope, the sequence per document
             output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
@@ -611,7 +612,7 @@ public static class RecordWrites
 
     private static Task<int> UpdateOwnRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
     {
-        var parameters = new List<object?> { userName, id };
+        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName), id };
         var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
         if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));   // SCRUM-1250: local time on an adopted table
         if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");

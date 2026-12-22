@@ -245,6 +245,62 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/document-transmittals": {
+      "key": "document-transmittals",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "revision": "revision-no",
+          "transmittalId": "transmittal"
+        },
+        "fields": [
+          "id",
+          "revision-no",
+          {
+            "hidden": true,
+            "name": "transmittal"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "transmittal",
+            "label": "transmittal-no",
+            "name": "no"
+          },
+          {
+            "field": "transmittal",
+            "label": "state",
+            "name": "status"
+          },
+          {
+            "field": "transmittal",
+            "label": "transmittal-date",
+            "name": "date"
+          },
+          {
+            "field": "transmittal",
+            "label": "sent-date",
+            "name": "sent"
+          },
+          {
+            "field": "transmittal",
+            "label": "purpose-code",
+            "name": "purpose"
+          }
+        ],
+        "recordType": "documents.transmittal-item",
+        "sort": [
+          "-id"
+        ],
+        "where": {
+          "document": "param:id"
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/f/document-upload": {
       "fieldOrder": [
         "projectId",
@@ -1685,7 +1741,8 @@
       "document-register-projects",
       "document-register-statuses",
       "document-revisions",
-      "document-revisions-documents-filter"
+      "document-revisions-documents-filter",
+      "document-transmittals"
     ],
     "form": [
       "document-upload"
@@ -2250,6 +2307,7 @@
         "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2293,6 +2351,7 @@
         "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2337,6 +2396,7 @@
         "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2381,6 +2441,7 @@
         "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4847,6 +4908,7 @@
         "/d/document-register-statuses": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-register": true,
@@ -4901,6 +4963,7 @@
         "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
+        "/d/document-transmittals": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,

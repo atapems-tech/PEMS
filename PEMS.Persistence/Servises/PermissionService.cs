@@ -202,24 +202,6 @@ public class PermissionService : IPermissionService
             await _context.SaveChangesAsync();
         }
 
-        // طبق بخش G (Transmittal Governance) ممیزی: ماژول جدید - همان الگوی WorkOrder/Inspection
-        // بالا، حتی روی دیتابیس‌های از قبل Seed‌شده هم باید اضافه شود.
-        if (!await _context.RolePermissions.AnyAsync(x => x.ModuleName == "Transmittal"))
-        {
-            var transmittalDefaults = new List<RolePermission>
-            {
-                // View + Create (Draft) + Delete (Cancel)
-                new() { RoleName = SystemRoles.DocumentController, ModuleName = "Transmittal", CanView = true, CanCreate = true, CanEdit = true, CanDelete = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.EngineeringManager, ModuleName = "Transmittal", CanView = true, CanCreate = true, CanEdit = true, CanDelete = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.EngineeringSupervisor, ModuleName = "Transmittal", CanView = true, CanCreate = true, CanEdit = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.DisciplineEngineer, ModuleName = "Transmittal", CanView = true, CanCreate = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.Viewer, ModuleName = "Transmittal", CanView = true, CreatedDate = DateTime.Now }
-            };
-
-            await _context.RolePermissions.AddRangeAsync(transmittalDefaults);
-            await _context.SaveChangesAsync();
-        }
-
         // ==============================================================================
         // طبق ممیزی فاز ۵ (Permission Seed Audit): این ۸ ماژول قبلاً پشت یک گارد سراسری
         // «اگه هر ردیفی هست کلاً رد شو» بودند که همیشه بعد از بلوک‌های WorkOrder/
@@ -280,14 +262,6 @@ public class PermissionService : IPermissionService
             }
         }
 
-        await SeedMissingRolesAsync("EngineeringDocuments", new List<RolePermission>
-        {
-            New(SystemRoles.EngineeringManager, "EngineeringDocuments", create: true, edit: true, del: true, approve: true, manualNumber: true, freeze: true, unfreeze: true, hold: true, releaseHold: true),
-            New(SystemRoles.EngineeringSupervisor, "EngineeringDocuments", create: true, edit: true, approve: true, hold: true, releaseHold: true),
-            New(SystemRoles.DisciplineEngineer, "EngineeringDocuments", create: true, edit: true, hold: true),
-            New(SystemRoles.DocumentController, "EngineeringDocuments", create: true, edit: true, manualNumber: true, freeze: true, unfreeze: true, hold: true, releaseHold: true),
-            New(SystemRoles.Viewer, "EngineeringDocuments")
-        });
 
         // (the rows of a module with its own permission set are that set's matrix, SCRUM-1250, added only for a role with no row)
 
@@ -322,28 +296,9 @@ public class PermissionService : IPermissionService
             New(SystemRoles.MaintenanceEngineer, "Equipment", create: true, edit: true)
         });
 
-        await SeedMissingRolesAsync("DisciplineWorkspace", new List<RolePermission>
-        {
-            New(SystemRoles.EngineeringSupervisor, "DisciplineWorkspace", create: true, edit: true),
-            New(SystemRoles.DisciplineEngineer, "DisciplineWorkspace", create: true, edit: true),
-            // طبق «PEMS — P1 Organization & Master Data Authorization Hardening»: این ماژول از
-            // فاز ۶B Seed شده بود اما DisciplineController هرگز واقعاً HasPermissionAsync را
-            // صدا نمی‌زد - یعنی این دو نقش تنها نقش‌های "طراحی‌شده" بودند، نه نقش‌های واقعی که
-            // امروز لینک سایدبار «Disciplines» را می‌بینند (MenuAccess.EngineeringManagement
-            // شامل EngineeringManager/DocumentController/Viewer هم می‌شود). با سیم‌کشی‌کردن این
-            // ماژول به Controller، این سه نقش هم اضافه شدند تا آن لینک به یک صفحه‌ی 403 ختم
-            // نشود (بند ۲۱-C: «Sidebar visible + Permission denied = BAD»).
-            New(SystemRoles.EngineeringManager, "DisciplineWorkspace", create: true, edit: true),
-            New(SystemRoles.DocumentController, "DisciplineWorkspace"),
-            New(SystemRoles.Viewer, "DisciplineWorkspace")
-        });
 
         // Discipline Master Data (کد/نام/Alias/ترانسمیتال/فعال‌سازی) - مجوز مستقل از DisciplineWorkspace (Task سطح دیسیپلین)؛ نقش‌های Task-محور
         // (DisciplineEngineer/EngineeringSupervisor/...) نباید داده‌ی پایه را ویرایش کنند. فقط EngineeringManager؛ SystemAdmin بایپس دارد.
-        await SeedMissingRolesAsync("DisciplineMaster", new List<RolePermission>
-        {
-            New(SystemRoles.EngineeringManager, "DisciplineMaster", create: true, edit: true)
-        });
 
         // Phase 2 / P5 - توصیه‌های تأمین (تأیید مالک): فقط «مدیر انبار» View+Create+Edit (اجرای محاسبه و رد/بازگشایی). این الگو فقط ردیف نقشِ غایب را اضافه می‌کند و
         // تنظیم دستی مدیر را بازنویسی نمی‌کند. سه نقش دیگرِ تأییدشده (کارمند انبار / تدارکات / برنامه‌ریز نگهداری) تا روشن‌شدن شناسه‌ی دقیق نقش
@@ -495,12 +450,6 @@ public class PermissionService : IPermissionService
         // Upload/Review با "Create"/"View"، Commit با "Approve" (بالاترین ریسک، معادل تصمیم
         // نهایی)، Discard با "Delete" گیت می‌شوند.
         // ==============================================================================
-        await SeedMissingRolesAsync("MDRImport", new List<RolePermission>
-        {
-            New(SystemRoles.DocumentController, "MDRImport", create: true, del: true, approve: true),
-            New(SystemRoles.EngineeringManager, "MDRImport", create: true, del: true, approve: true),
-            New(SystemRoles.Viewer, "MDRImport")
-        });
 
         await SeedMissingRolesAsync("EquipmentImport", new List<RolePermission>
         {
@@ -676,11 +625,6 @@ public class PermissionService : IPermissionService
             New(SystemRoles.Viewer, "Relationship")
         });
 
-        await SeedMissingRolesAsync("OCRProcessing", new List<RolePermission>
-        {
-            New(SystemRoles.DocumentController, "OCRProcessing", create: true),
-            New(SystemRoles.EngineeringManager, "OCRProcessing", create: true)
-        });
 
         // ==============================================================================
         // طبق «PEMS — P1 Organization & Master Data Authorization Hardening»: TeamController/

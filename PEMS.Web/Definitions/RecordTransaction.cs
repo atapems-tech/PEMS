@@ -24,11 +24,13 @@ internal static class RecordTransaction
             {
                 await using var own = await db.Database.BeginTransactionAsync(ct);
                 var done = await body();
-                if (commit(done)) await own.CommitAsync(ct);
+                if (commit(done)) { await own.CommitAsync(ct); RecordIndexPending.Release(db); }   // SCRUM-1250: the knowledge-base entries of the committed writes go to the indexer
+                else RecordIndexPending.Discard(db);
                 return done;
             }
             catch (Exception e)
             {
+                RecordIndexPending.Discard(db);
                 failure = ExceptionDispatchInfo.Capture(e);
                 return default!;
             }

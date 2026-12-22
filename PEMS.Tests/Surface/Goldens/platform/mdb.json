@@ -1,22 +1,83 @@
 {
   "addresses": {
     "/a/mdb-add-document": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-add-document",
       "kind": "action",
       "parameters": {
-        "action": "AddDocument",
-        "args": {
-          "documentId": "field:documentId",
-          "dvdVolumeNo": "field:dvdVolumeNo",
-          "isNotApplicable": "field:isNotApplicable",
-          "mdbId": "field:mdbId",
-          "notes": "field:notes",
-          "part": "field:part",
-          "title": "field:title"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "doc",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The linked document was not found.",
+                "fa": "مدرک پیوندشده یافت نشد."
+              },
+              "recordType": "documents.item"
+            },
+            "values": {
+              "id": "field:documentId"
+            },
+            "when": "!isEmpty(values.documentId)"
+          },
+          {
+            "as": "typed",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "documentId": "document",
+                "dvdVolumeNo": "dvd-volume-no",
+                "isNotApplicable": "is-not-applicable",
+                "mdbId": "mdb",
+                "notes": "notes",
+                "part": "part",
+                "title": "title"
+              },
+              "recordType": "documents.mdb-document"
+            },
+            "values": {
+              "documentId": "field:documentId",
+              "dvdVolumeNo": "field:dvdVolumeNo",
+              "isNotApplicable": "field:isNotApplicable",
+              "mdbId": "field:mdbId",
+              "notes": "field:notes",
+              "part": "field:part",
+              "title": "field:title"
+            },
+            "when": "isEmpty(values.documentId) || !isEmpty(trim(values.title))"
+          },
+          {
+            "as": "linked",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "documentId": "document",
+                "dvdVolumeNo": "dvd-volume-no",
+                "isNotApplicable": "is-not-applicable",
+                "mdbId": "mdb",
+                "notes": "notes",
+                "part": "part",
+                "title": "title"
+              },
+              "recordType": "documents.mdb-document"
+            },
+            "values": {
+              "documentId": "field:documentId",
+              "dvdVolumeNo": "field:dvdVolumeNo",
+              "isNotApplicable": "field:isNotApplicable",
+              "mdbId": "field:mdbId",
+              "notes": "field:notes",
+              "part": "field:part",
+              "title": "step:doc.title"
+            },
+            "when": "!isEmpty(values.documentId) && isEmpty(trim(values.title))"
+          }
+        ]
       },
       "redirect": "/p/mdb-details?id={mdbId}",
       "success": {
@@ -25,38 +86,60 @@
       }
     },
     "/a/mdb-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "equipmentId": "field:equipmentId",
-          "plannedFinalIssueDate": "field:plannedFinalIssueDate",
-          "poId": "field:poId",
-          "projectId": "field:projectId",
-          "vendorId": "field:vendorId"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "equipmentId": "equipment-id",
+                "plannedFinalIssueDate": "planned-final-issue-date",
+                "poId": "po-id",
+                "projectId": "project-id",
+                "vendorId": "vendor-id"
+              },
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "equipmentId": "field:equipmentId",
+              "plannedFinalIssueDate": "field:plannedFinalIssueDate",
+              "poId": "field:poId",
+              "projectId": "field:projectId",
+              "vendorId": "field:vendorId"
+            }
+          }
+        ]
       },
-      "redirect": "/p/mdb-details?id={result}",
+      "redirect": "/p/mdb-details?id={item.id}",
       "success": {
         "en": "MDB created successfully",
         "fa": "MDB با موفقیت ایجاد شد."
       }
     },
     "/a/mdb-final-issued": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-final-issued",
       "kind": "action",
       "parameters": {
-        "action": "MarkFinalIssued",
-        "args": {
-          "mdbId": "field:id"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:issue-final"
+            }
+          }
+        ]
       },
       "redirect": "/p/mdb-details?id={id}",
       "success": {
@@ -65,17 +148,29 @@
       }
     },
     "/a/mdb-hard-copy-shipped": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-hard-copy-shipped",
       "kind": "action",
       "parameters": {
-        "action": "MarkHardCopyShipped",
-        "args": {
-          "hardCopyCount": "field:hardCopyCount",
-          "mdbId": "field:mdbId"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "set",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "hardCopyCount": "hard-copy-count",
+                "hardCopyShippedDate": "hard-copy-shipped-date"
+              },
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "hardCopyCount": "field:hardCopyCount",
+              "hardCopyShippedDate": "literal:$now",
+              "id": "field:mdbId"
+            }
+          }
+        ]
       },
       "redirect": "/p/mdb-details?id={mdbId}",
       "success": {
@@ -84,16 +179,39 @@
       }
     },
     "/a/mdb-index-submitted": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-index-submitted",
       "kind": "action",
       "parameters": {
-        "action": "MarkIndexSubmitted",
-        "args": {
-          "mdbId": "field:id"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "set",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "indexSubmittedDate": "index-submitted-date"
+              },
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "id": "field:id",
+              "indexSubmittedDate": "literal:$now"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:submit-index"
+            },
+            "when": "steps.set.state == 'planned'"
+          }
+        ]
       },
       "redirect": "/p/mdb-details?id={id}",
       "success": {
@@ -102,16 +220,23 @@
       }
     },
     "/a/mdb-remove-document": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-remove-document",
       "kind": "action",
       "parameters": {
-        "action": "RemoveDocument",
-        "args": {
-          "mdbDocumentId": "field:id"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "gone",
+            "handler": "record.delete",
+            "parameters": {
+              "recordType": "documents.mdb-document"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
       "redirect": "/p/mdb",
       "success": {
@@ -120,16 +245,39 @@
       }
     },
     "/a/mdb-soft-copy-delivered": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mdb-soft-copy-delivered",
       "kind": "action",
       "parameters": {
-        "action": "MarkSoftCopyDelivered",
-        "args": {
-          "mdbId": "field:id"
-        },
-        "model": "Mdb"
+        "steps": [
+          {
+            "as": "set",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "softCopyDeliveredDate": "soft-copy-delivered-date"
+              },
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "id": "field:id",
+              "softCopyDeliveredDate": "literal:$now"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.mdb"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:deliver"
+            },
+            "when": "!isEmpty(steps.set['hard-copy-shipped-date'])"
+          }
+        ]
       },
       "redirect": "/p/mdb-details?id={id}",
       "success": {
@@ -141,17 +289,83 @@
       "key": "mdb-document-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "MdbDocumentOptions",
-        "args": {
-          "id": "param:id"
-        },
-        "label": "label",
-        "model": "DocumentPage",
-        "value": "value"
+        "label": "{document-no} - {title}",
+        "order": "document-no",
+        "recordType": "documents.item",
+        "value": "id",
+        "where": {
+          "exists": {
+            "match": {
+              "project-id": "project-id"
+            },
+            "model": "documents.mdb",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "is-active": true
+        }
       },
-      "provider": "operation-options",
+      "permission": "MDB.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/mdb-documents": {
+      "key": "mdb-documents",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "dvdVolume": "dvd-volume-no"
+        },
+        "computed": [
+          {
+            "expression": "row['is-not-applicable'] == true ? 'x' : null",
+            "name": "notApplicable",
+            "texts": {
+              "x": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "part",
+          "title",
+          "notes",
+          "dvd-volume-no",
+          "is-not-applicable",
+          {
+            "hidden": true,
+            "name": "document"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "document",
+            "label": "DocumentNo",
+            "name": "documentNo"
+          }
+        ],
+        "recordType": "documents.mdb-document",
+        "sort": [
+          "created-at"
+        ],
+        "where": {
+          "mdb": "param:id",
+          "part": "param:part?"
+        }
+      },
+      "permission": "MDB.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/mdb-equipment-options": {
       "key": "mdb-equipment-options",
@@ -169,13 +383,120 @@
       "key": "mdb-head",
       "kind": "data-source",
       "parameters": {
-        "action": "MdbHead",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "indexSubmitted": "index-submitted-date",
+          "plannedIssue": "planned-final-issue-date"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "delivered": {
+                "en": "Delivered",
+                "fa": "تحویل‌شده"
+              },
+              "final-issued": {
+                "en": "Final issued",
+                "fa": "صدور نهایی"
+              },
+              "index-submitted": {
+                "en": "Index submitted",
+                "fa": "فهرست محتوا ارسال شد"
+              },
+              "planned": {
+                "en": "Planned",
+                "fa": "برنامه‌ریزی‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null",
+            "name": "indexDue"
+          },
+          {
+            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()",
+            "name": "indexOverdue"
+          },
+          {
+            "expression": "row['hard-copy-shipped-date'] != null ? 'Shipped ' + left(text(row['hard-copy-shipped-date']), 10) + ' (' + text(coalesce(row['hard-copy-count'], 0)) + ' vol)' : 'Not shipped'",
+            "name": "hardCopy"
+          },
+          {
+            "expression": "row['soft-copy-delivered-date'] != null ? 'Delivered ' + left(text(row['soft-copy-delivered-date']), 10) : 'Not delivered'",
+            "name": "softCopy"
+          },
+          {
+            "expression": "row['index-submitted-date'] == null",
+            "name": "canIndex"
+          },
+          {
+            "expression": "row.state != 'final-issued' && row.state != 'delivered'",
+            "name": "canFinal"
+          },
+          {
+            "expression": "row['hard-copy-shipped-date'] == null",
+            "name": "canHardCopy"
+          },
+          {
+            "expression": "row['soft-copy-delivered-date'] == null",
+            "name": "canSoftCopy"
+          }
+        ],
+        "fields": [
+          "id",
+          "state",
+          "planned-final-issue-date",
+          "index-submitted-date",
+          "hard-copy-count",
+          "hard-copy-shipped-date",
+          "soft-copy-delivered-date",
+          {
+            "hidden": true,
+            "name": "equipment-id"
+          },
+          {
+            "hidden": true,
+            "name": "vendor-id"
+          },
+          {
+            "hidden": true,
+            "name": "po-id"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment-id",
+            "label": "TagNumber",
+            "name": "equipment"
+          },
+          {
+            "field": "vendor-id",
+            "label": "Name",
+            "name": "vendor"
+          },
+          {
+            "field": "po-id",
+            "label": "PoNumber",
+            "name": "po"
+          },
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          }
+        ],
+        "recordType": "documents.mdb",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "MDB.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -183,59 +504,123 @@
       "key": "mdb-list",
       "kind": "data-source",
       "parameters": {
-        "action": "MdbList",
-        "args": {
-          "projectId": "param:projectId",
-          "vendorId": "param:vendorId"
+        "as": {
+          "plannedIssue": "planned-final-issue-date"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "delivered": {
+                "en": "Delivered",
+                "fa": "تحویل‌شده"
+              },
+              "final-issued": {
+                "en": "Final issued",
+                "fa": "صدور نهایی"
+              },
+              "index-submitted": {
+                "en": "Index submitted",
+                "fa": "فهرست محتوا ارسال شد"
+              },
+              "planned": {
+                "en": "Planned",
+                "fa": "برنامه‌ریزی‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null",
+            "name": "indexDue"
+          },
+          {
+            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()",
+            "name": "indexOverdue"
+          },
+          {
+            "expression": "row['hard-copy-shipped-date'] != null ? 'x' : null",
+            "name": "hardCopy",
+            "texts": {
+              "x": {
+                "en": "Shipped",
+                "fa": "ارسال‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['soft-copy-delivered-date'] != null ? 'x' : null",
+            "name": "softCopy",
+            "texts": {
+              "x": {
+                "en": "Delivered",
+                "fa": "تحویل‌شده"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "state",
+          "planned-final-issue-date",
+          "index-submitted-date",
+          "hard-copy-shipped-date",
+          "soft-copy-delivered-date",
+          {
+            "hidden": true,
+            "name": "equipment-id"
+          },
+          {
+            "hidden": true,
+            "name": "vendor-id"
+          },
+          {
+            "hidden": true,
+            "name": "po-id"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment-id",
+            "label": "TagNumber",
+            "name": "equipment"
+          },
+          {
+            "field": "vendor-id",
+            "label": "Name",
+            "name": "vendor"
+          },
+          {
+            "field": "po-id",
+            "label": "PoNumber",
+            "name": "po"
+          },
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          }
+        ],
+        "recordType": "documents.mdb",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?",
+          "vendor-id": "param:vendorId?"
+        }
       },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/mdb-part-a": {
-      "key": "mdb-part-a",
-      "kind": "data-source",
-      "parameters": {
-        "action": "MdbDocuments",
-        "args": {
-          "id": "param:id",
-          "part": "literal:A"
-        },
-        "model": "DocumentPage"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/mdb-part-b": {
-      "key": "mdb-part-b",
-      "kind": "data-source",
-      "parameters": {
-        "action": "MdbDocuments",
-        "args": {
-          "id": "param:id",
-          "part": "literal:B"
-        },
-        "model": "DocumentPage"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/mdb-part-c": {
-      "key": "mdb-part-c",
-      "kind": "data-source",
-      "parameters": {
-        "action": "MdbDocuments",
-        "args": {
-          "id": "param:id",
-          "part": "literal:C"
-        },
-        "model": "DocumentPage"
-      },
-      "provider": "operation",
+      "permission": "MDB.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1696,19 +2081,19 @@
         "add-a": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=A"
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a"
           }
         },
         "add-b": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=B"
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b"
           }
         },
         "add-c": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=C"
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c"
           }
         },
         "back": {
@@ -1956,7 +2341,7 @@
           },
           "component": "def:related-table",
           "links": {
-            "url": "/d/mdb-part-a?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a"
           }
         },
         "part-a.grid": {
@@ -2086,7 +2471,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/mdb-part-a?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a"
           }
         },
         "part-b": {
@@ -2216,7 +2601,7 @@
           },
           "component": "def:related-table",
           "links": {
-            "url": "/d/mdb-part-b?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b"
           }
         },
         "part-b.grid": {
@@ -2346,7 +2731,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/mdb-part-b?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b"
           }
         },
         "part-c": {
@@ -2476,7 +2861,7 @@
           },
           "component": "def:related-table",
           "links": {
-            "url": "/d/mdb-part-c?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c"
           }
         },
         "part-c.grid": {
@@ -2606,7 +2991,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/mdb-part-c?f.id={{params.id|url}}"
+            "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c"
           }
         }
       },
@@ -2648,12 +3033,10 @@
     ],
     "data-source": [
       "mdb-document-options-opts",
+      "mdb-documents",
       "mdb-equipment-options",
       "mdb-head",
       "mdb-list",
-      "mdb-part-a",
-      "mdb-part-b",
-      "mdb-part-c",
       "mdb-po-options",
       "mdb-projects",
       "mdb-vendor-options",
@@ -2691,7 +3074,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2713,7 +3095,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2735,7 +3116,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2757,7 +3137,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2779,7 +3158,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2801,7 +3179,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2823,7 +3200,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2845,7 +3221,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2867,7 +3242,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2889,7 +3263,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2911,7 +3284,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2933,7 +3305,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2955,7 +3326,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -2977,7 +3347,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3001,7 +3370,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3025,7 +3393,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3049,7 +3416,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3073,7 +3439,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3095,7 +3460,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3117,7 +3481,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3139,7 +3502,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3161,7 +3523,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3183,7 +3544,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3205,7 +3565,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3227,7 +3586,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3249,7 +3607,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3271,7 +3628,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3293,7 +3649,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3315,7 +3670,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3337,7 +3691,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3359,7 +3712,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3381,7 +3733,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3403,7 +3754,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3425,7 +3775,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3447,7 +3796,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3469,7 +3817,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3491,7 +3838,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3513,7 +3859,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3535,7 +3880,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3557,7 +3901,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3579,7 +3922,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3601,7 +3943,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3623,7 +3964,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3645,7 +3985,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3667,7 +4006,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3689,7 +4027,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3711,7 +4048,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3733,7 +4069,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3755,7 +4090,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3777,7 +4111,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3799,7 +4132,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3821,7 +4153,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3843,7 +4174,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3865,7 +4195,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3887,7 +4216,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3909,7 +4237,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3931,7 +4258,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3953,7 +4279,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3975,7 +4300,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -3997,7 +4321,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4019,7 +4342,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4041,7 +4363,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4063,7 +4384,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4085,7 +4405,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4107,7 +4426,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4129,7 +4447,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4151,7 +4468,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4173,7 +4489,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4195,7 +4510,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4217,7 +4531,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4239,7 +4552,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4261,7 +4573,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4283,7 +4594,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4305,7 +4615,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4327,7 +4636,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4349,7 +4657,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4371,7 +4678,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4393,7 +4699,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4415,7 +4720,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4440,12 +4744,10 @@
         "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-document-options-opts": true,
+        "/d/mdb-documents": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-head": true,
         "/d/mdb-list": true,
-        "/d/mdb-part-a": true,
-        "/d/mdb-part-b": true,
-        "/d/mdb-part-c": true,
         "/d/mdb-po-options": true,
         "/d/mdb-projects": true,
         "/d/mdb-vendor-options": true,
@@ -4516,7 +4818,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4540,7 +4841,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
@@ -4562,7 +4862,6 @@
         "/a/mdb-final-issued": true,
         "/a/mdb-hard-copy-shipped": true,
         "/a/mdb-index-submitted": true,
-        "/a/mdb-remove-document": true,
         "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,

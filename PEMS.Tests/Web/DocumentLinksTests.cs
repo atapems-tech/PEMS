@@ -41,7 +41,12 @@ public class DocumentLinksTests
     }
 
     private static IReadOnlyDictionary<string, System.Text.Json.Nodes.JsonNode> Shipped()
-        => PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject().ToDictionary(p => p.Key, p => p.Value!);
+        => ModelLinksOf("documents.item").Concat(ModelLinksOf("vdr.item"))   // SCRUM-1250 (wave 3, E6): the models hold the page of their records, the module settings the types no model holds yet
+            .Concat(PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject().Select(p => KeyValuePair.Create(p.Key, p.Value!)))
+            .ToDictionary(p => p.Key, p => p.Value);
+
+    private static IEnumerable<KeyValuePair<string, System.Text.Json.Nodes.JsonNode>> ModelLinksOf(string model)
+        => PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", model)["link"]!.AsObject().Select(p => KeyValuePair.Create(p.Key, p.Value!));
 
     [Fact]
     public void A_type_of_the_registry_that_names_no_document_type_of_the_product_is_a_typing_mistake()
@@ -60,7 +65,9 @@ public class DocumentLinksTests
         await db.SaveChangesAsync();
 
         var shell = new PEMS.Web.Functions.Workspace.ShellFunctions(null!, null!, db, new PEMS.Tests.TestSupport.StubDefinitionStore(
-            new PEMS.Application.Definitions.PublishedDefinition("module", "core", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core").ToJsonString(), "h")));
+            new PEMS.Application.Definitions.PublishedDefinition("module", "core", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core").ToJsonString(), "h"),
+            new PEMS.Application.Definitions.PublishedDefinition("model", "documents.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "documents.item").ToJsonString(), "h2"),
+            new PEMS.Application.Definitions.PublishedDefinition("model", "vdr.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "vdr.item").ToJsonString(), "h3")));
 
         Assert.Equal("/VDR/Details/6", (await shell.OpenDocumentAsync(6)).RedirectUrl);
         Assert.Equal("/EngineeringDocuments/Details/1", (await shell.OpenDocumentAsync(1)).RedirectUrl);

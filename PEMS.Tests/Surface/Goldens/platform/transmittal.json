@@ -1,18 +1,97 @@
 {
   "addresses": {
     "/a/transmittal-acknowledge": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-acknowledge",
       "kind": "action",
       "parameters": {
-        "action": "Acknowledge",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "note": "field:note",
-          "transmittalRecipientId": "field:recipientId"
-        },
-        "model": "Transmittal"
+        "steps": [
+          {
+            "as": "issued",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt.",
+                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند."
+              },
+              "recordType": "documents.transmittal",
+              "where": {
+                "state": {
+                  "in": [
+                    "sent",
+                    "acknowledged"
+                  ]
+                }
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "ack",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This recipient has already acknowledged receipt.",
+                    "fa": "این گیرنده قبلاً تایید دریافت کرده است."
+                  },
+                  "when": "row['acknowledged-at'] != null"
+                }
+              ],
+              "gate": "acknowledge",
+              "map": {
+                "ackAt": "acknowledged-at",
+                "ackBy": "acknowledged-by",
+                "note": "acknowledgement-note"
+              },
+              "recordType": "documents.transmittal-recipient"
+            },
+            "values": {
+              "ackAt": "literal:$now",
+              "ackBy": "context:employeeId",
+              "id": "field:recipientId",
+              "note": "field:note"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "pending",
+                  "recordType": "documents.transmittal-recipient",
+                  "where": {
+                    "is-active": true,
+                    "transmittal": "param:id"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:acknowledge"
+            },
+            "when": "number(steps.open.pending) == 0"
+          }
+        ]
       },
       "redirect": "/p/transmittal-details?id={id}",
       "success": {
@@ -21,18 +100,48 @@
       }
     },
     "/a/transmittal-cancel": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-cancel",
       "kind": "action",
       "parameters": {
-        "action": "Cancel",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Transmittal"
+        "steps": [
+          {
+            "as": "reason",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "A cancel reason is required.",
+                    "fa": "دلیل لغو (Cancel Reason) الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.reason))"
+                }
+              ],
+              "gate": "cancel",
+              "map": {
+                "reason": "cancelled-reason"
+              },
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:cancel"
+            }
+          }
+        ]
       },
       "redirect": "/p/transmittal-details?id={id}",
       "success": {
@@ -67,17 +176,25 @@
       }
     },
     "/a/transmittal-mark-sent": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-mark-sent",
       "kind": "action",
       "parameters": {
-        "action": "MarkSent",
-        "args": {
-          "id": "field:id",
-          "responseDueWorkingDays": "field:responseDueWorkingDays"
-        },
-        "model": "Transmittal"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "responseDueWorkingDays": "field:responseDueWorkingDays",
+              "transition": "literal:send"
+            }
+          }
+        ]
       },
       "redirect": "/p/transmittal-details?id={id}",
       "success": {
@@ -86,17 +203,30 @@
       }
     },
     "/a/transmittal-record-response": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-record-response",
       "kind": "action",
       "parameters": {
-        "action": "RecordResponse",
-        "args": {
-          "id": "field:id",
-          "responseNote": "field:responseNote"
-        },
-        "model": "Transmittal"
+        "steps": [
+          {
+            "as": "response",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "respond",
+              "map": {
+                "responseNote": "response-note",
+                "responseReceivedDate": "response-received-date"
+              },
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "responseNote": "field:responseNote",
+              "responseReceivedDate": "literal:$now"
+            }
+          }
+        ]
       },
       "redirect": "/p/transmittal-details?id={id}",
       "success": {
@@ -105,34 +235,46 @@
       }
     },
     "/a/transmittal-reissue": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-reissue",
       "kind": "action",
       "parameters": {
-        "action": "Reissue",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "id": "field:id"
-        },
-        "model": "Transmittal"
+        "steps": [
+          {
+            "as": "copy",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:reissue"
+            }
+          }
+        ]
       },
-      "redirect": "/p/transmittal-details?id={result}",
+      "redirect": "/p/transmittals",
       "success": {
         "en": "Draft created from cancelled transmittal - update transmittal number and re-send.",
-        "fa": "پیش‌نویس جدید از ترانسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید."
+        "fa": "پیش‌نویس جدید از ترنسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید."
       }
     },
     "/d/transmittal-documents-opts": {
       "key": "transmittal-documents-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalDocuments",
-        "label": "label",
-        "model": "DocumentPage",
-        "value": "value"
+        "label": "{document-no} - {title} (Rev {revision-no} - {status})",
+        "order": "document-no",
+        "recordType": "documents.item",
+        "value": "id",
+        "where": {
+          "is-active": true,
+          "on-hold": false
+        }
       },
-      "provider": "operation-options",
+      "permission": "Transmittal.Create",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -140,13 +282,160 @@
       "key": "transmittal-head",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalHead",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "created": "transmittal-date",
+          "from": "from-party",
+          "no": "transmittal-no",
+          "responseDue": "response-due-date",
+          "responseReceived": "response-received-date",
+          "sent": "sent-date",
+          "supersedesId": "supersedes",
+          "to": "to-party"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "acknowledged": {
+                "en": "Acknowledged",
+                "fa": "تاییدشده"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "sent": {
+                "en": "Sent",
+                "fa": "ارسال‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['purpose-code']",
+            "name": "purpose",
+            "texts": {
+              "FI": {
+                "en": "FI - Final Issue (without comments)",
+                "fa": "FI - صدور نهایی (بدون نظر)"
+              },
+              "For Approval": {
+                "en": "For Approval",
+                "fa": "برای تأیید"
+              },
+              "For Construction": {
+                "en": "For Construction",
+                "fa": "برای ساخت"
+              },
+              "For Information": {
+                "en": "For Information",
+                "fa": "برای اطلاع"
+              },
+              "For Review": {
+                "en": "For Review",
+                "fa": "برای بازبینی"
+              },
+              "IFA": {
+                "en": "IFA - Issued for Approval",
+                "fa": "IFA - صدور برای تأیید"
+              },
+              "IFI": {
+                "en": "IFI - Issue for Information",
+                "fa": "IFI - صدور برای اطلاع"
+              },
+              "IFR": {
+                "en": "IFR - Issue for Review and Comments",
+                "fa": "IFR - صدور برای بازبینی و نظر"
+              }
+            }
+          },
+          {
+            "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
+            "name": "responseOverdue"
+          },
+          {
+            "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null",
+            "name": "cancelled"
+          },
+          {
+            "gate": "send",
+            "name": "canSend"
+          },
+          {
+            "gate": "cancel",
+            "name": "canCancel"
+          },
+          {
+            "gate": "respond",
+            "name": "canRecordResponse"
+          },
+          {
+            "gate": "reissue",
+            "name": "canReissue"
+          }
+        ],
+        "counts": [
+          {
+            "field": "id",
+            "measure": "max",
+            "name": "supersededById",
+            "parent": "supersedes",
+            "recordType": "documents.transmittal"
+          },
+          {
+            "field": "transmittal-no",
+            "measure": "latest",
+            "name": "supersededBy",
+            "order": "id",
+            "parent": "supersedes",
+            "recordType": "documents.transmittal"
+          }
+        ],
+        "fields": [
+          "id",
+          "transmittal-no",
+          "from-party",
+          "to-party",
+          "purpose-code",
+          "state",
+          "description",
+          "transmittal-date",
+          "sent-date",
+          "supersedes",
+          "response-required",
+          "response-due-date",
+          "response-received-date",
+          "response-note",
+          "cancelled-date",
+          "cancelled-reason",
+          {
+            "hidden": true,
+            "name": "project-id"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "field": "supersedes",
+            "label": "transmittal-no",
+            "name": "reissuedFrom"
+          }
+        ],
+        "recordType": "documents.transmittal",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Transmittal.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -154,13 +443,54 @@
       "key": "transmittal-items",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalItems",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "revision": "revision-no"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+            "name": "file",
+            "texts": {
+              "none": {
+                "en": "No official file was on record at time of sending",
+                "fa": "در زمان ارسال فایل رسمی ثبت نشده بود"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "revision-no",
+          "remarks",
+          "snapshot-file-name",
+          "snapshot-file-hash",
+          {
+            "hidden": true,
+            "name": "document"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "document",
+            "label": "DocumentNo",
+            "name": "documentNo"
+          },
+          {
+            "field": "document",
+            "label": "Title",
+            "name": "title"
+          }
+        ],
+        "recordType": "documents.transmittal-item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "transmittal": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Transmittal.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -168,10 +498,123 @@
       "key": "transmittal-list",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalList",
-        "model": "DocumentPage"
+        "as": {
+          "date": "transmittal-date",
+          "from": "from-party",
+          "no": "transmittal-no",
+          "to": "to-party"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "acknowledged": {
+                "en": "Acknowledged",
+                "fa": "تاییدشده"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "sent": {
+                "en": "Sent",
+                "fa": "ارسال‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['purpose-code']",
+            "name": "purpose",
+            "texts": {
+              "FI": {
+                "en": "FI - Final Issue (without comments)",
+                "fa": "FI - صدور نهایی (بدون نظر)"
+              },
+              "For Approval": {
+                "en": "For Approval",
+                "fa": "برای تأیید"
+              },
+              "For Construction": {
+                "en": "For Construction",
+                "fa": "برای ساخت"
+              },
+              "For Information": {
+                "en": "For Information",
+                "fa": "برای اطلاع"
+              },
+              "For Review": {
+                "en": "For Review",
+                "fa": "برای بازبینی"
+              },
+              "IFA": {
+                "en": "IFA - Issued for Approval",
+                "fa": "IFA - صدور برای تأیید"
+              },
+              "IFI": {
+                "en": "IFI - Issue for Information",
+                "fa": "IFI - صدور برای اطلاع"
+              },
+              "IFR": {
+                "en": "IFR - Issue for Review and Comments",
+                "fa": "IFR - صدور برای بازبینی و نظر"
+              }
+            }
+          },
+          {
+            "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
+            "name": "responseOverdue"
+          }
+        ],
+        "counts": [
+          {
+            "name": "items",
+            "parent": "transmittal",
+            "recordType": "documents.transmittal-item"
+          }
+        ],
+        "fields": [
+          "id",
+          "transmittal-no",
+          "from-party",
+          "to-party",
+          "purpose-code",
+          "state",
+          "transmittal-date",
+          "response-required",
+          "response-due-date",
+          "response-received-date",
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          }
+        ],
+        "recordType": "documents.transmittal",
+        "sort": [
+          "-transmittal-date",
+          "-id"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Transmittal.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -193,13 +636,72 @@
       "key": "transmittal-recipients",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalRecipients",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "ackAt": "acknowledged-at",
+          "ackNote": "acknowledgement-note",
+          "type": "recipient-type"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "row['response-required'] == true ? 'x' : null",
+            "name": "responseRequiredText",
+            "texts": {
+              "x": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "expression": "row['acknowledged-at'] != null ? 'done' : 'pending'",
+            "name": "acknowledgement",
+            "texts": {
+              "done": {
+                "en": "Acknowledged",
+                "fa": "تایید شد"
+              },
+              "pending": {
+                "en": "Pending",
+                "fa": "در انتظار"
+              }
+            }
+          },
+          {
+            "gate": "acknowledge",
+            "name": "canAcknowledge"
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "recipient-type",
+          "organization",
+          "response-required",
+          "acknowledged-at",
+          "acknowledgement-note",
+          {
+            "hidden": true,
+            "name": "acknowledged-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "acknowledged-by",
+            "label": "{FirstName} {LastName}",
+            "name": "ackBy"
+          }
+        ],
+        "recordType": "documents.transmittal-recipient",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "transmittal": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Transmittal.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2129,6 +2631,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2145,6 +2649,8 @@
     },
     "Admin": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2161,6 +2667,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2177,6 +2685,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2193,6 +2703,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2209,6 +2721,8 @@
     },
     "ContractManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2225,6 +2739,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2241,6 +2757,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2257,6 +2775,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2273,6 +2793,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2289,6 +2811,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2305,6 +2829,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2321,6 +2847,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2338,6 +2866,7 @@
     "DisciplineEngineer": {
       "may": {
         "/a/transmittal-create": true,
+        "/a/transmittal-mark-sent": true,
         "/a/transmittal-reissue": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
@@ -2536,6 +3065,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2552,6 +3083,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2568,6 +3101,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2584,6 +3119,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2600,6 +3137,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2616,6 +3155,8 @@
     },
     "Finance": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2632,6 +3173,8 @@
     },
     "HSE": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2648,6 +3191,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2664,6 +3209,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2680,6 +3227,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2696,6 +3245,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2712,6 +3263,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2728,6 +3281,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2744,6 +3299,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2760,6 +3317,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2776,6 +3335,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2792,6 +3353,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2808,6 +3371,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2824,6 +3389,8 @@
     },
     "Legal": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2840,6 +3407,8 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2856,6 +3425,8 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2872,6 +3443,8 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2888,6 +3461,8 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2904,6 +3479,8 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2920,6 +3497,8 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2936,6 +3515,8 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2952,6 +3533,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2968,6 +3551,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -2984,6 +3569,8 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3000,6 +3587,8 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3016,6 +3605,8 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3032,6 +3623,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3048,6 +3641,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3064,6 +3659,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3080,6 +3677,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3096,6 +3695,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3112,6 +3713,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3128,6 +3731,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3144,6 +3749,8 @@
     },
     "QAManager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3160,6 +3767,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3176,6 +3785,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3192,6 +3803,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3208,6 +3821,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3224,6 +3839,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3240,6 +3857,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3256,6 +3875,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3272,6 +3893,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3288,6 +3911,8 @@
     },
     "Services.Security": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3304,6 +3929,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3320,6 +3947,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3336,6 +3965,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3352,6 +3983,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3368,6 +4001,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3384,6 +4019,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3400,6 +4037,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3416,6 +4055,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3432,6 +4073,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3448,6 +4091,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3464,6 +4109,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3480,6 +4127,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3496,6 +4145,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3512,6 +4163,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3579,6 +4232,8 @@
     },
     "Viewer": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,
         "/d/transmittal-list": true,
@@ -3622,6 +4277,8 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,
@@ -3638,6 +4295,8 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-reissue": true,
         "/f/transmittal-acknowledge": true,
         "/f/transmittal-acknowledge/{id}": true,
         "/f/transmittal-cancel": true,

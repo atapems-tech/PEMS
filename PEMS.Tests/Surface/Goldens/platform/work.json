@@ -728,32 +728,79 @@
       }
     },
     "/a/work-request-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "work-request-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "assetId": "field:assetId",
-          "description": "field:description",
-          "employeeId": "context:employeeId",
-          "equipmentId": "field:equipmentId",
-          "failureEffect": "field:failureEffect",
-          "failureModeId": "field:failureModeId",
-          "functionalLocationId": "field:functionalLocationId",
-          "isEmergency": "field:isEmergency",
-          "isHseRelated": "field:isHseRelated",
-          "priority": "field:priority",
-          "reportedCondition": "field:reportedCondition",
-          "reportedDowntimeHours": "field:reportedDowntimeHours",
-          "riskLikelihood": "field:riskLikelihood",
-          "riskSeverity": "field:riskSeverity",
-          "suggestedDisciplineId": "field:suggestedDisciplineId",
-          "title": "field:title"
+        "after": [
+          {
+            "kind": "notify",
+            "link": "/WorkRequest/Details/{id}",
+            "text": {
+              "en": "{title} - priority {priority}; response due {response-due-date}.",
+              "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}."
+            },
+            "title": {
+              "en": "EMERGENCY Work Request {request-number}",
+              "fa": "درخواست کار اضطراری {request-number}"
+            },
+            "to": [
+              {
+                "department": "HSE"
+              },
+              {
+                "discipline": "HSE"
+              }
+            ],
+            "when": "values['is-emergency'] == true"
+          },
+          {
+            "kind": "notify",
+            "link": "/WorkRequest/Details/{id}",
+            "text": {
+              "en": "{title} - priority {priority}; response due {response-due-date}.",
+              "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}."
+            },
+            "title": {
+              "en": "HSE-related Work Request {request-number}",
+              "fa": "درخواست کار مرتبط با HSE {request-number}"
+            },
+            "to": [
+              {
+                "department": "HSE"
+              },
+              {
+                "discipline": "HSE"
+              }
+            ],
+            "when": "values['is-hse-related'] == true and values['is-emergency'] != true"
+          }
+        ],
+        "defaults": {},
+        "map": {
+          "assetId": "asset",
+          "description": "description",
+          "equipmentId": "equipment",
+          "failureEffect": "failure-effect",
+          "failureModeId": "failure-mode",
+          "functionalLocationId": "functional-location",
+          "isEmergency": "is-emergency",
+          "isHseRelated": "is-hse-related",
+          "priority": "requested-priority",
+          "reportedCondition": "reported-condition",
+          "reportedDowntimeHours": "reported-downtime-hours",
+          "riskLikelihood": "risk-likelihood",
+          "riskSeverity": "risk-severity",
+          "suggestedDisciplineId": "suggested-discipline",
+          "title": "title"
         },
-        "model": "WorkRequestPage"
+        "recordType": "work.work-request",
+        "required": [
+          "title"
+        ]
       },
+      "permission": "WorkRequest.Create",
       "redirect": "/p/work-requests",
       "success": {
         "en": "The work request was created.",
@@ -1316,6 +1363,108 @@
       "provider": "operation",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/work.work-request": {
+      "key": "work.work-request",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "request-number",
+          "title",
+          "description",
+          "requested-by",
+          "requested-date",
+          "equipment",
+          "asset",
+          "functional-location",
+          "reported-condition",
+          "requested-priority",
+          "suggested-discipline",
+          "status",
+          "source-type",
+          "source-identifier",
+          "is-hse-related",
+          "is-emergency",
+          "risk-likelihood",
+          "risk-severity",
+          "risk-score",
+          "risk-level",
+          "priority",
+          "priority-rationale",
+          "response-due-date",
+          "resolution-due-date",
+          "failure-mode",
+          "failure-effect",
+          "reported-downtime-hours",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "requested-by",
+            "label": "LastName",
+            "name": "requested-by_label"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipment_label"
+          },
+          {
+            "field": "asset",
+            "label": "AssetNumber",
+            "name": "asset_label"
+          },
+          {
+            "field": "functional-location",
+            "label": "Code",
+            "name": "functional-location_label"
+          },
+          {
+            "field": "suggested-discipline",
+            "label": "Name",
+            "name": "suggested-discipline_label"
+          },
+          {
+            "field": "failure-mode",
+            "label": "Name",
+            "name": "failure-mode_label"
+          }
+        ],
+        "recordType": "work.work-request",
+        "search": [
+          "request-number",
+          "title",
+          "description",
+          "reported-condition",
+          "requested-priority",
+          "status",
+          "source-type",
+          "source-identifier",
+          "risk-level",
+          "priority",
+          "priority-rationale",
+          "failure-effect"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "work.work-request.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/work.work-request.options": {
+      "key": "work.work-request.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "title",
+        "recordType": "work.work-request"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/f/work-order-add-labor": {
       "fieldOrder": [
@@ -10481,6 +10630,14 @@
         "fa": "اقدام گردش‌کار"
       }
     },
+    "/f/work.work-request": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/work.work-request/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/p/work-order-details": {
       "key": "work-order-details",
       "kind": "page",
@@ -16026,6 +16183,819 @@
         "fa": "درخواست‌های کار"
       }
     },
+    "/p/work.work-request": {
+      "key": "work.work-request",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "request-number",
+            "title",
+            "requested-by_label",
+            "requested-date",
+            "equipment_label",
+            "asset_label",
+            "functional-location_label",
+            "requested-priority",
+            "suggested-discipline_label",
+            "status",
+            "source-type",
+            "source-identifier",
+            "is-hse-related",
+            "is-emergency",
+            "risk-likelihood",
+            "risk-severity",
+            "risk-score",
+            "risk-level",
+            "priority",
+            "priority-rationale",
+            "response-due-date",
+            "resolution-due-date",
+            "failure-mode_label",
+            "failure-effect",
+            "reported-downtime-hours",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "work.work-request.read",
+                  "tone": "secondary",
+                  "url": "/work/work-request/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "asset_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Asset",
+                "fa": "دارایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "asset_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "equipment_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "failure-effect": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failure-effect",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "failure-mode_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "failure-mode_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "functional-location_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Functional location",
+                "fa": "مکان عملکردی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "functional-location_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "is-emergency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Emergency",
+                "fa": "اضطراری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-emergency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "is-hse-related": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "HSE related",
+                "fa": "مرتبط با HSE"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-hse-related",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "priority-rationale": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority rationale",
+                "fa": "دلیل اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority-rationale",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "reported-downtime-hours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reported downtime hours",
+                "fa": "ساعت توقف گزارش‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reported-downtime-hours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "request-number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Request number",
+                "fa": "شماره درخواست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "request-number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "requested-by_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Requested by",
+                "fa": "درخواست‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requested-by_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "requested-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested date",
+                "fa": "تاریخ درخواست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requested-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "requested-priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested priority",
+                "fa": "اولویت اعلامی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requested-priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "resolution-due-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resolution due",
+                "fa": "مهلت رفع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resolution-due-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "response-due-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response due",
+                "fa": "مهلت پاسخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "response-due-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "risk-level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "risk-likelihood": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk likelihood",
+                "fa": "احتمال ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-likelihood",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "risk-score": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk score",
+                "fa": "امتیاز ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-score",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "risk-severity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk severity",
+                "fa": "شدت ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-severity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "source-identifier": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source identifier",
+                "fa": "شناسه‌ی منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-identifier",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "suggested-discipline_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Suggested discipline",
+                "fa": "دیسیپلین پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "suggested-discipline_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/work.work-request"
+          }
+        }
+      },
+      "permission": "work.work-request.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Work request",
+        "fa": "درخواست کار"
+      }
+    },
+    "/p/work.work-request._detail": {
+      "key": "work.work-request._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/work/work-request"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "request-number",
+            "title",
+            "description",
+            "requested-by_label",
+            "requested-date",
+            "equipment_label",
+            "asset_label",
+            "functional-location_label",
+            "reported-condition",
+            "requested-priority",
+            "suggested-discipline_label",
+            "status",
+            "source-type",
+            "source-identifier",
+            "is-hse-related",
+            "is-emergency",
+            "risk-likelihood",
+            "risk-severity",
+            "risk-score",
+            "risk-level",
+            "priority",
+            "priority-rationale",
+            "response-due-date",
+            "resolution-due-date",
+            "failure-mode_label",
+            "failure-effect",
+            "reported-downtime-hours"
+          ],
+          "fields": {
+            "asset_label": {
+              "key": "asset_label",
+              "label": {
+                "en": "Asset",
+                "fa": "دارایی"
+              },
+              "type": "text"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "equipment_label": {
+              "key": "equipment_label",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "type": "text"
+            },
+            "failure-effect": {
+              "key": "failure-effect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "type": "text"
+            },
+            "failure-mode_label": {
+              "key": "failure-mode_label",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "type": "text"
+            },
+            "functional-location_label": {
+              "key": "functional-location_label",
+              "label": {
+                "en": "Functional location",
+                "fa": "مکان عملکردی"
+              },
+              "type": "text"
+            },
+            "is-emergency": {
+              "key": "is-emergency",
+              "label": {
+                "en": "Emergency",
+                "fa": "اضطراری"
+              },
+              "type": "bool"
+            },
+            "is-hse-related": {
+              "key": "is-hse-related",
+              "label": {
+                "en": "HSE related",
+                "fa": "مرتبط با HSE"
+              },
+              "type": "bool"
+            },
+            "priority": {
+              "key": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "type": "text"
+            },
+            "priority-rationale": {
+              "key": "priority-rationale",
+              "label": {
+                "en": "Priority rationale",
+                "fa": "دلیل اولویت"
+              },
+              "type": "text"
+            },
+            "reported-condition": {
+              "key": "reported-condition",
+              "label": {
+                "en": "Reported condition",
+                "fa": "وضعیت گزارش‌شده"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "reported-downtime-hours": {
+              "key": "reported-downtime-hours",
+              "label": {
+                "en": "Reported downtime hours",
+                "fa": "ساعت توقف گزارش‌شده"
+              },
+              "type": "number"
+            },
+            "request-number": {
+              "key": "request-number",
+              "label": {
+                "en": "Request number",
+                "fa": "شماره درخواست"
+              },
+              "type": "text"
+            },
+            "requested-by_label": {
+              "key": "requested-by_label",
+              "label": {
+                "en": "Requested by",
+                "fa": "درخواست‌کننده"
+              },
+              "type": "text"
+            },
+            "requested-date": {
+              "key": "requested-date",
+              "label": {
+                "en": "Requested date",
+                "fa": "تاریخ درخواست"
+              },
+              "type": "datetime"
+            },
+            "requested-priority": {
+              "key": "requested-priority",
+              "label": {
+                "en": "Requested priority",
+                "fa": "اولویت اعلامی"
+              },
+              "type": "text"
+            },
+            "resolution-due-date": {
+              "key": "resolution-due-date",
+              "label": {
+                "en": "Resolution due",
+                "fa": "مهلت رفع"
+              },
+              "type": "datetime"
+            },
+            "response-due-date": {
+              "key": "response-due-date",
+              "label": {
+                "en": "Response due",
+                "fa": "مهلت پاسخ"
+              },
+              "type": "datetime"
+            },
+            "risk-level": {
+              "key": "risk-level",
+              "label": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "type": "text"
+            },
+            "risk-likelihood": {
+              "key": "risk-likelihood",
+              "label": {
+                "en": "Risk likelihood",
+                "fa": "احتمال ریسک"
+              },
+              "type": "number"
+            },
+            "risk-score": {
+              "key": "risk-score",
+              "label": {
+                "en": "Risk score",
+                "fa": "امتیاز ریسک"
+              },
+              "type": "number"
+            },
+            "risk-severity": {
+              "key": "risk-severity",
+              "label": {
+                "en": "Risk severity",
+                "fa": "شدت ریسک"
+              },
+              "type": "number"
+            },
+            "source-identifier": {
+              "key": "source-identifier",
+              "label": {
+                "en": "Source identifier",
+                "fa": "شناسه‌ی منبع"
+              },
+              "type": "text"
+            },
+            "source-type": {
+              "key": "source-type",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "type": "text"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "suggested-discipline_label": {
+              "key": "suggested-discipline_label",
+              "label": {
+                "en": "Suggested discipline",
+                "fa": "دیسیپلین پیشنهادی"
+              },
+              "type": "text"
+            },
+            "title": {
+              "key": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "work.work-request.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Work request",
+        "fa": "درخواست کار"
+      }
+    },
+    "/work/work-request": {
+      "kind": "slug",
+      "target": "/p/work.work-request"
+    },
+    "/work/work-request/new": {
+      "kind": "slug",
+      "target": "/f/work.work-request"
+    },
+    "/work/work-request/{id}": {
+      "kind": "slug",
+      "target": "/p/work.work-request._detail?id={id}"
+    },
+    "/work/work-request/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/work.work-request/{id}"
+    },
+    "GET /api/work/work-request": {
+      "kind": "api",
+      "runs": "/d/work.work-request"
+    },
+    "GET /api/work/work-request/{id}": {
+      "kind": "api",
+      "runs": "/d/work.work-request"
+    },
     "redirect /work-order-details": {
       "declared": "/p/work-order-details",
       "definition": "work-order-details",
@@ -16173,6 +17143,9 @@
       "work-request-reject",
       "work-request-workflow-action"
     ],
+    "model": [
+      "work.work-request"
+    ],
     "page": [
       "work-order-details",
       "work-orders",
@@ -16216,7 +17189,119 @@
         }
       }
     },
-    "records": {}
+    "records": {
+      "work.work-request": {
+        "fields": {
+          "asset": {},
+          "description": {},
+          "equipment": {},
+          "failure-effect": {},
+          "failure-mode": {},
+          "functional-location": {},
+          "is-emergency": {
+            "default": false
+          },
+          "is-hse-related": {
+            "default": false
+          },
+          "priority": {
+            "formula": "values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))"
+          },
+          "priority-rationale": {
+            "formula": "'requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority"
+          },
+          "reported-condition": {},
+          "reported-downtime-hours": {},
+          "request-number": {
+            "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}"
+          },
+          "requested-by": {
+            "default": "$employee"
+          },
+          "requested-date": {
+            "formula": "coalesce(values['requested-date'], now())"
+          },
+          "requested-priority": {},
+          "resolution-due-date": {
+            "formula": "addHours(values['requested-date'], values.priority == 'Critical' ? 8 : (values.priority == 'High' ? 24 : (values.priority == 'Low' ? 336 : 120)))"
+          },
+          "response-due-date": {
+            "formula": "addHours(values['requested-date'], values.priority == 'Critical' ? 1 : (values.priority == 'High' ? 4 : (values.priority == 'Low' ? 72 : 24)))"
+          },
+          "risk-level": {
+            "formula": "isEmpty(values['risk-score']) ? null : (values['risk-score'] >= 15 ? 'Critical' : (values['risk-score'] >= 10 ? 'High' : (values['risk-score'] >= 5 ? 'Medium' : 'Low')))"
+          },
+          "risk-likelihood": {},
+          "risk-score": {
+            "formula": "isEmpty(values['risk-likelihood']) or isEmpty(values['risk-severity']) ? null : values['risk-likelihood'] * values['risk-severity']"
+          },
+          "risk-severity": {},
+          "source-identifier": {},
+          "source-type": {
+            "default": "Manual"
+          },
+          "status": {
+            "default": "Draft"
+          },
+          "suggested-discipline": {},
+          "title": {}
+        },
+        "read": {
+          "permission": "work.work-request.read"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkRequest.View",
+            "roles": []
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "equipment",
+            "lookups": {},
+            "message": {
+              "en": "An equipment, asset or functional location is required (a request without a location is not accepted).",
+              "fa": "تجهیز، Asset یا Functional Location باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود)."
+            },
+            "missing": false,
+            "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])"
+          },
+          {
+            "counts": [],
+            "field": "risk-likelihood",
+            "lookups": {},
+            "message": {
+              "en": "Both likelihood and severity are required for a risk assessment.",
+              "fa": "برای ارزیابی ریسک هم احتمال و هم شدت لازم است."
+            },
+            "missing": false,
+            "when": "(isEmpty(values['risk-likelihood']) and not isEmpty(values['risk-severity'])) or (not isEmpty(values['risk-likelihood']) and isEmpty(values['risk-severity']))"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "request-number"
+            ],
+            "message": {
+              "en": "This request number is already registered.",
+              "fa": "این شماره‌ی درخواست از قبل ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "work.work-request.write",
+          "delete": "work.work-request.delete",
+          "edit": "work.work-request.write"
+        }
+      }
+    }
   },
   "group": "platform/work",
   "menus": {
@@ -17587,7 +18672,6 @@
         "/a/work-order-workflow-action": true,
         "/a/work-request-advance": true,
         "/a/work-request-cancel": true,
-        "/a/work-request-create": true,
         "/a/work-request-submit": true,
         "/a/work-request-workflow-action": true,
         "/d/work-order-counts": true,
@@ -17964,7 +19048,6 @@
         "/a/work-request-advance": true,
         "/a/work-request-cancel": true,
         "/a/work-request-convert": true,
-        "/a/work-request-create": true,
         "/a/work-request-reject": true,
         "/a/work-request-submit": true,
         "/a/work-request-workflow-action": true,
@@ -18242,7 +19325,6 @@
         "/a/work-request-advance": true,
         "/a/work-request-cancel": true,
         "/a/work-request-convert": true,
-        "/a/work-request-create": true,
         "/a/work-request-reject": true,
         "/a/work-request-submit": true,
         "/a/work-request-workflow-action": true,
@@ -22068,7 +23150,6 @@
         "/a/work-order-workflow-action": true,
         "/a/work-request-advance": true,
         "/a/work-request-cancel": true,
-        "/a/work-request-create": true,
         "/a/work-request-submit": true,
         "/a/work-request-workflow-action": true,
         "/d/work-order-counts": true,
@@ -26260,6 +27341,8 @@
         "/d/work-request-status-history": true,
         "/d/work-request-workflow-actions": true,
         "/d/work-request-workflow-history": true,
+        "/d/work.work-request": true,
+        "/d/work.work-request.options": true,
         "/f/work-order-add-labor": true,
         "/f/work-order-add-labor/{id}": true,
         "/f/work-order-add-required-material": true,
@@ -26340,7 +27423,13 @@
         "/p/work-orders": true,
         "/p/work-orders-mine": true,
         "/p/work-request-details": true,
-        "/p/work-requests": true
+        "/p/work-requests": true,
+        "/p/work.work-request": true,
+        "/p/work.work-request._detail": true,
+        "/work/work-request": true,
+        "/work/work-request/{id}": true,
+        "GET /api/work/work-request": true,
+        "GET /api/work/work-request/{id}": true
       },
       "menu": {
         "cmms.workorder": true,
@@ -26488,6 +27577,15 @@
           "requests": {
             "open": true
           }
+        },
+        "/p/work.work-request": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/work.work-request._detail": {
+          "back": true,
+          "record": true
         }
       }
     },

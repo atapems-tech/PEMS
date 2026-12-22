@@ -68,6 +68,7 @@ public class TenderContractCreatorEventControllerTests
     private static void ActAs(Arrange a, Actor actor)
     {
         a.User.UserId = actor.UserId;
+        a.User.UserName = actor.UserName;   // SCRUM-1250: the tender is stamped "system" now, so the approver is a named user for the separation check
         a.User.Roles = new[] { actor.Role };
         a.Ctx.CurrentUserName = actor.UserName;       // در برنامه‌ی واقعی Middleware این مقدار را برای هر درخواست تنظیم می‌کند
     }
@@ -84,6 +85,7 @@ public class TenderContractCreatorEventControllerTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         ctx.RolePermissions.Add(new RolePermission { RoleName = TenderOnlyRole, ModuleName = "Tender", CanView = true, CanApprove = true, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
 

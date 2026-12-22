@@ -53,6 +53,11 @@ public static class SystemDefinitionSeeder
         var unshipped = await services.GetRequiredService<IDefinitionShipper>().ArchiveUnshippedAsync(containers, ct, keptUnshipped);
         if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
         foreach (var key in keptUnshipped) log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, or it still serves a definition): {Definition}.", key);
+        // SCRUM-1250: the screens a shipped screen says it replaces (head "replaces") are archived, so the old address falls to the route table instead of running a screen whose parts are gone
+        var replacedCustomized = new List<string>();
+        var replaced = await services.GetRequiredService<IDefinitionShipper>().ArchiveReplacedAsync(containers, ct, replacedCustomized);
+        if (replaced > 0) log?.LogInformation("Replaced screens archived, their address is answered by the route table: {Count}.", replaced);
+        foreach (var key in replacedCustomized) log?.LogWarning("Customized definition archived, a shipped screen replaces it: {Definition}. Its customized version stays in the history.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once at start, never a refusal to run
         if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)

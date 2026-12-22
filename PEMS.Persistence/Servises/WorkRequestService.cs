@@ -59,14 +59,12 @@ public class WorkRequestService : IWorkRequestService
     private readonly IWorkflowReadModelService _readModel;
     private readonly IWorkflowBindingService _bindings;
     private readonly IAccessControlService _access;
-    private readonly INotificationService? _notifications;
     private readonly WorkRequestPolicyOptions _policy;
 
     public WorkRequestService(PEMSDbContext context, INumberingService numberingService, IFunctionalLocationService functionalLocationService,
         IWorkflowRuntime? runtime = null, IWorkflowReadModelService? readModel = null, IWorkflowBindingService? bindings = null,
-        IAccessControlService? accessControl = null, INotificationService? notifications = null, WorkRequestPolicyOptions? policy = null)
+        IAccessControlService? accessControl = null, WorkRequestPolicyOptions? policy = null)
     {
-        _notifications = notifications;
         _policy = policy ?? new WorkRequestPolicyOptions();      // پیش‌فرض: تفکیک وظایف روشن
         _context = context;
         _numberingService = numberingService;
@@ -344,134 +342,6 @@ public class WorkRequestService : IWorkRequestService
             FailureEffect = wr.FailureEffect, ReportedDowntimeHours = wr.ReportedDowntimeHours,
             StatusHistory = history
         };
-    }
-
-    public Task<(bool Success, string? Error, int? Id)> CreateAsync(
-        string title, string? description, int requestedById, int? equipmentId, int? assetId,
-        int? functionalLocationId, string? reportedCondition, string priority, int? suggestedDisciplineId)
-        => CreateAsync(new WorkRequestCreateRequest
-        {
-            Title = title, Description = description, RequestedById = requestedById, EquipmentId = equipmentId, AssetId = assetId,
-            FunctionalLocationId = functionalLocationId, ReportedCondition = reportedCondition, Priority = priority, SuggestedDisciplineId = suggestedDisciplineId
-        });
-
-    public async Task<(bool Success, string? Error, int? Id)> CreateAsync(WorkRequestCreateRequest r)
-    {
-        var title = r.Title?.Trim() ?? "";
-        if (string.IsNullOrWhiteSpace(title)) return (false, T("عنوان درخواست الزامی است.", "A title is required."), null);
-
-        if (!await _context.Employees.AnyAsync(x => x.EmployeeId == r.RequestedById && x.IsActive))
-            return (false, T("کارمند درخواست‌دهنده نامعتبر است.", "The requesting employee is invalid."), null);
-
-        if (!WorkRequestRiskAssessor.IsValidRating(r.RiskLikelihood) || !WorkRequestRiskAssessor.IsValidRating(r.RiskSeverity))
-            return (false, T("احتمال و شدت ریسک باید بین ۱ تا ۵ باشند.", "Risk likelihood and severity must be between 1 and 5."), null);
-        if ((r.RiskLikelihood.HasValue) != (r.RiskSeverity.HasValue))
-            return (false, T("برای ارزیابی ریسک هم احتمال و هم شدت لازم است.", "Both likelihood and severity are required for a risk assessment."), null);
-        if (r.ReportedDowntimeHours is < 0) return (false, T("ساعت توقف نمی‌تواند منفی باشد.", "Downtime hours cannot be negative."), null);
-
-        // A2: هر درخواست باید به «محل» مشخصی وصل باشد: تجهیز، Asset یا Functional Location. Asset همیشه به یک تجهیز وصل است و تجهیز از آن مشتق می‌شود.
-        var equipmentId = r.EquipmentId;
-        if (!equipmentId.HasValue && r.AssetId.HasValue)
-        {
-            equipmentId = await _context.Assets.Where(a => a.AssetId == r.AssetId.Value).Select(a => (int?)a.EquipmentId).FirstOrDefaultAsync();
-            if (!equipmentId.HasValue) return (false, T("Asset انتخاب‌شده یافت نشد.", "The selected asset was not found."), null);
-        }
-        if (!equipmentId.HasValue && !r.FunctionalLocationId.HasValue)
-            return (false, T("تجهیز، Asset یا Functional Location باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود).", "An equipment, asset or functional location is required (a request without a location is not accepted)."), null);
-        if (equipmentId.HasValue && !await _context.Equipments.AnyAsync(e => e.EquipmentId == equipmentId.Value))
-            return (false, T("تجهیز انتخاب‌شده یافت نشد.", "The selected equipment was not found."), null);
-        if (r.FunctionalLocationId.HasValue && !await _context.FunctionalLocations.AnyAsync(f => f.FunctionalLocationId == r.FunctionalLocationId.Value))
-            return (false, T("Functional Location انتخاب‌شده یافت نشد.", "The selected functional location was not found."), null);
-        if (r.FailureModeId.HasValue && !await _context.FailureModes.AnyAsync(f => f.FailureModeId == r.FailureModeId.Value && f.IsActive))
-            return (false, T("حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.", "The selected failure mode is not an active catalog entry."), null);
-
-        var now = DateTime.Now;
-        var assessment = WorkRequestRiskAssessor.Assess(r.RiskLikelihood, r.RiskSeverity, r.IsHseRelated, r.IsEmergency, r.Priority, now);
-        var failureEffect = string.IsNullOrWhiteSpace(r.FailureEffect) ? null : r.FailureEffect.Trim();
-        if (failureEffect is { Length: > 500 }) failureEffect = failureEffect[..500];
-
-        // A7: شماره و ردیف سند در «یک» تراکنش: اگر ثبت شکست بخورد شماره هم برمی‌گردد (بدون حفره)؛ ردیف شمارنده تا Commit قفل است (بدون تکرار در هم‌زمانی).
-        WorkRequest? created = null;
-        try
-        {
-            await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
-            {
-                Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
-                WorkRequest? attempt = null;
-                try
-                {
-                    if (_context.Database.IsRelational() && _context.Database.CurrentTransaction == null) tx = await _context.Database.BeginTransactionAsync();
-
-                    attempt = new WorkRequest
-                    {
-                        RequestNumber = await _numberingService.GetNextNumberAsync("WorkRequest"),
-                        Title = title,
-                        Description = r.Description,
-                        RequestedById = r.RequestedById,
-                        RequestedDate = now,
-                        EquipmentId = equipmentId,
-                        AssetId = r.AssetId,
-                        FunctionalLocationId = r.FunctionalLocationId,
-                        ReportedCondition = r.ReportedCondition,
-                        Priority = assessment.Priority,
-                        RequestedPriority = WorkRequestRiskAssessor.NormalizePriority(r.Priority),
-                        PriorityRationale = assessment.Rationale,
-                        IsHseRelated = r.IsHseRelated,
-                        IsEmergency = r.IsEmergency,
-                        RiskLikelihood = r.RiskLikelihood,
-                        RiskSeverity = r.RiskSeverity,
-                        RiskScore = assessment.Score,
-                        RiskLevel = assessment.RiskLevel,
-                        ResponseDueDate = assessment.ResponseDue,
-                        ResolutionDueDate = assessment.ResolutionDue,
-                        FailureModeId = r.FailureModeId,
-                        FailureEffect = failureEffect,
-                        ReportedDowntimeHours = r.ReportedDowntimeHours,
-                        SuggestedDisciplineId = r.SuggestedDisciplineId,
-                        Status = "Draft",
-                        IsActive = true,
-                        CreatedDate = now
-                    };
-                    await _context.WorkRequests.AddAsync(attempt);
-                    await _context.SaveChangesAsync();
-                    if (tx != null) await tx.CommitAsync();
-                    created = attempt;
-                }
-                catch
-                {
-                    if (tx != null) await tx.RollbackAsync();
-                    if (attempt != null) _context.Entry(attempt).State = EntityState.Detached;
-                    throw;
-                }
-                finally { if (tx != null) await tx.DisposeAsync(); }
-            });
-        }
-        catch (DbUpdateException ex)
-        {
-            _context.ChangeTracker.Clear();
-            return (false, T("ثبت درخواست انجام نشد؛ دوباره تلاش کنید. ", "The request could not be saved; please retry. ") + ex.GetBaseException().Message, null);
-        }
-
-        await NotifyHseAsync(created!);
-        return (true, null, created!.WorkRequestId);
-    }
-
-    /// <summary>A4: اعلان درون‌برنامه‌ای به کاربران HSE برای درخواست HSE-related/اضطراری. بهترین‌تلاش و پس از Commit؛ شکست اعلان هرگز ثبت درخواست را برنمی‌گرداند.</summary>
-    private async Task NotifyHseAsync(WorkRequest wr)
-    {
-        if (_notifications == null || !(wr.IsHseRelated || wr.IsEmergency)) return;
-        try
-        {
-            var userIds = await (from u in _context.Users
-                                 join e in _context.Employees on u.EmployeeId equals (int?)e.EmployeeId
-                                 where e.IsActive && ((e.Department != null && e.Department.Name == "HSE") || (e.Discipline != null && e.Discipline.Code == "HSE"))
-                                 select u.Id).Distinct().ToListAsync();
-            var title = wr.IsEmergency ? $"EMERGENCY Work Request {wr.RequestNumber}" : $"HSE-related Work Request {wr.RequestNumber}";
-            var message = $"{wr.Title} — priority {wr.Priority}; response due {wr.ResponseDueDate:yyyy-MM-dd HH:mm}.";
-            foreach (var userId in userIds)
-                await _notifications.CreateAsync(userId, title, message, $"/WorkRequest/Details/{wr.WorkRequestId}", "WorkRequest", wr.WorkRequestId);
-        }
-        catch (Exception) { /* اعلان بهترین‌تلاش است */ }
     }
 
     /// <summary>

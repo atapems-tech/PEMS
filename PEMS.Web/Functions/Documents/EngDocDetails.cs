@@ -15,7 +15,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Was: SCRUM-838: the engineering document page as read operations over the services of EngineeringDocumentsController.Details.
 /// Contract: SCRUM-838: the reads of the engineering document page (EngineeringDocumentsController.Details), with the discipline scope the controller applied, and the pin of the viewer, as operations.
 /// </summary>
-public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, IDocumentCommentService comments, IDocumentHoldService holds, ITransmittalService transmittals, ILetterService letters,
+public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, ILetterService letters,
     IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private static readonly string[] StageOrder = ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "ClientReview"];
@@ -103,22 +103,9 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
         return (await workflow.GetWorkflowHistoryAsync(id)).OrderByDescending(h => h.ActionDate).Select(h => new EngDocHistoryRow(++n, h.ActionDate, h.ActionType, h.FromStageName, h.ToStageName, h.Decision, h.ActorName, h.Comment)).ToList();
     }
 
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Holds", "EngineeringDocuments.View")]
-    public async Task<List<EngDocHoldRow>> HoldsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await holds.GetHistoryAsync(id)).Select(h => new EngDocHoldRow(h.DocumentHoldId, h.Reason, h.HoldDate, h.HoldByName, h.ResponsibleDisciplineName, h.ReleaseDate, h.ReleaseByName, h.ReleaseReason)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Transmittals", "EngineeringDocuments.View")]
-    public async Task<List<EngDocTransmittalRow>> TransmittalsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await transmittals.GetForDocumentAsync(id)).Select(t => new EngDocTransmittalRow(t.TransmittalId, t.TransmittalNo, t.Status, t.TransmittalDate, t.SentDate, t.Purpose, t.RevisionNoAtTransmittal)).ToList();
-
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Letters", "EngineeringDocuments.View")]
     public async Task<List<EngDocLetterRow>> LettersAsync(int id)
         => await VisibleAsync(id) == null ? [] : (await letters.GetRelatedToDocumentAsync(id)).Select(l => new EngDocLetterRow(l.LetterId, l.LetterType, l.LetterNumber, l.Subject, l.LetterDate, l.Status)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Comments", "EngineeringDocuments.View")]
-    public async Task<List<EngDocCommentRow>> CommentsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await comments.GetForDocumentAsync(id)).Select(c => new EngDocCommentRow(c.VDRCommentId, c.CommentNo, c.Category, c.Severity, $"{c.Sheet} {c.Zone}".Trim(), c.CommentText, c.RequiredAction, c.RaisedByName, c.RaisedDate, c.ActionStatus, c.ResponseText,
-            string.IsNullOrEmpty(c.ResponseText) && string.IsNullOrEmpty(c.ReplyAttachmentFilePath), c.MarksRevisionRequired, c.AttachmentId.HasValue ? $"/Files/Download/{c.AttachmentId}" : null, c.ReplyAttachmentId.HasValue ? $"/Files/Download/{c.ReplyAttachmentId}" : null)).ToList();
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Preview", "EngineeringDocuments.View")]
     public async Task<List<EngDocPreviewRow>> PreviewAsync(int id)
@@ -126,10 +113,6 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
         var a = (await VisibleAsync(id))?.Attachments?.Where(x => x.FileExtension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.UploadDate).FirstOrDefault();
         return a == null ? [] : [new EngDocPreviewRow(a.AttachmentId, $"/Files/Preview/{a.AttachmentId}", a.FileName)];
     }
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Pins", "EngineeringDocuments.View")]
-    public async Task<List<EngDocPinRow>> PinsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await comments.GetForDocumentAsync(id)).Where(c => c.PageNumber.HasValue).Select(c => new EngDocPinRow(c.VDRCommentId, c.PageNumber!.Value, c.PinX ?? 0, c.PinY ?? 0, c.CommentNo + ": " + c.CommentText)).ToList();
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "SubmitDisciplines", "EngineeringDocuments.View")]
     public async Task<List<EngDocOption>> SubmitDisciplinesAsync(int id)
@@ -142,16 +125,4 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
     public async Task<List<EngDocOption>> IncomingLettersAsync(int id)
         => (await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && (l.RelatedDocumentId == null || l.RelatedDocumentId == id)).OrderByDescending(l => l.LetterDate).Take(30).ToListAsync())
             .Select(l => new EngDocOption(l.LetterId.ToString(), $"{l.LetterNumber} - {l.Subject} ({l.LetterDate:yyyy-MM-dd})")).ToList();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "OpenComments", "EngineeringDocuments.View")]
-    public async Task<List<EngDocOption>> OpenCommentsAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await comments.GetForDocumentAsync(id)).Where(c => c.MarksRevisionRequired && c.TriggeredRevisionId == null).Select(c => new EngDocOption(c.VDRCommentId.ToString(), c.CommentNo + " - " + c.CommentText)).ToList();
-
-    /// <summary>A pin on a page of the viewer is a comment of the document (the note as its text).</summary>
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "AddPin", "EngineeringDocuments.Edit")]
-    public async Task<EngDocPinAnswer> AddPinAsync(int fileId, int page, double x, double y, string note, string? userName)
-    {
-        var documentId = await context.DocumentAttachments.AsNoTracking().Where(a => a.AttachmentId == fileId).Select(a => (int?)a.DocumentId).FirstOrDefaultAsync() ?? throw new InvalidOperationException("The file was not found.");
-        return new EngDocPinAnswer(await comments.AddCommentAsync(documentId, note, userName, pageNumber: page, pinX: x, pinY: y));
-    }
 }

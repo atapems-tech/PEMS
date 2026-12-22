@@ -120,12 +120,13 @@
       "key": "dcc-incoming-transmittals-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "TransmittalList",
-        "label": "no",
-        "model": "DocumentPage",
+        "label": "{transmittal-no}",
+        "order": "transmittal-date",
+        "recordType": "documents.transmittal",
         "value": "id"
       },
-      "provider": "operation-options",
+      "permission": "Transmittal.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },

@@ -1747,6 +1747,7 @@
                           "values": {
                             "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
                             "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+                            "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
                             "equipmentId": "{raw.equipmentId}"
                           },
                           "label": {

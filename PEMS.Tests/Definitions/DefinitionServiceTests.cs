@@ -543,6 +543,51 @@ public class DefinitionServiceTests
         Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
     }
 
+    /// <summary>A screen container with a head that says which old screens it replaces, holding one form.</summary>
+    private static string Replacing(string form, params string[] replaces) => new System.Text.Json.Nodes.JsonObject
+    {
+        ["screen"] = new System.Text.Json.Nodes.JsonObject { ["module"] = "items", ["slug"] = "new-one", ["replaces"] = new System.Text.Json.Nodes.JsonArray(replaces.Select(r => (System.Text.Json.Nodes.JsonNode?)r).ToArray()) },
+        ["forms"] = new System.Text.Json.Nodes.JsonObject { ["items.new-one"] = Member(form) },
+    }.ToJsonString();
+
+    [Theory]
+    [InlineData("untouched")]
+    [InlineData("customized")]
+    public async Task SCRUM_1250_a_screen_that_replaces_an_old_one_archives_it_even_while_it_still_serves_a_definition(string why)
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = WithScreens(w);
+        // the old screen of an earlier version, which still serves the form items.old (no other container holds it: the case ArchiveUnshipped keeps published)
+        Assert.True((await s.ShipAsync([Screen("items.old-one", OneForm("items.old", FormTitled("Old")))], "system")).Ok);
+        if (why == "customized") { var row = await db.Definitions.SingleAsync(d => d.Key == "items.old-one"); row.IsCustomized = true; await db.SaveChangesAsync(); }
+        IReadOnlyList<ShippedDefinition> package = [Screen("items.new-one", Replacing(FormTitled("New"), "old-one", "other.gone"))];
+        Assert.True((await s.ShipAsync(package, "system")).Ok);
+
+        var (start, _, _) = WithScreens(w);
+        Assert.Equal(0, await start.ArchiveReplacedAsync([]));          // no package: nothing is said
+        var told = new List<string>();
+        Assert.Equal(1, await start.ArchiveReplacedAsync(package, default, told));
+        Assert.Equal(0, await start.ArchiveReplacedAsync(package, default, told));   // idempotent
+        Assert.Equal(why == "customized" ? ["screen items.old-one"] : [], told);
+
+        var (_, reader, check) = WithScreens(w);
+        var old = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == "items.old-one");
+        Assert.Null(old.PublishedVersionId);
+        Assert.Equal(DefinitionStatus.Retired, Assert.Single(old.Versions).Status);   // kept in the history, nothing deleted
+        Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.new-one")).PublishedVersionId);   // the replacing screen stays
+        Assert.Null(await reader.GetPublishedAsync("form", "items.old"));
+        Assert.NotNull(await reader.GetPublishedAsync("form", "items.new-one"));
+    }
+
+    [Fact]
+    public void SCRUM_1250_replaced_names_the_screen_containers_and_pages_of_the_old_slugs_and_never_the_screen_itself()
+    {
+        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{ "screen": { "module": "core", "slug": "x", "replaces": ["a", "vdr.b", "x", " "] } }""")!.AsObject();
+        Assert.Equal([("screen", "core.a"), ("page", "a"), ("screen", "vdr.b"), ("page", "b")], DefinitionSections.Replaced("screen", "core.x", payload));
+        Assert.Empty(DefinitionSections.Replaced("model", "core.x", payload));   // only a screen may replace
+        Assert.Empty(DefinitionSections.Replaced("screen", "core.x", System.Text.Json.Nodes.JsonNode.Parse("""{ "screen": { "module": "core" } }""")!.AsObject()));
+    }
+
     [Fact]
     public async Task SCRUM_1316_a_product_upgrade_of_a_customized_container_upgrades_every_member_the_customer_did_not_change()
     {

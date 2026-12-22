@@ -23,6 +23,7 @@
         "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
         "write": true,
         "columns": {
+          "document": "DocumentId",
           "file-name": "FileName",
           "file-extension": "FileExtension",
           "file-path": "FilePath",
@@ -40,6 +41,15 @@
       }
     },
     "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "vdr.item"
+      },
       {
         "slug": "file-name",
         "type": "text",
@@ -113,6 +123,9 @@
         "rules": [
           {
             "permission": "VDR.View"
+          },
+          {
+            "permission": "EngineeringDocuments.View"
           }
         ]
       }

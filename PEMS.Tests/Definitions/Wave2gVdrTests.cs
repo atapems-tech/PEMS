@@ -70,26 +70,6 @@ public class Wave2gVdrTests
     }
 
     [Fact]
-    public async Task A_comment_of_the_intelligence_service_is_a_row_of_the_comment_model_and_opens_the_stage_of_the_document()
-    {
-        using var db = PemsDbContextFactory.CreateInMemory(nameof(A_comment_of_the_intelligence_service_is_a_row_of_the_comment_model_and_opens_the_stage_of_the_document));
-        var doc = new EngineeringDocument { DocumentNo = "D-1", Title = "T", DocumentType = "DS", ProjectId = 1, Status = "Draft", AIWorkflowStage = "Classified" };
-        db.EngineeringDocuments.Add(doc);
-        await db.SaveChangesAsync();
-        var rows = new FakeRecordRows();
-        var service = new EngineeringDocumentIntelligenceService(db, new VendorService(db), rows, rows);
-
-        var id = await service.AddCommentAsync(doc.DocumentId, "check", "QA");
-        await service.SetCommentActionStatusAsync(id, "Closed");
-
-        var row = rows.Rows["vdr.comment"].Single();
-        Assert.Equal(doc.DocumentId, row["vdr-item"]);
-        Assert.Equal("Closed", row["action-status"]);
-        Assert.Equal("CommentOpen", (await db.EngineeringDocuments.FindAsync(doc.DocumentId))!.AIWorkflowStage);
-        Assert.Equal(1, (await service.GetDashboardAsync()).OpenComments + 1);   // the closed comment is not an open one
-    }
-
-    [Fact]
     public async Task The_fake_rows_keep_the_where_grammar_the_services_use()
     {
         var rows = new FakeRecordRows();

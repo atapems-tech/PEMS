@@ -14,7 +14,8 @@ namespace PEMS.Web.Definitions;
 //   { "kind": "notify",
 //     "to": [ { "employee": "assigned-to" },                                                                  the user of the employee a field of the record holds
 //             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
-//             { "roles": ["X"] } ],                                                                           every user of the roles
+//             { "roles": ["X"] },                                                                             every user of the roles
+//             { "department": "HSE" }, { "discipline": "HSE" } ],                                              every active user whose employee is in the department of that name / has the discipline of that code (SCRUM-1250 wave 3)
 //     "exceptActor": true,                              the user who did the action is left out
 //     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
 //     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/m/example.item/{id}" }
@@ -42,12 +43,13 @@ public static class RecordNotify
                 {
                     { Key: "employee", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),
                     { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
+                    { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
                     { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && RecordSql.IsName(EntityJson.Str(m["employee"]))
                         && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
                         && (m["where"] is null or JsonObject) && m.All(x => x.Key is "model" or "match" or "employee" or "where"),
                     _ => false,
                 };
-                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { members: { model, match, employee, where } } or { roles: [...] }."));
+                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { members: { model, match, employee, where } }, { roles: [...] }, { department: name } or { discipline: code }."));
             }
         }
         if (effect["exceptActor"] is { } ea && !(ea is JsonValue eav && eav.TryGetValue<bool>(out _))) errors.Add(new(at + "/exceptActor", "wrong-type", "Def_Err_Type", "exceptActor is true or false."));
@@ -120,10 +122,14 @@ public static class RecordNotify
         if (!Holds(effect, before, after, DateTime.Now)) return;
         var employees = Employees(effect, after).ToList();
         var roleNames = new List<string>();
+        var departments = new List<string>();
+        var disciplines = new List<string>();
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var target in (effect["to"] as JsonArray ?? []).OfType<JsonObject>())
         {
             roleNames.AddRange(EntityJson.Names(target["roles"]));
+            if (EntityJson.Str(target["department"]) is { } department) departments.Add(department);
+            if (EntityJson.Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
             if (target["members"] is not JsonObject members || await registry.GetAsync(EntityJson.Str(members["model"]), ct) is not { } member || MembersSql(member, members, id, after) is not { } read) continue;
             foreach (var row in await RecordDb.RowsAsync(db, read.Sql, read.Parameters, ["employee"], ct))
                 if (RecordLookups.Id(row["employee"]) is { } employeeId) employees.Add(employeeId);
@@ -132,6 +138,11 @@ public static class RecordNotify
         var found = new List<(int Id, string? UserName)>();
         if (employees.Count > 0)
             found.AddRange((await db.Users.Where(u => u.IsActive && u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
+        if (departments.Count > 0 || disciplines.Count > 0)   // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+            found.AddRange((await (from u in db.Users
+                                   join e in db.Employees on u.EmployeeId equals (int?)e.EmployeeId
+                                   where u.IsActive && e.IsActive && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code)))
+                                   select new { u.Id, u.UserName }).Distinct().Take(ModelFlows.MaxNotified).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
         if (roleNames.Count > 0)
             found.AddRange((await (from ur in db.UserRoles
                                    join r in db.Roles on ur.RoleId equals r.Id

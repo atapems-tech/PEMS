@@ -409,7 +409,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-a",
-                      "url": "/d/mdb-part-a?f.id={{params.id|url}}",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
                       "idField": "id",
                       "columns": [
                         {
@@ -476,7 +476,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=A",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a",
                           "text": {
                             "en": "Add a document to part A",
                             "fa": "افزودن مدرک به بخش A"
@@ -507,7 +507,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-b",
-                      "url": "/d/mdb-part-b?f.id={{params.id|url}}",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b",
                       "idField": "id",
                       "columns": [
                         {
@@ -574,7 +574,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=B",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b",
                           "text": {
                             "en": "Add a document to part B",
                             "fa": "افزودن مدرک به بخش B"
@@ -605,7 +605,7 @@
                     "component": "def:related-table",
                     "inputs": {
                       "id": "part-c",
-                      "url": "/d/mdb-part-c?f.id={{params.id|url}}",
+                      "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c",
                       "idField": "id",
                       "columns": [
                         {
@@ -672,7 +672,7 @@
                       "blocks": [
                         {
                           "type": "link",
-                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=C",
+                          "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c",
                           "text": {
                             "en": "Add a document to part C",
                             "fa": "افزودن مدرک به بخش C"
@@ -900,144 +900,6 @@
       }
     },
     "sources": {
-      "mdb-document-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Documents of the project",
-          "fa": "مدارک پروژه"
-        },
-        "description": {
-          "en": "Documents of the project",
-          "fa": "مدارک پروژه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbDocumentOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "mdb-head": {
-        "version": 1,
-        "title": {
-          "en": "Manufacturer data book",
-          "fa": "کتاب اطلاعات سازنده"
-        },
-        "description": {
-          "en": "Manufacturer data book",
-          "fa": "کتاب اطلاعات سازنده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbHead",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "mdb-list": {
-        "version": 1,
-        "title": {
-          "en": "Manufacturer data books",
-          "fa": "کتاب‌های اطلاعات سازنده"
-        },
-        "description": {
-          "en": "Manufacturer data books",
-          "fa": "کتاب‌های اطلاعات سازنده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbList",
-            "args": {
-              "projectId": "param:projectId",
-              "vendorId": "param:vendorId"
-            }
-          }
-        }
-      },
-      "mdb-part-a": {
-        "version": 1,
-        "title": {
-          "en": "Manufacturer data book documents, part A",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش A"
-        },
-        "description": {
-          "en": "Manufacturer data book documents, part A",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش A"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbDocuments",
-            "args": {
-              "id": "param:id",
-              "part": "literal:A"
-            }
-          }
-        }
-      },
-      "mdb-part-b": {
-        "version": 1,
-        "title": {
-          "en": "Manufacturer data book documents, part B",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش B"
-        },
-        "description": {
-          "en": "Manufacturer data book documents, part B",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش B"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbDocuments",
-            "args": {
-              "id": "param:id",
-              "part": "literal:B"
-            }
-          }
-        }
-      },
-      "mdb-part-c": {
-        "version": 1,
-        "title": {
-          "en": "Manufacturer data book documents, part C",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش C"
-        },
-        "description": {
-          "en": "Manufacturer data book documents, part C",
-          "fa": "مدارک کتاب اطلاعات سازنده، بخش C"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "MdbDocuments",
-            "args": {
-              "id": "param:id",
-              "part": "literal:C"
-            }
-          }
-        }
-      },
       "mdb-po-options": {
         "version": 1,
         "title": {
@@ -1106,208 +968,6 @@
             }
           },
           "permission": "MDB.View"
-        }
-      }
-    },
-    "actions": {
-      "mdb-add-document": {
-        "version": 1,
-        "title": {
-          "en": "Add a document to the MDB",
-          "fa": "افزودن مدرک به MDB"
-        },
-        "description": {
-          "en": "Add a document to the MDB",
-          "fa": "افزودن مدرک به MDB"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "AddDocument",
-            "args": {
-              "mdbId": "field:mdbId",
-              "part": "field:part",
-              "documentId": "field:documentId",
-              "title": "field:title",
-              "dvdVolumeNo": "field:dvdVolumeNo",
-              "isNotApplicable": "field:isNotApplicable",
-              "notes": "field:notes"
-            }
-          },
-          "success": {
-            "en": "Document added to MDB",
-            "fa": "مدرک به MDB افزوده شد."
-          },
-          "redirect": "/p/mdb-details?id={mdbId}"
-        }
-      },
-      "mdb-create": {
-        "version": 1,
-        "title": {
-          "en": "Create an MDB",
-          "fa": "ایجاد MDB"
-        },
-        "description": {
-          "en": "Create an MDB",
-          "fa": "ایجاد MDB"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "Create",
-            "args": {
-              "projectId": "field:projectId",
-              "equipmentId": "field:equipmentId",
-              "vendorId": "field:vendorId",
-              "poId": "field:poId",
-              "plannedFinalIssueDate": "field:plannedFinalIssueDate"
-            }
-          },
-          "success": {
-            "en": "MDB created successfully",
-            "fa": "MDB با موفقیت ایجاد شد."
-          },
-          "redirect": "/p/mdb-details?id={result}"
-        }
-      },
-      "mdb-final-issued": {
-        "version": 1,
-        "title": {
-          "en": "Mark the MDB as final issued",
-          "fa": "ثبت صدور نهایی MDB"
-        },
-        "description": {
-          "en": "Mark the MDB as final issued",
-          "fa": "ثبت صدور نهایی MDB"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "MarkFinalIssued",
-            "args": {
-              "mdbId": "field:id"
-            }
-          },
-          "success": {
-            "en": "MDB marked as Final Issued",
-            "fa": "MDB به‌صورت صدور نهایی ثبت شد."
-          },
-          "redirect": "/p/mdb-details?id={id}"
-        }
-      },
-      "mdb-hard-copy-shipped": {
-        "version": 1,
-        "title": {
-          "en": "Record the hard copy shipment",
-          "fa": "ثبت ارسال نسخه‌ی چاپی"
-        },
-        "description": {
-          "en": "Record the hard copy shipment",
-          "fa": "ثبت ارسال نسخه‌ی چاپی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "MarkHardCopyShipped",
-            "args": {
-              "mdbId": "field:mdbId",
-              "hardCopyCount": "field:hardCopyCount"
-            }
-          },
-          "success": {
-            "en": "Hard copy shipment recorded",
-            "fa": "ارسال نسخه‌ی چاپی ثبت شد."
-          },
-          "redirect": "/p/mdb-details?id={mdbId}"
-        }
-      },
-      "mdb-index-submitted": {
-        "version": 1,
-        "title": {
-          "en": "Mark the index as submitted",
-          "fa": "ثبت ارسال فهرست محتوا"
-        },
-        "description": {
-          "en": "Mark the index as submitted",
-          "fa": "ثبت ارسال فهرست محتوا"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "MarkIndexSubmitted",
-            "args": {
-              "mdbId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Index of Contents marked as submitted",
-            "fa": "فهرست محتوا ارسال‌شده ثبت شد."
-          },
-          "redirect": "/p/mdb-details?id={id}"
-        }
-      },
-      "mdb-remove-document": {
-        "version": 1,
-        "title": {
-          "en": "Remove a document from the MDB",
-          "fa": "حذف مدرک از MDB"
-        },
-        "description": {
-          "en": "Remove a document from the MDB",
-          "fa": "حذف مدرک از MDB"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "RemoveDocument",
-            "args": {
-              "mdbDocumentId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Document removed from the MDB.",
-            "fa": "مدرک از MDB حذف شد."
-          },
-          "redirect": "/p/mdb"
-        }
-      },
-      "mdb-soft-copy-delivered": {
-        "version": 1,
-        "title": {
-          "en": "Record the soft copy delivery",
-          "fa": "ثبت تحویل نسخه‌ی الکترونیکی"
-        },
-        "description": {
-          "en": "Record the soft copy delivery",
-          "fa": "ثبت تحویل نسخه‌ی الکترونیکی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Mdb",
-            "action": "MarkSoftCopyDelivered",
-            "args": {
-              "mdbId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Soft copy delivery recorded",
-            "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد."
-          },
-          "redirect": "/p/mdb-details?id={id}"
         }
       }
     }

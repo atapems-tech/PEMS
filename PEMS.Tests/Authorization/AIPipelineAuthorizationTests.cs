@@ -32,6 +32,7 @@ public class AIPipelineAuthorizationTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
@@ -95,9 +96,6 @@ public class AIPipelineAuthorizationTests
         public Task ApproveTagLinkAsync(int tagLinkId, int? reviewedById = null) { ApproveTagLinkCalled = true; return Task.CompletedTask; }
         public Task RejectTagLinkAsync(int tagLinkId, int? reviewedById = null) => Task.CompletedTask;
         public Task AdvanceStageAsync(int documentId, string newStage) { AdvanceStageCalled = true; return Task.CompletedTask; }
-        public Task<int> AddCommentAsync(int documentId, string commentText, string? raisedByName) => Task.FromResult(1);
-        public Task SetCommentActionStatusAsync(int commentId, string actionStatus) => Task.CompletedTask;
-        public Task RecordCommentResponseAsync(int commentId, string responseText) => Task.CompletedTask;
     }
 
     // ================= Relationship =================

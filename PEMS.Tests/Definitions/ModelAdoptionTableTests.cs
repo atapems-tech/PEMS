@@ -68,6 +68,29 @@ public sealed class ModelAdoptionTableTests
     public void A_bad_table_adoption_is_refused(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
+    private const string WithSideRow = """
+        { "adopt": { "entity": "Gathering", "table": { "name": "Gatherings", "key": "GatheringId" },
+                     "columns": { "title": "Title", "note": { "child": "Note", "key": "GatheringId", "column": "Body", "table": "GatheringNotes", "rowKey": "NoteId" } },
+                     "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
+          "titleField": "title",
+          "fields": [
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "note", "type": "text", "maxLength": 200, "title": { "fa": "یادداشت", "en": "Note" } } ] }
+        """;
+
+    [Fact]
+    public void SCRUM_1250_rowKey_names_the_side_rows_own_key_column_and_needs_its_table()
+    {
+        var child = AdoptedChild.Parse(JsonNode.Parse(WithSideRow)!["adopt"]!["columns"]!["note"])!;
+        Assert.Equal(("GatheringNotes", "NoteId"), (child.Table, child.RowKeyColumn));
+        Assert.Null(AdoptedChild.Parse(JsonNode.Parse("""{ "child": "Note", "key": "GatheringId", "column": "Body", "table": "GatheringNotes" }"""))!.RowKeyColumn);
+
+        Assert.DoesNotContain(Check(WithSideRow), e => e.Pointer.StartsWith("/adopt/columns/note", StringComparison.Ordinal));
+        // a rowKey with no table, or one that is not a plain name, is refused
+        Assert.Contains(Check(WithSideRow.Replace("\"table\": \"GatheringNotes\", ", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/note/rowKey" && e.Code == "wrong-type");
+        Assert.Contains(Check(WithSideRow.Replace("\"NoteId\"", "\"Note Id]\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/note/rowKey" && e.Code == "wrong-type");
+    }
+
     [Fact]
     public void Start_resolves_the_table_and_columns_from_the_definition_alone()
     {
@@ -114,6 +137,11 @@ public sealed class ModelAdoptionTableTests
     [InlineData("vdr.comment", "DocumentComments")]
     [InlineData("vdr.hold-cycle", "DocumentHolds")]
     [InlineData("vdr.file", "DocumentAttachments")]
+    [InlineData("documents.mdb", "ManufacturerDataBooks")]
+    [InlineData("documents.mdb-document", "MDBDocuments")]
+    [InlineData("documents.transmittal", "Transmittals")]
+    [InlineData("documents.transmittal-item", "TransmittalItems")]
+    [InlineData("documents.transmittal-recipient", "TransmittalRecipients")]
     public void The_shipped_models_adopt_their_table_by_name(string model, string table)
     {
         var adopt = ShippedDefinitions.Payload("model", model)["adopt"]!.AsObject();
@@ -138,6 +166,6 @@ public sealed class ModelAdoptionTableTests
         var source = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "..", "..", "Servises", "NumberingService.cs"));
         Assert.DoesNotContain("\"VdrDocument\"", source);
         Assert.DoesNotContain("\"VdrVendorDocument\"", source);
-        Assert.Contains("{counter:VdrDocument:", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "vdr.json")));   // the pattern still names the counter; its row is made at the first number
+        Assert.Contains("{counter:VdrDocument:", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", "vdr.item.json")));   // the numbering form still names the counter; its row is made at the first number
     }
 }

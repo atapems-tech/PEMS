@@ -85,7 +85,10 @@
           "en": "No"
         },
         "maxLength": 30,
-        "numbering": "C-{seq:3}"
+        "numbering": "C-{seq:3}",
+        "numberingScope": [
+          "vdr-item"
+        ]
       },
       {
         "slug": "sheet",
@@ -297,12 +300,21 @@
         "rules": [
           {
             "permission": "VDR.View"
+          },
+          {
+            "permission": "EngineeringDocuments.View"
           }
         ]
       },
       "gates": {
         "pin": {
           "permission": "VDR.Edit"
+        },
+        "engEdit": {
+          "permission": "EngineeringDocuments.Edit"
+        },
+        "engCreate": {
+          "permission": "EngineeringDocuments.Create"
         }
       }
     },

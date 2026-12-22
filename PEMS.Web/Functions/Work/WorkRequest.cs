@@ -30,19 +30,6 @@ public sealed class WorkRequestFunctions(IWorkRequestService service, IFunctiona
     [PEMS.Application.Common.PemsOperation("WorkRequestPage", "FailureModeChoices", "WorkRequest.Create")]
     public async Task<List<ReportChoiceRow>> FailureModeChoicesAsync() => (await context.FailureModes.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name).Select(x => new { x.FailureModeId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.FailureModeId), x.Code + " - " + x.Name)).ToList();
 
-    [PEMS.Application.Common.PemsOperation("WorkRequestPage", "Create", "WorkRequest.Create")]
-    public async Task<(bool Success, string? Error)> CreateAsync(int? employeeId, string title, string priority, string? description = null, int? equipmentId = null, int? assetId = null, int? functionalLocationId = null, string? reportedCondition = null,
-        int? suggestedDisciplineId = null, bool isHseRelated = false, bool isEmergency = false, int? riskLikelihood = null, int? riskSeverity = null, int? failureModeId = null, string? failureEffect = null, decimal? reportedDowntimeHours = null)
-    {
-        if (employeeId is not int emp) return (false, L("کارمند مرتبط با این کاربر پیدا نشد.", "No employee is linked to this user."));
-        var (success, error, _) = await service.CreateAsync(new WorkRequestCreateRequest
-        {
-            Title = title, Description = description, RequestedById = emp, EquipmentId = equipmentId, AssetId = assetId, FunctionalLocationId = functionalLocationId, ReportedCondition = reportedCondition, Priority = priority,
-            SuggestedDisciplineId = suggestedDisciplineId, IsHseRelated = isHseRelated, IsEmergency = isEmergency, RiskLikelihood = riskLikelihood, RiskSeverity = riskSeverity, FailureModeId = failureModeId, FailureEffect = failureEffect, ReportedDowntimeHours = reportedDowntimeHours
-        });
-        return (success, error);
-    }
-
     // only for a request without a workflow instance (the service refuses the others); Submitted to UnderReview needs Create, the supervisory steps need Approve
     [PEMS.Application.Common.PemsOperation("WorkRequestPage", "AdvanceStatus")]
     public async Task<(bool Success, string? Error)> AdvanceStatusAsync(List<string> userRoles, int? employeeId, int id, string? reason = null)

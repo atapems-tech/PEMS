@@ -26,7 +26,8 @@
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
         // SCRUM-1250 (wave 2, P10)
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
-        before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1]
+        before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
+        addHours: [2, 2]   // SCRUM-1250 (wave 3)
     };
     var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -383,6 +384,13 @@
                     if (a[1] !== Math.floor(a[1]) || a[1] < 0 || a[1] > 3660) throw ExprError('type', 'addWorkingDays takes a whole number of days from 0 to 3660.');
                     for (var added = 0; added < a[1];) { from = new Date(from.getTime() + 86400000); if (from.getUTCDay() !== dayOff) added++; }
                     return iso(from);
+                }
+                case 'addHours': {   // SCRUM-1250 (wave 3): a date-time (or a date = midnight) plus hours, as yyyy-MM-ddTHH:mm:ss
+                    if (typeof a[0] !== 'string' || a[0].length < 10 || typeof a[1] !== 'number') return null;
+                    var hm = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(a[0]);
+                    if (!hm) return null;
+                    var hd = new Date(Date.UTC(+hm[1], +hm[2] - 1, +hm[3], +(hm[4] || 0), +(hm[5] || 0), +(hm[6] || 0)) + Math.round(a[1] * 3600000));
+                    return hd.toISOString().slice(0, 19);
                 }
                 case 'now': return state.now || (today.length > 10 ? today : today + 'T00:00:00');
                 case 'left': case 'right': {

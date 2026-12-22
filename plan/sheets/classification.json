@@ -453,6 +453,12 @@
     },
     {
       "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.RecordIndexBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1250 wave 3): makes the knowledge-base entries the model index step queued, after the commit and in a scope of its own; queued work is code by decision"
+    },
+    {
+      "kind": "hostedService",
       "type": "PEMS.Web.Licensing.LicenseStartupService",
       "status": "static",
       "reason": "background job: scheduled work is code by decision"

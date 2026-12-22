@@ -579,17 +579,21 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.create",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "Create",
-            "args": {
-              "employeeId": "context:employeeId",
-              "title": "field:title",
-              "priority": "literal:High",
-              "description": "field:description",
-              "equipmentId": "field:equipmentId",
-              "reportedCondition": "field:description"
+            "recordType": "work.work-request",
+            "map": {
+              "title": "title",
+              "description": "description",
+              "equipmentId": "equipment",
+              "reportedCondition": "reported-condition"
+            },
+            "required": [
+              "title"
+            ],
+            "defaults": {
+              "requested-priority": "High"
             }
           },
           "success": {

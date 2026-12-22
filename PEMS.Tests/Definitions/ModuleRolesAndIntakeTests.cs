@@ -59,16 +59,19 @@ public sealed class ModuleRolesAndIntakeTests
     }
 
     [Fact]
-    public void The_inspection_work_request_is_the_work_request_operation_with_the_texts_of_the_row_and_no_function_of_its_own()
+    public void The_inspection_work_request_is_a_record_create_of_the_work_request_model_with_the_texts_of_the_row_and_no_function_of_its_own()
     {
-        var parameters = ShippedDefinitions.Payload("action", "inspection-raise-work-request")["parameters"]!;
-        Assert.Equal("WorkRequestPage", (string?)parameters["model"]);
-        Assert.Equal("Create", (string?)parameters["action"]);
-        Assert.Equal("literal:High", (string?)parameters["args"]!["priority"]);
+        var payload = ShippedDefinitions.Payload("action", "inspection-raise-work-request");
+        var parameters = payload["parameters"]!;
+        Assert.Equal("record.create", (string?)payload["handler"]);   // SCRUM-1250 (wave 3): the record engine, no longer WorkRequestPage.Create
+        Assert.Equal("work.work-request", (string?)parameters["recordType"]);
+        Assert.Equal("High", (string?)parameters["defaults"]!["requested-priority"]);
+        Assert.Equal("reported-condition", (string?)parameters["map"]!["reportedCondition"]);
         foreach (var screen in new[] { "core.inspections", "core.equipment-passport" })
         {
             var text = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", screen + ".json"));
             Assert.Contains("Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}", text);
+            Assert.Contains("\"reportedCondition\": \"Inspection {raw.inspectionType} on", text);   // the reported condition is the same text as the description
         }
     }
 }

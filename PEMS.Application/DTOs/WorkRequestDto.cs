@@ -75,27 +75,6 @@ public class WorkRequestDetailDto
     public bool IsLegacyWithoutWorkflow { get; set; }
 }
 
-/// <summary>ورودی کامل ثبت Work Request (A2/A4/A5). مسیر قدیمی CreateAsync با پارامترهای ساده همچنان کار می‌کند.</summary>
-public class WorkRequestCreateRequest
-{
-    public string Title { get; set; } = "";
-    public string? Description { get; set; }
-    public int RequestedById { get; set; }
-    public int? EquipmentId { get; set; }
-    public int? AssetId { get; set; }
-    public int? FunctionalLocationId { get; set; }
-    public string? ReportedCondition { get; set; }
-    public string Priority { get; set; } = "Medium";
-    public int? SuggestedDisciplineId { get; set; }
-    public bool IsHseRelated { get; set; }
-    public bool IsEmergency { get; set; }
-    public int? RiskLikelihood { get; set; }
-    public int? RiskSeverity { get; set; }
-    public int? FailureModeId { get; set; }
-    public string? FailureEffect { get; set; }
-    public decimal? ReportedDowntimeHours { get; set; }
-}
-
 /// <summary>کاربر اجراکننده: شناسه‌ی کارمند + نقش‌های واقعی. توسط Controller از سشن سمت‌سرور ساخته می‌شود، نه از ورودی کاربر.</summary>
 public sealed record WorkRequestActor(int? EmployeeId, IReadOnlyList<string> Roles);
 
