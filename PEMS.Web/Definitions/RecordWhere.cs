@@ -22,6 +22,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
+// SCRUM-1250 (ERP round 1): "owner": { "inTree": { entity, parent, of, side, orEmpty } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
 
 public static class RecordWhere
 {
@@ -157,6 +158,7 @@ public static class RecordWhere
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
+                    RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
                     _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
                 };
                 if (!fits) return false;
@@ -172,6 +174,7 @@ public static class RecordWhere
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
+        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, where, parameter, ct);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
@@ -248,6 +251,12 @@ public static class RecordWhere
                 RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
                 _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
             });
+            return true;
+        }
+        if (value is JsonObject { Count: 1 } inTree && inTree[RecordTreeWhere.Key] is JsonObject tree)   // SCRUM-1250 (ERP round 1)
+        {
+            if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            filter.Add(RecordTreeWhere.Sql(RecordSql.Column(type, name), tree));
             return true;
         }
         if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
