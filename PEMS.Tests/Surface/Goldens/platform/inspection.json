@@ -30,22 +30,26 @@
       }
     },
     "/a/inspection-raise-work-request": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "inspection-raise-work-request",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "description": "field:description",
-          "employeeId": "context:employeeId",
-          "equipmentId": "field:equipmentId",
-          "priority": "literal:High",
-          "reportedCondition": "field:description",
-          "title": "field:title"
+        "defaults": {
+          "requested-priority": "High"
         },
-        "model": "WorkRequestPage"
+        "map": {
+          "description": "description",
+          "equipmentId": "equipment",
+          "reportedCondition": "reported-condition",
+          "title": "title"
+        },
+        "recordType": "work.work-request",
+        "required": [
+          "title"
+        ]
       },
+      "permission": "WorkRequest.Create",
       "redirect": "/p/equipments",
       "success": {
         "en": "The work request was created.",
@@ -829,7 +833,6 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/inspection-raise-work-request": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -847,7 +850,6 @@
     "EngineeringManager": {
       "may": {
         "/a/inspection-create": true,
-        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
@@ -858,7 +860,6 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/inspection-create": true,
-        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
@@ -1069,7 +1070,6 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/inspection-create": true,
-        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true

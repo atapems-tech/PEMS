@@ -127,9 +127,7 @@ public class WorkRequestConcurrencyGateTests : IAsyncLifetime
         await using var ctx = new PEMSDbContext(Options());
         var emp = await ctx.Employees.OrderByDescending(e => e.EmployeeId).Select(e => e.EmployeeId).FirstAsync();   // درخواست‌دهنده = کارمند سوم
         var eq = await ctx.Equipments.Select(e => e.EquipmentId).FirstAsync();
-        var (ok, err, id) = await NewService(ctx).CreateAsync("Concurrent submit", "d", emp, eq, null, null, null, "Medium", null);
-        Assert.True(ok, err);
-        return id!.Value;
+        return await WorkRequestSeed.AddAsync(ctx, "Concurrent submit", emp, eq);
     }
 
     private async Task<int> EmployeeAsync(int index)

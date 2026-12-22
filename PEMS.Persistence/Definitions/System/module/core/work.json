@@ -15,6 +15,11 @@
     "module": {
       "slug": "work"
     },
+    "contents": {
+      "models": [
+        "work.work-request"
+      ]
+    },
     "forms": {
       "job-plan": {
         "version": 1,
@@ -1966,28 +1971,75 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.create",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "Create",
-            "args": {
-              "title": "field:title",
-              "priority": "field:priority",
-              "description": "field:description",
-              "equipmentId": "field:equipmentId",
-              "assetId": "field:assetId",
-              "functionalLocationId": "field:functionalLocationId",
-              "reportedCondition": "field:reportedCondition",
-              "suggestedDisciplineId": "field:suggestedDisciplineId",
-              "isHseRelated": "field:isHseRelated",
-              "isEmergency": "field:isEmergency",
-              "riskLikelihood": "field:riskLikelihood",
-              "riskSeverity": "field:riskSeverity",
-              "failureModeId": "field:failureModeId",
-              "failureEffect": "field:failureEffect",
-              "reportedDowntimeHours": "field:reportedDowntimeHours",
-              "employeeId": "context:employeeId"
-            }
+            "recordType": "work.work-request",
+            "map": {
+              "title": "title",
+              "priority": "requested-priority",
+              "description": "description",
+              "equipmentId": "equipment",
+              "assetId": "asset",
+              "functionalLocationId": "functional-location",
+              "reportedCondition": "reported-condition",
+              "suggestedDisciplineId": "suggested-discipline",
+              "isHseRelated": "is-hse-related",
+              "isEmergency": "is-emergency",
+              "riskLikelihood": "risk-likelihood",
+              "riskSeverity": "risk-severity",
+              "failureModeId": "failure-mode",
+              "failureEffect": "failure-effect",
+              "reportedDowntimeHours": "reported-downtime-hours"
+            },
+            "required": [
+              "title"
+            ],
+            "defaults": {},
+            "after": [
+              {
+                "kind": "notify",
+                "to": [
+                  {
+                    "department": "HSE"
+                  },
+                  {
+                    "discipline": "HSE"
+                  }
+                ],
+                "when": "values['is-emergency'] == true",
+                "title": {
+                  "fa": "درخواست کار اضطراری {request-number}",
+                  "en": "EMERGENCY Work Request {request-number}"
+                },
+                "text": {
+                  "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.",
+                  "en": "{title} - priority {priority}; response due {response-due-date}."
+                },
+                "link": "/WorkRequest/Details/{id}"
+              },
+              {
+                "kind": "notify",
+                "to": [
+                  {
+                    "department": "HSE"
+                  },
+                  {
+                    "discipline": "HSE"
+                  }
+                ],
+                "when": "values['is-hse-related'] == true and values['is-emergency'] != true",
+                "title": {
+                  "fa": "درخواست کار مرتبط با HSE {request-number}",
+                  "en": "HSE-related Work Request {request-number}"
+                },
+                "text": {
+                  "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.",
+                  "en": "{title} - priority {priority}; response due {response-due-date}."
+                },
+                "link": "/WorkRequest/Details/{id}"
+              }
+            ]
           },
           "success": {
             "en": "The work request was created.",

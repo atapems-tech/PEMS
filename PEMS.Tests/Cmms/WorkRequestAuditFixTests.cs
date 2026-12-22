@@ -13,8 +13,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// CMMS audit A1-A6 روی سرویس واقعی Work Request (InMemory، گردش‌کار و مجوز واقعی): دلیل الزامی رد/لغو، محل الزامی، تفکیک وظایف، ریسک/HSE/SLA،
-/// انتقال اطلاعات خرابی و دیسیپلین پیشنهادی به Work Order.
+/// CMMS audit A1-A6 روی سرویس واقعی Work Request (InMemory، گردش‌کار و مجوز واقعی): دلیل الزامی رد/لغو، محل الزامی هنگام ارسال، تفکیک وظایف،
+/// انتقال اطلاعات خرابی و دیسیپلین پیشنهادی به Work Order. (SCRUM-1250 wave 3: the rules of creating a request, risk, priority, SLA and the HSE notice are in the model work.work-request, see WorkRequestModelShippedTests.)
 /// </summary>
 public class WorkRequestAuditFixTests : IDisposable
 {
@@ -24,25 +24,7 @@ public class WorkRequestAuditFixTests : IDisposable
         public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult($"{documentType}-T{++_n:D4}");
     }
 
-    private sealed class RecordingNotifications : INotificationService
-    {
-        public List<(int UserId, string Title, string? Link)> Sent { get; } = new();
-        public Task CreateAsync(int userId, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
-        { Sent.Add((userId, title, linkUrl)); return Task.CompletedTask; }
-        public Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false) => throw new NotImplementedException();
-        public Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize) => throw new NotImplementedException();
-        public Task<int> GetUnreadCountAsync(int userId) => throw new NotImplementedException();
-        public Task<bool> MarkAsReadAsync(int userId, int notificationId) => throw new NotImplementedException();
-        public Task MarkAllAsReadAsync(int userId) => throw new NotImplementedException();
-        public Task<string?> OpenAsync(int userId, int notificationId) => throw new NotImplementedException();
-        public Task<bool> DismissAsync(int userId, int notificationId) => throw new NotImplementedException();
-        public Task DismissAllAsync(int userId) => throw new NotImplementedException();
-        public Task MarkRelatedReadAsync(int userId, string relatedType, int relatedId) => throw new NotImplementedException();
-        public Task ResolveRelatedAsync(int? userId, string relatedType, int relatedId) => throw new NotImplementedException();
-    }
-
     private readonly PEMSDbContext _ctx = PemsDbContextFactory.CreateInMemory("wr-audit-" + Guid.NewGuid());
-    private readonly RecordingNotifications _notes = new();
     private static readonly string[] Requester = { "WrRequester" };
     private static readonly string[] Reviewer = { "WrReviewer" };
     private static readonly string[] Admin = { SystemRoles.SystemAdmin };
@@ -78,16 +60,13 @@ public class WorkRequestAuditFixTests : IDisposable
 
     public void Dispose() => _ctx.Dispose();
 
-    private WorkRequestService Svc(bool sod = true) => new(_ctx, new FakeNumbering(), null!, notifications: _notes, policy: new WorkRequestPolicyOptions { EnforceSegregationOfDuties = sod });
+    private WorkRequestService Svc(bool sod = true) => new(_ctx, new FakeNumbering(), null!, policy: new WorkRequestPolicyOptions { EnforceSegregationOfDuties = sod });
 
-    private async Task<int> SubmittedAsync(WorkRequestService svc, int requester = 1, Action<WorkRequestCreateRequest>? tweak = null)
+    private async Task<int> SubmittedAsync(WorkRequestService svc, int requester = 1, Action<WorkRequest>? tweak = null)
     {
-        var req = new WorkRequestCreateRequest { Title = "Pump vibration", RequestedById = requester, EquipmentId = 1, Priority = "Medium" };
-        tweak?.Invoke(req);
-        var (ok, err, id) = await svc.CreateAsync(req);
-        Assert.True(ok, err);
-        Assert.True((await svc.SubmitAsync(id!.Value, Actor(requester, Requester))).Success);
-        return id!.Value;
+        var id = await WorkRequestSeed.AddAsync(_ctx, "Pump vibration", requester, 1, tweak: tweak);
+        Assert.True((await svc.SubmitAsync(id, Actor(requester, Requester))).Success);
+        return id;
     }
 
     private Task<WorkRequest> Wr(int id) => _ctx.WorkRequests.AsNoTracking().FirstAsync(x => x.WorkRequestId == id);
@@ -123,38 +102,13 @@ public class WorkRequestAuditFixTests : IDisposable
     {
         _ctx.WorkflowBindings.RemoveRange(_ctx.WorkflowBindings); await _ctx.SaveChangesAsync();      // رکورد Legacy: بدون Binding
         var svc = Svc();
-        var (_, _, id) = await svc.CreateAsync("legacy", null, 1, 1, null, null, null, "Medium", null);
-        var (ok, err) = await svc.AdvanceStatusAsync(id!.Value, "Cancelled", " ", 1);
+        var id = await WorkRequestSeed.AddAsync(_ctx, "legacy");
+        var (ok, err) = await svc.AdvanceStatusAsync(id, "Cancelled", " ", 1);
         Assert.False(ok); Assert.Contains("reason", err!, StringComparison.OrdinalIgnoreCase);
-        Assert.True((await svc.AdvanceStatusAsync(id.Value, "Cancelled", "no longer needed", 1)).Success);
+        Assert.True((await svc.AdvanceStatusAsync(id, "Cancelled", "no longer needed", 1)).Success);
     }
 
     // ---------------------------------------------------------------- A2
-    [Fact]
-    public async Task A2_a_request_needs_an_equipment_asset_or_functional_location()
-    {
-        var svc = Svc();
-        var none = await svc.CreateAsync(new WorkRequestCreateRequest { Title = "x", RequestedById = 1 });
-        Assert.False(none.Success); Assert.Contains("location", none.Error!, StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(_ctx.WorkRequests);
-
-        Assert.True((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "fl", RequestedById = 1, FunctionalLocationId = 7 })).Success);
-        Assert.True((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "eq", RequestedById = 1, EquipmentId = 1 })).Success);
-
-        Assert.False((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "ghost", RequestedById = 1, EquipmentId = 999 })).Success);
-        Assert.False((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "ghost fl", RequestedById = 1, FunctionalLocationId = 999 })).Success);
-    }
-
-    [Fact]
-    public async Task A2_asset_only_request_derives_the_equipment()
-    {
-        _ctx.Assets.Add(new Asset { AssetId = 3, EquipmentId = 1, AssetNumber = "A-1" });
-        await _ctx.SaveChangesAsync();
-        var (ok, err, id) = await Svc().CreateAsync(new WorkRequestCreateRequest { Title = "asset", RequestedById = 1, AssetId = 3 });
-        Assert.True(ok, err);
-        Assert.Equal(1, (await Wr(id!.Value)).EquipmentId);
-    }
-
     [Fact]
     public async Task A2_a_legacy_draft_without_location_cannot_be_submitted()
     {
@@ -206,56 +160,8 @@ public class WorkRequestAuditFixTests : IDisposable
         Assert.Single(_ctx.AuthorizationAuditLogs.Where(a => a.Decision == "SoDOverride"));
     }
 
-    // ---------------------------------------------------------------- A4
-    [Theory]
-    [InlineData(1, 1, false, false, "Low", "Low")]
-    [InlineData(2, 3, false, false, "Low", "Medium")]
-    [InlineData(2, 5, false, false, "Low", "High")]
-    [InlineData(4, 4, false, false, "Medium", "Critical")]
-    [InlineData(1, 1, true, false, "Low", "High")]            // HSE → حداقل High
-    [InlineData(1, 1, false, true, "Low", "Critical")]        // اضطراری → Critical
-    [InlineData(1, 1, false, false, "Critical", "Critical")]  // هرگز پایین‌تر از اولویت اعلامی نمی‌شود
-    public void A4_priority_is_derived_from_the_risk_matrix_hse_and_emergency_but_never_lowered(int l, int s, bool hse, bool emergency, string requested, string expected)
-    {
-        var r = WorkRequestRiskAssessor.Assess(l, s, hse, emergency, requested, new DateTime(2026, 1, 1, 8, 0, 0));
-        Assert.Equal(expected, r.Priority);
-        var (response, resolution) = WorkRequestRiskAssessor.SlaHours(expected);
-        Assert.Equal(new DateTime(2026, 1, 1, 8, 0, 0).AddHours(response), r.ResponseDue);
-        Assert.Equal(new DateTime(2026, 1, 1, 8, 0, 0).AddHours(resolution), r.ResolutionDue);
-        Assert.True(Array.IndexOf(WorkRequestRiskAssessor.Priorities, r.Priority) >= Array.IndexOf(WorkRequestRiskAssessor.Priorities, requested));
-    }
-
-    [Fact]
-    public async Task A4_creation_stores_risk_priority_sla_and_notifies_hse_users_for_hse_or_emergency_requests()
-    {
-        var svc = Svc();
-        var (ok, err, id) = await svc.CreateAsync(new WorkRequestCreateRequest
-        { Title = "H2S alarm", RequestedById = 1, EquipmentId = 1, Priority = "Low", RiskLikelihood = 4, RiskSeverity = 5, IsHseRelated = true, IsEmergency = true });
-        Assert.True(ok, err);
-        var wr = await Wr(id!.Value);
-        Assert.Equal("Critical", wr.Priority); Assert.Equal("Low", wr.RequestedPriority); Assert.Equal(20, wr.RiskScore); Assert.Equal("Critical", wr.RiskLevel);
-        Assert.True(wr.IsEmergency && wr.IsHseRelated);
-        Assert.Equal(wr.RequestedDate.AddHours(1).Date, wr.ResponseDueDate!.Value.Date);
-        Assert.True(wr.ResponseDueDate < wr.ResolutionDueDate);
-        var note = Assert.Single(_notes.Sent);
-        Assert.Equal(40, note.UserId); Assert.StartsWith("EMERGENCY", note.Title); Assert.Equal($"/WorkRequest/Details/{id}", note.Link);
-
-        _notes.Sent.Clear();
-        await svc.CreateAsync(new WorkRequestCreateRequest { Title = "routine", RequestedById = 1, EquipmentId = 1, Priority = "Low" });
-        Assert.Empty(_notes.Sent);                                      // بدون HSE/اضطراری اعلانی نیست
-    }
-
-    [Fact]
-    public async Task A4_invalid_ratings_are_rejected()
-    {
-        var svc = Svc();
-        Assert.False((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "x", RequestedById = 1, EquipmentId = 1, RiskLikelihood = 6, RiskSeverity = 2 })).Success);
-        Assert.False((await svc.CreateAsync(new WorkRequestCreateRequest { Title = "x", RequestedById = 1, EquipmentId = 1, RiskLikelihood = 3 })).Success);
-        Assert.Empty(_ctx.WorkRequests);
-    }
-
     // ---------------------------------------------------------------- A5 / A6 (+ FL-only conversion)
-    private async Task<int> PlannedAsync(WorkRequestService svc, Action<WorkRequestCreateRequest>? tweak = null)
+    private async Task<int> PlannedAsync(WorkRequestService svc, Action<WorkRequest>? tweak = null)
     {
         var id = await SubmittedAsync(svc, 1, tweak);
         await svc.ExecuteWorkflowActionAsync(id, "Approve", null, Actor(3, Requester));
@@ -269,7 +175,7 @@ public class WorkRequestAuditFixTests : IDisposable
     public async Task A5_A6_failure_information_hse_flag_and_suggested_discipline_reach_the_work_order()
     {
         var svc = Svc();
-        var id = await PlannedAsync(svc, r => { r.FailureModeId = 9; r.FailureEffect = "loss of seal flush"; r.ReportedDowntimeHours = 6.5m; r.IsHseRelated = true; r.SuggestedDisciplineId = 5; });
+        var id = await PlannedAsync(svc, r => { r.FailureModeId = 9; r.FailureEffect = "loss of seal flush"; r.ReportedDowntimeHours = 6.5m; r.IsHseRelated = true; r.SuggestedDisciplineId = 5; r.Priority = "High"; });
         var (ok, err, woId) = await svc.ConvertToWorkOrderAsync(id, "Corrective", "tester", Actor(2, Reviewer));
         Assert.True(ok, err);
         var wo = await _ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == woId);
@@ -305,6 +211,6 @@ public class WorkRequestAuditFixTests : IDisposable
         (ok, err, var woId) = await svc.ConvertToWorkOrderAsync(id, "Corrective", "t", Actor(2, Reviewer), equipmentId: 1);
         Assert.True(ok, err);
         Assert.Equal(1, (await _ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == woId)).EquipmentId);
-        Assert.Equal("WorkOrder-T0002", (await _ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == woId)).WorkOrderNumber);   // ۰۰۰۱ = شماره‌ی WR؛ تلاش ردشده شماره نسوزاند
+        Assert.Equal("WorkOrder-T0001", (await _ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == woId)).WorkOrderNumber);   // the refused attempt took no numberره نسوزاند
     }
 }

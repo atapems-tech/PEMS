@@ -85,7 +85,6 @@ public class AssetReliabilityWorkHomeTests
         { "WorkRequestPage", "DisciplineChoices", "WorkRequest.Create" },
         { "WorkRequestPage", "LocationChoices", "WorkRequest.Create" },
         { "WorkRequestPage", "FailureModeChoices", "WorkRequest.Create" },
-        { "WorkRequestPage", "Create", "WorkRequest.Create" },
         { "WorkRequestPage", "AdvanceStatus", null },
         { "WorkRequestPage", "Reject", "WorkRequest.Approve" },
         { "WorkRequestPage", "Cancel", "WorkRequest.Create" },

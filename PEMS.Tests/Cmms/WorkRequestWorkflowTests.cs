@@ -78,9 +78,7 @@ public class WorkRequestWorkflowTests : IDisposable
 
     private async Task<int> NewDraftAsync(string title = "Pump vibration")
     {
-        var (ok, err, id) = await _svc.CreateAsync(title, "desc", 1, 1, null, null, "vibration", "Medium", null);
-        Assert.True(ok, err);
-        return id!.Value;
+        return await WorkRequestSeed.AddAsync(_ctx, title);
     }
 
     private async Task<int> NewSubmittedAsync(string title = "Pump vibration")
@@ -257,17 +255,17 @@ public class WorkRequestWorkflowTests : IDisposable
         // A2: بدون تجهیز/Asset/Functional Location ثبت نمی‌شود؛ درخواستِ فقط-Functional-Location ثبت می‌شود ولی تبدیل آن به Work Order تجهیز می‌خواهد
         _ctx.FunctionalLocations.Add(new FunctionalLocation { FunctionalLocationId = 7, Code = "FL-7", Name = "Area 7", IsActive = true });
         await _ctx.SaveChangesAsync();
-        var (_, _, noEquipment) = await _svc.CreateAsync("No equipment", null, 1, null, null, 7, null, "Medium", null);
-        await _svc.SubmitAsync(noEquipment!.Value, Actor(1, Requester));
-        await _svc.ExecuteWorkflowActionAsync(noEquipment.Value, "Approve", null, Actor(3, Requester));
-        await _svc.ExecuteWorkflowActionAsync(noEquipment.Value, "Approve", null, Actor(2, Reviewer));
-        await _svc.ExecuteWorkflowActionAsync(noEquipment.Value, "Approve", null, Actor(2, Reviewer));
+        var noEquipment = await WorkRequestSeed.AddAsync(_ctx, "No equipment", equipmentId: null, functionalLocationId: 7);
+        await _svc.SubmitAsync(noEquipment, Actor(1, Requester));
+        await _svc.ExecuteWorkflowActionAsync(noEquipment, "Approve", null, Actor(3, Requester));
+        await _svc.ExecuteWorkflowActionAsync(noEquipment, "Approve", null, Actor(2, Reviewer));
+        await _svc.ExecuteWorkflowActionAsync(noEquipment, "Approve", null, Actor(2, Reviewer));
 
-        var (ok, err, _) = await _svc.ConvertToWorkOrderAsync(noEquipment.Value, "Corrective", "t", Actor(2, Reviewer));
+        var (ok, err, _) = await _svc.ConvertToWorkOrderAsync(noEquipment, "Corrective", "t", Actor(2, Reviewer));
         Assert.False(ok);
         Assert.Matches("تجهیز|equipment", err);
-        Assert.Equal("Planned", (await WrAsync(noEquipment.Value)).Status);
-        Assert.Equal("Running", (await InstanceAsync(noEquipment.Value)).Status);
+        Assert.Equal("Planned", (await WrAsync(noEquipment)).Status);
+        Assert.Equal("Running", (await InstanceAsync(noEquipment)).Status);
         Assert.Empty(_ctx.WorkOrders);
     }
 

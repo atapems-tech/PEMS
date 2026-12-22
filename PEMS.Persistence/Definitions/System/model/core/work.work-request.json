@@ -1,0 +1,425 @@
+{
+  "kind": "model",
+  "key": "work.work-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست کار",
+    "en": "Work request"
+  },
+  "description": {
+    "fa": "درخواست کار روی جدول WorkRequests: قواعد ثبت (محل، ریسک، اولویت و مهلت SLA، حالت خرابی)، شماره‌ی WR-سال-ترتیب و اعلان HSE در تعریف است؛ ثبت از دستورهای record.create انجام می‌شود.",
+    "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "work-request",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkRequest",
+        "columns": {
+          "request-number": "RequestNumber",
+          "title": "Title",
+          "description": "Description",
+          "requested-by": "RequestedById",
+          "requested-date": "RequestedDate",
+          "equipment": "EquipmentId",
+          "asset": "AssetId",
+          "functional-location": "FunctionalLocationId",
+          "reported-condition": "ReportedCondition",
+          "requested-priority": "RequestedPriority",
+          "priority": "Priority",
+          "priority-rationale": "PriorityRationale",
+          "suggested-discipline": "SuggestedDisciplineId",
+          "status": "Status",
+          "source-type": "SourceType",
+          "source-identifier": "SourceIdentifier",
+          "is-hse-related": "IsHseRelated",
+          "is-emergency": "IsEmergency",
+          "risk-likelihood": "RiskLikelihood",
+          "risk-severity": "RiskSeverity",
+          "risk-score": "RiskScore",
+          "risk-level": "RiskLevel",
+          "response-due-date": "ResponseDueDate",
+          "resolution-due-date": "ResolutionDueDate",
+          "failure-mode": "FailureModeId",
+          "failure-effect": "FailureEffect",
+          "reported-downtime-hours": "ReportedDowntimeHours"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره درخواست",
+          "en": "Request number"
+        },
+        "maxLength": 50,
+        "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}"
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "slug": "requested-by",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requested by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee",
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "fa": "کارمند درخواست‌دهنده نامعتبر است.",
+            "en": "The requesting employee is invalid."
+          }
+        }
+      },
+      {
+        "slug": "requested-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ درخواست",
+          "en": "Requested date"
+        },
+        "formula": "coalesce(values['requested-date'], now())"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "تجهیز انتخاب‌شده یافت نشد.",
+            "en": "The selected equipment was not found."
+          }
+        }
+      },
+      {
+        "slug": "asset",
+        "type": "lookup",
+        "title": {
+          "fa": "دارایی",
+          "en": "Asset"
+        },
+        "target": "entity:Asset",
+        "targetLabel": "AssetNumber",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "Asset انتخاب‌شده یافت نشد.",
+            "en": "The selected asset was not found."
+          }
+        }
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "fa": "مکان عملکردی",
+          "en": "Functional location"
+        },
+        "target": "entity:FunctionalLocation",
+        "targetLabel": "Code",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "Functional Location انتخاب‌شده یافت نشد.",
+            "en": "The selected functional location was not found."
+          }
+        }
+      },
+      {
+        "slug": "reported-condition",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت گزارش‌شده",
+          "en": "Reported condition"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "slug": "requested-priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت اعلامی",
+          "en": "Requested priority"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "suggested-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین پیشنهادی",
+          "en": "Suggested discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "default": "Draft"
+      },
+      {
+        "slug": "source-type",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "maxLength": 30,
+        "default": "Manual"
+      },
+      {
+        "slug": "source-identifier",
+        "type": "text",
+        "title": {
+          "fa": "شناسه‌ی منبع",
+          "en": "Source identifier"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "is-hse-related",
+        "type": "bool",
+        "title": {
+          "fa": "مرتبط با HSE",
+          "en": "HSE related"
+        },
+        "default": false
+      },
+      {
+        "slug": "is-emergency",
+        "type": "bool",
+        "title": {
+          "fa": "اضطراری",
+          "en": "Emergency"
+        },
+        "default": false
+      },
+      {
+        "slug": "risk-likelihood",
+        "type": "number",
+        "title": {
+          "fa": "احتمال ریسک",
+          "en": "Risk likelihood"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "risk-severity",
+        "type": "number",
+        "title": {
+          "fa": "شدت ریسک",
+          "en": "Risk severity"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "risk-score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز ریسک",
+          "en": "Risk score"
+        },
+        "formula": "isEmpty(values['risk-likelihood']) or isEmpty(values['risk-severity']) ? null : values['risk-likelihood'] * values['risk-severity']"
+      },
+      {
+        "slug": "risk-level",
+        "type": "text",
+        "title": {
+          "fa": "سطح ریسک",
+          "en": "Risk level"
+        },
+        "maxLength": 20,
+        "formula": "isEmpty(values['risk-score']) ? null : (values['risk-score'] >= 15 ? 'Critical' : (values['risk-score'] >= 10 ? 'High' : (values['risk-score'] >= 5 ? 'Medium' : 'Low')))"
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "maxLength": 20,
+        "formula": "values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))"
+      },
+      {
+        "slug": "priority-rationale",
+        "type": "text",
+        "title": {
+          "fa": "دلیل اولویت",
+          "en": "Priority rationale"
+        },
+        "maxLength": 500,
+        "formula": "'requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority"
+      },
+      {
+        "slug": "response-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "مهلت پاسخ",
+          "en": "Response due"
+        },
+        "formula": "addHours(values['requested-date'], values.priority == 'Critical' ? 1 : (values.priority == 'High' ? 4 : (values.priority == 'Low' ? 72 : 24)))"
+      },
+      {
+        "slug": "resolution-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "مهلت رفع",
+          "en": "Resolution due"
+        },
+        "formula": "addHours(values['requested-date'], values.priority == 'Critical' ? 8 : (values.priority == 'High' ? 24 : (values.priority == 'Low' ? 336 : 120)))"
+      },
+      {
+        "slug": "failure-mode",
+        "type": "lookup",
+        "title": {
+          "fa": "حالت خرابی",
+          "en": "Failure mode"
+        },
+        "target": "entity:FailureMode",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.",
+            "en": "The selected failure mode is not an active catalog entry."
+          }
+        }
+      },
+      {
+        "slug": "failure-effect",
+        "type": "text",
+        "title": {
+          "fa": "اثر خرابی",
+          "en": "Failure effect"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "reported-downtime-hours",
+        "type": "decimal",
+        "title": {
+          "fa": "ساعت توقف گزارش‌شده",
+          "en": "Reported downtime hours"
+        },
+        "precision": 9,
+        "scale": 2,
+        "min": 0
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
+          "field": "equipment",
+          "message": {
+            "fa": "تجهیز، Asset یا Functional Location باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود).",
+            "en": "An equipment, asset or functional location is required (a request without a location is not accepted)."
+          }
+        },
+        {
+          "when": "(isEmpty(values['risk-likelihood']) and not isEmpty(values['risk-severity'])) or (not isEmpty(values['risk-likelihood']) and isEmpty(values['risk-severity']))",
+          "field": "risk-likelihood",
+          "message": {
+            "fa": "برای ارزیابی ریسک هم احتمال و هم شدت لازم است.",
+            "en": "Both likelihood and severity are required for a risk assessment."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "request-number"
+          ],
+          "message": {
+            "fa": "این شماره‌ی درخواست از قبل ثبت شده است.",
+            "en": "This request number is already registered."
+          }
+        }
+      ]
+    },
+    "access": {
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkRequest.View"
+          }
+        ]
+      }
+    }
+  }
+}

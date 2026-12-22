@@ -220,7 +220,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
             var changes = into.ToDictionary(n => n, _ => (object?)number, StringComparer.Ordinal);
-            var parameters = new List<object?> { invocation.UserName, id, number };
+            var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id, number };
             await RecordAudit.UpdateAsync(db, type, string.Join(", ", into.Select(n => RecordSql.Column(type, n) + " = @p2")) + ModelAdoptions.Stamp(type, "@p0"), $"{RecordSql.Sys(type, "id")} = @p1", parameters, changes, invocation.UserName, ct);
             return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["number"] = number });
         }, ct);
