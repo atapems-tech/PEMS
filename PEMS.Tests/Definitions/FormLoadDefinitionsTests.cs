@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.DTOs;
 
 namespace PEMS.Tests.Definitions;
 
@@ -15,7 +14,6 @@ public class FormLoadDefinitionsTests
     }
 
     [Theory]
-    [InlineData("job-plan-edit", "JobPlan", "One")]
     [InlineData("organization-import-confirm", "OrganizationImport", "Pending")]
     [InlineData("definition-edit-json", "Definition", "Draft")]        // SCRUM-1202: the forms of the generic definition editor
     [InlineData("designer-set-text", "Designer", "Value")]
@@ -35,12 +33,5 @@ public class FormLoadDefinitionsTests
         var props = rowType.GetProperties().Select(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..]).ToHashSet();
         var fields = Form(form)["fields"]!.AsArray().Select(f => (string)f!["name"]!).ToList();
         Assert.Contains(fields, f => props.Contains(f));
-    }
-
-    [Fact]
-    public void The_job_plan_form_values_are_a_row_with_the_form_field_names()
-    {
-        var names = typeof(JobPlanFormRowDto).GetProperties().Select(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..]).ToHashSet();
-        foreach (var f in Form("job-plan-edit")["fields"]!.AsArray().Select(f => (string)f!["name"]!)) Assert.Contains(f, names);
     }
 }

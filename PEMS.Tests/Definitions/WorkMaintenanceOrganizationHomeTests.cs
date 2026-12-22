@@ -107,7 +107,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Work.MaintenancePlanService), typeof(IMaintenancePlanService) },
         { typeof(PEMS.Web.Functions.Work.MaintenancePlanCommandService), typeof(IMaintenancePlanCommandService) },
         { typeof(PEMS.Web.Functions.Work.PMGenerationService), typeof(IPMGenerationService) },
-        { typeof(PEMS.Web.Functions.Work.JobPlanService), typeof(IJobPlanService) },
         { typeof(PEMS.Web.Functions.Work.ShiftHandoverService), typeof(IShiftHandoverService) },
         { typeof(PEMS.Web.Functions.Maintenance.StrategyAssignmentService), typeof(IStrategyAssignmentService) },
         { typeof(PEMS.Web.Functions.Organization.CrewService), typeof(ICrewService) },
