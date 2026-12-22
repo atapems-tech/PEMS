@@ -25,7 +25,7 @@ namespace PEMS.Web.Definitions;
 //                 "missing": { "fa": "...", "en": "..." },         the refusal when there is no balance row and the leg does not create one (after the refuse list, where balance is empty)
 //                 "ledger": { "model": "shop.movement", "values": { "item": "line.item", "quantity": "delta['on-hand']", "type": "'Receipt'" } } } ] }
 // Expressions read the roots record, posted (the values of the request), user (name, roles, employee, discipline), line, and inside a leg balance (the row before), after (the row as it
-// will be) and delta (after minus before, for the fields of add and set that are numbers). A message takes {root.field}.
+// will be) and delta (after minus before, for the fields of add and set that are numbers). A message takes {root.field} and {= expression}.
 // Rules of the part: the balance row is read with an update lock that holds its key range until the commit, so two postings of one key never count from the same quantity (no retry is
 // needed) and never create two rows; several rows for one key refuse the posting and name their ids (the engine never picks or sums them); a leg whose add and set change nothing writes
 // nothing (no ledger row); every write goes through the record pipeline (rules, unique, audit); the whole posting is one transaction, a refusal undoes all of it.
@@ -40,6 +40,8 @@ public static class RecordPosting
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "refuse", "each", "legs" };
     private static readonly HashSet<string> LegProperties = new(StringComparer.Ordinal) { "when", "balance", "key", "activeOnly", "create", "add", "set", "stamp", "refuse", "missing", "ledger" };
     private static readonly Regex Placeholder = new(@"\{(record|posted|line|balance|after|delta)\.([A-Za-z0-9-]+)\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex Computed = new(@"\{=([^{}]{1,400})\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The posting is not set up.", "ثبت مقدار درست تنظیم نشده است."));
@@ -208,7 +210,12 @@ public static class RecordPosting
     /// <summary>A text of the definition in fa and en with <c>{root.field}</c> filled from the roots.</summary>
     public static TranslatableText Message(JsonNode? message, IReadOnlyDictionary<string, object?> roots)
     {
-        string Fill(string text) => Placeholder.Replace(text, m =>
+        string Worked(string expression)
+        {
+            try { return Text(ExpressionCompiler.Compile(expression, roots.Keys.ToList()).Evaluate(new ExpressionContext(roots, DateTime.Now))) ?? ""; }
+            catch (ExpressionException) { return ""; }
+        }
+        string Fill(string text) => Placeholder.Replace(Computed.Replace(text, m => Worked(m.Groups[1].Value)), m =>
             roots.GetValueOrDefault(m.Groups[1].Value) is IReadOnlyDictionary<string, object?> root ? Text(root.GetValueOrDefault(m.Groups[2].Value)) ?? "" : "");
         var o = message as JsonObject;
         var en = EntityJson.Str(o?["en"]) ?? EntityJson.Str(o?["fa"]) ?? "The posting was refused.";
