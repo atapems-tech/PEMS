@@ -10,7 +10,7 @@ public sealed record ProductionRunVarianceRow(string MaterialCode, string Materi
 
 
 // SCRUM-1250 (ERP round 1): orders, runs, batches and their rows are models now (production.order, production.run, ...). What is left here are the planning reads that still need engine parts:
-// the run variance, the schedule, the work center load, the shortage check, OEE, and the check of the recipe create.
+// the run variance, the schedule, the work center load, the shortage check and OEE.
 /// <summary>SCRUM-737, 738, 739, 564: the read side of Production screens, Product Catalog, Recipe/BOM, and Planning/Capacity operations.</summary>
 public sealed class ProductionReads(IProductionRecipeService recipes, IProductionPlanningService planning, PEMSDbContext context)
 {
@@ -117,11 +117,4 @@ public sealed class ProductionReads(IProductionRecipeService recipes, IProductio
         var start = (from ?? end.AddDays(-29)).Date;
         return planning.GetOeeSummaryAsync(start, end, workCenterId);
     }
-
-    /// <summary>Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create; the one rule the entity layer cannot say stays here as its validation operation (SCRUM-774): a catalog product, when given, is active.</summary>
-    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "ValidateCreate", "Production.Create")]
-    public async Task<(bool Success, string? Error)> ValidateRecipeCreateAsync(int? productionProductId = null)
-        => productionProductId is not int productId || await context.ProductionProducts.AsNoTracking().AnyAsync(p => p.ProductionProductId == productId && p.IsActive)
-            ? (true, null)
-            : (false, "The selected production product is not active or valid.");
 }

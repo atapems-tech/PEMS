@@ -172,13 +172,11 @@ public sealed class ProductionCreateDefinitionsTests
             .AddScoped(_ => PemsDbContextFactory.CreateInMemory(dbName))
             .AddSingleton<IDefinitionAccess, AllowDefinitions>()
             .AddSingleton<INumberingService, FixedNumbering>()
-            .AddScoped<IProductionRecipeService, ProductionRecipeService>()
-            .AddScoped(services => new ProductionReads(services.GetRequiredService<IProductionRecipeService>(), null!, services.GetRequiredService<PEMSDbContext>()))
-            .AddSingleton(Catalog)   // SCRUM-1072: the validation operation of recipe create
+            .AddSingleton(Catalog)
             .BuildServiceProvider();
     }
 
-    // Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create, with ValidateCreate as its validation operation
+    // Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create; an inactive catalog product is refused by its exists rule
     private static async Task<ActionOutcome> CreateRecipe(ServiceProvider host, params (string Name, string? Value)[] fields)
     {
         var action = Payload("action", "production-recipe-create");
