@@ -124,6 +124,22 @@ public class StartReportTests
         Assert.False(none.Held);
     }
 
+    /// <summary>
+    /// A change of the EF model with no migration (an entity taken out of the context, a changed column) stops every start: EF Core refuses to migrate while the model differs from its
+    /// snapshot. No connection is opened here: the model is compared with the snapshot of the migrations assembly. The fix is a migration (an empty one that only moves the snapshot
+    /// when the table stays, as Scrum1250ForgetVdrTables).
+    /// </summary>
+    [Fact]
+    public void The_ef_model_has_no_change_that_lacks_a_migration()
+    {
+        var options = new DbContextOptionsBuilder<PEMSDbContext>()
+            .UseSqlServer("Server=localhost;Database=NOPE;Trusted_Connection=True;TrustServerCertificate=True").Options;
+        using var ctx = new PEMSDbContext(options);
+
+        Assert.False(ctx.Database.HasPendingModelChanges(),
+            "the EF model differs from the last migration's snapshot: add a migration (dotnet ef migrations add), or the application does not start on any database");
+    }
+
     [Fact]
     public void One_resource_serves_every_step_and_the_lock_belongs_to_its_session()
     {
