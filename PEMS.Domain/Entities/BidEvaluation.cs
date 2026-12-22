@@ -7,7 +7,7 @@ namespace PEMS.Domain.Entities;
 /// ثبت مستقل تصمیم ارزیابی فنی یا تجاری یک Bid - طبق ممیزی §D/§I (قاعده‌ی ۲): فنی و تجاری
 /// همیشه ردیف‌های جدا هستند و هرگز یک تصمیم واحد نیستند؛ Winner Selection (Tender.AwardedBidId)
 /// فقط زمانی مجاز است که هر دو نوع Evaluation با Decision=Passed موجود باشند - گیت این قاعده در
-/// ContractWorkflowService/TenderService پیاده می‌شود، نه اینجا.
+/// the contract flow definition/TenderService پیاده می‌شود، نه اینجا.
 /// </summary>
 public class BidEvaluation : BaseEntity
 {

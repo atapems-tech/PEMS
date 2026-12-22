@@ -157,7 +157,7 @@ public class TenderOperationP0Tests
             l.UserId == a.ActorUserId && l.ResourceName == "Contracts" && l.ActionName == "Create"
             && l.ResourceId == contract.ContractId.ToString() && l.Decision == nameof(AccessDecisionReason.Allow));
 
-        // و همان کاربر برای تایید همین قرارداد با DeniedBySoD رد می‌شود (دقیقاً همان بررسی ContractWorkflowService.ApproveAsync)
+        // و همان کاربر برای تایید همین قرارداد با DeniedBySoD رد می‌شود (دقیقاً همان بررسی the contract flow definition)
         var approval = await a.AccessControl.AuthorizeAsync(new AccessControlRequest
         {
             UserId = a.ActorUserId, ResourceName = "Contracts", ActionName = "Approve", ResourceId = contract.ContractId.ToString()

@@ -436,6 +436,40 @@
         },
         "payload": {
           "module": "Contracts",
+          "matrix": [
+            {
+              "role": "ContractManager",
+              "module": "Contracts",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Contracts",
+              "approve": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "Legal",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "Finance",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "HSE",
+              "module": "Contracts",
+              "edit": true
+            }
+          ],
           "permissions": [
             {
               "name": "Contracts.Create",

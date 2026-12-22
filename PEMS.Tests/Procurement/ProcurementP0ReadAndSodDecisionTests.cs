@@ -17,7 +17,7 @@ namespace PEMS.Tests.Procurement;
 /// تصمیم‌های مالک ۲۰۲۶-۱۰-۱۴ برای گیت P0:
 ///  * P0-09 / D-OPEN-02: صفحات خواندنی خرید/انبار مجوز View می‌خواهند؛ نقش‌هایی که روی همان ماژول مجوز دیگری دارند View می‌گیرند.
 ///  * P0-10 / D-OPEN-04: ایجادکننده‌ی مناقصه نمی‌تواند آن را تأیید کند؛ SystemAdmin مستثنا با ثبت ممیزی.
-/// (D-OPEN-05، ویرایشگر قرارداد ≠ تأییدکننده، در ContractWorkflowServiceTests با پیشوند P010_ است.)
+/// (D-OPEN-05، ویرایشگر قرارداد ≠ تأییدکننده، در ContractOnDefinitionsShippedTests است.)
 /// </summary>
 public class ProcurementP0ReadAndSodDecisionTests
 {
@@ -30,7 +30,7 @@ public class ProcurementP0ReadAndSodDecisionTests
 
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync();
+        await permissions.SeedDefaultsAsync(); await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "contracts-governance");   // SCRUM-1250: the contract rows are the matrix of that set
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
@@ -209,7 +209,7 @@ public class ProcurementP0ReadAndSodDecisionTests
         await ctx.SaveChangesAsync();
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync();
+        await permissions.SeedDefaultsAsync(); await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "contracts-governance");   // SCRUM-1250: the contract rows are the matrix of that set
         var services = new ServiceCollection(); services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
