@@ -886,19 +886,6 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/eng-doc-form-mrs-opts": {
-      "key": "eng-doc-form-mrs-opts",
-      "kind": "data-source",
-      "parameters": {
-        "action": "MaterialRequisitions",
-        "label": "label",
-        "model": "EngDocForm",
-        "value": "value"
-      },
-      "provider": "operation-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/eng-doc-form-projects-opts": {
       "key": "eng-doc-form-projects-opts",
       "kind": "data-source",
@@ -4537,7 +4524,16 @@
           "labelHidden": false,
           "multiple": false,
           "name": "relatedMRId",
-          "optionsFrom": "eng-doc-form-mrs-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "action": "MaterialRequisitions",
+              "label": "label",
+              "model": "EngDocForm",
+              "value": "value"
+            },
+            "provider": "operation-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -4969,7 +4965,16 @@
           "labelHidden": false,
           "multiple": false,
           "name": "relatedMRId",
-          "optionsFrom": "eng-doc-form-mrs-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "action": "MaterialRequisitions",
+              "label": "label",
+              "model": "EngDocForm",
+              "value": "value"
+            },
+            "provider": "operation-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -14627,7 +14632,6 @@
       "eng-doc-files",
       "eng-doc-form-contracts-opts",
       "eng-doc-form-disciplines-opts",
-      "eng-doc-form-mrs-opts",
       "eng-doc-form-projects-opts",
       "eng-doc-form-revisions-opts",
       "eng-doc-head",
@@ -15795,7 +15799,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
@@ -16085,7 +16088,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
@@ -16380,7 +16382,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
@@ -16672,7 +16673,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
@@ -21926,7 +21926,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-form-revisions-opts": true,
         "/d/eng-doc-head": true,
@@ -22201,7 +22200,6 @@
         "/d/eng-doc-files": true,
         "/d/eng-doc-form-contracts-opts": true,
         "/d/eng-doc-form-disciplines-opts": true,
-        "/d/eng-doc-form-mrs-opts": true,
         "/d/eng-doc-form-projects-opts": true,
         "/d/eng-doc-head": true,
         "/d/eng-doc-history": true,

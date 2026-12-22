@@ -90,27 +90,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 else if (steps.Contains("alias") && m["aliases"] is null) errors.Add(new($"{at}/aliases", "required", "Def_Err_Required", "The alias step reads the aliases property."));
             }
         }
-        if (groups[ModuleSettings.DocumentTargets] is { } documentTargets)
-        {
-            if (documentTargets is not JsonObject map || map.Count > 50) errors.Add(new("/settings/documentTargets", "wrong-type", "Def_Err_Type", "documentTargets maps a document type to one entry or a list of entries { address | model, id, when }."));
-            else foreach (var (type, value) in map)
-            {
-                var at = $"/settings/documentTargets/{type}";
-                if (!PlainName(type.StartsWith("kind:", StringComparison.Ordinal) ? type[5..] : type)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A document type is a plain name, or kind:<DocumentKind> for a document no entity of the product stands for."));
-                var entries = value is JsonArray array ? array.ToList() : [value];
-                if (entries.Count is 0 or > 5) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A document type has 1 to 5 entries."));
-                foreach (var entry in entries)
-                {
-                    if (entry is not JsonObject e) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An entry is { address | model, id, when }.")); continue; }
-                    KindChecks.UnknownProperties(e, at, new HashSet<string>(StringComparer.Ordinal) { "address", "model", "id", "when" }, errors);
-                    var hasAddress = e["address"] is not null;
-                    if (hasAddress == (e["model"] is not null)) errors.Add(new(at, "required", "Def_Err_Required", "An entry names an address or a model, not both."));
-                    else if (hasAddress && (!Address(e["address"]) || (KindChecks.Str(e["address"]) ?? "").Split("{id}").Length != 2)) errors.Add(new($"{at}/address", "wrong-type", "Def_Err_Type", "An address is local, starts with a slash and holds {id} once."));
-                    else if (!hasAddress && !System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(e["model"]) ?? "", "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$")) errors.Add(new($"{at}/model", "wrong-type", "Def_Err_Type", "model is module.slug."));
-                    foreach (var property in new[] { "id", "when" }) if (e[property] is { } named && !PlainName(KindChecks.Str(named))) errors.Add(new($"{at}/{property}", "wrong-type", "Def_Err_Type", $"{property} is a property name of the document."));
-                }
-            }
-        }
+        ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's link section
         if (groups[ModuleSettings.Roles] is { } roles)
         {
             if (roles is not JsonObject map || map.Count > 50) errors.Add(new("/settings/roles", "wrong-type", "Def_Err_Type", "roles maps a role name to the key the module ships for it (a record type module.model, a data source key or an action key)."));
@@ -121,20 +101,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 if (!System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(value) ?? "", "^[a-z][a-z0-9.-]{0,100}$")) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role's key is a record type module.model, a data source key or an action key."));
             }
         }
-        if (groups[ModuleSettings.PaletteActions] is { } actions)
-        {
-            if (actions is not JsonArray list || list.Count > 20) errors.Add(new("/settings/paletteActions", "wrong-type", "Def_Err_Type", "paletteActions is a list of at most 20 actions: { url, icon, title, permission }."));
-            else for (var i = 0; i < list.Count; i++)
-            {
-                var at = $"/settings/paletteActions/{i}";
-                if (list[i] is not JsonObject action) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An action is { url, icon, title, permission }.")); continue; }
-                KindChecks.UnknownProperties(action, at, new HashSet<string>(StringComparer.Ordinal) { "url", "icon", "title", "permission" }, errors);
-                if (!Address(action["url"])) errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address starting with a slash."));
-                if (!Icon(action["icon"])) errors.Add(new($"{at}/icon", "required", "Def_Err_Required", "icon is a bootstrap icon name, bi-...."));
-                if (!Label(action["title"])) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "title is { fa, en }, both filled."));
-                if (action["permission"] is { } permission && !System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(permission) ?? "", "^[A-Za-z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$")) errors.Add(new($"{at}/permission", "wrong-type", "Def_Err_Type", "permission is Module.Action, the right the page needs; without it every user sees the action."));
-            }
-        }
+        ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's palette
         if (groups[ModuleSettings.TopbarLinks] is { } links)
         {
             if (links is not JsonArray list || list.Count > 20) errors.Add(new("/settings/topbarLinks", "wrong-type", "Def_Err_Type", "topbarLinks is a list of at most 20 links: { url, icon, title }."));

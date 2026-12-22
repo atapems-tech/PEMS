@@ -1093,7 +1093,26 @@
                 "fa": "دپارتمان مالک"
               },
               "kind": "select",
-              "optionsFrom": "tm-department-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "entity-options",
+                "permission": "tasks.work-space.write",
+                "parameters": {
+                  "entity": "Department",
+                  "value": "DepartmentId",
+                  "label": "Name",
+                  "order": "Name",
+                  "first": [
+                    {
+                      "value": "",
+                      "label": {
+                        "fa": "بدون واحد مالک",
+                        "en": "No owner department"
+                      }
+                    }
+                  ]
+                }
+              },
               "optionsArgs": {},
               "helpText": {
                 "en": "Active employees of this department become members automatically.",
@@ -1193,7 +1212,26 @@
                 "fa": "دپارتمان مالک"
               },
               "kind": "select",
-              "optionsFrom": "tm-department-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "entity-options",
+                "permission": "tasks.work-space.write",
+                "parameters": {
+                  "entity": "Department",
+                  "value": "DepartmentId",
+                  "label": "Name",
+                  "order": "Name",
+                  "first": [
+                    {
+                      "value": "",
+                      "label": {
+                        "fa": "بدون واحد مالک",
+                        "en": "No owner department"
+                      }
+                    }
+                  ]
+                }
+              },
               "optionsArgs": {},
               "helpText": {
                 "en": "Active employees of this department become members automatically.",
@@ -1459,37 +1497,6 @@
               "ownerDepartmentId": "owner-department",
               "isActive": "is-active"
             }
-          }
-        }
-      },
-      "tm-department-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Departments",
-          "fa": "دپارتمان‌ها"
-        },
-        "description": {
-          "en": "Departments",
-          "fa": "دپارتمان‌ها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "permission": "tasks.work-space.write",
-          "parameters": {
-            "entity": "Department",
-            "value": "DepartmentId",
-            "label": "Name",
-            "order": "Name",
-            "first": [
-              {
-                "value": "",
-                "label": {
-                  "fa": "بدون واحد مالک",
-                  "en": "No owner department"
-                }
-              }
-            ]
           }
         }
       }

@@ -2170,56 +2170,6 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/tm-department-options-opts": {
-      "key": "tm-department-options-opts",
-      "kind": "data-source",
-      "parameters": {
-        "entity": "Department",
-        "first": [
-          {
-            "label": {
-              "en": "No owner department",
-              "fa": "بدون واحد مالک"
-            },
-            "value": ""
-          }
-        ],
-        "label": "Name",
-        "order": "Name",
-        "value": "DepartmentId"
-      },
-      "permission": "tasks.work-space.write",
-      "provider": "entity-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/tm-future-sprint-options-opts": {
-      "key": "tm-future-sprint-options-opts",
-      "kind": "data-source",
-      "parameters": {
-        "first": [
-          {
-            "label": {
-              "en": "Backlog",
-              "fa": "بک‌لاگ"
-            },
-            "value": ""
-          }
-        ],
-        "label": "{name}",
-        "order": "start-date",
-        "recordType": "tasks.sprint",
-        "value": "id",
-        "where": {
-          "status": "future",
-          "work-space.key": "param:key"
-        }
-      },
-      "permission": "Task.View",
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/tm-item-assignee-options-opts": {
       "key": "tm-item-assignee-options-opts",
       "kind": "data-source",
@@ -2280,17 +2230,6 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/tm-item-transition-options-opts": {
-      "key": "tm-item-transition-options-opts",
-      "kind": "data-source",
-      "parameters": {
-        "recordType": "tasks.item"
-      },
-      "permission": "Task.View",
-      "provider": "transition-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/tm-item-type-options-opts": {
       "key": "tm-item-type-options-opts",
       "kind": "data-source",
@@ -2314,31 +2253,6 @@
       },
       "permission": "Task.View",
       "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/tm-new-member-options-opts": {
-      "key": "tm-new-member-options-opts",
-      "kind": "data-source",
-      "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
-        "exclude": {
-          "match": {
-            "employee": "EmployeeId"
-          },
-          "model": "tasks.member",
-          "where": {
-            "work-space": "param:id"
-          }
-        },
-        "field": "employee",
-        "label": "{FirstName} {LastName}",
-        "model": "tasks.member",
-        "value": "EmployeeId"
-      },
-      "permission": "tasks.work-space.write",
-      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2436,24 +2350,6 @@
         }
       },
       "permission": "Task.View",
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/tm-type-options-opts": {
-      "key": "tm-type-options-opts",
-      "kind": "data-source",
-      "parameters": {
-        "label": "{name}",
-        "order": "sort-order",
-        "recordType": "tasks.type",
-        "value": "id",
-        "where": {
-          "is-active": true,
-          "work-space": "param:id"
-        }
-      },
-      "permission": "Task.Create",
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
@@ -2700,7 +2596,28 @@
           "optionsArgs": {
             "id": "workSpaceId"
           },
-          "optionsFrom": "tm-new-member-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "active": "IsActive",
+              "entity": "Employee",
+              "exclude": {
+                "match": {
+                  "employee": "EmployeeId"
+                },
+                "model": "tasks.member",
+                "where": {
+                  "work-space": "param:id"
+                }
+              },
+              "field": "employee",
+              "label": "{FirstName} {LastName}",
+              "model": "tasks.member",
+              "value": "EmployeeId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -2806,7 +2723,28 @@
           "optionsArgs": {
             "id": "workSpaceId"
           },
-          "optionsFrom": "tm-new-member-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "active": "IsActive",
+              "entity": "Employee",
+              "exclude": {
+                "match": {
+                  "employee": "EmployeeId"
+                },
+                "model": "tasks.member",
+                "where": {
+                  "work-space": "param:id"
+                }
+              },
+              "field": "employee",
+              "label": "{FirstName} {LastName}",
+              "model": "tasks.member",
+              "value": "EmployeeId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -5409,7 +5347,30 @@
           "optionsArgs": {
             "key": "key"
           },
-          "optionsFrom": "tm-future-sprint-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "first": [
+                {
+                  "label": {
+                    "en": "Backlog",
+                    "fa": "بک‌لاگ"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "{name}",
+              "order": "start-date",
+              "recordType": "tasks.sprint",
+              "value": "id",
+              "where": {
+                "status": "future",
+                "work-space.key": "param:key"
+              }
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -5499,7 +5460,30 @@
           "optionsArgs": {
             "key": "key"
           },
-          "optionsFrom": "tm-future-sprint-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "first": [
+                {
+                  "label": {
+                    "en": "Backlog",
+                    "fa": "بک‌لاگ"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "{name}",
+              "order": "start-date",
+              "recordType": "tasks.sprint",
+              "value": "id",
+              "where": {
+                "status": "future",
+                "work-space.key": "param:key"
+              }
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -5803,7 +5787,21 @@
           "optionsArgs": {
             "id": "workSpaceId"
           },
-          "optionsFrom": "tm-type-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{name}",
+              "order": "sort-order",
+              "recordType": "tasks.type",
+              "value": "id",
+              "where": {
+                "is-active": true,
+                "work-space": "param:id"
+              }
+            },
+            "permission": "Task.Create",
+            "provider": "record-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -6107,7 +6105,21 @@
           "optionsArgs": {
             "id": "workSpaceId"
           },
-          "optionsFrom": "tm-type-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{name}",
+              "order": "sort-order",
+              "recordType": "tasks.type",
+              "value": "id",
+              "where": {
+                "is-active": true,
+                "work-space": "param:id"
+              }
+            },
+            "permission": "Task.Create",
+            "provider": "record-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -6305,7 +6317,26 @@
           "multiple": false,
           "name": "ownerDepartmentId",
           "optionsArgs": {},
-          "optionsFrom": "tm-department-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "entity": "Department",
+              "first": [
+                {
+                  "label": {
+                    "en": "No owner department",
+                    "fa": "بدون واحد مالک"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "Name",
+              "order": "Name",
+              "value": "DepartmentId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -6480,7 +6511,26 @@
           "multiple": false,
           "name": "ownerDepartmentId",
           "optionsArgs": {},
-          "optionsFrom": "tm-department-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "entity": "Department",
+              "first": [
+                {
+                  "label": {
+                    "en": "No owner department",
+                    "fa": "بدون واحد مالک"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "Name",
+              "order": "Name",
+              "value": "DepartmentId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -8585,7 +8635,14 @@
           "optionsArgs": {
             "id": "id"
           },
-          "optionsFrom": "tm-item-transition-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "permission": "Task.View",
+            "provider": "transition-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -8702,7 +8759,14 @@
           "optionsArgs": {
             "id": "id"
           },
-          "optionsFrom": "tm-item-transition-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "permission": "Task.View",
+            "provider": "transition-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -8770,7 +8834,14 @@
           "optionsArgs": {
             "id": "id"
           },
-          "optionsFrom": "tm-item-transition-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "permission": "Task.View",
+            "provider": "transition-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -8887,7 +8958,14 @@
           "optionsArgs": {
             "id": "id"
           },
-          "optionsFrom": "tm-item-transition-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "permission": "Task.View",
+            "provider": "transition-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -9724,7 +9802,26 @@
           "multiple": false,
           "name": "ownerDepartmentId",
           "optionsArgs": {},
-          "optionsFrom": "tm-department-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "entity": "Department",
+              "first": [
+                {
+                  "label": {
+                    "en": "No owner department",
+                    "fa": "بدون واحد مالک"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "Name",
+              "order": "Name",
+              "value": "DepartmentId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -9920,7 +10017,26 @@
           "multiple": false,
           "name": "ownerDepartmentId",
           "optionsArgs": {},
-          "optionsFrom": "tm-department-options-opts",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "entity": "Department",
+              "first": [
+                {
+                  "label": {
+                    "en": "No owner department",
+                    "fa": "بدون واحد مالک"
+                  },
+                  "value": ""
+                }
+              ],
+              "label": "Name",
+              "order": "Name",
+              "value": "DepartmentId"
+            },
+            "permission": "tasks.work-space.write",
+            "provider": "entity-options"
+          },
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -10435,17 +10551,12 @@
       "tm-all-type-options",
       "tm-assignee-key-options-opts",
       "tm-assignee-options-opts",
-      "tm-department-options-opts",
-      "tm-future-sprint-options-opts",
       "tm-item-assignee-options-opts",
-      "tm-item-transition-options-opts",
       "tm-item-type-options-opts",
-      "tm-new-member-options-opts",
       "tm-space-options",
       "tm-sprint-key-options-opts",
       "tm-sprint-options-opts",
-      "tm-status-options-opts",
-      "tm-type-options-opts"
+      "tm-status-options-opts"
     ],
     "form": [
       "tm-add-link",
@@ -10981,15 +11092,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11733,15 +11841,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11848,15 +11953,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -11963,15 +12065,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -12078,15 +12177,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -14468,15 +14564,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -15675,15 +15768,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -17890,17 +17980,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-department-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
-        "/d/tm-new-member-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,
@@ -18007,15 +18092,12 @@
         "/d/tm-all-type-options": true,
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
-        "/d/tm-future-sprint-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
-        "/d/tm-item-transition-options-opts": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-space-options": true,
         "/d/tm-sprint-key-options-opts": true,
         "/d/tm-sprint-options-opts": true,
         "/d/tm-status-options-opts": true,
-        "/d/tm-type-options-opts": true,
         "/f/tm-add-link": true,
         "/f/tm-add-link/{id}": true,
         "/f/tm-add-member": true,

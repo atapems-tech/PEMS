@@ -356,8 +356,10 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         {
             var name = DataSourceDefinitionKind.Str(field["name"]);
             var from = DataSourceDefinitionKind.Str(field["optionsFrom"]);
-            if (name is null || from is null) continue;
-            var list = await LoadAsync(from, request, QueryOf(field, request), problems, ct);
+            // SCRUM-1250 (model basis, E3): optionsSource is the same source written in the field, named after the form and the field
+            var inline = field["optionsSource"] as JsonObject;
+            if (name is null || (from is null && inline is null)) continue;
+            var list = await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request, QueryOf(field, request), problems, ct, inline);
             options[name] = list;
         }
         definition.Hydrated[OptionsKey] = options;
@@ -366,6 +368,9 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         definition.Counts["options"] = options.Values.Sum(o => o.Count);
         if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals, SCRUM-574
     }
+
+    /// <summary>The key an inline source of options is logged and cached under: the form and the field.</summary>
+    public static string InlineKey(string form, string field) => "inline:" + form + ":" + field;
 
     /// <summary>SCRUM-820: the values the field's optionsArgs name, taken from the request (the query of the form address); nothing else of the request reaches the source.</summary>
     private static Dictionary<string, string?> QueryOf(JsonObject field, PipelineRequest request)
@@ -381,9 +386,11 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     /// SCRUM-1283: the hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it): missing, not readable for the user (its permission
     /// with its grants), not a list of options, no registered provider, or a provider whose roles the user lacks; else the source and its provider (null for a static list).
     /// </summary>
-    private async Task<(OptionsAccess Access, PublishedDefinition? Published, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key, PipelineRequest request, CancellationToken ct)
+    private async Task<(OptionsAccess Access, PublishedDefinition? Published, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key, PipelineRequest request, CancellationToken ct, JsonObject? inline = null)
     {
-        var published = await store.GetPublishedAsync("data-source", key, request.AppKey, ct);
+        // an inline source (a field's optionsSource) is the payload itself; its cache key holds the hash of that payload
+        var published = inline is null ? await store.GetPublishedAsync("data-source", key, request.AppKey, ct)
+            : new PublishedDefinition("data-source", key, request.AppKey, 1, inline.ToJsonString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inline.ToJsonString()))));
         if (published is null) return (OptionsAccess.Missing, null, null, null);
         var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
         if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), request.Roles, ct)) return (OptionsAccess.Forbidden, published, root, null);
@@ -417,9 +424,9 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         return decided == OptionsAccess.Allowed ? (decided, await LoadAsync(key, request, new(StringComparer.Ordinal), [], ct)) : (decided, []);
     }
 
-    private async Task<IReadOnlyList<FieldOption>> LoadAsync(string key, PipelineRequest request, Dictionary<string, string?> query, List<string> problems, CancellationToken ct)
+    private async Task<IReadOnlyList<FieldOption>> LoadAsync(string key, PipelineRequest request, Dictionary<string, string?> query, List<string> problems, CancellationToken ct, JsonObject? inline = null)
     {
-        var (decided, published, root, provider) = await DecideAsync(key, request, ct);
+        var (decided, published, root, provider) = await DecideAsync(key, request, ct, inline);
         switch (decided)
         {
             case OptionsAccess.Missing: problems.Add($"The data source \"{key}\" does not exist."); return [];

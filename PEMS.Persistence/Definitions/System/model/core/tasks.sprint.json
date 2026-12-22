@@ -494,7 +494,30 @@
                 "en": "Move the unfinished tasks to"
               },
               "kind": "select",
-              "optionsFrom": "tm-future-sprint-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "record-options",
+                "permission": "Task.View",
+                "parameters": {
+                  "recordType": "tasks.sprint",
+                  "value": "id",
+                  "label": "{name}",
+                  "order": "start-date",
+                  "first": [
+                    {
+                      "value": "",
+                      "label": {
+                        "fa": "بک‌لاگ",
+                        "en": "Backlog"
+                      }
+                    }
+                  ],
+                  "where": {
+                    "work-space.key": "param:key",
+                    "status": "future"
+                  }
+                }
+              },
               "optionsArgs": {
                 "key": "key"
               }
@@ -649,41 +672,6 @@
             "as": {
               "stateCode": "status",
               "state": "stateLabel"
-            }
-          }
-        }
-      },
-      "tm-future-sprint-options-opts": {
-        "version": 1,
-        "title": {
-          "fa": "اسپرینت‌های برنامه‌ریزی‌شده",
-          "en": "Planned sprints"
-        },
-        "description": {
-          "fa": "اسپرینت‌های برنامه‌ریزی‌شده",
-          "en": "Planned sprints"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.View",
-          "parameters": {
-            "recordType": "tasks.sprint",
-            "value": "id",
-            "label": "{name}",
-            "order": "start-date",
-            "first": [
-              {
-                "value": "",
-                "label": {
-                  "fa": "بک‌لاگ",
-                  "en": "Backlog"
-                }
-              }
-            ],
-            "where": {
-              "work-space.key": "param:key",
-              "status": "future"
             }
           }
         }

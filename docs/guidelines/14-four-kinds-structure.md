@@ -230,6 +230,8 @@ the platform permission sets.
 | model | `indexes` | `storage.indexes` |
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
 | model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
+| model | `link`, `palette` | `link`, `palette` (SCRUM-1250 wave 3: the page of a record by document type, the command palette actions; chapter 15) |
+| model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
 | model | `unique` | `rules.unique` |
 | model | `rules` | `rules.validation` |
 | model | `rowAccess`, `rights` | `access.<same>` |

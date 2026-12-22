@@ -1385,7 +1385,16 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "help-categories-opts"
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "record-options",
+                "parameters": {
+                  "recordType": "help.category",
+                  "value": "id",
+                  "label": "name",
+                  "order": "display-order"
+                }
+              }
             },
             {
               "name": "articleType",
@@ -1940,7 +1949,16 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "help-categories-opts"
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "record-options",
+                "parameters": {
+                  "recordType": "help.category",
+                  "value": "id",
+                  "label": "name",
+                  "order": "display-order"
+                }
+              }
             },
             {
               "name": "displayOrder",

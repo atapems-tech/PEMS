@@ -351,7 +351,21 @@
                 "fa": "نوع"
               },
               "kind": "select",
-              "optionsFrom": "tm-type-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "record-options",
+                "permission": "Task.Create",
+                "parameters": {
+                  "recordType": "tasks.type",
+                  "value": "id",
+                  "label": "{name}",
+                  "order": "sort-order",
+                  "where": {
+                    "work-space": "param:id",
+                    "is-active": true
+                  }
+                }
+              },
               "optionsArgs": {
                 "id": "workSpaceId"
               }
@@ -508,7 +522,14 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "tm-item-transition-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "transition-options",
+                "permission": "Task.View",
+                "parameters": {
+                  "recordType": "tasks.item"
+                }
+              },
               "optionsArgs": {
                 "id": "id"
               }
@@ -575,7 +596,14 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "tm-item-transition-options-opts",
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "transition-options",
+                "permission": "Task.View",
+                "parameters": {
+                  "recordType": "tasks.item"
+                }
+              },
               "optionsArgs": {
                 "id": "id"
               }
@@ -725,25 +753,6 @@
           }
         }
       },
-      "tm-item-transition-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Statuses a task may move to",
-          "fa": "وضعیت‌های مجاز وظیفه"
-        },
-        "description": {
-          "en": "Statuses a task may move to",
-          "fa": "وضعیت‌های مجاز وظیفه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "transition-options",
-          "permission": "Task.View",
-          "parameters": {
-            "recordType": "tasks.item"
-          }
-        }
-      },
       "tm-status-options-opts": {
         "version": 1,
         "title": {
@@ -765,32 +774,6 @@
             "order": "sort-order",
             "where": {
               "work-space.key": "param:key",
-              "is-active": true
-            }
-          }
-        }
-      },
-      "tm-type-options-opts": {
-        "version": 1,
-        "title": {
-          "en": "Types of a space",
-          "fa": "انواع فضا"
-        },
-        "description": {
-          "en": "Types of a space",
-          "fa": "انواع فضا"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.Create",
-          "parameters": {
-            "recordType": "tasks.type",
-            "value": "id",
-            "label": "{name}",
-            "order": "sort-order",
-            "where": {
-              "work-space": "param:id",
               "is-active": true
             }
           }

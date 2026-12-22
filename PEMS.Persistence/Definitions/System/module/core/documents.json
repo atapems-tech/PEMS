@@ -335,7 +335,16 @@
                 "fa": "درخواست خرید مرتبط"
               },
               "kind": "select",
-              "optionsFrom": "eng-doc-form-mrs-opts"
+              "optionsSource": {
+                "kind": "provider",
+                "provider": "operation-options",
+                "parameters": {
+                  "model": "EngDocForm",
+                  "action": "MaterialRequisitions",
+                  "value": "value",
+                  "label": "label"
+                }
+              }
             }
           ]
         }
@@ -465,27 +474,6 @@
             "sort": [
               "ProjectName"
             ]
-          }
-        }
-      },
-      "eng-doc-form-mrs-opts": {
-        "version": 1,
-        "title": {
-          "en": "Material requisitions",
-          "fa": "درخواست‌های خرید مواد"
-        },
-        "description": {
-          "en": "Material requisitions",
-          "fa": "درخواست‌های خرید مواد"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "EngDocForm",
-            "action": "MaterialRequisitions",
-            "value": "value",
-            "label": "label"
           }
         }
       },

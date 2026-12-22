@@ -84,6 +84,8 @@ public sealed record FieldDescriptor
     public FieldMessages? Messages { get; init; }
     /// <summary>The key of a data-source definition that gives the options of a Select or Radio field (resolved for the request by the pipeline).</summary>
     public string? OptionsFrom { get; init; }
+    /// <summary>The same source of options written in the field itself (SCRUM-1250, wave 3 model basis): the payload of a data source (<c>kind</c> static or provider, <c>parameters</c>), read with the rights of the user as <see cref="OptionsFrom"/> is. Instead of <see cref="Options"/> and <see cref="OptionsFrom"/>; a model's own form needs no separate data-source definition for it.</summary>
+    public System.Text.Json.Nodes.JsonObject? OptionsSource { get; init; }
 
     /// <summary>SCRUM-835: a Select whose choices are searched on the server while the user types (the shared paged search select): the type of the global search that answers it (<c>Equipment</c>, <c>Employee</c>, ...; /SearchApi?type=...). Instead of <see cref="Options"/> and <see cref="OptionsFrom"/>; a value already known (a prefilled form) is shown as the one choice until the user searches.</summary>
     public string? SearchSource { get; init; }

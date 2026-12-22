@@ -138,6 +138,6 @@ public sealed class ModelAdoptionTableTests
         var source = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "..", "..", "Servises", "NumberingService.cs"));
         Assert.DoesNotContain("\"VdrDocument\"", source);
         Assert.DoesNotContain("\"VdrVendorDocument\"", source);
-        Assert.Contains("{counter:VdrDocument:", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "vdr.json")));   // the pattern still names the counter; its row is made at the first number
+        Assert.Contains("{counter:VdrDocument:", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", "vdr.item.json")));   // the numbering form still names the counter; its row is made at the first number
     }
 }

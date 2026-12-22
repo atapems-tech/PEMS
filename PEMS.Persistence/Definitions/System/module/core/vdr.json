@@ -107,18 +107,7 @@
         "vendor-document": "vdr.item",
         "vendor-submission": "vdr.submission",
         "intake-create-vdr": "vdr-intake-create"
-      },
-      "paletteActions": [
-        {
-          "url": "/VDR/Create",
-          "icon": "bi-journal-plus",
-          "title": {
-            "fa": "آیتم VDR جدید",
-            "en": "New VDR item"
-          },
-          "permission": "VDR.Create"
-        }
-      ]
+      }
     }
   }
 }
