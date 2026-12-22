@@ -111,52 +111,6 @@ public class MaterialItemReads
 
         if (item == null) return null;
 
-        // طبق همون قاعده‌ی [NotMapped]: AvailableQuantity/IsLowStock/IsOutOfStock باید بعد از
-        // ToListAsync در حافظه محاسبه بشن، نه داخل Select ای که به SQL ترجمه می‌شه.
-        var stockEntities = await _context.MaterialStocks
-            .Include(x => x.Warehouse).Include(x => x.StorageLocation)
-            .Where(x => x.MaterialItemId == materialItemId && x.IsActive)
-            .ToListAsync();
-
-        var stocks = stockEntities.Select(x => new MaterialStockRowDto
-            {
-                MaterialStockId = x.MaterialStockId,
-                WarehouseId = x.WarehouseId,
-                WarehouseCode = x.Warehouse != null ? x.Warehouse.Code : "",
-                WarehouseName = x.Warehouse != null ? x.Warehouse.Name : "",
-                StorageLocationCode = x.StorageLocation != null ? x.StorageLocation.Code : null,
-                OnHandQuantity = x.OnHandQuantity,
-                ReservedQuantity = x.ReservedQuantity,
-                AvailableQuantity = x.AvailableQuantity,
-                MinimumQuantity = x.MinimumQuantity,
-                MaximumQuantity = x.MaximumQuantity,
-                ReorderPoint = x.ReorderPoint,
-                IsLowStock = x.IsLowStock,
-                IsOutOfStock = x.IsOutOfStock
-            })
-            .ToList();
-
-        var transactions = await _context.InventoryTransactions
-            .Include(x => x.Warehouse).Include(x => x.Employee)
-            .Where(x => x.MaterialItemId == materialItemId)
-            .OrderByDescending(x => x.TransactionDate)
-            .Take(20)
-            .Select(x => new InventoryTransactionRowDto
-            {
-                InventoryTransactionId = x.InventoryTransactionId,
-                MaterialCode = item.MaterialCode,
-                MaterialDescription = item.Description,
-                WarehouseCode = x.Warehouse != null ? x.Warehouse.Code : "",
-                TransactionType = x.TransactionType,
-                Quantity = x.Quantity,
-                ReferenceType = x.ReferenceType,
-                ReferenceId = x.ReferenceId,
-                EmployeeName = x.Employee != null ? x.Employee.FirstName + " " + x.Employee.LastName : null,
-                TransactionDate = x.TransactionDate,
-                Reason = x.Reason
-            })
-            .ToListAsync();
-
         // طبق سند Metadata Extraction بخش ۹ (Material → Metadata → Import Batch → Source
         // Document): یک متریال ممکن است از چند ردیف Import (وارداتِ مکرر همان متریال) بیاید
         var sourceImports = await _context.MrsImportRows
@@ -200,8 +154,6 @@ public class MaterialItemReads
             IsStockItem = item.IsStockItem,
             IsCritical = item.IsCritical,
             IsActive = item.IsActive,
-            Stocks = stocks,
-            RecentTransactions = transactions,
             SourceImports = sourceImports
         };
     }

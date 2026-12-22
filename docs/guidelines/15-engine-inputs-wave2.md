@@ -762,3 +762,24 @@ What moved from module data and screens onto the model definitions of `vdr.item`
 - **Model section `link` (E6)** - `"link": { "<DocumentType | kind:DocumentKind>": entry or [entries] }`, entries `{ address | model, id, when }` as the module settings' `documentTargets`; `ModelLinks.TargetsAsync` merges the models' entries (by model key) before the module settings', the first entry of a type wins (`Shell.OpenDocumentAsync`). Used by: `documents.item` (`EngineeringDocument`), `vdr.item` (`kind:Vendor`); the two entries left the `core` module. The types of models that do not exist yet (`ContractDocument`, `MaintenanceDocument`) stay in `documentTargets`. The validator is shared (`ModelLinks.Validate`).
 - **Model section `palette` (E6)** - a list of at most 20 `{ url, icon, title, permission }`, the shape of the module settings' `paletteActions`; `ModelLinks.PaletteAsync` lists the models' first (`CommandPaletteService`). Used by: `vdr.item` (new VDR item); `paletteActions` left the `vdr` module (the group stays for other modules).
 - **Not done (needs more than it gives, or a model that does not exist)**: E2 numbering section and `record.number scheme` (only the move of the two numbering forms and actions from module `vdr` to `vdr.item`, builder A's slice, is carried); E4 model `matcher` (the three code lists `Discipline`, `DocumentTypeCode`, `VendorDocumentTypologyCode` have no model: three adopted models come first); E6 routes and seed defaults; E7 list export without a data source, board and detail tabs (the model's derived `m.x.export` already reads the model's own list; `vdr-export` uses the flat columns of the `vdr-list` source, which the model does not own yet); E9 is already done (help keys survive only in comments).
+
+## ERP round 1, e03 stock: quantity posting `record.post` (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/RecordPostingTests.cs`; used by: actions `material-stock-receive`, `material-stock-adjust`, `material-stock-transfer` of model `warehouse.stock`)
+File `PEMS.Web/Definitions/RecordPosting.cs`. One object, as the parameters of the action handler `record.post` and as the `post` of a flow effect `{ "kind": "post", "post": { ... } }`:
+```json
+{ "recordType": "shop.order",
+  "refuse": [ { "when": "coalesce(number(posted.quantity), 0) <= 0", "message": { "fa": "...", "en": "..." } } ],
+  "each": { "model": "shop.order-line", "match": { "order": "id" }, "where": { "is-active": true } },
+  "legs": [ { "when": "line['accepted'] > 0", "balance": "shop.stock",
+              "key": { "item": "line.item", "store": "record.store", "bin": "line.bin" }, "activeOnly": true, "create": true,
+              "add": { "on-hand": "line['accepted']" }, "set": { "counted": "number(posted.counted)" }, "stamp": "last-updated",
+              "refuse": [ { "when": "after['on-hand'] < coalesce(balance['reserved'], 0)", "message": { "fa": "... {balance.reserved}", "en": "... {= after['on-hand'] - balance['reserved']}" } } ],
+              "missing": { "fa": "...", "en": "..." },
+              "ledger": { "model": "shop.movement", "values": { "item": "line.item", "quantity": "delta['on-hand']", "type": "'Receipt'", "by": "user.employee", "date": "now()" } } } ] }
+```
+- `recordType` (action only): the record the posted `id` names, read under its read right and row access (root `record`); in a flow effect the record is the flow's. The action definition's `permission` decides who may post.
+- `refuse` (head): over `record`, `posted` (the request's values, texts: `number(posted.x)`), `user` (name, roles, employee). `each`: the legs run once per matched row (root `line`), at most 500.
+- A leg: the ONE balance row whose `key` fields hold the values (an empty value = the field is empty; `activeOnly` = only an active row). It is read with `UPDLOCK, HOLDLOCK`, so two postings of a key never count from the same quantity and never create two rows (no retry loop). Several rows for a key refuse the posting and name their ids (never picked or summed). No row: `create` makes it through the create pipeline, else the leg refuses with `missing` after its `refuse` list (where `balance` is empty).
+- `add` (stored number plus the value) and `set` (the value) give `after` and `delta`; the leg's `refuse` list reads `balance`, `after`, `delta`. A leg that changes nothing writes nothing (no ledger row). `stamp` is a date field that takes the time of the posting. `ledger` writes one row of another model.
+- Every write goes through the record pipeline (rules, unique, audit, rollups). The whole posting is one transaction; a refusal undoes all of it. A message takes `{root.field}` and `{= expression}`.
+- Not in it: an application lock, an idempotency key, reservation rows (flow effects `allocate` / `consume` / `release` of the requisition job).
+Converted, not verified against a database: the run (`RunAsync`) has no SQL test yet.
