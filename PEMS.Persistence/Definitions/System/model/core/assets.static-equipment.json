@@ -1,0 +1,360 @@
+{
+  "kind": "model",
+  "key": "assets.static-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تجهیز ثابت",
+    "en": "Static equipment"
+  },
+  "description": {
+    "fa": "زیررده‌ی ثابت یک تجهیز مکانیکی روی جدول StaticEquipments: یک ردیف برای هر تجهیز مکانیکی؛ تا وقتی زیررده‌ی دوار دارد پذیرفته نمی‌شود.",
+    "en": "The static sub-class of a mechanical equipment on the StaticEquipments table: one row per mechanical equipment, refused while it has the rotating sub-class."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "static-equipment",
+      "titleField": "equipment-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "StaticEquipment",
+        "write": true,
+        "columns": {
+          "mechanical-equipment": "MechanicalEquipmentId",
+          "equipment-type": "EquipmentType",
+          "volume": "Volume",
+          "design-pressure": "DesignPressure",
+          "design-temperature": "DesignTemperature",
+          "material": "Material",
+          "orientation": "Orientation",
+          "code-standard": "CodeStandard",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "mechanical-equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز مکانیکی",
+          "en": "Mechanical equipment"
+        },
+        "target": "assets.mechanical-equipment",
+        "required": true,
+        "mustExist": {
+          "message": {
+            "fa": "تجهیز مکانیکی یافت نشد.",
+            "en": "Mechanical equipment not found."
+          }
+        }
+      },
+      {
+        "slug": "equipment-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "volume",
+        "type": "decimal",
+        "title": {
+          "fa": "حجم",
+          "en": "Volume"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "design-pressure",
+        "type": "decimal",
+        "title": {
+          "fa": "فشار طراحی",
+          "en": "Design pressure"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "design-temperature",
+        "type": "decimal",
+        "title": {
+          "fa": "دمای طراحی",
+          "en": "Design temperature"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "material",
+        "type": "text",
+        "title": {
+          "fa": "جنس",
+          "en": "Material"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "orientation",
+        "type": "text",
+        "title": {
+          "fa": "جهت",
+          "en": "Orientation"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "code-standard",
+        "type": "text",
+        "title": {
+          "fa": "کد / استاندارد",
+          "en": "Code / standard"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "counts.other > 0",
+          "field": "mechanical-equipment",
+          "message": {
+            "fa": "این تجهیز از قبل زیررده‌ی دوار دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.",
+            "en": "This equipment is already classified as rotating; equipment cannot be both rotating and static."
+          },
+          "counts": {
+            "other": {
+              "recordType": "assets.rotating-equipment",
+              "match": {
+                "mechanical-equipment": "mechanical-equipment"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "forms": {
+      "mechanical-equipment-classify-static": {
+        "version": 1,
+        "title": {
+          "en": "Classify as static equipment",
+          "fa": "ثبت زیررده Static"
+        },
+        "description": {
+          "en": "Classify as static equipment",
+          "fa": "ثبت زیررده Static"
+        },
+        "payload": {
+          "id": "mechanical-equipment-classify-static",
+          "openIn": "dialog",
+          "title": {
+            "en": "Classify as static equipment",
+            "fa": "ثبت زیررده Static"
+          },
+          "actionKey": "mechanical-equipment-classify-static",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "mechanicalEquipmentId",
+              "label": {
+                "en": "Mechanical equipment id",
+                "fa": "شناسه تجهیز مکانیکی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "volume",
+              "label": {
+                "en": "Volume",
+                "fa": "حجم"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designPressure",
+              "label": {
+                "en": "Design pressure",
+                "fa": "فشار طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designTemperature",
+              "label": {
+                "en": "Design temperature",
+                "fa": "دمای طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "material",
+              "label": {
+                "en": "Material",
+                "fa": "جنس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "orientation",
+              "label": {
+                "en": "Orientation",
+                "fa": "جهت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "codeStandard",
+              "label": {
+                "en": "Code / standard",
+                "fa": "کد / استاندارد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mechanical-equipment-static": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment static",
+          "fa": "تجهیز مکانیکی Static"
+        },
+        "description": {
+          "en": "Mechanical equipment static",
+          "fa": "تجهیز مکانیکی Static"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.static-equipment",
+            "fields": [
+              "id",
+              "equipment-type",
+              "volume",
+              "design-pressure",
+              "design-temperature",
+              "material",
+              "orientation",
+              "code-standard",
+              "description"
+            ],
+            "where": {
+              "mechanical-equipment": "param:id",
+              "is-active": true
+            },
+            "as": {
+              "equipmentType": "equipment-type",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "codeStandard": "code-standard"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "mechanical-equipment-classify-static": {
+        "version": 1,
+        "title": {
+          "en": "Classify as static",
+          "fa": "ثبت زیررده Static"
+        },
+        "description": {
+          "en": "Classify as static",
+          "fa": "ثبت زیررده Static"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.save",
+          "parameters": {
+            "recordType": "assets.static-equipment",
+            "key": [
+              "mechanical-equipment"
+            ],
+            "onExisting": "update",
+            "map": {
+              "mechanicalEquipmentId": "mechanical-equipment",
+              "equipmentType": "equipment-type",
+              "volume": "volume",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "material": "material",
+              "orientation": "orientation",
+              "codeStandard": "code-standard",
+              "description": "description"
+            }
+          },
+          "success": {
+            "en": "Static sub-class recorded.",
+            "fa": "زیررده‌ی Static Equipment ثبت شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+        }
+      }
+    }
+  }
+}

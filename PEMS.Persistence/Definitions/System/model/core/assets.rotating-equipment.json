@@ -1,0 +1,382 @@
+{
+  "kind": "model",
+  "key": "assets.rotating-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تجهیز دوار",
+    "en": "Rotating equipment"
+  },
+  "description": {
+    "fa": "زیررده‌ی دوار یک تجهیز مکانیکی روی جدول RotatingEquipments: یک ردیف برای هر تجهیز مکانیکی؛ تا وقتی زیررده‌ی ثابت دارد پذیرفته نمی‌شود.",
+    "en": "The rotating sub-class of a mechanical equipment on the RotatingEquipments table: one row per mechanical equipment, refused while it has the static sub-class."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "rotating-equipment",
+      "titleField": "equipment-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "RotatingEquipment",
+        "write": true,
+        "columns": {
+          "mechanical-equipment": "MechanicalEquipmentId",
+          "equipment-type": "EquipmentType",
+          "flow-rate": "FlowRate",
+          "head": "Head",
+          "speed-rpm": "SpeedRPM",
+          "power-kw": "PowerKW",
+          "driver-type": "DriverType",
+          "bearing-type": "BearingType",
+          "lubrication-type": "LubricationType",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "mechanical-equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز مکانیکی",
+          "en": "Mechanical equipment"
+        },
+        "target": "assets.mechanical-equipment",
+        "required": true,
+        "mustExist": {
+          "message": {
+            "fa": "تجهیز مکانیکی یافت نشد.",
+            "en": "Mechanical equipment not found."
+          }
+        }
+      },
+      {
+        "slug": "equipment-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "flow-rate",
+        "type": "decimal",
+        "title": {
+          "fa": "دبی",
+          "en": "Flow rate"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "head",
+        "type": "decimal",
+        "title": {
+          "fa": "هد",
+          "en": "Head"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "speed-rpm",
+        "type": "number",
+        "title": {
+          "fa": "دور (RPM)",
+          "en": "Speed (RPM)"
+        }
+      },
+      {
+        "slug": "power-kw",
+        "type": "decimal",
+        "title": {
+          "fa": "توان (kW)",
+          "en": "Power (kW)"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "driver-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محرک",
+          "en": "Driver type"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "bearing-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع یاتاقان",
+          "en": "Bearing type"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "lubrication-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع روانکاری",
+          "en": "Lubrication type"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "counts.other > 0",
+          "field": "mechanical-equipment",
+          "message": {
+            "fa": "این تجهیز از قبل زیررده‌ی ثابت دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.",
+            "en": "This equipment is already classified as static; equipment cannot be both rotating and static."
+          },
+          "counts": {
+            "other": {
+              "recordType": "assets.static-equipment",
+              "match": {
+                "mechanical-equipment": "mechanical-equipment"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "forms": {
+      "mechanical-equipment-classify-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Classify as rotating equipment",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "description": {
+          "en": "Classify as rotating equipment",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "payload": {
+          "id": "mechanical-equipment-classify-rotating",
+          "openIn": "dialog",
+          "title": {
+            "en": "Classify as rotating equipment",
+            "fa": "ثبت زیررده Rotating"
+          },
+          "actionKey": "mechanical-equipment-classify-rotating",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "mechanicalEquipmentId",
+              "label": {
+                "en": "Mechanical equipment id",
+                "fa": "شناسه تجهیز مکانیکی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "flowRate",
+              "label": {
+                "en": "Flow rate",
+                "fa": "دبی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "head",
+              "label": {
+                "en": "Head",
+                "fa": "هد"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "speedRPM",
+              "label": {
+                "en": "Speed (RPM)",
+                "fa": "دور (RPM)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "powerKW",
+              "label": {
+                "en": "Power (kW)",
+                "fa": "توان (kW)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "driverType",
+              "label": {
+                "en": "Driver type",
+                "fa": "نوع محرک"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "bearingType",
+              "label": {
+                "en": "Bearing type",
+                "fa": "نوع یاتاقان"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "lubricationType",
+              "label": {
+                "en": "Lubrication type",
+                "fa": "نوع روانکاری"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mechanical-equipment-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment rotating",
+          "fa": "تجهیز مکانیکی Rotating"
+        },
+        "description": {
+          "en": "Mechanical equipment rotating",
+          "fa": "تجهیز مکانیکی Rotating"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.rotating-equipment",
+            "fields": [
+              "id",
+              "equipment-type",
+              "flow-rate",
+              "head",
+              "speed-rpm",
+              "power-kw",
+              "driver-type",
+              "bearing-type",
+              "lubrication-type",
+              "description"
+            ],
+            "where": {
+              "mechanical-equipment": "param:id",
+              "is-active": true
+            },
+            "as": {
+              "equipmentType": "equipment-type",
+              "flowRate": "flow-rate",
+              "speedRPM": "speed-rpm",
+              "powerKW": "power-kw",
+              "driverType": "driver-type",
+              "bearingType": "bearing-type",
+              "lubricationType": "lubrication-type"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "mechanical-equipment-classify-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Classify as rotating",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "description": {
+          "en": "Classify as rotating",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.save",
+          "parameters": {
+            "recordType": "assets.rotating-equipment",
+            "key": [
+              "mechanical-equipment"
+            ],
+            "onExisting": "update",
+            "map": {
+              "mechanicalEquipmentId": "mechanical-equipment",
+              "equipmentType": "equipment-type",
+              "flowRate": "flow-rate",
+              "head": "head",
+              "speedRPM": "speed-rpm",
+              "powerKW": "power-kw",
+              "driverType": "driver-type",
+              "bearingType": "bearing-type",
+              "lubricationType": "lubrication-type",
+              "description": "description"
+            }
+          },
+          "success": {
+            "en": "Rotating sub-class recorded.",
+            "fa": "زیررده‌ی Rotating Equipment ثبت شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+        }
+      }
+    }
+  }
+}

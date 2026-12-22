@@ -15,6 +15,14 @@
     "module": {
       "slug": "assets"
     },
+    "contents": {
+      "models": [
+        "assets.inspection",
+        "assets.mechanical-equipment",
+        "assets.rotating-equipment",
+        "assets.static-equipment"
+      ]
+    },
     "forms": {
       "asset": {
         "version": 1,
