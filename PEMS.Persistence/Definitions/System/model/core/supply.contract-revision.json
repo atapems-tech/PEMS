@@ -210,6 +210,71 @@
           }
         }
       }
+    },
+    "sources": {
+      "contract-revisions": {
+        "version": 1,
+        "title": {
+          "en": "Contract: Revisions",
+          "fa": "قرارداد: بازنگری‌ها"
+        },
+        "description": {
+          "en": "Contract: Revisions",
+          "fa": "قرارداد: بازنگری‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Contracts.View",
+          "parameters": {
+            "recordType": "supply.contract-revision",
+            "fields": [
+              "revision-no",
+              "change-type",
+              "previous-value",
+              "new-value",
+              "reason",
+              "requested-date",
+              "approved-date",
+              "status",
+              {
+                "name": "requested-by",
+                "hidden": true
+              },
+              {
+                "name": "approved-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "contract": "param:id"
+            },
+            "sort": [
+              "-revision-no"
+            ],
+            "lookups": [
+              {
+                "name": "requestedByName",
+                "field": "requested-by",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "approvedByName",
+                "field": "approved-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "revisionNo": "revision-no",
+              "changeType": "change-type",
+              "previousValue": "previous-value",
+              "newValue": "new-value",
+              "requestedDate": "requested-date",
+              "approvedDate": "approved-date"
+            }
+          }
+        }
+      }
     }
   }
 }

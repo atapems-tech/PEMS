@@ -22,7 +22,7 @@
     },
     "pages": {
       "contract-details": {
-        "version": 2,
+        "version": 3,
         "title": {
           "en": "Contract",
           "fa": "قرارداد"
@@ -358,7 +358,7 @@
                       "type": "bool"
                     },
                     {
-                      "key": "reviewer",
+                      "key": "reviewerName",
                       "header": {
                         "en": "Reviewer",
                         "fa": "بررسی‌کننده"
@@ -446,7 +446,7 @@
                       "width": 240
                     },
                     {
-                      "key": "requestedBy",
+                      "key": "requestedByName",
                       "header": {
                         "en": "Requested by",
                         "fa": "درخواست"
@@ -454,7 +454,7 @@
                       "width": 160
                     },
                     {
-                      "key": "approvedBy",
+                      "key": "approvedByName",
                       "header": {
                         "en": "Approved by",
                         "fa": "تأیید"
@@ -643,10 +643,10 @@
                     "fa": "ITPهای مرتبط"
                   },
                   "url": "/d/contract-itps?f.id={{params.id|url}}",
-                  "idField": "id",
+                  "idField": "inspectionTestPlanId",
                   "columns": [
                     {
-                      "key": "itpNumber",
+                      "key": "iTPNumber",
                       "header": {
                         "en": "ITP",
                         "fa": "ITP"
@@ -777,7 +777,7 @@
         }
       },
       "contract-head": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Contract: Contract",
           "fa": "قرارداد: Contract"
@@ -788,18 +788,120 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
+          "permission": "Contracts.View",
           "parameters": {
-            "model": "ContractPage",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "Contract",
+            "fields": [
+              "ContractNo",
+              "ProjectId",
+              "VendorId",
+              "ScopeOfWork",
+              "ContractValue",
+              "Currency",
+              "StartDate",
+              "EndDate",
+              "Status",
+              "RequiresInspection",
+              "CreatedDate"
+            ],
+            "search": [],
+            "lookups": [
+              {
+                "name": "project",
+                "entity": "Project",
+                "foreignKey": "ProjectId",
+                "label": "ProjectName",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "vendor",
+                "entity": "Vendor",
+                "foreignKey": "VendorId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "purchaseOrdersCount",
+                "entity": "PurchaseOrder",
+                "foreignKey": "ContractId"
+              }
+            ],
+            "joins": [
+              {
+                "name": "tenderId",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{TenderId}",
+                "limit": 1
+              },
+              {
+                "name": "tenderNumber",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "TenderNumber",
+                "limit": 1
+              },
+              {
+                "name": "packageId",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{ProcurementPackageId}",
+                "limit": 1
+              },
+              {
+                "name": "packageNumber",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{package}",
+                "limit": 1,
+                "lookups": [
+                  {
+                    "name": "package",
+                    "entity": "ProcurementPackage",
+                    "foreignKey": "ProcurementPackageId",
+                    "label": "PackageNumber"
+                  }
+                ]
+              }
+            ],
+            "computed": [
+              {
+                "name": "canSubmit",
+                "expression": "Status == 'Draft' or Status == 'Rejected'"
+              },
+              {
+                "name": "canDecide",
+                "expression": "Status == 'UnderReview'"
+              },
+              {
+                "name": "canSign",
+                "expression": "Status == 'Approved'"
+              },
+              {
+                "name": "canMarkEffective",
+                "expression": "Status == 'Signed'"
+              },
+              {
+                "name": "canComplete",
+                "expression": "Status == 'Effective'"
+              },
+              {
+                "name": "canTerminate",
+                "expression": "Status != 'Completed' and Status != 'Terminated'"
+              },
+              {
+                "name": "canExecute",
+                "expression": "Status == 'Signed' or Status == 'Effective'"
+              }
+            ]
           }
         }
       },
       "contract-itps": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Contract: Linked ITPs",
           "fa": "قرارداد: Linked ITPs"
@@ -810,12 +912,18 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
+          "permission": "Contracts.View",
           "parameters": {
-            "model": "ContractPage",
-            "action": "Itps",
-            "args": {
-              "id": "param:id"
+            "entity": "InspectionTestPlan",
+            "fields": [
+              "ITPNumber",
+              "ContractId",
+              "Status"
+            ],
+            "search": [],
+            "where": {
+              "ContractId": "param:id"
             }
           }
         }
@@ -883,55 +991,11 @@
             ]
           }
         }
-      },
-      "contract-reviews": {
-        "version": 1,
-        "title": {
-          "en": "Contract: Discipline reviews",
-          "fa": "قرارداد: Discipline reviews"
-        },
-        "description": {
-          "en": "Contract: Discipline reviews",
-          "fa": "قرارداد: Discipline reviews"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "Reviews",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "contract-revisions": {
-        "version": 1,
-        "title": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: Revisions"
-        },
-        "description": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: Revisions"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "Revisions",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
       }
     },
     "actions": {
       "contract-add-document": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Add a contract document",
           "fa": "افزودن سند قرارداد"
@@ -942,19 +1006,73 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "ContractPage",
-            "action": "AddDocument",
-            "args": {
-              "userId": "context:userId",
-              "ip": "context:ip",
-              "contractId": "field:contractId",
-              "documentNo": "field:documentNo",
-              "title": "field:title",
-              "documentType": "field:documentType",
-              "clauseReference": "field:clauseReference"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "supply.contract",
+                  "match": {
+                    "id": "contractId"
+                  },
+                  "missing": {
+                    "en": "The contract was not found.",
+                    "fa": "قرارداد پیدا نشد."
+                  }
+                },
+                "values": {
+                  "contractId": "field:contractId"
+                }
+              },
+              {
+                "as": "doc",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ContractDocument",
+                  "map": {
+                    "contractId": "ContractId",
+                    "projectId": "ProjectId",
+                    "documentNo": "DocumentNo",
+                    "title": "Title",
+                    "documentType": "DocumentType",
+                    "clauseReference": "ClauseReference"
+                  },
+                  "required": [
+                    "ContractId",
+                    "ProjectId",
+                    "DocumentNo",
+                    "Title",
+                    "DocumentType"
+                  ],
+                  "defaults": {
+                    "DocumentKind": "Contract",
+                    "Status": "Draft"
+                  }
+                },
+                "values": {
+                  "contractId": "field:contractId",
+                  "documentNo": "field:documentNo",
+                  "title": "field:title",
+                  "documentType": "field:documentType",
+                  "clauseReference": "field:clauseReference",
+                  "projectId": "step:c.project"
+                }
+              },
+              {
+                "as": "event",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "Contracts",
+                  "action": "Edit",
+                  "reason": "Added a contract document"
+                },
+                "values": {
+                  "resourceId": "field:contractId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The contract document was recorded.",

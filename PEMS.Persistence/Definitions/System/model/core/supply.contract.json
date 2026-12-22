@@ -79,7 +79,11 @@
           "fa": "شماره‌ی قرارداد"
         },
         "required": true,
-        "maxLength": 100
+        "maxLength": 100,
+        "numberingScheme": {
+          "type": "Contract",
+          "project": "project"
+        }
       },
       {
         "slug": "project",
@@ -305,10 +309,131 @@
             "en": "The contract is not under review now.",
             "fa": "قرارداد در حال حاضر در مرحله‌ی بازبینی نیست."
           }
+        },
+        "create": {
+          "permission": "Contracts.Create",
+          "message": {
+            "en": "You are not allowed to do this.",
+            "fa": "شما مجاز به انجام این کار نیستید."
+          }
         }
       }
     },
     "forms": {
+      "contract-create": {
+        "version": 1,
+        "title": {
+          "en": "New contract",
+          "fa": "قرارداد جدید"
+        },
+        "description": {
+          "en": "Create a contract",
+          "fa": "ایجاد قرارداد"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "contract-create",
+          "title": {
+            "en": "New contract",
+            "fa": "قرارداد جدید"
+          },
+          "actionKey": "contract-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "permission": "Contracts.Create",
+          "fields": [
+            {
+              "name": "contractNo",
+              "label": {
+                "en": "Contract number",
+                "fa": "شماره قرارداد"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The contract number is required.",
+                  "fa": "شماره قرارداد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "optionsFrom": "report-projects",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The project is required.",
+                  "fa": "پروژه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "irn-vendors",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "The vendor is required.",
+                  "fa": "فروشنده الزامی است."
+                }
+              }
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "scope",
+              "label": {
+                "en": "Scope of work",
+                "fa": "محدوده‌ی کار"
+              },
+              "kind": "textArea",
+              "maxLength": 4000
+            },
+            {
+              "name": "requiresInspection",
+              "label": {
+                "en": "Requires inspection",
+                "fa": "نیازمند بازرسی"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      },
       "contract-submit-for-review": {
         "version": 1,
         "title": {
@@ -947,6 +1072,79 @@
       }
     },
     "actions": {
+      "contract-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a contract",
+          "fa": "ایجاد قرارداد"
+        },
+        "description": {
+          "en": "Create a contract with its creator event",
+          "fa": "ایجاد قرارداد همراه با رویداد ایجادکننده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "may",
+                "handler": "access.check",
+                "parameters": {
+                  "resource": "Contracts",
+                  "action": "Create",
+                  "mode": "strict"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "supply.contract",
+                  "gate": "create",
+                  "map": {
+                    "contractNo": "contract-no",
+                    "projectId": "project",
+                    "vendorId": "vendor",
+                    "scope": "scope-of-work",
+                    "value": "contract-value",
+                    "startDate": "start-date",
+                    "endDate": "end-date",
+                    "requiresInspection": "requires-inspection"
+                  }
+                },
+                "values": {
+                  "contractNo": "field:contractNo",
+                  "projectId": "field:projectId",
+                  "vendorId": "field:vendorId",
+                  "scope": "field:scope",
+                  "value": "field:value",
+                  "startDate": "field:startDate",
+                  "endDate": "field:endDate",
+                  "requiresInspection": "field:requiresInspection"
+                }
+              },
+              {
+                "as": "event",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "Contracts",
+                  "action": "Create",
+                  "reason": "Creator attribution: contract created manually"
+                },
+                "values": {
+                  "resourceId": "step:c.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Contract created successfully.",
+            "fa": "قرارداد با موفقیت ایجاد شد."
+          },
+          "redirect": "/p/contract-details?id={c.id}"
+        }
+      },
       "contract-submit-for-review": {
         "version": 1,
         "title": {
@@ -1752,6 +1950,37 @@
           "redirect": "/Contract/Details/{contractId}"
         }
       }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "not isEmpty(values['contract-value']) and values['contract-value'] < 0",
+          "field": "contract-value",
+          "message": {
+            "en": "The contract value cannot be negative.",
+            "fa": "ارزش قرارداد نمی‌تواند منفی باشد."
+          }
+        },
+        {
+          "when": "not isEmpty(values['start-date']) and not isEmpty(values['end-date']) and values['end-date'] < values['start-date']",
+          "field": "end-date",
+          "message": {
+            "en": "The contract end date cannot be before the start date.",
+            "fa": "تاریخ پایان قرارداد نمی‌تواند قبل از تاریخ شروع باشد."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "contract-no"
+          ],
+          "message": {
+            "en": "A contract with this number already exists.",
+            "fa": "قراردادی با این شماره از قبل وجود دارد."
+          }
+        }
+      ]
     }
   }
 }

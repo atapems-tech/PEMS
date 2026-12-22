@@ -159,6 +159,53 @@
           ]
         }
       }
+    },
+    "sources": {
+      "contract-reviews": {
+        "version": 1,
+        "title": {
+          "en": "Contract: Discipline reviews",
+          "fa": "قرارداد: بازبینی‌های رشته‌ای"
+        },
+        "description": {
+          "en": "Contract: Discipline reviews",
+          "fa": "قرارداد: بازبینی‌های رشته‌ای"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Contracts.View",
+          "parameters": {
+            "recordType": "supply.contract-review",
+            "fields": [
+              "discipline",
+              "is-required",
+              "decision",
+              "comment",
+              "review-date",
+              {
+                "name": "reviewer",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "contract": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "reviewerName",
+                "field": "reviewer",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "disciplineRole": "discipline",
+              "isRequired": "is-required",
+              "reviewDate": "review-date"
+            }
+          }
+        }
+      }
     }
   }
 }

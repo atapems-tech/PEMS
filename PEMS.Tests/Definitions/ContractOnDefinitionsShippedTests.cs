@@ -31,15 +31,18 @@ public sealed class ContractOnDefinitionsShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_workflow_service_and_the_rule_service_are_gone()
+    public void The_contract_services_their_pages_and_their_rows_are_gone()
     {
-        var web = typeof(PEMS.Web.Functions.Supply.ContractPages).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.IContractService).Assembly;
+        var web = typeof(RecordType).Assembly;
+        var application = typeof(PEMS.Application.Interfaces.INumberingService).Assembly;
 
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ContractWorkflowService"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ContractApprovalAuthorityRuleService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IContractWorkflowService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IContractApprovalAuthorityRuleService"));
+        foreach (var name in new[] { "ContractWorkflowService", "ContractApprovalAuthorityRuleService", "ContractService", "ContractPages", "ContractRow", "ContractHeadRow", "ContractCreateStep" })
+            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + name));
+        foreach (var name in new[] { "Interfaces.IContractWorkflowService", "Interfaces.IContractApprovalAuthorityRuleService", "Interfaces.IContractService", "DTOs.ContractDto", "DTOs.ContractCreateResult" })
+            Assert.Null(application.GetType("PEMS.Application." + name));
+        var operations = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
+        foreach (var (model, action) in new[] { ("ContractPage", "List"), ("ContractPage", "Head"), ("ContractPage", "Create"), ("ContractPage", "AddDocument"), ("Contract", "Approve"), ("ContractApprovalRule", "Save") })
+            Assert.Null(operations.Get(model, action));
     }
 
     [Fact]
@@ -131,7 +134,7 @@ public sealed class ContractOnDefinitionsShippedTests
     {
         var actions = ShippedDefinitions.Payload("model", "supply.contract")["actions"]!.AsObject();
 
-        Assert.Equal(12, actions.Count);
+        Assert.Equal(13, actions.Count);   // the twelve steps of the life cycle and the create
         foreach (var (key, action) in actions)
         {
             Assert.Equal("action.steps", action!["payload"]!["handler"]!.GetValue<string>());
@@ -174,5 +177,100 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
         Assert.Equal("ApplicationRole", rules[0]!["counts"]!["role"]!["entity"]!.GetValue<string>());
         Assert.Equal("SystemAdmin", payload["access"]!["rowAccess"]!["rules"]![0]!["roles"]![0]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void A_contract_is_created_on_the_model_after_the_access_decision_and_leaves_its_creator_event()
+    {
+        var model = ShippedDefinitions.Payload("model", "supply.contract");
+        var steps = model["actions"]!["contract-create"]!["payload"]!["parameters"]!["steps"]!.AsArray();
+
+        Assert.Equal(new[] { "access.check", "record.create", "access.record" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
+        Assert.Equal("strict", steps[0]!["parameters"]!["mode"]!.GetValue<string>());   // only an explicit allow creates, and a user who cannot be identified creates nothing
+        Assert.Equal("create", steps[1]!["parameters"]!["gate"]!.GetValue<string>());
+        Assert.Equal("Contracts.Create", model["access"]!["gates"]!["create"]!["permission"]!.GetValue<string>());
+        Assert.Equal("step:c.id", steps[2]!["values"]!["resourceId"]!.GetValue<string>());
+        Assert.Equal("Create", steps[2]!["parameters"]!["action"]!.GetValue<string>());
+        // the number: the admin scheme of contracts with the project of the row, a typed one where the scheme allows it; then required and unique
+        var number = Type("contract").Field("contract-no")!;
+        Assert.Equal(new NumberScheme("Contract", "project", null), number.Scheme);
+        Assert.True(number.Required);
+        Assert.Equal("contract-no", model["rules"]!["unique"]![0]!["fields"]![0]!.GetValue<string>());
+        // a negative value and an end before the start are refused, as the service refused them
+        var validation = model["rules"]!["validation"]!.AsArray();
+        Assert.Equal(new[] { "contract-value", "end-date" }, validation.Select(v => v!["field"]!.GetValue<string>()).ToArray());
+        Assert.Contains(RecordWrites.Scheme, RecordWrites.CreateSteps(Type("contract"), hasFlow: true));
+        Assert.True(RecordWrites.CreateSteps(Type("contract"), true).ToList().IndexOf(RecordWrites.Scheme) < RecordWrites.CreateSteps(Type("contract"), true).ToList().IndexOf(RecordWrites.Required));
+    }
+
+    [Fact]
+    public void The_contract_pages_read_the_tables_through_the_grids_and_call_no_operation()
+    {
+        foreach (var screen in new[] { "core.contracts", "core.contract-details" })
+            Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Payload("screen", screen).ToJsonString());
+        var details = ShippedDefinitions.Payload("screen", "core.contract-details");
+        var head = details["sources"]!["contract-head"]!["payload"]!["parameters"]!;
+        Assert.Equal("Contract", head["entity"]!.GetValue<string>());
+        // the flags the page shows its commands by, the purchase order count and the tender the contract came from
+        Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).ToArray());
+        Assert.Equal("PurchaseOrder", head["counts"]![0]!["entity"]!.GetValue<string>());
+        Assert.All(head["joins"]!.AsArray(), j => Assert.Equal("ContractId", j!["foreignKey"]!.GetValue<string>()));
+        // a contract document: the contract is read, the document row is written, the editor event is kept
+        var add = details["actions"]!["contract-add-document"]!["payload"]!["parameters"]!["steps"]!.AsArray();
+        Assert.Equal(new[] { "record.read", "entity.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
+        Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["DocumentKind"]!.GetValue<string>());
+        // the reviews and the revisions are lists of their models
+        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("model", "supply.contract-review")["sources"]!["contract-reviews"]!["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("-revision-no", ShippedDefinitions.Payload("model", "supply.contract-revision")["sources"]!["contract-revisions"]!["payload"]!["parameters"]!["sort"]![0]!.GetValue<string>());
+    }
+
+    private sealed class Numbers(bool scheme) : PEMS.Application.Interfaces.INumberingService
+    {
+        public List<(string Type, string? Typed, int? Project, int? Discipline)> Asked { get; } = [];
+        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult("");
+        public Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
+        {
+            Asked.Add((documentType, enteredNumber, projectId, disciplineId));
+            return Task.FromResult(scheme ? "ORD-0007" : enteredNumber?.Trim() ?? "");
+        }
+    }
+
+    private const string Orders = """
+        { "model": { "module": "shop", "slug": "order" },
+          "fields": [ { "slug": "order-no", "type": "text", "required": true, "numberingScheme": { "type": "Order", "project": "project" } },
+                      { "slug": "project", "type": "lookup", "target": "entity:Project" } ] }
+        """;
+
+    [Theory]
+    [InlineData(false, " A-1 ", "A-1")]     // no active scheme: the typed number, trimmed
+    [InlineData(false, null, null)]         // and none typed: empty, so required refuses it
+    [InlineData(true, null, "ORD-0007")]    // a scheme gives the number
+    public async Task NumberingScheme_sets_the_field_from_the_scheme_of_the_named_type_with_the_project_of_the_row(bool scheme, string? typed, string? expected)
+    {
+        var type = ModelRecords.Parse("shop", "order", Orders);
+        var numbers = new Numbers(scheme);
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton<PEMS.Application.Interfaces.INumberingService>(services, numbers);
+        var row = new Dictionary<string, object?> { ["order-no"] = typed, ["project"] = 4 };
+
+        Assert.Null(await RecordNumberScheme.ApplyAsync(Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services), type, row));
+
+        Assert.Equal(expected, row["order-no"]);
+        Assert.Equal(("Order", typed, (int?)4, (int?)null), numbers.Asked.Single());
+    }
+
+    [Fact]
+    public void NumberingScheme_is_checked_and_a_model_without_it_keeps_its_create_steps()
+    {
+        Assert.Equal(new NumberScheme("Order", "project", "discipline"), RecordNumberScheme.Parse(JsonNode.Parse("""{ "type": "Order", "project": "project", "discipline": "discipline" }""")));
+        Assert.Null(RecordNumberScheme.Parse(JsonNode.Parse("""{ "type": "" }""")));
+        Assert.Null(RecordNumberScheme.Parse(JsonNode.Parse("""{ "type": "Order", "other": 1 }""")));
+
+        var fields = JsonNode.Parse("""[ { "slug": "order-no", "type": "text", "numberingScheme": { "type": "Order", "project": "title" } }, { "slug": "title", "type": "text" } ]""")!.AsArray();
+        var errors = new List<PEMS.Application.Definitions.DefinitionFieldError>();
+        RecordNumberScheme.Validate(fields[0]!.AsObject(), "text", "/fields/0", fields, errors);
+        Assert.Single(errors);   // the project is not a lookup field
+
+        Assert.DoesNotContain(RecordWrites.Scheme, RecordWrites.CreateSteps(Type("contract-ntp"), hasFlow: false));
     }
 }

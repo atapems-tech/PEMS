@@ -315,7 +315,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | PartCatalogue/TechnicalClassMatcherTests.cs | TechnicalClassMatcherTests | 18 |
 | in-memory | Procurement/ContractCreationScopeTests.cs | ContractCreationScopeTests | 4 |
 | in-memory | Procurement/IdentifierValidationTests.cs | IdentifierValidationTests | 7 |
-| in-memory | Procurement/ManualContractCreationTests.cs | ManualContractCreationTests | 17 |
 | in-memory | Procurement/MrRegisteredPartTests.cs | MrRegisteredPartTests | 3 |
 | in-memory | Procurement/NumberingSchemeSqlTests.cs | NumberingSchemeSqlTests | 2 |
 | in-memory | Procurement/NumberingSchemeTests.cs | NumberingSchemeTests | 8 |
@@ -427,6 +426,5 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Organization/PositionAssignmentSqlTests.cs | PositionAssignmentSqlTests | 1 |
 | sql | PartCatalogue/PartCatalogueSchemaContractTests.cs | PartCatalogueSchemaContractTests | 3 |
 | sql | Procurement/ContractCreationAtomicitySqlTests.cs | ContractCreationAtomicitySqlTests | 23 |
-| sql | Procurement/ManualContractCreationSqlTests.cs | ManualContractCreationSqlTests | 31 |
 | sql | TaskManager/TaskManagerSqlTests.cs | TaskManagerSqlTests | 4 |
 | sql | Web/DynamicSidebarSqlTests.cs | DynamicSidebarSqlTests | 1 |
