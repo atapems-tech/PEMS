@@ -131,6 +131,9 @@
         "rules": [
           {
             "permission": "VDR.View"
+          },
+          {
+            "permission": "EngineeringDocuments.View"
           }
         ]
       },
@@ -140,6 +143,12 @@
         },
         "release": {
           "permission": "VDR.ReleaseHold"
+        },
+        "engHold": {
+          "permission": "EngineeringDocuments.Hold"
+        },
+        "engRelease": {
+          "permission": "EngineeringDocuments.ReleaseHold"
         }
       }
     }

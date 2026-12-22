@@ -3141,12 +3141,153 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "Comments",
-            "args": {
-              "id": "param:id"
+            "recordType": "vdr.comment",
+            "fields": [
+              "comment-no",
+              "submission",
+              "comment-category",
+              "comment-severity",
+              "sheet",
+              "zone",
+              "comment-text",
+              "required-action",
+              "raised-by",
+              "created-at",
+              "action-status",
+              "response-text",
+              "attachment",
+              "reply-attachment",
+              "marks-revision-required"
+            ],
+            "where": {
+              "vdr-item": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "revision",
+                "field": "submission",
+                "label": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "category",
+                "expression": "row['comment-category']",
+                "texts": {
+                  "Technical": {
+                    "fa": "فنی",
+                    "en": "Technical"
+                  },
+                  "Safety": {
+                    "fa": "ایمنی",
+                    "en": "Safety"
+                  },
+                  "Constructability": {
+                    "fa": "قابلیت اجرا",
+                    "en": "Constructability"
+                  },
+                  "Documentation": {
+                    "fa": "مستندسازی",
+                    "en": "Documentation"
+                  },
+                  "Specification": {
+                    "fa": "مشخصات",
+                    "en": "Specification"
+                  },
+                  "Calculation": {
+                    "fa": "محاسبات",
+                    "en": "Calculation"
+                  },
+                  "Typographical": {
+                    "fa": "تایپی",
+                    "en": "Typographical"
+                  },
+                  "Clarification": {
+                    "fa": "شفاف‌سازی",
+                    "en": "Clarification"
+                  }
+                }
+              },
+              {
+                "name": "severity",
+                "expression": "row['comment-severity']",
+                "texts": {
+                  "Low": {
+                    "fa": "کم",
+                    "en": "Low"
+                  },
+                  "Medium": {
+                    "fa": "متوسط",
+                    "en": "Medium"
+                  },
+                  "High": {
+                    "fa": "زیاد",
+                    "en": "High"
+                  },
+                  "Critical": {
+                    "fa": "بحرانی",
+                    "en": "Critical"
+                  }
+                }
+              },
+              {
+                "name": "status",
+                "expression": "row['action-status']",
+                "texts": {
+                  "OpenComment": {
+                    "fa": "باز",
+                    "en": "Open"
+                  },
+                  "VendorResponsePending": {
+                    "fa": "در انتظار پاسخ فروشنده",
+                    "en": "Vendor response pending"
+                  },
+                  "Verified": {
+                    "fa": "تاییدشده",
+                    "en": "Verified"
+                  },
+                  "NoActionRequired": {
+                    "fa": "نیازی به اقدام نیست",
+                    "en": "No action required"
+                  },
+                  "Closed": {
+                    "fa": "بسته‌شده",
+                    "en": "Closed"
+                  }
+                }
+              },
+              {
+                "name": "location",
+                "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))"
+              },
+              {
+                "name": "canReply",
+                "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null"
+              },
+              {
+                "name": "attachmentUrl",
+                "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment"
+              },
+              {
+                "name": "replyAttachmentUrl",
+                "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']"
+              }
+            ],
+            "as": {
+              "no": "comment-no",
+              "comment": "comment-text",
+              "requiredAction": "required-action",
+              "raisedBy": "raised-by",
+              "raised": "created-at",
+              "response": "response-text",
+              "marksRevision": "marks-revision-required"
             }
           }
         }
@@ -3279,12 +3420,47 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "Holds",
-            "args": {
-              "id": "param:id"
+            "recordType": "vdr.hold-cycle",
+            "fields": [
+              "reason",
+              "created-at",
+              "hold-by",
+              "responsible-discipline",
+              "release-date",
+              "release-by",
+              "release-reason"
+            ],
+            "where": {
+              "document": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "by",
+                "field": "hold-by",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "discipline",
+                "field": "responsible-discipline",
+                "label": "{Name}"
+              },
+              {
+                "name": "releasedBy",
+                "field": "release-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "held": "created-at",
+              "released": "release-date",
+              "releaseReason": "release-reason"
             }
           }
         }
@@ -3369,14 +3545,18 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "OpenComments",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
+            "recordType": "vdr.comment",
+            "value": "id",
+            "label": "{comment-no} - {comment-text}",
+            "where": {
+              "vdr-item": "param:id",
+              "marks-revision-required": true,
+              "triggered-revision": {
+                "null": true
+              }
             }
           }
         }
@@ -3393,12 +3573,41 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "Pins",
-            "args": {
-              "id": "param:id"
+            "recordType": "vdr.comment",
+            "fields": [
+              "comment-no",
+              "comment-text",
+              "page-number",
+              "pin-x",
+              "pin-y",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "vdr-item": "param:id",
+              "page-number": {
+                "null": false
+              }
+            },
+            "sort": [
+              "created-at"
+            ],
+            "limit": 5000,
+            "computed": [
+              {
+                "name": "note",
+                "expression": "row['comment-no'] + ': ' + row['comment-text']"
+              }
+            ],
+            "as": {
+              "page": "page-number",
+              "x": "pin-x",
+              "y": "pin-y"
             }
           }
         }
@@ -3660,14 +3869,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocument",
-            "action": "SetCommentAction",
-            "args": {
-              "commentId": "field:commentId",
-              "actionStatus": "field:actionStatus"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "field:actionStatus"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The comment was updated.",
@@ -3688,31 +3906,96 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocumentFiles",
-            "action": "AddComment",
-            "args": {
-              "documentId": "field:documentId",
-              "sheet": "field:sheet",
-              "zone": "field:zone",
-              "reference": "field:reference",
-              "category": "field:category",
-              "severity": "field:severity",
-              "requiredAction": "field:requiredAction",
-              "dueDate": "field:dueDate",
-              "pageNumber": "field:pageNumber",
-              "pinX": "field:pinX",
-              "pinY": "field:pinY",
-              "raisedByName": "field:raisedByName",
-              "commentText": "field:commentText",
-              "marksRevisionRequired": "field:marksRevisionRequired",
-              "attachment": "file:attachment"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
+            "steps": [
+              {
+                "as": "up",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "attachment",
+                  "profile": "attachment",
+                  "folder": "engineering-comments/comments",
+                  "maxFileMb": 25
+                }
+              },
+              {
+                "as": "att",
+                "handler": "record.create",
+                "when": "!isEmpty(steps.up.key)",
+                "parameters": {
+                  "recordType": "vdr.file",
+                  "map": {
+                    "fileName": "file-name",
+                    "fileExtension": "file-extension",
+                    "filePath": "file-path",
+                    "fileSize": "file-size",
+                    "mimeType": "mime-type"
+                  },
+                  "defaults": {
+                    "ai-status": "NotApplicable"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "fileName": "step:up.fileName",
+                  "fileExtension": "step:up.extension",
+                  "filePath": "step:up.key",
+                  "fileSize": "step:up.size",
+                  "mimeType": "step:up.contentType"
+                }
+              },
+              {
+                "as": "comment",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "vdrItemId": "vdr-item",
+                    "vdrSubmissionId": "submission",
+                    "sheet": "sheet",
+                    "zone": "zone",
+                    "reference": "reference",
+                    "category": "comment-category",
+                    "severity": "comment-severity",
+                    "requiredAction": "required-action",
+                    "dueDate": "due-date",
+                    "commentText": "comment-text",
+                    "raisedByName": "raised-by",
+                    "pageNumber": "page-number",
+                    "pinX": "pin-x",
+                    "pinY": "pin-y",
+                    "attachment": "attachment",
+                    "marksRevisionRequired": "marks-revision-required"
+                  },
+                  "defaults": {
+                    "action-status": "OpenComment"
+                  },
+                  "required": [
+                    "comment-text"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "vdrItemId": "field:documentId",
+                  "vdrSubmissionId": "field:vdrSubmissionId",
+                  "sheet": "field:sheet",
+                  "zone": "field:zone",
+                  "reference": "field:reference",
+                  "category": "field:category",
+                  "severity": "field:severity",
+                  "requiredAction": "field:requiredAction",
+                  "dueDate": "field:dueDate",
+                  "commentText": "field:commentText",
+                  "raisedByName": "field:raisedByName",
+                  "pageNumber": "field:pageNumber",
+                  "pinX": "field:pinX",
+                  "pinY": "field:pinY",
+                  "attachment": "step:att.id",
+                  "marksRevisionRequired": "field:marksRevisionRequired"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Comment recorded",
@@ -3733,18 +4016,50 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "AddPin",
-            "args": {
-              "fileId": "field:fileId",
-              "page": "field:page",
-              "x": "field:x",
-              "y": "field:y",
-              "note": "field:note",
-              "userName": "context:userName"
-            }
+            "steps": [
+              {
+                "as": "file",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.file"
+                },
+                "values": {
+                  "id": "field:fileId"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "engEdit",
+                  "map": {
+                    "vdrItemId": "vdr-item",
+                    "note": "comment-text",
+                    "page": "page-number",
+                    "x": "pin-x",
+                    "y": "pin-y"
+                  },
+                  "defaults": {
+                    "action-status": "OpenComment",
+                    "marks-revision-required": false,
+                    "raised-by": "$user"
+                  },
+                  "required": [
+                    "comment-text"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "vdrItemId": "step:file.document",
+                  "note": "field:note",
+                  "page": "field:page",
+                  "x": "field:x",
+                  "y": "field:y"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Comment added.",
@@ -3764,19 +4079,97 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocumentFiles",
-            "action": "RecordCommentResponse",
-            "args": {
-              "commentId": "field:commentId",
-              "responseText": "field:responseText",
-              "replyAttachment": "file:replyAttachment"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
+            "steps": [
+              {
+                "as": "rup",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "replyAttachment",
+                  "profile": "attachment",
+                  "folder": "engineering-comments/replies",
+                  "maxFileMb": 25
+                }
+              },
+              {
+                "as": "ratt",
+                "handler": "record.create",
+                "when": "!isEmpty(steps.rup.key)",
+                "parameters": {
+                  "recordType": "vdr.file",
+                  "map": {
+                    "fileName": "file-name",
+                    "fileExtension": "file-extension",
+                    "filePath": "file-path",
+                    "fileSize": "file-size",
+                    "mimeType": "mime-type"
+                  },
+                  "defaults": {
+                    "ai-status": "NotApplicable"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "fileName": "step:rup.fileName",
+                  "fileExtension": "step:rup.extension",
+                  "filePath": "step:rup.key",
+                  "fileSize": "step:rup.size",
+                  "mimeType": "step:rup.contentType"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.comment"
+                },
+                "values": {
+                  "id": "field:commentId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "responseText": "response-text"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "responseText": "field:responseText"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "!isEmpty(steps.ratt.id)",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "replyAttachment": "reply-attachment"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "replyAttachment": "step:ratt.id"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'VendorResponsePending'",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "literal:Verified"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Response recorded",
@@ -3885,16 +4278,76 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Hold",
-            "args": {
-              "id": "field:id",
-              "reason": "field:reason",
-              "responsibleDisciplineId": "field:responsibleDisciplineId",
-              "actorEmployeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "gate": "hold",
+                  "map": {
+                    "onHold": "on-hold"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل الزامی است.",
+                        "en": "A reason is required."
+                      }
+                    },
+                    {
+                      "when": "row.frozen == true",
+                      "message": {
+                        "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                        "en": "The document is frozen: a hold on a frozen document means nothing."
+                      }
+                    },
+                    {
+                      "when": "row.status == 'Issued'",
+                      "message": {
+                        "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                        "en": "The document is issued: create a new revision to correct it, not a hold."
+                      }
+                    },
+                    {
+                      "when": "row['on-hold'] == true",
+                      "message": {
+                        "fa": "مدرک از قبل در وضعیت Hold است.",
+                        "en": "The document is already on hold."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "onHold": "literal:true",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.hold-cycle",
+                  "gate": "engHold",
+                  "map": {
+                    "document": "document",
+                    "reason": "reason",
+                    "holdBy": "hold-by",
+                    "responsibleDiscipline": "responsible-discipline"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "document": "field:id",
+                  "reason": "field:reason",
+                  "holdBy": "context:employeeId",
+                  "responsibleDiscipline": "field:responsibleDisciplineId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The document is on hold.",
@@ -4019,15 +4472,82 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocument",
-            "action": "ReleaseHold",
-            "args": {
-              "id": "field:id",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "item",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "gate": "release",
+                  "map": {
+                    "onHold": "on-hold"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل الزامی است.",
+                        "en": "A reason is required."
+                      }
+                    },
+                    {
+                      "when": "row['on-hold'] != true",
+                      "message": {
+                        "fa": "مدرک در وضعیت Hold نیست.",
+                        "en": "The document is not on hold."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "onHold": "literal:false",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "open",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.hold-cycle",
+                  "match": {
+                    "document": "id"
+                  },
+                  "where": {
+                    "release-date": {
+                      "null": true
+                    }
+                  },
+                  "order": "created-at",
+                  "desc": true,
+                  "missing": {
+                    "fa": "رکورد Hold باز برای این مدرک یافت نشد.",
+                    "en": "No open hold record was found for this document."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.hold-cycle",
+                  "gate": "engRelease",
+                  "map": {
+                    "releaseReason": "release-reason",
+                    "releaseBy": "release-by"
+                  }
+                },
+                "values": {
+                  "id": "step:open.id",
+                  "releaseReason": "field:reason",
+                  "releaseBy": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The hold of the document is released.",

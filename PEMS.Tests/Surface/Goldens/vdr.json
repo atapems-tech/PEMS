@@ -3348,6 +3348,7 @@
       "kind": "data-source",
       "parameters": {
         "fields": [
+          "document",
           "file-name",
           "file-extension",
           "file-path",
@@ -3357,7 +3358,13 @@
           "is-active",
           "created-at"
         ],
-        "lookups": [],
+        "lookups": [
+          {
+            "field": "document",
+            "label": "document-number",
+            "name": "document_label"
+          }
+        ],
         "recordType": "vdr.file",
         "search": [
           "file-name",
@@ -13114,6 +13121,7 @@
       "parts": {
         "grid": {
           "columnOrder": [
+            "document_label",
             "file-name",
             "file-extension",
             "file-path",
@@ -13167,6 +13175,23 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "document_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "document_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -13291,6 +13316,7 @@
         "record": {
           "component": "record-view",
           "fieldOrder": [
+            "document_label",
             "file-name",
             "file-extension",
             "file-path",
@@ -13304,6 +13330,14 @@
               "label": {
                 "en": "AI status",
                 "fa": "وضعیت هوش مصنوعی"
+              },
+              "type": "text"
+            },
+            "document_label": {
+              "key": "document_label",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
               },
               "type": "text"
             },
@@ -15841,6 +15875,10 @@
           {
             "permission": "VDR.View",
             "roles": []
+          },
+          {
+            "permission": "EngineeringDocuments.View",
+            "roles": []
           }
         ],
         "write": {
@@ -15850,6 +15888,7 @@
       "vdr.file": {
         "fields": {
           "ai-status": {},
+          "document": {},
           "file-extension": {},
           "file-name": {},
           "file-path": {},
@@ -15862,6 +15901,10 @@
         "rowAccess": [
           {
             "permission": "VDR.View",
+            "roles": []
+          },
+          {
+            "permission": "EngineeringDocuments.View",
             "roles": []
           }
         ],
@@ -15888,6 +15931,10 @@
         "rowAccess": [
           {
             "permission": "VDR.View",
+            "roles": []
+          },
+          {
+            "permission": "EngineeringDocuments.View",
             "roles": []
           }
         ],

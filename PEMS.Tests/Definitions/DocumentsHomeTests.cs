@@ -13,8 +13,6 @@ public class DocumentsHomeTests
     {
         { "EngineeringDocument", "Freeze", "EngineeringDocuments.Freeze" },
         { "EngineeringDocument", "Unfreeze", "EngineeringDocuments.Unfreeze" },
-        { "EngineeringDocument", "Hold", "EngineeringDocuments.Hold" },
-        { "EngineeringDocument", "ReleaseHold", "EngineeringDocuments.ReleaseHold" },
         { "EngineeringDocument", "Submit", null },
         { "EngineeringDocument", "Check", null },
         { "EngineeringDocument", "IdcRespond", null },
@@ -23,7 +21,6 @@ public class DocumentsHomeTests
         { "EngineeringDocument", "Issue", null },
         { "EngineeringDocument", "ReviseAndResubmit", null },
         { "EngineeringDocument", "RecordClientResponse", null },
-        { "EngineeringDocument", "SetCommentAction", null },
         { "EngineeringDocument", "Delete", "EngineeringDocuments.Delete" },
         { "EngineeringDocument", "DeleteAttachment", "EngineeringDocuments.Edit" },
         { "EngineeringDocument", "CreateRevision", "EngineeringDocuments.Create" },
@@ -41,16 +38,11 @@ public class DocumentsHomeTests
         { "EngDocDetail", "Idc", "EngineeringDocuments.View" },
         { "EngDocDetail", "Revisions", "EngineeringDocuments.View" },
         { "EngDocDetail", "History", "EngineeringDocuments.View" },
-        { "EngDocDetail", "Holds", "EngineeringDocuments.View" },
         { "EngDocDetail", "Transmittals", "EngineeringDocuments.View" },
         { "EngDocDetail", "Letters", "EngineeringDocuments.View" },
-        { "EngDocDetail", "Comments", "EngineeringDocuments.View" },
         { "EngDocDetail", "Preview", "EngineeringDocuments.View" },
-        { "EngDocDetail", "Pins", "EngineeringDocuments.View" },
         { "EngDocDetail", "SubmitDisciplines", "EngineeringDocuments.View" },
         { "EngDocDetail", "IncomingLetters", "EngineeringDocuments.View" },
-        { "EngDocDetail", "OpenComments", "EngineeringDocuments.View" },
-        { "EngDocDetail", "AddPin", "EngineeringDocuments.Edit" },
         { "EngineeringDashboard", "Summary", null },
         { "EngineeringDashboard", "MostRejected", null },
         { "EngineeringDashboard", "RevisionPressure", null },
@@ -88,8 +80,6 @@ public class DocumentsHomeTests
         { "DocumentPage", "IntelligenceCounts", "EngineeringDocuments.View" },
         { "DocumentPage", "IntelligenceStages", "EngineeringDocuments.View" },
         { "DocumentPage", "IntelligencePending", "EngineeringDocuments.View" },
-        { "EngineeringDocumentFiles", "AddComment", null },
-        { "EngineeringDocumentFiles", "RecordCommentResponse", null },
     };
 
     [Theory]

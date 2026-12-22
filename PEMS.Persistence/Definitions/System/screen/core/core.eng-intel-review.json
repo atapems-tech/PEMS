@@ -1067,15 +1067,59 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "AddComment",
-            "args": {
-              "documentId": "field:documentId",
-              "commentText": "field:commentText",
-              "raisedByName": "context:userName"
-            }
+            "steps": [
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "engCreate",
+                  "map": {
+                    "documentId": "vdr-item",
+                    "commentText": "comment-text"
+                  },
+                  "defaults": {
+                    "action-status": "OpenComment",
+                    "marks-revision-required": false,
+                    "raised-by": "$user"
+                  },
+                  "required": [
+                    "comment-text"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "documentId": "field:documentId",
+                  "commentText": "field:commentText"
+                }
+              },
+              {
+                "as": "doc",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.item"
+                },
+                "values": {
+                  "id": "field:documentId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.doc['ai-stage'] != 'CommentOpen'",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "gate": "aiStage",
+                  "map": {
+                    "stage": "ai-stage"
+                  }
+                },
+                "values": {
+                  "id": "field:documentId",
+                  "stage": "literal:CommentOpen"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Comment added.",
@@ -1185,14 +1229,24 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "SetCommentAction",
-            "args": {
-              "commentId": "field:commentId",
-              "actionStatus": "field:actionStatus"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "engCreate",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "field:actionStatus"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The comment was updated.",
@@ -1213,14 +1267,49 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "RecordCommentResponse",
-            "args": {
-              "commentId": "field:commentId",
-              "responseText": "field:responseText"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "vdr.comment"
+                },
+                "values": {
+                  "id": "field:commentId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "engCreate",
+                  "map": {
+                    "responseText": "response-text"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "responseText": "field:responseText"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'ResponsePending'",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "gate": "engCreate",
+                  "map": {
+                    "actionStatus": "action-status"
+                  }
+                },
+                "values": {
+                  "id": "field:commentId",
+                  "actionStatus": "literal:Verified"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Response recorded.",

@@ -15,6 +15,10 @@
     "screen": {
       "module": "core",
       "slug": "staged-import-review",
+      "replaces": [
+        "mdr-import-review",
+        "vdr-import-review"
+      ],
       "origin": {
         "kind": "page",
         "key": "staged-import-review"

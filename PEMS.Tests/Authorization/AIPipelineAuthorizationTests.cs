@@ -95,9 +95,6 @@ public class AIPipelineAuthorizationTests
         public Task ApproveTagLinkAsync(int tagLinkId, int? reviewedById = null) { ApproveTagLinkCalled = true; return Task.CompletedTask; }
         public Task RejectTagLinkAsync(int tagLinkId, int? reviewedById = null) => Task.CompletedTask;
         public Task AdvanceStageAsync(int documentId, string newStage) { AdvanceStageCalled = true; return Task.CompletedTask; }
-        public Task<int> AddCommentAsync(int documentId, string commentText, string? raisedByName) => Task.FromResult(1);
-        public Task SetCommentActionStatusAsync(int commentId, string actionStatus) => Task.CompletedTask;
-        public Task RecordCommentResponseAsync(int commentId, string responseText) => Task.CompletedTask;
     }
 
     // ================= Relationship =================

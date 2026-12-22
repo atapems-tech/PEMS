@@ -10,8 +10,8 @@ namespace PEMS.Web.Functions.Documents;
 /// Was: SCRUM-690: the lifecycle commands of EngineeringDocumentsController (same status rules, same messages, same services).
 /// Contract: SCRUM-690: the lifecycle commands of the engineering document details page as operations (freeze, hold, the review and approval steps, the issue, the client response, the comment action and the relationship analysis). Each keeps the status rule and the messages of EngineeringDocumentsController; the module permission is the floor of the operation, and the separation-of-duties guard of the approval is the <c>guard</c> of the action definition. The actor (employee, discipline, roles, address, browser) comes from the context of the signed-in user. The list, the details page, create, edit, delete, the attachments and the new revision stay on the controller until the form engine can express them.
 /// </summary>
-public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEngineeringDocumentService service, IDocumentHoldService holdService, IDocumentWorkflowService workflow,
-    IDocumentCommentService comments, IEngineeringCopilotService copilot, IAccessControlService access, IRecordRows rows)
+public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEngineeringDocumentService service, IDocumentWorkflowService workflow,
+    IEngineeringCopilotService copilot, IAccessControlService access, IRecordRows rows)
 {
     private const string NotFound = "Document not found.";
 
@@ -37,20 +37,6 @@ public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEnginee
     {
         if (string.IsNullOrWhiteSpace(reason)) return (false, "دلیل رفع انجماد (Unfreeze Reason) الزامی است.");
         try { await service.UnfreezeAsync(id, actorEmployeeId, reason); return (true, null); }
-        catch (InvalidOperationException ex) { return (false, ex.Message); }
-    }
-
-    [PEMS.Application.Common.PemsOperation("EngineeringDocument", "Hold", "EngineeringDocuments.Hold")]
-    public async Task<(bool Success, string? Error)> HoldAsync(int id, string reason, int? responsibleDisciplineId, int? actorEmployeeId)
-    {
-        try { await holdService.PlaceHoldAsync(id, reason, responsibleDisciplineId, actorEmployeeId); return (true, null); }
-        catch (InvalidOperationException ex) { return (false, ex.Message); }
-    }
-
-    [PEMS.Application.Common.PemsOperation("EngineeringDocument", "ReleaseHold", "EngineeringDocuments.ReleaseHold")]
-    public async Task<(bool Success, string? Error)> ReleaseHoldAsync(int id, string reason, int? actorEmployeeId)
-    {
-        try { await holdService.ReleaseHoldAsync(id, reason, actorEmployeeId); return (true, null); }
         catch (InvalidOperationException ex) { return (false, ex.Message); }
     }
 
@@ -137,13 +123,6 @@ public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEnginee
     [PEMS.Application.Common.PemsOperation("EngineeringDocument", "RecordClientResponse")]
     public Task<(bool Success, string? Error)> RecordClientResponseAsync(int id, string clientStatus, int incomingLetterId, string? clientComment, int? actorEmployeeId, List<string> actorRoles, string? ipAddress, string? userAgent)
         => RunAsync(() => workflow.RecordClientResponseAsync(id, clientStatus, incomingLetterId, clientComment, actorEmployeeId, actorRoles, ipAddress, userAgent));
-
-    [PEMS.Application.Common.PemsOperation("EngineeringDocument", "SetCommentAction")]
-    public async Task<(bool Success, string? Error)> SetCommentActionAsync(int commentId, string actionStatus)
-    {
-        await comments.SetActionStatusAsync(commentId, actionStatus);
-        return (true, null);
-    }
 
     /// <summary>Deletes a document (the delete of the list, with the rules of the document service).</summary>
     [PEMS.Application.Common.PemsOperation("EngineeringDocument", "Delete", "EngineeringDocuments.Delete")]

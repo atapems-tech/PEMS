@@ -37,6 +37,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
 
+    /// <summary>SCRUM-1250 (review finding 11): the other fields whose values a numbered field counts within (<c>numberingScope</c>): the <c>{seq:N}</c> number is the next one among the rows with the same values there (<c>C-001</c> for each document), not among the whole table. Null: the whole prefix.</summary>
+    public IReadOnlyList<string>? NumberingScope { get; init; }
+
     /// <summary>SCRUM-35: the total of child records this field keeps (null = an ordinary field); the engine writes it, see <see cref="RecordRollups"/>.</summary>
     public RecordRollup? Rollup { get; init; }
 
@@ -503,14 +506,29 @@ public static class RecordNumbering
             .Replace("{jyyyy}", Jalali.GetYear(now).ToString("0000", CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{jmm}", Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
+    /// <summary>
+    /// SCRUM-1250 (review finding 11): the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS NULL</c> for an empty one); the values are
+    /// added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
+    /// </summary>
+    public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
+    {
+        if (field.NumberingScope is not { Count: > 0 } scope) return "";
+        return string.Concat(scope.Select(s =>
+        {
+            if (row.GetValueOrDefault(s) is null or "") return $" AND {RecordSql.Column(type, s)} IS NULL";
+            parameters.Add(row[s]);
+            return $" AND {RecordSql.Column(type, s)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
+        }));
+    }
+
     /// <summary>The least number of digits of the sequence.</summary>
     public static int Width(string pattern) => pattern[^2] - '0';
 
     /// <summary>The SQL expression of the next number (prefix in parameter <paramref name="prefixParam"/>), read under an update lock; used inside the INSERT of record.create.</summary>
-    public static string NextSql(RecordType type, RecordField field, string prefixParam, int prefixLength)
+    public static string NextSql(RecordType type, RecordField field, string prefixParam, int prefixLength, string scopeWhere = "")
     {
         var column = RecordSql.Column(type, field.Name);
-        var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE LEFT({column}, {prefixLength}) = {prefixParam} AND LEN({column}) > {prefixLength}) AS nvarchar(20))";
+        var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE LEFT({column}, {prefixLength}) = {prefixParam} AND LEN({column}) > {prefixLength}{scopeWhere}) AS nvarchar(20))";
         var width = Width(field.Numbering!);
         return $"{prefixParam} + RIGHT(REPLICATE(N'0', {width}) + {seq}, CASE WHEN LEN({seq}) > {width} THEN LEN({seq}) ELSE {width} END)";
     }
@@ -793,6 +811,7 @@ public static class ModelRecords
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && (RecordNumbering.ModelPattern.IsMatch(numbering) || RecordNumbers.IsComposed(numbering)) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
+                    NumberingScope = type == "text" && EntityJson.Str(f["numbering"]) is { } scoped && RecordNumbering.ModelPattern.IsMatch(scoped) ? FieldNormalize.NumberingScope(f["numberingScope"]) : null,   // SCRUM-1250: the sequence per value of these fields
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
                     Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,

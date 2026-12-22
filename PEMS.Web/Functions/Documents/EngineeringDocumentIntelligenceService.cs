@@ -18,7 +18,6 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
     private readonly PEMSDbContext _context;
     private readonly IVendorService _vendorService;
     private readonly IRecordRows _rows;
-    private readonly IRecordCreator _creator;
     private const string CommentModel = "vdr.comment";   // SCRUM-1250 (wave 2g): the comment rows are the model, its table is the one the entity had
 
     private static readonly string[] StageOrder =
@@ -27,12 +26,11 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
         "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase"
     };
 
-    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IVendorService vendorService, IRecordRows rows, IRecordCreator creator)
+    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IVendorService vendorService, IRecordRows rows)
     {
         _context = context;
         _vendorService = vendorService;
         _rows = rows;
-        _creator = creator;
     }
 
     public async Task<DocumentIntelligenceDashboardDto> GetDashboardAsync()
@@ -246,40 +244,5 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
         document.ModifiedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
-    }
-
-    public async Task<int> AddCommentAsync(int documentId, string commentText, string? raisedByName)
-    {
-        var created = await _creator.CreateAsync(CommentModel, new Dictionary<string, object?>
-        {
-            ["vdr-item"] = documentId, ["comment-text"] = commentText, ["raised-by"] = raisedByName, ["action-status"] = "OpenComment",
-        });
-        if (created.Id is not { } id) throw new InvalidOperationException(created.Refusal ?? "The comment was not written.");
-
-        var document = await _context.EngineeringDocuments.FirstOrDefaultAsync(x => x.DocumentId == documentId);
-        if (document != null && document.AIWorkflowStage != "CommentOpen")
-        {
-            document.AIWorkflowStage = "CommentOpen";
-            await _context.SaveChangesAsync();
-        }
-
-        return id;
-    }
-
-    public async Task SetCommentActionStatusAsync(int commentId, string actionStatus)
-    {
-        // closed-date is the model's own formula: set when the status is Closed
-        if (await _rows.UpdateAsync(CommentModel, commentId, new Dictionary<string, object?> { ["action-status"] = actionStatus }) is { } refusal) throw new InvalidOperationException(refusal);
-    }
-
-    public async Task RecordCommentResponseAsync(int commentId, string responseText)
-    {
-        var comment = (await _rows.RowsAsync(CommentModel, ["action-status"], new JsonObject { ["id"] = commentId })).FirstOrDefault();
-        if (comment == null) return;
-
-        // the response date is the model's own formula (set once there is a response text)
-        var changes = new Dictionary<string, object?> { ["response-text"] = responseText };
-        if (comment["action-status"] as string is "OpenComment" or "ResponsePending") changes["action-status"] = "Verified";
-        if (await _rows.UpdateAsync(CommentModel, commentId, changes) is { } refusal) throw new InvalidOperationException(refusal);
     }
 }

@@ -831,8 +831,7 @@
         ],
         "write": {
           "create": "documents.item.write",
-          "delete": "documents.item.delete",
-          "edit": "documents.item.write"
+          "delete": "documents.item.delete"
         }
       }
     }
