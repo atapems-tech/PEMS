@@ -111,9 +111,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Authorization/BarcodeControllerAuthorizationTests.cs | BarcodeControllerAuthorizationTests | 16 |
 | in-memory | Authorization/CmmsOperationsNavigationExposureTests.cs | CmmsOperationsNavigationExposureTests | 3 |
 | in-memory | Authorization/CmmsReadinessControllerAuthorizationTests.cs | CmmsReadinessControllerAuthorizationTests | 5 |
-| in-memory | Authorization/ContractApprovalAuthorityRuleServiceTests.cs | ContractApprovalAuthorityRuleServiceTests | 6 |
 | in-memory | Authorization/ContractControllerAuthorizationTests.cs | ContractControllerAuthorizationTests | 8 |
-| in-memory | Authorization/ContractWorkflowServiceTests.cs | ContractWorkflowServiceTests | 38 |
 | in-memory | Authorization/CriticalityAssessmentControllerAuthorizationTests.cs | CriticalityAssessmentControllerAuthorizationTests | 9 |
 | in-memory | Authorization/EngineeringDocumentSelfApprovalTests.cs | EngineeringDocumentSelfApprovalTests | 4 |
 | in-memory | Authorization/EngineeringDocumentsPermissionSeedIntegrityTests.cs | EngineeringDocumentsPermissionSeedIntegrityTests | 5 |
@@ -316,7 +314,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | PartCatalogue/PartCatalogueSettingsServiceTests.cs | PartCatalogueSettingsServiceTests | 7 |
 | in-memory | PartCatalogue/TechnicalClassMatcherTests.cs | TechnicalClassMatcherTests | 18 |
 | in-memory | Procurement/ContractCreationScopeTests.cs | ContractCreationScopeTests | 4 |
-| in-memory | Procurement/ContractResubmitAndApprovalTests.cs | ContractResubmitAndApprovalTests | 9 |
 | in-memory | Procurement/IdentifierValidationTests.cs | IdentifierValidationTests | 7 |
 | in-memory | Procurement/ManualContractCreationTests.cs | ManualContractCreationTests | 17 |
 | in-memory | Procurement/MrRegisteredPartTests.cs | MrRegisteredPartTests | 3 |

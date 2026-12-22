@@ -67,9 +67,7 @@ public class ManualContractCreationTests
 
         var service = new ContractService(ctx, passAccessControlToService ? (serviceAccessControlOverride ?? accessControl) : null);
         var currentUser = new FakeCurrentUserService { UserId = manager, Roles = new[] { SystemRoles.ContractManager } };
-        var runtime = new FakeWorkflowRuntime();
-        var workflow = new ContractWorkflowService(ctx, runtime, accessControl, new FakeNumberingService());
-        var operations = new ContractPages(service, workflow, ctx, currentUser, accessControl);
+        var operations = new ContractPages(service, ctx, accessControl);
         ctx.CurrentUserName = "manager.m";
         return new Rig(ctx, service, accessControl, permissions, operations, currentUser, manager, viewer, noRole, project.ProjectId, vendor.VendorId);
     }
@@ -314,9 +312,7 @@ public class ManualContractCreationTests
     {
         var r = await BuildAsync(name);
         var fake = new FakeContractService();
-        var runtime = new FakeWorkflowRuntime();
-        var workflow = new ContractWorkflowService(r.Ctx, runtime, r.AccessControl, new FakeNumberingService());
-        return (new ContractPages(fake, workflow, r.Ctx, r.CurrentUser, r.AccessControl), fake);
+        return (new ContractPages(fake, r.Ctx, r.AccessControl), fake);
     }
 
     [Fact]

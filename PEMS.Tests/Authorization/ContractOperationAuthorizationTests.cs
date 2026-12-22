@@ -50,14 +50,13 @@ public class ContractOperationAuthorizationTests
 
         var runtime = new FakeWorkflowRuntime();
         var contractService = new ContractService(ctx, accessControl);
-        var workflowService = new ContractWorkflowService(ctx, runtime, accessControl, new FakeNumberingService());
         var currentUser = new FakeCurrentUserService
         {
             UserId = userId,
             Roles = role != null ? new List<string> { role } : new List<string>()
         };
 
-        var operations = new ContractPages(contractService, workflowService, ctx, currentUser, accessControl);
+        var operations = new ContractPages(contractService, ctx, accessControl);
         return (operations, ctx, runtime);
     }
 

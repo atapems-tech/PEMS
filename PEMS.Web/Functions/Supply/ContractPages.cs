@@ -3,7 +3,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
-using PEMS.Web.Security;
 
 namespace PEMS.Web.Functions.Supply;
 
@@ -32,9 +31,9 @@ public sealed record ContractCreateStep(bool Success, string? Error, int? NewId 
 
 
 // The contracts (SCRUM-676) as operations: the list, the details (head with the originating tender, discipline reviews, revisions, documents, NTPs, kick-off meetings, linked ITPs), adding a contract document (with the
-// editor event for the separation of duties), issuing an NTP and scheduling the kick-off. The workflow steps were already actions. The create form (the creator event, the uncertain commit recovery) stays on ContractController.
-/// <summary>SCRUM-676: the list, details and the document, NTP and kick-off commands of ContractController (it used the context inline), as operations.</summary>
-public sealed class ContractPages(IContractService contracts, IContractWorkflowService workflow, PEMSDbContext context, ICurrentUserService currentUser, IAccessControlService accessControl)
+// editor event for the separation of duties). The life cycle, the value changes, the NTP and the kick-off are the model supply.contract and its flow. The create form (the creator event, the uncertain commit recovery) stays on ContractController.
+/// <summary>SCRUM-676: the list, the details and the document command of the contracts, as operations.</summary>
+public sealed class ContractPages(IContractService contracts, PEMSDbContext context, IAccessControlService accessControl)
 {
     [PEMS.Application.Common.PemsOperation("ContractPage", "List", "Contracts.View")]
     public async Task<List<ContractRow>> ContractsAsync() => (await contracts.GetPagedAsync(1, 500)).Items.Select(c => new ContractRow(c.ContractId, c.ContractNo, c.ProjectName, c.VendorName, c.ContractValue, c.Currency ?? "", c.StartDate, c.EndDate, c.Status, c.PurchaseOrdersCount, c.RequiresInspection)).ToList();
@@ -80,20 +79,6 @@ public sealed class ContractPages(IContractService contracts, IContractWorkflowS
         ContractEditorEvents.Add(context, contractId, userId, ip, "Added a contract document");
         await context.SaveChangesAsync();
         return (true, null);
-    }
-
-    [PEMS.Application.Common.PemsOperation("ContractPage", "IssueNtp", "Contracts.Approve")]
-    public async Task<(bool Success, string? Error)> IssueNtpAsync(int? employeeId, int contractId, string? reference = null, DateTime? effectiveStartDate = null)
-    {
-        var r = await workflow.IssueNtpAsync(contractId, reference, effectiveStartDate, employeeId);
-        return (r.Success, r.Error);
-    }
-
-    [PEMS.Application.Common.PemsOperation("ContractPage", "ScheduleKickoff", "Contracts.Edit")]
-    public async Task<(bool Success, string? Error)> ScheduleKickoffAsync(int contractId, DateTime meetingDate, string? location = null, string? agenda = null)
-    {
-        var r = await workflow.ScheduleKickoffMeetingAsync(contractId, meetingDate, location, currentUser.FullName, agenda);
-        return (r.Success, r.Error);
     }
 
     /// <summary>SCRUM-817: the create form of a contract; the creator event, the user-aware permission check and the recovery after an uncertain commit stay in IContractService. NewId is the contract the page opens next.</summary>

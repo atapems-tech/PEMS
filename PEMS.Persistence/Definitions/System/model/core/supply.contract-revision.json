@@ -1,0 +1,215 @@
+{
+  "kind": "model",
+  "key": "supply.contract-revision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contract revision",
+    "fa": "بازنگری قرارداد"
+  },
+  "description": {
+    "en": "A requested change of the value of a signed or effective contract; the value in force changes only when the change is approved.",
+    "fa": "درخواست تغییر ارزش قراردادِ امضاشده یا اثربخش؛ ارزش جاری فقط با تأیید تغییر عوض می‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "contract-revision",
+      "titleField": "revision-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ContractRevision",
+        "table": {
+          "name": "ContractRevisions",
+          "key": "ContractRevisionId"
+        },
+        "write": true,
+        "columns": {
+          "contract": "ContractId",
+          "revision-no": "RevisionNo",
+          "change-type": "ChangeType",
+          "previous-value": "PreviousValue",
+          "new-value": "NewValue",
+          "reason": "Reason",
+          "change-description": "ChangeDescription",
+          "requested-by": "RequestedById",
+          "requested-date": "RequestedDate",
+          "approved-by": "ApprovedById",
+          "approved-date": "ApprovedDate",
+          "status": "Status"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy",
+          "created-at": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "contract",
+        "type": "lookup",
+        "title": {
+          "en": "Contract",
+          "fa": "قرارداد"
+        },
+        "target": "supply.contract",
+        "required": true
+      },
+      {
+        "slug": "revision-no",
+        "type": "number",
+        "title": {
+          "en": "No",
+          "fa": "شماره"
+        },
+        "default": {
+          "next": {
+            "scope": [
+              "contract"
+            ]
+          }
+        }
+      },
+      {
+        "slug": "change-type",
+        "type": "text",
+        "title": {
+          "en": "Change type",
+          "fa": "نوع تغییر"
+        },
+        "maxLength": 50,
+        "default": "Variation"
+      },
+      {
+        "slug": "previous-value",
+        "type": "decimal",
+        "title": {
+          "en": "Previous value",
+          "fa": "ارزش قبلی"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "new-value",
+        "type": "decimal",
+        "title": {
+          "en": "New value",
+          "fa": "ارزش جدید"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "change-description",
+        "type": "text",
+        "title": {
+          "en": "Change description",
+          "fa": "شرح تغییر"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "requested-by",
+        "title": {
+          "en": "Requested by",
+          "fa": "درخواست‌کننده"
+        },
+        "type": "lookup",
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "requested-date",
+        "type": "datetime",
+        "title": {
+          "en": "Requested",
+          "fa": "تاریخ درخواست"
+        }
+      },
+      {
+        "slug": "approved-by",
+        "title": {
+          "en": "Approved by",
+          "fa": "تأییدکننده"
+        },
+        "type": "lookup",
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "approved-date",
+        "type": "datetime",
+        "title": {
+          "en": "Approved",
+          "fa": "تاریخ تأیید"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 30,
+        "default": "Pending"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Contracts.View"
+          }
+        ]
+      },
+      "gates": {
+        "request": {
+          "permission": "Contracts.Edit",
+          "message": {
+            "en": "You are not allowed to do this.",
+            "fa": "شما مجاز به انجام این کار نیستید."
+          }
+        },
+        "approve": {
+          "permission": "Contracts.Approve",
+          "message": {
+            "en": "You are not allowed to do this.",
+            "fa": "شما مجاز به انجام این کار نیستید."
+          }
+        }
+      }
+    }
+  }
+}

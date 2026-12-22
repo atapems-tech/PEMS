@@ -87,9 +87,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         var permissions = new PermissionService(ctx, accessControl);
         var service = new ContractService(ctx, accessControl, null, lockTimeoutMs);
         var currentUser = new FakeCurrentUserService { UserId = userId, Roles = role == null ? Array.Empty<string>() : new[] { role } };
-        var runtime = new FakeWorkflowRuntime();
-        var workflow = new ContractWorkflowService(ctx, runtime, accessControl, _numbering);
-        var operations = new ContractPages(service, workflow, ctx, currentUser, accessControl);
+        var operations = new ContractPages(service, ctx, accessControl);
         return new Env(ctx, service, accessControl, operations, currentUser);
     }
 
