@@ -996,9 +996,9 @@ public static class ModelFlows
             .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         foreach (var matched in ids)
         {
-            if (effect.Transition is { } step)
+            if (effect.Transition is { } transition)
             {
-                var moved = await MoveAsync(services, target, matched, step, null, invocation, ct);
+                var moved = await MoveAsync(services, target, matched, transition, null, invocation, ct);
                 if (!moved.Ok) return moved;
                 continue;
             }

@@ -140,9 +140,7 @@
             "fa": "مقدار تأییدشده نمی‌تواند از مقدار تحویل‌شده کمتر باشد.",
             "en": "The approved quantity cannot be less than the issued quantity."
           }
-        }
-      ],
-      "rules": [
+        },
         {
           "on": "create",
           "when": "lookups.requisition.state != 'draft'",

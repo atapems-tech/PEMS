@@ -14,7 +14,17 @@
   "payload": {
     "flow": {
       "slug": "store-requisition",
-      "model": "store-requisition"
+      "model": "store-requisition",
+      "origin": {
+        "kind": "workflow",
+        "key": "warehouse.store-requisition",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
     },
     "statuses": [
       {

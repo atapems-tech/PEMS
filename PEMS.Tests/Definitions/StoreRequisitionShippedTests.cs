@@ -149,7 +149,7 @@ public sealed class StoreRequisitionShippedTests
     [Fact]
     public void Each_step_asks_the_role_action_the_service_asked_and_the_requester_may_not_approve_set_quantities_or_issue()
     {
-        var gates = ShippedDefinitions.Payload("model", "warehouse.store-requisition")["access"]!["gates"]!.AsObject();
+        var gates = ShippedDefinitions.Payload("model", "warehouse.store-requisition")["gates"]!.AsObject();
         var asked = new Dictionary<string, string>
         {
             ["submit"] = "Submit", ["set-approved"] = "SetApprovedQuantity", ["approve"] = "Approve", ["reserve"] = "Reserve", ["issue"] = "Issue", ["close"] = "Close", ["close-short"] = "CloseShort",
@@ -179,9 +179,9 @@ public sealed class StoreRequisitionShippedTests
     {
         var rules = ShippedDefinitions.Payload("model", "warehouse.store-requisition-line")["rules"]!;
 
-        Assert.Equal(3, rules["validation"]!.AsArray().Count);
-        Assert.Equal("create", rules["rules"]![0]!["on"]!.GetValue<string>());
-        Assert.Equal("lookups.requisition.state != 'draft'", rules["rules"]![0]!["when"]!.GetValue<string>());
+        Assert.Equal(4, rules.AsArray().Count);
+        Assert.Equal("create", rules[3]!["on"]!.GetValue<string>());
+        Assert.Equal("lookups.requisition.state != 'draft'", rules[3]!["when"]!.GetValue<string>());
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public sealed class StoreRequisitionShippedTests
         var web = typeof(RecordAllocations).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.StoreRequisitionLifecycleService"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.StoreRequisitionFunctions"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.StoreRequisitionActions).Assembly.GetType("PEMS.Application.Interfaces.IStoreRequisitionLifecycleService"));
+        Assert.Null(typeof(PEMS.Application.Interfaces.INamedQuery).Assembly.GetType("PEMS.Application.Interfaces.IStoreRequisitionLifecycleService"));
 
         foreach (var key in new[] { "store-requisitions-grid", "store-requisition-detail", "store-requisition-lines", "store-requisition-history", "store-requisition-warehouses", "store-requisition-materials" })
             Assert.True(ShippedDefinitions.Exists("data-source", key), key);
