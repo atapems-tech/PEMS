@@ -593,6 +593,38 @@
    "expect": "2026-11-16T00:00:00"
   },
   {
+   "expr": "addHours('2026-01-01T08:00:00', 4)",
+   "expect": "2026-01-01T12:00:00"
+  },
+  {
+   "expr": "addHours('2026-01-01T22:30:00', 4)",
+   "expect": "2026-01-02T02:30:00"
+  },
+  {
+   "expr": "addHours('2026-01-01', 1)",
+   "expect": "2026-01-01T01:00:00"
+  },
+  {
+   "expr": "addHours('2026-01-01T08:00:00', 0.5)",
+   "expect": "2026-01-01T08:30:00"
+  },
+  {
+   "expr": "addHours(now(), 24)",
+   "expect": "2026-11-17T00:00:00"
+  },
+  {
+   "expr": "addHours(null, 4)",
+   "expect": null
+  },
+  {
+   "expr": "addHours('2026-01-01T08:00:00', null)",
+   "expect": null
+  },
+  {
+   "expr": "addHours('garbage', 4)",
+   "expect": null
+  },
+  {
    "expr": "now() > values.date",
    "expect": true
   },

@@ -480,7 +480,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
             if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);   // SCRUM-1250 (P2)
-            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
+            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],   // SCRUM-1323 (G-WA)
                 new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, invocation.UserName, ct);
             await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // SCRUM-1250 (wave 2): why, as one more audit row
             await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
@@ -537,7 +537,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19)
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
-        await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [invocation.UserName, id],   // SCRUM-1323 (G-WA)
+        await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],   // SCRUM-1323 (G-WA)
             new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);
         await RecordAuditNote.WriteAsync(db, type, p, id, invocation, ct);   // SCRUM-1250 (wave 2): why, as one more audit row
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35: a where on the toggled field changes the total

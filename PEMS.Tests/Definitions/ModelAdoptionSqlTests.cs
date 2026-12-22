@@ -164,6 +164,50 @@ public sealed class ModelAdoptionSqlTests
         }
     }
 
+    // SCRUM-1250 (wave 3): a write that names no user (a flow effect, a job, an import) is stamped by the system actor, never by an empty name: created-by, updated-by and the audit row
+    [Fact]
+    public async Task A_write_without_a_user_is_stamped_by_the_system_actor()
+    {
+        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        var module = "qa" + Guid.NewGuid().ToString("N")[..12];
+        var key = Slug.Address(module, "kpi");
+        await using var services = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
+            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
+            .BuildServiceProvider();
+        var scopes = services.GetRequiredService<IServiceScopeFactory>();
+        await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", Kpi), catalog, db.Model));
+        var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
+        int? id = null;
+        try
+        {
+            var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "1", ["warn"] = null }, "en", ["Tester"], null,
+                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
+            Assert.True(created.Ok);
+            id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
+            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).CreatedBy);
+            var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "2" }, "en", ["Tester"], null,
+                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
+            Assert.True(updated.Ok);
+            Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).ModifiedBy);
+            var entityKey = id.Value.ToString(CultureInfo.InvariantCulture);
+            Assert.All(await db.AuditLogs.AsNoTracking().Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == entityKey).Select(a => a.UserName).ToListAsync(), u => Assert.Equal("system", u));
+        }
+        finally
+        {
+            if (id is int made)
+            {
+                await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
+                var madeKey = made.ToString(CultureInfo.InvariantCulture);
+                await db.AuditLogs.Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == madeKey).ExecuteDeleteAsync();
+            }
+        }
+    }
+
     // SCRUM-1311: an update with an expected version checks the adopted table's mapped row version; without a mapped one the update without a version works and one with a version is stale
     [Fact]
     public async Task An_adopted_row_is_updated_with_and_without_a_mapped_version_column()

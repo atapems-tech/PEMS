@@ -454,7 +454,7 @@ public static class RecordWrites
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
-        var parameters = new List<object?> { userName };
+        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
         // SCRUM-1323 (G-WA): created-by only where the table has it (an adopted table may not)
         var columns = ModelAdoptions.HasSystem(type, "createdBy") ? new List<string> { RecordSql.Sys(type, "createdBy") } : new List<string>();
         var values = columns.Count > 0 ? new List<string> { "@p0" } : new List<string>();
@@ -611,7 +611,7 @@ public static class RecordWrites
 
     private static Task<int> UpdateOwnRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
     {
-        var parameters = new List<object?> { userName, id };
+        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName), id };
         var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
         if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));   // SCRUM-1250: local time on an adopted table
         if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");

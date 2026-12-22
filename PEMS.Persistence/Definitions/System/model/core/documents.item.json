@@ -31,6 +31,7 @@
               "ActualDate",
               "Area",
               "CommentStatus",
+              "CreatedBy",
               "CreatedDate",
               "DisciplineId",
               "DocumentKind",
@@ -40,6 +41,7 @@
               "IsActive",
               "IsFrozen",
               "IsOnHold",
+              "ModifiedBy",
               "ModifiedDate",
               "ProjectId",
               "RevisionNo",
@@ -72,9 +74,9 @@
         "system": {
           "is-active": "IsActive",
           "created-at": "CreatedDate",
-          "created-by": null,
+          "created-by": "CreatedBy",
           "updated-at": "ModifiedDate",
-          "updated-by": null
+          "updated-by": "ModifiedBy"
         }
       }
     },

@@ -363,7 +363,8 @@ public static partial class ExpressionCompiler
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
-            ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1)
+            ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
+            ["addHours"] = (2, 2)   // SCRUM-1250 (wave 3): a date-time plus hours
         };
     }
 
@@ -579,6 +580,9 @@ public static partial class ExpressionCompiler
                     for (var added = 0; added < (int)count;) { from = from.AddDays(1); if (from.DayOfWeek != dayOff) added++; }
                     return Iso(from);
                 }
+                case "addHours":   // SCRUM-1250 (wave 3): the date-time (yyyy-MM-ddTHH:mm:ss, or a date = midnight) plus a number of hours (fractions allowed), as date-time text; empty when either is empty
+                    return args[0] is string hs && hs.Length >= 10 && DateTime.TryParse(hs, CultureInfo.InvariantCulture, DateTimeStyles.None, out var hd) && args[1] is double hn
+                        ? hd.AddHours(hn).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
                 case "now": return r.Ctx.Now.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
                 case "left" or "right":
                 {

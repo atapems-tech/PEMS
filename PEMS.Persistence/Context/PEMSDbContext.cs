@@ -626,10 +626,10 @@ public class PEMSDbContext
             if (entry.Entity is PEMS.Domain.Common.BaseEntity)
             {
                 if (entry.State == EntityState.Added)
-                    entry.Property("CreatedBy").CurrentValue = CurrentUserName;
+                    entry.Property("CreatedBy").CurrentValue = PEMS.Application.Common.ActorName.Resolve(CurrentUserName);
 
                 if (entry.State is EntityState.Added or EntityState.Modified)
-                    entry.Property("ModifiedBy").CurrentValue = CurrentUserName;
+                    entry.Property("ModifiedBy").CurrentValue = PEMS.Application.Common.ActorName.Resolve(CurrentUserName);
             }
         }
     }
@@ -784,7 +784,7 @@ public class PEMSDbContext
                 Action = p.Action,
                 ChangedFieldsSummary = summary,
                 UserId = CurrentUserId,
-                UserName = CurrentUserName,
+                UserName = PEMS.Application.Common.ActorName.Resolve(CurrentUserName),
                 Timestamp = DateTime.Now
             });
         }

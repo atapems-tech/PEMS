@@ -741,7 +741,7 @@ public static class ModelFlows
         // the move, only from the status that was read (a second click or another user in between changes nothing)
         // SCRUM-1323 (G-WA): the status column as the table stores it (an adopted entity's own values), and only the stamp columns the table has
         var (statusColumn, storedTo) = ModelAdoptions.WriteColumn(type, field.Name, transition.To);
-        var parameters = new List<object?> { storedTo, invocation.UserName, id };
+        var parameters = new List<object?> { storedTo, PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id };
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
         var moved = await RecordAudit.UpdateAsync(db, type, $"{statusColumn} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2 AND {still}", parameters,   // SCRUM-1250: with its audit row
