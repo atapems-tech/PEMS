@@ -512,7 +512,7 @@ public static class RecordWrites
         }
         if (RecordNumbers.IsComposed(numbered.Numbering))   // SCRUM-1250 (wave 2, P11): a composed pattern (platform counter, tails, codes) is worked out whole, before the insert
         {
-            var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct, userName);
+            var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct, userName, numbered.Name);
             if (refusal is not null || composed is null) return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
             row[numbered.Name] = composed;
             return (null, null);

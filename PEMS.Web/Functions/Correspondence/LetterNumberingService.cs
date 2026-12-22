@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
+using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
@@ -125,10 +126,7 @@ public class LetterNumberingService : ILetterNumberingService
     {
         var prefix = $"{scope}-{year}-";
         var numbers = await _context.Letters.Where(l => l.LetterNumber.StartsWith(prefix)).Select(l => l.LetterNumber).ToListAsync();
-
-        var max = 0;
-        foreach (var n in numbers)
-            if (int.TryParse(n[prefix.Length..], out var v) && v > max) max = v;
-        return max;
+        // the one rule of the counter's place (NumberTokens.CounterMax), shared with the model engine
+        return NumberTokens.CounterMax(prefix + NumberTokens.CounterMark, numbers);
     }
 }

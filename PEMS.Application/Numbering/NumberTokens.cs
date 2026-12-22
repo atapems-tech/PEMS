@@ -171,6 +171,23 @@ public static class NumberTokens
         return text.ToString();
     }
 
+    /// <summary>Stands for the counter's place in a number shape (<see cref="CounterMax"/>, <see cref="CounterLike"/>).</summary>
+    public const string CounterMark = "\u0001";
+
+    /// <summary>The highest counter value among <paramref name="existing"/> numbers that have <paramref name="shape"/> (the pattern's text with <see cref="CounterMark"/> where the counter stands); 0 when none.</summary>
+    public static int CounterMax(string shape, IEnumerable<string?> existing)
+    {
+        var regex = new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(shape).Replace(CounterMark, "(\\d+)") + "$");
+        long max = 0;
+        foreach (var text in existing)
+            if (text is not null && regex.Match(text.Trim()) is { Success: true } m && long.TryParse(m.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v > max) max = v;
+        return (int)Math.Min(max, int.MaxValue);
+    }
+
+    /// <summary>A SQL LIKE pattern that finds the numbers of <paramref name="shape"/> (and maybe more: <see cref="CounterMax"/> decides).</summary>
+    public static string CounterLike(string shape)
+        => string.Join("%", shape.Split(CounterMark).Select(t => t.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]")));
+
     /// <summary>A counter value as its part shows it: as it is, or left-padded with 0 to the part's width.</summary>
     public static string Counter(NumberPart part, long value) => value.ToString(CultureInfo.InvariantCulture).PadLeft(part.Width, '0');
 }
