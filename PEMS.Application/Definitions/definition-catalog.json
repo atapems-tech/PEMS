@@ -651,6 +651,7 @@
       "text": { "description": { "en": "The text, in fa and en where it is shown to a user.", "fa": "متن؛ اگر به کاربر نشان داده شود به فارسی و انگلیسی." } }
     } },
     "gate": { "type": "object", "description": { "en": "The inputs of gate.", "fa": "ورودی‌های gate." }, "properties": {
+      "roles": { "type": "array", "description": { "en": "The roles that pass the gate.", "fa": "نقش‌هایی که از دروازه عبور می‌کنند." } },
       "permission": { "type": "string", "description": { "en": "The permission that passes the gate for any row.", "fa": "مجوزی که برای هر ردیف از این دروازه عبور می‌دهد." } },
       "where": { "type": "object", "description": { "en": "A condition on the row that passes the gate.", "fa": "شرطی روی ردیف که از دروازه عبور می‌دهد." } },
       "any": { "type": "array", "description": { "en": "Names of access.conditions; one that holds passes the gate.", "fa": "نام شرط‌های access.conditions؛ برقراربودن یکی کافی است." } },
@@ -936,6 +937,7 @@
       "write": { "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } }
     } },
     "action:record.read": { "type": "object", "description": { "en": "The parameters of the action handler record.read.", "fa": "پارامترهای هندلر کنش record.read." }, "properties": {
+      "gate": { "type": "string", "description": { "en": "The named row gate the row read must pass.", "fa": "دروازه‌ی نام‌داری که ردیف خوانده‌شده باید از آن بگذرد." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "match": { "type": "object", "description": { "en": "Field to field (or value): which rows belong together.", "fa": "فیلد به فیلد (یا مقدار): کدام ردیف‌ها به هم مربوط‌اند." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
@@ -1634,6 +1636,12 @@
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } },
       "note": { "type": "object", "description": { "en": "A note: a text shown beside the result, or one more audit row.", "fa": "یادداشت: متنی کنار نتیجه یا یک ردیف ممیزی دیگر." } }
+    } },
+    "action:record.update-where": { "type": "object", "description": { "en": "The inputs of record.update-where.", "fa": "ورودی‌های record.update-where." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) whose rows change.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌هایش تغییر می‌کند." } },
+      "where": { "type": "object", "description": { "en": "Which rows change: field to value or operator.", "fa": "کدام ردیف‌ها تغییر می‌کند: فیلد به مقدار یا عملگر." } },
+      "set": { "type": "object", "description": { "en": "What is written: field to an expression over values and row.", "fa": "آنچه نوشته می‌شود: فیلد به عبارتی روی values و row." } },
+      "first": { "type": "object", "description": { "en": "{ order, desc }: only the first row in that order changes.", "fa": "{ order, desc }: فقط نخستین ردیف در آن ترتیب تغییر می‌کند." } }
     } },
     "action:record.update": { "type": "object", "description": { "en": "The parameters of the action handler record.update.", "fa": "پارامترهای هندلر کنش record.update." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
