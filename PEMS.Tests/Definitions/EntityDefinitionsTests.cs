@@ -1550,7 +1550,7 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["/sources/0/map/Name/template not-readable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "template": "{Code} {Description}" } } } ] }"""));
         Assert.Equal(["/sources/0/map/Name wrong-type"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code", "value": "x" } } } ] }"""));
         Assert.Equal(["/sources/0/sort not-readable"], Codes("""{ "entity": "LetterTemplate", "sources": [ { "entity": "MaterialUOM", "sort": "-Description", "map": { "Name": { "from": "Code" } } } ] }"""));
-        Assert.Equal(["/limit out-of-range"], Codes("""{ "entity": "LetterTemplate", "limit": 5000, "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code" } } } ] }"""));
+        Assert.Equal(["/limit out-of-range"], Codes("""{ "entity": "LetterTemplate", "limit": 5001, "sources": [ { "entity": "MaterialUOM", "map": { "Name": { "from": "Code" } } } ] }"""));
     }
 
     // SCRUM-1146: a template preview: the {{tokens}} of text fields filled from the definition's values

@@ -18,7 +18,7 @@ public sealed class JobPlanModelShippedTests
     [Fact]
     public void The_model_adopts_the_job_plans_table_with_the_columns_the_service_wrote()
     {
-        var adopt = (JsonObject)Flat()["storage"]!["adopt"]!;
+        var adopt = (JsonObject)Flat()["adopt"]!;   // the flat payload the engines read: storage.adopt is adopt
         Assert.Equal("JobPlan", (string?)adopt["entity"]);
         Assert.True((bool)adopt["write"]!);
         var entity = typeof(PEMS.Domain.Entities.JobPlan);
@@ -86,7 +86,7 @@ public sealed class JobPlanModelShippedTests
         }
 
         // the rights are the old ones: rows for a holder of View or Edit, the create and the edit behind their own permission (named row gates of the two writes)
-        var access = (JsonObject)Flat()["access"]!;
+        var access = Flat();   // flat: the access section's rowAccess and gates are properties of the payload
         Assert.Contains(access["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == "JobPlan.View");
         Assert.Equal("JobPlan.Create", (string?)access["gates"]!["create"]!["permission"]);
         Assert.Equal("JobPlan.Edit", (string?)access["gates"]!["edit"]!["permission"]);
