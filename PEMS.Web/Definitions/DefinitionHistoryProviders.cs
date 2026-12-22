@@ -54,7 +54,7 @@ internal static class HistoryRows
     /// <summary>The id of the definition of <c>appKey:kind:key</c>, or null.</summary>
     public static async Task<int?> FindAsync(IDefinitionService definitions, string reference, CancellationToken ct)
     {
-        var parts = (reference ?? "").Split(':', 3);
+        var parts = ServedDefinitions.Plain(reference).Split(':', 3);   // SCRUM-1358: the stored view of the editor keeps its mark in the reference
         return parts.Length == 3 ? (await definitions.FindAsync(parts[0], parts[1], parts[2], ct))?.Id : null;
     }
 
