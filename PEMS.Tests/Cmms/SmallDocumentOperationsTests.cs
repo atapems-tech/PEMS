@@ -23,7 +23,6 @@ public class SmallDocumentOperationsTests
     [InlineData("TableExtraction", "BulkConfirm", "TableExtraction.Approve")]
     [InlineData("TableExtraction", "ConfirmRowManual", "TableExtraction.Approve")]
     [InlineData("TableExtraction", "RejectRow", "TableExtraction.Create")]
-    [InlineData("EngineeringIntelligence", "AddComment", "EngineeringDocuments.Create")]
     public void TheOperationsKeepTheFloorOfTheOldController(string model, string action, string permission)
         => Assert.Equal(permission, Catalog.Get(model, action)!.Permission);
 

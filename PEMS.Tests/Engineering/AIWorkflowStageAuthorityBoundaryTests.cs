@@ -19,7 +19,7 @@ public class AIWorkflowStageAuthorityBoundaryTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
         var vendorService = new VendorService(ctx);
-        var svc = new EngineeringDocumentIntelligenceService(ctx, vendorService, new FakeRecordRows(), new FakeRecordRows());
+        var svc = new EngineeringDocumentIntelligenceService(ctx, vendorService, new FakeRecordRows());
 
         var doc = new EngineeringDocument
         {

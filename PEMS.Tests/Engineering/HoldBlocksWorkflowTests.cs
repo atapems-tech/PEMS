@@ -10,7 +10,8 @@ namespace PEMS.Tests.Engineering;
 /// </summary>
 public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
 {
-    private readonly FakeRecordRows Holds = new();   // SCRUM-1250 (wave 2g): the hold history is the rows of the model vdr.hold-cycle
+    // the place and the release of a hold are the actions of the model documents.item (definition tests); here only the flag the workflow reads is set
+    private async Task SetHoldAsync(PEMS.Domain.Entities.EngineeringDocument doc, bool on) { doc.IsOnHold = on; await Ctx.SaveChangesAsync(); }
 
     private async Task<PEMS.Domain.Entities.EngineeringDocument> CreateCheckedDocumentAsync()
     {
@@ -25,8 +26,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
     {
         var doc = await CreateCheckedDocumentAsync();
 
-        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
-        await holdService.PlaceHoldAsync(doc.DocumentId, "pending vendor input", null, 1);
+        await SetHoldAsync(doc, true);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => WorkflowService.ApproveAsync(doc.DocumentId, "approve attempt", 1, ManagerRole));
@@ -37,28 +37,12 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
     {
         var doc = await CreateCheckedDocumentAsync();
 
-        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
-        await holdService.PlaceHoldAsync(doc.DocumentId, "pending vendor input", null, 1);
-        await holdService.ReleaseHoldAsync(doc.DocumentId, "vendor input received", 1);
+        await SetHoldAsync(doc, true);
+        await SetHoldAsync(doc, false);
 
         await WorkflowService.ApproveAsync(doc.DocumentId, "approve", 1, ManagerRole);
 
         Assert.Equal("Approved", doc.Status);
-    }
-
-    [Fact]
-    public async Task PlaceHoldAsync_OnIssuedDocument_Throws()
-    {
-        var doc = await CreateCheckedDocumentAsync();
-        await WorkflowService.ApproveAsync(doc.DocumentId, "approve", 1, ManagerRole);
-        await WorkflowService.IssueAsync(doc.DocumentId, "issue", 1, ManagerRole,
-            deliveryUnitType: DocumentWorkflowService.DeliveryUnitInternalDcc);
-
-        Assert.Equal("Issued", doc.Status);
-
-        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => holdService.PlaceHoldAsync(doc.DocumentId, "too late", null, 1));
     }
 
     [Fact]
@@ -69,8 +53,7 @@ public class HoldBlocksWorkflowTests : EngineeringWorkflowTestBase
         // همان کاری است که باید برای رفع Hold انجام شود.
         var doc = CreateDraftDocument();
 
-        var holdService = new DocumentHoldService(Ctx, Holds, Holds);
-        await holdService.PlaceHoldAsync(doc.DocumentId, "needs update", null, 1);
+        await SetHoldAsync(doc, true);
 
         Ctx.DocumentRevisions.Add(new PEMS.Domain.Entities.DocumentRevision
         {

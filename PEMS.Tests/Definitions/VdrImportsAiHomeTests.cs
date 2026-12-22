@@ -43,8 +43,6 @@ public class VdrImportsAiHomeTests
 
     public static TheoryData<Type, string> Services => new()
     {
-        { typeof(IDocumentCommentService), "Documents" },
-        { typeof(IDocumentHoldService), "Documents" },
         { typeof(IIntakeService), "Ai" },
         { typeof(IDocumentAIIngestionService), "Ai" },
         { typeof(IRoutingRuleService), "Ai" },

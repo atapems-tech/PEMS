@@ -19,7 +19,7 @@ public class EngineeringDocumentOperationsTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("EngDocOps_" + name);
         // a refused rule never reaches a service, so the services are not needed here
-        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!, null!, null!, null!), ctx);
+        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!, null!), ctx);
     }
 
     private static async Task<int> AddAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string status)
@@ -89,8 +89,6 @@ public class EngineeringDocumentOperationsTests
     [Theory]
     [InlineData("Freeze", "EngineeringDocuments.Freeze")]
     [InlineData("Unfreeze", "EngineeringDocuments.Unfreeze")]
-    [InlineData("Hold", "EngineeringDocuments.Hold")]
-    [InlineData("ReleaseHold", "EngineeringDocuments.ReleaseHold")]
     [InlineData("Approve", "EngineeringDocuments.Approve")]
     public void TheOperationsKeepTheFloorOfTheOldController(string action, string permission)
         => Assert.Equal(permission, Catalog.Get("EngineeringDocument", action)!.Permission);
