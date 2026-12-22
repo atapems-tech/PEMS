@@ -141,7 +141,7 @@
             "model": "warehouse.store-requisition-line",
             "match": {
               "store-requisition": "id",
-              "id": "param:lineId"
+              "id": "param:line"
             },
             "where": {
               "is-active": true
@@ -159,7 +159,7 @@
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'ApprovedQuantity: line ' + posted.lineId + ' -> ' + posted.approved"
+              "reason": "'ApprovedQuantity: line ' + posted.line + ' -> ' + posted.approved"
             }
           }
         ]
@@ -401,7 +401,7 @@
             "orphans": {
               "material-item": "material-item"
             },
-            "only": "param:lineId",
+            "only": "param:line",
             "amount": "param:quantity",
             "ledger": {
               "model": "warehouse.movement",

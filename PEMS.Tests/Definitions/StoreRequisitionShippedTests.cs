@@ -136,7 +136,7 @@ public sealed class StoreRequisitionShippedTests
         Assert.Equal(new[] { "allocate", "create-record" }, Kinds(t["reserve"]));
         Assert.Equal(new[] { "consume", "settle", "create-record" }, Kinds(t["issue"]));
         Assert.Equal("issued", t["issue"]["effects"]![1]!["to"]!.GetValue<string>());
-        Assert.Equal("param:lineId", t["issue"]["effects"]![0]!["only"]!.GetValue<string>());
+        Assert.Equal("param:line", t["issue"]["effects"]![0]!["only"]!.GetValue<string>());
         foreach (var end in new[] { "close", "close-short", "reject", "cancel" }) Assert.Equal(new[] { "release", "create-record" }, Kinds(t[end]));
         Assert.All(t.Values, step =>
         {

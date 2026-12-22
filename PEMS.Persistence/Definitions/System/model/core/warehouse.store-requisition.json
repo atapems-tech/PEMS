@@ -597,7 +597,7 @@
                   "transition": "literal:issue",
                   "reason": "field:reason",
                   "comment": "field:reason",
-                  "lineId": "field:lineId",
+                  "line": "field:lineId",
                   "quantity": "field:quantity"
                 }
               }
@@ -658,7 +658,7 @@
                 "values": {
                   "id": "field:id",
                   "transition": "literal:set-approved",
-                  "lineId": "field:lineId",
+                  "line": "field:lineId",
                   "approved": "field:approved"
                 }
               }

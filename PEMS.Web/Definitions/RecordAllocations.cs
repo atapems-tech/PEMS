@@ -453,7 +453,7 @@ public static class RecordAllocations
         return any ? null : run.Refuse("nothing");
     }
 
-    /// <summary>The posted value an effect names as <c>"only": "param:lineId"</c> / <c>"amount": "param:quantity"</c>; null when it names none or nothing was posted.</summary>
+    /// <summary>The posted value an effect names as <c>"only": "param:line"</c> / <c>"amount": "param:quantity"</c>; null when it names none or nothing was posted.</summary>
     private static string? Posted(Run run, string property)
         => EntityJson.Str(run.Effect[property]) is { } named && named.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
             && run.Invocation.Values.GetValueOrDefault(named[ModelFlows.PostedPrefix.Length..]) is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
