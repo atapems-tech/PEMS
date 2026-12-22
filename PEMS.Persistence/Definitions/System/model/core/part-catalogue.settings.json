@@ -1,0 +1,279 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات کاتالوگ قطعه",
+    "en": "Part catalogue settings"
+  },
+  "description": {
+    "fa": "تنظیمات سراسری کاتالوگ قطعه (روش تولید شماره‌ی قطعه و قالب آن)، یک ردیف روی جدول PartCatalogueSettings.",
+    "en": "The settings of the part catalogue (how a part number is made and its format), one row on the table PartCatalogueSettings."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "settings",
+      "titleField": "part-no-generation-method"
+    },
+    "singleton": true,
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueSettings",
+        "table": {
+          "name": "PartCatalogueSettings",
+          "key": "PartCatalogueSettingsId"
+        },
+        "columns": {
+          "singleton-key": "SingletonKey",
+          "part-no-generation-method": "PartNoGenerationMethod",
+          "part-no-format": "PartNoFormat"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": "ModifiedDate",
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "singleton-key",
+        "type": "number",
+        "title": {
+          "fa": "کلید تک‌ردیفی",
+          "en": "Single row key"
+        },
+        "default": 1
+      },
+      {
+        "slug": "part-no-generation-method",
+        "type": "text",
+        "title": {
+          "fa": "روش تولید",
+          "en": "Generation method"
+        },
+        "maxLength": 20,
+        "required": true,
+        "normalize": [
+          "trim",
+          "upper"
+        ]
+      },
+      {
+        "slug": "part-no-format",
+        "type": "text",
+        "title": {
+          "fa": "قالب شماره‌ی قطعه",
+          "en": "Part number format"
+        },
+        "maxLength": 50,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "not (values['part-no-generation-method'] == 'MANUAL' or values['part-no-generation-method'] == 'API')",
+          "field": "part-no-generation-method",
+          "message": {
+            "fa": "روش «دستی» یا «API» را انتخاب کنید.",
+            "en": "Choose Manual or API."
+          }
+        },
+        {
+          "when": "len(values['part-no-format']) > 50",
+          "field": "part-no-format",
+          "message": {
+            "fa": "متن بیش از حد طولانی است.",
+            "en": "Text is too long."
+          }
+        },
+        {
+          "when": "not isEmpty(values['part-no-format']) and len(values['part-no-format']) <= 50 and not matches(values['part-no-format'], '^[A-Za-z0-9._/#-]+$')",
+          "field": "part-no-format",
+          "message": {
+            "fa": "فقط از حروف، ارقام و . _ / # - استفاده کنید (بدون فاصله).",
+            "en": "Use only letters, digits and . _ / # - (no spaces)."
+          }
+        },
+        {
+          "when": "values['part-no-generation-method'] == 'API' and isEmpty(values['part-no-format'])",
+          "field": "part-no-format",
+          "message": {
+            "fa": "برای تولید خودکار، قالب الزامی است.",
+            "en": "A format is required for automatic generation."
+          }
+        },
+        {
+          "when": "values['part-no-generation-method'] == 'API' and not isEmpty(values['part-no-format']) and matches(values['part-no-format'], '^[A-Za-z0-9._/#-]+$') and not matches(values['part-no-format'], '^.*N{3,10}.*$')",
+          "field": "part-no-format",
+          "message": {
+            "fa": "قالب باید شامل دنباله‌ای از حداقل ۳ حرف N باشد (مثلاً NNNN).",
+            "en": "The format must contain a sequence of at least 3 N characters (e.g. NNNN)."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "PartCatalogue.Admin",
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "forms": {
+      "pc-admin-save-settings": {
+        "version": 1,
+        "title": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "description": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "payload": {
+          "id": "pc-admin-save-settings",
+          "title": {
+            "en": "Part number generation",
+            "fa": "تولید شماره‌ی قطعه"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-save-settings",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "partNoGenerationMethod",
+              "label": {
+                "en": "Generation method",
+                "fa": "روش تولید"
+              },
+              "kind": "select",
+              "required": true,
+              "maxLength": 20,
+              "options": [
+                {
+                  "value": "MANUAL",
+                  "label": {
+                    "en": "Manual - the Part Cataloguer enters the IFS number",
+                    "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند"
+                  }
+                },
+                {
+                  "value": "API",
+                  "label": {
+                    "en": "Automatic via API",
+                    "fa": "خودکار از طریق API"
+                  }
+                }
+              ],
+              "helpText": {
+                "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+                "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."
+              }
+            },
+            {
+              "name": "partNoFormat",
+              "label": {
+                "en": "Part number format",
+                "fa": "قالب شماره‌ی قطعه"
+              },
+              "kind": "text",
+              "maxLength": 50,
+              "helpText": {
+                "en": "YYYY = year, NNNN = sequence number (at least 3 N). Letters, digits and . _ / # - only. Required for API, optional for Manual.",
+                "fa": "YYYY = سال، NNNN = شماره‌ی ترتیبی (حداقل ۳ حرف N). فقط حروف، ارقام و . _ / # - . برای API الزامی و برای دستی اختیاری است."
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "pc-admin-settings": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Settings",
+          "fa": "مدیریت کاتالوگ قطعه: Settings"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Settings",
+          "fa": "مدیریت کاتالوگ قطعه: Settings"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PartCatalogue.Admin",
+          "parameters": {
+            "recordType": "part-catalogue.settings",
+            "fields": [
+              "part-no-generation-method",
+              "part-no-format",
+              "updated-at",
+              "updated-by"
+            ],
+            "as": {
+              "partNoGenerationMethod": "part-no-generation-method",
+              "partNoFormat": "part-no-format",
+              "modifiedDate": "updated-at",
+              "modifiedBy": "updated-by"
+            },
+            "computed": [
+              {
+                "name": "isPersisted",
+                "expression": "1 == 1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "pc-admin-save-settings": {
+        "version": 1,
+        "title": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "description": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.save",
+          "parameters": {
+            "recordType": "part-catalogue.settings",
+            "map": {
+              "partNoGenerationMethod": "part-no-generation-method",
+              "partNoFormat": "part-no-format"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      }
+    }
+  }
+}

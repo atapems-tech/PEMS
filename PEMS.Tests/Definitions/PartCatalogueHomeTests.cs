@@ -35,7 +35,6 @@ public class PartCatalogueHomeTests
         { "PartCatalogueReport", "Employees", null },
         { "PartCatalogueReport", "Export", null },
         { "PartCatalogueAdmin", "Counts", null },
-        { "PartCatalogueAdmin", "Settings", null },
         { "PartCatalogueAdmin", "SectionGroups", null },
         { "PartCatalogueAdmin", "Approvers", null },
         { "PartCatalogueAdmin", "Responsibilities", null },
@@ -45,7 +44,6 @@ public class PartCatalogueHomeTests
         { "PartCatalogueAdmin", "PreviewLines", null },
         { "PartCatalogueAdmin", "Preview", null },
         { "PartCatalogueAdmin", "Employees", null },
-        { "PartCatalogueAdmin", "SaveSettings", null },
         { "PartCatalogueAdmin", "Import", null },
         { "PartCatalogueAdmin", "AddApprover", null },
         { "PartCatalogueAdmin", "SaveResponsibility", null },
@@ -87,7 +85,7 @@ public class PartCatalogueHomeTests
         var home = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
 
         foreach (var contract in new[] { typeof(PEMS.Application.Interfaces.IPartCatalogueService),
-                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService), typeof(PEMS.Application.Interfaces.IPartCatalogueSettingsService),
+                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService),
                      typeof(PEMS.Application.Interfaces.IPartCatalogueDuplicateService) })
             Assert.Contains(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }
