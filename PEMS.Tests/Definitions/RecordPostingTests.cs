@@ -15,13 +15,16 @@ public sealed class RecordPostingTests
 
     private static JsonObject Stock() => ShippedDefinitions.Payload("model", "warehouse.stock");
 
-    private static JsonObject Posting(string action) => (JsonObject)Stock()["actions"]![action]!["payload"]!["parameters"]!;
+    /// <summary>The action of the model's actions section, as the loader reads it (a definition of its own).</summary>
+    private static JsonObject Action(string action) => ShippedDefinitions.Payload("action", action);
+
+    private static JsonObject Posting(string action) => (JsonObject)Action(action)["parameters"]!;
 
     /// <summary>The fields of the shipped stock model on a table of its own (no adoption), so the SQL names need no database.</summary>
     private static RecordType Type()
     {
         var flat = Stock();
-        flat.Remove("storage");
+        flat.Remove("adopt");
         return ModelRecords.Parse("warehouse", "stock", flat);
     }
 
@@ -40,7 +43,7 @@ public sealed class RecordPostingTests
     [InlineData("material-stock-transfer", "MaterialItem.Edit")]
     public void The_shipped_stock_movements_are_valid_postings_with_the_permission_their_operation_had(string action, string permission)
     {
-        var payload = (JsonObject)Stock()["actions"]![action]!["payload"]!;
+        var payload = Action(action);
         Assert.Equal(RecordPostAction.HandlerKey, (string?)payload["handler"]);
         Assert.Equal(permission, (string?)payload["permission"]);
         Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
