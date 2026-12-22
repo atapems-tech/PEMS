@@ -39,6 +39,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IFieldCodec, PEMS.Web.Definitions.NodeEdgeLinesCodec>();   // P15: a small graph edited as text lines
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordReadAction>();   // P14: a step that loads one row for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordBulkAction>();   // P20: one chosen action for each selected row
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ValuesComputeStep>();   // SCRUM-1250 (ERP round 1): a step that works out named values for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RecordObjectProvider>();   // P24: one record as a JSON object for a client
     }
 
