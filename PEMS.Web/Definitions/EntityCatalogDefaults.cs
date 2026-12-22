@@ -284,7 +284,7 @@ internal static class EntityCatalogDefaults
         // Robust DEC B8 REL (SCRUM-1083): the finding screens, with the permissions IFindingOperations checked (list and choices CMFinding.View, record and close CMFinding.Create)
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
-            .Writable("Status", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId"))   // the close, and the record from a reading or an inspection
+            .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId"))   // the close, the link to the work request raised from it, and the record from a reading or an inspection
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive", "DisplayOrder")   // the cause choices of the finding forms
             .ReadFields("MaintenanceMasterData.View", "Name", "IsActive")   // SCRUM-1074: the cause choices of the failure mode forms, as FailureModePage.CauseOptions read them
             // SCRUM-1129 (B7; B8 agrees): the failure cause choices of the work order completion forms ("code - name", by display order; WorkOrderDetail.FailureCauseOptions checked WorkOrder.View)

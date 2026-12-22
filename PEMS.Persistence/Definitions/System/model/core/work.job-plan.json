@@ -138,11 +138,11 @@
       ]
     },
     "access": {
-      "permissions": {
-        "read": "JobPlan.View",
-        "create": "JobPlan.Create",
-        "edit": "JobPlan.Edit"
-      },
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
       "derivedOff": [
         "create",
         "edit",
@@ -161,8 +161,19 @@
           },
           {
             "permission": "JobPlan.View"
+          },
+          {
+            "permission": "JobPlan.Edit"
           }
         ]
+      },
+      "gates": {
+        "create": {
+          "permission": "JobPlan.Create"
+        },
+        "edit": {
+          "permission": "JobPlan.Edit"
+        }
       }
     },
     "forms": {
@@ -364,6 +375,7 @@
           "permission": "JobPlan.Create",
           "parameters": {
             "recordType": "work.job-plan",
+            "gate": "create",
             "map": {
               "title": "title",
               "scope": "scope",
@@ -405,6 +417,7 @@
                 "handler": "record.update",
                 "parameters": {
                   "recordType": "work.job-plan",
+                  "gate": "edit",
                   "map": {
                     "title": "title",
                     "scope": "scope",

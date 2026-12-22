@@ -85,10 +85,13 @@ public sealed class JobPlanModelShippedTests
             Assert.DoesNotContain("job-plan-number", map.Select(m => (string?)m.Value));   // the number is the engine's
         }
 
-        var access = (JsonObject)Flat()["access"]!["permissions"]!;
-        Assert.Equal("JobPlan.View", (string?)access["read"]);
-        Assert.Equal("JobPlan.Create", (string?)access["create"]);
-        Assert.Equal("JobPlan.Edit", (string?)access["edit"]);
+        // the rights are the old ones: rows for a holder of View or Edit, the create and the edit behind their own permission (named row gates of the two writes)
+        var access = (JsonObject)Flat()["access"]!;
+        Assert.Contains(access["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == "JobPlan.View");
+        Assert.Equal("JobPlan.Create", (string?)access["gates"]!["create"]!["permission"]);
+        Assert.Equal("JobPlan.Edit", (string?)access["gates"]!["edit"]!["permission"]);
+        Assert.Equal("create", (string?)create["parameters"]!["gate"]);
+        Assert.Equal("edit", (string?)step["parameters"]!["gate"]);
     }
 
     [Fact]
