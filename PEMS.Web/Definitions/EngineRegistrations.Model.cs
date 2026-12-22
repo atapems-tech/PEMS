@@ -52,5 +52,8 @@ public static partial class EngineRegistrations
         // SCRUM-1210: the daily reminders that record types declare (reminders input)
         services.Configure<PEMS.Web.Definitions.RecordReminderOptions>(configuration.GetSection("RecordReminders"));
         services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
+        // SCRUM-1250: the knowledge-base entries of the models with an index input are made here, after the write, never inside it
+        services.AddSingleton<PEMS.Web.Definitions.RecordIndexQueue>();
+        services.AddHostedService<PEMS.Web.Definitions.RecordIndexBackgroundService>();
     }
 }

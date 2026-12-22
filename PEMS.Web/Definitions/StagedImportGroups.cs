@@ -155,8 +155,8 @@ public static class StagedImportGroups
             rows.Add(values);
         }
         if (spec.UniqueField is { } unique && rows.Count > 1)
-            rows = rows.GroupBy(r => r.GetValueOrDefault(unique) ?? "", StringComparer.Ordinal)
-                .Select(g => g.OrderByDescending(r => spec.Prefer.Count(f => r.TryGetValue(f, out var v) && v.Length > 0)).First()).ToList();
+            rows = rows.Select((r, i) => (Row: r, At: i)).GroupBy(x => x.Row.GetValueOrDefault(unique) is { Length: > 0 } key ? key : "\u0000" + x.At.ToString(CultureInfo.InvariantCulture), StringComparer.Ordinal)   // a block with no key is never merged with another
+                .Select(g => g.Select(x => x.Row).OrderByDescending(r => spec.Prefer.Count(f => r.TryGetValue(f, out var v) && v.Length > 0)).First()).ToList();
         return rows.Select(r => (IReadOnlyDictionary<string, string>)r).ToList();
     }
 

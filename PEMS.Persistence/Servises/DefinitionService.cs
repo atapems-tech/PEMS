@@ -1038,6 +1038,27 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             && JsonNode.Parse(version.PayloadJson) is JsonObject payload && DefinitionSections.Expand(def.Kind, def.Key, payload).Definitions.Count > 0, ct);
     }
 
+    /// <summary>SCRUM-1250: the "replaces" rule of the screens of the package (<see cref="DefinitionSections.Replaced"/>); see <see cref="IDefinitionShipper.ArchiveReplacedAsync"/>.</summary>
+    public async Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? archivedCustomized = null)
+    {
+        var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
+        var replaced = new HashSet<(string Kind, string Key)>();
+        foreach (var item in package.Where(p => p.Kind == DefinitionSections.Screen))
+            if (JsonNode.Parse(item.PayloadJson) is JsonObject payload)
+                foreach (var row in DefinitionSections.Replaced(item.Kind, item.Key, payload)) replaced.Add(row);
+        if (replaced.Count == 0) return 0;
+        var kinds = replaced.Select(r => r.Kind).Distinct().ToList();
+        var keys = replaced.Select(r => r.Key).Distinct().ToList();
+        var rows = await _db.Definitions.AsNoTracking().Where(d => d.PublishedVersionId != null && kinds.Contains(d.Kind) && keys.Contains(d.Key))
+            .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey }).ToListAsync(ct);
+        var ids = rows.Where(d => replaced.Contains((d.Kind, d.Key)) && !shipped.Contains((d.Kind, d.AppKey, d.Key))).Select(d => d.DefinitionId).ToList();
+        return await ArchiveRowsAsync(ids, (def, _) =>
+        {
+            if (def.IsCustomized || def.Origin == DefinitionOrigin.Customer) archivedCustomized?.Add($"{def.Kind} {def.Key}");
+            return true;
+        }, ct);
+    }
+
     /// <summary>The archive of SCRUM-1315: the published version of each row <paramref name="may"/> accepts becomes Retired and the row has no published version; the rows, their history and their grants stay.</summary>
     private async Task<int> ArchiveRowsAsync(IReadOnlyList<int> ids, Func<Definition, DefinitionVersion, bool> may, CancellationToken ct)
     {

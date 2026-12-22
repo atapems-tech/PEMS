@@ -90,7 +90,7 @@ public static class DefinitionSections
     };
 
     // what the converter puts in a head section besides the old document (never an old payload property)
-    private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin" };
+    private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
     private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions" };
@@ -205,6 +205,26 @@ public static class DefinitionSections
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
         return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (the generic "replaces" rule): a screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces": ["mdr-import-review", "other.old-slug"] }</c>.
+    /// An entry is the slug of a screen of the same module or <c>module.slug</c>; the result is the (kind, key) rows the old screens were stored under: the screen container <c>module.slug</c> and the page of the
+    /// slug. The seeder archives them (<c>IDefinitionShipper.ArchiveReplacedAsync</c>); the old address is then answered by the route table. Nothing for a container that is not a screen or has no list.
+    /// </summary>
+    public static IReadOnlyList<(string Kind, string Key)> Replaced(string kind, string key, JsonObject payload)
+    {
+        var found = new List<(string, string)>();
+        if (kind != Screen || payload[kind] is not JsonObject head || head["replaces"] is not JsonArray list) return found;
+        var module = Str(head["module"]);
+        foreach (var entry in list.Select(Str).Where(e => e is not null))
+        {
+            var (container, slug) = entry!.Contains('.', StringComparison.Ordinal) ? (entry, entry[(entry.IndexOf('.', StringComparison.Ordinal) + 1)..]) : (module is null ? entry : module + "." + entry, entry);
+            if (container == key) continue;   // a screen never replaces itself
+            found.Add((Screen, container));
+            if (!found.Contains(("page", slug))) found.Add(("page", slug));
+        }
+        return found;
     }
 
     /// <summary>

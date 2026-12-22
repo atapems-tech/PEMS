@@ -219,6 +219,14 @@ public interface IDefinitionShipper
     /// Idempotent. A container no longer shipped that does not pass is added to <paramref name="kept"/>. Returns how many were archived.
     /// </summary>
     Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null) => Task.FromResult(0);
+
+    /// <summary>
+    /// SCRUM-1250 (the generic "replaces" rule): a screen of <paramref name="package"/> may declare in its head <c>replaces</c> the old screens it took over (<see cref="DefinitionSections.Replaced"/>). Each
+    /// published row of those, the old screen container and its page, is archived (Retired, nothing is deleted), whoever owns it and even when it still serves a definition no other container holds
+    /// (what makes a retired screen answer 500 on a converted database: its actions and sources are gone). The old address then falls to the route table, which sends it on. A row the package ships
+    /// itself is never archived. A customized or customer row archived is added to <paramref name="archivedCustomized"/>. Idempotent; returns how many were archived.
+    /// </summary>
+    Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

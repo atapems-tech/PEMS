@@ -57,6 +57,48 @@ public sealed class ModelNumberingTests
         Assert.Null(type.Field("request-no")!.Numbering);   // a draft that does not validate never makes the insert work out a prefix it cannot
     }
 
+    private const string PerDocument = """
+        { "fields": [
+            { "slug": "document", "type": "lookup", "target": "desk.document", "title": { "fa": "مدرک", "en": "Document" } },
+            { "slug": "comment-no", "type": "text", "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["document"], "title": { "fa": "شماره", "en": "No" } } ] }
+        """;
+
+    [Fact]
+    public void SCRUM_1250_numberingScope_counts_the_sequence_per_value_of_the_scope_fields()
+    {
+        Assert.Empty(Check(PerDocument));
+        var type = ModelRecords.Parse("desk", "comment", PerDocument);
+        var field = type.Field("comment-no")!;
+        Assert.Equal(["document"], field.NumberingScope);
+
+        var parameters = new List<object?> { "user", "C-" };
+        var where = RecordNumbering.ScopeWhere(type, field, new Dictionary<string, object?> { ["document"] = 7 }, parameters);
+        Assert.Equal(" AND " + RecordSql.Column(type, "document") + " = @p2", where);
+        Assert.Equal([ "user", "C-", 7 ], parameters);
+        var sql = RecordNumbering.NextSql(type, field, "@p1", 2, where);
+        Assert.Contains("AND LEN(" + RecordSql.Column(type, "comment-no") + ") > 2 AND " + RecordSql.Column(type, "document") + " = @p2", sql, StringComparison.Ordinal);
+
+        // a record without a value counts among the rows without one; a field without a scope adds nothing and the statement is the table-wide one
+        Assert.EndsWith("IS NULL", RecordNumbering.ScopeWhere(type, field, new Dictionary<string, object?>(), new List<object?>()), StringComparison.Ordinal);
+        Assert.Equal("", RecordNumbering.ScopeWhere(ModelRecords.Parse("desk", "request", Request), ModelRecords.Parse("desk", "request", Request).Field("request-no")!, new Dictionary<string, object?>(), new List<object?>()));
+    }
+
+    public static TheoryData<string, string> BadScope => new()
+    {
+        { PerDocument.Replace("\"numberingScope\": [\"document\"]", "\"numberingScope\": [\"nothing\"]", StringComparison.Ordinal), "unknown-field" },
+        { PerDocument.Replace("\"numberingScope\": [\"document\"]", "\"numberingScope\": [\"comment-no\"]", StringComparison.Ordinal), "unknown-field" },
+        { PerDocument.Replace("\"numberingScope\": [\"document\"]", "\"numberingScope\": []", StringComparison.Ordinal), "wrong-type" },
+        { PerDocument.Replace("\"numbering\": \"C-{seq:3}\", ", "", StringComparison.Ordinal), "wrong-type" },
+    };
+
+    [Theory]
+    [MemberData(nameof(BadScope))]
+    public void SCRUM_1250_a_bad_numberingScope_is_refused_and_never_read(string payload, string code)
+    {
+        Assert.Contains(Check(payload), e => e.Pointer == "/fields/1/numberingScope" && e.Code == code);
+        if (code == "wrong-type") Assert.Null(ModelRecords.Parse("desk", "comment", payload).Field("comment-no")!.NumberingScope);
+    }
+
     [Fact]
     public void The_prefix_follows_the_jalali_year()
     {

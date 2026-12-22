@@ -707,6 +707,13 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         });
     }
 
+    /// <summary>
+    /// SCRUM-1250 (wave 2, MDR): whether a link of a profile applies to this row or block: <c>only: "last"</c> only for the last block of its row, and <c>ifMade: name</c> only when the link of that
+    /// name made its row (<paramref name="made"/>: link name to whether it made a new row; a name no earlier link gave counts as not made).
+    /// </summary>
+    public static bool LinkApplies(JsonObject link, bool isLast, IReadOnlyDictionary<string, bool> made)
+        => !(EntityJson.Str(link["only"]) == "last" && !isLast) && (EntityJson.Str(link["ifMade"]) is not { } needs || made.GetValueOrDefault(needs));
+
     private static string? FormatRedirect(JsonObject p, int batchId)
         => EntityJson.Str(p["redirect"])?.Replace("{id}", batchId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
@@ -917,8 +924,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         // for the links after it, <c>ifMade</c> only when the named link made its row, <c>only: last</c> for the last block of the row; <c>chain</c> names the property of the row made before it (by the same link) that takes the new key
         async Task<TranslatableText?> RunLinkAsync(JsonObject link, int index, Func<string, object?> token, bool isLast, Dictionary<string, int> keys, Dictionary<string, bool> made, Dictionary<int, int> before)
         {
-            if (EntityJson.Str(link["only"]) == "last" && !isLast) return null;
-            if (EntityJson.Str(link["ifMade"]) is { } needs && !made.GetValueOrDefault(needs)) return null;
+            if (!LinkApplies(link, isLast, made)) return null;
             var result = await entities.LinkAsync(link, n => keys.TryGetValue(n, out var key) ? key : token(n), ct);
             if (result.Refusal is not null) return result.Refusal;
             if (result.Id is not { } id) return null;

@@ -14,6 +14,7 @@ namespace PEMS.Web.Definitions;
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
 //   "default": { "next": { "scope": ["parent"] } }  P13: the next order number among the rows with the same scope values (1 when there is none)
+//   "numberingScope": ["vdr-item"]                  the {seq:N} of the field's "numbering" counts only among the rows with the same values in these fields (up to 4): C-001 for each document
 
 /// <summary>One step of a field's <c>normalize</c>: its kind and, for <c>cut</c>, the number of characters kept.</summary>
 public sealed record NormalizeStep(string Kind, int Length = 0);
@@ -49,6 +50,14 @@ public static class FieldNormalize
             errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
+        if (f["numberingScope"] is { } numberingScope)
+        {
+            if (type != "text" || EntityJson.Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)
+                errors.Add(new(at + "/numberingScope", "wrong-type", "Def_Err_Type", "numberingScope is a list of 1 to 4 other fields of the model, on a text field whose numbering ends with {seq:N}."));
+            else
+                foreach (var name in counted.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
+                    errors.Add(new(at + "/numberingScope", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not another field of the model."));
+        }
         if (f["default"] is JsonObject def)
         {
             var scope = NextScope(def);
@@ -58,6 +67,14 @@ public static class FieldNormalize
                 foreach (var name in scope.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
                     errors.Add(new(at + "/default/next/scope", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not another field of the model."));
         }
+    }
+
+    /// <summary>The fields of a valid <c>numberingScope</c> (1 to 4 slugs); null when the field has none or the list does not validate.</summary>
+    public static IReadOnlyList<string>? NumberingScope(JsonNode? node)
+    {
+        if (node is not JsonArray list || list.Count is 0 or > 4) return null;
+        var names = list.Select(EntityJson.Str).ToList();
+        return names.All(Slug.IsValid) && names.Distinct(StringComparer.Ordinal).Count() == names.Count ? names!.ToList<string>() : null;
     }
 
     /// <summary>The scope fields of a <c>default: { next: { scope } }</c> (empty: the whole table); null when the default is not one.</summary>

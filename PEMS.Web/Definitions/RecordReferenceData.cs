@@ -237,15 +237,23 @@ public static class RecordReferenceDataApplier
         await InsertAsync(db, target, targetKey, row with { Values = await CanonicalAsync(db, registry, target, row, problems, list, ct) }, null, ct);
     }
 
+    /// <summary>
+    /// The shipped rows an addMissing list adds: those whose values of the <paramref name="identity"/> fields match no stored row (a stored value is compared by <see cref="Canon"/>) and no shipped row before them,
+    /// in the order shipped. Pure.
+    /// </summary>
+    public static IReadOnlyList<ShippedRow> MissingRows(IReadOnlyList<string> identity, IEnumerable<IReadOnlyDictionary<string, object?>> stored, IReadOnlyList<ShippedRow> shipped)
+    {
+        var known = stored.Select(r => string.Join('\u001f', identity.Select(c => Canon(r[c])))).ToHashSet(StringComparer.Ordinal);
+        return shipped.Where(row => known.Add(string.Join('\u001f', identity.Select(c => row.Values.GetValueOrDefault(c))))).ToList();
+    }
+
     /// <summary>The rows of an addMissing list: one is added when no stored row has the same values of the identifying fields; nothing is changed or remembered. Returns the number added.</summary>
     private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped, IReadOnlyDictionary<string, string?> defaults, CancellationToken ct)
     {
         var stored = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", identity.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)};", [], identity, ct);
-        var known = stored.Select(r => string.Join('\u001f', identity.Select(c => Canon(r[c])))).ToHashSet(StringComparer.Ordinal);
         var added = 0;
-        foreach (var row in shipped)
+        foreach (var row in MissingRows(identity, stored, shipped))
         {
-            if (!known.Add(string.Join('\u001f', identity.Select(c => row.Values.GetValueOrDefault(c))))) continue;
             await InsertAsync(db, type, null, row, defaults.Concat(row.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
             added++;
         }
