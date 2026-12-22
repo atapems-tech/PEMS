@@ -1088,7 +1088,13 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var fk = EntityJson.Str(l["foreignKey"]);
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(l["name"]))) errors.Add(new($"/lookups/{i}/name", "required", "Def_Err_Required", "A lookup needs a name (the column key)."));
                 if (target is null) { errors.Add(new($"/lookups/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The looked-up entity is not registered.")); continue; }
-                if (fk is null || !entity.Readable.Contains(fk)) errors.Add(new($"/lookups/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {entity.Name}."));
+                // SCRUM-1250 (ERP round 1): "from" in place of foreignKey: the key is the text an earlier lookup of this list gave (a key the looked-up row holds), so a label is two rows away
+                if (l["from"] is { } fromNode)
+                {
+                    if (fk is not null || EntityJson.Str(fromNode) is not { } from || !lookups.Take(i).OfType<JsonObject>().Any(e => EntityJson.Str(e["name"]) == from))
+                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list (its text is the key of the row to label); it is given in place of foreignKey."));
+                }
+                else if (fk is null || !entity.Readable.Contains(fk)) errors.Add(new($"/lookups/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {entity.Name}."));
                 var label = EntityJson.Str(l["label"]);
                 if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !target.Readable.Contains(f)))
                     errors.Add(new($"/lookups/{i}/label", "not-readable", "Def_Err_NotReadable", $"'{label}' is not a readable property of {target.Name} or a template of readable properties ({{Code}} - {{Name}})."));
@@ -1194,8 +1200,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var label = EntityJson.Str(l["label"]) ?? ""; var fallback = EntityJson.Str(l["labelFallback"]);
                 // SCRUM-1054: every property the label reads (a template's placeholders and the fallback) under the target's rights
                 if (targetReadable is null || !EntityAccess.Covers(targetReadable, target, EntityLabel.Fields(label).Append(fallback ?? "").Where(f => f.Length > 0).DefaultIfEmpty(""))) { foreach (var row in items) row[column] = null; continue; }
-                var fkName = EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
-                var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null).Distinct().ToList();
+                var chained = EntityJson.Str(l["from"]);   // SCRUM-1250 (ERP round 1): the key is the text of an earlier lookup column
+                var fkName = chained ?? EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
+                var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null && (chained is null || FitsKey(target, v))).Distinct().ToList();
                 var lm = typeof(EntityGridProvider).GetMethod(nameof(LabelsOf), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
                 var targetVisible = underGrid ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct, catalog: catalog);
                 var labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, target.KeyProperty, label, fallback, targetVisible, ct])!;
@@ -1275,6 +1282,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             foreach (var name in apply)
                 if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
         return names;
+    }
+
+    /// <summary>SCRUM-1250 (ERP round 1): whether a text an earlier lookup gave reads as a key of <paramref name="target"/> (an empty or foreign text labels nothing).</summary>
+    internal static bool FitsKey(EntityRegistration target, object value)
+    {
+        var key = target.ClrType.GetProperty(target.KeyProperty)!.PropertyType;
+        try { return value is not string { Length: 0 } && System.Convert.ChangeType(value, Nullable.GetUnderlyingType(key) ?? key, CultureInfo.InvariantCulture) is not null; }
+        catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException) { return false; }
     }
 
     internal static Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, LambdaExpression? visible, CancellationToken ct) where T : class
