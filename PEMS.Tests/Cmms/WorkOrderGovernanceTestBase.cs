@@ -203,7 +203,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton(Ctx)
             .AddSingleton<IDefinitionAccess>(new PEMS.Persistence.Definitions.PermissionDefinitionAccess(new PermissionService(Ctx, AccessControl)))
             .AddSingleton<IWorkOrderLifecycleService>(Svc)
-            .AddSingleton<ICrewService>(new CrewService(Ctx))
             .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
