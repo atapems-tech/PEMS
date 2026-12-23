@@ -24,7 +24,7 @@ namespace PEMS.Web.Definitions;
 // The steps run in this order, whatever the order in the JSON. Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the earlier ones). A value
 // "param:<name>" in a where is the posted value ("param:<name>?" leaves the entry out when there is none; a required one without a value gives an empty set). The reads are the engine's own
 // (no user access): whoever offers the rows (record-sets, record.merge) checks the right. Every number is a decimal, a date is its ISO text.
-internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted, IReadOnlyDictionary<string, object?> user, DateTime now,
+public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted, IReadOnlyDictionary<string, object?> user, DateTime now,
     IReadOnlyCollection<string>? permissions = null)
 {
     public const int MaxSets = 60;
@@ -179,7 +179,7 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
     // ---- the run
 
     /// <summary>The rows of a set that reads a table, given by the caller instead of the database (a test of a shipped calculation).</summary>
-    internal Func<string, List<Dictionary<string, object?>>>? Given { get; init; }
+    public Func<string, List<Dictionary<string, object?>>>? Given { get; init; }
 
     /// <summary>Works out every set in order.</summary>
     public async Task RunAsync(JsonObject sets, CancellationToken ct)

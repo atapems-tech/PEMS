@@ -161,6 +161,19 @@ public sealed class ReplenishmentShippedTests
     }
 
     [Theory]
+    [InlineData(false, "5")]           // held: neither stock nor on its way
+    [InlineData(true, "4")]            // the part rejected from the hold arrives again
+    public async Task A_quantity_on_hold_counts_only_after_the_decision(bool resolved, string shortage)
+    {
+        var world = World();
+        Order(world, 2);
+        world["receipts"] = [Row(("id", 1), ("status", "Closed"), ("warehouse", 1))];
+        world["receiptLines"] = [Row(("line", 1), ("receipt", 1), ("received", 2), ("rejected", null), ("holdRejected", resolved ? 1 : null), ("resolved", resolved ? new DateTime(2026, 12, 2) : null), ("action", null))];
+
+        Assert.Equal(shortage, Text(Assert.Single(await ResultAsync(world)), "shortage"));
+    }
+
+    [Theory]
     [InlineData("BOX", 1, "IncomingUnitIncompatible")]
     [InlineData("EA", null, "IncomingWarehouseUnknown")]
     public async Task An_order_line_that_cannot_be_counted_blocks_the_result(string unit, int? warehouse, string code)

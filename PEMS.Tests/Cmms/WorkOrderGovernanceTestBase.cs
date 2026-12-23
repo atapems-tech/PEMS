@@ -207,7 +207,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
-            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
+            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!, null!))
             .BuildServiceProvider();
         var handler = new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
             PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));

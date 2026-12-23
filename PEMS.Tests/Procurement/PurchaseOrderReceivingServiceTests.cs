@@ -244,8 +244,6 @@ public class PurchaseOrderReceivingServiceTests
         Assert.Equal("Completed", task!.Status);
         Assert.Equal(10.5m, (await e.Db.MaterialStocks.SingleAsync(m => m.MaterialItemId == e.Item1)).OnHandQuantity);
         Assert.Equal(2, await e.Db.InventoryTransactions.CountAsync(t => t.ReferenceType == "IrnReceipt" && t.ReferenceId == irnId));
-        // incoming: 8 open + 1 rejected + 0.5 rejected from Hold, both reopened (replace by default)
-        Assert.Equal(9.5m, (await e.Service.GetIncomingSupplyAsync(null)).QuantityFor(new StockKey(e.Item1, Wh)));
         Assert.Equal("Rcv_Err_NoOpenHold", (await e.Service.ResolveHoldAsync(lineId, 1.5m, 0.5m, null, WhManager)).Error);
     }
 
