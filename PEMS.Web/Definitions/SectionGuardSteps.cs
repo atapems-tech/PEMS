@@ -23,7 +23,7 @@ public abstract class SectionGuardStep(IServiceScopeFactory scopes) : IActionHan
 {
     public abstract string Key { get; }
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    protected abstract IReadOnlySet<string> Properties { get; }
+    protected abstract CatalogInputs Properties { get; }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -63,9 +63,9 @@ public abstract class SectionGuardStep(IServiceScopeFactory scopes) : IActionHan
 public sealed class SectionGuardCheckStep(IServiceScopeFactory scopes) : SectionGuardStep(scopes)
 {
     public const string HandlerKey = "section-guard.check";
-    private static readonly HashSet<string> Names = new(StringComparer.Ordinal) { "section", "action", "optional" };
+    private static readonly CatalogInputs Names = CatalogInputs.Of("action:section-guard.check");
     public override string Key => HandlerKey;
-    protected override IReadOnlySet<string> Properties => Names;
+    protected override CatalogInputs Properties => Names;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
@@ -79,9 +79,9 @@ public sealed class SectionGuardCheckStep(IServiceScopeFactory scopes) : Section
 public sealed class SectionGuardRecordStep(IServiceScopeFactory scopes) : SectionGuardStep(scopes)
 {
     public const string HandlerKey = "section-guard.record";
-    private static readonly HashSet<string> Names = new(StringComparer.Ordinal) { "section", "action", "optional", "audit", "before" };
+    private static readonly CatalogInputs Names = CatalogInputs.Of("action:section-guard.record");
     public override string Key => HandlerKey;
-    protected override IReadOnlySet<string> Properties => Names;
+    protected override CatalogInputs Properties => Names;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {

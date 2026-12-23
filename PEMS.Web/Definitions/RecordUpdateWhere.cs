@@ -22,7 +22,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
     public static readonly IReadOnlyCollection<string> Roots = ["values", "row"];
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "set", "first" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
+    private static readonly CatalogInputs FirstProperties = CatalogInputs.Of("action:record.update-where.first");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
@@ -45,7 +46,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.Add(new("/set/" + name, "wrong-type", "Def_Err_Type", "A set value is an expression over values and row."));
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new("/set/" + name, error!.Code, "Def_Err_Expression", error.Message));
         }
-        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => x.Key is not ("order" or "desc")) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
+        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || FirstProperties.Unknown(f).Any() || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
         return errors;
     }

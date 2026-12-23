@@ -20,6 +20,7 @@ namespace PEMS.Web.Definitions;
 public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:values.compute");
     public const int MaxValues = 20, MaxRefusals = 8, MaxExpression = 2000;
     public static readonly IReadOnlyCollection<string> Roots = ["values"];
 
@@ -34,7 +35,7 @@ public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var p in parameters ?? [])
-            if (p.Key is not ("values" or "refuse")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
+            if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
         if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
             errors.Add(new("/values", "required", "Def_Err_Required", $"values is an object of 1 to {MaxValues} names, each with an expression over values."));
         else
