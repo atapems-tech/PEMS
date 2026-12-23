@@ -1,0 +1,885 @@
+{
+  "kind": "model",
+  "key": "correspondence.tag",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برچسب نامه",
+    "en": "Letter tag"
+  },
+  "description": {
+    "fa": "درخت برچسب‌های مکاتبات (جدول Tags): برچسب بدون صاحب سازمانی است و همه آن را می‌بینند؛ برچسب دارای صاحب شخصی است و فقط صاحبش آن را می‌بیند.",
+    "en": "The tag tree of the correspondence (the Tags table): a tag without an owner is organizational and everyone sees it; a tag with an owner is personal and only the owner sees it."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "tag",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Tag",
+        "table": {
+          "name": "Tags",
+          "key": "TagId"
+        },
+        "columns": {
+          "name": "Name",
+          "color": "Color",
+          "parent": "ParentTagId",
+          "owner": "OwnerUserId",
+          "sort-order": "SortOrder",
+          "creator": "CreatedById"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام برچسب",
+          "en": "Tag name"
+        },
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "slug": "color",
+        "type": "choice",
+        "title": {
+          "fa": "رنگ",
+          "en": "Colour"
+        },
+        "default": "secondary",
+        "choices": [
+          {
+            "slug": "primary",
+            "title": {
+              "fa": "آبی",
+              "en": "Blue"
+            }
+          },
+          {
+            "slug": "secondary",
+            "title": {
+              "fa": "خاکستری",
+              "en": "Grey"
+            }
+          },
+          {
+            "slug": "success",
+            "title": {
+              "fa": "سبز",
+              "en": "Green"
+            }
+          },
+          {
+            "slug": "danger",
+            "title": {
+              "fa": "قرمز",
+              "en": "Red"
+            }
+          },
+          {
+            "slug": "warning",
+            "title": {
+              "fa": "زرد",
+              "en": "Yellow"
+            }
+          },
+          {
+            "slug": "info",
+            "title": {
+              "fa": "فیروزه‌ای",
+              "en": "Cyan"
+            }
+          },
+          {
+            "slug": "dark",
+            "title": {
+              "fa": "مشکی",
+              "en": "Black"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "parent",
+        "type": "lookup",
+        "title": {
+          "fa": "برچسب والد",
+          "en": "Parent tag"
+        },
+        "target": "correspondence.tag",
+        "tree": true,
+        "maxDepth": 4
+      },
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "fa": "صاحب (کاربر)",
+          "en": "Owner (user)"
+        }
+      },
+      {
+        "slug": "sort-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "default": 0,
+        "min": 0,
+        "max": 9999,
+        "clampInsteadOfRefuse": true
+      },
+      {
+        "slug": "creator",
+        "type": "number",
+        "title": {
+          "fa": "سازنده (کاربر)",
+          "en": "Created by (user)"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": null
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      },
+      "gates": {
+        "own": {
+          "where": {
+            "owner": "$userId"
+          },
+          "message": {
+            "fa": "اجازه‌ی تغییر این برچسب را ندارید.",
+            "en": "You are not allowed to change this tag."
+          }
+        },
+        "shared": {
+          "permission": "Correspondence.Approve",
+          "where": {
+            "owner": null
+          },
+          "message": {
+            "fa": "اجازه‌ی تغییر این برچسب را ندارید.",
+            "en": "You are not allowed to change this tag."
+          }
+        },
+        "edit": {
+          "anyOf": [
+            "own",
+            "shared"
+          ],
+          "message": {
+            "fa": "اجازه‌ی تغییر این برچسب را ندارید.",
+            "en": "You are not allowed to change this tag."
+          }
+        },
+        "organizational": {
+          "where": {
+            "owner": null
+          }
+        },
+        "remove": {
+          "anyOf": [
+            "own",
+            "organizational"
+          ],
+          "message": {
+            "fa": "برچسب شخصی را فقط صاحب آن می‌تواند حذف کند.",
+            "en": "A personal tag can be deleted only by its owner."
+          }
+        }
+      }
+    },
+    "rules": [
+      {
+        "when": "lookups.up['is-active'] != true",
+        "missing": true,
+        "lookups": {
+          "up": "parent"
+        },
+        "field": "parent",
+        "message": {
+          "fa": "برچسب والد وجود ندارد یا غیرفعال است.",
+          "en": "The parent tag does not exist or is inactive."
+        }
+      },
+      {
+        "when": "lookups.up.owner != null and lookups.up.owner != values.owner",
+        "lookups": {
+          "up": "parent"
+        },
+        "field": "parent",
+        "message": {
+          "fa": "برچسب سازمانی را نمی‌توان زیر برچسب شخصی گذاشت و برچسب شخصی را نمی‌توان زیر برچسب شخصیِ دیگری گذاشت.",
+          "en": "An organizational tag cannot sit under a personal tag, and personal tags cannot sit under another person's tag."
+        }
+      },
+      {
+        "on": "delete",
+        "when": "counts.children > 0",
+        "counts": {
+          "children": {
+            "recordType": "correspondence.tag",
+            "parent": "parent",
+            "where": {
+              "is-active": true
+            }
+          }
+        },
+        "message": {
+          "fa": "ابتدا زیرمجموعه‌های برچسب را حذف یا منتقل کنید.",
+          "en": "Remove or move the sub-tags first."
+        }
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "name",
+          "parent",
+          "owner"
+        ],
+        "where": {
+          "is-active": true
+        },
+        "message": {
+          "fa": "برچسبی با این نام در همین جایگاه وجود دارد.",
+          "en": "A tag with this name already exists here."
+        }
+      }
+    ],
+    "forms": {
+      "cartable-tag-edit": {
+        "version": 1,
+        "title": {
+          "en": "Tag",
+          "fa": "برچسب"
+        },
+        "description": {
+          "en": "Add or edit a correspondence tag (SCRUM-845)",
+          "fa": "افزودن یا ویرایش برچسب مکاتبات"
+        },
+        "payload": {
+          "id": "cartable-tag-edit",
+          "title": {
+            "en": "Tag",
+            "fa": "برچسب"
+          },
+          "actionKey": "cartable-tag-save",
+          "columns": 2,
+          "permission": "Correspondence.View",
+          "load": {
+            "source": "cartable-tag-row",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Tag name",
+                "fa": "نام برچسب"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "parentTagId",
+              "label": {
+                "en": "Parent tag",
+                "fa": "برچسب والد"
+              },
+              "kind": "select",
+              "optionsFrom": "cartable-tag-options"
+            },
+            {
+              "name": "color",
+              "label": {
+                "en": "Colour",
+                "fa": "رنگ"
+              },
+              "kind": "select",
+              "required": true,
+              "default": "secondary",
+              "options": [
+                {
+                  "value": "primary",
+                  "label": {
+                    "en": "Blue",
+                    "fa": "آبی"
+                  }
+                },
+                {
+                  "value": "secondary",
+                  "label": {
+                    "en": "Grey",
+                    "fa": "خاکستری"
+                  }
+                },
+                {
+                  "value": "success",
+                  "label": {
+                    "en": "Green",
+                    "fa": "سبز"
+                  }
+                },
+                {
+                  "value": "danger",
+                  "label": {
+                    "en": "Red",
+                    "fa": "قرمز"
+                  }
+                },
+                {
+                  "value": "warning",
+                  "label": {
+                    "en": "Yellow",
+                    "fa": "زرد"
+                  }
+                },
+                {
+                  "value": "info",
+                  "label": {
+                    "en": "Cyan",
+                    "fa": "فیروزه‌ای"
+                  }
+                },
+                {
+                  "value": "dark",
+                  "label": {
+                    "en": "Black",
+                    "fa": "مشکی"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "default": "0"
+            },
+            {
+              "name": "personal",
+              "label": {
+                "en": "Personal tag (only for me); off: organizational, needs the approve permission",
+                "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+              },
+              "kind": "switch",
+              "default": "true"
+            }
+          ]
+        }
+      },
+      "tag-create": {
+        "version": 1,
+        "title": {
+          "en": "New tag",
+          "fa": "برچسب جدید"
+        },
+        "description": {
+          "en": "New tag",
+          "fa": "برچسب جدید"
+        },
+        "payload": {
+          "id": "tag-create",
+          "openIn": "dialog",
+          "title": {
+            "en": "New tag",
+            "fa": "برچسب جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "tag-create",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "color",
+              "label": {
+                "en": "Colour",
+                "fa": "رنگ"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "secondary",
+                  "label": {
+                    "en": "secondary",
+                    "fa": "secondary"
+                  }
+                },
+                {
+                  "value": "primary",
+                  "label": {
+                    "en": "primary",
+                    "fa": "primary"
+                  }
+                },
+                {
+                  "value": "success",
+                  "label": {
+                    "en": "success",
+                    "fa": "success"
+                  }
+                },
+                {
+                  "value": "danger",
+                  "label": {
+                    "en": "danger",
+                    "fa": "danger"
+                  }
+                },
+                {
+                  "value": "warning",
+                  "label": {
+                    "en": "warning",
+                    "fa": "warning"
+                  }
+                },
+                {
+                  "value": "info",
+                  "label": {
+                    "en": "info",
+                    "fa": "info"
+                  }
+                },
+                {
+                  "value": "dark",
+                  "label": {
+                    "en": "dark",
+                    "fa": "dark"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-tag-list": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence tags",
+          "fa": "برچسب‌های مکاتبات"
+        },
+        "description": {
+          "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)",
+          "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "fields": [
+              "id",
+              "name",
+              "color",
+              "parent",
+              "owner",
+              "sort-order"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "owner",
+              "sort-order",
+              "name"
+            ],
+            "tree": {
+              "parent": "parent",
+              "label": "name"
+            },
+            "counts": [
+              {
+                "name": "letterCount",
+                "recordType": "correspondence.letter-tag",
+                "parent": "tag",
+                "field": "letter",
+                "distinct": true,
+                "tree": "parent",
+                "where": {
+                  "letter.is-active": true
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "isPersonal",
+                "expression": "row.owner != null"
+              },
+              {
+                "name": "canEdit",
+                "gate": "edit"
+              }
+            ],
+            "as": {
+              "tagId": "id",
+              "parentTagId": "parent",
+              "sortOrder": "sort-order"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "cartable-tag-row": {
+        "version": 1,
+        "title": {
+          "fa": "یک برچسب",
+          "en": "One tag"
+        },
+        "description": {
+          "fa": "مقدارهای یک برچسب برای فرم ویرایش",
+          "en": "The values of one tag for its edit form"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "fields": [
+              "id",
+              "name",
+              "color",
+              "parent",
+              "owner",
+              "sort-order"
+            ],
+            "where": {
+              "id": "param:id",
+              "is-active": true
+            },
+            "computed": [
+              {
+                "name": "personal",
+                "expression": "row.owner != null"
+              }
+            ],
+            "as": {
+              "parentTagId": "parent",
+              "sortOrder": "sort-order"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "cartable-tag-options": {
+        "version": 1,
+        "title": {
+          "en": "Parent tag options",
+          "fa": "گزینه‌های برچسب والد"
+        },
+        "description": {
+          "en": "Tags the user can see, as options for a parent tag (SCRUM-845)",
+          "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "value": "id",
+            "label": "name",
+            "order": "owner"
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "tags-grid": {
+        "version": 1,
+        "title": {
+          "en": "Tags",
+          "fa": "برچسب‌ها"
+        },
+        "description": {
+          "en": "Tags",
+          "fa": "برچسب‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "fields": [
+              "id",
+              "name",
+              "color"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "name"
+            ],
+            "counts": [
+              {
+                "name": "letterCount",
+                "recordType": "correspondence.letter-tag",
+                "parent": "tag",
+                "everyRow": true
+              }
+            ],
+            "as": {
+              "tagId": "id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "cartable-tag-save": {
+        "version": 1,
+        "title": {
+          "en": "Save a tag",
+          "fa": "ذخیره‌ی برچسب"
+        },
+        "description": {
+          "en": "Save a tag",
+          "fa": "ذخیره‌ی برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "personal",
+                "handler": "record.create",
+                "when": "isEmpty(values.id) and values.personal == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "map": {
+                    "name": "name",
+                    "color": "color",
+                    "parentTagId": "parent"
+                  },
+                  "defaults": {
+                    "owner": "$userId",
+                    "creator": "$userId"
+                  }
+                }
+              },
+              {
+                "as": "shared",
+                "handler": "record.create",
+                "when": "isEmpty(values.id) and values.personal != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "map": {
+                    "name": "name",
+                    "color": "color",
+                    "parentTagId": "parent"
+                  },
+                  "defaults": {
+                    "creator": "$userId"
+                  },
+                  "deny": [
+                    {
+                      "when": "!hasPermission('Correspondence.Approve')",
+                      "message": {
+                        "fa": "اجازه‌ی تغییر این برچسب را ندارید.",
+                        "en": "You are not allowed to change this tag."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "changed",
+                "handler": "record.update",
+                "when": "!isEmpty(values.id)",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "gate": "edit",
+                  "map": {
+                    "name": "name",
+                    "color": "color",
+                    "parentTagId": "parent",
+                    "sortOrder": "sort-order"
+                  }
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-tags"
+        }
+      },
+      "cartable-tag-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a tag",
+          "fa": "حذف برچسب"
+        },
+        "description": {
+          "en": "Delete a tag",
+          "fa": "حذف برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "deactivate": true,
+            "gate": "edit",
+            "deny": [
+              {
+                "when": "row['is-active'] == false",
+                "message": {
+                  "fa": "برچسب پیدا نشد.",
+                  "en": "The tag was not found."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      },
+      "tag-create": {
+        "version": 1,
+        "title": {
+          "en": "Create tag",
+          "fa": "ایجاد برچسب"
+        },
+        "description": {
+          "en": "Create tag",
+          "fa": "ایجاد برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.save",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "key": [
+              "name"
+            ],
+            "keyWhere": {
+              "is-active": true
+            },
+            "onExisting": "keep",
+            "map": {
+              "name": "name",
+              "color": "color"
+            },
+            "defaults": {
+              "creator": "$userId"
+            }
+          },
+          "success": {
+            "en": "The tag was created.",
+            "fa": "برچسب ساخته شد."
+          },
+          "redirect": "/p/tags"
+        }
+      },
+      "tag-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete tag",
+          "fa": "حذف برچسب"
+        },
+        "description": {
+          "en": "Delete tag",
+          "fa": "حذف برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "parameters": {
+            "recordType": "correspondence.tag",
+            "deactivate": true,
+            "gate": "remove",
+            "deny": [
+              {
+                "when": "row['is-active'] == false",
+                "message": {
+                  "fa": "برچسب پیدا نشد یا قبلاً حذف شده است.",
+                  "en": "The tag was not found or is already deleted."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The tag was deleted.",
+            "fa": "برچسب حذف شد."
+          },
+          "redirect": "/p/tags"
+        }
+      }
+    }
+  }
+}

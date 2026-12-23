@@ -35,7 +35,7 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
     /// <summary>SCRUM-1027: name to a lookup field of this record; the root <c>lookups.{name}</c> is the row it points to.</summary>
     public IReadOnlyDictionary<string, string> Lookups { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1250 (wave 2, P13): <c>create</c> or <c>update</c> = the rule is checked only on that kind of save; null = on both.</summary>
+    /// <summary>SCRUM-1250 (wave 2, P13): <c>create</c> or <c>update</c> = the rule is checked only on that kind of save; null = on both. SCRUM-1080: <c>delete</c> = the rule is checked by record.delete only.</summary>
     public string? On { get; init; }
 
     /// <summary>SCRUM-1250 (wave 2): <c>"missing": true</c> = the rule holds (refuses) when a lookup field it names holds a value whose row does not exist (the <c>when</c> is not read then).</summary>
@@ -58,7 +58,7 @@ public static class RecordRules
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
                     c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
-                  On = EntityJson.Str(r["on"]) is "create" or "update" ? EntityJson.Str(r["on"]) : null,
+                  On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
             : null;
 
@@ -79,7 +79,7 @@ public static class RecordRules
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
             if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
-            if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\" or \"update\": the kind of save the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
+            if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update" or "delete")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
             if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
@@ -132,7 +132,7 @@ public static class RecordRules
             {
                 if (c.Entity is not null) continue;   // an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
-                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key) ?? []).ToList();
+                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 foreach (var n in names.Where(n => RecordFields.Of(counted, n) is null).Distinct(StringComparer.Ordinal))
                     yield return $"record-type {type.Key}: '{n}' of the count '{c.Name}' is not a field of {counted.Key}.";
@@ -151,7 +151,7 @@ public static class RecordRules
     {
         foreach (var rule in rules)
         {
-            if (rule.On is { } on && on == "update" != stored is not null) continue;   // SCRUM-1250 (wave 2, P13): a rule of the other kind of save
+            if (rule.On is "create" or "update" && rule.On == "update" != stored is not null) continue;   // SCRUM-1250 (wave 2, P13): a rule of the other kind of save
             if (rule.Settings is { } key && !settings.ContainsKey(key)) continue;
             // SCRUM-1027: a rule whose looked-up row is missing does not apply
             var looked = lookups?.GetValueOrDefault(rule);
@@ -181,12 +181,15 @@ public static class RecordRules
 
     /// <summary>Reads the settings rows and counts the rules need and returns the first rule the row breaks, or null. <paramref name="id"/> is the record's id (null while it is new).</summary>
     internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
-        IReadOnlyDictionary<string, object?>? stored = null)
+        IReadOnlyDictionary<string, object?>? stored = null, bool deleting = false)
     {
         // SCRUM-1302 (E1-A7, A11): a tree lookup's parent never sits under the record itself, and the chain stays within its depth
-        foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null))
+        foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null && !deleting))
             if (await RecordTrees.CheckAsync(db, type, parent, row, id, ct) is { } broken) return broken;
-        if (type.Rules is not { Count: > 0 } rules) return null;
+        if (!deleting && await RecordLinkTargets.CheckAsync(services, db, type, row, stored, ct) is { } unknownLink) return unknownLink;   // SCRUM-1080: the ids of a link list with a target exist
+        // SCRUM-1080: a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
+        var rules = (type.Rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
+        if (rules.Count == 0) return null;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);
         // SCRUM-1027: the rows the lookup fields of this record point to, per rule
@@ -212,7 +215,8 @@ public static class RecordRules
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(counted, parameters);
-                filter.Fixed(c.Where, userName);
+                // SCRUM-1080: "param:field" in the where of a count is the field of the record being saved ("param:field?" drops its condition when the field is empty)
+                filter.Fixed(await RecordWhere.PrepareAsync(services, filter, counted, c.Where, name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, ct), userName);
                 foreach (var (countField, own) in c.Match ?? [])
                 {
                     var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
@@ -224,7 +228,7 @@ public static class RecordRules
             }
             counts[rule] = named;
         }
-        return Broken(rules, row, settings, counts, DateTime.Today, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
+        return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
     }
 
     /// <summary>
