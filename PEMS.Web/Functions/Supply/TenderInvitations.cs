@@ -116,14 +116,6 @@ public class TenderInvitations
         }
     }
 
-    public async Task<List<TenderInvitationDispatchDto>> GetLogAsync(int tenderId) =>
-        await _context.TenderInvitationDispatches.AsNoTracking()
-            .Where(d => d.TenderId == tenderId)
-            .OrderByDescending(d => d.QueuedAt).ThenByDescending(d => d.TenderInvitationDispatchId)
-            .Select(d => new TenderInvitationDispatchDto(d.TenderInvitationDispatchId, d.VendorId, d.Vendor != null ? d.Vendor.Name : "",
-                d.ToAddress, d.Subject, d.Status, d.Attempts, d.LastError, d.QueuedByUserName, d.QueuedAt, d.SentAt))
-            .ToListAsync();
-
     // ------------------------------------------------------------------ text
 
     private static string Fill(string text, Tender t, Vendor v, TenderInvitationTemplate template)
@@ -171,7 +163,3 @@ public sealed record TenderInvitationQueueResult(IReadOnlyList<int> QueuedDispat
 {
     public static TenderInvitationQueueResult Fail(string error) => new(Array.Empty<int>(), 0, error);
 }
-
-public sealed record TenderInvitationDispatchDto(
-    int Id, int VendorId, string VendorName, string ToAddress, string Subject, string Status, int Attempts, string? LastError,
-    string? QueuedBy, DateTime QueuedAt, DateTime? SentAt);

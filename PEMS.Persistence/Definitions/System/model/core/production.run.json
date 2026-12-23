@@ -1,0 +1,1163 @@
+{
+  "kind": "model",
+  "key": "production.run",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اجرای تولید",
+    "en": "Production run"
+  },
+  "description": {
+    "fa": "اجراهای یک سفارش تولید روی جدول ProductionRuns، با سرصفحه و تطبیق ورودی، خروجی و افت، فرم ایجاد و دستورهای وضعیت.",
+    "en": "The runs of a production order on the ProductionRuns table, with the head and the reconciliation of input, output and loss, the create form and the status commands."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "run",
+      "titleField": "run-number",
+      "workflow": "run"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProductionRun",
+        "table": {
+          "name": "ProductionRuns",
+          "key": "ProductionRunId"
+        },
+        "write": true,
+        "columns": {
+          "order": "ProductionOrderId",
+          "run-number": "RunNumber",
+          "start-date": "StartDate",
+          "end-date": "EndDate",
+          "status": {
+            "column": "Status",
+            "values": {
+              "planned": "Planned",
+              "in-progress": "InProgress",
+              "paused": "Paused",
+              "on-hold": "OnHold",
+              "completed": "Completed",
+              "cancelled": "Cancelled"
+            }
+          },
+          "work-center": "ProductionWorkCenterId",
+          "equipment": "EquipmentId",
+          "operator": "OperatorEmployeeId",
+          "shift": "ShiftDefinitionId",
+          "notes": "Notes",
+          "hold-reason": "HoldReason",
+          "cancellation-reason": "CancellationReason"
+        },
+        "system": {
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy",
+          "is-active": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "order",
+        "type": "lookup",
+        "title": {
+          "fa": "سفارش تولید",
+          "en": "Production order"
+        },
+        "target": "production.order",
+        "required": true
+      },
+      {
+        "slug": "run-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره اجرا",
+          "en": "Run number"
+        },
+        "maxLength": 80,
+        "numbering": "PRN-{field:order.order-number}-{counter:ProductionRun:{field:order.order-number}:3}"
+      },
+      {
+        "slug": "start-date",
+        "type": "datetime",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        }
+      },
+      {
+        "slug": "end-date",
+        "type": "datetime",
+        "title": {
+          "fa": "پایان",
+          "en": "End"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "work-center",
+        "type": "lookup",
+        "title": {
+          "fa": "مرکز کار",
+          "en": "Work center"
+        },
+        "target": "entity:ProductionWorkCenter",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "operator",
+        "type": "lookup",
+        "title": {
+          "fa": "اپراتور",
+          "en": "Operator"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "shift",
+        "type": "lookup",
+        "title": {
+          "fa": "شیفت",
+          "en": "Shift"
+        },
+        "target": "entity:ShiftDefinition",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      },
+      {
+        "slug": "hold-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل تعلیق",
+          "en": "Hold reason"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "cancellation-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل لغو",
+          "en": "Cancellation reason"
+        },
+        "maxLength": 1000
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "lookups.order.status != 'released' and lookups.order.status != 'in-progress'",
+          "on": "create",
+          "lookups": {
+            "order": "order"
+          },
+          "field": "order",
+          "message": {
+            "fa": "فقط سفارش‌های «Released» یا «InProgress» می‌توانند اجرای جدید داشته باشند.",
+            "en": "Only a released or in-progress order can have a new run."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Production.View"
+          },
+          {
+            "permission": "Production.Create"
+          },
+          {
+            "permission": "Production.Edit"
+          },
+          {
+            "permission": "Production.Approve"
+          },
+          {
+            "permission": "Production.Hold"
+          },
+          {
+            "permission": "Production.ReleaseHold"
+          },
+          {
+            "permission": "Production.Delete"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Production.Create",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "edit": {
+          "permission": "Production.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "approve": {
+          "permission": "Production.Approve",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "hold": {
+          "permission": "Production.Hold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "release-hold": {
+          "permission": "Production.ReleaseHold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "delete": {
+          "permission": "Production.Delete",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "forms": {
+      "production-run-create": {
+        "version": 1,
+        "title": {
+          "en": "New production run",
+          "fa": "اجرای تولید جدید"
+        },
+        "description": {
+          "en": "New production run",
+          "fa": "اجرای تولید جدید"
+        },
+        "payload": {
+          "id": "production-run-create",
+          "title": {
+            "en": "New production run",
+            "fa": "اجرای تولید جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "production-run-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "productionOrderId",
+              "label": {
+                "en": "Order id",
+                "fa": "شناسه‌ی سفارش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "optionsFrom": "production-equipment"
+            },
+            {
+              "name": "operatorEmployeeId",
+              "label": {
+                "en": "Operator",
+                "fa": "اپراتور"
+              },
+              "kind": "select",
+              "optionsFrom": "production-employees"
+            },
+            {
+              "name": "shiftDefinitionId",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "kind": "select",
+              "optionsFrom": "production-shifts"
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "production-run-start": {
+        "version": 1,
+        "title": {
+          "en": "Start the run",
+          "fa": "شروع اجرا"
+        },
+        "description": {
+          "en": "Start the run",
+          "fa": "شروع اجرا"
+        },
+        "payload": {
+          "id": "production-run-start",
+          "title": {
+            "en": "Start the run",
+            "fa": "شروع اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-start",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-run-pause": {
+        "version": 1,
+        "title": {
+          "en": "Pause the run",
+          "fa": "توقف موقت اجرا"
+        },
+        "description": {
+          "en": "Pause the run",
+          "fa": "توقف موقت اجرا"
+        },
+        "payload": {
+          "id": "production-run-pause",
+          "title": {
+            "en": "Pause the run",
+            "fa": "توقف موقت اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-pause",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-run-resume": {
+        "version": 1,
+        "title": {
+          "en": "Resume the run",
+          "fa": "ازسرگیری اجرا"
+        },
+        "description": {
+          "en": "Resume the run",
+          "fa": "ازسرگیری اجرا"
+        },
+        "payload": {
+          "id": "production-run-resume",
+          "title": {
+            "en": "Resume the run",
+            "fa": "ازسرگیری اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-resume",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-run-hold": {
+        "version": 1,
+        "title": {
+          "en": "Hold the run",
+          "fa": "تعلیق اجرا"
+        },
+        "description": {
+          "en": "Hold the run",
+          "fa": "تعلیق اجرا"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-run-hold",
+          "title": {
+            "en": "Hold the run",
+            "fa": "تعلیق اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-hold",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "production-run-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete the run",
+          "fa": "تکمیل اجرا"
+        },
+        "description": {
+          "en": "Complete the run",
+          "fa": "تکمیل اجرا"
+        },
+        "payload": {
+          "id": "production-run-complete",
+          "title": {
+            "en": "Complete the run",
+            "fa": "تکمیل اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-complete",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "production-run-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the run",
+          "fa": "لغو اجرا"
+        },
+        "description": {
+          "en": "Cancel the run",
+          "fa": "لغو اجرا"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-run-cancel",
+          "title": {
+            "en": "Cancel the run",
+            "fa": "لغو اجرا"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "production-run-cancel",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "production-order-runs": {
+        "version": 1,
+        "title": {
+          "fa": "اجراهای سفارش",
+          "en": "Runs of the order"
+        },
+        "description": {
+          "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.",
+          "en": "The runs of one order with the total output and loss of each, newest first."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "fields": [
+              "order",
+              "run-number",
+              "status",
+              "start-date",
+              "end-date",
+              "created-at"
+            ],
+            "where": {
+              "order": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "orderNumber",
+                "field": "order",
+                "label": "order-number"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              }
+            ],
+            "counts": [
+              {
+                "name": "totalOutputQuantity",
+                "recordType": "production.output",
+                "parent": "run",
+                "measure": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "totalLossQuantity",
+                "recordType": "production.loss",
+                "parent": "run",
+                "measure": "sum",
+                "field": "quantity"
+              }
+            ],
+            "as": {
+              "productionRunId": "id",
+              "runNumber": "run-number",
+              "status": "statusName",
+              "startDate": "start-date",
+              "endDate": "end-date"
+            }
+          }
+        }
+      },
+      "production-run-head": {
+        "version": 1,
+        "title": {
+          "fa": "سرصفحه اجرای تولید",
+          "en": "Production run head"
+        },
+        "description": {
+          "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
+          "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "fields": [
+              "order",
+              "run-number",
+              "status",
+              "start-date",
+              "end-date",
+              "work-center",
+              "equipment",
+              "operator",
+              "shift",
+              "notes",
+              "hold-reason"
+            ],
+            "lookups": [
+              {
+                "name": "orderNumber",
+                "field": "order",
+                "label": "order-number"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              },
+              {
+                "name": "workCenterCode",
+                "field": "work-center",
+                "label": "Code"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "operatorName",
+                "field": "operator",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "shiftName",
+                "field": "shift",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "totalInput",
+                "recordType": "production.input",
+                "parent": "run",
+                "measure": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "totalOutput",
+                "recordType": "production.output",
+                "parent": "run",
+                "measure": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "totalLoss",
+                "recordType": "production.loss",
+                "parent": "run",
+                "measure": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "inRows",
+                "recordType": "production.input",
+                "parent": "run"
+              },
+              {
+                "name": "inNoUnit",
+                "recordType": "production.input",
+                "parent": "run",
+                "where": {
+                  "uom": null
+                }
+              },
+              {
+                "name": "inLow",
+                "recordType": "production.input",
+                "parent": "run",
+                "measure": "min",
+                "field": "uom"
+              },
+              {
+                "name": "inHigh",
+                "recordType": "production.input",
+                "parent": "run",
+                "measure": "max",
+                "field": "uom"
+              },
+              {
+                "name": "outRows",
+                "recordType": "production.output",
+                "parent": "run"
+              },
+              {
+                "name": "outNoUnit",
+                "recordType": "production.output",
+                "parent": "run",
+                "where": {
+                  "uom": null
+                }
+              },
+              {
+                "name": "outLow",
+                "recordType": "production.output",
+                "parent": "run",
+                "measure": "min",
+                "field": "uom"
+              },
+              {
+                "name": "outHigh",
+                "recordType": "production.output",
+                "parent": "run",
+                "measure": "max",
+                "field": "uom"
+              },
+              {
+                "name": "lossRows",
+                "recordType": "production.loss",
+                "parent": "run"
+              },
+              {
+                "name": "lossNoUnit",
+                "recordType": "production.loss",
+                "parent": "run",
+                "where": {
+                  "uom": null
+                }
+              },
+              {
+                "name": "lossLow",
+                "recordType": "production.loss",
+                "parent": "run",
+                "measure": "min",
+                "field": "uom"
+              },
+              {
+                "name": "lossHigh",
+                "recordType": "production.loss",
+                "parent": "run",
+                "measure": "max",
+                "field": "uom"
+              }
+            ],
+            "computed": [
+              {
+                "name": "isComparable",
+                "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
+                "sortable": false
+              },
+              {
+                "name": "reconciliationNote",
+                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
+                "sortable": false
+              },
+              {
+                "name": "difference",
+                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
+                "sortable": false
+              }
+            ],
+            "as": {
+              "productionRunId": "id",
+              "productionOrderId": "order",
+              "runNumber": "run-number",
+              "status": "statusName",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "workCenter": "workCenterCode",
+              "equipment": "equipmentName",
+              "operator": "operatorName",
+              "shift": "shiftName",
+              "holdReason": "hold-reason"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "production-run-create": {
+        "version": 1,
+        "title": {
+          "en": "New run",
+          "fa": "اجرای جدید"
+        },
+        "description": {
+          "en": "New run",
+          "fa": "اجرای جدید"
+        },
+        "payload": {
+          "success": {
+            "en": "The run was created.",
+            "fa": "اجرای تولید ایجاد شد."
+          },
+          "redirect": "/ProductionOrder/Details/{productionOrderId}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "new",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "production.run",
+                  "gate": "create",
+                  "map": {
+                    "productionOrderId": "order",
+                    "equipmentId": "equipment",
+                    "operatorEmployeeId": "operator",
+                    "shiftDefinitionId": "shift",
+                    "notes": "notes"
+                  }
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-start": {
+        "version": 1,
+        "title": {
+          "en": "Start the run",
+          "fa": "شروع اجرا"
+        },
+        "description": {
+          "en": "Start the run",
+          "fa": "شروع اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run started.",
+            "fa": "اجرا شروع شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:start"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-pause": {
+        "version": 1,
+        "title": {
+          "en": "Pause the run",
+          "fa": "توقف موقت اجرا"
+        },
+        "description": {
+          "en": "Pause the run",
+          "fa": "توقف موقت اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run was paused.",
+            "fa": "اجرا موقتاً متوقف شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:pause"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-resume": {
+        "version": 1,
+        "title": {
+          "en": "Resume the run",
+          "fa": "ازسرگیری اجرا"
+        },
+        "description": {
+          "en": "Resume the run",
+          "fa": "ازسرگیری اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run resumed.",
+            "fa": "اجرا ازسرگیری شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.ReleaseHold",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:resume"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-hold": {
+        "version": 1,
+        "title": {
+          "en": "Hold the run",
+          "fa": "تعلیق اجرا"
+        },
+        "description": {
+          "en": "Hold the run",
+          "fa": "تعلیق اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run was held.",
+            "fa": "اجرا معلق شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Hold",
+          "parameters": {
+            "steps": [
+              {
+                "as": "reason",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "production.run",
+                  "gate": "hold",
+                  "map": {
+                    "reason": "hold-reason"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل تعلیق باید مشخص شود.",
+                        "en": "A hold reason is required."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:hold"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete the run",
+          "fa": "تکمیل اجرا"
+        },
+        "description": {
+          "en": "Complete the run",
+          "fa": "تکمیل اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run was completed.",
+            "fa": "اجرا تکمیل شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:complete"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the run",
+          "fa": "لغو اجرا"
+        },
+        "description": {
+          "en": "Cancel the run",
+          "fa": "لغو اجرا"
+        },
+        "payload": {
+          "success": {
+            "en": "The run was cancelled.",
+            "fa": "اجرا لغو شد."
+          },
+          "redirect": "/ProductionRun/Details/{id}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Delete",
+          "parameters": {
+            "steps": [
+              {
+                "as": "reason",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "production.run",
+                  "gate": "delete",
+                  "map": {
+                    "reason": "cancellation-reason"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل لغو باید مشخص شود.",
+                        "en": "A cancellation reason is required."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:cancel"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

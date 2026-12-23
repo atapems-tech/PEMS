@@ -27,7 +27,7 @@ public static class PemsWorkflowContracts
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
-        // ContractWorkflowService: reviewing disciplines are passed at start.
+        // the contract flow definition: reviewing disciplines are passed at start.
         new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
@@ -41,10 +41,6 @@ public static class PemsWorkflowContracts
 
         // PermitService: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
         new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // QCController (NCR disposition).
-        new WorkflowModuleContract(NcrApprovalFlow.Module, NcrApprovalFlow.Category, "NonConformanceReport",
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // IrnReceiptController (IRN disposition).
