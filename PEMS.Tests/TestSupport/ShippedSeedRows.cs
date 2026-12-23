@@ -21,7 +21,7 @@ public static class ShippedSeedRows
             var adopt = (JsonObject)ShippedDefinitions.Payload("model", list["recordType"]!.GetValue<string>())["adopt"]!;
             var table = adopt["table"]!["name"]!.GetValue<string>();
             var type = db.Model.GetEntityTypes().Single(t => t.GetTableName() == table).ClrType;
-            var columns = ((JsonObject)adopt["columns"]!).ToDictionary(c => c.Key, c => c.Value!.GetValue<string>(), StringComparer.Ordinal);
+            var columns = ((JsonObject)adopt["columns"]!).Where(c => c.Value is JsonValue).ToDictionary(c => c.Key, c => c.Value!.GetValue<string>(), StringComparer.Ordinal);
             var identity = list["addMissing"]!.AsArray().Select(f => columns[f!.GetValue<string>()]).ToList();
             string Key(object row) => string.Join('\u001f', identity.Select(p => Convert.ToString(type.GetProperty(p)!.GetValue(row), CultureInfo.InvariantCulture)));
             var stored = (IEnumerable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(type).Invoke(db, null)!;

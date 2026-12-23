@@ -20,9 +20,9 @@ Owners:
 | `EquipmentClassSeeder` | Equipment classes | extensible | Standard classes ship, customers add classes | not moved | confirmed 2026-11-25 |
 | `ExecutionGateSeeder` | Permit execution requirements per permit type | application | Safety policy the customer tunes; common industry defaults only | not moved | confirmed 2026-11-25 |
 | `FailureCauseMechanismSeeder` | Failure cause to mechanism links | extensible | Links of the ISO 14224 taxonomy; customers add links | not moved | confirmed 2026-11-25 |
-| `FailureCauseSeeder` | Failure causes | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
-| `FailureConsequenceSeeder` | Failure consequences | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
-| `FailureEffectSeeder` | Failure effects | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
+| `FailureCauseSeeder` | Failure causes | extensible | ISO 14224 baseline plus customer codes | moved: seed list maintenance-failure-causes of module/core/maintenance.json (SCRUM-1250) | confirmed 2026-11-25 |
+| `FailureConsequenceSeeder` | Failure consequences | extensible | ISO 14224 baseline plus customer codes | moved: seed list maintenance-failure-consequences of module/core/maintenance.json (SCRUM-1250) | confirmed 2026-11-25 |
+| `FailureEffectSeeder` | Failure effects | extensible | ISO 14224 baseline plus customer codes | moved: seed list maintenance-failure-effects of module/core/maintenance.json (SCRUM-1250) | confirmed 2026-11-25 |
 | `FailureMechanismSeeder` | Failure mechanisms | extensible | ISO 14224 baseline plus customer codes | moved: reference-data/core/failure-mechanism.json (803) | confirmed 2026-11-25 |
 | `FailureModeSeeder` | Failure modes per equipment class, mode to cause links | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
 | `GasTestSeeder` | Gas parameter limits, gas test validity rule | application | Safety limits the customer sets; common industry defaults only | not moved | confirmed 2026-11-25 |
@@ -35,7 +35,7 @@ Owners:
 | `MaintenanceActivitySeeder` | Maintenance activities | extensible | Standards-based baseline plus customer activities | not moved | confirmed 2026-11-25 |
 | `MaintenanceGroupSeeder` | Maintenance groups | application | Organizational grouping of the customer | not moved | confirmed 2026-11-25 |
 | `MaintenanceRoleSeeder` | Maintenance roles per discipline | application | The maintenance organization of the customer | not moved | confirmed 2026-11-25 |
-| `MaintenanceStrategyTypeSeeder` | Maintenance strategy types | extensible | Standards-based baseline plus customer types | not moved | confirmed 2026-11-25 |
+| `MaintenanceStrategyTypeSeeder` | Maintenance strategy types | extensible | Standards-based baseline plus customer types | moved: seed list maintenance-strategy-types of module/core/maintenance.json (SCRUM-1250) | confirmed 2026-11-25 |
 | `MaintenanceStrategyWorkflowSeeder` | Workflow: maintenance-strategy | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/maintenance.strategy-approval.json (804, SCRUM-1250 U2) | confirmed 2026-11-25 |
 | `MaintenanceTypeSeeder` | Maintenance types | extensible | Standards-based baseline plus customer types | moved: reference-data/core/maintenance-type.json (803) | confirmed 2026-11-25 |
 | `MaterialCategorySeeder` | Material categories | extensible | Baseline plus customer categories | not moved | confirmed 2026-11-25 |

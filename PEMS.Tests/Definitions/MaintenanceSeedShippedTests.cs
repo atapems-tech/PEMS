@@ -38,7 +38,7 @@ public sealed class MaintenanceSeedShippedTests
             var type = ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", model).ToJsonString());
             foreach (var name in rows.SelectMany(r => r.Select(v => v.Key)).Concat(((JsonObject)list["defaults"]!).Select(d => d.Key)).Distinct())
                 Assert.NotNull(type.Field(name));
-            var module = ShippedDefinitions.Payload("module", "maintenance");
+            var module = ShippedDefinitions.ContainerPayload("module", "maintenance");
             Assert.Contains(model, (module["contents"]?["models"] ?? module["models"])!.AsArray().Select(m => m!.GetValue<string>()));
         }
     }
