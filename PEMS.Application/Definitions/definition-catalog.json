@@ -1088,7 +1088,8 @@
       "guards": { "type": "array", "description": { "en": "Rules that refuse the move, each with its message.", "fa": "قاعده‌هایی که جابه‌جایی را رد می‌کنند، هرکدام با پیام خود." } },
       "check": { "description": { "en": "A named function (module.name) that decides the move.", "fa": "تابع نام‌داری (module.name) که درباره جابه‌جایی تصمیم می‌گیرد." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفیِ نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
-      "deny": { "type": "array", "description": { "en": "Rules over row and user that refuse the move, each with its message (user.domain, user.steps: the moves this user already took on the record).", "fa": "قاعده‌هایی بر پایه row و user که جابه‌جایی را رد می‌کنند، هرکدام با پیام خود (user.domain، user.steps: گام‌هایی که همین کاربر پیش‌تر روی رکورد برداشته است)." } },
+      "deny": { "type": "array", "description": { "en": "Rules over row and user that refuse the move, each with its message; override lists the roles that may pass a rule, logged (user.domain, user.steps: the moves this user already took on the record).", "fa": "قاعده‌هایی بر پایه row و user که جابه‌جایی را رد می‌کنند، هرکدام با پیام خود (user.domain، user.steps: گام‌هایی که همین کاربر پیش‌تر روی رکورد برداشته است)." } },
+      "comment": { "type": "string", "description": { "en": "\"required\": the step needs a comment.", "fa": "\"required\": این گام توضیح لازم دارد." } },
       "lifecycle": { "description": { "en": "flow or legacy: for which records the move is offered.", "fa": "flow یا legacy: این جابه‌جایی برای کدام رکوردها عرضه می‌شود." } },
       "inbox": { "description": { "en": "false keeps the step out of My Work.", "fa": "مقدار false این گام را از «کارهای من» بیرون نگه می‌دارد." } }
     } },

@@ -48,6 +48,34 @@ public sealed class FlowStepRulesTests
     }
 
     [Fact]
+    public void A_role_named_in_override_passes_the_rule_and_the_step_knows_which_rule_it_passed()
+    {
+        var json = Workflow.Replace("\"when\": \"'plan' in user.steps\",", "\"when\": \"'plan' in user.steps\", \"override\": [ \"Desk.Lead\" ],");
+        var step = ModelFlow.Parse("desk.job", json)!.Transitions.Single(t => t.Slug == "finish");
+        var planner = new FlowUser("desk.agent", []) { Employee = 7, Discipline = 3, Domain = "Desk", Steps = ["plan"] };
+        var lead = planner with { Roles = ["desk.lead"] };
+        Assert.Equal("The planner does not finish.", step.Denied(Row(3), planner)!.Texts["en"]);
+        Assert.Null(step.Overridden(Row(3), planner));
+        Assert.Null(step.Denied(Row(3), lead));
+        Assert.Equal("The planner does not finish.", step.Overridden(Row(3), lead)!.Texts["en"]);
+        Assert.Null(step.Overridden(Row(3), lead with { Steps = [] }));                       // nothing passed, nothing logged
+        Assert.Equal("Not your team.", step.Denied(Row(4), lead)!.Texts["en"]);               // the other rules bind the role too
+        Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(json)!.AsObject()));
+        Assert.Contains(SlugWorkflowShape.Validate(JsonNode.Parse(json.Replace("[ \"Desk.Lead\" ]", "\"Desk.Lead\""))!.AsObject()), e => e.Pointer == "/transitions/1/deny/2/override");
+    }
+
+    [Fact]
+    public void A_step_may_ask_for_a_comment()
+    {
+        var json = Workflow.Replace("\"to\": \"ready\" }", "\"to\": \"ready\", \"comment\": \"required\" }");
+        var flow = ModelFlow.Parse("desk.job", json)!;
+        Assert.True(flow.Transitions.Single(t => t.Slug == "plan").CommentRequired);
+        Assert.False(flow.Transitions.Single(t => t.Slug == "finish").CommentRequired);
+        Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(json)!.AsObject()));
+        Assert.Contains(SlugWorkflowShape.Validate(JsonNode.Parse(json.Replace("\"required\"", "\"yes\""))!.AsObject()), e => e.Pointer == "/transitions/0/comment");
+    }
+
+    [Fact]
     public void The_rules_of_a_step_read_the_row_and_the_user_only()
     {
         Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(Workflow)!.AsObject()));

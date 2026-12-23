@@ -1019,6 +1019,8 @@ A page of one module may need a few values of a model its user may not open. The
   column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
 - **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is
   enough; `guards` for rules that count or look up other records. My Work leaves a refused step out.
+- **`override` on a rule of a step** (`FlowStepOverride.cs`): `"deny": [ { "when", "message", "override": ["SystemAdmin"] } ]`: the named roles may take the step although the rule holds; the override is
+  written to the authorization log (`SoDOverride`, the rule's message, the comment) in the transaction of the step. **`"comment": "required"`** on a transition refuses the step without a comment.
 - **`user.domain`** is the organization domain of the user's employee (own department, else the nearest parent that has one). **`user.steps`** are the steps this user took on this record, so separation
   of duties is one rule: `"'plan' in user.steps"`. Both are read only when an expression names them; `user.steps` only in the rules of a step.
 - **Statuses that share one stored value**: in `storage.adopt.columns.<status>.values`, several statuses of a flow may map to one value of the table (three phases stored as `Assigned`). The open task of

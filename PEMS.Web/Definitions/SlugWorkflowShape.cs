@@ -143,9 +143,10 @@ public static class SlugWorkflowShape
                         errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
                     if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
                         errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
+                    if (t["comment"] is { } needed && KindChecks.Str(needed) != FlowStepOverride.CommentRequired) errors.Add(new(at + "/comment", "wrong-type", "Def_Err_Type", "comment is \"required\"."));   // SCRUM-1350
                     if (t["deny"] is { } deny)   // SCRUM-1350: the shape of an action's deny rules, over row and user (a step has no posted values yet)
                     {
-                        errors.AddRange(EntityJson.CheckDeny(deny).Select(e => e with { Pointer = at + e.Pointer }));
+                        errors.AddRange(EntityJson.CheckDeny(deny).Concat(FlowStepOverride.Check(deny)).Select(e => e with { Pointer = at + e.Pointer }));
                         foreach (var when in FlowUser.Whens(deny).OfType<string>())
                             if (!ExpressionCompiler.TryCompile(when, out _, out var bad, DenyRoots)) errors.Add(new(at + "/deny", bad!.Code, "Def_Err_Expression", "A deny rule of a step reads row and user: " + bad.Message));
                     }
