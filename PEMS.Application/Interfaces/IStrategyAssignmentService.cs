@@ -19,11 +19,5 @@ public interface IStrategyAssignmentService
     /// </summary>
     Task<BulkAssignResultDto> AssignAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds, StrategyActor actor);
 
-    Task<OpResult> UnassignAsync(int assignmentId, string? comment, StrategyActor actor);
-
-    Task<OpResult> RequestOverrideAsync(int assignmentId, int? intervalDays, string? taskNote, string? justification, StrategyActor actor);
-
-    Task<OpResult> DecideOverrideAsync(int assignmentId, bool approve, string? comment, StrategyActor actor);
-
     Task<EquipmentIdentityDto?> GetEquipmentIdentityAsync(int equipmentId);
 }

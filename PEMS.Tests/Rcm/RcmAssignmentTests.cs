@@ -209,25 +209,25 @@ public class RcmAssignmentTests
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
 
-        var weak = await env.Assignments.RequestOverrideAsync(assignmentId, 14, null, "too short", RcmTestFactory.Actor(5));
-        Assert.Contains(weak.Errors, e => e.Code == "Rcm_Err_JustificationTooShort");
-        var empty = await env.Assignments.RequestOverrideAsync(assignmentId, null, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
-        Assert.Contains(empty.Errors, e => e.Code == "Rcm_Err_OverrideEmpty");
+        Assert.StartsWith("The justification is mandatory", await env.RequestOverrideAsync(assignmentId, 14, null, "too short", RcmTestFactory.Actor(5)));
+        Assert.StartsWith("Provide an interval", await env.RequestOverrideAsync(assignmentId, null, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        Assert.Equal("The interval must be greater than zero.", await env.RequestOverrideAsync(assignmentId, 0, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        Assert.Equal("There is no pending override.", await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6)));
 
-        var requested = await env.Assignments.RequestOverrideAsync(assignmentId, 14, "Severe dust: inspect fortnightly", RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
-        Assert.True(requested.Success);
+        Assert.Null(await env.RequestOverrideAsync(assignmentId, 14, "Severe dust: inspect fortnightly", RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        var asked = (await env.HistoryAsync(id)).First();
+        Assert.Equal(("OverrideRequested", "OV-1: interval=14", (int?)5, (int?)assignmentId), (asked.Action, asked.ChangesSummary, asked.ActorEmployeeId, asked.MaintenanceStrategyAssignmentId));
 
         // درخواست‌دهنده نمی‌تواند تاییدکننده‌ی خودش باشد
-        var self = await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(5));
-        Assert.Contains(self.Errors, e => e.Code == "Rcm_Err_SeparationOfDuties");
+        Assert.StartsWith("Separation of duties", await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(5)));
 
         // پیش از تایید، Plan از Override استفاده نمی‌کند
         // (the plan form takes the override interval only when it is approved: PmPlanCreateShippedTests)
         Assert.Equal("Pending", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
 
-        Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6))).Success);
+        Assert.Null(await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6)));
         var after = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
-        Assert.Equal(("Approved", 14), (after.OverrideStatus, after.OverrideIntervalDays));
+        Assert.Equal(("Approved", (int?)14, (int?)5, (int?)6, true), (after.OverrideStatus, after.OverrideIntervalDays, after.OverrideRequestedByEmployeeId, after.OverrideApprovedByEmployeeId, after.OverrideApprovedAt.HasValue));
         Assert.Contains(await env.HistoryAsync(id), h => h.Action == "OverrideApproved");
     }
 
@@ -240,10 +240,10 @@ public class RcmAssignmentTests
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "OV-2", classId);
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
-        await env.Assignments.RequestOverrideAsync(assignmentId, 7, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
+        Assert.Null(await env.RequestOverrideAsync(assignmentId, 7, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
 
-        Assert.Contains((await env.Assignments.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6))).Errors, e => e.Code == "Rcm_Err_RejectCommentRequired");
-        Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6))).Success);
+        Assert.Equal("A comment is required when rejecting.", await env.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6)));
+        Assert.Null(await env.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6)));
 
         Assert.Equal("Rejected", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
     }
@@ -260,8 +260,10 @@ public class RcmAssignmentTests
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
 
-        Assert.True((await env.Assignments.UnassignAsync(assignmentId, "moved", RcmTestFactory.Actor(5))).Success);
-        Assert.Contains((await env.Assignments.UnassignAsync(assignmentId, null, RcmTestFactory.Actor(5))).Errors, e => e.Code == "Rcm_Err_AssignmentNotActive");
+        Assert.Null(await env.UnassignAsync(assignmentId, "moved", RcmTestFactory.Actor(5)));
+        Assert.Equal("The assignment is not active.", await env.UnassignAsync(assignmentId, null, RcmTestFactory.Actor(5)));
+        var removed = (await env.HistoryAsync(id)).First();
+        Assert.Equal(("Unassigned", "U-1", "moved", 1), (removed.Action, removed.ChangesSummary, removed.Comment, removed.VersionNumber));
         Assert.Equal(1, (await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5))).Assigned);
     }
 

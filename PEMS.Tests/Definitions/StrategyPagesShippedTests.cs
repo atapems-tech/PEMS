@@ -181,12 +181,33 @@ public sealed class StrategyPagesShippedTests
         Assert.Equal(("v2", (bool?)outOfSync), ((string?)row["version"], (bool?)row["outOfSync"]));
     }
 
+    /// <summary>The steps of the page that need no approval flow: each under the permission its operation had.</summary>
+    [Theory]
+    [InlineData("strategy-retire", "MaintenanceStrategy.Approve")]
+    [InlineData("strategy-unassign", "MaintenanceStrategy.Approve")]
+    [InlineData("strategy-override-request", "MaintenanceStrategy.Edit")]
+    [InlineData("strategy-override-approve", "MaintenanceStrategy.Approve")]
+    [InlineData("strategy-override-reject", "MaintenanceStrategy.Approve")]
+    public void A_step_of_the_page_keeps_its_permission_and_ends_with_a_line_of_the_history(string action, string permission)
+    {
+        var payload = ShippedDefinitions.Payload("action", action);
+        Assert.Equal(("action.steps", permission), ((string?)payload["handler"], (string?)payload["permission"]));
+        var last = payload["parameters"]!["steps"]!.AsArray().Last()!;
+        Assert.Equal(("record.create", "maintenance.strategy-history"), ((string?)last["handler"], (string?)last["parameters"]!["recordType"]));
+        var type = Type("strategy-history");
+        Assert.All(((JsonObject)last["parameters"]!["map"]!).Select(m => (string)m.Value!), f => Assert.NotNull(type.Field(f)));
+        Assert.Equal(new[] { "$user", "$now", "$employee" }, new[] { "actor-name", "timestamp", "actor-employee" }.Select(f => (string?)type.Field(f)!.Default));
+        foreach (var where in payload["parameters"]!["steps"]!.AsArray().Where(x => (string?)x!["handler"] == "record.update-where"))
+            Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters((JsonObject)where!["parameters"]!));
+    }
+
     [Fact]
-    public void The_history_is_a_read_only_model_behind_the_view_right()
+    public void The_history_is_an_append_only_model_behind_the_view_right()
     {
         var model = ShippedDefinitions.Payload("model", "maintenance.strategy-history");
         Assert.Equal(("MaintenanceStrategyHistories", "MaintenanceStrategyHistoryId"), ((string?)model["adopt"]!["table"]!["name"], (string?)model["adopt"]!["table"]!["key"]));
-        Assert.False((bool)model["adopt"]!["write"]!);
+        Assert.Equal(new[] { "read", "create" }, model["everyone"]!.AsArray().Select(e => (string)e!));   // the steps of an action add a line; no line changes or goes
+        Assert.Subset(model["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         var type = Type("strategy-history");
         Assert.False(type.RowAccessDefaultAll);
         Assert.Equal(new[] { View }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));

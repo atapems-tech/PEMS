@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post, view.move, workflow.start and workflow.transition over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
+/// SCRUM-1350: the record steps record.read, record.create, record.update, record.update-where, record.post, view.move, workflow.start and workflow.transition over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
 /// rows are the entities of the tables the shipped models adopt; the calculation and the refusals are the engine's own (<see cref="RecordPosting.Change"/>, <see cref="RecordPosting.Refused"/>).
 /// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
 
     public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
-            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
+            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "record.update-where"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
             new InMemoryRecordSteps(scopes, "workflow.transition")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
@@ -117,7 +117,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
-            "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
+            "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
 
     private static ActionOutcome Read(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
@@ -255,6 +255,23 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         foreach (var (slug, value) in changes) model.Set(entity, slug, value);
         await db.SaveChangesAsync(ct);
         return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
+    }
+
+    /// <summary>record.update-where: a where of plain values and <c>param:</c> names, then the engine's own <see cref="RecordUpdateWhereAction.Changes"/> on every row it fits; gives the count.</summary>
+    private static async Task<ActionOutcome> ChangeWhereAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var model = new Model(db, (string)p["recordType"]!);
+        object? Asked(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) ? on
+            : (string?)node is { } text && text.StartsWith("param:", StringComparison.Ordinal) ? invocation.Values.GetValueOrDefault(text[6..]) : (string?)node;
+        var rows = model.Rows(db).Where(e => model.Row(e) is var r && ((JsonObject)p["where"]!).All(w => Same(r[w.Key], Asked(w.Value)))).ToList();
+        foreach (var entity in rows)
+        {
+            var (changes, problem) = RecordUpdateWhereAction.Changes(model.Kind, (JsonObject)p["set"]!, invocation.Values, model.Row(entity), invocation.UserName);
+            if (changes is null) return ActionOutcome.Refused(problem!);
+            foreach (var (slug, value) in changes) model.Set(entity, slug, value);
+        }
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
     }
 
     private static async Task<ActionOutcome> PostAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)

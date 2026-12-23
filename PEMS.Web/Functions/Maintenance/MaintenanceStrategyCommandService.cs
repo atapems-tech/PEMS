@@ -270,32 +270,6 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         return OpResult.Ok(s.MaintenanceStrategyId);
     }
 
-    public async Task<OpResult> RetireAsync(int maintenanceStrategyId, string? comment, StrategyActor actor)
-    {
-        var s = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (s == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-        if (s.Status == RcmCodes.Status.Retired || !s.IsActive)
-            return OpResult.Fail(new RuleError("Rcm_Err_AlreadyRetired"));
-
-        var from = s.Status;
-        s.Status = RcmCodes.Status.Retired;
-        s.IsActive = false;
-        s.RetiredAt = DateTime.Now;
-
-        // تخصیص‌های این نسخه بسته می‌شوند: Plan های متصل دیگر WO تولید نمی‌کنند
-        var assignments = await _context.MaintenanceStrategyAssignments
-            .Where(a => a.MaintenanceStrategyId == s.MaintenanceStrategyId && a.IsActive).ToListAsync();
-        foreach (var a in assignments)
-        {
-            a.Status = RcmCodes.AssignmentStatus.Retired;
-            a.IsActive = false;
-        }
-
-        AddHistory(s, RcmCodes.HistoryAction.Retired, from, s.Status, null, comment, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(s.MaintenanceStrategyId);
-    }
-
     // ==================== Validation ====================
 
     private async Task<List<RuleError>> ValidateAsync(StrategyInputDto input, MaintenanceStrategy? existing, bool skipStartDate = false)

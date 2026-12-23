@@ -53,7 +53,8 @@
           "review-date": "ReviewDate",
           "approved-by": "ApprovedBy",
           "approved-at": "ApprovedAt",
-          "family-id": "FamilyId"
+          "family-id": "FamilyId",
+          "retired-at": "RetiredAt"
         },
         "system": {
           "is-active": "IsActive",
@@ -62,7 +63,7 @@
           "updated-at": null,
           "updated-by": "ModifiedBy"
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -309,11 +310,20 @@
           "fa": "خانواده‌ی نسخه‌ها",
           "en": "Version family"
         }
+      },
+      {
+        "slug": "retired-at",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بایگانی",
+          "en": "Retired at"
+        }
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "edit"
       ],
       "derivedOff": [
         "create",

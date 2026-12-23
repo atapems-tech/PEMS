@@ -328,14 +328,16 @@ public sealed class PmPlanCreateShippedTests
     [Theory]
     [InlineData("strategy", "MaintenanceStrategy", "MaintenanceStrategies", "MaintenanceStrategy.View")]
     [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenancePlan.Create,MaintenanceStrategy.View")]   // the second right: the tags on the page of a strategy
-    public void The_two_tables_are_read_only_models_and_no_catalog_rows(string slug, string entity, string table, string permission)
+    public void The_two_tables_are_models_and_no_catalog_rows(string slug, string entity, string table, string permission)
     {
         Assert.Null(EntityCatalog.Default().Get(entity));
 
         var type = ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
         var adopt = (JsonObject)ShippedDefinitions.Payload("model", "maintenance." + slug)["adopt"]!;
         Assert.Equal((table, entity + "Id"), ((string?)adopt["table"]!["name"], (string?)adopt["table"]!["key"]));
-        Assert.False((bool)adopt["write"]!);
+        // the actions of the strategy page change them; nobody adds or removes a row through the model
+        Assert.True((bool)adopt["write"]!);
+        Assert.Subset(ShippedDefinitions.Payload("model", "maintenance." + slug)["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         Assert.False(type.RowAccessDefaultAll);   // no row for a reader without the right
         Assert.Equal(permission.Split(','), type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
         Assert.DoesNotContain(type.RowAccess!, r => r.Everyone);

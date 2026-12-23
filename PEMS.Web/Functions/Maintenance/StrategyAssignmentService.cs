@@ -222,98 +222,11 @@ public class StrategyAssignmentService : IStrategyAssignmentService
         return result;
     }
 
-    public async Task<OpResult> UnassignAsync(int assignmentId, string? comment, StrategyActor actor)
-    {
-        var a = await _context.MaintenanceStrategyAssignments.Include(x => x.Equipment)
-            .FirstOrDefaultAsync(x => x.MaintenanceStrategyAssignmentId == assignmentId);
-        if (a == null) return OpResult.Fail(new RuleError("Rcm_Err_AssignmentNotFound"));
-        if (!a.IsActive) return OpResult.Fail(new RuleError("Rcm_Err_AssignmentNotActive"));
-
-        a.Status = RcmCodes.AssignmentStatus.Retired;
-        a.IsActive = false;
-        await AddHistoryAsync(a, RcmCodes.HistoryAction.Unassigned, a.Equipment?.TagNumber, comment, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(a.MaintenanceStrategyAssignmentId);
-    }
-
-    // ==================== Override ====================
-
-    public async Task<OpResult> RequestOverrideAsync(int assignmentId, int? intervalDays, string? taskNote, string? justification, StrategyActor actor)
-    {
-        var a = await _context.MaintenanceStrategyAssignments.Include(x => x.Equipment)
-            .FirstOrDefaultAsync(x => x.MaintenanceStrategyAssignmentId == assignmentId && x.IsActive);
-        if (a == null) return OpResult.Fail(new RuleError("Rcm_Err_AssignmentNotFound"));
-
-        var errors = new List<RuleError>();
-        if (!intervalDays.HasValue && string.IsNullOrWhiteSpace(taskNote))
-            errors.Add(new RuleError("Rcm_Err_OverrideEmpty", "overrideIntervalDays"));
-        if (intervalDays is <= 0)
-            errors.Add(new RuleError("Rcm_Err_IntervalMustBePositive", "overrideIntervalDays"));
-        if ((justification ?? "").Trim().Length < StrategyRules.MinJustificationLength)
-            errors.Add(new RuleError("Rcm_Err_JustificationTooShort", "overrideJustification", StrategyRules.MinJustificationLength.ToString()));
-        if (errors.Count > 0) return OpResult.Fail(errors);
-
-        a.OverrideIntervalDays = intervalDays;
-        a.OverrideTaskNote = string.IsNullOrWhiteSpace(taskNote) ? null : taskNote.Trim();
-        a.OverrideJustification = justification!.Trim();
-        a.OverrideStatus = RcmCodes.OverrideStatus.Pending;
-        a.OverrideRequestedByEmployeeId = actor.EmployeeId;
-        a.OverrideApprovedByEmployeeId = null;
-        a.OverrideApprovedAt = null;
-
-        await AddHistoryAsync(a, RcmCodes.HistoryAction.OverrideRequested,
-            $"{a.Equipment?.TagNumber}: interval={intervalDays?.ToString() ?? "-"}", a.OverrideJustification, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(a.MaintenanceStrategyAssignmentId);
-    }
-
-    public async Task<OpResult> DecideOverrideAsync(int assignmentId, bool approve, string? comment, StrategyActor actor)
-    {
-        var a = await _context.MaintenanceStrategyAssignments.Include(x => x.Equipment)
-            .FirstOrDefaultAsync(x => x.MaintenanceStrategyAssignmentId == assignmentId && x.IsActive);
-        if (a == null) return OpResult.Fail(new RuleError("Rcm_Err_AssignmentNotFound"));
-        if (a.OverrideStatus != RcmCodes.OverrideStatus.Pending)
-            return OpResult.Fail(new RuleError("Rcm_Err_NoPendingOverride"));
-
-        var sameActor = actor.EmployeeId.HasValue && actor.EmployeeId == a.OverrideRequestedByEmployeeId;
-        if (sameActor) return OpResult.Fail(new RuleError("Rcm_Err_SeparationOfDuties"));
-
-        if (!approve && string.IsNullOrWhiteSpace(comment))
-            return OpResult.Fail(new RuleError("Rcm_Err_RejectCommentRequired", "comment"));
-
-        a.OverrideStatus = approve ? RcmCodes.OverrideStatus.Approved : RcmCodes.OverrideStatus.Rejected;
-        a.OverrideApprovedByEmployeeId = actor.EmployeeId;
-        a.OverrideApprovedAt = DateTime.Now;
-
-        await AddHistoryAsync(a, approve ? RcmCodes.HistoryAction.OverrideApproved : RcmCodes.HistoryAction.OverrideRejected,
-            a.Equipment?.TagNumber, comment, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(a.MaintenanceStrategyAssignmentId);
-    }
-
     public Task<EquipmentIdentityDto?> GetEquipmentIdentityAsync(int equipmentId)
         => EquipmentIdentityProjection.Project(_context, _context.Equipments.AsNoTracking().Where(e => e.EquipmentId == equipmentId))
             .FirstOrDefaultAsync();
 
     // ==================== Helpers ====================
-
-    private async Task AddHistoryAsync(MaintenanceStrategyAssignment a, string action, string? changes, string? comment, StrategyActor actor)
-    {
-        var version = await _context.MaintenanceStrategies.Where(s => s.MaintenanceStrategyId == a.MaintenanceStrategyId)
-            .Select(s => s.VersionNumber).FirstOrDefaultAsync();
-        _context.MaintenanceStrategyHistories.Add(new MaintenanceStrategyHistory
-        {
-            MaintenanceStrategyId = a.MaintenanceStrategyId,
-            MaintenanceStrategyAssignmentId = a.MaintenanceStrategyAssignmentId,
-            VersionNumber = version,
-            Action = action,
-            ChangesSummary = changes,
-            Comment = comment,
-            ActorEmployeeId = actor.EmployeeId,
-            ActorName = actor.UserName,
-            Timestamp = DateTime.Now
-        });
-    }
 
     private async Task<HashSet<int>?> ResolveClassScopeAsync(int? strategyClassId, BulkAssignFilter filter)
     {

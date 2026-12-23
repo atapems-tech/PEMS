@@ -1695,35 +1695,6 @@
           "redirect": "/p/strategy-details?id={strategyId}"
         }
       },
-      "strategy-override-decide": {
-        "version": 1,
-        "title": {
-          "en": "Decide an override",
-          "fa": "تصمیم درباره‌ی Override"
-        },
-        "description": {
-          "en": "Decide an override",
-          "fa": "تصمیم درباره‌ی Override"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "DecideOverride",
-            "args": {
-              "assignmentId": "field:assignmentId",
-              "approve": "field:approve",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "The override decision was recorded.",
-            "fa": "تصمیم درباره‌ی Override ثبت شد."
-          },
-          "redirect": "/p/strategy-details?id={strategyId}"
-        }
-      },
       "strategy-review": {
         "version": 1,
         "title": {

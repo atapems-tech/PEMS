@@ -119,8 +119,8 @@ public class RcmPlanAndSchedulingTests
     public async Task ApprovedOverrideInterval_IsUsedWhenAdvancingTheSchedule()
     {
         var s = await SeedAsync(nameof(ApprovedOverrideInterval_IsUsedWhenAdvancingTheSchedule));
-        await s.Env.Assignments.RequestOverrideAsync(s.AssignmentId, 10, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
-        await s.Env.Assignments.DecideOverrideAsync(s.AssignmentId, true, null, RcmTestFactory.Actor(6));
+        Assert.Null(await s.Env.RequestOverrideAsync(s.AssignmentId, 10, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        Assert.Null(await s.Env.DecideOverrideAsync(s.AssignmentId, true, null, RcmTestFactory.Actor(6)));
         var plan = await OverduePlanAsync(s, interval: 30);
         plan.NextDueDate = DateTime.Now.AddDays(-1);
         await s.Env.Ctx.SaveChangesAsync();
