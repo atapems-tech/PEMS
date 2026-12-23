@@ -99,6 +99,14 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
     public string Key => "workflow.start";
     public const string ObjectType = "objectType", Project = "project";
 
+    /// <summary>SCRUM-1350 (ERP round 1): the value <c>participants</c>, role names separated by commas: the participants of the first stage when the workflow leaves them to the start
+    /// (a role a rule row named for this record); none = the stage's own setting.</summary>
+    public const string Participants = "participants";
+
+    /// <summary>The role names of a <see cref="Participants"/> value, each once (case ignored), or null when it names none. Pure.</summary>
+    public static IReadOnlyList<string>? ParticipantsOf(string? value)
+        => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList() is { Count: > 0 } roles ? roles : null;
+
     /// <summary>A name the runtime may keep a record under: letters, digits, . and -, a letter first, at most 100.</summary>
     public static bool IsObjectType(string? name) => name is { Length: > 0 and <= 100 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-');
 
@@ -138,7 +146,7 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         try
         {
-            var instanceId = await runtime.StartInstanceAsync(module, objectType, recordId, context, projectId, employeeId);
+            var instanceId = await runtime.StartInstanceAsync(module, objectType, recordId, context, projectId, employeeId, ParticipantsOf(invocation.Values.GetValueOrDefault(Participants)));
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = instanceId.ToString(CultureInfo.InvariantCulture) });
         }
         catch (InvalidOperationException ex) { return ActionOutcome.Refused(TranslatableText.Literal(ex.Message)); }

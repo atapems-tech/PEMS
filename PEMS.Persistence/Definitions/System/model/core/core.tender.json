@@ -250,6 +250,12 @@
           },
           {
             "permission": "Tender.Approve"
+          },
+          {
+            "permission": "PurchaseOrder.Create"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
           }
         ]
       },

@@ -230,7 +230,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         if (parameters is null) return errors;
         if (parameters["source"] is not JsonObject source) { errors.Add(new("/source", "required", "Def_Err_Required", "source is { recordType, where, match, order }: the template rows.")); return errors; }
         if (!RecordSql.IsTypeKey(EntityJson.Str(source["recordType"]))) errors.Add(new("/source/recordType", "required", "Def_Err_Required", "source.recordType is the key of the template record type or the address of a template model (module.model)."));   // SCRUM-1260
-        if (source["where"] is { } w && w is not JsonObject) errors.Add(new("/source/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        if (source["where"] is { } w && (w is not JsonObject || !RecordFilter.IsWhere(w))) errors.Add(new("/source/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        RecordCreateFromValues.Check(parameters, errors);   // SCRUM-1350: values, empty, source.lookups
         if (source["match"] is { } m)
         {
             if (m is not JsonObject match) errors.Add(new("/source/match", "wrong-type", "Def_Err_Type", "match is an object: source field to the name of a value of the step."));
@@ -242,7 +243,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
             }
         }
         if (source["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
-        foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order")))
+        foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order" or RecordCreateFromValues.Lookups)))
             errors.Add(new($"/source/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of source."));
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
@@ -301,19 +302,24 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var filter = new RecordFilter(sourceType, parameters);
         RecordRowAccess.Apply(filter, sourceType, invocation.Roles, invocation.UserName);   // SCRUM-1005
         filter.Add(RecordSql.Sys(sourceType, "isActive") + " = 1");
-        filter.Fixed(source["where"] as JsonObject, invocation.UserName);
+        // SCRUM-1350: the where is prepared, so it may hold a value of the step (param:name), exists / notExists and paths
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, sourceType, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), ct), invocation.UserName);
         foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
         {
             var value = RecordValues.Convert(RecordFields.Of(sourceType, name)!, invocation.Values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value that selects the template rows is not valid.", "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست."));
             filter.Add(value is null ? RecordSql.Column(sourceType, name) + " IS NULL" : RecordSql.Column(sourceType, name) + " = " + filter.Param(value));
         }
-        var names = map.Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
+        // SCRUM-1350: a step that works its rows out reads every field of the source (its expressions name them), else only the mapped ones
+        var names = RecordCreateFromValues.Has(p) ? sourceType.Fields.Select(f => f.Name).Prepend("id").ToList() : map.Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
         var limit = Limit(p);
         var order = EntityJson.Str(source["order"]) is { } o ? RecordSql.Column(sourceType, o) + ", " + RecordSql.Sys(sourceType, "id") : RecordSql.Sys(sourceType, "id");
-        var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(sourceType, n)))} FROM {RecordSql.Quoted(sourceType.Key)}{filter.Sql} ORDER BY {order};";
+        var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => n == "id" ? RecordSql.Sys(sourceType, "id") : RecordSql.Column(sourceType, n)))} FROM {RecordSql.Quoted(sourceType.Key)}{filter.Sql} ORDER BY {order};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         if (rows.Count > limit) return ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد."));
+        if (rows.Count == 0 && RecordCreateFromValues.EmptyText(p) is { } empty) return ActionOutcome.Refused(empty);
+        if (source[RecordCreateFromValues.Lookups] is JsonArray sourceLookups)
+            await RecordLookups.ApplyAsync(services, db, sourceType, rows, sourceLookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
 
         return await RecordTransaction.RunAsync(db, async () =>
         {
@@ -324,6 +330,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 var row = new Dictionary<string, object?>(StringComparer.Ordinal);
                 if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
                     return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
+                if (RecordCreateFromValues.Work(type, p, source1, invocation.Values, invocation.UserName, row, DateTime.Now) is { } unworked)
+                    return ActionOutcome.Refused(Msg($"The value of '{unworked}' could not be worked out for the record.", $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
                 if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
                 // SCRUM-1302 (E1-A5): the steps of record.create for each row (no gate: createFrom has no deny); the rollups once for all the rows below
                 if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused) return refused;

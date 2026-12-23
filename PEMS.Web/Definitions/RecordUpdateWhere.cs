@@ -21,8 +21,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "row"];
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "set", "first" };
+    public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;   // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "set", "first", RecordRowFind.Find, RecordRowFind.Refuse };
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
@@ -47,6 +47,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         }
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => x.Key is not ("order" or "desc")) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
+        RecordRowFind.Check(parameters, errors);
         return errors;
     }
 
@@ -63,12 +64,14 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     /// The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text. The reason when a field is unknown, an
     /// expression cannot be worked out or a value does not fit its field. Pure.
     /// </summary>
-    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName)
+    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
+        IReadOnlyDictionary<string, object?>? found = null)
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
             ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
+            [RecordRowFind.Found] = found ?? new Dictionary<string, object?>(StringComparer.Ordinal),
         }, DateTime.Now);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         var active = RecordSql.SystemName(type, "isActive");
@@ -120,7 +123,12 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         foreach (var matched in ids)
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
-            var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName);
+            // SCRUM-1350: the row a find gives for this row, then the refusals over it, before the change
+            var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+            var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
+            if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
+            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now) is { } refusal) return ActionOutcome.Refused(refusal);
+            var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName, found);
             if (changes is null) return ActionOutcome.Refused(problem!);
             if (await RecordWrites.UpdateAsync(services, db, type, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
             changed++;

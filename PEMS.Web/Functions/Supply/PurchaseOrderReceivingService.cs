@@ -40,6 +40,12 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
 
     // ================================================================== PO lines with their buckets
 
+    /// <summary>The receiving table of the order's details page (it was an operation of the purchase order page class of this place, which is gone: SCRUM-1350; it goes with the receiving unit).</summary>
+    [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Receiving", "PurchaseOrder.View")]
+    public async Task<List<PurchaseOrderReceivingRow>> ReceivingAsync(int id)
+        => (await GetPoLinesAsync(id)).Select(l => new PurchaseOrderReceivingRow(l.PurchaseOrderLineId, l.LineNo, l.Description, l.MaterialCode ?? "", l.WarehouseCode ?? "", l.Ordered, l.Received, l.InQc, l.Accepted, l.OnHold,
+            l.Outstanding, l.OverReceived, l.InspectionRequired, l.InspectionReleasedAt, l.InspectionTestPlanNumber ?? "")).ToList();
+
     public async Task<IReadOnlyList<PoLineReceivingView>> GetPoLinesAsync(int poId)
     {
         var lines = await _context.PurchaseOrderLines.AsNoTracking().Where(l => l.PoId == poId).OrderBy(l => l.LineNo)

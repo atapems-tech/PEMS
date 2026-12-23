@@ -142,6 +142,9 @@
           },
           {
             "permission": "MaterialRequisition.View"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
           }
         ]
       }

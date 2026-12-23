@@ -40,7 +40,7 @@ public class PurchaseOrder : BaseEntity
 
     // Draft, Issued, Closed, Cancelled
     // پیش‌فرض Issued برای سازگاری با داده‌ی قدیمی و مسیرهای Import حفظ شده؛ PO های دستی جدید
-    // توسط PurchaseOrderService.CreateAsync با Draft ساخته می‌شوند و فقط با IssueAsync (مجوز
+    // توسط the action po-create of the model core.purchase-order با Draft ساخته می‌شوند و فقط با IssueAsync (مجوز
     // Approve + SoD) به Issued می‌روند.
     public string Status { get; set; } = PurchaseOrderStatuses.Issued;
 

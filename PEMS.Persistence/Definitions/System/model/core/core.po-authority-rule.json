@@ -209,6 +209,15 @@
             "roles": [
               "SystemAdmin"
             ]
+          },
+          {
+            "permission": "PurchaseOrder.View"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
+          },
+          {
+            "permission": "PurchaseOrder.Approve"
           }
         ]
       }

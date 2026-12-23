@@ -98,11 +98,12 @@
       },
       {
         "slug": "demand",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "en": "Procurement demand",
           "fa": "تقاضای خرید"
-        }
+        },
+        "target": "supply.demand"
       },
       {
         "slug": "quantity",
@@ -159,6 +160,12 @@
           },
           {
             "permission": "PreProcurement.Edit"
+          },
+          {
+            "permission": "PurchaseOrder.Create"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
           }
         ]
       },

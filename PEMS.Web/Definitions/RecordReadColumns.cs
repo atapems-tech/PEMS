@@ -27,7 +27,7 @@ public static class RecordReadColumns
     public const int MaxColumns = 20, MaxLimit = 5000;
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list" };
     public static readonly string[] Roots = ["row", "user"];
-    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where", "everyRow", "on" };
+    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where", "everyRow", "on", "expr" };
 
     /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
     public static void Check(JsonObject? parameters, IEnumerable<string> taken, List<DefinitionFieldError> errors)
@@ -61,6 +61,9 @@ public static class RecordReadColumns
             var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);
             if (measure is null || !Measures.Contains(measure)) errors.Add(new(at + "/measure", "wrong-type", "Def_Err_Type", $"measure is one of: {string.Join(", ", Measures)} (count when left out)."));
             else if (measure == "count" && c["field"] is not null) errors.Add(new(at + "/field", "wrong-type", "Def_Err_Type", "A count has no field."));
+            // SCRUM-1350 (ERP round 1): a sum may total an expression over the child row instead of one field ("expr": "row.quantity * row['unit-price']", the words of record.measure)
+            else if (measure == "sum" && c["expr"] is not null) { if (c["field"] is not null || RecordMeasureAction.SumNames(EntityJson.Str(c["expr"])) is null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "expr is a number expression over row that the database can work out, on a sum without field.")); }
+            else if (c["expr"] is not null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "Only a sum has expr."));
             else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
@@ -131,6 +134,7 @@ public static class RecordReadColumns
             var measure = EntityJson.Str(c["measure"]) ?? "count";
             if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure == "sum" && totalled.Type is not ("number" or "decimal")))
                 yield return $"{at}: '{field}' is not a {(measure == "sum" ? "number or decimal " : "")}field of {child.Key}.";
+            if (c["expr"] is { } expr && RecordMeasureAction.SumSql(child, EntityJson.Str(expr)) is null) yield return $"{at}: the expression of expr names a field {child.Key} does not have.";
             if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
         }
@@ -148,7 +152,7 @@ public static class RecordReadColumns
         filter.Fixed(count["where"] as JsonObject, userName);
         var parent = RecordSql.Column(child, EntityJson.Str(count["parent"])!);
         filter.Add($"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
-        var column = EntityJson.Str(count["field"]) is { } field ? RecordSql.Column(child, field) : null;
+        var column = EntityJson.Str(count["field"]) is { } field ? RecordSql.Column(child, field) : RecordMeasureAction.SumSql(child, EntityJson.Str(count["expr"]));   // SCRUM-1350: or the sum's expression
         var measure = EntityJson.Str(count["measure"]) ?? "count";
         if (measure == "latest")   // the field of the newest child row by order, then by id (as the stored rollup)
         {

@@ -45,7 +45,8 @@
               "closed": "Closed",
               "cancelled": "Cancelled"
             }
-          }
+          },
+          "package": "ProcurementPackageId"
         },
         "system": {
           "is-active": "IsActive",
@@ -172,6 +173,14 @@
           "en": "Status",
           "fa": "وضعیت"
         }
+      },
+      {
+        "slug": "package",
+        "type": "number",
+        "title": {
+          "en": "Procurement package",
+          "fa": "بسته‌ی تدارکاتی"
+        }
       }
     ],
     "rules": {
@@ -210,6 +219,15 @@
           },
           {
             "permission": "PreProcurement.Edit"
+          },
+          {
+            "permission": "PurchaseOrder.Create"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
+          },
+          {
+            "permission": "PurchaseOrder.View"
           }
         ]
       },

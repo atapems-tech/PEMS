@@ -237,6 +237,12 @@
           },
           {
             "permission": "PreProcurement.View"
+          },
+          {
+            "permission": "PurchaseOrder.Create"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
           }
         ]
       },

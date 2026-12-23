@@ -78,7 +78,7 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // PurchaseOrderApprovalService (SCRUM-470): the approver role of the PO authority rule is passed at start; Approve or Reject.
+        // The actions of the model core.purchase-order (SCRUM-470, SCRUM-1350): the approver role of the PO authority rule is passed at start; Approve or Reject.
         new WorkflowModuleContract(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S(PurchaseOrderApprovalFlow.StageName, Parallel) },
