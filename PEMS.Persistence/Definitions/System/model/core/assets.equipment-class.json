@@ -112,7 +112,18 @@
         "export",
         "toggle",
         "transition"
-      ]
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      }
     }
   }
 }
