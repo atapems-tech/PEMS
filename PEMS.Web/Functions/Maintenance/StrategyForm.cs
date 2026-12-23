@@ -22,7 +22,7 @@ public sealed record StrategyCandidateRow(int Id, string Tag, string Name, strin
 /// Was: SCRUM-829: the strategy forms and the bulk assignment as operations (see <see cref="IStrategyFormOperations"/>).
 /// Contract: SCRUM-829: the forms of the maintenance strategy (create, edit) and the bulk assignment (candidates, assign) as operations over the same services; the rules and the messages are the services'.
 /// </summary>
-public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStrategyService strategies, IMaintenanceStrategyCommandService commands, IStrategyAssignmentService assignments,
+public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStrategyCommandService commands, IStrategyAssignmentService assignments,
     IPermissionService permissions, ICurrentUserService currentUser, IStringLocalizer<SharedResource> l)
 {
 
@@ -34,9 +34,9 @@ public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStr
     [PemsOperation("StrategyForm", "One", "MaintenanceStrategy.Edit")]
     public async Task<List<StrategyFormRow>> OneAsync(int id)
     {
-        var d = await strategies.GetDetailAsync(id);
+        var d = await context.MaintenanceStrategies.AsNoTracking().FirstOrDefaultAsync(x => x.MaintenanceStrategyId == id);
         if (d == null) return [];
-        var i = d.Input;
+        var i = MaintenanceStrategyCommandService.ToInput(d);
         return [new StrategyFormRow(id, i.RowVersion is { Length: > 0 } ? Convert.ToBase64String(i.RowVersion) : "", d.Status, d.VersionNumber, d.Status is RcmCodes.Status.Approved or RcmCodes.Status.Active, i.EquipmentClassId?.ToString(CultureInfo.InvariantCulture), i.Title, i.FailureModeId?.ToString(CultureInfo.InvariantCulture), i.FailureCauseId?.ToString(CultureInfo.InvariantCulture), i.FunctionalFailure, i.FailureEffect, i.ConsequenceCategory, i.IsHiddenFailure.ToString().ToLowerInvariant(), i.StrategyType, i.Source, i.TaskType, i.OwnerDisciplineId?.ToString(CultureInfo.InvariantCulture), i.Frequency, i.DefaultIntervalDays?.ToString(CultureInfo.InvariantCulture), i.RecommendedTriggerType, i.RequiredSkills, i.EstimatedDurationHours?.ToString(CultureInfo.InvariantCulture), i.ReviewDate?.ToString("yyyy-MM-dd"), i.CbmParameter, i.ThresholdUnit, i.AlarmThreshold?.ToString(CultureInfo.InvariantCulture), i.TripThreshold?.ToString(CultureInfo.InvariantCulture), i.PfIntervalDays?.ToString(CultureInfo.InvariantCulture), i.InspectionIntervalDays?.ToString(CultureInfo.InvariantCulture), i.StartDate?.ToString("yyyy-MM-dd"), i.Justification, i.Description)];
     }
 

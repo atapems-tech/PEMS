@@ -82,61 +82,6 @@ public class StrategyAssignmentRowDto
     public int PlanCount { get; set; }
 }
 
-public class StrategyHistoryRowDto
-{
-    public int VersionNumber { get; set; }
-    public string Action { get; set; } = "";
-    public string? FromStatus { get; set; }
-    public string? ToStatus { get; set; }
-    public string? ChangesSummary { get; set; }
-    public string? Comment { get; set; }
-    public string? ActorName { get; set; }
-    public DateTime Timestamp { get; set; }
-}
-
-public class StrategyPlanUsageDto
-{
-    public int MaintenancePlanId { get; set; }
-    public string PlanNumber { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Tag { get; set; } = "";
-    public int StrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public bool OutOfSync { get; set; }
-}
-
-public class StrategyVersionRowDto
-{
-    public int MaintenanceStrategyId { get; set; }
-    public int VersionNumber { get; set; }
-    public string Status { get; set; } = "";
-    public DateTime? ApprovedAt { get; set; }
-}
-
-public class StrategyDetailDto
-{
-    public int MaintenanceStrategyId { get; set; }
-    public int VersionNumber { get; set; }
-    public string Status { get; set; } = "";
-    public Guid FamilyId { get; set; }
-    public StrategyInputDto Input { get; set; } = new();
-    public string? EquipmentClassName { get; set; }
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public string? OwnerDisciplineName { get; set; }
-    public int? LegacyEquipmentId { get; set; }
-    public string? LegacyEquipmentTag { get; set; }
-    public string? ApprovedBy { get; set; }
-    public DateTime? ApprovedAt { get; set; }
-    public int? AuthorEmployeeId { get; set; }
-    public bool IsActive { get; set; }
-
-    public List<StrategyAssignmentRowDto> Assignments { get; set; } = new();
-    public List<StrategyHistoryRowDto> History { get; set; } = new();
-    public List<StrategyPlanUsageDto> Plans { get; set; } = new();
-    public List<StrategyVersionRowDto> Versions { get; set; } = new();
-}
-
 // ==================== تخصیص (Assignment) ====================
 
 public class BulkAssignFilter

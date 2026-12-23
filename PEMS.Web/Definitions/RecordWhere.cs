@@ -20,6 +20,8 @@ namespace PEMS.Web.Definitions;
 //                                       a membership sub-select; without a user column a plain existence
 //                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
+//                                       SCRUM-1350: "order.exists": { ... } asks an existence of that row (match names the fields of the lookup's target), e.g. the lines of every order that
+//                                       shares the group of one order: { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
@@ -134,7 +136,9 @@ public static class RecordWhere
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
                 continue;
             }
-            if (name is Exists or NotExists)
+            // SCRUM-1350: "<lookup>.exists" / "<lookup>.notExists": the membership sub-select asked of the row the lookup points to (Special reads it as any path)
+            var path = name.Split('.');
+            if (name is Exists or NotExists || path.Length == 2 && RecordSql.IsName(path[0]) && path[1] is Exists or NotExists)
             {
                 if (value is not JsonObject e) return false;
                 // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
@@ -151,7 +155,6 @@ public static class RecordWhere
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !(p.Value is null || Plain(p.Value))))) return false;
                 continue;
             }
-            var path = name.Split('.');
             if (path.Length > 2 || path.Any(part => !RecordSql.IsName(part))) return false;
             if (value is null || Plain(value)) continue;
             if (value is JsonObject byEntry && byEntry.ContainsKey(ByParam)) { if (inOr || !ByParamShape(byEntry)) return false; continue; }   // SCRUM-1250 (wave 2c)

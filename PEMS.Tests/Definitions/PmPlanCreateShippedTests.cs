@@ -327,7 +327,7 @@ public sealed class PmPlanCreateShippedTests
     /// <summary>The owner's rule: a table a model uses is named by <c>storage.adopt.table</c> of a model, never by a row of the entity catalog. The rights are those the two rows had.</summary>
     [Theory]
     [InlineData("strategy", "MaintenanceStrategy", "MaintenanceStrategies", "MaintenanceStrategy.View")]
-    [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenancePlan.Create")]
+    [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenancePlan.Create,MaintenanceStrategy.View")]   // the second right: the tags on the page of a strategy
     public void The_two_tables_are_read_only_models_and_no_catalog_rows(string slug, string entity, string table, string permission)
     {
         Assert.Null(EntityCatalog.Default().Get(entity));
@@ -337,7 +337,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal((table, entity + "Id"), ((string?)adopt["table"]!["name"], (string?)adopt["table"]!["key"]));
         Assert.False((bool)adopt["write"]!);
         Assert.False(type.RowAccessDefaultAll);   // no row for a reader without the right
-        Assert.Equal(new[] { permission }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
+        Assert.Equal(permission.Split(','), type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
         Assert.DoesNotContain(type.RowAccess!, r => r.Everyone);
     }
 }

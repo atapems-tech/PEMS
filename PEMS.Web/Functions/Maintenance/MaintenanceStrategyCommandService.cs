@@ -398,7 +398,41 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         if (!i.DefaultIntervalDays.HasValue) i.DefaultIntervalDays = RcmCodes.Frequency.ToDays(i.Frequency);
     }
 
-    private static StrategyInputDto Snapshot(MaintenanceStrategy s) => MaintenanceStrategyService.ToInput(s);
+    private static StrategyInputDto Snapshot(MaintenanceStrategy s) => ToInput(s);
+
+    /// <summary>The input values of a stored strategy: what the edit form shows and what an edit is compared with.</summary>
+    public static StrategyInputDto ToInput(Domain.Entities.MaintenanceStrategy s) => new()
+    {
+        StrategyType = s.StrategyType,
+        ConsequenceCategory = s.ConsequenceCategory,
+        IsHiddenFailure = s.IsHiddenFailure,
+        EquipmentClassId = s.EquipmentClassId,
+        FailureModeId = s.FailureModeId,
+        FailureCauseId = s.FailureCauseId,
+        Title = s.Title,
+        FunctionalFailure = s.FunctionalFailure,
+        FailureEffect = s.FailureEffect,
+        Justification = s.Justification,
+        RecommendedTriggerType = s.RecommendedTriggerType,
+        Frequency = s.Frequency,
+        DefaultIntervalDays = s.DefaultIntervalDays,
+        Description = s.Description,
+        StartDate = s.StartDate,
+        TaskType = s.TaskType,
+        OwnerDisciplineId = s.OwnerDisciplineId,
+        RequiredSkills = s.RequiredSkills,
+        EstimatedDurationHours = s.EstimatedDurationHours,
+        CbmParameter = s.CbmParameter,
+        ThresholdUnit = s.ThresholdUnit,
+        AlarmThreshold = s.AlarmThreshold,
+        TripThreshold = s.TripThreshold,
+        PfIntervalDays = s.PfIntervalDays,
+        InspectionIntervalDays = s.InspectionIntervalDays,
+        Source = s.Source,
+        ReviewDate = s.ReviewDate,
+        ConditionMonitoringPointId = s.ConditionMonitoringPointId,
+        RowVersion = s.RowVersion
+    };
 
     private static void Apply(MaintenanceStrategy s, StrategyInputDto i, FailureMode mode)
     {
@@ -435,7 +469,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
 
     private static string? BuildDiff(MaintenanceStrategy current, StrategyInputDto input, FailureMode mode)
     {
-        var before = MaintenanceStrategyService.ToInput(current);
+        var before = ToInput(current);
         // FailureModeCode همیشه از ردیف کاتالوگ می‌آید؛ در ورودی نیست و دیف جداگانه ندارد
         var lines = new List<string>();
         foreach (var p in typeof(StrategyInputDto).GetProperties())

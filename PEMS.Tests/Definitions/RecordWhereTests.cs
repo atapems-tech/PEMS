@@ -130,6 +130,18 @@ public sealed class RecordWhereTests
         Assert.Equal(" WHERE [sprint] IS NULL", (await Bound("""{ "sprint": null }""", new())).Sql);
     }
 
+    /// <summary>SCRUM-1350: "lookup.exists": the items of every space that has the department of one space (the versions of one family, the lines of one group).</summary>
+    [Fact]
+    public void An_existence_may_be_asked_of_the_row_a_lookup_points_to()
+    {
+        var targets = new Dictionary<string, RecordType> { ["work-space"] = ModelRecords.Parse("wq", "space", Space) };
+        const string Same = """{ "model": "wq.space", "match": { "owner-department": "owner-department" }, "where": { "id": 7 } }""";
+        const string Asked = "EXISTS (SELECT 1 FROM [wq].[space] w_m WHERE w_m.[owner-department] = [wq].[space].[owner-department] AND w_m.[id] = @p0)";
+        Assert.Equal($" WHERE [work-space] IN (SELECT [id] FROM [wq].[space] WHERE {Asked})", Read($$"""{ "work-space.exists": {{Same}} }""", setup: f => f.Targets = targets).Sql);
+        Assert.Equal($" WHERE [work-space] IN (SELECT [id] FROM [wq].[space] WHERE NOT {Asked})", Read($$"""{ "work-space.notExists": {{Same}} }""", setup: f => f.Targets = targets).Sql);
+        Assert.Throws<PEMS.Application.Grids.GridQueryException>(() => Read($$"""{ "sprint.exists": {{Same}} }""", setup: f => f.Targets = targets));   // no lookup to a model
+    }
+
     public static TheoryData<string, bool> Shapes => new()
     {
         { """{ "title": "x", "sprint": null, "due-date": { "lt": "$today" }, "assigned-to": "$userEmployee", "work-space": "param:id" }""", true },
@@ -142,6 +154,9 @@ public sealed class RecordWhereTests
         { """{ "exists": { "model": "wq.member" } }""", false },                                                  // no match
         { """{ "exists": { "model": "wq.member", "match": { "a": "b" }, "user": "u", "employee": "e" } }""", false },
         { """{ "work-space.owner-department": 5 }""", true },
+        { """{ "work-space.exists": { "model": "wq.space", "match": { "owner-department": "owner-department" }, "where": { "id": "param:id" } } }""", true },   // asked of the row the lookup points to
+        { """{ "work-space.notExists": { "model": "wq.space" } }""", false },
+        { """{ "work-space.space.exists": { "model": "wq.space", "match": { "key": "key" } } }""", false },
         { """{ "work-space.owner.department": 5 }""", false },                                                   // one level only
         { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": "param:id" } } }""", true },
         { """{ "id": { "linkedTo": { "model": "wq.item", "field": "related", "id": { "match": { "code": "param:code" } } } } }""", true },

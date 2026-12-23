@@ -1,0 +1,161 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچه‌ی استراتژی نگهداری",
+    "en": "Maintenance strategy history"
+  },
+  "description": {
+    "fa": "تاریخچه‌ی استراتژی نگهداری روی جدول MaintenanceStrategyHistories: هر گام یک نسخه و تخصیص‌های آن، با انجام‌دهنده و فیلدهای تغییرکرده.",
+    "en": "The history of a maintenance strategy on the MaintenanceStrategyHistories table: every step of a version and of its assignments, with the actor and the changed fields."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy-history",
+      "titleField": "action"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceStrategyHistories",
+          "key": "MaintenanceStrategyHistoryId"
+        },
+        "columns": {
+          "strategy": "MaintenanceStrategyId",
+          "assignment": "MaintenanceStrategyAssignmentId",
+          "version-number": "VersionNumber",
+          "action": "Action",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "changes-summary": "ChangesSummary",
+          "comment": "Comment",
+          "actor-name": "ActorName",
+          "timestamp": "Timestamp"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance strategy"
+        },
+        "target": "maintenance.strategy",
+        "required": true
+      },
+      {
+        "slug": "assignment",
+        "type": "lookup",
+        "title": {
+          "fa": "تخصیص",
+          "en": "Assignment"
+        },
+        "target": "maintenance.strategy-assignment"
+      },
+      {
+        "slug": "version-number",
+        "type": "number",
+        "title": {
+          "fa": "نسخه",
+          "en": "Version"
+        }
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "required": true
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از وضعیت",
+          "en": "From status"
+        }
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به وضعیت",
+          "en": "To status"
+        }
+      },
+      {
+        "slug": "changes-summary",
+        "type": "text",
+        "title": {
+          "fa": "خلاصه",
+          "en": "Summary"
+        }
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        }
+      },
+      {
+        "slug": "actor-name",
+        "type": "text",
+        "title": {
+          "fa": "چه کسی",
+          "en": "Who"
+        }
+      },
+      {
+        "slug": "timestamp",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان",
+          "en": "When"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -8,8 +8,8 @@
     "en": "Maintenance strategy assignment"
   },
   "description": {
-    "fa": "تخصیص یک استراتژی نگهداری به یک تگ روی جدول MaintenanceStrategyAssignments؛ فقط خواندنی، برای ساخت برنامه‌ی نگهداری.",
-    "en": "The assignment of a maintenance strategy to a tag on the MaintenanceStrategyAssignments table; read only, for creating a maintenance plan."
+    "fa": "تخصیص یک استراتژی نگهداری به یک تگ روی جدول MaintenanceStrategyAssignments: تگ‌های یک استراتژی با استثناهایشان، و مبنای ساخت برنامه‌ی نگهداری؛ نوشتن با فرمان‌های تخصیص است.",
+    "en": "The assignment of a maintenance strategy to a tag on the MaintenanceStrategyAssignments table: the tags of a strategy with their overrides, and the source of a maintenance plan; written by the assignment commands."
   },
   "payload": {
     "model": {
@@ -29,7 +29,9 @@
           "equipment": "EquipmentId",
           "status": "Status",
           "override-status": "OverrideStatus",
-          "override-interval-days": "OverrideIntervalDays"
+          "override-interval-days": "OverrideIntervalDays",
+          "override-justification": "OverrideJustification",
+          "assigned-date": "AssignedDate"
         },
         "system": {
           "is-active": "IsActive",
@@ -90,6 +92,22 @@
           "fa": "بازه‌ی جایگزین (روز)",
           "en": "Override interval (days)"
         }
+      },
+      {
+        "slug": "override-justification",
+        "type": "text",
+        "title": {
+          "fa": "توجیه استثنا",
+          "en": "Override justification"
+        }
+      },
+      {
+        "slug": "assigned-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تخصیص",
+          "en": "Assigned date"
+        }
       }
     ],
     "access": {
@@ -114,8 +132,49 @@
           },
           {
             "permission": "MaintenancePlan.Create"
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
           }
         ]
+      },
+      "gates": {
+        "requestOverride": {
+          "permission": "MaintenanceStrategy.Edit",
+          "where": {
+            "override-status": "None",
+            "strategy.status": {
+              "in": [
+                "Approved",
+                "Active"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "decideOverride": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "override-status": "Pending"
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "unassign": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        }
       }
     }
   }

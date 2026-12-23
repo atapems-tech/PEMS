@@ -23,7 +23,8 @@
         "maintenance.failure-consequence",
         "maintenance.strategy-type",
         "maintenance.strategy",
-        "maintenance.strategy-assignment"
+        "maintenance.strategy-assignment",
+        "maintenance.strategy-history"
       ]
     },
     "seed": {

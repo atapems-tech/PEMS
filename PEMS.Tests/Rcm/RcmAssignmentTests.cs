@@ -228,7 +228,7 @@ public class RcmAssignmentTests
         Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6))).Success);
         var after = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
         Assert.Equal(("Approved", 14), (after.OverrideStatus, after.OverrideIntervalDays));
-        Assert.Contains(await env.Queries.GetHistoryAsync(id), h => h.Action == "OverrideApproved");
+        Assert.Contains(await env.HistoryAsync(id), h => h.Action == "OverrideApproved");
     }
 
     [Fact]
@@ -266,9 +266,9 @@ public class RcmAssignmentTests
     }
 
     [Fact]
-    public async Task TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders_AndStrategyShowsItsTags()
+    public async Task TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders()
     {
-        var env = await Env(nameof(TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders_AndStrategyShowsItsTags));
+        var env = await Env(nameof(TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "BI-1", classId);
@@ -282,15 +282,12 @@ public class RcmAssignmentTests
         await env.Ctx.SaveChangesAsync();
 
         var tagView = await env.Assignments.GetTagViewAsync(tag.EquipmentId);
-        var strategyView = await env.Queries.GetDetailAsync(id);
 
         Assert.NotNull(tagView);
         Assert.Equal(("BI-1", "B", "Test PUMP_T"), (tagView!.Equipment.Tag, tagView.Equipment.CriticalityClass, tagView.Equipment.EquipmentClassName));
         Assert.Single(tagView.Assignments);
         Assert.Single(tagView.Plans);
         Assert.Equal("WO-1", Assert.Single(tagView.OpenWorkOrders).WorkOrderNumber);
-        Assert.Equal("BI-1", Assert.Single(strategyView!.Assignments).Equipment.Tag);
-        Assert.Equal(1, strategyView.Assignments[0].PlanCount);
     }
 
     [Fact]

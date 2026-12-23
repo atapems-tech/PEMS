@@ -28,7 +28,13 @@ public sealed class RcmEnv
 
     public MaintenanceStrategyCommandService Commands => new(Ctx, Runtime);
     public StrategyAssignmentService Assignments => new(Ctx);
-    public MaintenanceStrategyService Queries => new(Ctx);
+    /// <summary>The history rows of the family of a strategy, newest first (what the source strategy-history shows).</summary>
+    public async Task<List<MaintenanceStrategyHistory>> HistoryAsync(int strategyId)
+    {
+        var family = await Ctx.MaintenanceStrategies.AsNoTracking().Where(s => s.MaintenanceStrategyId == strategyId).Select(s => s.FamilyId).SingleAsync();
+        return await Ctx.MaintenanceStrategyHistories.AsNoTracking().Where(h => h.MaintenanceStrategy!.FamilyId == family)
+            .OrderByDescending(h => h.Timestamp).ThenByDescending(h => h.MaintenanceStrategyHistoryId).ToListAsync();
+    }
     /// <summary>A calendar maintenance plan of an assignment, as the create action of the model work.pm-plan writes it (the tag and the strategy come from the assignment).</summary>
     public async Task<MaintenancePlan> AddPlanAsync(int assignmentId, string title, int intervalDays, DateTime nextDue, int jobPlanId)
     {

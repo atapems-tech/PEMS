@@ -1025,3 +1025,5 @@ A page of one module may need a few values of a model its user may not open. The
   of duties is one rule: `"'plan' in user.steps"`. Both are read only when an expression names them; `user.steps` only in the rules of a step.
 - **Statuses that share one stored value**: in `storage.adopt.columns.<status>.values`, several statuses of a flow may map to one value of the table (three phases stored as `Assigned`). The open task of
   the record says which one it is in; without a task it is the first listed. The readers of the table keep their values and no column is added. Only for a field of type `status`.
+- **`"<lookup>.exists"` / `"<lookup>.notExists"` in a record `where`** (`RecordWhere.cs`): the existence is asked of the row the lookup points to; `match` names the fields of the lookup's target. The
+  children of every record that shares a value with one record: `"order.exists": { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }`.
