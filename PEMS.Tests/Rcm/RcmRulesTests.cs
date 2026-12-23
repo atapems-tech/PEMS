@@ -208,14 +208,6 @@ public class RcmRulesTests
     public void HiddenFailureFlag_RaisesPriorityToAtLeastHigh()
         => Assert.Equal("High", StrategyRules.DerivePriority("Operational", "B", isHiddenFailure: true));
 
-    [Theory]
-    [InlineData(90, "A", 45)]
-    [InlineData(90, "B", 90)]
-    [InlineData(90, "C", 135)]
-    [InlineData(90, "Unrated", 90)]
-    public void SuggestedInterval_ScalesWithCriticality(int baseDays, string criticality, int expected)
-        => Assert.Equal(expected, StrategyRules.SuggestedIntervalDays(baseDays, criticality));
-
     // ---------- B6: language-neutral codes / legacy conversion ----------
 
     [Theory]
@@ -250,116 +242,7 @@ public class RcmRulesTests
     public void UnknownLegacyValue_IsNotGuessed()
         => Assert.Null(LegacyMaps.StrategyType("fvvsd"));
 
-    // ---------- D14–D18: plan rules ----------
-
-    private static PlanRuleInput Plan(string type = "Preventive", string trigger = "Calendar", int? interval = 30, DateTime? due = null,
-        string? title = "Quarterly lubrication", int? jobPlan = 1, string? meterType = null, decimal? meterInterval = null,
-        string status = "Active", bool assignmentActive = true, int? inspection = null, bool allowPast = false)
-        => new()
-        {
-            StrategyType = type, StrategyStatus = status, AssignmentActive = assignmentActive, Title = title, TriggerType = trigger,
-            IntervalDays = interval, NextDueDate = due, JobPlanId = jobPlan, MeterType = meterType, MeterInterval = meterInterval,
-            StrategyInspectionIntervalDays = inspection, AllowPastDueDate = allowPast
-        };
-
     private static readonly DateTime Now = new(2026, 10, 13, 10, 0, 0);
-
-    [Fact]
-    public void ValidCalendarPlan_HasNoErrors()
-        => Assert.Empty(PlanRules.Validate(Plan(due: Now.AddDays(10)), Now));
-
-    [Theory]
-    [InlineData("RunToFailure")]
-    [InlineData("Corrective")]
-    [InlineData("Redesign")]
-    public void PlanCreation_IsBlocked_ForStrategiesWithoutScheduledTask(string type)
-        => Assert.True(Has(PlanRules.Validate(Plan(type: type), Now), "Rcm_Err_PlanNotAllowedForType"));
-
-    [Theory]
-    [InlineData("Draft")]
-    [InlineData("InReview")]
-    [InlineData("Retired")]
-    [InlineData("Superseded")]
-    public void PlanCreation_RequiresApprovedOrActiveStrategy(string status)
-        => Assert.True(Has(PlanRules.Validate(Plan(status: status), Now), "Rcm_Err_StrategyNotApproved"));
-
-    [Theory]
-    [InlineData(-30)]
-    [InlineData(0)]
-    public void CalendarTrigger_RequiresPositiveInterval(int interval)
-        => Assert.True(Has(PlanRules.Validate(Plan(interval: interval), Now), "Rcm_Err_IntervalMustBePositive"));
-
-    [Fact]
-    public void ReportedDefect_NegativeInterval_And2020DueDate_AreRejected()
-    {
-        var errors = PlanRules.Validate(Plan(interval: -2, due: new DateTime(2020, 1, 1)), Now);
-        Assert.True(Has(errors, "Rcm_Err_IntervalMustBePositive"));
-        Assert.True(Has(errors, "Rcm_Err_NextDueInPast"));
-    }
-
-    [Fact]
-    public void PastDueDate_IsAllowed_OnlyWithExplicitConfirmation()
-    {
-        Assert.True(Has(PlanRules.Validate(Plan(due: Now.AddDays(-3)), Now), "Rcm_Err_NextDueInPast"));
-        Assert.False(Has(PlanRules.Validate(Plan(due: Now.AddDays(-3), allowPast: true), Now), "Rcm_Err_NextDueInPast"));
-    }
-
-    [Fact]
-    public void MeterTrigger_RequiresMeterTypeAndPositiveInterval()
-    {
-        var errors = PlanRules.Validate(Plan(trigger: "Meter", interval: null, meterType: null, meterInterval: 0), Now);
-        Assert.True(Has(errors, "Rcm_Err_MeterTypeRequired"));
-        Assert.True(Has(errors, "Rcm_Err_MeterIntervalMustBePositive"));
-        Assert.Empty(PlanRules.Validate(Plan(trigger: "Meter", interval: null, meterType: "RunningHours", meterInterval: 2000), Now));
-    }
-
-    [Theory]
-    [InlineData("CBM")]
-    [InlineData("Predictive")]
-    public void ConditionBasedPlans_AreCalendarInspectionOnly_NotMeter(string type)
-    {
-        var meter = PlanRules.Validate(Plan(type: type, trigger: "Meter", interval: null, meterType: "RunningHours", meterInterval: 100), Now);
-        var both = PlanRules.Validate(Plan(type: type, trigger: "Both", meterType: "RunningHours", meterInterval: 100, due: Now.AddDays(5)), Now);
-        Assert.True(Has(meter, "Rcm_Err_ConditionBasedCalendarOnly"));
-        Assert.True(Has(both, "Rcm_Err_ConditionBasedCalendarOnly")); // مورد «CBM با ۳۰ روز + Meter» گزارش‌شده
-        Assert.Empty(PlanRules.Validate(Plan(type: type, due: Now.AddDays(5)), Now));
-    }
-
-    [Fact]
-    public void CbmPlanInterval_CannotBeLongerThanStrategyInspectionInterval()
-        => Assert.True(Has(PlanRules.Validate(Plan(type: "CBM", interval: 60, inspection: 30, due: Now.AddDays(5)), Now), "Rcm_Err_PlanIntervalExceedsInspection"));
-
-    [Fact]
-    public void ScheduledStrategies_RequireAJobPlan()
-        => Assert.True(Has(PlanRules.Validate(Plan(jobPlan: null), Now), "Rcm_Err_JobPlanRequired"));
-
-    [Theory]
-    [InlineData("fvv")]
-    [InlineData("   ")]
-    [InlineData("12345")]
-    [InlineData(null)]
-    public void JunkOrMissingTitles_AreRejected(string? title)
-        => Assert.True(Has(PlanRules.Validate(Plan(title: title), Now), "Rcm_Err_PlanTitleInvalid"));
-
-    [Fact]
-    public void NonApplicableFields_AreNormalizedAwayByTriggerType()
-    {
-        var cal = PlanRules.Normalize("Calendar", 30, Now, "Cycles", 100);
-        Assert.Equal(30, cal.IntervalDays);
-        Assert.Equal(Now, cal.NextDueDate);
-        Assert.Null(cal.MeterType);
-        Assert.Null(cal.MeterInterval);
-
-        var meter = PlanRules.Normalize("Meter", 30, Now, "Cycles", 100);
-        Assert.Null(meter.IntervalDays);
-        Assert.Null(meter.NextDueDate);
-        Assert.Equal("Cycles", meter.MeterType);
-        Assert.Equal(100m, meter.MeterInterval);
-    }
-
-    [Fact]
-    public void SuggestedTitle_CombinesTagFailureModeAndType()
-        => Assert.Equal("80-P-101 - Seal leakage - CBM", PlanRules.SuggestTitle("80-P-101", "Seal leakage", "CBM"));
 
     // ---------- D19: schedule policy ----------
 

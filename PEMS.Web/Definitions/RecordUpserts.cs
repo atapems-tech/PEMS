@@ -23,7 +23,9 @@ namespace PEMS.Web.Definitions;
 //
 // record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
-//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; with a match, the text of "missing": { fa, en } when given).
+//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; the text of "missing": { fa, en } when given, with or without a match).
+//   "permission": "Module.Action" (ERP round 1; the word of entity.read): the step reads under that permission IN PLACE of the model's read right and row access, for an action of another module
+//   whose user may not open the model itself. The read roles of a field still count, and nothing else of the model opens.
 
 public static class RecordUpserts
 {
@@ -218,6 +220,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
+    private static readonly System.Text.RegularExpressions.Regex PermissionName = new(@"^[A-Z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", System.Text.RegularExpressions.RegexOptions.Compiled);
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -236,15 +239,26 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
-        if (parameters["missing"] is { } missing) { if (parameters["match"] is null) errors.Add(new("/missing", "required", "Def_Err_Required", "missing is the refusal of a match that finds no row.")); else DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors); }
+        // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
+        if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
+        if (parameters["permission"] is { } permission && !(EntityJson.Str(permission) is { } named && PermissionName.IsMatch(named))) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));   // SCRUM-1250 (ERP round 1)
         return errors;
     }
+
+    /// <summary>
+    /// SCRUM-1250 (ERP round 1): the type as this step reads it, null when the user may not: under the named <c>permission</c> without the model's row access
+    /// (<see cref="RecordRowAccess.Without"/>), else under the model's own read right, with its row access.
+    /// </summary>
+    public static async Task<RecordType?> ReadableAsync(IServiceProvider services, RecordType type, JsonObject? p, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => p?["permission"] is { } permission
+            ? EntityJson.Str(permission) is { Length: > 0 } named && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? RecordRowAccess.Without(type) : null
+            : await RecordAccess.CanReadAsync(services, type, roles, ct) ? type : null;
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
-        return type is not null && await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
+        return type is not null && await ReadableAsync(scope.ServiceProvider, type, invocation.Parameters, invocation.Roles, ct) is not null;
     }
 
     /// <summary>The read that picks the row of a <c>match</c>: the first row, in the order, whose fields hold the step values, under row access and the where. Null when a field is unknown or a value does not fit.</summary>
@@ -274,10 +288,12 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var p = invocation.Parameters;
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
         if (p is null || type is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        if (await ReadableAsync(services, type, p, invocation.Roles, ct) is not { } readable) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        type = await RecordRowAccess.BindAsync(services, readable, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
-        var notFound = ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
+            ? ActionOutcome.Refused(Msg(goneEn, goneFa))   // SCRUM-1250 (ERP round 1): the text the definition gives for a posted id that names no row
+            : ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         int? id;
         if (p["match"] is JsonObject)
         {

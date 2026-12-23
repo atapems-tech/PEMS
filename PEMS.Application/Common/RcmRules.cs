@@ -132,20 +132,6 @@ public static class StrategyRules
         return null;
     }
 
-    /// <summary>ضریب تناوب پیش‌فرض بر اساس بحرانی‌بودن: A دو برابر پرتکرارتر، C یک‌ونیم برابر کم‌تکرارتر.</summary>
-    public static double IntervalFactor(string? criticalityClass) => criticalityClass switch
-    {
-        RcmCodes.Criticality.A => 0.5,
-        RcmCodes.Criticality.C => 1.5,
-        _ => 1.0
-    };
-
-    public static int? SuggestedIntervalDays(int? baseIntervalDays, string? criticalityClass)
-    {
-        if (!baseIntervalDays.HasValue || baseIntervalDays <= 0) return baseIntervalDays;
-        return Math.Max(1, (int)Math.Round(baseIntervalDays.Value * IntervalFactor(criticalityClass)));
-    }
-
     /// <summary>
     /// اولویت پیش‌فرض Work Order از ماتریس پیامد × بحرانی‌بودن:
     /// Safety/Environmental/Hidden → High، Operational → Medium، NonOperational → Low؛
@@ -222,114 +208,6 @@ public static class LegacyMaps
     public static IReadOnlyDictionary<string, string> StrategyTypeMap => StrategyTypes;
     public static IReadOnlyDictionary<string, string> ConsequenceMap => Consequences;
     public static IReadOnlyDictionary<string, string> FrequencyMap => Frequencies;
-}
-
-/// <summary>ورودی خالص قوانین Plan.</summary>
-public sealed class PlanRuleInput
-{
-    public string? StrategyType { get; init; }
-    public string? StrategyStatus { get; init; }
-    public bool AssignmentActive { get; init; } = true;
-    public string? Title { get; init; }
-    public string? TriggerType { get; init; }
-    public int? IntervalDays { get; init; }
-    public string? MeterType { get; init; }
-    public decimal? MeterInterval { get; init; }
-    public DateTime? NextDueDate { get; init; }
-    public int? JobPlanId { get; init; }
-    public string? ScheduleMode { get; init; }
-    public int? StrategyInspectionIntervalDays { get; init; }
-    public bool AllowPastDueDate { get; init; }
-}
-
-public static class PlanRules
-{
-    public const int MinTitleLength = 5;
-
-    public static List<RuleError> Validate(PlanRuleInput i, DateTime? now = null)
-    {
-        var errors = new List<RuleError>();
-        var today = (now ?? DateTime.Now).Date;
-
-        if (!RcmCodes.StrategyType.IsValid(i.StrategyType))
-        {
-            errors.Add(new RuleError("Rcm_Err_UnknownStrategyType", "strategyId"));
-        }
-        else if (!RcmCodes.StrategyType.PlanGenerating.Contains(i.StrategyType!))
-        {
-            // RTF / Corrective / Redesign: «بدون کار زمان‌بندی‌شده» - Plan معنا ندارد
-            errors.Add(new RuleError("Rcm_Err_PlanNotAllowedForType", "strategyId", i.StrategyType!));
-        }
-
-        if (i.StrategyStatus == null || !RcmCodes.Status.Usable.Contains(i.StrategyStatus))
-            errors.Add(new RuleError("Rcm_Err_StrategyNotApproved", "strategyId"));
-
-        if (!i.AssignmentActive)
-            errors.Add(new RuleError("Rcm_Err_AssignmentNotActive", "assignmentId"));
-
-        var title = (i.Title ?? "").Trim();
-        if (title.Length < MinTitleLength || !title.Any(char.IsLetter))
-            errors.Add(new RuleError("Rcm_Err_PlanTitleInvalid", "title", MinTitleLength.ToString()));
-
-        if (!RcmCodes.Trigger.IsValid(i.TriggerType))
-        {
-            errors.Add(new RuleError("Rcm_Err_UnknownTrigger", "triggerType"));
-        }
-        else
-        {
-            var usesCalendar = i.TriggerType is RcmCodes.Trigger.Calendar or RcmCodes.Trigger.Both;
-            var usesMeter = i.TriggerType is RcmCodes.Trigger.Meter or RcmCodes.Trigger.Both;
-
-            if (usesCalendar)
-            {
-                if (!i.IntervalDays.HasValue || i.IntervalDays <= 0)
-                    errors.Add(new RuleError("Rcm_Err_IntervalMustBePositive", "intervalDays"));
-                if (i.NextDueDate.HasValue && i.NextDueDate.Value.Date < today && !i.AllowPastDueDate)
-                    errors.Add(new RuleError("Rcm_Err_NextDueInPast", "nextDueDate"));
-            }
-
-            if (usesMeter)
-            {
-                if (!RcmCodes.MeterType.IsValid(i.MeterType))
-                    errors.Add(new RuleError("Rcm_Err_MeterTypeRequired", "meterType"));
-                if (!i.MeterInterval.HasValue || i.MeterInterval <= 0)
-                    errors.Add(new RuleError("Rcm_Err_MeterIntervalMustBePositive", "meterInterval"));
-            }
-
-            // قاعده‌ی هر نوع: CBM/Predictive بر پایه‌ی وضعیت‌اند، نه کارکرد - فقط بازه‌ی بازرسی تقویمی مجاز است.
-            if (RcmCodes.StrategyType.ConditionBased.Contains(i.StrategyType ?? "") && i.TriggerType != RcmCodes.Trigger.Calendar)
-                errors.Add(new RuleError("Rcm_Err_ConditionBasedCalendarOnly", "triggerType"));
-
-            if (RcmCodes.StrategyType.ConditionBased.Contains(i.StrategyType ?? "")
-                && i.StrategyInspectionIntervalDays.HasValue && i.IntervalDays.HasValue
-                && i.IntervalDays > i.StrategyInspectionIntervalDays)
-                errors.Add(new RuleError("Rcm_Err_PlanIntervalExceedsInspection", "intervalDays", i.StrategyInspectionIntervalDays.Value.ToString()));
-        }
-
-        if (!string.IsNullOrWhiteSpace(i.ScheduleMode) && !RcmCodes.ScheduleMode.IsValid(i.ScheduleMode))
-            errors.Add(new RuleError("Rcm_Err_UnknownScheduleMode", "scheduleMode"));
-
-        // Preventive/CBM/Predictive/FailureFinding باید دستورالعمل اجرا (Job Plan) داشته باشند.
-        if (RcmCodes.StrategyType.PlanGenerating.Contains(i.StrategyType ?? "") && !i.JobPlanId.HasValue)
-            errors.Add(new RuleError("Rcm_Err_JobPlanRequired", "jobPlanId"));
-
-        return errors;
-    }
-
-    /// <summary>
-    /// مقادیر غیرقابل‌اعمال برای نوع تریگر پاک می‌شوند (فیلدهای مخفی UI هنوز Post می‌شوند):
-    /// Calendar → بدون Meter؛ Meter → بدون Interval/NextDue.
-    /// </summary>
-    public static (int? IntervalDays, DateTime? NextDueDate, string? MeterType, decimal? MeterInterval) Normalize(
-        string? trigger, int? intervalDays, DateTime? nextDueDate, string? meterType, decimal? meterInterval)
-    {
-        var calendar = trigger is RcmCodes.Trigger.Calendar or RcmCodes.Trigger.Both;
-        var meter = trigger is RcmCodes.Trigger.Meter or RcmCodes.Trigger.Both;
-        return (calendar ? intervalDays : null, calendar ? nextDueDate : null, meter ? meterType : null, meter ? meterInterval : null);
-    }
-
-    public static string SuggestTitle(string tag, string? failureModeName, string strategyType)
-        => string.Join(" - ", new[] { tag, failureModeName, strategyType }.Where(s => !string.IsNullOrWhiteSpace(s)));
 }
 
 /// <summary>

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -28,11 +29,20 @@ public sealed class RcmEnv
     public MaintenanceStrategyCommandService Commands => new(Ctx, Runtime);
     public StrategyAssignmentService Assignments => new(Ctx);
     public MaintenanceStrategyService Queries => new(Ctx);
-    public MaintenancePlanCommandService Plans(INumberingService? numbering = null) => new(Ctx, numbering ?? new FakeNumberingService());
-
-    /// <summary>SCRUM-817: the plan create page is operations (formerly MaintenancePlanController.Create).</summary>
-    public MaintenancePlanFunctions PlanOperations(IPMGenerationService? pm = null) => new MaintenancePlanFunctions(
-        new MaintenancePlanService(Ctx), pm ?? new PMGenerationService(Ctx, new FakeNumberingService()), null!, Ctx, Plans(), Assignments);
+    /// <summary>A calendar maintenance plan of an assignment, as the create action of the model work.pm-plan writes it (the tag and the strategy come from the assignment).</summary>
+    public async Task<MaintenancePlan> AddPlanAsync(int assignmentId, string title, int intervalDays, DateTime nextDue, int jobPlanId)
+    {
+        var assignment = await Ctx.MaintenanceStrategyAssignments.AsNoTracking().SingleAsync(a => a.MaintenanceStrategyAssignmentId == assignmentId);
+        var plan = new MaintenancePlan
+        {
+            EquipmentId = assignment.EquipmentId, MaintenanceStrategyId = assignment.MaintenanceStrategyId, MaintenanceStrategyAssignmentId = assignmentId,
+            PlanNumber = "PM-" + Guid.NewGuid().ToString("N")[..6], Title = title, TriggerType = "Calendar", IntervalDays = intervalDays, NextDueDate = nextDue,
+            JobPlanId = jobPlanId, ScheduleMode = "Fixed", IsActive = true
+        };
+        Ctx.MaintenancePlans.Add(plan);
+        await Ctx.SaveChangesAsync();
+        return plan;
+    }
 }
 
 public static class RcmTestFactory

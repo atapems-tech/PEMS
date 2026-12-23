@@ -503,6 +503,118 @@
             "en": "Row excluded from commit."
           }
         }
+      },
+      "history-import-row-include": {
+        "version": 1,
+        "title": {
+          "fa": "پذیرش ردیف برای ثبت نهایی",
+          "en": "Include row for commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
+          "en": "Marks a staged import row as Include."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include"
+            }
+          },
+          "success": {
+            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
+            "en": "Row included for commit."
+          }
+        }
+      },
+      "history-import-row-exclude": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف از ثبت نهایی",
+          "en": "Exclude row from commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
+          "en": "Marks a staged import row as Exclude."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude"
+            }
+          },
+          "success": {
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
+            "en": "Row excluded from commit."
+          }
+        }
+      },
+      "reading-import-row-include": {
+        "version": 1,
+        "title": {
+          "fa": "پذیرش ردیف برای ثبت نهایی",
+          "en": "Include row for commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
+          "en": "Marks a staged import row as Include."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include"
+            }
+          },
+          "success": {
+            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
+            "en": "Row included for commit."
+          }
+        }
+      },
+      "reading-import-row-exclude": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف از ثبت نهایی",
+          "en": "Exclude row from commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
+          "en": "Marks a staged import row as Exclude."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude"
+            }
+          },
+          "success": {
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
+            "en": "Row excluded from commit."
+          }
+        }
       }
     }
   }

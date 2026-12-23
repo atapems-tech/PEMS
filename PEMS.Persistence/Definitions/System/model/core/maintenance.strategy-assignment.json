@@ -1,0 +1,122 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy-assignment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تخصیص استراتژی نگهداری",
+    "en": "Maintenance strategy assignment"
+  },
+  "description": {
+    "fa": "تخصیص یک استراتژی نگهداری به یک تگ روی جدول MaintenanceStrategyAssignments؛ فقط خواندنی، برای ساخت برنامه‌ی نگهداری.",
+    "en": "The assignment of a maintenance strategy to a tag on the MaintenanceStrategyAssignments table; read only, for creating a maintenance plan."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy-assignment",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceStrategyAssignment",
+        "table": {
+          "name": "MaintenanceStrategyAssignments",
+          "key": "MaintenanceStrategyAssignmentId"
+        },
+        "columns": {
+          "strategy": "MaintenanceStrategyId",
+          "equipment": "EquipmentId",
+          "status": "Status",
+          "override-status": "OverrideStatus",
+          "override-interval-days": "OverrideIntervalDays"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance strategy"
+        },
+        "target": "maintenance.strategy",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "slug": "override-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت بازه‌ی جایگزین",
+          "en": "Override status"
+        },
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "slug": "override-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی جایگزین (روز)",
+          "en": "Override interval (days)"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenancePlan.Create"
+          }
+        ]
+      }
+    }
+  }
+}

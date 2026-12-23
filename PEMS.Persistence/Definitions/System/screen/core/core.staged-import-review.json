@@ -17,7 +17,9 @@
       "slug": "staged-import-review",
       "replaces": [
         "mdr-import-review",
-        "vdr-import-review"
+        "vdr-import-review",
+        "history-import-review",
+        "reading-import-review"
       ],
       "origin": {
         "kind": "page",

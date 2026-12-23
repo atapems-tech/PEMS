@@ -1,0 +1,136 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی نگهداری",
+    "en": "Maintenance strategy"
+  },
+  "description": {
+    "fa": "استراتژی نگهداری روی جدول MaintenanceStrategies؛ فقط خواندنی، برای برنامه‌های نگهداری که از آن ساخته می‌شوند.",
+    "en": "The maintenance strategy on the MaintenanceStrategies table; read only, for the maintenance plans made from it."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy",
+      "titleField": "strategy-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceStrategy",
+        "table": {
+          "name": "MaintenanceStrategies",
+          "key": "MaintenanceStrategyId"
+        },
+        "columns": {
+          "strategy-type": "StrategyType",
+          "version-number": "VersionNumber",
+          "status": "Status",
+          "failure-mode": "FailureModeId",
+          "recommended-trigger-type": "RecommendedTriggerType",
+          "default-interval-days": "DefaultIntervalDays",
+          "inspection-interval-days": "InspectionIntervalDays"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع استراتژی",
+          "en": "Strategy type"
+        },
+        "required": true
+      },
+      {
+        "slug": "version-number",
+        "type": "number",
+        "title": {
+          "fa": "شماره‌ی نسخه",
+          "en": "Version number"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "slug": "failure-mode",
+        "type": "lookup",
+        "title": {
+          "fa": "حالت خرابی",
+          "en": "Failure mode"
+        },
+        "target": "entity:FailureMode",
+        "targetLabel": "Name"
+      },
+      {
+        "slug": "recommended-trigger-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محرک پیشنهادی",
+          "en": "Recommended trigger type"
+        }
+      },
+      {
+        "slug": "default-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی پیش‌فرض (روز)",
+          "en": "Default interval (days)"
+        }
+      },
+      {
+        "slug": "inspection-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی بازرسی (روز)",
+          "en": "Inspection interval (days)"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
+          }
+        ]
+      }
+    }
+  }
+}

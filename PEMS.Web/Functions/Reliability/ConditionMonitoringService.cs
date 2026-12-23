@@ -123,7 +123,7 @@ public class ConditionMonitoringService : IConditionMonitoringService
     // طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۵/بند ۲۴:
     // ترتیب شدت برای انتخاب بدترین سطحی که مقدار در آن قرار می‌گیرد - اگر محدوده‌های تعریف‌شده
     // (اشتباهاً) هم‌پوشانی داشته باشند، ایمن‌ترین انتخاب (بدترین حالت) در نظر گرفته می‌شود.
-    // internal (نه private): طبق فاز ۹، ConditionReadingImportService هم باید همین منطق دقیق
+    // internal (نه private): طبق فاز ۹، ایمپورت قرائت‌ها هم باید همین منطق دقیق
     // ارزیابی چندسطحی را برای قرائت‌های وارداتی استفاده کند - نه یک پیاده‌سازی موازی/احتمالاً
     // ناهماهنگ.
     internal static readonly string[] SeverityOrder = { "Critical", "Alarm", "Warning", "Normal" };
@@ -143,7 +143,7 @@ public class ConditionMonitoringService : IConditionMonitoringService
 
     // طبق بند ۲۵: فقط سطرهای Limit واقعاً پیکربندی‌شده ارزیابی می‌شوند - نبود پیکربندی یعنی
     // NotEvaluated، هرگز حدس زده نمی‌شود که Normal است.
-    public static string EvaluateAgainstProfile(EvaluationProfile profile, decimal value)   // SCRUM-1329: public, the condition reading import moved to the function home (PEMS.Web) and runs the same evaluation
+    public static string EvaluateAgainstProfile(EvaluationProfile profile, decimal value)   // SCRUM-1350: the staged import of readings says the same rule as data (profile fill, band over the active limits, the worst status first)
     {
         var activeLimits = profile.Limits.Where(l => l.IsActive).ToList();
         if (activeLimits.Count == 0) return "NotEvaluated";

@@ -37,7 +37,7 @@
           "template": "entity-list",
           "args": {
             "url": "/d/maintenance-plan-assignments",
-            "idField": "assignmentId",
+            "idField": "maintenanceStrategyAssignmentId",
             "columns": [
               {
                 "key": "tag",
@@ -119,13 +119,88 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenancePlan.Create",
           "parameters": {
-            "model": "MaintenancePlanPage",
-            "action": "AssignmentChoices",
-            "args": {
-              "equipmentId": "param:equipmentId",
-              "strategyId": "param:strategyId"
+            "recordType": "maintenance.strategy-assignment",
+            "fields": [
+              "equipment",
+              "strategy"
+            ],
+            "where": {
+              "is-active": true,
+              "status": "Active",
+              "strategy.is-active": true,
+              "strategy.status": {
+                "in": [
+                  "Approved",
+                  "Active"
+                ]
+              },
+              "strategy.strategy-type": {
+                "in": [
+                  "Preventive",
+                  "Predictive",
+                  "CBM",
+                  "FailureFinding"
+                ]
+              },
+              "equipment": "param:equipmentId?",
+              "strategy": "param:strategyId?"
+            },
+            "sort": [
+              "equipment",
+              "strategy"
+            ],
+            "limit": 500,
+            "lookups": [
+              {
+                "name": "tag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "columns": {
+                  "equipmentClassId": "EquipmentClassId"
+                },
+                "labelAccess": "grid"
+              },
+              {
+                "name": "strategyType",
+                "field": "strategy",
+                "label": "strategy-type",
+                "columns": {
+                  "strategyVersion": "version-number",
+                  "failureModeId": "failure-mode"
+                },
+                "labelAccess": "grid"
+              },
+              {
+                "name": "failureModeName",
+                "from": "failureModeId",
+                "target": "entity:FailureMode",
+                "label": "Name",
+                "columns": {
+                  "failureModeNameFa": "NameFa"
+                },
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentClass",
+                "from": "equipmentClassId",
+                "target": "entity:EquipmentClass",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "computed": [
+              {
+                "name": "failureMode",
+                "expression": "isEmpty(row['failureModeName']) ? row['failureModeNameFa'] : row['failureModeName']"
+              }
+            ],
+            "as": {
+              "maintenanceStrategyAssignmentId": "id",
+              "equipmentId": "equipment",
+              "maintenanceStrategyId": "strategy"
             }
           }
         }

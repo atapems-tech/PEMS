@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
 
@@ -216,6 +217,33 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal("SELECT TOP (1) [id] FROM [wq].[link] WHERE [kind] = @p0 AND [source] = @p1 ORDER BY [order-no] DESC, [id] DESC;", sql);
         Assert.Equal(new object?[] { "blocks", 3 }, parameters);
         Assert.Null(RecordReadAction.PickSql(LinkType(), Obj("""{ "recordType": "wq.link", "match": { "nothing": "itemId" } }"""), new Dictionary<string, string?>(), [], "sara"));
+    }
+
+    private sealed class Holds(string permission) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? asked, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(asked == permission);
+    }
+
+    /// <summary>SCRUM-1250 (ERP round 1): <c>permission</c> of record.read reads the row under the named right in place of the model's read right and row access, and opens nothing without it.</summary>
+    [Fact]
+    public async Task Record_read_under_a_named_permission_leaves_the_row_access_of_the_model_out()
+    {
+        var read = new RecordReadAction(null!);
+        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "permission": "Plan.Create" }""")));
+        foreach (var wrong in new[] { "\"plan\"", "\"\"", "true" })
+            Assert.Equal(["/permission"], read.ValidateParameters(Obj($$"""{ "recordType": "wq.link", "permission": {{wrong}} }""")).Select(e => e.Pointer));
+
+        var type = LinkType() with { RowAccess = [new RowAccessRule([], null) { Permission = "Link.View" }] };
+        using var planner = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds("Plan.Create")).BuildServiceProvider();
+        using var stranger = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds("Other.View")).BuildServiceProvider();
+        var under = Obj("""{ "recordType": "wq.link", "permission": "Plan.Create" }""");
+
+        var opened = await RecordReadAction.ReadableAsync(planner, type, under, ["Planner"], default);
+        Assert.NotNull(opened);
+        Assert.Null(opened.RowAccess);
+        Assert.Null(RecordRowAccess.Condition(opened, ["Planner"], "sara", _ => "@p0"));
+        Assert.NotNull(type.RowAccess);   // the model itself keeps its rule for every other reader
+        Assert.Null(await RecordReadAction.ReadableAsync(stranger, type, under, ["Planner"], default));
     }
 
     // ---------- P20: bulk ----------

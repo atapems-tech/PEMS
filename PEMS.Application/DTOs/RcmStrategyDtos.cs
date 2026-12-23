@@ -199,37 +199,6 @@ public class BulkAssignResultDto
 
 // ==================== Plan ====================
 
-public class PlanFormContextDto
-{
-    public int AssignmentId { get; set; }
-    public int StrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public string StrategyType { get; set; } = "";
-    public string ConsequenceCategory { get; set; } = "";
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public string? RecommendedTriggerType { get; set; }
-    public int? SuggestedIntervalDays { get; set; }
-    public string? SuggestedTitle { get; set; }
-    public int? InspectionIntervalDays { get; set; }
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-}
-
-public class PlanInputDto
-{
-    public int MaintenanceStrategyAssignmentId { get; set; }
-    public string? Title { get; set; }
-    public string? TriggerType { get; set; }
-    public int? IntervalDays { get; set; }
-    public string? MeterType { get; set; }
-    public decimal? MeterInterval { get; set; }
-    public DateTime? NextDueDate { get; set; }
-    public bool AllowPastDueDate { get; set; }
-    public string? Description { get; set; }
-    public int? JobPlanId { get; set; }
-    public string? ScheduleMode { get; set; }
-}
-
 public class AssignmentChoiceDto
 {
     public int AssignmentId { get; set; }
