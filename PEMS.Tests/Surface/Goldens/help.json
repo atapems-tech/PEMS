@@ -7502,6 +7502,7 @@
               }
             ],
             "field": "std-identifier",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "A standard with the identifier «{std-identifier}» is already registered.",

@@ -140,7 +140,7 @@
       "parameters": {
         "fields": [
           "irn-number",
-          "status",
+          "state",
           "vendor",
           "receiving-date",
           "warehouse",
@@ -151,6 +151,10 @@
           "created-at"
         ],
         "lookups": [
+          {
+            "field": "state",
+            "name": "state_label"
+          },
           {
             "field": "vendor",
             "label": "Name",
@@ -175,7 +179,6 @@
         "recordType": "warehouse.irn",
         "search": [
           "irn-number",
-          "status",
           "notes"
         ],
         "sort": [
@@ -305,6 +308,9 @@
           "hold-accepted-quantity",
           "hold-rejected-quantity",
           "hold-resolved-at",
+          "storage-location",
+          "hold-resolved-by",
+          "hold-resolution-notes",
           "is-active",
           "created-at"
         ],
@@ -323,12 +329,19 @@
             "field": "uom",
             "label": "Code",
             "name": "uom_label"
+          },
+          {
+            "field": "storage-location",
+            "label": "Code",
+            "name": "storage-location_label"
           }
         ],
         "recordType": "warehouse.irn-line",
         "search": [
           "notes",
-          "rejection-action"
+          "rejection-action",
+          "hold-resolved-by",
+          "hold-resolution-notes"
         ],
         "sort": [
           "-created-at"
@@ -359,6 +372,16 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/warehouse.irn.workflow": {
+      "key": "warehouse.irn.workflow",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "warehouse.irn"
+      },
+      "provider": "model-workflow",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/warehouse.material-item": {
       "key": "warehouse.material-item",
@@ -1721,7 +1744,7 @@
         "grid": {
           "columnOrder": [
             "irn-number",
-            "status",
+            "state_label",
             "vendor_label",
             "receiving-date",
             "warehouse_label",
@@ -1827,9 +1850,9 @@
               "type": "datetime",
               "width": 140
             },
-            "status": {
+            "state_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -1837,10 +1860,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "state_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -2384,6 +2407,9 @@
             "hold-accepted-quantity",
             "hold-rejected-quantity",
             "hold-resolved-at",
+            "storage-location_label",
+            "hold-resolved-by",
+            "hold-resolution-notes",
             "_actions"
           ],
           "columns": {
@@ -2484,6 +2510,23 @@
               "type": "number",
               "width": 140
             },
+            "hold-resolution-notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Hold resolution notes",
+                "fa": "یادداشت رفع تعلیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hold-resolution-notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "hold-resolved-at": {
               "actions": [],
               "filterable": true,
@@ -2499,6 +2542,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "datetime",
+              "width": 140
+            },
+            "hold-resolved-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Hold resolved by",
+                "fa": "رفع‌کننده‌ی تعلیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hold-resolved-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 140
             },
             "irn_label": {
@@ -2583,6 +2643,23 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "storage-location_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Storage location",
+                "fa": "محل نگهداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "storage-location_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -2649,7 +2726,10 @@
             "rejection-action",
             "hold-accepted-quantity",
             "hold-rejected-quantity",
-            "hold-resolved-at"
+            "hold-resolved-at",
+            "storage-location_label",
+            "hold-resolved-by",
+            "hold-resolution-notes"
           ],
           "fields": {
             "accepted-quantity": {
@@ -2684,6 +2764,14 @@
               },
               "type": "number"
             },
+            "hold-resolution-notes": {
+              "key": "hold-resolution-notes",
+              "label": {
+                "en": "Hold resolution notes",
+                "fa": "یادداشت رفع تعلیق"
+              },
+              "type": "text"
+            },
             "hold-resolved-at": {
               "key": "hold-resolved-at",
               "label": {
@@ -2691,6 +2779,14 @@
                 "fa": "زمان رفع تعلیق"
               },
               "type": "datetime"
+            },
+            "hold-resolved-by": {
+              "key": "hold-resolved-by",
+              "label": {
+                "en": "Hold resolved by",
+                "fa": "رفع‌کننده‌ی تعلیق"
+              },
+              "type": "text"
             },
             "irn_label": {
               "key": "irn_label",
@@ -2741,6 +2837,14 @@
               },
               "type": "text"
             },
+            "storage-location_label": {
+              "key": "storage-location_label",
+              "label": {
+                "en": "Storage location",
+                "fa": "محل نگهداری"
+              },
+              "type": "text"
+            },
             "uom_label": {
               "key": "uom_label",
               "label": {
@@ -2767,7 +2871,10 @@
       "layout": "detail-page",
       "partOrder": [
         "back",
-        "record"
+        "record",
+        "workflow",
+        "workflow.stages",
+        "workflow.history"
       ],
       "parts": {
         "back": {
@@ -2784,7 +2891,7 @@
           "component": "record-view",
           "fieldOrder": [
             "irn-number",
-            "status",
+            "state_label",
             "vendor_label",
             "receiving-date",
             "warehouse_label",
@@ -2834,8 +2941,8 @@
               },
               "type": "datetime"
             },
-            "status": {
-              "key": "status",
+            "state_label": {
+              "key": "state_label",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -2859,10 +2966,28 @@
               "type": "text"
             }
           }
+        },
+        "workflow": {
+          "component": "def:entity-workflow",
+          "links": {
+            "url": "/d/warehouse.irn.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.history": {
+          "component": "workflow-history"
+        },
+        "workflow.stages": {
+          "component": "stepper",
+          "label": {
+            "en": "Stages",
+            "fa": "مراحل"
+          }
         }
       },
       "problems": {
-        "Instance \"record\": the record cannot be read here.": true
+        "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.history\": the workflow history cannot be read here.": true,
+        "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
       "template": "entity-details",
       "title": {
@@ -5776,6 +5901,7 @@
       "warehouse-irn-disposition",
       "warehouse-irn-hold-resolution",
       "warehouse-warehouse-intake",
+      "warehouse.irn",
       "warehouse.store-requisition"
     ]
   },
@@ -5874,6 +6000,102 @@
               "WH.Manager,WH.Storekeeper"
             ],
             "to": "(completed)"
+          }
+        }
+      },
+      "warehouse.irn": {
+        "statuses": {
+          "cancelled": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "closed": {
+            "actors": {
+              "roles": [
+                "SystemAdmin",
+                "WH.Manager"
+              ]
+            }
+          },
+          "draft": {
+            "actors": {
+              "roles": []
+            }
+          },
+          "pending-approval": {
+            "actors": {
+              "roles": [
+                "QAManager",
+                "SystemAdmin"
+              ]
+            }
+          },
+          "submitted": {
+            "actors": {
+              "roles": []
+            }
+          }
+        },
+        "transitions": {
+          "(start) > draft": {
+            "from": "(start)",
+            "roles": [],
+            "to": "draft"
+          },
+          "closed > closed": {
+            "from": "closed",
+            "roles": [
+              "SystemAdmin",
+              "WH.Manager"
+            ],
+            "to": "closed"
+          },
+          "draft > cancelled": {
+            "from": "draft",
+            "roles": [],
+            "to": "cancelled"
+          },
+          "draft > submitted": {
+            "from": "draft",
+            "roles": [],
+            "to": "submitted"
+          },
+          "pending-approval > closed": {
+            "from": "pending-approval",
+            "roles": [
+              "QAManager",
+              "SystemAdmin"
+            ],
+            "to": "closed"
+          },
+          "pending-approval > submitted": {
+            "from": "pending-approval",
+            "roles": [
+              "QAManager",
+              "SystemAdmin"
+            ],
+            "to": "submitted"
+          },
+          "submitted > cancelled": {
+            "from": "submitted",
+            "roles": [],
+            "to": "cancelled"
+          },
+          "submitted > pending-approval": {
+            "from": "submitted",
+            "roles": [],
+            "to": "pending-approval"
+          },
+          "submitted > pending-approval#2": {
+            "from": "submitted",
+            "roles": [],
+            "to": "pending-approval"
+          },
+          "submitted > submitted": {
+            "from": "submitted",
+            "roles": [],
+            "to": "submitted"
           }
         }
       },
@@ -6049,9 +6271,7 @@
           "receiving-date": {
             "default": "$now"
           },
-          "status": {
-            "default": "Draft"
-          },
+          "state": {},
           "vendor": {},
           "warehouse": {}
         },
@@ -6076,6 +6296,7 @@
               }
             ],
             "field": "purchase-order",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The purchase order does not belong to this vendor.",
@@ -6086,8 +6307,7 @@
           }
         ],
         "write": {
-          "delete": "warehouse.irn.delete",
-          "edit": "warehouse.irn.write"
+          "delete": "warehouse.irn.delete"
         }
       },
       "warehouse.irn-disposition": {
@@ -6107,9 +6327,7 @@
           }
         ],
         "write": {
-          "create": "warehouse.irn-disposition.write",
-          "delete": "warehouse.irn-disposition.delete",
-          "edit": "warehouse.irn-disposition.write"
+          "delete": "warehouse.irn-disposition.delete"
         }
       },
       "warehouse.irn-history": {
@@ -6129,7 +6347,6 @@
           }
         ],
         "write": {
-          "create": "warehouse.irn-history.write",
           "delete": "warehouse.irn-history.delete",
           "edit": "warehouse.irn-history.write"
         }
@@ -6140,13 +6357,16 @@
           "hold-accepted-quantity": {},
           "hold-quantity": {},
           "hold-rejected-quantity": {},
+          "hold-resolution-notes": {},
           "hold-resolved-at": {},
+          "hold-resolved-by": {},
           "irn": {},
           "material-item": {},
           "notes": {},
           "received-quantity": {},
           "rejected-quantity": {},
           "rejection-action": {},
+          "storage-location": {},
           "uom": {}
         },
         "read": {},
@@ -6160,6 +6380,7 @@
           {
             "counts": [],
             "field": "received-quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Received quantity must be greater than zero.",
@@ -6171,6 +6392,7 @@
           {
             "counts": [],
             "field": "irn",
+            "holds": [],
             "lookups": {
               "receipt": "irn"
             },
@@ -6180,12 +6402,50 @@
             },
             "missing": false,
             "on": "create",
-            "when": "lookups.receipt.status != 'Draft'"
+            "when": "lookups.receipt.state != 'draft'"
+          },
+          {
+            "counts": [],
+            "field": "accepted-quantity",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Disposition quantities cannot be negative.",
+              "fa": "مقادیر Disposition نمی‌توانند منفی باشند."
+            },
+            "missing": false,
+            "on": "update",
+            "when": "coalesce(values['accepted-quantity'], 0) < 0 or coalesce(values['rejected-quantity'], 0) < 0 or coalesce(values['hold-quantity'], 0) < 0"
+          },
+          {
+            "counts": [],
+            "field": "accepted-quantity",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Accepted + Rejected + Hold of a line must equal exactly its received quantity.",
+              "fa": "جمع Accepted+Rejected+Hold هر خط باید دقیقاً برابر مقدار دریافتی آن باشد."
+            },
+            "missing": false,
+            "on": "update",
+            "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']"
+          },
+          {
+            "counts": [],
+            "field": "hold-accepted-quantity",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Quantities cannot be negative.",
+              "fa": "مقدار نمی‌تواند منفی باشد."
+            },
+            "missing": false,
+            "on": "update",
+            "when": "coalesce(values['hold-accepted-quantity'], 0) < 0 or coalesce(values['hold-rejected-quantity'], 0) < 0"
           }
         ],
         "write": {
-          "delete": "warehouse.irn-line.delete",
-          "edit": "warehouse.irn-line.write"
+          "delete": "warehouse.irn-line.delete"
         }
       },
       "warehouse.material-item": {
@@ -6385,6 +6645,7 @@
           {
             "counts": [],
             "field": "requested-quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The requested quantity must be greater than zero.",
@@ -6396,6 +6657,7 @@
           {
             "counts": [],
             "field": "approved-quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The approved quantity must be between 0 and the requested quantity.",
@@ -6407,6 +6669,7 @@
           {
             "counts": [],
             "field": "approved-quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The approved quantity cannot be less than the issued quantity.",
@@ -6418,6 +6681,7 @@
           {
             "counts": [],
             "field": "store-requisition",
+            "holds": [],
             "lookups": {
               "requisition": "store-requisition"
             },
@@ -6451,6 +6715,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -6588,7 +6853,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -6658,6 +6926,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -6681,6 +6954,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -6818,7 +7092,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -6888,6 +7165,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -6911,6 +7193,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -7048,7 +7331,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -7118,6 +7404,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -7141,6 +7432,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -7278,7 +7570,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -7348,6 +7643,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -7371,6 +7671,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -7508,7 +7809,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -7578,6 +7882,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -7601,6 +7910,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -7738,7 +8048,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -7808,6 +8121,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -7831,6 +8149,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -7968,7 +8287,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -8038,6 +8360,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -8061,6 +8388,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -8198,7 +8526,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -8268,6 +8599,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -8291,6 +8627,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -8428,7 +8765,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -8498,6 +8838,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -8521,6 +8866,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -8658,7 +9004,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -8728,6 +9077,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -8751,6 +9105,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -8888,7 +9243,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -8958,6 +9316,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -8981,6 +9344,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -9118,7 +9482,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -9188,6 +9555,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -9211,6 +9583,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -9348,7 +9721,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -9418,6 +9794,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -9441,6 +9822,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -9578,7 +9960,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -9648,6 +10033,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -9671,6 +10061,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -9808,7 +10199,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -9878,6 +10272,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -9906,6 +10305,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -10057,7 +10457,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -10127,6 +10530,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -10155,6 +10563,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -10306,7 +10715,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -10376,6 +10788,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -10399,6 +10816,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -10536,7 +10954,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -10606,6 +11027,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -10629,6 +11055,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -10766,7 +11193,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -10836,6 +11266,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -10859,6 +11294,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -10996,7 +11432,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -11066,6 +11505,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -11089,6 +11533,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -11226,7 +11671,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -11296,6 +11744,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -11319,6 +11772,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -11456,7 +11910,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -11526,6 +11983,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -11549,6 +12011,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -11686,7 +12149,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -11756,6 +12222,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -11779,6 +12250,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -11916,7 +12388,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -11986,6 +12461,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -12009,6 +12489,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -12146,7 +12627,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -12216,6 +12700,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -12239,6 +12728,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -12376,7 +12866,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -12446,6 +12939,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -12469,6 +12967,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -12606,7 +13105,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -12676,6 +13178,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -12699,6 +13206,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -12836,7 +13344,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -12906,6 +13417,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -12929,6 +13445,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -13066,7 +13583,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -13136,6 +13656,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -13159,6 +13684,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -13296,7 +13822,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -13366,6 +13895,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -13389,6 +13923,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -13526,7 +14061,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -13596,6 +14134,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -13619,6 +14162,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -13756,7 +14300,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -13826,6 +14373,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -13849,6 +14401,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -13986,7 +14539,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -14056,6 +14612,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -14079,6 +14640,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -14216,7 +14778,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -14286,6 +14851,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -14309,6 +14879,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -14446,7 +15017,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -14516,6 +15090,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -14539,6 +15118,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -14676,7 +15256,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -14746,6 +15329,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -14769,6 +15357,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -14906,7 +15495,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -14976,6 +15568,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -14999,6 +15596,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -15136,7 +15734,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -15206,6 +15807,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -15229,6 +15835,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -15366,7 +15973,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -15436,6 +16046,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -15459,6 +16074,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -15596,7 +16212,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -15666,6 +16285,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -15689,6 +16313,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -15826,7 +16451,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -15896,6 +16524,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -15919,6 +16552,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -16056,7 +16690,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -16126,6 +16763,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -16154,6 +16796,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -16305,7 +16948,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -16375,6 +17021,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -16398,6 +17049,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -16535,7 +17187,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -16605,6 +17260,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -16628,6 +17288,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -16765,7 +17426,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -16835,6 +17499,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -16858,6 +17527,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -16995,7 +17665,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -17065,6 +17738,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -17088,6 +17766,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -17225,7 +17904,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -17295,6 +17977,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -17318,6 +18005,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -17455,7 +18143,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -17525,6 +18216,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -17548,6 +18244,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -17685,7 +18382,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -17755,6 +18455,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -17778,6 +18483,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -17915,7 +18621,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -17985,6 +18694,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -18008,6 +18722,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -18145,7 +18860,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -18215,6 +18933,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -18238,6 +18961,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -18375,7 +19099,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -18445,6 +19172,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -18468,6 +19200,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -18605,7 +19338,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -18675,6 +19411,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -18698,6 +19439,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -18835,7 +19577,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -18905,6 +19650,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -18928,6 +19678,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -19065,7 +19816,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -19135,6 +19889,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -19158,6 +19917,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -19295,7 +20055,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -19365,6 +20128,13 @@
         }
       },
       "steps": {
+        "warehouse.irn approve": true,
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn reject": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -19388,6 +20158,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -19525,7 +20296,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -19595,6 +20369,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -19618,6 +20397,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -19755,7 +20535,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -19825,6 +20608,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -19848,6 +20636,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -19985,7 +20774,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -20055,6 +20847,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -20078,6 +20875,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -20215,7 +21013,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -20285,6 +21086,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -20308,6 +21114,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -20445,7 +21252,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -20515,6 +21325,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -20538,6 +21353,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -20675,7 +21491,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -20745,6 +21564,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -20768,6 +21592,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -20905,7 +21730,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -20975,6 +21803,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -20998,6 +21831,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -21135,7 +21969,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -21205,6 +22042,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -21228,6 +22070,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -21365,7 +22208,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -21435,6 +22281,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -21458,6 +22309,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -21595,7 +22447,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -21665,6 +22520,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -21688,6 +22548,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -21825,7 +22686,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -21895,6 +22759,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -21918,6 +22787,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -22055,7 +22925,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -22125,6 +22998,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -22148,6 +23026,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -22285,7 +23164,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -22355,6 +23237,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -22378,6 +23265,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -22515,7 +23403,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -22585,6 +23476,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -22608,6 +23504,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -22745,7 +23642,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -22815,6 +23715,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -22838,6 +23743,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -22975,7 +23881,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -23045,6 +23954,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -23068,6 +23982,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -23205,7 +24120,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -23275,6 +24193,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -23298,6 +24221,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -23435,7 +24359,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -23505,6 +24432,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -23528,6 +24460,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -23665,7 +24598,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -23735,6 +24671,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -23758,6 +24699,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -23895,7 +24837,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -23965,6 +24910,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -23988,6 +24938,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -24125,7 +25076,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -24195,6 +25149,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -24218,6 +25177,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -24355,7 +25315,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -24425,6 +25388,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -24448,6 +25416,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -24585,7 +25554,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -24655,6 +25627,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -24683,6 +25660,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -24834,7 +25812,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -24904,6 +25885,14 @@
         }
       },
       "steps": {
+        "warehouse.irn approve": true,
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn reject": true,
+        "warehouse.irn resolve-hold": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -24930,6 +25919,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -25081,7 +26071,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -25151,6 +26144,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -25179,6 +26177,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -25330,7 +26329,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -25400,6 +26402,12 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn resolve-hold": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -25428,6 +26436,7 @@
         "/d/warehouse.irn-line": true,
         "/d/warehouse.irn-line.options": true,
         "/d/warehouse.irn.options": true,
+        "/d/warehouse.irn.workflow": true,
         "/d/warehouse.material-item": true,
         "/d/warehouse.material-item.options": true,
         "/d/warehouse.movement": true,
@@ -25579,7 +26588,10 @@
         },
         "/p/warehouse.irn._detail": {
           "back": true,
-          "record": true
+          "record": true,
+          "workflow": true,
+          "workflow.history": true,
+          "workflow.stages": true
         },
         "/p/warehouse.material-item": {
           "grid": {
@@ -25649,6 +26661,11 @@
         }
       },
       "steps": {
+        "warehouse.irn cancel": true,
+        "warehouse.irn disposition": true,
+        "warehouse.irn disposition-line": true,
+        "warehouse.irn disposition-recorded": true,
+        "warehouse.irn submit": true,
         "warehouse.store-requisition approve": true,
         "warehouse.store-requisition cancel": true,
         "warehouse.store-requisition close": true,
@@ -25729,6 +26746,188 @@
         "(start) > warehouseintake : Start": {},
         "warehouseintake > (end) : Cancel": {},
         "warehouseintake > (end) : Complete": {}
+      }
+    },
+    "warehouse.irn": {
+      "kind": "model",
+      "model": "warehouse.irn",
+      "statuses": {
+        "cancelled": {
+          "final": true,
+          "title": {
+            "en": "Cancelled",
+            "fa": "لغوشده"
+          }
+        },
+        "closed": {
+          "title": {
+            "en": "Closed",
+            "fa": "بسته"
+          }
+        },
+        "draft": {
+          "initial": true,
+          "title": {
+            "en": "Draft",
+            "fa": "پیش‌نویس"
+          }
+        },
+        "pending-approval": {
+          "title": {
+            "en": "PendingApproval",
+            "fa": "در انتظار تأیید"
+          }
+        },
+        "submitted": {
+          "title": {
+            "en": "Submitted",
+            "fa": "ارسال‌شده"
+          }
+        }
+      },
+      "transitions": {
+        "approve": {
+          "effects": [
+            "post:",
+            "update-records:warehouse.irn-disposition",
+            "create-record:irn"
+          ],
+          "from": [
+            "pending-approval"
+          ],
+          "permission": "warehouse.irn.approve",
+          "roles": [
+            "QAManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "QA approval",
+            "fa": "تأیید QA"
+          },
+          "to": "closed"
+        },
+        "cancel": {
+          "effects": [
+            "create-record:irn"
+          ],
+          "from": [
+            "draft",
+            "submitted"
+          ],
+          "permission": "warehouse.irn.cancel",
+          "roles": [],
+          "title": {
+            "en": "Cancel",
+            "fa": "لغو"
+          },
+          "to": "cancelled"
+        },
+        "disposition": {
+          "effects": [
+            "update-records:warehouse.irn-line",
+            "create-record:irn",
+            "create-record:irn"
+          ],
+          "from": [
+            "submitted"
+          ],
+          "permission": "warehouse.irn.disposition",
+          "roles": [],
+          "title": {
+            "en": "Record the disposition of every line",
+            "fa": "ثبت Disposition همه‌ی اقلام"
+          },
+          "to": "pending-approval"
+        },
+        "disposition-line": {
+          "effects": [
+            "update-records:warehouse.irn-line"
+          ],
+          "from": [
+            "submitted"
+          ],
+          "permission": "warehouse.irn.disposition-line",
+          "roles": [],
+          "title": {
+            "en": "Record the disposition of one line",
+            "fa": "ثبت Disposition یک قلم"
+          },
+          "to": "submitted"
+        },
+        "disposition-recorded": {
+          "effects": [
+            "create-record:irn",
+            "update-records:warehouse.irn-disposition",
+            "update-records:warehouse.irn-disposition",
+            "update-records:warehouse.irn-disposition",
+            "create-record:irn"
+          ],
+          "from": [
+            "submitted"
+          ],
+          "permission": "warehouse.irn.disposition-recorded",
+          "roles": [],
+          "title": {
+            "en": "Send the recorded disposition of the lines",
+            "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
+          },
+          "to": "pending-approval"
+        },
+        "reject": {
+          "effects": [
+            "update-records:warehouse.irn-line",
+            "update-records:warehouse.irn-disposition",
+            "create-record:irn"
+          ],
+          "from": [
+            "pending-approval"
+          ],
+          "permission": "warehouse.irn.reject",
+          "roles": [
+            "QAManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "QA rejection",
+            "fa": "رد QA"
+          },
+          "to": "submitted"
+        },
+        "resolve-hold": {
+          "effects": [
+            "post:",
+            "update-records:warehouse.irn-line",
+            "create-record:irn"
+          ],
+          "from": [
+            "closed"
+          ],
+          "permission": "warehouse.irn.resolve-hold",
+          "roles": [
+            "SystemAdmin",
+            "WH.Manager"
+          ],
+          "title": {
+            "en": "Resolve the hold of a line",
+            "fa": "رفع تعلیق یک قلم"
+          },
+          "to": "closed"
+        },
+        "submit": {
+          "effects": [
+            "create-record:irn"
+          ],
+          "from": [
+            "draft"
+          ],
+          "permission": "warehouse.irn.submit",
+          "roles": [],
+          "title": {
+            "en": "Submit for inspection",
+            "fa": "ارسال برای بازرسی"
+          },
+          "to": "submitted"
+        }
       }
     },
     "warehouse.store-requisition": {

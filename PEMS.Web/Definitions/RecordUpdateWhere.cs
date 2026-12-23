@@ -17,7 +17,7 @@ namespace PEMS.Web.Definitions;
 // order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than MaxRows refuses; a refusal of any row is
 // the refusal of the step. It returns count, so a later step reads step:{as}.count.
 
-public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
@@ -95,17 +95,34 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         return (changes, null);
     }
 
+    /// <summary>SCRUM-1283: the checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the type (else denied).</summary>
+    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (p?["set"] is not JsonObject set || p["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(NotSetUp()));
+        if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
+        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
+        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct))
+            return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        return (type, GateResult.Pass);
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["set"] is not JsonObject set || p["where"] is not JsonObject where) return NotSetUp();
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return NotSetUp();
-        if (ModelSystemTables.Refuse(type) is { } kept) return kept;
-        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return NotSetUp();
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        var (gated, gate) = await GateAsync(services, invocation, ct);
+        if (gate.Refusal is { } refusal) return refusal;
+        var (set, where) = ((JsonObject)p!["set"]!, (JsonObject)p["where"]!);
+        var type = await RecordRowAccess.BindAsync(services, gated!, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var parameters = new List<object?>();

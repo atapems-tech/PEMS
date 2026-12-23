@@ -38,25 +38,24 @@
       }
     },
     "/a/po-authority-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "po-authority-create",
       "kind": "action",
       "parameters": {
-        "action": "Save",
-        "args": {
-          "input": {
-            "approverRole": "field:approverRole",
-            "currency": "field:currency",
-            "description": "field:description",
-            "id": "literal:",
-            "isActive": "field:isActive",
-            "level": "field:level",
-            "maxAmount": "field:maxAmount",
-            "minAmount": "field:minAmount"
-          }
+        "defaults": {
+          "is-active": "false"
         },
-        "model": "PoAuthority"
+        "map": {
+          "approverRole": "approver-role",
+          "currency": "currency",
+          "description": "description",
+          "isActive": "is-active",
+          "level": "level",
+          "maxAmount": "max-amount",
+          "minAmount": "min-amount"
+        },
+        "recordType": "core.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -65,37 +64,21 @@
       }
     },
     "/a/po-authority-edit": {
-      "handler": "operation.invoke",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "po-authority-edit",
       "kind": "action",
       "parameters": {
-        "action": "Save",
-        "args": {
-          "input": {
-            "approverRole": "field:approverRole",
-            "currency": "field:currency",
-            "description": "field:description",
-            "id": "field:id",
-            "isActive": "field:isActive",
-            "level": "field:level",
-            "maxAmount": "field:maxAmount",
-            "minAmount": "field:minAmount"
-          }
+        "map": {
+          "approverRole": "approver-role",
+          "currency": "currency",
+          "description": "description",
+          "isActive": "is-active",
+          "level": "level",
+          "maxAmount": "max-amount",
+          "minAmount": "min-amount"
         },
-        "load": {
-          "entity": "PurchaseOrderAuthorityRule",
-          "map": {
-            "approverRole": "ApproverRole",
-            "currency": "Currency",
-            "description": "Description",
-            "isActive": "IsActive",
-            "level": "Level",
-            "maxAmount": "MaxAmount",
-            "minAmount": "MinAmount"
-          }
-        },
-        "model": "PoAuthority"
+        "recordType": "core.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -104,13 +87,12 @@
       }
     },
     "/a/po-authority-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "po-authority-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "PurchaseOrderAuthorityRule",
-        "property": "IsActive"
+        "recordType": "core.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -313,37 +295,43 @@
       "key": "po-authority-approver-role-options",
       "kind": "data-source",
       "parameters": {
-        "action": "ApproverRoles",
-        "model": "PoAuthority"
+        "permission": "PurchaseOrder.Approve"
       },
-      "provider": "operation-options",
-      "providerGate": true,
+      "permission": "core.po-authority-rule.write",
+      "provider": "role-options",
       "serves": "provider"
     },
     "/d/po-authority-grid": {
       "key": "po-authority-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "PurchaseOrderAuthorityRule",
+        "as": {
+          "approverRole": "approver-role",
+          "isActive": "is-active",
+          "maxAmount": "max-amount",
+          "minAmount": "min-amount",
+          "purchaseOrderAuthorityRuleId": "id"
+        },
         "fields": [
-          "Level",
-          "Currency",
-          "MinAmount",
-          "MaxAmount",
-          "ApproverRole",
-          "Description",
-          "IsActive"
+          "level",
+          "currency",
+          "min-amount",
+          "max-amount",
+          "approver-role",
+          "description",
+          "is-active"
         ],
+        "recordType": "core.po-authority-rule",
         "search": [
-          "ApproverRole",
-          "Description"
+          "approver-role",
+          "description"
         ],
         "sort": [
-          "Level",
-          "Currency"
+          "level",
+          "currency"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },

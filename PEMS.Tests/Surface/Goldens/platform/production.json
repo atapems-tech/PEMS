@@ -17580,6 +17580,7 @@
           {
             "counts": [],
             "field": "quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The consumed quantity must be greater than zero.",
@@ -17590,6 +17591,7 @@
           },
           {
             "counts": [],
+            "holds": [],
             "lookups": {
               "run": "run"
             },
@@ -17604,6 +17606,7 @@
           {
             "counts": [],
             "field": "source-batch",
+            "holds": [],
             "lookups": {
               "source": "source-batch"
             },
@@ -17667,6 +17670,7 @@
           {
             "counts": [],
             "field": "quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The loss quantity must be greater than zero.",
@@ -17678,6 +17682,7 @@
           {
             "counts": [],
             "field": "category",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The loss category is not valid.",
@@ -17688,6 +17693,7 @@
           },
           {
             "counts": [],
+            "holds": [],
             "lookups": {
               "run": "run"
             },
@@ -17766,6 +17772,7 @@
           {
             "counts": [],
             "field": "planned-quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The planned quantity must be greater than zero.",
@@ -17777,6 +17784,7 @@
           {
             "counts": [],
             "field": "planned-finish",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The planned finish cannot be before the planned start.",
@@ -17842,6 +17850,7 @@
           {
             "counts": [],
             "field": "quantity",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The produced quantity must be greater than zero.",
@@ -17853,6 +17862,7 @@
           {
             "counts": [],
             "field": "classification",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The output classification is not valid.",
@@ -17863,6 +17873,7 @@
           },
           {
             "counts": [],
+            "holds": [],
             "lookups": {
               "run": "run"
             },
@@ -17877,6 +17888,7 @@
           {
             "counts": [],
             "field": "batch",
+            "holds": [],
             "lookups": {
               "batch": "batch"
             },
@@ -17891,6 +17903,7 @@
           {
             "counts": [],
             "field": "batch",
+            "holds": [],
             "lookups": {
               "batch": "batch"
             },
@@ -17905,6 +17918,7 @@
           {
             "counts": [],
             "field": "batch",
+            "holds": [],
             "lookups": {
               "batch": "batch"
             },
@@ -17973,6 +17987,7 @@
           {
             "counts": [],
             "field": "order",
+            "holds": [],
             "lookups": {
               "order": "order"
             },

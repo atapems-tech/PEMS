@@ -3322,6 +3322,7 @@
           {
             "counts": [],
             "field": "title",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Give a title or link a document.",
