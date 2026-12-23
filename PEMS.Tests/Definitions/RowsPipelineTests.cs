@@ -139,7 +139,7 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "shuffle": 1 } ] }""", "/stages/0")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "row.x >" } ] }""", "/stages/0/where")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "other.x > 1" } ] }""", "/stages/0/where")]
-    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "median", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
+    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "mode", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "slope", "of": "x" } } } } ] }""", "/stages/0/group/measures/n/over")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "columns": { "x": "y" }, "outer": true } } ] }""", "/stages/0/join/outer")]
     [InlineData("""{ "source": "a", "args": { "id": "classId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
@@ -169,7 +169,7 @@ public sealed class RowsPipelineTests
             """;
         List<Dictionary<string, object?>> In(string culture) => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), Now, culture);
         var one = Assert.Single(In("en"));
-        Assert.Equal(("open", 4, 2026, "Open"), (one["state"], one["n"], one["year"], one["title"]));
+        Assert.Equal<(object?, object?, object?, object?)>(("open", 4, 2026, "Open"), (one["state"], one["n"], one["year"], one["title"]));
         Assert.Equal("باز", Assert.Single(In("fa"))["title"]);
     }
 

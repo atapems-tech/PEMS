@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.ActorResolution;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -91,7 +92,7 @@ public sealed class RecordOrderAndListTextTests
             """)!;
         Assert.Equal(["draft", "check", "done"], FlowStatusesProvider.Rows(flow, false, "en").Select(r => r["slug"]));
         var row = Assert.Single(FlowStatusesProvider.Rows(flow, true, "fa"));
-        Assert.Equal(("بررسی", "Checker", "record['cost'] > 10"), (row["title"], row["responsibilityKey"], row["condition"]));
+        Assert.Equal<(object?, object?, object?)>(("بررسی", "Checker", "record['cost'] > 10"), (row["title"], row["responsibilityKey"], row["condition"]));
         Assert.Equal(["/recordType"], new FlowStatusesProvider(null!).ValidateParameters([]).Select(e => e.Pointer));
     }
 

@@ -38,6 +38,7 @@ public sealed class FlowRouteTests
             => Task.FromResult(answers.GetValueOrDefault(status.Slug) ?? new FlowResolution(FlowResolutionKind.Resolved, "RESOLVED", [new FlowCandidate(7, true, "Position")]));
         public Task CloseAsync(string left, CancellationToken ct) => throw new InvalidOperationException("The route check writes nothing.");
         public Task OpenAsync(FlowStatus status, FlowResolution? resolution, CancellationToken ct) => throw new InvalidOperationException("The route check writes nothing.");
+        public Task<ActionOutcome?> SkipAsync(FlowStatus status, FlowTransition skip, string reason, CancellationToken ct) => throw new InvalidOperationException("The route check writes nothing.");
     }
 
     private static FlowResolution Failed(string state, string? details = null) => new(FlowResolutionKind.Failed, state, [], null, details);
