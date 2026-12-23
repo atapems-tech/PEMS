@@ -43,7 +43,7 @@ public sealed class ProcurementPackageShippedTests
     [Fact]
     public void The_package_code_is_gone()
     {
-        var web = typeof(PEMS.Web.Functions.Supply.TenderApprovals).Assembly;
+        var web = typeof(EngineRegistrations).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageLifecycle"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageReads"));
         Assert.DoesNotContain(ShippedKinds.ModuleQueries(), q => q.Name.StartsWith("supply.procurement-package", StringComparison.Ordinal));

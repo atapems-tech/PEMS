@@ -63,9 +63,20 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            var outcome = await body();
-            if (outcome.Ok) await transaction.CommitAsync(ct); else await transaction.RollbackAsync(ct);
-            return outcome;
+            // SCRUM-1350: what the steps kept for the commit (the knowledge-base entries of the written rows, the queued jobs) goes out after it and is dropped with a rollback or a failed run
+            try
+            {
+                var outcome = await body();
+                if (outcome.Ok) { await transaction.CommitAsync(ct); RecordIndexPending.Release(db); ActionAfterCommit.Release(db); }
+                else { await transaction.RollbackAsync(ct); RecordIndexPending.Discard(db); ActionAfterCommit.Discard(db); }
+                return outcome;
+            }
+            catch
+            {
+                RecordIndexPending.Discard(db);
+                ActionAfterCommit.Discard(db);
+                throw;
+            }
         });
     }
 }

@@ -15,7 +15,7 @@ public sealed class TenderShippedTests
     private static readonly string[] Actions =
     [
         "tender-create", "tender-invite-vendor", "tender-open-for-bidding", "tender-close-bidding", "tender-submit-bid", "tender-record-evaluation", "tender-request-negotiation",
-        "tender-approve-negotiation", "tender-select-winner", "tender-create-contract"
+        "tender-approve-negotiation", "tender-select-winner", "tender-create-contract", "tender-send-invitations"
     ];
 
     private static readonly string[] Sources = ["tender-list", "tender-head", "tender-bids", "tender-invitation-log", "tender-clarifications"];
@@ -45,17 +45,16 @@ public sealed class TenderShippedTests
     }
 
     [Fact]
-    public void The_tender_code_is_gone_and_one_function_stays()
+    public void The_tender_code_is_gone_and_no_function_stays()
     {
-        var web = typeof(PEMS.Web.Functions.Supply.TenderApprovals).Assembly;
-        foreach (var name in new[] { "TenderReads", "TenderLifecycle", "TenderStep", "TenderCreateContractFunction" })
+        var web = typeof(EngineRegistrations).Assembly;
+        foreach (var name in new[] { "TenderReads", "TenderLifecycle", "TenderStep", "TenderCreateContractFunction", "TenderInvitations", "TenderApprovals", "TenderSendInvitationsFunction", "TenderInvitationTemplate", "TenderInvitationQueueResult" })
             Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + name));
         var persistence = typeof(PEMS.Persistence.Context.PEMSDbContext).Assembly;
         foreach (var name in new[] { "ContractCreationScope", "ContractCreatorEvents", "ContractCreationLocks" })
             Assert.Null(persistence.GetType("PEMS.Persistence.Services." + name));
         Assert.DoesNotContain(ShippedKinds.ModuleQueries(), q => q.Name.StartsWith("supply.tender", StringComparison.Ordinal));
-        Assert.Equal(new[] { "supply.tender-send-invitations" },
-            ShippedKinds.ModuleFunctions().Select(f => f.Name).Where(n => n.StartsWith("supply.tender", StringComparison.Ordinal)).ToArray());
+        Assert.DoesNotContain(ShippedKinds.ModuleFunctions(), f => f.Name.StartsWith("supply.tender", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -87,12 +86,12 @@ public sealed class TenderShippedTests
     }
 
     [Fact]
-    public void The_pages_call_no_tender_query_and_only_the_one_function_that_stays()
+    public void The_pages_call_no_tender_query_and_no_function()
     {
         Assert.DoesNotContain("supply.", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tenders.json")));
         var details = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tender-details.json"));
         Assert.DoesNotContain("\"query\"", details);
-        Assert.Equal(1, details.Split("\"function\": \"supply.").Length - 1);
+        Assert.DoesNotContain("\"function\"", details);
     }
 
     [Fact]

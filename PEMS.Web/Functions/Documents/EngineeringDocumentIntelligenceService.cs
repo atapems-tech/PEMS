@@ -16,7 +16,6 @@ namespace PEMS.Web.Functions.Documents;
 public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntelligenceService
 {
     private readonly PEMSDbContext _context;
-    private readonly IVendorService _vendorService;
     private readonly IRecordRows _rows;
     private const string CommentModel = "vdr.comment";   // SCRUM-1250 (wave 2g): the comment rows are the model, its table is the one the entity had
 
@@ -26,10 +25,9 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
         "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase"
     };
 
-    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IVendorService vendorService, IRecordRows rows)
+    public EngineeringDocumentIntelligenceService(PEMSDbContext context, IRecordRows rows)
     {
         _context = context;
-        _vendorService = vendorService;
         _rows = rows;
     }
 
@@ -161,7 +159,7 @@ public class EngineeringDocumentIntelligenceService : IEngineeringDocumentIntell
 
         if (applyVendor && !string.IsNullOrWhiteSpace(classification.PredictedVendorName))
         {
-            document.VendorId = await _vendorService.FindOrCreateByNameAsync(classification.PredictedVendorName!);
+            document.VendorId = await _rows.IdByTitleAsync("vendor", classification.PredictedVendorName!);   // SCRUM-1350: found by its name, else made by the model
         }
 
         if (applyMR && !string.IsNullOrWhiteSpace(classification.PredictedMRNumber))
