@@ -20,7 +20,7 @@ public sealed class LetterSideModelsShippedTests
     private static Dictionary<string, object?> Row(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
     /// <summary>The English text of the first rule of <paramref name="on"/> (null = every save) that refuses the row, or null; <paramref name="count"/> is the answer of every count.</summary>
-    private static string? Refusal(string slug, Dictionary<string, object?> row, string? on = "create", string? counted = null, int count = 0, Dictionary<string, object?>? parent = null, string lookup = "up")
+    private static string? Refusal(string slug, Dictionary<string, object?> row, string? on = "create", string? counted = null, int count = 0, Dictionary<string, object?>? parent = null, string lookup = "parentTag")
     {
         var rules = Type(slug).Rules!.Where(r => on == "delete" ? r.On == "delete" : r.On != "delete").ToList();
         var counts = rules.Where(r => r.Counts.Count > 0).ToDictionary(r => r,
