@@ -58,21 +58,21 @@
                       }
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "label": {
                         "en": "Vendor",
                         "fa": "فروشنده"
                       }
                     },
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "label": {
                         "en": "Warehouse",
                         "fa": "انبار"
                       }
                     },
                     {
-                      "key": "purchaseOrder",
+                      "key": "poNumber",
                       "label": {
                         "en": "Purchase order",
                         "fa": "سفارش خرید"
@@ -106,7 +106,7 @@
                 "bindings": {
                   "record": {
                     "source": "/d/irn-detail",
-                    "idField": "irnReceiptId",
+                    "idField": "id",
                     "id": "{{params.id}}"
                   }
                 }
