@@ -16,7 +16,7 @@ public static class RecordTakes
 {
     public const string Parameter = "takes";
     public const int MaxEntries = 10;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "when", "permission" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("take");
 
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {

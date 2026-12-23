@@ -20,7 +20,11 @@ Bad manners are refused, and every refusal teaches the pattern-based way instead
                            PEMS.Web.Functions.<M> outside its folder
           build-items      a new Compile item or default-item switch in a project file (it compiles files the lock does not read)
           escapes          a \\u escape in C# code outside strings (it can hide a name)
-  size  - the code tokens and lines of each MODULE place only go down (a string literal is one token, comments are not code)
+  size  - the code tokens and lines of each MODULE place only go down (a string literal is one token, comments are not code). Only
+          ADDED code is growth (v5): a file is compared with its own content at the base, so a file that is counted under another
+          place now (it lost its last [PemsOperation], or one of its operation models), or that was renamed or moved with the same
+          code, brings its base size with it (never more than its size now): moved, not grown (a note names it). Only module code
+          moves: an open file that the pull request renames or edits into a module place is new module code
   calls - the definition sites that call module C# (the targets above, counted) only go down, per operation model or module (so a
           definition cannot be re-pointed to another module's C#); the platform's own admin operations (PLATFORM_OPERATIONS) are free
   lock  - tools/module-guard, .github/workflows and .github/CODEOWNERS change only with a lock-exception approval
@@ -31,7 +35,7 @@ A growth refusal names the bug-fix approval path; a size growth whose words say 
 
 The CI job runs the BASE commit's copy of this script on git objects (replace refs off), so a pull request cannot loosen the lock it is
 checked by. Exceptions come from GitHub, never from the pull request text: an APPROVED review on the head commit by a repository admin
-(or by one of OWNERS), with `lock-exception: SCRUM-n` (everything passes) or `bug-fix: SCRUM-n` (FIX_LINES code lines and FIX_TOKENS
+or by one of OWNERS (logins compared without case), with `lock-exception: SCRUM-n` (everything passes) or `bug-fix: SCRUM-n` (FIX_LINES code lines and FIX_TOKENS
 tokens more in module places, never a new name); or, simpler, a never-edited comment of such a user on the pull request with the same
 line followed by `@` and the head commit's sha (7 characters or more): `lock-exception: SCRUM-n @f2d75e3`; then re-run the job.
 
@@ -57,7 +61,9 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-LOCK_VERSION = 4   # 4: MODULE_PLACES / OPEN_PLACES, engines uncapped, teaching messages, WORD_KEYS / MODULE_WORDS / PLATFORM_OPERATIONS,
+LOCK_VERSION = 5   # 5: growth is added code only (a re-attributed, renamed or moved file is not growth), OWNERS count next to the admins,
+                   #    a type name read from the raw text needs the shape of a declaration (prose in a comment is no class).
+                   # 4: MODULE_PLACES / OPEN_PLACES, engines uncapped, teaching messages, WORD_KEYS / MODULE_WORDS / PLATFORM_OPERATIONS,
                    #    per-model places and calls. 3: own job, git objects only, tokens.
 
 HOME = "PEMS.Web/Functions"
@@ -166,7 +172,9 @@ SKIP = {"args", "legacy"}   # argument values (field:x, param:x) and old-name ma
 FIX_LINES = 50                  # a bug-fix approval: code lines more in module places, in total for the pull request
 FIX_TOKENS = FIX_LINES * 12     # and the code tokens of those lines
 MARK = re.compile(r"\b(lock-exception|bug-fix)\s*:\s*(SCRUM-\d+)", re.I)
-OWNERS: frozenset[str] = frozenset()   # OWNER: the GitHub logins whose approval counts; empty = any repository admin
+# OWNER: the GitHub logins whose approval or comment counts like a repository admin's (compared without case). Changed only by the owner's
+# own word: hamidm313 added on 2026-12-23 (SCRUM-1344, "yes, put hamidm313 in the owners list and fix the false reds").
+OWNERS: frozenset[str] = frozenset({"hamidm313"})
 BOOTSTRAP_BLOB = "997bf83164e0b5109d8868d4099695b3293b61a3"   # main's v1 copy: only while main has it, CI runs the head copy (--bootstrap)
 
 # ---- lexing: comments and string contents, by a real scanner (raw strings of N quotes, interpolation holes, JS regex and templates) ----
@@ -400,6 +408,7 @@ def size(masked: str, vendor: bool = False) -> tuple[int, int]:
 
 DECL = re.compile(r"\b(class|interface|struct|record(?:\s+(?:class|struct))?)\s+([A-Za-z_]\w*)")
 _LEAD = re.compile(r"(?:^|[;{}\]]|\b(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|file|unsafe|new|ref))\s*$")
+_RAW_LEAD = re.compile(r"(?:^|[\n;{}\]]|\*/|\b(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|file|unsafe|new|ref|record))\s*$")
 NSDECL = re.compile(r"\bnamespace\s+(@?[A-Za-z_][\w.@\s]*?)\s*([;{])")
 
 
@@ -473,8 +482,8 @@ def is_product(rel: str) -> bool:
 
 def relevant(rel: str) -> bool:
     parts = rel.split("/")
-    if (len(parts) > 1 and parts[1] in {"bin", "obj"}) or "node_modules" in parts or parts[0] == ".git":
-        return False   # only the project-level bin/obj: a nested obj inside PEMS.Web/Functions is compiled, so it is counted
+    if (len(parts) > 1 and parts[1] in {"bin", "obj"}) or ("node_modules" in parts and not rel.lower().endswith(".cs")) or parts[0] == ".git":
+        return False   # C# in a folder named node_modules is compiled outside the Web project, so it is read   # only the project-level bin/obj: a nested obj inside PEMS.Web/Functions is compiled, so it is counted
     if rel.startswith(LOCKED_FILES):
         return True
     ext = os.path.splitext(rel)[1].lower()
@@ -652,15 +661,17 @@ def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[
     quick: dict[str, list[tuple[str, str, set[str]]]] = {}
 
     def quick_types(rel: str) -> list[tuple[str, str, set[str]]]:
-        """(keyword, type name, names after ':') of the raw text: a fast first filter (str.find, no regex over 125 MB)."""
+        """(keyword, type name, names after ':') of the raw text: a fast first filter (str.find, no regex over 125 MB). The keyword
+        must stand like a declaration (first on its line, or after ; { } ] or a modifier): 'the record engine: ...' in a comment is
+        prose, not a record named engine (v5; it made every later comment with those two words a 'new class')."""
         if rel not in quick:
             text, found = cs[rel], []
-            for kw in ("class ", "record ", "struct ", "interface "):
+            for kw in ("class", "record", "struct", "interface"):   # any white space may follow the keyword (a tab, a line break)
                 i = text.find(kw)
                 while i >= 0:
-                    m = _HEADER.match(text, i + len(kw) - 1)
-                    if m and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
-                        found.append((kw.strip(), m.group(1), set(re.findall(r"[A-Za-z_]\w*", m.group(2) or ""))))
+                    m = _HEADER.match(text, i + len(kw))
+                    if m and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")) and _RAW_LEAD.search(text[max(0, i - 40):i]):
+                        found.append((kw, m.group(1), set(re.findall(r"[A-Za-z_]\w*", m.group(2) or ""))))
                     i = text.find(kw, i + 1)
             quick[rel] = found
         return quick[rel]
@@ -1021,7 +1032,7 @@ FIXED = {   # problems that have one answer, not a pattern of the table
                     "a module's own permission or menu text belongs in its module definition. Existing names only go down (the item numbers of one file and "
                     "name count), so deleting one is always fine",
     "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
-                  "account (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
+                  "account or of one of OWNERS in this script (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
     "misplaced": "use the namespace of the folder the file is in; a generic engine piece belongs to an engine folder (PEMS.Web/Definitions)",
     "loose-named": "a generic piece (named for what it does, not for a module): move the file into an engine folder (PEMS.Web/Definitions, "
                    "PEMS.Application/Definitions or PEMS.Persistence/Definitions); allowed, no approval. A piece for one module: use the "
@@ -1142,6 +1153,66 @@ def added_words(rel: str, texts: dict[str, str] | None, base_texts: dict[str, st
     return words_of(Path(rel).stem) + [w for line in new for ident in re.findall(r"[A-Za-z_]\w+", line) for w in words_of(ident)]
 
 
+def code_key(text: str) -> str:
+    """The code of a file as one key: its lines without edge spaces, blank lines, and the namespace and using lines (a moved file changes those)."""
+    lines = [s for s in (line.strip() for line in text.splitlines()) if s and not s.startswith(("namespace ", "using "))]
+    return hashlib.sha1("\n".join(lines).encode()).hexdigest() if lines else ""
+
+
+def measure(rel: str, text: str) -> tuple[int, int]:
+    """(code tokens, code lines) of one file, as the snapshot counts it."""
+    return size(text, True) if "/wwwroot/lib/" in rel else size(lex(text, os.path.splitext(rel)[1].lower())[1])
+
+
+def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> tuple[dict, dict, dict]:
+    """(credit, origin, renamed). renamed: {head file: base file} of the module files renamed or moved with the same code. Growth is ADDED code, so each file is compared with its own content at the base (owner 2026-12-23, SCRUM-1344).
+    origin: {head file: (base file, its base place or '', tokens, lines)} for a module file that the base commit counted elsewhere:
+      - the same path under another module place: the file lost its last [PemsOperation] or one of its operation models, so the whole
+        file is counted under 'operations of <the models left>' or under the module its name says;
+      - the same path under no module place, with the same text (something else re-counted it; a file the pull request itself
+        edits into a module place is new module code);
+      - another path of a MODULE place that is gone at the head and has the same code (a rename or a move; namespace and using lines
+        apart). A file that comes from an open place (an engine file renamed into a module place) is new module code, not a move.
+    credit: {place: [tokens, lines]} = the place at the base, less the files that left it this way (their base size), plus the files
+    that arrived this way with the SMALLER of their base and head size: what a file brings is its own, so an arrived file that
+    shrinks leaves no room for other code in its new place. A place is red only when its head is above its credit, so code that was
+    already there is never growth, and any line or token really added still is. Without the texts only the first kind is seen (the
+    others count as new: stricter)."""
+    B, H = base["file-sizes"], head["file-sizes"]
+    origin: dict[str, tuple[str, str, int, int]] = {}
+    renamed: dict[str, str] = {}
+    gone: dict[str, list[str]] = {}
+    if texts is not None and base_texts is not None:
+        for rel in sorted(base_texts):
+            if rel not in texts and os.path.splitext(rel)[1].lower() in SIZE_EXT:
+                gone.setdefault(code_key(base_texts[rel]), []).append(rel)
+        gone.pop("", None)
+    for rel, (place, c, k) in sorted(H.items()):
+        if rel in B:
+            if B[rel][0] != place:
+                origin[rel] = (rel, B[rel][0], B[rel][1], B[rel][2])
+        elif base_texts is not None and rel in base_texts:
+            if texts is not None and texts.get(rel) == base_texts[rel]:
+                origin[rel] = (rel, "", c, k)
+        elif texts is not None and rel in texts:
+            olds = gone.get(code_key(texts[rel]), [])
+            old = next((o for o in olds if o in B), None)   # only module code moves; a file from an open place is new here
+            if old is not None:
+                olds.remove(old)
+                renamed[rel] = old
+                if B[old][0] != place:   # the same place: its total already holds the old file
+                    origin[rel] = (old, B[old][0], B[old][1], B[old][2])
+    credit = {place: list(s) for place, s in base["size"].items()}
+    for rel, (old, old_place, c, k) in origin.items():
+        to = credit.setdefault(H[rel][0], [0, 0])
+        to[0] += min(c, H[rel][1])
+        to[1] += min(k, H[rel][2])
+        if old_place:
+            credit[old_place][0] -= c
+            credit[old_place][1] -= k
+    return credit, origin, renamed
+
+
 def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False, patterns: dict | None = None,
             texts: dict[str, str] | None = None, base_texts: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
     """(problems, notes). approval is the owner's approval read from GitHub (LOCK_APPROVAL), never the pull request text.
@@ -1151,6 +1222,7 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
     module_named = set(base["module-named"]) | set(head["module-named"])
     problems, notes, growth = [], [], []
     refused_files: set[str] = set()
+    credit, origin, renamed = base_credit(base, head, texts, base_texts)
     for key, (headline, _) in WHY.items():
         if key == "lock-files":
             if not bootstrap:
@@ -1160,9 +1232,11 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
         for item in sorted(set(head[key]) - set(base[key])):
             if key == "targets" and not module_target(item, modules, module_named):
                 continue   # a new engine key: good
+            if key == "named-classes" and f"{item.split(' @ ')[0]} @ {renamed.get(item.split(' @ ')[-1])}" in base[key]:
+                continue   # the same class in a renamed or moved module file (v5): not new
             if key == "files":
                 place = head["file-sizes"].get(item, [None])[0]
-                if place and all(h <= b for h, b in zip(head["size"].get(place, [0, 0]), base["size"].get(place, [0, 0]))):
+                if place and all(h <= b for h, b in zip(head["size"].get(place, [0, 0]), credit.get(place, [0, 0]))):
                     continue   # a rename or a split: the module home did not grow
             if key == "operations":
                 refused_files.update(s.split(" @ ", 1)[1] for s in head.get("operation-sites", []) if s.startswith(item + " @ ") and " :: " not in s)
@@ -1172,20 +1246,29 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
             mod = place_module("operations of " + item.split(".")[0], modules) if key == "operations" else None
             problems.append(f"{headline}: {item}\n" + teach(key, words, patterns, hint, module=mod))
     grow_t = grow_n = 0
+    was = lambda rel: origin[rel][2:] if rel in origin else tuple(base["file-sizes"].get(rel, ["", 0, 0])[1:])   # a file's own base size
     for place, (t, n) in head["size"].items():
-        bt, bn = base["size"].get(place, [0, 0])
+        bt, bn = credit.get(place, [0, 0])
+        arrived = sorted(rel for rel in origin if head["file-sizes"][rel][0] == place)
         if t > bt or n > bn:
             grow_t += max(t - bt, 0)
             grow_n += max(n - bn, 0)
-            grown = [rel for rel, (pl, c, k) in head["file-sizes"].items() if pl == place
-                     and (c > base["file-sizes"].get(rel, [pl, 0, 0])[1] or k > base["file-sizes"].get(rel, [pl, 0, 0])[2])]
-            head_line = (f"{place}: {t} code tokens / {n} code lines, the base commit has {bt} / {bn}. Module code only goes down. "
-                         f"Grown: {', '.join(grown[:5]) or '?'}")
+            grown = [rel for rel, (pl, c, k) in head["file-sizes"].items() if pl == place and (c > was(rel)[0] or k > was(rel)[1])]
+            head_line = (f"{place}: {t} code tokens / {n} code lines, the base commit has {bt} / {bn}"
+                         + (f" (with the base size of {len(arrived)} file(s) that are counted here now)" if arrived else "")
+                         + f". Module code only goes down. Grown: {', '.join(grown[:5]) or '?'}")
             if grown and set(grown) <= refused_files:   # one finding, one teaching
                 growth.append(head_line + "\n    do instead: see the refusal above for the same file")
                 continue
             words = [w for rel in grown[:5] for w in added_words(rel, texts, base_texts)]
             growth.append(head_line + "\n" + teach("size", words, patterns, module=place_module(place, modules)))
+        elif arrived and (t > base["size"].get(place, [0, 0])[0] or n > base["size"].get(place, [0, 0])[1]):
+            ob = base["size"].get(place, [0, 0])
+            notes.append(f"moved, not grown: {place} has {t} code tokens / {n} code lines, the base commit {ob[0]} / {ob[1]} there, and no code was "
+                         f"added: " + "; ".join(f"{rel} ({origin[rel][3]} code lines at the base) was "
+                                                + (f"'{origin[rel][1]}'" if origin[rel][1] else "outside the module places")
+                                                + (f" as {origin[rel][0]}" if origin[rel][0] != rel else "") for rel in arrived[:5])
+                         + (f"; and {len(arrived) - 5} more" if len(arrived) > 5 else ""))
     base_calls, head_calls = Counter(), Counter()
     for snap, calls in ((base, base_calls), (head, head_calls)):
         for tg, n in snap["target-sites"].items():
@@ -1218,9 +1301,14 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
 # ---- the owner's approval, read from GitHub ----
 
 
+def may_except(login: str, is_admin, owners: frozenset[str]) -> bool:
+    """Who may give an exception: a login in owners (compared without case; no question to GitHub) or a repository admin."""
+    return bool(login) and (login.lower() in {o.lower() for o in owners} or bool(is_admin(login)))
+
+
 def decide(reviews: list[dict], is_admin, head_sha: str, owners: frozenset[str] = OWNERS) -> str:
     """The latest review of each user decides; an APPROVED review of the head commit with the line in its body counts when its
-    author is one of owners (or, while owners is empty, a repository admin)."""
+    author is one of owners or a repository admin."""
     latest: dict[str, dict] = {}
     for r in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
         if r.get("state") in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
@@ -1230,7 +1318,7 @@ def decide(reviews: list[dict], is_admin, head_sha: str, owners: frozenset[str] 
         m = MARK.search(r.get("body") or "")
         if not login or r["state"] != "APPROVED" or r.get("commit_id") != head_sha or not m:
             continue
-        if (login not in owners) if owners else not is_admin(login):
+        if not may_except(login, is_admin, owners):
             continue
         if m.group(1).lower() == "lock-exception":
             return f"lock-exception: {m.group(2).upper()}"
@@ -1242,7 +1330,7 @@ COMMENT_MARK = re.compile(r"\b(lock-exception|bug-fix)\s*:\s*(SCRUM-\d+)\s*@\s*(
 
 
 def decide_comments(comments: list[dict], is_admin, head_sha: str, owners: frozenset[str] = OWNERS) -> str:
-    """A comment of an admin (or of owners) on the pull request counts like an approval when it names the head commit: `lock-exception:
+    """A comment of an admin or of one of owners on the pull request counts like an approval when it names the head commit: `lock-exception:
     SCRUM-n @<sha, 7+ characters>`. A comment edited after it was written never counts (users with write access can edit others'
     comments); a sha of an older commit never matches, so a later push needs a new comment."""
     found = ""
@@ -1251,7 +1339,7 @@ def decide_comments(comments: list[dict], is_admin, head_sha: str, owners: froze
         login = c.get("login") or ""
         if not login or not head or (c.get("updated_at") or "") != (c.get("created_at") or ""):
             continue
-        if (login not in owners) if owners else not is_admin(login):
+        if not may_except(login, is_admin, owners):
             continue
         for m in COMMENT_MARK.finditer(c.get("body") or ""):
             if not head.startswith(m.group(3).lower()):
@@ -1332,7 +1420,12 @@ def self_test() -> int:
         "PEMS.Web/wwwroot/lib/chart/chart.js": "var c=1;\n",
         "PEMS.Web/Views/Shop/Index.cshtml": "<div>@Model.Name</div>\n",
         **{f"{DEFS}/module/core/{k}.json": "{}" for k in ("moc", "correspondence", "tasks", "quality", "work", "ai", "help", "survey",
-                                                         "workspace", "documents")},
+                                                         "workspace", "documents", "warehouse", "supply")},
+        "PEMS.Application/Interfaces/IPurchaseOrderApprovalService.cs": "public interface IPurchaseOrderApprovalService\n{\n"
+        "    [PemsOperation(\"PurchaseOrder\", \"Approve\")]\n    int Approve(int id);\n    [PemsOperation(\"PoAuthority\", \"Limits\")]\n    int Limits(int id);\n"
+        "    int Lines(int id);\n    int Total(int id);\n}\n",
+        "PEMS.Web/Definitions/RecordRows.cs": "namespace PEMS.Web.Definitions;\n/// The rows of the record engine: what an IGridDataProvider reads.\n"
+        "public sealed class RecordRows\n{\n    public int Count() => 0;\n}\n",
         "PEMS.Web/Functions/Moc/Moc.cs": "namespace PEMS.Web.Functions.Moc;\npublic class MocPage\n{\n    [PemsOperation(\"MocPage\", \"List\")]\n"
         "    public int List(int a) => a;\n    [PemsOperation(\"MocPage\", \"Counts\")]\n    public int Counts(int a) => a + 1;\n}\n",
         f"{DEFS}/screen/core/core.mocs.json": json.dumps({"payload": {"s": {"provider": "operation", "parameters": {"model": "MocPage", "action": "Counts"}},
@@ -1444,6 +1537,31 @@ def self_test() -> int:
         ({**append(eng, "public sealed class HelpArticle : IDataSourceProvider { public string Key => \"help-article\"; }\n"),
           **model_def({"sources": {"a": {"provider": "help-article"}}})}, "an engine provider named with an ordinary word, used by a definition"),
     ]
+    # the false reds of 2026-12-23 (SCRUM-1344): code that was not added is never growth
+    imat = "PEMS.Application/Interfaces/IMaterialStockService.cs"
+    mat = "PEMS.Persistence/Servises/MaterialStockService.cs"
+    ipo = "PEMS.Application/Interfaces/IPurchaseOrderApprovalService.cs"
+    letter = "PEMS.Persistence/Servises/LetterComposeService.cs"
+    no_stock_op = edit(imat, "    [PemsOperation(\"MaterialStock\", \"Move\")]\n", "")
+    no_authority = edit(ipo, "    [PemsOperation(\"PoAuthority\", \"Limits\")]\n    int Limits(int id);\n", "")
+    moved_letter = {letter: None, "PEMS.Web/Services/LetterComposeService.cs": base_files[letter].replace("PEMS.Persistence.Services", "PEMS.Web.Services")}
+    iwr = "PEMS.Application/Interfaces/IWorkRequestService.cs"
+    wrs = "PEMS.Persistence/Servises/WorkRequestService.cs"
+    rows = "PEMS.Web/Definitions/RecordRows.cs"
+    tags = "PEMS.Web/Functions/Shop/Tags.cs"
+    no_request_op = edit(iwr, "    [PemsOperation(\"WorkRequest\", \"Raise\")]\n", "")
+    gutted = {wrs: "public class WorkRequestService : IWorkRequestService\n{\n    public int Raise() => 1;\n}\n"}
+    good += [
+        ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags]}, "R9: a renamed module file keeps its named classes (not new)"),
+        ({**no_request_op, **gutted}, "R0: a re-counted service that also shrinks is moved, not grown"),
+        (no_stock_op, "F1 (PR 1347): an interface loses its last [PemsOperation]; it and its unchanged service are counted under the module "
+                      "their name says, and nothing grew"),
+        (no_authority, "F2 (the purchase branch): an interface loses the operations of one of its two models; the whole file is counted under "
+                       "the model left, and nothing grew"),
+        (moved_letter, "F3: a module file moved to another folder with the same code is moved, not grown"),
+        (append(orders, "// the row is made by the record engine on the model\n"), "F4 (PR 1340, PR 1342): 'the record engine' in a comment is "
+                                                                                 "prose, not a new class named engine"),
+    ]
     cases = [(run(changes) == [], "GOOD: " + what) for changes, what in good]
     bad = [   # BAD: refused, and the message teaches (text it must contain, pattern id or None)
         (new_file, "new file", "flow", "a new Functions file"),
@@ -1516,6 +1634,50 @@ def self_test() -> int:
         ({"PEMS.Application/DTOs/MocRiskDto.cs": "public class MocRiskDto\n{\n" + logic + "}\n"}, "moc code in PEMS.Application", None,
          "B21: module logic in a DTO"),
         (edit(moc, "a + 1", "a + 1 + (a > 0 ? 1 : 0)"), "bug-fix: SCRUM-n", None, "C4: a one-line fix names the bug-fix approval path"),
+        # real growth stays red next to each false red of SCRUM-1344 (the same change, with code really added)
+        ({**no_stock_op, **append(mat, "public class More\n{\n" + logic + "}\n")}, "warehouse code in PEMS.Persistence/Servises", None,
+         "F1: the re-counted service really grows"),
+        ({**no_stock_op, imat: no_stock_op[imat].replace("int Move();", "int Move();\n    int Count(int a);\n    int Sum(int a, int b);")},
+         "warehouse code in PEMS.Application/Interfaces", None, "F1: the re-counted interface gains members"),
+        (edit(ipo, "    [PemsOperation(\"PoAuthority\", \"Limits\")]\n    int Limits(int id);\n",
+              "    int Limits(int id);\n    int Budget(int id, int year);\n    int Ceiling(int id, int grade);\n"), "operations of PurchaseOrder", None,
+         "F2: the re-counted interface really grows"),
+        ({letter: None, "PEMS.Web/Services/LetterComposeService.cs": base_files[letter] + "public class More\n{\n" + logic + "}\n"},
+         "correspondence code in PEMS.Web/Services", None, "F3: a moved file with added code grows"),
+        ({"PEMS.Web/Services/LetterDraftService.cs": "public class LetterDraftService\n{\n" + logic + "}\n"}, "correspondence code in PEMS.Web/Services",
+         None, "F3: a new module file is growth"),
+        (append(orders, "/*\npublic sealed class Hidden : INamedQuery { }\n*/\n"), "Hidden @", None,
+         "F4: a declaration the scanner does not see as code still counts (the raw text is read)"),
+        (append(orders, "public static class T\n{\n    public const string S = \"*/ class Hidden2 : INamedQuery { }\";\n}\n"), "Hidden2 @", None,
+         "F4: a declaration right after a block comment end is read from the raw text"),
+        ({desk: base_files[desk].replace("public class OrderDesk", "public\u00a0class OrderDesk").replace("}\n", logic + "}\n")}, "operations of Shop", None,
+         "R7: a declaration with another white space after its modifier is still read (the service of an operation grows)"),
+        ({desk: base_files[desk].replace("public class OrderDesk", "public class\tOrderDesk").replace("}\n", logic + "}\n")}, "operations of Shop", None,
+         "R7: a tab after the keyword class"),
+        ({"PEMS.Persistence/Servises/DeskExtra.cs": "public sealed record class DeskExtra : IOrderDesk\n{\n" + logic + "}\n"}, "operations of Shop", None,
+         "R7: a new 'record class' that implements an operation interface"),
+        ({"PEMS.Persistence/Servises/node_modules/LetterDraftService.cs": "public class LetterDraftService\n{\n    " + op.format(a="Reopen")
+          + "\n    public int Reopen() => 1;\n" + logic + "}\n"}, "Shop.Reopen", None, "R8: C# in a folder named node_modules is read"),
+        ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags] + "public sealed class More : INamedQuery\n{\n    public string Name => \"shop.more\";\n}\n"},
+         "More @", None, "R9: a renamed file with one more named class"),
+        # the review of SCRUM-1344: what a moved file brings is its own, and only module code moves
+        ({**no_request_op, **gutted, "PEMS.Persistence/Servises/WorkService.cs": "public class WorkService\n{\n"
+          + "".join(f"    public int B{i}(int x) => x * {i};\n" for i in range(6)) + "}\n"}, "work code in PEMS.Persistence/Servises", None,
+         "R1: a re-counted file that shrinks leaves no room for new code in its new place"),
+        ({letter: None, "PEMS.Web/Services/LetterComposeService.cs": base_files[letter].replace(
+            "    public int A() => 1;\n", "    public int A() => 1;\n    using var a = Hidden.Do(1, 2, 3); Hidden.More(a, 4, 5);\n")},
+         "correspondence code in PEMS.Web/Services", None, "R2: growth hidden as a rename (the added lines start with 'using')"),
+        ({rows: None, "PEMS.Web/Services/ShopRows.cs": base_files[rows].replace("PEMS.Web.Definitions", "PEMS.Web.Services")},
+         "shop code in PEMS.Web/Services", None, "R3: an engine file renamed into a module place is new module code"),
+        ({**edit(eng, "    public string Title(string m) => m == \"x\" ? \"a\" : \"b\";\n", ""),
+          svc: base_files[svc].replace("    public int B() =>", "    public string Title(string m) => m == \"x\" ? \"a\" : \"b\";\n    public int B() =>")},
+         "shop code in PEMS.Web/Services", None, "R4: code moved from an engine file into a module file is growth"),
+        ({**moved_letter, "PEMS.Application/DTOs/LetterDto.cs": "public class LetterDto\n{\n" + logic + "}\n"}, "correspondence code in PEMS.Application",
+         None, "R5: a move to one place does not cover new code in another"),
+        ({letter: None, "PEMS.Web/Services/LetterDraftService.cs": base_files[letter].replace("LetterComposeService", "LetterDraftService").replace(
+            "=> 1;", "=> 1;\n" + logic)}, "correspondence code in PEMS.Web/Services", None, "R5: deleted in one place and added bigger in another"),
+        (edit(rows, "    public int Count() => 0;", "    [PemsOperation(\"MaterialStock\", \"Move\")]\n    public int Count() => 0;"),
+         "operations of MaterialStock", None, "R6: an engine file the pull request itself tags with an operation is new module code"),
     ]
     for changes, text, pid, what in bad:
         problems = run(changes)
@@ -1569,8 +1731,28 @@ def self_test() -> int:
         (decide([rv("owner", "APPROVED", "bug-fix: SCRUM-8"), rv("owner", "COMMENTED", "x", t="2")], admin, "h") == "bug-fix: SCRUM-8", "a later comment changes nothing"),
         (decide([rv("owner", "COMMENTED", "lock-exception: SCRUM-7")], admin, "h") == "", "a comment is not an approval"),
         (decide([rv("owner", "APPROVED", "looks good")], admin, "h") == "", "an approval without the line is no exception"),
-        (decide([rv("admin2", "APPROVED", "lock-exception: SCRUM-7")], lambda u: True, "h", frozenset({"owner"})) == "", "Y6: with OWNERS filled another admin does not count"),
+        (decide([rv("admin2", "APPROVED", "lock-exception: SCRUM-7")], lambda u: True, "h", frozenset({"owner"})) == "lock-exception: SCRUM-7",
+         "Y6 (v5): with OWNERS filled a repository admin still counts"),
+        (decide([rv("dev", "APPROVED", "lock-exception: SCRUM-7")], lambda u: False, "h", frozenset({"owner"})) == "", "Y6: a user who is neither owner nor admin does not count"),
         (decide([rv("owner", "APPROVED", "lock-exception: SCRUM-7")], lambda u: False, "h", frozenset({"owner"})) == "lock-exception: SCRUM-7", "Y6: an owner in OWNERS counts"),
+    ]
+    nobody = lambda u: False   # hamidm313 has write access, not admin (2026-12-23): only OWNERS makes the comment count
+    hamid = "lock-exception: SCRUM-1344 @f2d75e3"
+    lock_edit = edit("tools/module-guard/guard.py", "1", "2")
+    cases += [   # SCRUM-1344: the owner's login is in OWNERS (the default of decide and decide_comments, the path approval_from_github takes)
+        ("hamidm313" in OWNERS, "OWNERS holds hamidm313"),
+        (decide_comments([cm("hamidm313", hamid)], nobody, sha) == "lock-exception: SCRUM-1344", "an owner's comment naming the head commit counts like an admin's"),
+        (decide_comments([cm("HamidM313", hamid)], nobody, sha) == "lock-exception: SCRUM-1344", "the owner's login is compared without case"),
+        (decide_comments([cm("hamidm313", "lock-exception: SCRUM-1344 @abcdef1")], nobody, sha) == "", "an owner's comment naming another commit does not count"),
+        (decide_comments([cm("hamidm313", "lock-exception: SCRUM-1344")], nobody, sha) == "", "an owner's comment without the commit does not count"),
+        (decide_comments([cm("hamidm313", hamid, edited=True)], nobody, sha) == "", "an owner's edited comment does not count"),
+        (decide_comments([cm("hamidm3130", hamid), cm("xhamidm313", hamid), cm("", hamid)], nobody, sha) == "", "a login that only looks like the owner's does not count"),
+        (decide_comments([cm("owner", hamid)], admin, sha) == "lock-exception: SCRUM-1344", "with OWNERS filled an admin's comment still counts"),
+        (decide([rv("hamidm313", "APPROVED", "lock-exception: SCRUM-1344")], nobody, "h") == "lock-exception: SCRUM-1344", "an owner's approving review counts"),
+        (decide([rv("hamidm313", "APPROVED", "lock-exception: SCRUM-1344", sha="old")], nobody, "h") == "", "an owner's approval of an older commit does not count"),
+        (has(run(lock_edit), "the lock itself"), "a lock file edit without an exception is refused"),
+        (has(run(lock_edit, approval=decide_comments([cm("dev", hamid)], nobody, sha)), "the lock itself"), "a lock file edit with a comment of another user is refused"),
+        (run(lock_edit, approval=decide_comments([cm("hamidm313", hamid)], nobody, sha)) == [], "a lock file edit with the owner's comment on the head commit passes"),
     ]
     api = {"pulls/12": json.dumps({"head": {"sha": "h12"}}),
            "commits/m1/pulls": json.dumps([{"number": 9, "merge_commit_sha": "other", "merged_at": "x", "head": {"sha": "h9"}},

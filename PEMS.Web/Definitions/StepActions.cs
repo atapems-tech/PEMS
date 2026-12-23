@@ -111,7 +111,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId";
     public const int MaxSteps = 20;
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
-    private static readonly HashSet<string> StepProperties = new(StringComparer.Ordinal) { "as", "handler", "parameters", "values", "when" };
+    private static readonly CatalogInputs StepProperties = CatalogInputs.Of("action:action.steps.step");
 
     /// <summary>SCRUM-1250 (wave 2, P14): the roots of a step's <c>when</c>: the posted values, and what the earlier steps returned (<c>steps.name.key</c>).</summary>
     public static readonly IReadOnlyCollection<string> WhenRoots = ["values", "steps"];

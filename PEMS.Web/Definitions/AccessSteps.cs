@@ -26,7 +26,7 @@ internal static class AccessSteps
 {
     public const string ResourceIdValue = "resourceId";
 
-    public static void Named(JsonObject? parameters, HashSet<string> known, List<DefinitionFieldError> errors)
+    public static void Named(JsonObject? parameters, CatalogInputs known, List<DefinitionFieldError> errors)
     {
         foreach (var key in (parameters ?? []).Select(p => p.Key).Where(k => !known.Contains(k)))
             errors.Add(new("/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a setting of this step ({string.Join(", ", known)})."));
@@ -46,7 +46,7 @@ internal static class AccessSteps
 public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "access.check";
-    private static readonly HashSet<string> Known = new(StringComparer.Ordinal) { "resource", "action", "mode", "sod", "denied" };
+    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.check");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -111,7 +111,7 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
 public sealed class AccessRecordAction(IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "access.record";
-    private static readonly HashSet<string> Known = new(StringComparer.Ordinal) { "resource", "action", "reason" };
+    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.record");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;

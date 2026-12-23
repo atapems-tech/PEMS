@@ -53,7 +53,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv, ["pdf"] = UploadProfile.Pdf,
     };
 
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "profile", "folder", "maxFileMb", "required" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.upload");
 
     /// <summary>SCRUM-1296: the upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
     public static IReadOnlyCollection<string> ProfileNames => [.. Profiles.Keys];
@@ -132,7 +132,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 {
     public const string HandlerKey = "image.save";
     private const string PngPrefix = "data:image/png;base64,";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "source", "folder", "row", "maxFileMb", "noRow" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:image.save");
     private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures, ProtectedImageStore.LetterImages };
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
 
@@ -253,7 +253,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     public const int DefaultMaxRows = 5000;
     public const int AbsoluteMaxRows = 50000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "dataSource", "format", "fileName", "columns", "maxRows", "title", "landscape", "get", "fileNameFrom", "dateSeparator" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.export");
     private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex Suffix = new("^[A-Za-z0-9._ -]{0,40}$", RegexOptions.Compiled);
@@ -285,7 +285,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters?["fileNameFrom"] is { } nameFrom)
         {
             if (nameFrom is not JsonObject fo || string.IsNullOrWhiteSpace(EntityJson.Str(fo["dataSource"])) || EntityJson.Str(fo["field"]) is not { } ff || !FieldName.IsMatch(ff)
-                || (fo["suffix"] is { } sx && (EntityJson.Str(sx) is not { } ss || !Suffix.IsMatch(ss))) || fo.Any(x => x.Key is not ("dataSource" or "field" or "suffix")))
+                || (fo["suffix"] is { } sx && (EntityJson.Str(sx) is not { } ss || !Suffix.IsMatch(ss))) || fo.Any(x => !CatalogInputs.Of("action:file.export.fileNameFrom").Contains(x.Key)))
                 errors.Add(new("/fileNameFrom", "wrong-type", "Def_Err_Type", "fileNameFrom is { dataSource, field, suffix }: a grid data source key, a field name and an optional suffix of letters, digits, space . _ -."));
         }
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var rows) && rows is >= 1 and <= AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}."));
@@ -475,7 +475,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "prefix", "fileName", "maxMb", "authorizeBy", "inline" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.download");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -502,7 +502,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
             if (by is not JsonObject auth) errors.Add(new("/authorizeBy", "wrong-type", "Def_Err_Type", "authorizeBy is { dataSource, filter }."));
             else
             {
-                foreach (var a in auth) if (a.Key is not ("dataSource" or "filter")) errors.Add(new("/authorizeBy/" + a.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{a.Key}' is not a property of authorizeBy."));
+                foreach (var a in auth) if (!CatalogInputs.Of("action:file.download.authorizeBy").Contains(a.Key)) errors.Add(new("/authorizeBy/" + a.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{a.Key}' is not a property of authorizeBy."));
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(auth["dataSource"]))) errors.Add(new("/authorizeBy/dataSource", "required", "Def_Err_Required", "dataSource is the key of the grid data source of the record that owns the file."));
                 if (EntityJson.Str(auth["filter"]) is not { } filter || !FieldName.IsMatch(filter)) errors.Add(new("/authorizeBy/filter", "required", "Def_Err_Required", "filter is the field of the data source that holds the file key."));
             }
@@ -555,7 +555,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
 public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "file.ftp";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "profile", "maxFileMb", "required", "failed" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.ftp");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
