@@ -53,59 +53,59 @@
                       "value": "{{params.status}}",
                       "options": [
                         {
-                          "value": "Draft",
+                          "value": "draft",
                           "label": {
-                            "en": "Draft",
-                            "fa": "پیش‌نویس"
+                            "fa": "پیش‌نویس",
+                            "en": "Draft"
                           }
                         },
                         {
-                          "value": "Submitted",
+                          "value": "submitted",
                           "label": {
-                            "en": "Submitted",
-                            "fa": "ارسال‌شده"
+                            "fa": "ثبت‌شده",
+                            "en": "Submitted"
                           }
                         },
                         {
-                          "value": "UnderReview",
+                          "value": "under-review",
                           "label": {
-                            "en": "UnderReview",
-                            "fa": "در بررسی"
+                            "fa": "در حال بررسی",
+                            "en": "Under review"
                           }
                         },
                         {
-                          "value": "Approved",
+                          "value": "approved",
                           "label": {
-                            "en": "Approved",
-                            "fa": "تأییدشده"
+                            "fa": "تأییدشده",
+                            "en": "Approved"
                           }
                         },
                         {
-                          "value": "Planned",
+                          "value": "planned",
                           "label": {
-                            "en": "Planned",
-                            "fa": "برنامه‌ریزی‌شده"
+                            "fa": "برنامه‌ریزی‌شده",
+                            "en": "Planned"
                           }
                         },
                         {
-                          "value": "Converted",
+                          "value": "converted",
                           "label": {
-                            "en": "Converted",
-                            "fa": "تبدیل‌شده"
+                            "fa": "تبدیل‌شده به دستور کار",
+                            "en": "Converted"
                           }
                         },
                         {
-                          "value": "Rejected",
+                          "value": "rejected",
                           "label": {
-                            "en": "Rejected",
-                            "fa": "ردشده"
+                            "fa": "ردشده",
+                            "en": "Rejected"
                           }
                         },
                         {
-                          "value": "Cancelled",
+                          "value": "cancelled",
                           "label": {
-                            "en": "Cancelled",
-                            "fa": "لغوشده"
+                            "fa": "لغوشده",
+                            "en": "Cancelled"
                           }
                         }
                       ]
@@ -270,12 +270,17 @@
                 "field": "equipment",
                 "label": "TagNumber",
                 "labelAccess": "grid"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
               }
             ],
             "as": {
               "workRequestId": "id",
               "requestNumber": "request-number",
-              "requestedDate": "requested-date"
+              "requestedDate": "requested-date",
+              "status": "statusName"
             }
           }
         }

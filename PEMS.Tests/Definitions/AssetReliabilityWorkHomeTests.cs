@@ -82,14 +82,6 @@ public class AssetReliabilityWorkHomeTests
         { "RcmFmeaPage", "RcmDecisions", "RCMFMEA.View" },
         { "RcmFmeaPage", "ApprovedFmeaItemOptions", "RCMFMEA.View" },
         { "WorkRequestPage", "LocationChoices", "WorkRequest.Create" },
-        { "WorkRequestPage", "AdvanceStatus", null },
-        { "WorkRequestPage", "Reject", "WorkRequest.Approve" },
-        { "WorkRequestPage", "Cancel", "WorkRequest.Create" },
-        { "WorkRequestPage", "ConvertToWorkOrder", "WorkRequest.Approve" },
-        { "WorkRequestDetails", "Head", "WorkRequest.View" },
-        { "WorkRequestDetails", "Stages", "WorkRequest.View" },
-        { "WorkRequestDetails", "WorkflowActions", "WorkRequest.View" },
-        { "WorkRequestDetails", "WorkflowHistory", "WorkRequest.View" },
     };
 
     [Theory]

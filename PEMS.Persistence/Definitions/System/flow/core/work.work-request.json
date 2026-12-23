@@ -1,0 +1,450 @@
+{
+  "kind": "flow",
+  "key": "work.work-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار درخواست کار",
+    "en": "Work request workflow"
+  },
+  "description": {
+    "fa": "ثبت، بازبینی، تأیید، برنامه‌ریزی و تبدیل به دستور کار؛ با تفکیک وظایف، دلیل رد و لغو و تاریخچه‌ی وضعیت.",
+    "en": "Submission, review, approval, planning and conversion to a work order, with segregation of duties, the reason of a rejection or cancellation and the status history."
+  },
+  "payload": {
+    "flow": {
+      "slug": "work-request",
+      "model": "work-request"
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "submitted",
+        "title": {
+          "fa": "ثبت‌شده",
+          "en": "Submitted"
+        }
+      },
+      {
+        "slug": "under-review",
+        "title": {
+          "fa": "در حال بررسی",
+          "en": "Under review"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "fa": "تأییدشده",
+          "en": "Approved"
+        }
+      },
+      {
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        }
+      },
+      {
+        "slug": "converted",
+        "title": {
+          "fa": "تبدیل‌شده به دستور کار",
+          "en": "Converted"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "fa": "ارسال به گردش‌کار",
+          "en": "Submit"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "submitted",
+        "gate": "create",
+        "inbox": false,
+        "guards": [
+          {
+            "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
+            "message": {
+              "fa": "پیش از ارسال، تجهیز، Asset یا Functional Location باید مشخص شود.",
+              "en": "An equipment, asset or functional location must be set before submitting."
+            }
+          }
+        ],
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "start-review",
+        "title": {
+          "fa": "شروع بررسی",
+          "en": "Start review"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "under-review",
+        "gate": "create",
+        "inbox": false,
+        "deny": [
+          {
+            "when": "user.employee != null and user.employee == row['requested-by']",
+            "message": {
+              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+            },
+            "override": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "reviewed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "reviewed-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "inbox": false,
+        "deny": [
+          {
+            "when": "user.employee != null and user.employee == row['requested-by']",
+            "message": {
+              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+            },
+            "override": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "when": "user.employee != null and user.employee == row['reviewed-by']",
+            "message": {
+              "fa": "تأییدکننده نمی‌تواند همان بازبین باشد (تفکیک وظایف).",
+              "en": "The approver cannot be the same person as the reviewer (segregation of duties)."
+            },
+            "override": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "plan",
+        "title": {
+          "fa": "برنامه‌ریزی",
+          "en": "Plan"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "planned",
+        "gate": "approve",
+        "inbox": false,
+        "deny": [
+          {
+            "when": "user.employee != null and user.employee == row['requested-by']",
+            "message": {
+              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+            },
+            "override": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "convert",
+        "title": {
+          "fa": "تبدیل به دستور کار",
+          "en": "Convert to a work order"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "converted",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "linked-work-order",
+            "value": "param:linkedWorkOrder"
+          },
+          {
+            "kind": "set-field",
+            "field": "equipment",
+            "value": "param:equipment"
+          },
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "'تبدیل به ' + step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "under-review",
+          "approved"
+        ],
+        "to": "rejected",
+        "gate": "approve",
+        "inbox": false,
+        "comment": "required",
+        "deny": [
+          {
+            "when": "user.employee != null and user.employee == row['requested-by']",
+            "message": {
+              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+            },
+            "override": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "rejection-reason",
+            "value": "param:comment"
+          },
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو درخواست",
+          "en": "Cancel the request"
+        },
+        "from": [
+          "draft",
+          "submitted",
+          "under-review",
+          "approved",
+          "planned"
+        ],
+        "to": "cancelled",
+        "gate": "create",
+        "inbox": false,
+        "comment": "required",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "work.work-request-status",
+            "field": "work-request",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "reason": "step.comment",
+              "changed-by": "user.employee",
+              "changed-date": "now()"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "entity": "WorkRequest",
+      "businessObjectType": "WorkRequest",
+      "stages": {
+        "Submitted": "submitted",
+        "Under Review": "under-review",
+        "Approved": "approved",
+        "Planned": "planned"
+      },
+      "cases": [
+        {
+          "value": "Draft",
+          "status": "draft"
+        },
+        {
+          "value": "Submitted",
+          "stage": "Submitted",
+          "status": "submitted"
+        },
+        {
+          "value": "Submitted",
+          "stage": null,
+          "status": "submitted"
+        },
+        {
+          "value": "UnderReview",
+          "stage": "Under Review",
+          "status": "under-review"
+        },
+        {
+          "value": "UnderReview",
+          "stage": null,
+          "status": "under-review"
+        },
+        {
+          "value": "Approved",
+          "stage": "Approved",
+          "status": "approved"
+        },
+        {
+          "value": "Approved",
+          "stage": null,
+          "status": "approved"
+        },
+        {
+          "value": "Planned",
+          "stage": "Planned",
+          "status": "planned"
+        },
+        {
+          "value": "Planned",
+          "stage": null,
+          "status": "planned"
+        },
+        {
+          "value": "Converted",
+          "status": "converted"
+        },
+        {
+          "value": "Rejected",
+          "status": "rejected"
+        },
+        {
+          "value": "Cancelled",
+          "status": "cancelled"
+        }
+      ]
+    }
+  }
+}

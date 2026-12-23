@@ -633,12 +633,6 @@ public class WorkOrderReviewAndLegacyTests : WorkOrderGovernanceTestBase
 
 public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBase
 {
-    private sealed class FakeNumbering : PEMS.Application.Interfaces.INumberingService
-    {
-        private int _n;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult($"{documentType}-N{++_n:D4}");
-    }
-
     [Fact]
     public async Task Work_request_conversion_preserves_the_originating_organization_and_discipline_and_starts_the_lifecycle()
     {
@@ -647,22 +641,22 @@ public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBa
         var wr = new WorkRequest { RequestNumber = "WR-1", Title = "leak", RequestedById = requester.EmployeeId!.Value, EquipmentId = EquipmentId, Priority = "High", Status = "Planned", IsActive = true };
         Ctx.WorkRequests.Add(wr); await Ctx.SaveChangesAsync();
 
-        var wrSvc = new WorkRequestService(Ctx, new FakeNumbering(), null!);
-        var (ok, err, woId) = await wrSvc.ConvertToWorkOrderAsync(wr.WorkRequestId, "Corrective", "tester");
+        var (ok, err) = await ConvertAsync(wr.WorkRequestId, SystemAdminActor);
         Assert.True(ok, err);
 
-        var wo = await Wo(woId!.Value);
+        var woId = (await Ctx.WorkOrders.AsNoTracking().SingleAsync()).WorkOrderId;
+        var wo = await Wo(woId);
         Assert.Equal(wr.WorkRequestId, wo.SourceWorkRequestId);
         Assert.Equal(OrganizationDomains.Engineering, wo.OriginatingOrganization);
         Assert.Equal(Mech, wo.OriginatingDisciplineId);
         Assert.Equal(requester.EmployeeId, wo.OriginatingRequestedById);
         Assert.Null(wo.ResponsibleDisciplineId);                                     // مسئول نگهداری ≠ مبدأ؛ جدا و بعداً توسط Planning
-        Assert.True(await Svc.IsGovernedAsync(woId.Value));
+        Assert.True(await Svc.IsGovernedAsync(woId));
         Assert.Equal("Converted", (await Ctx.WorkRequests.AsNoTracking().FirstAsync(w => w.WorkRequestId == wr.WorkRequestId)).Status);
 
-        await Do(woId.Value, "Approve", Creator);
-        Assert.True((await SetPlanningAsync(woId.Value, Elec, Planner)).Success);
-        var w2 = await Wo(woId.Value);
+        await Do(woId, "Approve", Creator);
+        Assert.True((await SetPlanningAsync(woId, Elec, Planner)).Success);
+        var w2 = await Wo(woId);
         Assert.Equal(OrganizationDomains.Engineering, w2.OriginatingOrganization); Assert.Equal(Mech, w2.OriginatingDisciplineId);
         Assert.Equal(Elec, w2.ResponsibleDisciplineId); Assert.Equal(OrganizationDomains.Maintenance, w2.ResponsibleOrganization);
     }
@@ -674,8 +668,8 @@ public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBa
         var requester = Actor(orphanDept.DepartmentId, Mech);
         var wr = new WorkRequest { RequestNumber = "WR-2", Title = "x", RequestedById = requester.EmployeeId!.Value, EquipmentId = EquipmentId, Priority = "Low", Status = "Planned", IsActive = true };
         Ctx.WorkRequests.Add(wr); await Ctx.SaveChangesAsync();
-        var (ok, err, _) = await new WorkRequestService(Ctx, new FakeNumbering(), null!).ConvertToWorkOrderAsync(wr.WorkRequestId, "Corrective", "t");
-        Assert.False(ok);
+        var (ok, err) = await ConvertAsync(wr.WorkRequestId, SystemAdminActor);
+        Assert.False(ok); Assert.Contains("requester's organization domain", err);
         Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
         Assert.Equal("Planned", (await Ctx.WorkRequests.AsNoTracking().FirstAsync()).Status);
     }

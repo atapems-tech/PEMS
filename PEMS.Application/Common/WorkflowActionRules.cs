@@ -2,7 +2,7 @@ namespace PEMS.Application.Common;
 
 /// <summary>
 /// B15: تنها محل تعریف «کدام اقدام/وضعیت دلیل الزامی دارد». قبلاً هر ماژول (Work Request، Work Order، مسیر Legacy و کنترلرها) جداگانه و ناسازگار تصمیم می‌گرفت
-/// (دلیل «اختیاری» بود و رد/لغو/توقف بی‌دلیل ثبت می‌شد). حالا WorkRequestService و WorkOrderLifecycleService (هم مسیر گردش‌کار، هم Legacy) از همین قاعده استفاده می‌کنند.
+/// (دلیل «اختیاری» بود و رد/لغو/توقف بی‌دلیل ثبت می‌شد). حالا WorkOrderLifecycleService (هم مسیر گردش‌کار، هم Legacy) از همین قاعده استفاده می‌کنند.
 /// دلیل در WorkflowHistory (Comment) و در تاریخچه‌ی وضعیت کسب‌وکاری (Reason) ذخیره می‌شود.
 /// </summary>
 public static class WorkflowActionRules

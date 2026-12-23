@@ -8,8 +8,8 @@
     "fa": "تغییر وضعیت درخواست کار"
   },
   "description": {
-    "en": "The status history of a work request on the WorkRequestStatusHistories table, read only.",
-    "fa": "تاریخچه وضعیت درخواست کار روی جدول WorkRequestStatusHistories، فقط خواندنی."
+    "fa": "تاریخچه‌ی وضعیت درخواست کار روی جدول WorkRequestStatusHistories؛ هر گام گردش‌کار یک ردیف می‌نویسد.",
+    "en": "The status history of a work request on the WorkRequestStatusHistories table; each step of the flow writes a row."
   },
   "payload": {
     "model": {
@@ -38,7 +38,7 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -76,7 +76,8 @@
         },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
+        "labelWith": "model",
+        "default": "$employee"
       },
       {
         "slug": "changed-date",
@@ -84,7 +85,8 @@
         "title": {
           "en": "Date",
           "fa": "تاریخ"
-        }
+        },
+        "default": "$now"
       },
       {
         "slug": "reason",
@@ -97,7 +99,8 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",

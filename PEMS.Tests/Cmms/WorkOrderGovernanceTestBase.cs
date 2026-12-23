@@ -124,6 +124,13 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         return outcome.Ok ? (true, null, int.Parse(outcome.Returned!["order.id"]!)) : (false, outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused", 0);
     }
 
+    /// <summary>An administrator (every permission) who is an employee as well.</summary>
+    protected WorkOrderActor SystemAdminActor => new(Manager.EmployeeId, [SystemRoles.SystemAdmin]);
+
+    /// <summary>SCRUM-1350: a planned work request through the shipped steps of its page (work-request-convert).</summary>
+    protected Task<(bool Success, string? Error)> ConvertAsync(int request, WorkOrderActor who, string type = "Corrective")
+        => ShippedAsync(who, "work-request-convert", ("id", request.ToString()), ("workOrderType", type));
+
     protected async Task Do(int id, string action, WorkOrderActor who, string? comment = null, WorkOrderCompletionData? data = null)
     {
         // A1/B14: Reject/Cancel/Hold/Return نیازمند دلیل‌اند؛ تست‌ها که موضوعشان دلیل نیست یک دلیل پیش‌فرض می‌دهند
@@ -208,7 +215,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         return new Microsoft.AspNetCore.Mvc.RedirectToActionResult("Details", "WorkOrder", new { id = values.FirstOrDefault(v => v.Name == "id").Value });
     }
 
-    private async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values)
+    protected async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values)
         => await RunShippedAsync(who, key, values) is { Ok: false } refused ? (false, refused.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
 
     /// <summary>SCRUM-1350: the responsible discipline, the executor and the schedule are the shipped steps of the page, run as <paramref name="who"/>.</summary>

@@ -37,7 +37,7 @@ public sealed class WorkListsShippedTests
         var columns = Columns(page);
         Assert.NotEmpty(columns);
         Assert.Empty(columns.Where(c => !given.Contains(c)));
-        Assert.All(p["lookups"]!.AsArray(), l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the list, as before
+        Assert.All(p["lookups"]!.AsArray().Where(l => l!["label"] is not null), l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the list, as before
         Assert.Null(p["limit"]);   // every row, paged
         Assert.True((bool)p["where"]!["is-active"]!);
         Assert.Equal("param:status?", (string?)p["where"]!["status"]);

@@ -38,7 +38,13 @@
           "responsible-organization": "ResponsibleOrganization",
           "originating-organization": "OriginatingOrganization",
           "originating-discipline": "OriginatingDisciplineId",
-          "originating-requested-by": "OriginatingRequestedById"
+          "originating-requested-by": "OriginatingRequestedById",
+          "source-work-request": "SourceWorkRequestId",
+          "is-hse-related": "IsHseRelated",
+          "failure-effect": "FailureEffect",
+          "downtime-hours": "DowntimeHours",
+          "failure-mode": "FailureModeId",
+          "failure-mode-code": "FailureModeCode"
         },
         "system": {
           "is-active": "IsActive",
@@ -207,6 +213,66 @@
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
+      },
+      {
+        "slug": "source-work-request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست کار مبدأ",
+          "en": "Source work request"
+        },
+        "target": "work.work-request",
+        "targetLabel": "request-number",
+        "labelWith": "model"
+      },
+      {
+        "slug": "is-hse-related",
+        "type": "bool",
+        "title": {
+          "fa": "مرتبط با HSE",
+          "en": "HSE related"
+        },
+        "default": false
+      },
+      {
+        "slug": "failure-effect",
+        "type": "text",
+        "title": {
+          "fa": "اثر خرابی",
+          "en": "Failure effect"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "downtime-hours",
+        "type": "decimal",
+        "title": {
+          "fa": "ساعت توقف",
+          "en": "Downtime hours"
+        },
+        "precision": 9,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "slug": "failure-mode",
+        "type": "lookup",
+        "title": {
+          "fa": "حالت خرابی",
+          "en": "Failure mode"
+        },
+        "target": "entity:FailureMode",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "failure-mode-code",
+        "type": "text",
+        "title": {
+          "fa": "کد حالت خرابی",
+          "en": "Failure mode code"
+        },
+        "maxLength": 50
       }
     ],
     "access": {

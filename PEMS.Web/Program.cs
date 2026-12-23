@@ -617,14 +617,6 @@ builder.Services.AddScoped<IPartCatalogueAdminService, PartCatalogueAdminService
 
 
 // طبق CMMS Production Baseline v1 بند P0-05 (CMMS-03: Work Management)
-// A3: تفکیک وظایف Work Request - پیش‌فرض روشن؛ برای خاموش کردن: "Cmms": { "WorkRequest": { "EnforceSegregationOfDuties": false } } (SystemAdmin همیشه فقط با ممیزی Override می‌کند)
-builder.Services.AddSingleton(new PEMS.Application.Common.WorkRequestPolicyOptions
-{
-    EnforceSegregationOfDuties = PEMS.Web.Configuration.PemsConfigurationExtensions.RequiredBool(builder.Configuration, "Cmms:WorkRequest:EnforceSegregationOfDuties")
-});
-builder.Services.AddScoped<IWorkRequestService, WorkRequestService>();
-
-
 builder.Services.AddScoped<INotificationService, NotificationService>();
 // SCRUM-357: ممیزی + ابطال نشست + اعلان مشترک مسیرهای بازیابی حساب مدیر
 builder.Services.AddScoped<IRecoveryEventService, RecoveryEventService>();
@@ -932,9 +924,6 @@ using (var scope = app.Services.CreateScope())
         var classificationService = scope.ServiceProvider.GetRequiredService<PEMS.Application.Interfaces.IEquipmentClassificationService>();
         await classificationService.BackfillAsync();
     }
-
-    // Phase 2 (Workflow Platform): گردش‌کار Work Request روی پلتفرم مرکزی + Binding صریح (Idempotent؛ Instance های موجود دست نمی‌خورند)
-    await PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
     // Phase 3B (Work Order): پایه‌ی حاکمیت (نقش‌ها/مجوزها/دامنه‌ی سازمانی، یک‌بار) سپس تعریف چرخه‌عمر + Binding های صریح (Idempotent).
     // Work Order های Legacy و Instance های موجود دست نمی‌خورند.

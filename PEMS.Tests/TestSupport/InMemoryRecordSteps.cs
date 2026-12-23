@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post, view.move and workflow.start over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
+/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post, view.move, workflow.start and workflow.transition over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
 /// rows are the entities of the tables the shipped models adopt; the calculation and the refusals are the engine's own (<see cref="RecordPosting.Change"/>, <see cref="RecordPosting.Refused"/>).
 /// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine.
 /// </summary>
@@ -24,7 +24,8 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
 
     public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
-            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start")];
+            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
+            new InMemoryRecordSteps(scopes, "workflow.transition")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
@@ -57,15 +58,21 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
 
         public Dictionary<string, object?> Row(object entity)
         {
-            var row = _columns.ToDictionary(c => c.Key, c => Property(c.Key).GetValue(entity), StringComparer.Ordinal);
+            var row = _columns.ToDictionary(c => c.Key, c => Shown(c.Key, Property(c.Key).GetValue(entity)), StringComparer.Ordinal);
             row["id"] = Property("id").GetValue(entity);
             if (_active is not null) row["is-active"] = Property("is-active").GetValue(entity);
             return row;
         }
 
         /// <summary>The value as the table stores it: the text a column map names for no value (<c>empty</c>), else the value itself.</summary>
+        private JsonObject? Words(string slug) => (_columns.TryGetPropertyValue(slug, out var c) ? c as JsonObject : null)?["values"] as JsonObject;
+
+        /// <summary>A stored word as the model's slug, and back (columns with <c>values</c>).</summary>
+        private object? Shown(string slug, object? stored) => Words(slug)?.FirstOrDefault(v => (string?)v.Value == stored as string).Key ?? stored;
+        public object? Stored(string slug, object? value) => value is string s && Words(slug)?[s] is { } word ? (string?)word : value;
+
         public void Set(object entity, string slug, object? value)
-            => Property(slug).SetValue(entity, To(Property(slug).PropertyType, value) ?? (_columns.ContainsKey(slug) && _columns[slug] is JsonObject map ? (string?)map["empty"] : null));
+            => Property(slug).SetValue(entity, To(Property(slug).PropertyType, Stored(slug, value)) ?? (_columns.ContainsKey(slug) && _columns[slug] is JsonObject map ? (string?)map["empty"] : null));
 
         public object New() => Activator.CreateInstance(Clr)!;
 
@@ -108,6 +115,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
+        if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
@@ -143,6 +151,65 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         catch (InvalidOperationException e) { return ActionOutcome.Refused(TranslatableText.Literal(e.Message)); }
     }
 
+    private static ModelFlow Flow(string key) => ModelFlow.Parse(key, ShippedDefinitions.Payload("workflow", key).ToJsonString()) ?? throw new InvalidOperationException($"No flow {key}.");
+
+    /// <summary>
+    /// workflow.transition over the shipped flow, in the engine's order: the action's deny, the step of the current status, its gate, its deny rules, its guards, the comment; then the status, the effects
+    /// set-field and create-record, and the log of an override. The rules, the values and the log are the engine's own code; the SQL of the move and the history of the engine are not run here.
+    /// </summary>
+    private static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var key = (string)p["recordType"]!;
+        var model = new Model(db, key);
+        if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+        var row = model.Row(entity);
+        var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
+        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(row), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        var from = (string?)row["status"];
+        if (Flow(key).Leaving(from, invocation.Values.GetValueOrDefault("transition") ?? invocation.Values.GetValueOrDefault("actionType")) is not { } step)
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست.")));
+        if (step.Gate is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
+            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, FlowUser.Whens(step.Deny).Append("user.employee"), ct);
+        if (step.Denied(row, user) is { } own) return ActionOutcome.Refused(own);
+        if (step.Guards.Count > 0 && RecordRules.Broken(step.Guards, RecordRules.Shown(row), new Dictionary<string, IReadOnlyDictionary<string, object?>>(),
+            new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Now) is { } guard) return ActionOutcome.Refused(RecordRules.MessageOf(guard));
+        var comment = invocation.Values.GetValueOrDefault("comment") is { } said && !string.IsNullOrWhiteSpace(said) ? said.Trim() : null;
+        if (step.CommentRequired && comment is null) return ActionOutcome.Refused("comment", FlowStepOverride.CommentNeeded);
+        var overridden = step.Overridden(row, user);
+        var root = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["slug"] = step.Slug, ["from"] = from, ["to"] = step.To, ["fromValue"] = model.Stored("status", from), ["toValue"] = model.Stored("status", step.To), ["comment"] = comment,
+        };
+        model.Set(entity, "status", step.To);
+        foreach (var effect in step.Effects)
+            switch (effect.Kind)
+            {
+                case "set-field":
+                    var value = (string?)effect.Value;
+                    if (value?.StartsWith("param:", StringComparison.Ordinal) == true)
+                    {
+                        if (invocation.Values.GetValueOrDefault(value[6..]) is not { } posted || string.IsNullOrWhiteSpace(posted)) break;
+                        model.Set(entity, effect.Field!, posted.Trim());
+                    }
+                    else model.Set(entity, effect.Field!, value switch { "employee" => user.Employee, "now" => DateTime.Now.ToString("s", CultureInfo.InvariantCulture), _ => value });
+                    break;
+                case "create-record":
+                    var target = new Model(db, effect.Model!);
+                    var (made, problem) = ModelFlows.NewRow(model.Kind, id, model.Row(entity), target.Kind, effect, invocation.UserName, invocation.Roles, user, invocation.Values, root);
+                    if (made is null) return ActionOutcome.Refused(problem ?? TranslatableText.Literal("The effect is not set up."));
+                    var child = target.New();
+                    foreach (var (slug, one) in made) target.Set(child, slug, one);
+                    db.Add(child);
+                    break;
+                default: throw new NotSupportedException($"The effect {effect.Kind} has no stand-in.");
+            }
+        await db.SaveChangesAsync(ct);
+        if (overridden is not null) await FlowStepOverride.LogAsync(db, model.Kind, id, step, overridden, comment, invocation, ct);
+        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = step.To });
+    }
+
     private static async Task<ActionOutcome> CreateAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var key = (string)p["recordType"]!;
@@ -154,6 +221,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         foreach (var field in model.Kind.Fields)
             if (field.Numbering is not null) model.Set(entity, field.Name, $"N-{model.Rows(db).Count + 1:D4}");
+            else if (field.Type == "status" && Flow(key).Initial is { } first) model.Set(entity, field.Name, first.Slug);
             else if (field.Default is not null) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
         foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue);
         foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));

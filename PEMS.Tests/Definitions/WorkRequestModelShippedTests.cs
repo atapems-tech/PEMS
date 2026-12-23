@@ -78,6 +78,20 @@ public sealed class WorkRequestModelShippedTests
         Assert.Equal("requested=Medium; final=Medium", Worked(null, null, false, false, "Urgent")["priority-rationale"]);
     }
 
+    /// <summary>SCRUM-1350: a step of the flow works the formulas out again; what the request was given when it was made stays, also on a row of before this model.</summary>
+    [Fact]
+    public void The_priority_and_the_dates_of_a_made_request_never_change()
+    {
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["id"] = 5, ["priority"] = "High", ["requested-priority"] = null, ["priority-rationale"] = null, ["requested-date"] = Now.AddDays(-9), ["response-due-date"] = null,
+            ["resolution-due-date"] = Now, ["risk-score"] = null, ["risk-level"] = null, ["is-emergency"] = true, ["is-hse-related"] = true, ["risk-likelihood"] = null, ["risk-severity"] = null,
+        };
+        Assert.Null(RecordComputed.Apply(Type(), row, "u", Now));
+        Assert.Equal(("High", null, null, Now), (row["priority"], row["priority-rationale"], row["response-due-date"], row["resolution-due-date"]));
+        Assert.Null(Broken(new() { ["id"] = 5 }));   // the rules of a new request do not stop a step on an old row
+    }
+
     private static string? Broken(Dictionary<string, object?> row)
         => RecordRules.Broken(Type().Rules!, RecordRules.Shown(row), new Dictionary<string, IReadOnlyDictionary<string, object?>>(), new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), Now)?.Field;
 
@@ -102,7 +116,7 @@ public sealed class WorkRequestModelShippedTests
         Assert.Equal(0m, type.Field("reported-downtime-hours")!.Min);
         Assert.NotNull(type.Field("failure-mode")!.MustExist);
         Assert.NotNull(type.Field("requested-by")!.MustExist);
-        Assert.Equal("Draft", type.Field("status")!.Default!.GetValue<string>());
+        Assert.Equal("status", type.Field("status")!.Type);   // SCRUM-1350: a request starts in the initial status of its flow
         Assert.Equal("Manual", type.Field("source-type")!.Default!.GetValue<string>());
         Assert.Equal("$employee", type.Field("requested-by")!.Default!.GetValue<string>());
     }

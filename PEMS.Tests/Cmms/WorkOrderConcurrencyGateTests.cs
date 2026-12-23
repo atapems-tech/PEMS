@@ -271,17 +271,5 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
         await ctx.SaveChangesAsync();
         var (gok, gerr, count) = await svc.GovernPendingNewAsync(_creatorA);
         Assert.True(gok, gerr); Assert.Equal(1, count);
-
-        var wr = new WorkRequest { RequestNumber = "WR-RS", Title = "t", RequestedById = _creatorA.EmployeeId!.Value, EquipmentId = _equipment, Priority = "Low", Status = "Planned", IsActive = true };
-        ctx.WorkRequests.Add(wr); await ctx.SaveChangesAsync();
-        var (cok, cerr, woId) = await new WorkRequestService(ctx, new FakeNumbering(), null!).ConvertToWorkOrderAsync(wr.WorkRequestId, "Corrective", "t");
-        Assert.True(cok, cerr);
-        Assert.Equal(1, (await SnapshotAsync(woId!.Value)).Instances);
-    }
-
-    private sealed class FakeNumbering : PEMS.Application.Interfaces.INumberingService
-    {
-        private int _n;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult($"{documentType}-RS{++_n:D4}");
     }
 }

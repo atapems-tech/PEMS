@@ -8,19 +8,15 @@ using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
-namespace PEMS.Persistence.Seed;
+namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// Phase 2 (Workflow Platform): تعریف گردش‌کار Work Request روی پلتفرم مرکزی + Binding صریح.
-/// از همان چرخه‌ی Phase 1 عبور می‌کند (Draft → Validate → Publish + لاگ ممیزی پیکربندی)، نه درج مستقیم.
-/// مراحل، عیناً جریان موجود سرویس هستند (Submitted → UnderReview → Approved → Planned → Converted؛ Reject/Cancel):
-/// هیچ مرحله‌ی کسب‌وکاری جدیدی اختراع نشده. شرکت‌کننده‌ی هر مرحله «Permission:WorkRequest.Create/Approve» است
-/// (همان مجوزهای فعلی)، و هر گذار RequiredPermission خودش را دارد.
-/// Idempotent: اگر تعریف وجود دارد چیزی تغییر نمی‌کند؛ Binding فقط وقتی ساخته می‌شود که هیچ Binding ای برای این کلید
-/// وجود نداشته باشد (غیرفعال‌سازی عمدی مدیر بازنویسی نمی‌شود). Instance های موجود هرگز لمس نمی‌شوند.
+/// SCRUM-1350: a published workflow with an explicit pinned binding, made through the platform's own services (draft, validate, publish), as the sample the tests of the workflow administration edit.
+/// It was the seeder of the work request, whose lifecycle is the shipped flow work.work-request now; nothing outside the tests uses it.
 /// </summary>
-public static class WorkRequestWorkflowSeeder
+public static class SampleWorkflowSeeder
 {
+    private const string Module = "WorkRequest", Context = "Standard";
     public const string DefinitionName = "Work Request Approval";
     private const string Both = "Permission:WorkRequest.Create,Permission:WorkRequest.Approve";
 
@@ -46,11 +42,11 @@ public static class WorkRequestWorkflowSeeder
         var actor = new WorkflowActor(null, "system-seed");
 
         var def = await db.WorkflowDefinitions.FirstOrDefaultAsync(d =>
-            d.Module == WorkRequestService.WorkflowModule && d.Category == WorkRequestService.WorkflowContext && d.Name == DefinitionName);
+            d.Module == Module && d.Category == Context && d.Name == DefinitionName);
 
         if (def == null)
         {
-            def = await defs.CreateDefinitionAsync(DefinitionName, WorkRequestService.WorkflowContext, WorkRequestService.WorkflowModule,
+            def = await defs.CreateDefinitionAsync(DefinitionName, Context, Module,
                 "Work Request approval: Submitted → Under Review → Approved → Planned → Converted (Reject/Cancel).", actor);
             var v = await defs.CreateDraftVersionAsync(def.WorkflowDefinitionId, actor, "Initial version - mirrors the existing Work Request flow");
             await BuildStandardStructureAsync(defs, v.WorkflowVersionId, actor);
@@ -62,12 +58,12 @@ public static class WorkRequestWorkflowSeeder
         }
 
         if (!await db.WorkflowBindings.AnyAsync(b =>
-                b.Module == WorkRequestService.WorkflowModule && b.EntityType == WorkRequestService.WorkflowEntityType && b.Context == WorkRequestService.WorkflowContext))
+                b.Module == Module && b.EntityType == Module && b.Context == Context))
         {
             var published = await db.WorkflowVersions.Where(x => x.WorkflowDefinitionId == def.WorkflowDefinitionId && x.Status == "Published")
                 .OrderByDescending(x => x.VersionNumber).FirstAsync();
             // پین به نسخه‌ی مشخص: انتشار نسخه‌ی بعدی به‌تنهایی رفتار را عوض نمی‌کند؛ مدیر باید Binding را صریحاً تغییر دهد
-            await bindings.CreateAsync(WorkRequestService.WorkflowModule, WorkRequestService.WorkflowEntityType, WorkRequestService.WorkflowContext,
+            await bindings.CreateAsync(Module, Module, Context,
                 def.WorkflowDefinitionId, published.WorkflowVersionId, null, null, actor);
         }
     }

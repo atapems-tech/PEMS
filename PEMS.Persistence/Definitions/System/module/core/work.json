@@ -25,6 +25,9 @@
         "work.spare-usage",
         "work.work-order-status",
         "work.work-request-status"
+      ],
+      "flows": [
+        "work.work-request"
       ]
     },
     "forms": {
@@ -944,50 +947,6 @@
               },
               "kind": "number",
               "step": "0.01"
-            }
-          ]
-        }
-      },
-      "work-request-advance": {
-        "version": 1,
-        "title": {
-          "en": "Next status (legacy)",
-          "fa": "وضعیت بعدی (قدیمی)"
-        },
-        "description": {
-          "en": "Next status (legacy)",
-          "fa": "وضعیت بعدی (قدیمی)"
-        },
-        "payload": {
-          "id": "work-request-advance",
-          "title": {
-            "en": "Next status (legacy)",
-            "fa": "وضعیت بعدی (قدیمی)"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "work-request-advance",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Request id",
-                "fa": "شناسه‌ی درخواست"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
             }
           ]
         }
