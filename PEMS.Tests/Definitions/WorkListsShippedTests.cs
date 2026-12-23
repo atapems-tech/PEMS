@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -69,6 +70,56 @@ public sealed class WorkListsShippedTests
         Assert.Equal("""{"priority":"Critical","status":{"notIn":["Completed","Closed"]}}""", Where("criticalOpen"));
     }
 
+    private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default) => Task.FromResult(items.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>(items.Where(d => d.Kind == kind).ToList());
+    }
+
+    /// <summary>A user whose roles hold exactly these permissions; a definition without a permission is open.</summary>
+    private sealed class Holds(params string[] permissions) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission is null || permissions.Contains(permission));
+    }
+
+    [Theory]
+    [InlineData("WorkRequest.Create", true)]
+    [InlineData("WorkRequest.View", false)]
+    public async Task The_named_permission_opens_the_options_and_the_model_stays_closed_to_its_holder(string held, bool may)
+    {
+        var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds(held)).AddSingleton(new RecordTypeRegistry(new Store(
+            new PublishedDefinition("model", "maintenance.failure-mode", "core", 1, ShippedDefinitions.Payload("model", "maintenance.failure-mode").ToJsonString(), "h")))).BuildServiceProvider();
+        var asked = new Dictionary<string, string?> { ["recordType"] = "maintenance.failure-mode", ["permission"] = (string?)Parameters("work-request-failure-modes")["permission"] };
+        static string? Condition(RecordType type) => RecordRowAccess.Condition(type, ["Requester"], "ali", _ => "@p0");
+
+        var (type, open) = await RecordOptionsProvider.GateAsync(services, asked, ["Requester"], default);
+        Assert.Equal(may, open);
+        if (may) Assert.Null(Condition(type!));   // every row the where keeps
+
+        // the same user through the model's own read: the row access keeps every row back
+        asked.Remove("permission");
+        var (own, _) = await RecordOptionsProvider.GateAsync(services, asked, ["Requester"], default);
+        Assert.Contains("1 = 0", Condition(own!), StringComparison.Ordinal);
+    }
+
+    /// <summary>A form or a list of one module reads the rows of another module's model under its own right; a row rule that named that right would open the model's own pages to its holders.</summary>
+    [Theory]
+    [InlineData("maintenance.failure-mode", "MaintenanceMasterData.View", "MaintenanceStrategy.View")]
+    [InlineData("maintenance.strategy-assignment", "MaintenanceStrategy.View")]
+    [InlineData("assets.equipment-criticality", "EquipmentCriticality.View")]
+    public void A_model_that_other_modules_read_names_only_the_rights_of_its_own_module(string model, params string[] permissions)
+        => Assert.Equal(permissions, ShippedDefinitions.Payload("model", model)["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
+
+    [Theory]
+    [InlineData("maintenance-plan-list")]
+    [InlineData("work-request-head")]
+    public void The_criticality_class_is_shown_to_every_reader_of_the_list(string source)
+    {
+        var count = Parameters(source)["counts"]!.AsArray().Single(c => (string?)c!["name"] == "criticalityClass")!;
+        Assert.True((bool)count["everyRow"]!);
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Parameters(source)));
+    }
+
     [Fact]
     public void The_choices_of_the_request_form_need_the_right_to_create_a_request_and_its_user_may_read_them()
     {
@@ -76,7 +127,8 @@ public sealed class WorkListsShippedTests
 
         Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Parameters("work-request-failure-modes")));
         Assert.Equal("{code} - {name}", (string?)Parameters("work-request-failure-modes")["label"]);
-        Assert.Contains(ShippedDefinitions.Payload("model", "maintenance.failure-mode")["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == "WorkRequest.Create");
+        // read under the right of the form: the model itself does not name it, else its own pages would open too
+        Assert.Equal("WorkRequest.Create", (string?)Parameters("work-request-failure-modes")["permission"]);
 
         // the discipline names are read through the lookup of the request: its label and nothing more
         var disciplines = Parameters("work-request-disciplines");

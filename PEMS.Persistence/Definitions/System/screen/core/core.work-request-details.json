@@ -895,7 +895,8 @@
                 "field": "criticality-class",
                 "where": {
                   "is-active": true
-                }
+                },
+                "everyRow": true
               }
             ],
             "computed": [

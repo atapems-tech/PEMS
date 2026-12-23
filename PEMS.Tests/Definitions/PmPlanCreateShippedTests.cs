@@ -281,6 +281,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.Create", (string?)source["permission"]);
         Assert.Equal("maintenance.strategy-assignment", (string?)list["recordType"]);
+        Assert.True((bool)list["allRows"]!);   // under the right of the source: the model does not name it
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(list));
 
         var where = (JsonObject)list["where"]!;
@@ -327,7 +328,7 @@ public sealed class PmPlanCreateShippedTests
     /// <summary>The owner's rule: a table a model uses is named by <c>storage.adopt.table</c> of a model, never by a row of the entity catalog. The rights are those the two rows had.</summary>
     [Theory]
     [InlineData("strategy", "MaintenanceStrategy", "MaintenanceStrategies", "MaintenanceStrategy.View")]
-    [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenancePlan.Create,MaintenanceStrategy.View")]   // the second right: the tags on the page of a strategy
+    [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenanceStrategy.View")]   // the plan form reads both under its own right (record.read permission, allRows of the choices)
     public void The_two_tables_are_models_and_no_catalog_rows(string slug, string entity, string table, string permission)
     {
         Assert.Null(EntityCatalog.Default().Get(entity));

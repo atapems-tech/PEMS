@@ -661,10 +661,24 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 /// "activeOnly": true, "where": { } } }</c>. <c>value</c> defaults to <c>id</c>, <c>label</c> to the record type's title field; inactive rows are left out unless <c>activeOnly</c> is false.
 /// SCRUM-1250 (wave 2, P7): <c>label</c> and <c>value</c> may be templates over the row's fields (<c>"{name} ({state})"</c>; <c>"{module}|{category}"</c> gives a composite value), <c>first</c>
 /// puts fixed options before the rows and <c>exclude</c> leaves out the rows that have a row of another model (<see cref="OptionInputs"/>), and <c>"distinct": true</c> gives one option per
-/// distinct value and label.</summary>
+/// distinct value and label. SCRUM-1350: <c>"permission": "Module.Action"</c> names the permission the rows are read under in place of the model's row access (as the step <c>record.read</c>), so a
+/// form of another module offers them and the model itself opens to nobody new.</summary>
 public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
-    public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
+    public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return (await GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
+    }
+
+    /// <summary>The type the options are read from and whether the reader may: under the named permission without the model's row access (SCRUM-1350), else <see cref="RecordAccess.ReadGateAsync"/>.</summary>
+    public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (parameters.GetValueOrDefault("permission") is not { } permission) return await RecordAccess.ReadGateAsync(services, parameters, roles, ct);
+        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+        if (type is null) return (null, true);
+        return await RecordReadAction.ReadableAsync(services, type, new JsonObject { ["permission"] = permission }, roles, ct) is { } readable ? (readable, true) : (type, false);
+    }
 
     public const int MaxOptions = 2000;
     public string Key => "record-options";
@@ -687,6 +701,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (parameters?["exclude"] is not null && (parameters["where"] as JsonObject)?[RecordWhere.NotExists] is not null)
             errors.Add(new("/exclude", "overlap", "Def_Err_Overlap", "A source has an exclude or a notExists in its where, not both."));
         if (parameters?["distinct"] is { } distinct && !(distinct is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false."));
+        if (parameters?["permission"] is { } permission && !RecordReadAction.IsPermission(permission)) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));   // SCRUM-1350
         return errors;
     }
 
@@ -728,7 +743,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (gated, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (gated, may) = await GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         var type = gated ?? throw new InvalidOperationException("unknown record type");
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";

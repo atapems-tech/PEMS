@@ -1762,6 +1762,7 @@
       "also": { "type": "array", "description": { "en": "Other entities whose audit rows carry the same key.", "fa": "موجودیت‌های دیگری که ردیف‌های ممیزی‌شان همان کلید را دارند." } }
     } },
     "source:record-options": { "type": "object", "description": { "en": "The parameters of the data provider record-options.", "fa": "پارامترهای فراهم‌کننده داده record-options." }, "properties": {
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "label": { "type": "string", "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
       "value": { "type": "string", "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } },

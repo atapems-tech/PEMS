@@ -201,7 +201,8 @@
               "maintenanceStrategyAssignmentId": "id",
               "equipmentId": "equipment",
               "maintenanceStrategyId": "strategy"
-            }
+            },
+            "allRows": true
           }
         }
       }

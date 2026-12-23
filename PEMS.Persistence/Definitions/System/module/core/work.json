@@ -1349,7 +1349,8 @@
             "order": "display-order",
             "where": {
               "is-active": true
-            }
+            },
+            "permission": "WorkRequest.Create"
           }
         }
       },

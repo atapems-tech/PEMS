@@ -93,9 +93,6 @@
           },
           {
             "permission": "EquipmentCriticality.View"
-          },
-          {
-            "permission": "MaintenancePlan.View"
           }
         ]
       }

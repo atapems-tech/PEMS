@@ -223,6 +223,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     private static readonly System.Text.RegularExpressions.Regex PermissionName = new(@"^[A-Z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", System.Text.RegularExpressions.RegexOptions.Compiled);
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
+    /// <summary>A permission as a definition names it: <c>Module.Action</c>.</summary>
+    public static bool IsPermission(JsonNode node) => EntityJson.Str(node) is { } named && PermissionName.IsMatch(named);
+
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
@@ -242,7 +245,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
-        if (parameters["permission"] is { } permission && !(EntityJson.Str(permission) is { } named && PermissionName.IsMatch(named))) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));   // SCRUM-1250 (ERP round 1)
+        if (parameters["permission"] is { } permission && !IsPermission(permission)) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));   // SCRUM-1250 (ERP round 1)
         return errors;
     }
 

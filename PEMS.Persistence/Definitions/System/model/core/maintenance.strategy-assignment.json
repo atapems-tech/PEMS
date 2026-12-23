@@ -176,9 +176,6 @@
             ]
           },
           {
-            "permission": "MaintenancePlan.Create"
-          },
-          {
             "permission": "MaintenanceStrategy.View"
           }
         ]
