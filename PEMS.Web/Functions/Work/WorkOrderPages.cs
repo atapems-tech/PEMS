@@ -46,14 +46,4 @@ public sealed class WorkOrderPagesFunctions(PEMSDbContext context, ICurrentUserS
     // SCRUM-1350: the list, my work orders and the counters are record sources of the model work.work-order (the operations List, Mine and Counts are deleted)
     // SCRUM-1250 (ERP round 1, job e08): the scheduled and the unscheduled work orders of the maintenance calendar are the entity grids maintenance-calendar-items and
     // maintenance-calendar-unscheduled of the screen core.maintenance-calendar (the operations CalendarItems and CalendarUnscheduled and CmmsCalendarService are deleted)
-
-    /// <summary>The move of a calendar card to another day: the planned start moves to that day at the same time of day and the duration stays; the lifecycle service checks stage, rights and discipline.</summary>
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "MoveDay", "WorkOrder.View")]
-    public async Task<(bool Success, string? Error)> MoveDayAsync(int id, DateTime date)
-    {
-        var wo = await context.WorkOrders.AsNoTracking().Where(x => x.WorkOrderId == id).Select(x => new { x.PlannedStart, x.PlannedFinish }).FirstOrDefaultAsync();
-        if (wo?.PlannedStart is not { } start || wo.PlannedFinish is not { } finish) return (false, "Not found");
-        var newStart = date.Date + start.TimeOfDay;
-        return await lifecycle.ScheduleWorkOrderAsync(id, newStart, newStart + (finish - start), new WorkOrderActor(await EmployeeIdAsync(), currentUser.Roles));
-    }
 }

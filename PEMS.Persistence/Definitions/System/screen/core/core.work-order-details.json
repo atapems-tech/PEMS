@@ -3803,22 +3803,172 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrder",
-            "action": "AssignExecutor",
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "ExecutorAssignment",
-              "action": "Edit",
-              "recordId": "field:id",
-              "audit": "TeamId={teamId}; EmployeeId={employeeId}"
-            },
-            "args": {
-              "workOrderId": "field:id",
-              "teamId": "field:teamId",
-              "employeeId": "field:employeeId"
-            }
+            "steps": [
+              {
+                "as": "phase",
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "ExecutorAssignment",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "record.read",
+                "as": "order",
+                "parameters": {
+                  "recordType": "work.work-order"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "person.read",
+                "as": "executor",
+                "when": "coalesce(values.employeeId, '') != ''",
+                "values": {
+                  "employee": "field:employeeId"
+                }
+              },
+              {
+                "handler": "entity.read",
+                "as": "team",
+                "when": "coalesce(values.teamId, '') != ''",
+                "parameters": {
+                  "entity": "Team",
+                  "permission": "WorkOrder.View",
+                  "optional": true
+                },
+                "values": {
+                  "id": "field:teamId"
+                }
+              },
+              {
+                "handler": "entity.read",
+                "as": "group",
+                "when": "coalesce(values.teamId, '') != ''",
+                "parameters": {
+                  "entity": "MaintenanceGroup",
+                  "permission": "WorkOrder.View",
+                  "optional": true
+                },
+                "values": {
+                  "id": "step:team.MaintenanceGroupId"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "as": "pick",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "coalesce(values.employeeId, '') == '' and coalesce(values.teamId, '') == ''",
+                      "message": {
+                        "fa": "تیم یا مجری را انتخاب کنید.",
+                        "en": "Select a team or an executor."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "employee": "if(coalesce(values.employeeId, '') != '', values.employeeId, values.heldEmployee)",
+                    "team": "if(coalesce(values.teamId, '') != '', values.teamId, values.heldTeam)"
+                  }
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "teamId": "field:teamId",
+                  "heldEmployee": "step:order.assigned-employee",
+                  "heldTeam": "step:order.assigned-team"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "gate": "assign",
+                  "map": {
+                    "employee": "assigned-employee",
+                    "team": "assigned-team"
+                  },
+                  "deny": [
+                    {
+                      "when": "coalesce(values.stage, '') == ''",
+                      "message": {
+                        "fa": "Work Order تحت گردش‌کار فعال نیست.",
+                        "en": "The Work Order is not under an active workflow."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Assigned'",
+                      "message": {
+                        "fa": "تخصیص مجری فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.",
+                        "en": "Executors can only be assigned during Preparation / Assignment."
+                      }
+                    },
+                    {
+                      "when": "row['responsible-discipline'] == null",
+                      "message": {
+                        "fa": "دیسیپلین مسئول هنوز تعیین نشده است.",
+                        "en": "The responsible discipline has not been set."
+                      }
+                    },
+                    {
+                      "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
+                      "message": {
+                        "fa": "تخصیص فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
+                        "en": "Assignment is restricted to the head/deputy of the responsible maintenance discipline."
+                      }
+                    },
+                    {
+                      "when": "coalesce(values.employeeId, '') != '' and (values.executorDomain != 'Maintenance' or number(values.executorDiscipline) != row['responsible-discipline'])",
+                      "message": {
+                        "fa": "مجری باید عضو دیسیپلین مسئول نگهداری (سازمان نگهداری) باشد.",
+                        "en": "The executor must belong to the responsible maintenance discipline (Maintenance organization)."
+                      }
+                    },
+                    {
+                      "when": "coalesce(values.teamId, '') != '' and number(values.teamDiscipline) != row['responsible-discipline']",
+                      "message": {
+                        "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری باشد.",
+                        "en": "The team must belong to the responsible maintenance discipline."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "employee": "step:pick.employee",
+                  "team": "step:pick.team",
+                  "employeeId": "field:employeeId",
+                  "teamId": "field:teamId",
+                  "executorDomain": "step:executor.domain",
+                  "executorDiscipline": "step:executor.discipline",
+                  "teamDiscipline": "step:group.DisciplineId",
+                  "stage": "step:phase.stage"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "ExecutorAssignment",
+                  "action": "Edit",
+                  "audit": "TeamId={teamId}; EmployeeId={employeeId}"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "teamId": "field:teamId",
+                  "employeeId": "field:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Executor assigned.",
@@ -4690,21 +4840,96 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrder",
-            "action": "SetPlanning",
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "ResponsibleDiscipline",
-              "action": "Edit",
-              "recordId": "field:id",
-              "audit": "ResponsibleDisciplineId={responsibleDisciplineId}"
-            },
-            "args": {
-              "workOrderId": "field:id",
-              "responsibleDisciplineId": "field:responsibleDisciplineId"
-            }
+            "steps": [
+              {
+                "as": "phase",
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "ResponsibleDiscipline",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "entity.read",
+                "as": "discipline",
+                "parameters": {
+                  "entity": "Discipline",
+                  "permission": "WorkOrder.View",
+                  "deny": [
+                    {
+                      "when": "row.IsActive != true",
+                      "message": {
+                        "fa": "دیسیپلین نامعتبر است.",
+                        "en": "Invalid discipline."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:responsibleDisciplineId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "gate": "plan",
+                  "map": {
+                    "discipline": "responsible-discipline",
+                    "organization": "responsible-organization"
+                  },
+                  "deny": [
+                    {
+                      "when": "coalesce(values.stage, '') == ''",
+                      "message": {
+                        "fa": "Work Order تحت گردش‌کار فعال نیست.",
+                        "en": "The Work Order is not under an active workflow."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Open' and row.status != 'Assigned'",
+                      "message": {
+                        "fa": "تغییر برنامه پس از صدور مجاز نیست؛ ابتدا باید به برنامه‌ریزی بازگردانده شود.",
+                        "en": "Planning cannot change after issue; return it to Planning first."
+                      }
+                    },
+                    {
+                      "when": "user.domain != 'Maintenance'",
+                      "message": {
+                        "fa": "برنامه‌ریزی فقط برای سازمان نگهداری و تعمیرات مجاز است.",
+                        "en": "Planning is restricted to the Maintenance organization."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "discipline": "step:discipline.id",
+                  "organization": "literal:Maintenance",
+                  "stage": "step:phase.stage"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "ResponsibleDiscipline",
+                  "action": "Edit",
+                  "audit": "ResponsibleDisciplineId={responsibleDisciplineId}"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "responsibleDisciplineId": "field:responsibleDisciplineId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Responsible maintenance discipline saved.",

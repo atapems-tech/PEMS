@@ -690,7 +690,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                     if (Id(invocation) is not { } rowId || await RecordFields.RowAsync(db, type, rowId, ct) is not { } current
                         || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(NotFound());
                     (id, row) = (rowId, current);
-                    return null;
+                    return await RecordGates.RefusalAsync(services, db, type, p, rowId, invocation, ct) is { } gated ? Stop(gated) : null;   // SCRUM-1350: the named gate, as record.update asks it
                 case "duration":
                     moved = mode == "day"
                         ? ModelViews.Time(values.GetValueOrDefault("date")) is { } date
@@ -701,7 +701,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                             : ModelViews.SpanMove(ModelViews.Time(values.GetValueOrDefault("start")), ModelViews.Time(values.GetValueOrDefault("end")));
                     return moved.Refusal;
                 case "deny":
-                    return EntityJson.Denied(p["deny"], Shown(row!), values, invocation.UserName, invocation.Roles);
+                    return await FlowUser.DeniedAsync(db, p["deny"], Shown(row!), values, invocation.UserName, invocation.Roles, ct);   // SCRUM-1350: with the user's employee, discipline and domain
                 case "guards":
                     if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
                     return await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct) is { } held ? RecordRules.MessageOf(held) : null;

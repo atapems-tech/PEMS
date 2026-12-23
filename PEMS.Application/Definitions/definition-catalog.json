@@ -1372,6 +1372,7 @@
     "action:change-set.undo": { "type": "object", "description": { "en": "The parameters of the action handler change-set.undo.", "fa": "پارامترهای هندلر کنش change-set.undo." } },
     "action:definition.export": { "type": "object", "description": { "en": "The parameters of the action handler definition.export.", "fa": "پارامترهای هندلر کنش definition.export." } },
     "action:definition.import": { "type": "object", "description": { "en": "The parameters of the action handler definition.import.", "fa": "پارامترهای هندلر کنش definition.import." } },
+    "action:person.read": { "type": "object", "description": { "en": "The parameters of the action handler person.read (none: the employee is a value of the step).", "fa": "پارامترهای هندلر کنش person.read (ندارد: کارمند یک مقدار مرحله است)." } },
     "action:phase.check": { "type": "object", "description": { "en": "The parameters of the action handler phase.check.", "fa": "پارامترهای هندلر کنش phase.check." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model whose phase access decides.", "fa": "مدلی که دسترسی مرحله‌ای آن تصمیم می‌گیرد." } },
       "part": { "type": "string", "description": { "en": "The part of the record that changes.", "fa": "بخشی از رکورد که تغییر می‌کند." } },
@@ -1552,6 +1553,18 @@
       "stale": { "type": "object", "description": { "en": "The message when the row was changed by someone else.", "fa": "پیام وقتی ردیف را شخص دیگری تغییر داده است." } },
       "resolve": { "type": "object", "description": { "en": "Resolves a value: a typed text to a row, or notifications marked as done.", "fa": "مقداری را حل می‌کند: متن تایپ‌شده به ردیف، یا اعلان‌هایی که انجام‌شده علامت می‌خورند." } },
       "after": { "type": "array", "description": { "en": "Effects run after the write.", "fa": "اثرهایی که پس از نوشتن اجرا می‌شوند." } }
+    } },
+    "action:view.move": { "type": "object", "description": { "en": "The parameters of the action handler view.move.", "fa": "پارامترهای هندلر کنش view.move." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "mode": { "type": "string", "description": { "en": "What moves: day (a calendar day), span (start and end) or lane (a column or lane).", "fa": "آنچه جابه‌جا می‌شود: day (روز تقویم)، span (شروع و پایان) یا lane (ستون یا مسیر)." } },
+      "start": { "type": "string", "description": { "en": "The field that holds the start.", "fa": "فیلدی که شروع را نگه می‌دارد." } },
+      "end": { "type": "string", "description": { "en": "The field that holds the end; without it the start alone moves.", "fa": "فیلدی که پایان را نگه می‌دارد؛ بدون آن فقط شروع جابه‌جا می‌شود." } },
+      "lane": { "type": "string", "description": { "en": "The field a move to another lane writes.", "fa": "فیلدی که جابه‌جایی به مسیر دیگر می‌نویسد." } },
+      "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
+      "deny": { "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هر یک با پیام خود." } },
+      "guards": { "description": { "en": "Record rules that refuse the move when they hold.", "fa": "قاعده‌های رکورد که در صورت برقراری جابه‌جایی را رد می‌کنند." } },
+      "check": { "type": "string", "description": { "en": "The named function that decides the move.", "fa": "تابع نام‌داری که درباره جابه‌جایی تصمیم می‌گیرد." } },
+      "phaseGuard": { "description": { "en": "The part of the record whose phase access is asked first.", "fa": "بخشی از رکورد که دسترسی مرحله‌ای آن نخست پرسیده می‌شود." } }
     } },
     "action:workflow.execute": { "type": "object", "description": { "en": "The parameters of the action handler workflow.execute.", "fa": "پارامترهای هندلر کنش workflow.execute." }, "properties": {
       "objectTypes": { "type": "array", "description": { "en": "The object types the workflow action accepts.", "fa": "نوع شیءهایی که کنش گردش‌کار می‌پذیرد." } }

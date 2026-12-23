@@ -393,7 +393,10 @@ public sealed class RecordPhaseAccessTests
         Assert.Equal(("phase.check", "phase.record"), (check.Key, record.Key));
         const string plain = """{ "recordType": "desk.ticket", "part": "Lines", "action": "Add" }""";
 
-        Assert.True((await check.ExecuteAsync(Step(plain, ("recordId", "1")), CancellationToken.None)).Ok);
+        var passed = await check.ExecuteAsync(Step(plain, ("recordId", "1")), CancellationToken.None);
+        Assert.True(passed.Ok);
+        Assert.Equal(["phase", "stage"], check.ReturnedKeys(null)!);
+        Assert.Equal(("Draft", (string?)null), (passed.Returned!["phase"], passed.Returned["stage"]));          // no workflow runs for it
         var refused = await check.ExecuteAsync(Step(plain, ("recordId", "2"), ("recordRef", "8")), CancellationToken.None);
         Assert.False(refused.Ok);
         Assert.Equal("Lines is read only at In work.", refused.FormError!.Resolve(new CultureInfo("en")));

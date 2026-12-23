@@ -20,7 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkOrder",
-        "write": false,
+        "write": true,
         "columns": {
           "work-order-number": "WorkOrderNumber",
           "equipment": "EquipmentId",
@@ -33,7 +33,9 @@
           "description": "Description",
           "assigned-to": "AssignedTo",
           "assigned-team": "AssignedTeamId",
-          "assigned-employee": "AssignedEmployeeId"
+          "assigned-employee": "AssignedEmployeeId",
+          "responsible-discipline": "ResponsibleDisciplineId",
+          "responsible-organization": "ResponsibleOrganization"
         },
         "system": {
           "is-active": "IsActive",
@@ -150,11 +152,31 @@
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
+      },
+      {
+        "slug": "responsible-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین مسئول",
+          "en": "Responsible discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "responsible-organization",
+        "type": "text",
+        "title": {
+          "fa": "سازمان مسئول",
+          "en": "Responsible organization"
+        }
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -176,6 +198,22 @@
             "permission": "WorkOrder.View"
           }
         ]
+      },
+      "gates": {
+        "plan": {
+          "permission": "WorkOrder.Plan",
+          "message": {
+            "fa": "شما اختیار برنامه‌ریزی ندارید.",
+            "en": "You do not have planning authority."
+          }
+        },
+        "assign": {
+          "permission": "WorkOrder.Assign",
+          "message": {
+            "fa": "شما اختیار تخصیص مجری یا زمان‌بندی ندارید.",
+            "en": "You do not have executor-assignment or scheduling authority."
+          }
+        }
       },
       "phaseAccess": {
         "status": "status",

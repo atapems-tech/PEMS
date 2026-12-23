@@ -1496,22 +1496,83 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrder",
-            "action": "Schedule",
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "Schedule",
-              "action": "Edit",
-              "recordId": "field:id",
-              "audit": "PlannedStart={plannedStart:O}; PlannedFinish={plannedFinish:O}"
-            },
-            "args": {
-              "workOrderId": "field:id",
-              "plannedStart": "field:plannedStart",
-              "plannedFinish": "field:plannedFinish"
-            }
+            "steps": [
+              {
+                "as": "phase",
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "view.move",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "mode": "span",
+                  "start": "planned-start",
+                  "end": "planned-finish",
+                  "gate": "assign",
+                  "deny": [
+                    {
+                      "when": "coalesce(values.stage, '') == ''",
+                      "message": {
+                        "fa": "Work Order تحت گردش‌کار فعال نیست.",
+                        "en": "The Work Order is not under an active workflow."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Assigned'",
+                      "message": {
+                        "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.",
+                        "en": "Scheduling is only allowed during Preparation / Assignment."
+                      }
+                    },
+                    {
+                      "when": "row['responsible-discipline'] == null",
+                      "message": {
+                        "fa": "دیسیپلین مسئول هنوز تعیین نشده است.",
+                        "en": "The responsible discipline has not been set."
+                      }
+                    },
+                    {
+                      "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
+                      "message": {
+                        "fa": "زمان‌بندی فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
+                        "en": "Scheduling is restricted to the head/deputy of the responsible maintenance discipline."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "start": "field:plannedStart",
+                  "end": "field:plannedFinish",
+                  "stage": "step:phase.stage"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit",
+                  "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "plannedStart": "field:plannedStart",
+                  "plannedFinish": "field:plannedFinish"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Schedule saved.",

@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1350: the record steps record.read, record.create and record.post over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
+/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post and view.move over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
 /// rows are the entities of the tables the shipped models adopt; the calculation and the refusals are the engine's own (<see cref="RecordPosting.Change"/>, <see cref="RecordPosting.Refused"/>).
 /// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine.
 /// </summary>
@@ -23,7 +23,8 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
 
     public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
-        => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post")];
+        => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
+            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
@@ -104,7 +105,8 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var p = invocation.Parameters!;
         if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
-        return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
+        return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(db, p, invocation, ct),
+            "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
 
     private static ActionOutcome Read(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
@@ -131,6 +133,33 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var entity = model.New();
         foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
         db.Add(entity);
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
+    }
+
+    /// <summary>record.update, and view.move with its new start and end: the named gate's permission, the deny rules (the engine's own, with the user's discipline and domain), then the fields.</summary>
+    private static async Task<ActionOutcome> ChangeAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var key = (string)p["recordType"]!;
+        var model = new Model(db, key);
+        var entity = model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id")));
+        if (entity is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+        var row = model.Row(entity);
+        if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
+            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (p["mode"] is { } mode)
+        {
+            var (start, end) = ((string)p["start"]!, (string)p["end"]!);
+            var moved = (string)mode! == "day"
+                ? ModelViews.DayMove(ModelViews.Time(row[start]), ModelViews.Time(row[end]), ModelViews.Time(invocation.Values["date"])!.Value)
+                : ModelViews.SpanMove(ModelViews.Time(invocation.Values["start"]), ModelViews.Time(invocation.Values["end"]));
+            if (moved.Refusal is { } span) return ActionOutcome.Refused(span);
+            (changes[start], changes[end]) = (moved.Start!.Value.ToString("s", CultureInfo.InvariantCulture), moved.End!.Value.ToString("s", CultureInfo.InvariantCulture));
+        }
+        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(row), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        foreach (var (value, slug) in p["map"] as JsonObject ?? []) changes[(string)slug!] = invocation.Values.GetValueOrDefault(value);
+        foreach (var (slug, value) in changes) model.Set(entity, slug, value);
         await db.SaveChangesAsync(ct);
         return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
     }

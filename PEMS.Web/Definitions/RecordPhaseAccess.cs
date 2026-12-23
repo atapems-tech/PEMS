@@ -86,6 +86,9 @@ public sealed record PhaseCaller(int? UserId, string? UserName, int? EmployeeId,
 public sealed record PhaseDecision(bool Allowed, string Code, PhaseText Message, string? Phase, int HttpStatus)
 {
     public TranslatableText Text => TranslatableText.Of(("en", Message.En), ("fa", Message.Fa));
+
+    /// <summary>SCRUM-1350: the stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running workflow).</summary>
+    public string? Stage { get; init; }
 }
 
 /// <summary>What a page may show of one record for one user: its phase, the access and the controls of each part, and the named flags.</summary>
@@ -377,7 +380,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     private sealed class StoredStatus { public string? Value { get; set; } }
 
     /// <summary>The stored status, the value the phases name (the slug of a mapped status, else the stored text) and the current stage.</summary>
-    private sealed record State(string? Stored, string? Status, string? Stage);
+    private sealed record State(string? Stored, string? Status, string? Stage, bool Running = false);
 
     private async Task<(RecordType Type, RecordPhaseAccess Access)?> ModelAsync(string recordType)
         => await types.GetAsync(recordType, CancellationToken.None) is { PhaseAccess: { } phaseAccess } type ? (type, phaseAccess) : null;
@@ -401,8 +404,8 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         if (phaseAccess.InstanceKey is not { } template) return new State(stored, status, null);
         var key = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         var stage = await db.WorkflowInstances.AsNoTracking().Where(i => i.EntityKey == key).OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId)
-            .Select(i => i.CurrentStage != null ? i.CurrentStage.Name : null).FirstOrDefaultAsync();
-        return new State(stored, status, stage);
+            .Select(i => new { Name = i.CurrentStage != null ? i.CurrentStage.Name : null, i.Status }).FirstOrDefaultAsync();
+        return new State(stored, status, stage?.Name, stage?.Status == "Running");
     }
 
     private static Task<StoredStatus?> StatusAsync<T>(PEMSDbContext db, string key, string property, int id) where T : class
@@ -426,7 +429,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         var phase = phaseAccess.Resolve(state.Status, state.Stage);
         var decision = phaseAccess.Decide(named, phase, await HasAsync(caller.Roles, named.Permission), await HasAsync(caller.Roles, phaseAccess.CorrectPermission), reason);
         if (!decision.Allowed) await LogDeniedAsync(phaseAccess, id, part, action, caller, state, phase, decision, reason, recordRef);
-        return decision;
+        return decision with { Stage = state.Running ? state.Stage : null };
     }
 
     private async Task LogDeniedAsync(RecordPhaseAccess phaseAccess, int id, string part, string action, PhaseCaller caller, State state, RecordPhase phase, PhaseDecision decision, string? reason, string? recordRef)
@@ -547,13 +550,20 @@ public static partial class PhaseGuard
     /// <summary>Asks the phase access. Returns the refusal, or null with the plan to record after the change.</summary>
     public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan)> AuthorizeAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
     {
+        var (refusal, plan, _) = await DecideAsync(services, guard, resolve, caller);
+        return (refusal, plan);
+    }
+
+    /// <summary>The same with the decision itself (its phase and stage).</summary>
+    public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan, PhaseDecision? Decision)> DecideAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
+    {
         if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess)
-            return (ActionOutcome.Refused(TranslatableText.Of(("en", RecordPhaseAccess.NotSetUp.En), ("fa", RecordPhaseAccess.NotSetUp.Fa))), null);
+            return (ActionOutcome.Refused(TranslatableText.Of(("en", RecordPhaseAccess.NotSetUp.En), ("fa", RecordPhaseAccess.NotSetUp.Fa))), null, null);
         var recordId = int.TryParse(resolve(EntityJson.Str(guard["recordId"])), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
         var plan = new PhaseGuardPlan(EntityJson.Str(guard["recordType"])!, id, EntityJson.Str(guard["part"])!, EntityJson.Str(guard["action"])!, resolve(EntityJson.Str(guard["reason"])),
             resolve(EntityJson.Str(guard["recordRef"])), EntityJson.Str(guard["audit"]), True(guard["recordRefFromResult"]), True(guard["beforeFromResult"]));
         var decision = await phaseAccess.AuthorizeAsync(plan.RecordType, recordId, plan.Part, plan.Action, caller, plan.Reason, plan.RecordRef);
-        return decision.Allowed ? (null, plan) : (ActionOutcome.Refused(decision.Text), null);
+        return decision.Allowed ? (null, plan, decision) : (ActionOutcome.Refused(decision.Text), null, decision);
     }
 
     /// <summary>A text with its {argument} placeholders filled from the arguments (a format can follow a colon); null for no text. Pure.</summary>
@@ -585,7 +595,8 @@ public static partial class PhaseGuard
 //   { "handler": "phase.record", "parameters": { "recordType": "shop.order", "part": "Lines", "action": "Add", "optional": true, "audit": "Code={code}; Name={name}", "before": "Active=true" },
 //     "values": { "recordId": "step:row.order", "recordRef": "step:saved.id" } }
 // The step values name the record the decision is for (recordId), the row the log line is about (recordRef) and a reason (reason). "optional": a row that belongs to no record is not guarded: the
-// step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of the step, in both languages. record: one log row, best effort (a failure
+// step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of the step, in both languages; when it passes it returns "phase" (its key)
+// and "stage" (the stage of the running workflow, empty without one) for the rules of the next steps. record: one log row, best effort (a failure
 // never undoes the change); audit and before are texts with {value} placeholders of the step's values.
 // The row of a refusal is kept: with "transaction": false it is written at once; inside a transaction, where it is rolled back with everything else, the refusal is logged again after the
 // rollback, in a scope of its own (ActionAfterRollback). The row of a change is written with the change.
@@ -632,11 +643,12 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct);
 }
 
-public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes)
+public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes), IStepResultKeys
 {
     public const string HandlerKey = "phase.check";
     public override string Key => HandlerKey;
     protected override CatalogInputs Properties => PhaseInputs.Check;
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["phase", "stage"];
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
@@ -648,14 +660,14 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
         };
         string? Value(string? source) => source is null ? null : invocation.Values.GetValueOrDefault(source[6..]);
         var caller = await CallerAsync(services, invocation, ct);
-        var (refusal, _) = await PhaseGuard.AuthorizeAsync(services, guard, Value, caller);
+        var (refusal, _, decision) = await PhaseGuard.DecideAsync(services, guard, Value, caller);
         if (refusal is not null && services.GetRequiredService<PEMSDbContext>() is { Database.CurrentTransaction: not null } db)
             ActionAfterRollback.Hold(db, async () =>
             {
                 using var own = Scopes.CreateScope();
                 await PhaseGuard.AuthorizeAsync(own.ServiceProvider, guard, Value, caller);
             });
-        return refusal ?? Passed();
+        return refusal ?? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["phase"] = decision?.Phase, ["stage"] = decision?.Stage });
     }
 }
 

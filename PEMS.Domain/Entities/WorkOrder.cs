@@ -121,7 +121,7 @@ public class WorkOrder : BaseEntity
     // ==============================================================================
     // طبق «PEMS — Work Request/Work Order Scheduling & Maintenance Calendar»: زمان‌بندی
     // برنامه‌ریزی‌شده - جدا از StartDate/CompletionDate (که زمان واقعی اجرا را ثبت می‌کنند،
-    // نه زمان برنامه‌ریزی‌شده). فقط توسط WorkOrderLifecycleService.ScheduleWorkOrderAsync در
+    // نه زمان برنامه‌ریزی‌شده). فقط توسط گام‌های work-order-set-schedule و work-order-move-day در
     // مرحله‌ی «آماده‌سازی/تخصیص» تنظیم می‌شود، دقیقاً هم‌الگو با AssignedTeamId/AssignedEmployeeId.
     // مدت‌زمان از تفاضل این دو محاسبه می‌شود، نه فیلد جداگانه‌ای - برای جلوگیری از ناسازگاری.
     // ==============================================================================

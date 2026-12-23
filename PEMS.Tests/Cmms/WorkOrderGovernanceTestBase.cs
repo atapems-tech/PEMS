@@ -138,13 +138,13 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected async Task PlanAsync(int id, int? discipline = null)
     {
         await Do(id, "Approve", Creator);                                             // Submit to Planning
-        var (ok, err) = await Svc.SetPlanningAsync(id, discipline ?? Mech, Planner); Assert.True(ok, err);
+        var (ok, err) = await SetPlanningAsync(id, discipline ?? Mech, Planner); Assert.True(ok, err);
         await Do(id, "Approve", Planner);                                             // Plan Complete → Preparation
     }
 
     protected async Task PrepareAndIssueAsync(int id, WorkOrderActor? exec = null)
     {
-        var (ok, err) = await Svc.AssignExecutorAsync(id, null, (exec ?? Executor).EmployeeId, DisciplineHead); Assert.True(ok, err);
+        var (ok, err) = await AssignExecutorAsync(id, null, (exec ?? Executor).EmployeeId, DisciplineHead); Assert.True(ok, err);
         await Do(id, "Approve", Planner);                                             // Request Issue
         await Do(id, "Approve", Ops);                                                 // Issue / Release → Released/Execution Authorized (F2)
         await Do(id, "Approve", exec ?? Executor);                                    // Start Work → Execution (F2) - همان مجری تخصیص‌یافته
@@ -175,7 +175,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         await Ctx.SaveChangesAsync();
     }
 
-    /// <summary>یک Team فعال زیر یک MaintenanceGroup تازه در دیسیپلین داده‌شده می‌سازد (برای تست اسکوپ دیسیپلین در AssignExecutorAsync/AddLaborEntryAsync).</summary>
+    /// <summary>یک Team فعال زیر یک MaintenanceGroup تازه در دیسیپلین داده‌شده می‌سازد (برای تست اسکوپ دیسیپلین در تخصیص مجری و ثبت ساعت کار).</summary>
     protected int AddTeam(int disciplineId, string name = "Team")
     {
         var g = new MaintenanceGroup { Code = "G" + Guid.NewGuid().ToString("N")[..6], Name = name + "-Group", DisciplineId = disciplineId, IsActive = true };
@@ -197,6 +197,29 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     }
 
     public async Task<Microsoft.AspNetCore.Mvc.IActionResult> RunSectionActionAsync(Microsoft.AspNetCore.Mvc.Controller toast, WorkOrderActor who, string key, params (string Name, string? Value)[] values)
+    {
+        var outcome = await RunShippedAsync(who, key, values);
+        toast.TempData[outcome.Ok ? "Message" : "Error"] = outcome.Ok ? "ok" : outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused";
+        return new Microsoft.AspNetCore.Mvc.RedirectToActionResult("Details", "WorkOrder", new { id = values.FirstOrDefault(v => v.Name == "id").Value });
+    }
+
+    private async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values)
+        => await RunShippedAsync(who, key, values) is { Ok: false } refused ? (false, refused.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
+
+    /// <summary>SCRUM-1350: the responsible discipline, the executor and the schedule are the shipped steps of the page, run as <paramref name="who"/>.</summary>
+    protected Task<(bool Success, string? Error)> SetPlanningAsync(int id, int discipline, WorkOrderActor who)
+        => ShippedAsync(who, "work-order-set-planning", ("id", id.ToString()), ("responsibleDisciplineId", discipline.ToString()));
+
+    protected Task<(bool Success, string? Error)> AssignExecutorAsync(int id, int? team, int? employee, WorkOrderActor who)
+        => ShippedAsync(who, "work-order-assign-executor", ("id", id.ToString()), ("teamId", team?.ToString()), ("employeeId", employee?.ToString()));
+
+    protected Task<(bool Success, string? Error)> ScheduleAsync(int id, DateTime start, DateTime finish, WorkOrderActor who)
+        => ShippedAsync(who, "work-order-set-schedule", ("id", id.ToString()), ("plannedStart", start.ToString("s")), ("plannedFinish", finish.ToString("s")));
+
+    protected Task<(bool Success, string? Error)> MoveDayAsync(int id, DateTime day, WorkOrderActor who)
+        => ShippedAsync(who, "work-order-move-day", ("id", id.ToString()), ("date", day.ToString("yyyy-MM-dd")));
+
+    private async Task<PEMS.Web.Definitions.ActionOutcome> RunShippedAsync(WorkOrderActor who, string key, (string Name, string? Value)[] values)
     {
         // the user the test created for this employee (so the change log names the same user as before); else a user of its own
         var userName = await Ctx.Users.Where(u => u.EmployeeId == who.EmployeeId && u.UserName != null).Select(u => u.UserName!).FirstOrDefaultAsync() ?? "section-" + who.EmployeeId;
@@ -223,18 +246,15 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
                     new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
+                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"
             ? new PEMS.Web.Definitions.StepsAction(services, new NoTransaction())
             : new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
                 PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
-        var outcome = await handler.ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(
+        return await handler.ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(
             values.ToDictionary(v => v.Name, v => v.Value), "en", who.Roles.ToList(), userName, parameters, "10.0.0.9", null), CancellationToken.None);
-
-        toast.TempData[outcome.Ok ? "Message" : "Error"] = outcome.Ok ? "ok" : outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused";
-        return new Microsoft.AspNetCore.Mvc.RedirectToActionResult("Details", "WorkOrder", new { id = values.FirstOrDefault(v => v.Name == "id").Value });
     }
 }
 

@@ -1008,6 +1008,10 @@ A page of one module may need a few values of a model its user may not open. The
   with `create`: a new row has no id yet.
 - **After a rollback** (`ActionAfterRollback.cs`): for engine code only, no input. A step holds a piece of work (the log row of a refused change) that is written after the steps were undone; it is dropped
   when the action is committed.
+- **`person.read`** (`PersonReadStep.cs`): the discipline and the organization domain of a named employee for the steps after it (`step:p.discipline`, `step:p.domain`), as `user.discipline` and
+  `user.domain` say them of the signed-in user. A value that names no employee gives empty values; the rule that follows decides.
+- **`phase.check` returns `phase` and `stage`**: the stage of the running workflow, empty without one or when it has ended, so a rule may ask for a running workflow.
+- **`view.move`** asks the named `gate` (before, it was accepted at load and never asked), and its `deny` rules read `user.employee`, `user.discipline` and `user.domain`, as those of `record.update`.
 - **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `entity-options` with `model` and `field`. Give the page the
   column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
 - **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is

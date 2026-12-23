@@ -27,7 +27,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "WorkOrderDetail", "FailureModeOptions", "WorkOrder.View", null },
         { "WorkOrderDetail", "LegacyAdvance", "WorkOrder.Edit", null },
         { "WorkOrderPage", "Create", "WorkOrder.Create", null },
-        { "WorkOrderPage", "MoveDay", "WorkOrder.View", null },
         { "WorkOrderLabor", "AddEntry", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "SetSupplyCode", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "RequestMaterials", "WorkOrder.Edit", null },

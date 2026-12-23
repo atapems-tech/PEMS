@@ -19,12 +19,12 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
     {
         var id = await CreateAsync();
         await Do(id, "Approve", Creator);
-        var (planned, planErr) = await Svc.SetPlanningAsync(id, Mech, Planner);
+        var (planned, planErr) = await SetPlanningAsync(id, Mech, Planner);
         Assert.True(planned, planErr);
         await Do(id, "Approve", Planner);
 
         var elecTeamId = AddTeam(Elec, "ElecCrew");
-        var (ok, err) = await Svc.AssignExecutorAsync(id, elecTeamId, null, DisciplineHead);
+        var (ok, err) = await AssignExecutorAsync(id, elecTeamId, null, DisciplineHead);
         Assert.False(ok);
         Assert.False(string.IsNullOrEmpty(err));
 
@@ -37,12 +37,12 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
     {
         var id = await CreateAsync();
         await Do(id, "Approve", Creator);
-        var (planned, planErr) = await Svc.SetPlanningAsync(id, Mech, Planner);
+        var (planned, planErr) = await SetPlanningAsync(id, Mech, Planner);
         Assert.True(planned, planErr);
         await Do(id, "Approve", Planner);
 
         var mechTeamId = AddTeam(Mech, "MechCrew");
-        var (ok, err) = await Svc.AssignExecutorAsync(id, mechTeamId, null, DisciplineHead);
+        var (ok, err) = await AssignExecutorAsync(id, mechTeamId, null, DisciplineHead);
         Assert.True(ok, err);
 
         var wo = await Wo(id);

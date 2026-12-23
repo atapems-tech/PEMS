@@ -305,11 +305,11 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var prep = await CreateAsync(); await PlanAsync(prep); list.Add(("Preparation", prep));
 
         var issue = await CreateAsync(); await PlanAsync(issue);
-        Assert.True((await Svc.AssignExecutorAsync(issue, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(issue, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(issue, "Approve", Planner); list.Add(("OperationsIssue", issue));
 
         var released = await CreateAsync(); await PlanAsync(released);
-        Assert.True((await Svc.AssignExecutorAsync(released, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(released, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(released, "Approve", Planner); await Do(released, "Approve", Ops); list.Add(("Released", released));
 
         var exec = await CreateAsync("Corrective"); await RunToInProgressAsync(exec); list.Add(("Execution", exec));

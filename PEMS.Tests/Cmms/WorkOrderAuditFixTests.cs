@@ -104,11 +104,11 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         });
         await Ctx.SaveChangesAsync();
 
-        var assign = await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead);
+        var assign = await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead);
         Assert.False(assign.Success); Assert.False(string.IsNullOrWhiteSpace(assign.Error));
-        var plan = await Svc.SetPlanningAsync(id, Mech, Planner);
+        var plan = await SetPlanningAsync(id, Mech, Planner);
         Assert.False(plan.Success); Assert.False(string.IsNullOrWhiteSpace(plan.Error));
-        var sched = await Svc.ScheduleWorkOrderAsync(id, DateTime.Today, DateTime.Today.AddDays(1), DisciplineHead);
+        var sched = await ScheduleAsync(id, DateTime.Today, DateTime.Today.AddDays(1), DisciplineHead);
         Assert.False(sched.Success); Assert.False(string.IsNullOrWhiteSpace(sched.Error));
     }
 
@@ -171,7 +171,7 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
 
         // بازگشت برای اصلاح (Operations Decline) و رد در برنامه‌ریزی
         var id2 = await CreateAsync(); await PlanAsync(id2);
-        Assert.True((await Svc.AssignExecutorAsync(id2, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id2, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id2, "Approve", Planner);
         Assert.False((await Svc.ExecuteWorkflowActionAsync(id2, "Return", null, Ops)).Success);
         Assert.True((await Svc.ExecuteWorkflowActionAsync(id2, "Return", "permit not ready", Ops)).Success);
