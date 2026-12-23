@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): light spec tests over the shipped definitions in place of the deleted tender code (TenderReads, the tender list and the award of TenderApprovals, the life
-/// cycle of TenderLifecycle and their named queries and functions): the six models parse, the actions are steps the engine accepts, the rules the service kept are in the definitions, and
+/// SCRUM-1250 (ERP round 1): light spec tests over the shipped definitions in place of the deleted tender code (the reads, the list, the award, the life cycle, the contract from the
+/// winning bid with its creation scope and creator events, and their named queries and functions): the six models parse, the actions are steps the engine accepts, the rules the service kept are in the definitions, and
 /// the pages read through sources of the models. No database.
 /// </summary>
 public sealed class TenderShippedTests
@@ -15,7 +15,7 @@ public sealed class TenderShippedTests
     private static readonly string[] Actions =
     [
         "tender-create", "tender-invite-vendor", "tender-open-for-bidding", "tender-close-bidding", "tender-submit-bid", "tender-record-evaluation", "tender-request-negotiation",
-        "tender-approve-negotiation", "tender-select-winner"
+        "tender-approve-negotiation", "tender-select-winner", "tender-create-contract"
     ];
 
     private static readonly string[] Sources = ["tender-list", "tender-head", "tender-bids", "tender-invitation-log", "tender-clarifications"];
@@ -45,15 +45,17 @@ public sealed class TenderShippedTests
     }
 
     [Fact]
-    public void The_tender_code_is_gone_and_two_functions_stay()
+    public void The_tender_code_is_gone_and_one_function_stays()
     {
         var web = typeof(PEMS.Web.Functions.Supply.TenderApprovals).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.TenderReads"));
+        foreach (var name in new[] { "TenderReads", "TenderLifecycle", "TenderStep", "TenderCreateContractFunction" })
+            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + name));
+        var persistence = typeof(PEMS.Persistence.Context.PEMSDbContext).Assembly;
+        foreach (var name in new[] { "ContractCreationScope", "ContractCreatorEvents", "ContractCreationLocks" })
+            Assert.Null(persistence.GetType("PEMS.Persistence.Services." + name));
         Assert.DoesNotContain(ShippedKinds.ModuleQueries(), q => q.Name.StartsWith("supply.tender", StringComparison.Ordinal));
-        Assert.Equal(new[] { "supply.tender-create-contract", "supply.tender-send-invitations" },
-            ShippedKinds.ModuleFunctions().Select(f => f.Name).Where(n => n.StartsWith("supply.tender", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray());
-        Assert.Null(typeof(PEMS.Web.Functions.Supply.TenderLifecycle).GetMethod("SelectWinnerAsync"));
-        Assert.Null(typeof(PEMS.Web.Functions.Supply.TenderLifecycle).GetMethod("SubmitBidAsync"));
+        Assert.Equal(new[] { "supply.tender-send-invitations" },
+            ShippedKinds.ModuleFunctions().Select(f => f.Name).Where(n => n.StartsWith("supply.tender", StringComparison.Ordinal)).ToArray());
     }
 
     [Fact]
@@ -68,7 +70,7 @@ public sealed class TenderShippedTests
             Assert.DoesNotContain("function.call", payload.ToJsonString());
         }
         Assert.Equal("Tender.Create", ShippedDefinitions.Payload("action", "tender-create")["permission"]!.GetValue<string>());
-        Assert.All(new[] { "tender-approve-negotiation", "tender-select-winner" }, k => Assert.Equal("Tender.Approve", ShippedDefinitions.Payload("action", k)["permission"]!.GetValue<string>()));
+        Assert.All(new[] { "tender-approve-negotiation", "tender-select-winner", "tender-create-contract" }, k => Assert.Equal("Tender.Approve", ShippedDefinitions.Payload("action", k)["permission"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -85,12 +87,12 @@ public sealed class TenderShippedTests
     }
 
     [Fact]
-    public void The_pages_call_no_tender_query_and_only_the_two_functions_that_stay()
+    public void The_pages_call_no_tender_query_and_only_the_one_function_that_stays()
     {
         Assert.DoesNotContain("supply.", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tenders.json")));
         var details = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tender-details.json"));
         Assert.DoesNotContain("\"query\"", details);
-        Assert.Equal(2, details.Split("\"function\": \"supply.").Length - 1);
+        Assert.Equal(1, details.Split("\"function\": \"supply.").Length - 1);
     }
 
     [Fact]
@@ -170,7 +172,7 @@ public sealed class TenderShippedTests
     [Fact]
     public void The_one_who_made_the_tender_may_not_approve_it_and_an_administrator_who_does_leaves_an_event()
     {
-        foreach (var action in new[] { "tender-approve-negotiation", "tender-select-winner" })
+        foreach (var action in new[] { "tender-approve-negotiation", "tender-select-winner", "tender-create-contract" })
         {
             var sod = Named(action, "sod");
             Assert.Equal("step:tender.created-by", sod["values"]!["maker"]!.GetValue<string>());
@@ -178,7 +180,7 @@ public sealed class TenderShippedTests
             Assert.Equal("!isEmpty(values.maker) and isEmpty(user.name)", refuse[0]);
             Assert.EndsWith("and !hasRole('SystemAdmin')", refuse[1]);
             Assert.EndsWith("and hasRole('SystemAdmin')", sod["parameters"]!["values"]!["exempt"]!.GetValue<string>());
-            var record = Steps(action).Single(s => s!["handler"]!.GetValue<string>() == "access.record")!;
+            var record = Steps(action).First(s => s!["handler"]!.GetValue<string>() == "access.record")!;   // the exemption event (the contract action writes the creator event too, last)
             Assert.Equal("steps.sod.exempt == 'true'", record["when"]!.GetValue<string>());
             Assert.Equal("Approve", record["parameters"]!["action"]!.GetValue<string>());
         }
@@ -215,6 +217,43 @@ public sealed class TenderShippedTests
         Assert.Equal("step:v.final", steps[^2]!["values"]!["final"]!.GetValue<string>());
         Assert.Equal("literal:Awarded", steps[^1]!["values"]!["status"]!.GetValue<string>());
         Assert.Equal("approve", steps[^1]!["parameters"]!["gate"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void The_contract_of_the_winning_bid_needs_an_awarded_tender_without_a_contract_and_is_made_on_the_contract_model()
+    {
+        Assert.Equal(new[]
+        {
+            "access.check", "record.read", "values.compute", "access.record", "values.compute", "record.read", "record.read", "record.create", "record.update", "access.record"
+        }, Handlers("tender-create-contract"));
+        Assert.Equal("strict", Steps("tender-create-contract")[0]!["parameters"]!["mode"]!.GetValue<string>());
+        Assert.Equal(new[] { "values.status != 'Awarded' or isEmpty(values.bid)", "!isEmpty(values.contract)" }, Refusals(Named("tender-create-contract", "ready")));
+        Assert.Equal("step:tender.awarded-bid", Named("tender-create-contract", "bid")["values"]!["bidKey"]!.GetValue<string>());
+
+        // the contract takes the project and the inspection need of the package and the vendor and the final value of the winning bid; the right to create is the contract model's own gate
+        var contract = Named("tender-create-contract", "c");
+        Assert.Equal("supply.contract", contract["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("create", contract["parameters"]!["gate"]!.GetValue<string>());
+        Assert.Equal("step:package.project", contract["values"]!["projectId"]!.GetValue<string>());
+        Assert.Equal("step:bid.vendor", contract["values"]!["vendorId"]!.GetValue<string>());
+        Assert.Equal("step:bid.final-value", contract["values"]!["value"]!.GetValue<string>());
+        Assert.Equal("step:package.requires-inspection", contract["values"]!["requiresInspection"]!.GetValue<string>());
+        Assert.Equal("step:package.criticality-class", contract["values"]!["criticalityClass"]!.GetValue<string>());
+        Assert.Equal("Contracts.Create", ShippedDefinitions.Payload("model", "supply.contract")["gates"]!["create"]!["permission"]!.GetValue<string>());
+        // the number is the contract model's: required, unique, from the admin scheme of the package's project
+        var number = ShippedDefinitions.Payload("model", "supply.contract")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "contract-no")!;
+        Assert.True(number["required"]!.GetValue<bool>());
+        Assert.Equal("Contract", number["numberingScheme"]!["type"]!.GetValue<string>());
+        Assert.Equal("contract-no", ShippedDefinitions.Payload("model", "supply.contract")["unique"]![0]!["fields"]![0]!.GetValue<string>());
+
+        // the tender keeps its contract, and the creator event is the one the contract approval's separation of duties reads
+        var steps = Steps("tender-create-contract");
+        Assert.Equal("step:c.id", steps[^2]!["values"]!["contract"]!.GetValue<string>());
+        Assert.Equal("approve", steps[^2]!["parameters"]!["gate"]!.GetValue<string>());
+        Assert.Equal("Contracts", steps[^1]!["parameters"]!["resource"]!.GetValue<string>());
+        Assert.Equal("Create", steps[^1]!["parameters"]!["action"]!.GetValue<string>());
+        Assert.Equal("step:c.id", steps[^1]!["values"]!["resourceId"]!.GetValue<string>());
+        Assert.Equal("/p/contract-details?id={c.id}", ShippedDefinitions.Payload("action", "tender-create-contract")["redirect"]!.GetValue<string>());
     }
 
     [Fact]

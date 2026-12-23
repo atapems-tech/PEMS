@@ -1415,36 +1415,6 @@
       }
     },
     "actions": {
-      "tender-create-contract": {
-        "version": 1,
-        "title": {
-          "en": "Create the contract draft from the winning bid",
-          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
-        },
-        "description": {
-          "en": "Create the contract draft from the winning bid",
-          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "function.call",
-          "parameters": {
-            "function": "supply.tender-create-contract",
-            "args": {
-              "tenderId": "field:tenderId",
-              "contractNo": "field:contractNo",
-              "startDate": "field:startDate",
-              "endDate": "field:endDate",
-              "ip": "context:ip"
-            }
-          },
-          "redirect": "/p/contract-details?id={result}",
-          "success": {
-            "en": "Contract draft created from the winning bid.",
-            "fa": "پیش‌نویس قرارداد از پیشنهاد برنده ایجاد شد."
-          }
-        }
-      },
       "tender-send-invitations": {
         "version": 1,
         "title": {

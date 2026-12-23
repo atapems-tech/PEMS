@@ -517,8 +517,10 @@ internal static class EntityCatalogDefaults
             .ReadFields("Vendors.View", "VendorId"))   // SCRUM-1051 (B10): the contract count of the vendor list and details, shown to Vendors.View users before (parity)
         .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
             .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
-        .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")
-            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate"))
+        // SCRUM-1250 (ERP round 1): a contract document is added by the action contract-add-document (entity.create under Contracts.Edit, the permission the operation asked)
+        .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View").Create("Contracts.Edit")
+            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate")
+            .Writable("ContractId", "ProjectId", "DocumentKind", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status"))
         // Robust DEC B10 PUR (SCRUM-1056): tenders, their invited vendors, bids and bid evaluations, read only with Tender.View, the permission the TenderPage and TenderDetails
         // reads checked; the fields those screens and the procurement reports (B3) read. Requirements texts, submission references and the awarding employee stay unreadable.
         // Award, invitations, clarifications and negotiation stay on the operations (E7)

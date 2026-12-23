@@ -1384,6 +1384,219 @@
           "redirect": "/p/tender-details?id={tenderId}"
         }
       },
+      "tender-create-contract": {
+        "version": 1,
+        "title": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "description": {
+          "en": "Create the contract draft from the winning bid",
+          "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Tender.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "access.check",
+                "parameters": {
+                  "resource": "Tender",
+                  "action": "Approve",
+                  "mode": "strict"
+                },
+                "values": {
+                  "resourceId": "field:tenderId"
+                }
+              },
+              {
+                "as": "tender",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "match": {
+                    "id": "tenderKey"
+                  },
+                  "missing": {
+                    "fa": "مناقصه یافت نشد.",
+                    "en": "Tender not found."
+                  }
+                },
+                "values": {
+                  "tenderKey": "field:tenderId"
+                }
+              },
+              {
+                "as": "sod",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "!isEmpty(values.maker) and isEmpty(user.name)",
+                      "message": {
+                        "fa": "اجازه‌ی انجام این کار را ندارید.",
+                        "en": "You may not do this."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')",
+                      "message": {
+                        "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند.",
+                        "en": "Under the separation-of-duties policy the one who created the tender may not approve it."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')"
+                  }
+                },
+                "values": {
+                  "maker": "step:tender.created-by"
+                }
+              },
+              {
+                "when": "steps.sod.exempt == 'true'",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "Tender",
+                  "action": "Approve",
+                  "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)"
+                },
+                "values": {
+                  "resourceId": "step:tender.id"
+                }
+              },
+              {
+                "as": "ready",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Awarded' or isEmpty(values.bid)",
+                      "message": {
+                        "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد (Awarded).",
+                        "en": "The tender must be awarded to a winner before its contract is created."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.contract)",
+                      "message": {
+                        "fa": "برای این مناقصه قبلاً قرارداد ساخته شده است.",
+                        "en": "A contract was already created for this tender."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "checked": "'yes'"
+                  }
+                },
+                "values": {
+                  "status": "step:tender.tender-status",
+                  "bid": "step:tender.awarded-bid",
+                  "contract": "step:tender.contract"
+                }
+              },
+              {
+                "as": "bid",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.bid",
+                  "match": {
+                    "id": "bidKey",
+                    "tender": "tenderKey"
+                  },
+                  "missing": {
+                    "fa": "پیشنهاد برنده یافت نشد.",
+                    "en": "The winning bid was not found."
+                  }
+                },
+                "values": {
+                  "bidKey": "step:tender.awarded-bid",
+                  "tenderKey": "field:tenderId"
+                }
+              },
+              {
+                "as": "package",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.procurement-package",
+                  "match": {
+                    "id": "packageId"
+                  },
+                  "missing": {
+                    "fa": "Package یافت نشد.",
+                    "en": "The package was not found."
+                  }
+                },
+                "values": {
+                  "packageId": "step:tender.package"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "supply.contract",
+                  "gate": "create",
+                  "map": {
+                    "contractNo": "contract-no",
+                    "projectId": "project",
+                    "vendorId": "vendor",
+                    "value": "contract-value",
+                    "startDate": "start-date",
+                    "endDate": "end-date",
+                    "requiresInspection": "requires-inspection",
+                    "criticalityClass": "criticality-class"
+                  }
+                },
+                "values": {
+                  "contractNo": "field:contractNo",
+                  "projectId": "step:package.project",
+                  "vendorId": "step:bid.vendor",
+                  "value": "step:bid.final-value",
+                  "startDate": "field:startDate",
+                  "endDate": "field:endDate",
+                  "requiresInspection": "step:package.requires-inspection",
+                  "criticalityClass": "step:package.criticality-class"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "gate": "approve",
+                  "map": {
+                    "contract": "contract"
+                  }
+                },
+                "values": {
+                  "id": "field:tenderId",
+                  "contract": "step:c.id"
+                }
+              },
+              {
+                "as": "event",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "Contracts",
+                  "action": "Create",
+                  "reason": "Creator attribution: contract created from the awarded tender"
+                },
+                "values": {
+                  "resourceId": "step:c.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Contract draft created from the winning bid.",
+            "fa": "پیش‌نویس قرارداد از پیشنهاد برنده ایجاد شد."
+          },
+          "redirect": "/p/contract-details?id={c.id}"
+        }
+      },
       "tender-raise-clarification": {
         "version": 1,
         "title": {
