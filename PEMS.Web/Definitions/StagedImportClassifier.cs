@@ -22,7 +22,8 @@ public static class StagedImportClassifier
     public sealed record ChildRow(IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, string> Creates);
 
     /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field.</summary>
-    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null);
+    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null,
+        IReadOnlyDictionary<string, string>? Compared = null);
 
     /// <summary>A target row that already holds an identity key: its id and its values by field name.</summary>
     public sealed record ExistingTarget(int Id, IReadOnlyDictionary<string, object?> Values);
@@ -92,7 +93,8 @@ public static class StagedImportClassifier
     };
 
     private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, string? Within, bool Create = false, string? WhenBlank = null, bool First = false,
-        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false);
+        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false,
+        IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
     private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed);
@@ -187,6 +189,9 @@ public static class StagedImportClassifier
                 // lookups by text, in declaration order (a lookup within a parent comes after it)
                 var fallbacks = new HashSet<string>(StringComparer.Ordinal);   // the fields whose value is only the first row of `else: first` (the file named none that was found)
                 var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name, fallbacks);
+                foreach (var checkedLookup in lookups.Where(l => l.Agree is not null))   // SCRUM-1086: cells that must say the same as the row the lookup found
+                    if (mapped.GetValueOrDefault(checkedLookup.Field) is int foundId && data.Lookups?.GetValueOrDefault(checkedLookup.Field)?.FirstOrDefault(c => c.Id == foundId) is { } found)
+                        messages.AddRange(StagedImportConfirm.Disagreements(checkedLookup.Field, checkedLookup.Agree!, found, piece.Values));
 
                 // the child rows of the repeated column blocks (E1-a): converted by the group's record type, their lookups resolved, the profile's derived fields worked out from them
                 Dictionary<string, IReadOnlyList<ChildRow>>? childRows = null;
@@ -229,7 +234,7 @@ public static class StagedImportClassifier
                     foreach (var (name, v) in onCreate)
                         if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
                             mapped[name] = cv2;
-                bool Kept(string name) => held is not null && !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name));
+                bool Kept(string name) => held is not null && !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name) || mode == Modes.Confirm && !written.Contains(name));
                 foreach (var req in required)
                     if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
                         messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
@@ -290,6 +295,7 @@ public static class StagedImportClassifier
                         case Modes.Confirm:
                             changes = compared.Where(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))).Distinct().ToDictionary(f => f, f => mapped.GetValueOrDefault(f), StringComparer.Ordinal);
                             if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
+                            if (StagedImportConfirm.Fills(changes.Keys, old.Values)) return Outcomes.Update;   // SCRUM-1086: nothing is overwritten
                             messages.Add(new(null, "already-assigned", Levels.Warning, TranslatableText.Of(("en", "The record already has another value; set replace to change it."), ("fa", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."))));
                             return Outcomes.AlreadyAssigned;
                         case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
@@ -372,9 +378,9 @@ public static class StagedImportClassifier
 
     private static string Key(string? s) => MultiSpace.Replace((s ?? "").Trim(), " ").ToLowerInvariant();
 
-    private static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
+    internal static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
 
-    private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
+    internal static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
     /// <summary>Two values are the same when both are blank, equal as numbers, or equal as text after trimming and collapsing spaces, ignoring case.</summary>
     private static bool Same(object? a, object? b)
@@ -444,7 +450,8 @@ public static class StagedImportClassifier
             var missing = EntityJson.Str(spec["missing"]);
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
                 missing == "create", EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
-                EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank);
+                EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank,
+                (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }
 

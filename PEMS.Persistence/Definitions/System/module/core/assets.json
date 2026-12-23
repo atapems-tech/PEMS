@@ -31,6 +31,110 @@
         "assets.static-equipment"
       ]
     },
+    "permissions": {
+      "assets-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Assets default access",
+          "fa": "دسترسی پیش‌فرض دارایی‌ها"
+        },
+        "description": {
+          "en": "The default rows of the permission matrix of the equipment, functional location, equipment import, location import and location assignment modules. Added only for a role that has no row of that module.",
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های تجهیز، محل عملکردی، ورود تجهیزات، ورود محل‌ها و تخصیص محل. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود."
+        },
+        "payload": {
+          "module": "Assets",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Equipment",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentFunctionalLocationAssignment"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocationImport"
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "asset": {
         "version": 1,

@@ -424,6 +424,175 @@
           "en": "The workbook was staged; review the rows before the commit.",
           "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
         }
+      },
+      "efla": {
+        "label": {
+          "en": "Equipment functional location assignment",
+          "fa": "تخصیص مکان عملیاتی به تجهیز"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "equipment-functional-locations/imports",
+          "maxRows": 20000,
+          "mappingVersion": "equipment-functional-location-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "equipmenttag",
+                "tag",
+                "tagnumber",
+                "functionallocationcode",
+                "flcode",
+                "code",
+                "functionallocation"
+              ],
+              "match": "equals"
+            }
+          },
+          "columns": {
+            "tag-number": [
+              "equipmenttag",
+              "tag",
+              "tagnumber"
+            ],
+            "functional-location": [
+              "functionallocationcode",
+              "flcode",
+              "code",
+              "functionallocation"
+            ],
+            "location-plant": [
+              "plant"
+            ],
+            "location-area": [
+              "area"
+            ],
+            "location-unit": [
+              "unit"
+            ]
+          },
+          "transient": [
+            "location-plant",
+            "location-area",
+            "location-unit"
+          ],
+          "required": [
+            "tag-number",
+            "functional-location"
+          ],
+          "normalizers": {
+            "tag-number": "trim",
+            "functional-location": "trim"
+          },
+          "lookups": {
+            "equipment": {
+              "entity": "Equipment",
+              "source": "tag-number",
+              "match": [
+                "code"
+              ],
+              "code": "TagNumber"
+            },
+            "functional-location": {
+              "match": [
+                "code"
+              ],
+              "code": "code",
+              "agree": {
+                "location-plant": "plant",
+                "location-area": "area",
+                "location-unit": "unit"
+              }
+            }
+          },
+          "identityKey": [
+            {
+              "coalesce": [
+                "equipment",
+                "id"
+              ]
+            }
+          ],
+          "conflictOn": [
+            "functional-location"
+          ],
+          "existing": "confirm",
+          "existingFirst": true,
+          "statuses": {
+            "new": "Exact",
+            "update": "Exact",
+            "invalid": "ValidationError"
+          },
+          "previewTitle": "{tag-number}",
+          "previewSubtitle": "{functional-location} | {location-plant} | {location-area} | {location-unit}",
+          "permissions": {
+            "stage": "EquipmentFunctionalLocationAssignment.Create",
+            "commit": "EquipmentFunctionalLocationAssignment.Approve",
+            "discard": "EquipmentFunctionalLocationAssignment.Delete",
+            "reject": "EquipmentFunctionalLocationAssignment.Approve",
+            "read": "EquipmentFunctionalLocationAssignment.View"
+          }
+        },
+        "success": {
+          "en": "The file was staged; open the new batch to review it.",
+          "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+        }
+      },
+      "equipment-scan": {
+        "label": {
+          "en": "Equipment tags in a PDF",
+          "fa": "تگ‌های تجهیز در PDF"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "equipment/scans",
+          "maxRows": 5000,
+          "mappingVersion": "equipment-tag-scan-v1",
+          "contextMap": {
+            "projectId": "project",
+            "disciplineId": "discipline"
+          },
+          "textRows": {
+            "field": "tag-number",
+            "pattern": "\\b\\d{2,3}-[A-Z]{1,5}-\\d{3,6}[A-Z]?\\b",
+            "upper": true,
+            "include": false
+          },
+          "required": [
+            "tag-number",
+            "project",
+            "discipline"
+          ],
+          "defaults": {
+            "status": "Active"
+          },
+          "onCreate": {
+            "name": "{tag-number}",
+            "equipment-type": "Unspecified"
+          },
+          "identityKey": [
+            "project",
+            "tag-number"
+          ],
+          "existing": "skip",
+          "previewTitle": "{tag-number}",
+          "redirect": "/p/staged-import-review?batchId={id}&import=equipment-scan",
+          "permissions": {
+            "stage": "EquipmentImport.Create",
+            "commit": "EquipmentImport.Approve",
+            "discard": "EquipmentImport.Delete",
+            "reject": "EquipmentImport.Approve",
+            "read": "EquipmentImport.View"
+          }
+        },
+        "success": {
+          "en": "The scan is done: include the tags to create. Names and types are placeholders to edit afterwards.",
+          "fa": "اسکن انجام شد: تگ‌هایی را که باید ساخته شوند بپذیرید. نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند."
+        }
       }
     }
   }

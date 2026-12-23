@@ -239,7 +239,7 @@
             "en": "Scan",
             "fa": "اسکن"
           },
-          "actionKey": "equipment-scan-pdf",
+          "actionKey": "equipment-scan-stage",
           "columns": 2,
           "permission": "EquipmentImport.Create",
           "fields": [
@@ -251,7 +251,17 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "equipment-scan-projects-opts"
+              "optionsFrom": "equipment-import-project-options"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline for all created tags",
+                "fa": "دیسیپلین همه‌ی تگ‌های ساخته‌شده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-scan-discipline-options"
             },
             {
               "name": "file",
@@ -262,68 +272,6 @@
               "kind": "file",
               "required": true,
               "accept": ".pdf,application/pdf"
-            }
-          ]
-        }
-      },
-      "equipment-scan-select": {
-        "version": 1,
-        "title": {
-          "en": "Tags found in the PDF",
-          "fa": "تگ‌های یافت‌شده در PDF"
-        },
-        "description": {
-          "en": "Review the tags found and create the chosen ones as equipment",
-          "fa": "بازبینی تگ‌های یافت‌شده و ساخت تجهیزات"
-        },
-        "payload": {
-          "id": "equipment-scan-select",
-          "title": {
-            "en": "Tags found in the PDF",
-            "fa": "تگ‌های یافت‌شده در PDF"
-          },
-          "submitLabel": {
-            "en": "Create the selected as equipment",
-            "fa": "ساخت موارد انتخابی به‌عنوان تجهیز"
-          },
-          "actionKey": "equipment-scan-create",
-          "columns": 2,
-          "permission": "EquipmentImport.Approve",
-          "fields": [
-            {
-              "name": "projectId",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
-            },
-            {
-              "name": "disciplineId",
-              "label": {
-                "en": "Discipline for all selected tags",
-                "fa": "دیسیپلین همه‌ی تگ‌های انتخاب‌شده"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "equipment-scan-disciplines-opts"
-            },
-            {
-              "name": "tags",
-              "label": {
-                "en": "Tags (this is a best-effort scan: names and types are placeholders to edit afterwards)",
-                "fa": "تگ‌ها (اسکن بهترین‌تلاش است: نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند)"
-              },
-              "kind": "multiSelect",
-              "required": true,
-              "optionsFrom": "equipment-scan-candidates-opts",
-              "optionsArgs": {
-                "token": "token",
-                "projectId": "projectId"
-              },
-              "span": 2
             }
           ]
         }
@@ -456,6 +404,135 @@
             }
           ]
         }
+      },
+      "equipment-scan-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
+        },
+        "description": {
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
+        },
+        "payload": {
+          "id": "equipment-scan-commit",
+          "openIn": "dialog",
+          "title": {
+            "en": "Commit the batch",
+            "fa": "ثبت دسته"
+          },
+          "submitLabel": {
+            "en": "Create the included tags as equipment",
+            "fa": "ساخت تگ‌های پذیرفته‌شده به‌عنوان تجهیز"
+          },
+          "actionKey": "equipment-scan-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "equipment-scan-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "description": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "payload": {
+          "id": "equipment-scan-discard",
+          "openIn": "dialog",
+          "title": {
+            "en": "Discard the batch",
+            "fa": "حذف دسته"
+          },
+          "submitLabel": {
+            "en": "Discard the whole batch",
+            "fa": "حذف کل دسته"
+          },
+          "actionKey": "equipment-scan-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "equipment-scan-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject scanned tags",
+          "fa": "رد تگ‌های اسکن‌شده"
+        },
+        "description": {
+          "en": "Reject scanned tags",
+          "fa": "رد تگ‌های اسکن‌شده"
+        },
+        "payload": {
+          "id": "equipment-scan-reject",
+          "openIn": "dialog",
+          "title": {
+            "en": "Reject scanned tags",
+            "fa": "رد تگ‌های اسکن‌شده"
+          },
+          "submitLabel": {
+            "en": "Confirm reject",
+            "fa": "تأیید رد ردیف‌ها"
+          },
+          "actionKey": "equipment-scan-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "en": "Row ids to reject (separated by commas)",
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Or the status of the rows",
+                "fa": "یا وضعیت ردیف‌ها"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
       }
     },
     "sources": {
@@ -497,7 +574,7 @@
               "-createdAtUtc"
             ],
             "where": {
-              "targetRecordType": "assets.equipment"
+              "profileKey": "equipment-import-stage"
             }
           }
         }
@@ -524,32 +601,7 @@
           "permission": "EquipmentImport.View"
         }
       },
-      "equipment-scan-candidates-opts": {
-        "version": 1,
-        "title": {
-          "en": "Tags found in the PDF",
-          "fa": "تگ‌های یافت‌شده در PDF"
-        },
-        "description": {
-          "en": "Tags found in the PDF",
-          "fa": "تگ‌های یافت‌شده در PDF"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "EquipmentTagScan",
-            "action": "Candidates",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "token": "param:token",
-              "projectId": "param:projectId"
-            }
-          }
-        }
-      },
-      "equipment-scan-disciplines-opts": {
+      "equipment-scan-discipline-options": {
         "version": 1,
         "title": {
           "en": "Disciplines (tag scan)",
@@ -561,99 +613,18 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "EquipmentTagScan",
-            "action": "Disciplines",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "equipment-scan-projects-opts": {
-        "version": 1,
-        "title": {
-          "en": "Projects (tag scan)",
-          "fa": "پروژه‌ها (اسکن تگ)"
-        },
-        "description": {
-          "en": "Projects (tag scan)",
-          "fa": "پروژه‌ها (اسکن تگ)"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "EquipmentTagScan",
-            "action": "Projects",
-            "value": "value",
-            "label": "label"
-          }
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive"
+          },
+          "permission": "EquipmentImport.Create"
         }
       }
     },
     "actions": {
-      "equipment-scan-create": {
-        "version": 1,
-        "title": {
-          "en": "Create equipment from the scanned tags",
-          "fa": "ساخت تجهیز از تگ‌های اسکن‌شده"
-        },
-        "description": {
-          "en": "Create equipment from the scanned tags",
-          "fa": "ساخت تجهیز از تگ‌های اسکن‌شده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EquipmentTagScan",
-            "action": "Create",
-            "args": {
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "tags": "field:tags"
-            }
-          },
-          "success": {
-            "en": "The equipment tags were added from the PDF scan. Names and types are placeholders: edit each one with the real details.",
-            "fa": "تگ‌های تجهیزات از اسکن PDF افزوده شدند. نام و نوع جایگزین‌اند: هر کدام را با جزئیات واقعی ویرایش کنید."
-          },
-          "redirect": "/p/equipments"
-        }
-      },
-      "equipment-scan-pdf": {
-        "version": 1,
-        "title": {
-          "en": "Scan a PDF for equipment tags",
-          "fa": "اسکن PDF برای تگ تجهیزات"
-        },
-        "description": {
-          "en": "Scan a PDF for equipment tags",
-          "fa": "اسکن PDF برای تگ تجهیزات"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EquipmentTagScan",
-            "action": "Scan",
-            "args": {
-              "projectId": "field:projectId",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "pdf",
-              "maxFileMb": 50
-            }
-          },
-          "success": {
-            "en": "The scan is done: review the tags.",
-            "fa": "اسکن انجام شد: تگ‌ها را بازبینی کنید."
-          },
-          "redirect": "/f/equipment-scan-select?token={result}&projectId={projectId}"
-        }
-      },
       "equipment-import-row-include": {
         "version": 1,
         "title": {
@@ -683,6 +654,62 @@
         }
       },
       "equipment-import-row-exclude": {
+        "version": 1,
+        "title": {
+          "en": "Exclude row from commit",
+          "fa": "حذف ردیف از ثبت نهایی"
+        },
+        "description": {
+          "en": "Marks a staged import row as Exclude.",
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude"
+            }
+          },
+          "success": {
+            "en": "Row excluded from commit.",
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
+          }
+        }
+      },
+      "equipment-scan-row-include": {
+        "version": 1,
+        "title": {
+          "en": "Include row for commit",
+          "fa": "پذیرش ردیف برای ثبت نهایی"
+        },
+        "description": {
+          "en": "Marks a staged import row as Include.",
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include"
+            }
+          },
+          "success": {
+            "en": "Row included for commit.",
+            "fa": "ردیف برای ثبت نهایی انتخاب شد."
+          }
+        }
+      },
+      "equipment-scan-row-exclude": {
         "version": 1,
         "title": {
           "en": "Exclude row from commit",

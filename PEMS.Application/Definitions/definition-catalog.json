@@ -222,12 +222,14 @@
       "items": { "description": { "en": "The inline items of a static data source: value and label.", "fa": "آیتم‌های درون‌خطی منبع داده ایستا: مقدار و برچسب." } },
       "provider": { "description": { "en": "The key of the registered provider that gives the rows or options.", "fa": "کلید فراهم‌کننده ثبت‌شده‌ای که ردیف‌ها یا گزینه‌ها را می‌دهد." } },
       "parameters": { "type": "object", "select": { "by": "provider", "in": "source:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
-      "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
+      "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
+      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." } }
     } },
     "action": { "type": "object", "description": { "en": "The inputs of action.", "fa": "ورودی‌های action." }, "properties": {
       "kind": { "description": { "en": "Which kind of part this is; it decides the other inputs.", "fa": "اینکه این بخش از چه گونه‌ای است؛ ورودی‌های دیگر را تعیین می‌کند." } },
       "handler": { "description": { "en": "The key of the registered handler that runs the action.", "fa": "کلید هندلر ثبت‌شده‌ای که کنش را اجرا می‌کند." } },
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
+      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." } },
       "success": { "description": { "en": "The message after the action succeeds, in fa and en.", "fa": "پیام پس از موفقیت کنش، به فارسی و انگلیسی." } },
       "redirect": { "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "redirectBack": { "description": { "en": "Go back to the address the form posted as returnUrl.", "fa": "بازگشت به نشانی‌ای که فرم به‌عنوان returnUrl فرستاده است." } },
@@ -671,6 +673,15 @@
       "parent": { "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
+    "source:rows-union": { "type": "object", "description": { "en": "The rows of several grid data sources as one list.", "fa": "ردیف‌های چند منبع داده جدولی در یک فهرست." }, "properties": {
+      "sources": { "type": "array", "description": { "en": "The keys of the grid data sources whose rows make the list, in order; a source the user may not read gives no rows.", "fa": "کلید منابع داده جدولی که ردیف‌هایشان فهرست را می‌سازند، به ترتیب؛ منبعی که کاربر اجازه خواندنش را ندارد ردیفی نمی‌دهد." } },
+      "pass": { "type": "array", "description": { "en": "The request parameters handed on to every source.", "fa": "پارامترهای درخواست که به همه منابع داده می‌شوند." } },
+      "require": { "type": "array", "description": { "en": "Request parameters that must hold a text, else the list is empty.", "fa": "پارامترهایی از درخواست که باید متن داشته باشند؛ وگرنه فهرست خالی است." } },
+      "min": { "type": "integer", "description": { "en": "The least number of characters of a required parameter.", "fa": "کمترین تعداد نویسه یک پارامتر الزامی." } },
+      "distinct": { "type": "string", "description": { "en": "A column; a later row that repeats its value is left out.", "fa": "ستونی که ردیف بعدی با مقدار تکراری آن کنار گذاشته می‌شود." } },
+      "sort": { "type": "array", "description": { "en": "The order of the whole list: column names, with - for descending. With it the union is sorted, filtered and paged as a grid and has no limit.", "fa": "ترتیب کل فهرست: نام ستون‌ها، با - برای نزولی. با آن، اجتماع ردیف‌ها مانند یک جدول مرتب، پالایش و صفحه‌بندی می‌شود و سقفی ندارد." } },
+      "limit": { "type": "integer", "description": { "en": "The most rows of the answer and of each source, when there is no sort.", "fa": "بیشترین تعداد ردیف پاسخ و هر منبع، وقتی ترتیبی نوشته نشده است." } }
+    } },
     "source:record-pairs": { "type": "object", "description": { "en": "The parameters of the data provider record-pairs.", "fa": "پارامترهای فراهم‌کننده داده record-pairs." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
@@ -1110,6 +1121,12 @@
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "how": { "description": { "en": "How values are compared: same or near.", "fa": "شیوه مقایسه مقدارها: same یا near." } }
     } },
+    "import.profile.textRows": { "type": "object", "description": { "en": "The inputs of import.profile.textRows.", "fa": "ورودی‌های import.profile.textRows." }, "properties": {
+      "field": { "description": { "en": "The field a found text fills.", "fa": "فیلدی که متن یافت‌شده در آن می‌نشیند." } },
+      "pattern": { "description": { "en": "The regular expression whose different matches become the rows.", "fa": "عبارت منظمی که هر تطبیق متفاوت آن یک ردیف می‌شود." } },
+      "upper": { "description": { "en": "Whether a found text is written in capitals.", "fa": "اینکه متن یافت‌شده با حروف بزرگ نوشته شود." } },
+      "include": { "description": { "en": "False stages the rows not chosen yet; the reviewer picks them.", "fa": "با false ردیف‌ها انتخاب‌نشده می‌آیند و بازبین آن‌ها را برمی‌گزیند." } }
+    } },
     "import.profile.cells": { "type": "object", "description": { "en": "The inputs of import.profile.cells.", "fa": "ورودی‌های import.profile.cells." }, "properties": {
       "exact": { "description": { "en": "Header text to name, matched exactly.", "fa": "متن سرستون به نام، با تطبیق دقیق." } },
       "names": { "description": { "en": "Normalised header to name.", "fa": "سرستون نرمال‌شده به نام." } },
@@ -1188,6 +1205,7 @@
       "links": { "description": { "en": "The link rows: the entity or rows a value is linked through.", "fa": "ردیف‌های پیوند: موجودیت یا ردیف‌هایی که مقدار از راه آن‌ها پیوند می‌خورد." } },
       "post": { "description": { "en": "A posting: the balances changed for the record or line.", "fa": "یک ثبت: مانده‌هایی که برای رکورد یا خط تغییر می‌کنند." } },
       "taken": { "description": { "en": "The template a field takes when its value is empty or already held.", "fa": "الگویی که فیلد هنگام خالی‌بودن یا تکراری‌بودن مقدارش می‌گیرد." } },
+      "textRows": { "$ref": "#/inputs/import.profile.textRows", "description": { "en": "Rows found in the text of a PDF: field, pattern, upper, include.", "fa": "ردیف‌های یافت‌شده در متن PDF: field، pattern، upper، include." } },
       "cells": { "$ref": "#/inputs/import.profile.cells", "description": { "en": "The cells kept with a line: exact, names, ignore.", "fa": "خانه‌هایی که با خط نگه داشته می‌شوند: exact، names، ignore." } }
     } },
     "action:record.import.stage": { "type": "object", "description": { "en": "The parameters of the action handler record.import.stage.", "fa": "پارامترهای هندلر کنش record.import.stage." }, "include": ["import.profile"], "properties": {

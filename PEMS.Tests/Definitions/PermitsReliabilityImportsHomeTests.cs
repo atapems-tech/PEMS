@@ -59,11 +59,6 @@ public class PermitsReliabilityImportsHomeTests
         { "MaintenanceHistoryImport", "Rows", "MaintenanceHistoryImport.View" },
         { "MaintenanceHistoryImport", "Upload", "MaintenanceHistoryImport.Create" },
         { "MaintenanceHistoryImport", "Commit", "MaintenanceHistoryImport.Approve" },
-        { "EquipmentTagScan", "Scan", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Candidates", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Create", "EquipmentImport.Approve" },
-        { "EquipmentTagScan", "Projects", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Disciplines", "EquipmentImport.Create" },
     };
 
     [Theory]

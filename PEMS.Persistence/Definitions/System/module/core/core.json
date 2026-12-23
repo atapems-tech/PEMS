@@ -107,7 +107,6 @@
         "core.document-revisions",
         "core.document-workflow",
         "core.efla",
-        "core.efla-review",
         "core.employee-details",
         "core.employees",
         "core.eng-doc-details",
@@ -1171,7 +1170,18 @@
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Review",
-              "target": "/p/efla-review"
+              "target": "/p/staged-import-review?import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "target": "/p/staged-import-review?import=efla"
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Upload",

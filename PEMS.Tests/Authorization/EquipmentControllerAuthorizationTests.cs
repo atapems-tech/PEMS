@@ -70,6 +70,7 @@ public class EquipmentControllerAuthorizationTests
         await ctx.SaveChangesAsync();
         var permissionService = new PermissionService(ctx, new AccessControlService(ctx));
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "assets-defaults");   // SCRUM-1086: the seeds of the asset modules moved to the module matrix
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());

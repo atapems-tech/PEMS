@@ -31,6 +31,7 @@ public class ImportPipelineAuthorizationTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "assets-defaults");   // SCRUM-1086: the seeds of the asset modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
@@ -38,11 +39,6 @@ public class ImportPipelineAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
         return (ctx, permissionService, currentUser);
-    }
-
-    private class FakeEquipmentPdfScanService : IEquipmentPdfScanService
-    {
-        public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
     }
 
     // ================= Equipment Import =================
@@ -63,18 +59,6 @@ public class ImportPipelineAuthorizationTests
         var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: SystemRoles.MaintenanceEngineer);
 
         Assert.True(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
-    }
-
-    // SCRUM-841: the PDF tag scan is operations; the permissions are the old ones (Create scans, Approve creates the equipment directly)
-    [Theory]
-    [InlineData("ScanAsync", "EquipmentImport.Create")]
-    [InlineData("CandidatesAsync", "EquipmentImport.Create")]
-    [InlineData("CreateAsync", "EquipmentImport.Approve")]
-    public void EquipmentTagScan_OperationsKeepTheOldPermissions(string method, string permission)
-    {
-        var attribute = (PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Assets.EquipmentTagScanFunctions).GetMethod(method)!
-            .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0];
-        Assert.Equal(permission, attribute.Permission);
     }
 
     // ================= VDR Import =================

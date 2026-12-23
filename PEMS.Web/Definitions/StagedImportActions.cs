@@ -252,8 +252,11 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             return ActionOutcome.Refused(fileField, Msg("Choose an .xlsx or .csv file.", "یک فایل اکسل (.xlsx) یا CSV انتخاب کنید."));
 
         var ext = UploadPolicy.ExtensionOf(file.FileName);
-        var uploadProfile = ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
-        if (ext is not (".xlsx" or ".xlsm" or ".csv"))
+        var textRows = StagedImportTextRows.Spec.From(p);   // SCRUM-1086: a profile that finds its rows in the text of a PDF
+        var uploadProfile = textRows is not null ? UploadProfile.Pdf : ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
+        if (textRows is not null && ext != StagedImportTextRows.Extension)
+            return ActionOutcome.Refused(fileField, Msg("Choose a PDF file.", "یک فایل PDF انتخاب کنید."));
+        if (textRows is null && ext is not (".xlsx" or ".xlsm" or ".csv"))
             return ActionOutcome.Refused(fileField, Msg("Only .xlsx, .xlsm or .csv files are accepted for staged import.", "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند."));
 
         var check = await guard.CheckAsync(uploadProfile, file.FileName, file.ContentType, file.Length, file.Open, ct);
@@ -293,12 +296,18 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var safeName = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
         var folder = EntityJson.Str(p["folder"]) ?? "staged-imports";
 
-        StagedImportReader.Result read;
-        using (var parseStream = new MemoryStream(bytes, writable: false))
-            read = StagedImportReader.Read(parseStream, ext, reading);
+        var read = new StagedImportReader.Result([], [], [], null, null);
+        if (textRows is null)
+            using (var parseStream = new MemoryStream(bytes, writable: false))
+                read = StagedImportReader.Read(parseStream, ext, reading);
         if (read.Refused) return ActionOutcome.Refused(fileField, read.Refusal!);
 
         var sourceRows = read.Rows.Select(r => new StagedImportClassifier.SourceRow(r.Sheet, r.RowNumber, r.Values.ToDictionary(v => v.Key, v => (string?)v.Value, StringComparer.Ordinal), r.Groups)).ToList();
+        if (textRows is not null)
+        {
+            sourceRows = [.. StagedImportTextRows.Rows(textRows, await StagedImportTextRows.TextAsync(services.GetServices<PEMS.Application.AI.Parser.ITextExtractor>(), bytes, ct)).Take(reading.MaxRows)];
+            if (sourceRows.Count == 0) return ActionOutcome.Refused(fileField, Msg("Nothing was found in the text of the file.", "چیزی در متن فایل پیدا نشد."));
+        }
         var hooks = p["hooks"] as JsonObject;
         var parseErrors = new List<ImportStepError>();
         if (EntityJson.Str(hooks?["parse"]) is { } parseStep)   // SCRUM-1305: a parse step may replace the rows (repeated column blocks into child rows)
@@ -413,7 +422,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                 ["rowNumber"] = row.SourceRowNumber,
                 ["identityKey"] = row.IdentityKey,
                 ["classification"] = Cut(row.Status, 30),
-                ["decision"] = row.Include ? StagedImportCommit.Include : "Exclude",
+                ["decision"] = row.Include && textRows is not { Include: false } ? StagedImportCommit.Include : "Exclude",
                 ["validationErrors"] = row.ErrorText(english),
                 ["payloadJson"] = stagedPayload,
                 ["previewTitle"] = StagedImportParser.FormatTemplate(previewTitleTpl, row.Values),
@@ -519,7 +528,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             var idName = RecordSql.SystemName(list, "id");
             var activeName = RecordSql.SystemName(list, "isActive");
             var names = new List<string> { idName, activeName };
-            foreach (var n in new[] { code, title, aliases, parent }) if (n is not null && !names.Contains(n)) names.Add(n);
+            var agree = StagedImportConfirm.AgreeNames(spec);
+            if (agree.Any(n => list.Field(n) is null))
+                return (null, Msg($"The list of the field {name} cannot be read for the import.", $"فهرست فیلد {name} برای ایمپورت خوانده نمی‌شود."));
+            foreach (var n in new[] { code, title, aliases, parent }.Concat(agree)) if (n is not null && !names.Contains(n)) names.Add(n);
             var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};", [], names, ct);
             result[key] = StagedImportUse.Normalised(rows.Select(r => new StagedImportClassifier.LookupCandidate(
                 Convert.ToInt32(r[idName], CultureInfo.InvariantCulture),
@@ -527,7 +539,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                 title is null ? null : EntityJson.Show(r[title]),
                 aliases is null ? null : EntityJson.Show(r[aliases]).Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 r[activeName] is not false,
-                parent is not null && r[parent] is { } pv ? (int?)Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null)).ToList(), spec);
+                parent is not null && r[parent] is { } pv ? (int?)Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null,
+                StagedImportConfirm.AgreeValues(agree, r))).ToList(), spec);
         }
         return (result, null);
     }
@@ -1073,6 +1086,11 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             // existing mode use: nothing of the record changes and no lookup row is made for it; the line only posts against it
             var changes = uses ? new Dictionary<string, object?>(StringComparer.Ordinal) : Converted(StagedImportCommit.StagedRow.ChangesOf(sr["resolvedJson"] as string));
             changes.Remove("id");
+            if (StagedImportConfirm.Overtaken(p, sr["replaceExisting"] is true, changes, current))
+            {
+                unit.Skipped++;   // SCRUM-1086: the record got another value since the stage, and nobody confirmed to replace it
+                return null;
+            }
             var creates = uses ? null : StagedImportCommit.StagedRow.CreatesOf(sr["resolvedJson"] as string);
             var savepoint = groupSpecs is not null || creates is not null || rowLinks is not null || postSpec is not null ? "row" + stagedId.ToString(CultureInfo.InvariantCulture) : null;
             var mark = entities.Mark;
@@ -1544,6 +1562,7 @@ public static class StagedImportProfile
                     if (l["scope"] is { } scope && (scope is not JsonObject so || so.Any(x => EntityJson.Str(x.Value) is null))) Bad(at + "/scope", "scope maps an entity property to a field of the row.");
                     // SCRUM-1250 (E1-b): code, name, aliases and parent of a lookup name a field of the list or, for a platform entity, a property of it (letters, digits, dash)
                     if (l["within"] is { } within) Name(within, at + "/within");
+                    if (StagedImportConfirm.Problem(l["agree"]) is { } notAgree) Bad(at + "/agree", notAgree);
                     foreach (var key in new[] { "code", "name", "aliases", "parent" })
                         if (l[key] is { } n && (EntityJson.Str(n) is not { } propertyName || !PropertyName.IsMatch(propertyName))) Bad(at + "/" + key, key + " is a field of the list or a property of the entity.");
                 }
@@ -1636,6 +1655,7 @@ public static class StagedImportProfile
         if (p["template"] is { } template && (template is not JsonObject t || (t["example"] is { } example && example is not JsonObject) || (t["order"] is { } order && order is not JsonArray))) Bad("/template", "template is { example: { field: value } }.");
         if (p["statuses"] is { } statuses && !TextMap(statuses)) Bad("/statuses", "statuses maps an outcome to its status text.");
         if (p["actions"] is { } actions && !TextMap(actions)) Bad("/actions", "actions maps an outcome to its action text.");
+        StagedImportTextRows.Validate(p["textRows"], errors);   // SCRUM-1086
         StagedImportUse.Validate(p, errors);   // SCRUM-1250 (ERP round 1): existing.match, post, taken, cells, sheets.nameFrom, codeNormalizer
     }
 }

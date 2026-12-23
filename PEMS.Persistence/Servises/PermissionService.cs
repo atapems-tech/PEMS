@@ -291,12 +291,6 @@ public class PermissionService : IPermissionService
             New(SystemRoles.DisciplineEngineer, "MaterialRequisition", create: true, edit: true)
         });
 
-        await SeedMissingRolesAsync("Equipment", new List<RolePermission>
-        {
-            New(SystemRoles.MaintenanceEngineer, "Equipment", create: true, edit: true)
-        });
-
-
         // Discipline Master Data (کد/نام/Alias/ترانسمیتال/فعال‌سازی) - مجوز مستقل از DisciplineWorkspace (Task سطح دیسیپلین)؛ نقش‌های Task-محور
         // (DisciplineEngineer/EngineeringSupervisor/...) نباید داده‌ی پایه را ویرایش کنند. فقط EngineeringManager؛ SystemAdmin بایپس دارد.
 
@@ -325,18 +319,6 @@ public class PermissionService : IPermissionService
         // نقش‌های واقعاً درگیر نشکند، همه‌ی نقش‌های غیر-SystemAdmin زیر دریافت کرده‌اند:
         //
         // (the Task rows are the permission set task-defaults of the module tasks, SCRUM-1250)
-
-        // FunctionalLocation: داده‌ی مرجع/پایه (سلسله‌مراتب Plant/Area/Unit) که از صفحات
-        // Equipment/Asset هم به‌عنوان Picker List خوانده می‌شود - View باید گسترده باشد؛
-        // Create/Edit به نقش‌های مسئول ساختار دارایی محدود شده (طبق الگوی ماژول Equipment).
-        await SeedMissingRolesAsync("FunctionalLocation", new List<RolePermission>
-        {
-            New(SystemRoles.EngineeringManager, "FunctionalLocation", create: true, edit: true),
-            New(SystemRoles.EngineeringSupervisor, "FunctionalLocation", create: true, edit: true),
-            New(SystemRoles.MaintenanceEngineer, "FunctionalLocation", create: true, edit: true),
-            New(SystemRoles.DisciplineEngineer, "FunctionalLocation"),
-            New(SystemRoles.Viewer, "FunctionalLocation")
-        });
 
         // EquipmentCriticality: تحلیل بحرانی‌بودن (ISO 55000/RCM) - دقیقاً همون نقش‌های
         // ماژول Inspection (نزدیک‌ترین ماژول موجود از نظر دامنه: ارزیابی دوره‌ای/وضعیت تجهیز).
@@ -441,36 +423,6 @@ public class PermissionService : IPermissionService
             New(RoleCatalog.ProcurementManager, "PurchaseOrder", approve: true)
         });
 
-        // ==============================================================================
-        // طبق «PEMS — Global Engineering Management UI/UX, Navigation &amp; RBAC Hardening»
-        // بند ۹-۱۲/۴۳: MDRImportController/EquipmentImportController/MrsImportController
-        // هیچ بررسی مجوزی نداشتند - Commit (که داده‌ی معتبر پروژه‌وار می‌سازد/تغییر می‌دهد) در
-        // هر سه برای هر کاربر احرازهویت‌شده‌ای باز بود. الگو دقیقاً همون چیزی است که از قبل
-        // روی VDRImportController.Commit پیاده‌سازی شده (RequirePermission("VDR","Approve")) -
-        // Upload/Review با "Create"/"View"، Commit با "Approve" (بالاترین ریسک، معادل تصمیم
-        // نهایی)، Discard با "Delete" گیت می‌شوند.
-        // ==============================================================================
-
-        await SeedMissingRolesAsync("EquipmentImport", new List<RolePermission>
-        {
-            New(SystemRoles.MaintenanceEngineer, "EquipmentImport", create: true, del: true, approve: true),
-            New(SystemRoles.EngineeringManager, "EquipmentImport", create: true, del: true, approve: true),
-            New(SystemRoles.Viewer, "EquipmentImport")
-        });
-
-        // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import» بند «Authorization»:
-        // همون نقش‌هایی که ایمپورت تجهیزات (بالا) و ایمپورت Functional Location (پایین) را
-        // مجاز می‌کنند - نه یک سیاست مجوز جدید. ماژول جدا (نه استفاده‌ی مجدد از "EquipmentImport")
-        // چون این پایپ‌لاین مفهوماً مستقل است (تخصیص رابطه‌ی موجود، نه ساخت رکورد Equipment جدید) -
-        // دقیقاً همون قاعده‌ای که MDRImport/EquipmentImport/MrsImport/FunctionalLocationImport
-        // هرکدام ماژول جدای خودشان را دارند، نه یک ماژول Import مشترک.
-        await SeedMissingRolesAsync("EquipmentFunctionalLocationAssignment", new List<RolePermission>
-        {
-            New(SystemRoles.MaintenanceEngineer, "EquipmentFunctionalLocationAssignment", create: true, del: true, approve: true),
-            New(SystemRoles.EngineeringManager, "EquipmentFunctionalLocationAssignment", create: true, del: true, approve: true),
-            New(SystemRoles.Viewer, "EquipmentFunctionalLocationAssignment")
-        });
-
         // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون نقش‌هایی که
         // بقیه‌ی Importهای CMMS (بالا) را مجاز می‌کنند - نه یک سیاست مجوز جدید. ماژول جدا (نه
         // استفاده‌ی مجدد از "EquipmentImport") چون این پایپ‌لاین مفهوماً مستقل است (رکورد
@@ -564,15 +516,6 @@ public class PermissionService : IPermissionService
             New(SystemRoles.QAManager, "Production", approve: true),
             New(SystemRoles.EngineeringManager, "Production", create: true, edit: true, del: true, approve: true, hold: true, releaseHold: true),
             New(SystemRoles.Viewer, "Production")
-        });
-
-        // طبق «Functional Location Master Data Import»: همان الگوی EquipmentImport/MDRImport/
-        // MrsImport - Upload/Review با Create، Commit (پرریسک‌ترین اکشن) با Approve، Discard با Delete.
-        await SeedMissingRolesAsync("FunctionalLocationImport", new List<RolePermission>
-        {
-            New(SystemRoles.MaintenanceEngineer, "FunctionalLocationImport", create: true, del: true, approve: true),
-            New(SystemRoles.EngineeringManager, "FunctionalLocationImport", create: true, del: true, approve: true),
-            New(SystemRoles.Viewer, "FunctionalLocationImport")
         });
 
         // ==============================================================================

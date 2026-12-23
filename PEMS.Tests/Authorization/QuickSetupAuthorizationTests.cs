@@ -32,6 +32,7 @@ public class QuickSetupAuthorizationTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "assets-defaults");   // SCRUM-1086: the seeds of the asset modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
@@ -79,10 +80,5 @@ public class QuickSetupAuthorizationTests
 
         // SCRUM-1250 (ERP round 1): the batches page and its rows are read under the read permission of the import profile of the model assets.equipment (EquipmentImport.View)
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "View"));
-    }
-
-    private class FakeEquipmentPdfScanService : IEquipmentPdfScanService
-    {
-        public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
     }
 }
