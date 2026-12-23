@@ -564,6 +564,70 @@
             "allRows": true
           }
         }
+      },
+      "equipment-asset": {
+        "version": 1,
+        "title": {
+          "en": "equipment asset",
+          "fa": "equipment asset"
+        },
+        "description": {
+          "en": "equipment asset",
+          "fa": "equipment asset"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.asset",
+            "fields": [
+              "id",
+              "asset-number",
+              "functional-location",
+              "maintenance-class",
+              "commissioning-date",
+              "status",
+              "equipment"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 1,
+            "lookups": [
+              {
+                "name": "functionalLocationBreadcrumb",
+                "field": "functional-location",
+                "label": "code",
+                "path": true
+              }
+            ],
+            "counts": [
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "equipment",
+                "measure": "latest",
+                "field": "criticality-class",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "assetId": "id",
+              "assetNumber": "asset-number",
+              "maintenanceClass": "maintenance-class",
+              "commissioningDate": "commissioning-date"
+            }
+          }
+        }
       }
     }
   }

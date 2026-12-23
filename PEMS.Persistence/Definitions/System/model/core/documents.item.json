@@ -880,6 +880,48 @@
           "en": "The workbook was staged for review."
         }
       }
+    },
+    "sources": {
+      "equipment-documents": {
+        "version": 1,
+        "title": {
+          "en": "equipment documents",
+          "fa": "equipment documents"
+        },
+        "description": {
+          "en": "equipment documents",
+          "fa": "equipment documents"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "document-type",
+              "revision-no",
+              "status"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "allRows": true,
+            "as": {
+              "documentId": "id",
+              "documentNo": "document-no",
+              "documentType": "document-type",
+              "revisionNo": "revision-no"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -30,7 +30,8 @@
           "due-date": "DueDate",
           "planned-start": "PlannedStart",
           "planned-finish": "PlannedFinish",
-          "description": "Description"
+          "description": "Description",
+          "source-work-request": "SourceWorkRequestId"
         },
         "system": {
           "is-active": "IsActive",
@@ -117,6 +118,15 @@
           "en": "Description"
         },
         "multiline": true
+      },
+      {
+        "slug": "source-work-request",
+        "type": "lookup",
+        "title": {
+          "en": "Source work request",
+          "fa": "درخواست کار مبدأ"
+        },
+        "target": "work.work-request"
       }
     ],
     "access": {
@@ -143,6 +153,45 @@
             "permission": "WorkOrder.View"
           }
         ]
+      }
+    },
+    "sources": {
+      "equipment-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "equipment work orders",
+          "fa": "equipment work orders"
+        },
+        "description": {
+          "en": "equipment work orders",
+          "fa": "equipment work orders"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.work-order",
+            "fields": [
+              "id",
+              "work-order-number",
+              "description",
+              "status",
+              "created-at"
+            ],
+            "where": {
+              "equipment": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "allRows": true,
+            "as": {
+              "workOrderId": "id",
+              "workOrderNo": "work-order-number",
+              "createdDate": "created-at"
+            }
+          }
+        }
       }
     }
   }

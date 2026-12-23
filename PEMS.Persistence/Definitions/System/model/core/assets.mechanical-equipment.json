@@ -307,6 +307,122 @@
             }
           }
         }
+      },
+      "equipment-mechanical": {
+        "version": 1,
+        "title": {
+          "en": "equipment mechanical",
+          "fa": "equipment mechanical"
+        },
+        "description": {
+          "en": "equipment mechanical",
+          "fa": "equipment mechanical"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.mechanical-equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "equipment-type",
+              "design-pressure",
+              "design-temperature",
+              "material"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 1,
+            "counts": [
+              {
+                "name": "rotatingCount",
+                "recordType": "assets.rotating-equipment",
+                "parent": "mechanical-equipment",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "staticCount",
+                "recordType": "assets.static-equipment",
+                "parent": "mechanical-equipment",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "flowRate",
+                "recordType": "assets.rotating-equipment",
+                "parent": "mechanical-equipment",
+                "measure": "latest",
+                "field": "flow-rate",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "speedRPM",
+                "recordType": "assets.rotating-equipment",
+                "parent": "mechanical-equipment",
+                "measure": "latest",
+                "field": "speed-rpm",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "rotatingPowerKW",
+                "recordType": "assets.rotating-equipment",
+                "parent": "mechanical-equipment",
+                "measure": "latest",
+                "field": "power-kw",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "staticVolume",
+                "recordType": "assets.static-equipment",
+                "parent": "mechanical-equipment",
+                "measure": "latest",
+                "field": "volume",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "subType",
+                "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')"
+              },
+              {
+                "name": "volume",
+                "expression": "row.rotatingCount > 0 ? null : row.staticVolume"
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "mechanicalEquipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature"
+            }
+          }
+        }
       }
     }
   }

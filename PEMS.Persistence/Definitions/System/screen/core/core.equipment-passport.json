@@ -2554,52 +2554,6 @@
       }
     },
     "sources": {
-      "equipment-asset": {
-        "version": 1,
-        "title": {
-          "en": "equipment asset",
-          "fa": "equipment asset"
-        },
-        "description": {
-          "en": "equipment asset",
-          "fa": "equipment asset"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "Asset"
-          }
-        }
-      },
-      "equipment-children": {
-        "version": 1,
-        "title": {
-          "en": "equipment children",
-          "fa": "equipment children"
-        },
-        "description": {
-          "en": "equipment children",
-          "fa": "equipment children"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "Equipment.ChildEquipments"
-          }
-        }
-      },
       "equipment-condition-monitoring": {
         "version": 1,
         "title": {
@@ -2646,29 +2600,6 @@
           }
         }
       },
-      "equipment-documents": {
-        "version": 1,
-        "title": {
-          "en": "equipment documents",
-          "fa": "equipment documents"
-        },
-        "description": {
-          "en": "equipment documents",
-          "fa": "equipment documents"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "Documents"
-          }
-        }
-      },
       "equipment-head": {
         "version": 1,
         "title": {
@@ -2689,29 +2620,6 @@
               "id": "param:id"
             },
             "path": "Equipment"
-          }
-        }
-      },
-      "equipment-instrument": {
-        "version": 1,
-        "title": {
-          "en": "equipment instrument",
-          "fa": "equipment instrument"
-        },
-        "description": {
-          "en": "equipment instrument",
-          "fa": "equipment instrument"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "Instrument"
           }
         }
       },
@@ -2826,52 +2734,6 @@
             "args": {
               "id": "param:id"
             }
-          }
-        }
-      },
-      "equipment-mechanical": {
-        "version": 1,
-        "title": {
-          "en": "equipment mechanical",
-          "fa": "equipment mechanical"
-        },
-        "description": {
-          "en": "equipment mechanical",
-          "fa": "equipment mechanical"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "MechanicalEquipment"
-          }
-        }
-      },
-      "equipment-mocs": {
-        "version": 1,
-        "title": {
-          "en": "equipment mocs",
-          "fa": "equipment mocs"
-        },
-        "description": {
-          "en": "equipment mocs",
-          "fa": "equipment mocs"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "MOCs"
           }
         }
       },
@@ -3010,75 +2872,6 @@
               "id": "param:id"
             },
             "path": "TechnicalQueries"
-          }
-        }
-      },
-      "equipment-vdr": {
-        "version": 1,
-        "title": {
-          "en": "equipment vdr",
-          "fa": "equipment vdr"
-        },
-        "description": {
-          "en": "equipment vdr",
-          "fa": "equipment vdr"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "VDRItems"
-          }
-        }
-      },
-      "equipment-work-orders": {
-        "version": 1,
-        "title": {
-          "en": "equipment work orders",
-          "fa": "equipment work orders"
-        },
-        "description": {
-          "en": "equipment work orders",
-          "fa": "equipment work orders"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "WorkOrders"
-          }
-        }
-      },
-      "equipment-work-requests": {
-        "version": 1,
-        "title": {
-          "en": "equipment work requests",
-          "fa": "equipment work requests"
-        },
-        "description": {
-          "en": "equipment work requests",
-          "fa": "equipment work requests"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
-            },
-            "path": "WorkRequests"
           }
         }
       }

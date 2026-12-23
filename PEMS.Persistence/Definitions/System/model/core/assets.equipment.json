@@ -1342,6 +1342,40 @@
             }
           }
         }
+      },
+      "equipment-children": {
+        "version": 1,
+        "title": {
+          "en": "equipment children",
+          "fa": "equipment children"
+        },
+        "description": {
+          "en": "equipment children",
+          "fa": "equipment children"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name"
+            ],
+            "where": {
+              "parent": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number"
+            }
+          }
+        }
       }
     },
     "import": {

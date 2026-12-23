@@ -687,6 +687,58 @@
             }
           }
         }
+      },
+      "equipment-instrument": {
+        "version": 1,
+        "title": {
+          "en": "equipment instrument",
+          "fa": "equipment instrument"
+        },
+        "description": {
+          "en": "equipment instrument",
+          "fa": "equipment instrument"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.instrument",
+            "fields": [
+              "id",
+              "instrument-type",
+              "loop-number",
+              "system",
+              "process-variable",
+              "unit",
+              "last-calibration-date",
+              "next-calibration-due",
+              "current-status"
+            ],
+            "where": {
+              "equipment": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 1,
+            "computed": [
+              {
+                "name": "calibrationStatus",
+                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "instrumentId": "id",
+              "instrumentType": "instrument-type",
+              "loopNumber": "loop-number",
+              "processVariable": "process-variable",
+              "lastCalibrationDate": "last-calibration-date",
+              "nextCalibrationDue": "next-calibration-due",
+              "currentStatus": "current-status"
+            }
+          }
+        }
       }
     },
     "actions": {

@@ -118,6 +118,24 @@ public sealed class AssetsEquipmentShippedTests
         Assert.NotNull(Payload("data-source", "asset-grid")["parameters"]!["counts"]!.AsArray().Single(c => (string?)c!["name"] == "openWorkOrderCount")!["where"]!["is-active"]);   // the list the active ones
     }
 
+    [Fact]
+    public void The_lists_of_the_equipment_page_read_their_own_models()
+    {
+        var types = new[] { "assets.asset", "assets.equipment", "assets.equipment-criticality", "assets.instrument", "assets.mechanical-equipment", "assets.rotating-equipment", "assets.static-equipment", "documents.item",
+            "vdr.item", "vdr.submission", "moc.change", "work.work-order", "work.work-request" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
+        var provider = new RecordGridProvider(null!);
+        foreach (var key in new[] { "equipment-children", "equipment-asset", "equipment-instrument", "equipment-mechanical", "equipment-documents", "equipment-vdr", "equipment-mocs", "equipment-work-orders", "equipment-work-requests" })
+        {
+            var p = Payload("data-source", key)["parameters"]!.AsObject();
+            Assert.Empty(provider.ValidateParameters(p));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+            Assert.Contains("param:id", p["where"]!.ToJsonString());
+        }
+
+        // a request belongs to the equipment, or to the asset of the equipment
+        Assert.Equal(2, Payload("data-source", "equipment-work-requests")["parameters"]!["where"]!["$or"]!.AsArray().Count);
+    }
+
     private static RecordType Small(string key, params string[] lookups) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], new JsonObject
     {
         ["model"] = new JsonObject { ["module"] = key.Split('.')[0], ["slug"] = key.Split('.')[1], ["titleField"] = "title" },
