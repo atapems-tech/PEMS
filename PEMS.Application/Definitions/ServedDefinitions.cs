@@ -42,11 +42,38 @@ public static class ServedDefinitions
     public const string BadReference = "The reference is appKey:kind:key.";
 
     /// <summary>
+    /// SCRUM-1358: the mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections, not the old document it gives back
+    /// as its head. The editor, its forms and the designer operations get the reference from each other, so the whole editor then shows and changes the sections themselves (a model's
+    /// <c>import</c>, a screen's <c>replaces</c>, a module's <c>contents</c>: places no old document has). Every check of the container still runs when the draft is saved, validated and published.
+    /// </summary>
+    public const string StoredMark = "@stored";
+
+    /// <summary>True when the reference asks for the row as it is stored.</summary>
+    public static bool IsStored(string? reference) => reference is not null && reference.EndsWith(StoredMark, StringComparison.Ordinal);
+
+    /// <summary>The reference that asks for the row of <paramref name="reference"/> as it is stored (marked once).</summary>
+    public static string Stored(string reference) => Plain(reference) + StoredMark;
+
+    /// <summary>The reference without the mark.</summary>
+    public static string Plain(string? reference)
+    {
+        var plain = reference ?? "";
+        while (plain.EndsWith(StoredMark, StringComparison.Ordinal)) plain = plain[..^StoredMark.Length];
+        return plain;
+    }
+
+    /// <summary>
     /// The stored place of <c>appKey:kind:key</c>, or null. With <paramref name="drafts"/> the archived old row of a member comes first while it has an open draft and its container has none (a draft
     /// made before the move, or an imported one: its publish goes into the container); without, always the container, whose version numbers the history shows.
     /// </summary>
     public static Task<ServedDefinition?> FindAsync(IDefinitionService definitions, string? reference, bool drafts = true, CancellationToken ct = default)
-        => (reference ?? "").Split(':', 3) is [var appKey, var kind, { Length: > 0 } key] ? FindAsync(definitions, appKey, kind, key, drafts, ct) : Task.FromResult<ServedDefinition?>(null);
+        => Plain(reference).Split(':', 3) is [var appKey, var kind, { Length: > 0 } key]
+            ? IsStored(reference) ? StoredAsync(definitions, appKey, kind, key, ct) : FindAsync(definitions, appKey, kind, key, drafts, ct)
+            : Task.FromResult<ServedDefinition?>(null);
+
+    // SCRUM-1358: the row itself, read and changed as it is stored (nothing is held: the document is the row's payload)
+    private static async Task<ServedDefinition?> StoredAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
+        => await definitions.FindAsync(appKey, kind, key, ct) is { } row ? new(row, null) : null;
 
     public static async Task<ServedDefinition?> FindAsync(IDefinitionService definitions, string appKey, string kind, string key, bool drafts = true, CancellationToken ct = default)
     {
@@ -87,6 +114,10 @@ public static class ServedDefinitions
         }
         if (Parse(draft.Value!.PayloadJson) is not { } root) return (false, "The draft is not a JSON object.");
         var published = (await PublishedAsync(definitions, row, ct))?.PayloadJson;
+        // SCRUM-1358: the sections are changed in a draft that has them; a flat draft over a container is its head's old document alone
+        if (IsStored(reference) && DefinitionSections.IsContainerKind(row.Kind) && !DefinitionSections.IsSectioned(row.Kind, root)
+            && Parse(published) is { } stored && DefinitionSections.IsSectioned(row.Kind, stored))
+            return (false, $"The draft of the {row.Kind} {row.Key} is its old document alone: publish or discard it, then change the sections.");
         string? problem;
         if (served.IsMember && !DefinitionSections.IsSectioned(row.Kind, root))
         {
@@ -105,7 +136,7 @@ public static class ServedDefinitions
 
     /// <summary>The refusal of a reference that names nothing.</summary>
     public static string Missing(string? reference)
-        => (reference ?? "").Split(':', 3) is [_, var kind, var key] ? $"The definition {kind}/{key} does not exist." : BadReference;
+        => Plain(reference).Split(':', 3) is [_, var kind, var key] ? $"The definition {kind}/{key} does not exist." : BadReference;
 
     /// <summary>An outcome of the definition service as success and the text of its first problem.</summary>
     public static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome)

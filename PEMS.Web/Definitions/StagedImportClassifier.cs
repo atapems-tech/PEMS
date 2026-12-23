@@ -37,7 +37,7 @@ public static class StagedImportClassifier
     /// <summary>One classified (staged) row. A split source row gives several, each with the source row number.</summary>
     public sealed record ClassifiedRow(string Sheet, int SourceRowNumber, string Outcome, string Status, string Action, string Level, bool Include, string IdentityKey,
         IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, object?>? Changes, int? TargetRecordId, IReadOnlyList<Message> Messages, bool IsSplitParent, string? ParentKey,
-        IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups = null, IReadOnlyDictionary<string, string>? Creates = null)
+        IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups = null, IReadOnlyDictionary<string, string>? Creates = null, bool Use = false)
     {
         /// <summary>The error messages in <paramref name="culture"/> joined by "; " (the old <c>validationErrors</c> text), or null when the row has none.</summary>
         public string? ErrorText(CultureInfo culture)
@@ -70,7 +70,9 @@ public static class StagedImportClassifier
     public static class Modes
     {
         public const string Never = "never", Skip = "skip", Update = "update", FillBlanks = "fill-blanks", Confirm = "confirm";
-        public static readonly IReadOnlyCollection<string> All = [Never, Skip, Update, FillBlanks, Confirm];
+        /// <summary>SCRUM-1250 (ERP round 1): the existing record is left as it is and the row is committed against it (<see cref="StagedImportUse"/>).</summary>
+        public const string Use = StagedImportUse.Mode;
+        public static readonly IReadOnlyCollection<string> All = [Never, Skip, Update, FillBlanks, Confirm, Use];
     }
 
     private static readonly Regex MultiSpace = new(@"\s+", RegexOptions.Compiled);
@@ -121,6 +123,8 @@ public static class StagedImportClassifier
         var keyNames = keyParts.Select((_, i) => "k" + i.ToString(CultureInfo.InvariantCulture)).ToList();
         var (mode, keepWhenBlank) = Existing(p["existing"]);
         var inFileLevel = EntityJson.Str(p["inFileDuplicate"]) == "error" ? Levels.Error : Levels.Warning;
+        var inFileUse = EntityJson.Str(p["inFileDuplicate"]) == StagedImportUse.Mode;   // SCRUM-1250 (ERP round 1): a repeat is committed against the record the first row made
+        var matchPool = new StagedImportUse.Pool(p["existing"], data.Existing?.Values);   // existing.match: the existing record by a field's text, before the identity key
         var conflictOn = EntityJson.Names(p["conflictOn"]);
         var existingFirst = p["existingFirst"] is JsonValue ef && ef.TryGetValue<bool>(out var first) && first;
         var statuses = p["statuses"] as JsonObject;
@@ -262,7 +266,9 @@ public static class StagedImportClassifier
 
                 string? AgainstExisting()
                 {
-                    if (string.IsNullOrEmpty(idKey) || data.Existing?.GetValueOrDefault(idKey) is not { } old) return null;
+                    var old = matchPool.Any ? matchPool.Find(mapped) : null;
+                    if (old is null && !string.IsNullOrEmpty(idKey)) old = data.Existing?.GetValueOrDefault(idKey);
+                    if (old is null) return null;
                     existing = old;
                     if (skipExistingWhen is { Count: > 0 } && skipExistingWhen.All(w => string.Equals(EntityJson.Show(old.Values.GetValueOrDefault(w.Key)), w.Value?.ToString(), StringComparison.OrdinalIgnoreCase)))
                     {
@@ -281,6 +287,8 @@ public static class StagedImportClassifier
                             if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
                             messages.Add(new(null, "already-assigned", Levels.Warning, TranslatableText.Of(("en", "The record already has another value; set replace to change it."), ("fa", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."))));
                             return Outcomes.AlreadyAssigned;
+                        case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
+                            return Outcomes.Update;
                         case Modes.Update:
                         case Modes.FillBlanks:
                             changes = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -300,6 +308,7 @@ public static class StagedImportClassifier
                     }
                 }
 
+                var usesFirst = inFileUse && outcome == Outcomes.DuplicateInFile;
                 var level = outcome switch
                 {
                     Outcomes.Invalid or Outcomes.Unresolved or Outcomes.Ambiguous or Outcomes.Contradiction => Levels.Error,
@@ -308,7 +317,7 @@ public static class StagedImportClassifier
                     _ => messages.Any(m => m.Level == Levels.Warning) ? Levels.Warning : Levels.Valid,
                 };
                 output.Add(new ClassifiedRow(source.Sheet, source.RowNumber, outcome, Text(statuses, DefaultStatus, outcome, statusField), Text(actions, DefaultAction, outcome, statusField), level,
-                    outcome is Outcomes.New or Outcomes.Update, idKey, mapped, changes, existing?.Id, messages, piece.IsParent, piece.ParentKey, childRows, creates.Count > 0 ? creates : null));
+                    outcome is Outcomes.New or Outcomes.Update || usesFirst, idKey, mapped, changes, existing?.Id, messages, piece.IsParent, piece.ParentKey, childRows, creates.Count > 0 ? creates : null, usesFirst));
             }
         return new Result(output);
     }

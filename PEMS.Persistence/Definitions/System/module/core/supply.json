@@ -2614,39 +2614,35 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaterialItem",
+            "recordType": "warehouse.material-item",
             "map": {
-              "materialCode": "MaterialCode",
-              "materialType": "MaterialType",
-              "description": "Description",
-              "longDescription": "LongDescription",
-              "categoryId": "CategoryId",
-              "disciplineId": "DisciplineId",
-              "uomId": "UomId",
-              "vendorId": "VendorId",
-              "manufacturer": "Manufacturer",
-              "manufacturerPartNumber": "ManufacturerPartNumber",
-              "model": "Model",
-              "size": "Size",
-              "materialGrade": "MaterialGrade",
-              "specification": "Specification",
-              "isStockItem": "IsStockItem",
-              "isCritical": "IsCritical"
+              "materialCode": "material-code",
+              "materialType": "material-type",
+              "description": "description",
+              "longDescription": "long-description",
+              "categoryId": "category",
+              "disciplineId": "discipline",
+              "uomId": "uom",
+              "vendorId": "vendor",
+              "manufacturer": "manufacturer",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "model": "model",
+              "size": "size",
+              "materialGrade": "material-grade",
+              "specification": "specification",
+              "isStockItem": "is-stock-item",
+              "isCritical": "is-critical"
             },
             "required": [
-              "MaterialCode",
-              "Description"
+              "material-code",
+              "description"
             ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
             "unique": [
               {
                 "fields": [
-                  "MaterialCode"
+                  "material-code"
                 ],
                 "message": {
                   "en": "This material code is already used.",
@@ -2659,7 +2655,8 @@
             "en": "The material was created.",
             "fa": "ماده ساخته شد."
           },
-          "redirect": "/p/material-items"
+          "redirect": "/p/material-items",
+          "permission": "MaterialItem.Create"
         }
       },
       "material-item-edit": {
@@ -2674,35 +2671,35 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MaterialItem",
+            "recordType": "warehouse.material-item",
             "map": {
-              "materialCode": "MaterialCode",
-              "materialType": "MaterialType",
-              "description": "Description",
-              "longDescription": "LongDescription",
-              "categoryId": "CategoryId",
-              "disciplineId": "DisciplineId",
-              "uomId": "UomId",
-              "vendorId": "VendorId",
-              "manufacturer": "Manufacturer",
-              "manufacturerPartNumber": "ManufacturerPartNumber",
-              "model": "Model",
-              "size": "Size",
-              "materialGrade": "MaterialGrade",
-              "specification": "Specification",
-              "isStockItem": "IsStockItem",
-              "isCritical": "IsCritical"
+              "materialCode": "material-code",
+              "materialType": "material-type",
+              "description": "description",
+              "longDescription": "long-description",
+              "categoryId": "category",
+              "disciplineId": "discipline",
+              "uomId": "uom",
+              "vendorId": "vendor",
+              "manufacturer": "manufacturer",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "model": "model",
+              "size": "size",
+              "materialGrade": "material-grade",
+              "specification": "specification",
+              "isStockItem": "is-stock-item",
+              "isCritical": "is-critical"
             },
             "required": [
-              "MaterialCode",
-              "Description"
+              "material-code",
+              "description"
             ],
             "unique": [
               {
                 "fields": [
-                  "MaterialCode"
+                  "material-code"
                 ],
                 "message": {
                   "en": "This material code is already used.",
@@ -2715,7 +2712,8 @@
             "en": "The material was updated.",
             "fa": "ماده به‌روزرسانی شد."
           },
-          "redirect": "/p/material-items"
+          "redirect": "/p/material-items",
+          "permission": "MaterialItem.Edit"
         }
       },
       "tender-create": {

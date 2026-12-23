@@ -33,7 +33,7 @@ public static class RecordGates
     public const int MaxGates = 20;
     public const int MaxAny = 6;
     private const int MaxDepth = 3;
-    private static readonly HashSet<string> GateProperties = new(StringComparer.Ordinal) { "permission", "where", "any", "anyOf", "message", "values" };
+    private static readonly CatalogInputs GateProperties = CatalogInputs.Of("gate");
 
     public static readonly TranslatableText Forbidden = TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
 

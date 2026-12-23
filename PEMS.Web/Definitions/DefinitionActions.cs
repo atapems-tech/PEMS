@@ -118,7 +118,7 @@ public sealed record ActionResult(ActionStatus Status, ActionOutcome? Outcome, T
 /// <summary>The data source definition kind: <c>{ "kind": "static", "items": [...] }</c> or <c>{ "kind": "provider", "provider": "departments", "parameters": {...}, "permission": "Module.Action" }</c>.</summary>
 public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> providers, IEnumerable<IGridDataProvider>? grids = null) : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "kind", "items", "provider", "parameters", "permission" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("source");
     private readonly Dictionary<string, IDataSourceProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
     private readonly Dictionary<string, IGridDataProvider> _grids = (grids ?? []).ToDictionary(p => p.Key, StringComparer.Ordinal);
 
@@ -183,7 +183,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
 /// <summary>The action definition kind: <c>{ "kind": "handler", "handler": "department.create", "permission": "Module.Action", "success": {fa,en}, "redirect": "/Department" }</c>.</summary>
 public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "kind", "handler", "permission", "success", "redirect", "redirectBack", "confirm", "parameters", "stepUp" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action");
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
 
     public string Key => "action";
@@ -209,7 +209,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
             if (stepUp is not JsonObject su) errors.Add(new("/stepUp", "wrong-type", "Def_Err_Type", "stepUp is an object: { resource, action }."));
             else
             {
-                foreach (var p in su) if (p.Key is not ("resource" or "action")) errors.Add(new("/stepUp/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a stepUp setting (resource, action)."));
+                foreach (var p in su) if (!CatalogInputs.Of("action.stepUp").Contains(p.Key)) errors.Add(new("/stepUp/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a stepUp setting (resource, action)."));
                 if (string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(su["resource"])) || string.IsNullOrWhiteSpace(DataSourceDefinitionKind.Str(su["action"])))
                     errors.Add(new("/stepUp", "required", "Def_Err_Required", "stepUp names the resource and the action that are audited when the confirmation is refused (for example Permit and Close)."));
             }

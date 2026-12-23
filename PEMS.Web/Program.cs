@@ -91,6 +91,9 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IDatabaseUpdateService>(s
     databaseMigrationTimeoutMinutes,
     databaseBackupBeforeUpdate,
     databaseBackupDirectory));
+// SCRUM-1359: one start at a time per database; a second instance waits this long for the first (the cut-overs at host start read it too)
+var startLockOptions = new PEMS.Persistence.Initialization.StartLockOptions(TimeSpan.FromMinutes(databaseMigrationTimeoutMinutes));
+builder.Services.AddSingleton(startLockOptions);
 
 // Licensing (docs/design/LICENSING_TECHNICAL_DESIGN.md). Licensing:Enforce=false in every env file until the rollout tasks: nothing is checked or blocked.
 builder.Services.AddPemsLicensing(builder.Configuration);
@@ -816,19 +819,31 @@ _ = app.Services.GetRequiredService<PEMS.Application.Definitions.IDefinitionFile
 // Seed Roles / Default Admin User
 // =========================
 
+// SCRUM-1359 (docs/guidelines/05, "A restart applies everything"): the steps below are all a new version needs in the database; each is safe to run again, they run under one start lock
+// per database (a second instance waits and then finds everything applied), and the report names each step, its time and what it applied.
+var startReport = new PEMS.Persistence.Initialization.StartReport(databaseLogger);
+await using (await PEMS.Persistence.Initialization.StartLock.AcquireAsync(builder.Configuration.GetConnectionString("PEMSConnection"), startLockOptions, databaseLogger))
+{
 // Apply pending EF migrations (+ full-text search objects) before any seeder touches the schema.
-await PEMS.Persistence.Initialization.DatabaseInitializer.MigrateAsync(app.Services, databaseOptions, databaseLogger);
+await startReport.RunAsync("database", () => PEMS.Persistence.Initialization.DatabaseInitializer.MigrateAsync(app.Services, databaseOptions, databaseLogger));
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+    await startReport.RunAsync("identity", () => IdentitySeeder.SeedAsync(scope.ServiceProvider));
 
     // SCRUM-579: the definitions that ship with the product go into the definition tables (System origin); the engines read the database only. Idempotent: install and upgrade are the same code.
-    await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider);
+    await startReport.RunAsync("system definitions", async () => PEMS.Persistence.Seed.SystemDefinitionSeeder.Describe(await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider)));
 
     // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; a publish of those kinds runs the same (SCRUM-1272, before: the migrator, SCRUM-767)
-    await PEMS.Web.Definitions.ModuleDataAppliers.StartAsync(scope.ServiceProvider, app.Logger);
+    await startReport.RunAsync("module data", async () =>
+    {
+        var moduleDataProblems = await PEMS.Web.Definitions.ModuleDataAppliers.StartAsync(scope.ServiceProvider, app.Logger);
+        return moduleDataProblems == 0 ? "all applied" : $"{moduleDataProblems} problem(s), those parts were NOT updated (see the warning above)";
+    });
 
+    // SCRUM-1359: the seeders of the modules still in C# (reference rows, roles, workflows, backfills), in their one order; each only adds what is missing
+    await startReport.RunAsync("seeders", async () =>
+    {
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و
     // PEMS_DEV_RESET_ADMIN_PASSWORD=true هر دو برقرار باشند (پیش‌فرض خاموش). جزئیات/دروازه‌های
@@ -968,9 +983,13 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-40: الگوی فعال پیش‌فرض برای هر سند تدارکاتی که هنوز الگو ندارد (الگوی ویرایش‌شده‌ی مدیر دست نمی‌خورد)
     await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
 
+    });
+
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is registered in code and the module sections are generated, SCRUM-1246); the ownership rule of the sync is unchanged
-    await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider);   // SCRUM-1272: a menu publish runs the same (before: the migrator center after a package, SCRUM-767)
+    await startReport.RunAsync("sidebar", async () => $"{await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider)} item(s) changed");   // SCRUM-1272: a menu publish runs the same (before: the migrator center after a package, SCRUM-767)
 }
+}
+databaseLogger.LogInformation("{Summary}", startReport.Summary());
 
 
 

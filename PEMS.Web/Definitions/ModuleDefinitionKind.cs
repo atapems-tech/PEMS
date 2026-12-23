@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class ModuleDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "enabled", "order", "license", "settings" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("module");
 
     public string Key => ModuleSwitch.Kind;
 
@@ -28,14 +28,14 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         return errors;
     }
 
-    private static readonly HashSet<string> ContextProperties = new(StringComparer.Ordinal) { "contextUrl", "articleUrl", "indexUrl", "icon", "buttonIcon", "texts" };
-    private static readonly HashSet<string> ContextTexts = new(StringComparer.Ordinal) { "title", "label", "hint", "noContent", "browse", "diagram", "related", "open", "error" };
+    private static readonly CatalogInputs ContextProperties = CatalogInputs.Of("module.context");
+    private static readonly CatalogInputs ContextTexts = CatalogInputs.Of("module.context.texts");
 
     /// <summary>SCRUM-1250 (wave 2f): the settings groups the shell reads: <c>context</c> (addresses of the context drawer, its icon and texts) and <c>topbarLinks</c> (links of the topbar).</summary>
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.Add(new("/settings", "wrong-type", "Def_Err_Type", "settings is an object of groups (context, topbarLinks).")); return; }
-        KindChecks.UnknownProperties(groups, "/settings", new HashSet<string>(StringComparer.Ordinal) { ModuleSettings.Context, ModuleSettings.TopbarLinks, ModuleSettings.LinkTargets, ModuleSettings.CodeMatchers, ModuleSettings.DocumentTargets, ModuleSettings.PaletteActions, ModuleSettings.Roles }, errors);
+        KindChecks.UnknownProperties(groups, "/settings", CatalogInputs.Of("module.settings"), errors);
         static bool Address(JsonNode? n) => KindChecks.Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
         static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(KindChecks.Str(o["fa"])) && !string.IsNullOrWhiteSpace(KindChecks.Str(o["en"])) && o.Count == 2;
         static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
@@ -81,7 +81,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 var at = $"/settings/codeMatchers/{key}";
                 if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9-]{0,39}$")) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A matcher key is lower-case letters, digits and dashes."));
                 if (value is not JsonObject m) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A matcher is { entity, code, name, aliases, active, steps }.")); continue; }
-                KindChecks.UnknownProperties(m, at, new HashSet<string>(StringComparer.Ordinal) { "entity", "code", "name", "aliases", "active", "steps" }, errors);
+                KindChecks.UnknownProperties(m, at, CatalogInputs.Of("module.codeMatcher"), errors);
                 foreach (var property in new[] { "entity", "code", "name" }) if (!PlainName(KindChecks.Str(m[property]))) errors.Add(new($"{at}/{property}", "required", "Def_Err_Required", $"{property} is a plain name."));
                 foreach (var property in new[] { "aliases", "active" }) if (m[property] is { } optional && !PlainName(KindChecks.Str(optional))) errors.Add(new($"{at}/{property}", "wrong-type", "Def_Err_Type", $"{property} is a plain name."));
                 var steps = m["steps"] is JsonArray list ? list.Select(KindChecks.Str).ToList() : null;
@@ -109,7 +109,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             {
                 var at = $"/settings/topbarLinks/{i}";
                 if (list[i] is not JsonObject link) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A link is { url, icon, title }.")); continue; }
-                KindChecks.UnknownProperties(link, at, new HashSet<string>(StringComparer.Ordinal) { "url", "icon", "title" }, errors);
+                KindChecks.UnknownProperties(link, at, CatalogInputs.Of("module.topbarLink"), errors);
                 if (!Address(link["url"])) errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address starting with a slash."));
                 if (!Icon(link["icon"])) errors.Add(new($"{at}/icon", "required", "Def_Err_Required", "icon is a bootstrap icon name, bi-...."));
                 if (!Label(link["title"])) errors.Add(new($"{at}/title", "required", "Def_Err_Required", "title is { fa, en }, both filled."));
