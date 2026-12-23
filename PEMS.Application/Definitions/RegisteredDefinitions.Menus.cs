@@ -299,7 +299,7 @@ public static partial class RegisteredDefinitions
                   "order": 500,
                   "titleKey": "Nav_ProcurementSupplyChain",
                   "icon": "bi-cart3",
-                  "rule": "Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports",
+                  "rule": "Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin",
                   "activeControllers": "ProcurementPackage,Tender,MaterialRequisition,Contract,Vendor,PurchaseOrder,Inventory,MaterialItem,IrnReceipt,InventoryMasterData,InventoryTransaction,StoreRequisition,Replenishment,PartCatalogueRequest,PartCatalogueReport,PartCatalogueAdmin"
                 },
                 {
@@ -526,38 +526,6 @@ public static partial class RegisteredDefinitions
                   "icon": "bi-collection",
                   "rule": "Module:Inventory&Perm:InventoryMasterData.View",
                   "page": "inventory-master-data"
-                },
-                {
-                  "key": "proc.wh.partcatalogue",
-                  "parent": "proc.sub.warehouse",
-                  "kind": "link",
-                  "order": 80,
-                  "titleKey": "Pc_Menu",
-                  "icon": "bi-journal-plus",
-                  "rule": "Flag:PartCatalogue",
-                  "page": "pc-requests",
-                  "badge": "mywork.module.PartCatalogue",
-                  "activeControllers": "PartCatalogueRequest"
-                },
-                {
-                  "key": "proc.wh.partcatalogue.reports",
-                  "parent": "proc.sub.warehouse",
-                  "kind": "link",
-                  "order": 85,
-                  "titleKey": "PcRpt_Menu",
-                  "icon": "bi-bar-chart-line",
-                  "rule": "Flag:PartCatalogueReports",
-                  "page": "pc-report"
-                },
-                {
-                  "key": "proc.wh.partcatalogue.admin",
-                  "parent": "proc.sub.warehouse",
-                  "kind": "link",
-                  "order": 90,
-                  "titleKey": "Pc_Title_Admin",
-                  "icon": "bi-sliders",
-                  "rule": "Flag:PartCatalogueAdmin",
-                  "page": "pc-admin"
                 },
                 {
                   "key": "sec.projctrl",

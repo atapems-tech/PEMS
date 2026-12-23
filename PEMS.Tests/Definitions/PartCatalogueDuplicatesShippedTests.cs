@@ -30,7 +30,7 @@ public sealed class PartCatalogueDuplicatesShippedTests
     public void The_duplicate_service_its_contract_and_its_answers_are_gone()
     {
         var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.IPartCatalogueService).Assembly;
+        var application = typeof(PEMS.Application.Interfaces.IExecutiveKpiService).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueDuplicateService"));
         Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PcDuplicateLine"));
         Assert.Null(application.GetType("PEMS.Application.Interfaces.IPartCatalogueDuplicateService"));

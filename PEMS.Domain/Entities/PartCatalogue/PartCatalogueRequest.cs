@@ -50,7 +50,7 @@ public class PartCatalogueRequest : BaseEntity
 
     /// <summary>
     /// WorkflowInstance جاری/آخر در PEMS.WorkflowPlatform (مرجع نهایی مسیر تأیید). null = درخواست Legacy که با مسیریاب قدیمی
-    /// ماژول (PartCatalogueRoutingPlanner) ثبت شده؛ Steps/Approvals فقط Projection خواندنی برای UI/چاپ هستند.
+    /// ماژول ثبت شده؛ Steps/Approvals فقط Projection خواندنی برای UI/چاپ هستند.
     /// </summary>
     public int? WorkflowInstanceId { get; set; }
 

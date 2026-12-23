@@ -102,7 +102,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         Assert.Contains(providers, t => t.Name == "LetterSearchProvider");
         Assert.Contains(providers, t => t.Name == "EngineeringDocumentSearchProvider");
-        Assert.Contains(providers, t => t.Name == "PartCatalogueRequestSearchProvider");
         Assert.All(providers, t => Assert.DoesNotContain(t, home));
         Assert.All(providers, t => Assert.DoesNotContain(typeof(ISearchableEntityProvider), EngineRegistrations.ModuleContracts(t)));
     }
@@ -112,7 +111,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
     [
         "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
         "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
-        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
+        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider",
         "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
     ];
 

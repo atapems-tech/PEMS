@@ -40,19 +40,19 @@ public class KpiTargetService : IKpiTargetService
         }).ToList();
     }
 
-    public async Task<PcResult> SaveAsync(string key, decimal? target, decimal? warn)
+    public async Task<string?> SaveAsync(string key, decimal? target, decimal? warn)
     {
         var def = KpiCatalog.Find(key);
-        if (def == null) return PcResult.Fail("Key", "Kpi_Err_UnknownKpi");
+        if (def == null) return "Kpi_Err_UnknownKpi";
 
         if (target == null) warn = null;   // آستانه بدون هدف بی‌معناست
 
-        if (target != null && !InRange(def, target.Value)) return PcResult.Fail("Target", "Kpi_Err_TargetRange");
+        if (target != null && !InRange(def, target.Value)) return "Kpi_Err_TargetRange";
         if (warn != null)
         {
-            if (!InRange(def, warn.Value)) return PcResult.Fail("Warn", "Kpi_Err_TargetRange");
+            if (!InRange(def, warn.Value)) return "Kpi_Err_TargetRange";
             var wrongSide = def.Direction == KpiDirections.LowerIsBetter ? warn < target : warn > target;
-            if (wrongSide) return PcResult.Fail("Warn", def.Direction == KpiDirections.LowerIsBetter ? "Kpi_Err_WarnAboveTarget" : "Kpi_Err_WarnBelowTarget");
+            if (wrongSide) return def.Direction == KpiDirections.LowerIsBetter ? "Kpi_Err_WarnAboveTarget" : "Kpi_Err_WarnBelowTarget";
         }
 
         var row = await _ctx.KpiTargets.FirstOrDefaultAsync(x => x.KpiKey == key);
@@ -73,9 +73,9 @@ public class KpiTargetService : IKpiTargetService
         }
         catch (DbUpdateException)
         {
-            return PcResult.Fail("Key", "Kpi_Err_SaveFailed");   // مسابقه روی ایندکس یکتا یا خطای ذخیره: هیچ تغییری ثبت نشد
+            return "Kpi_Err_SaveFailed";   // مسابقه روی ایندکس یکتا یا خطای ذخیره: هیچ تغییری ثبت نشد
         }
-        return PcResult.Ok();
+        return null;
     }
 
     // درصد بین ۰ و ۱۰۰؛ بقیه‌ی واحدها غیرمنفی و با سقف امن

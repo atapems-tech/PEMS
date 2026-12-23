@@ -980,6 +980,24 @@
           }
         }
       ]
+    },
+    "search": {
+      "fields": [
+        "request-number",
+        "assigned-part-number",
+        "existing-part-number"
+      ],
+      "label": "request-number",
+      "subLabel": [
+        "request-type",
+        "assigned-part-number",
+        "status"
+      ],
+      "url": "/p/pc-request-details?id={id}",
+      "title": {
+        "fa": "درخواست‌های کاتالوگ قطعه",
+        "en": "Part Catalogue Requests"
+      }
     }
   }
 }
