@@ -18,10 +18,12 @@ namespace PEMS.Web.Definitions;
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
+//                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
+// SCRUM-1250 (ERP round 1): "owner": { "inTree": { entity, parent, of, side, orEmpty } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
 
 public static class RecordWhere
 {
@@ -134,7 +136,10 @@ public static class RecordWhere
             }
             if (name is Exists or NotExists)
             {
-                if (value is not JsonObject e || e["match"] is not JsonObject { Count: >= 1 and <= RecordRowAccess.MaxMatch } match) return false;
+                if (value is not JsonObject e) return false;
+                // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
+                var match = e["match"] as JsonObject ?? [];
+                if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
@@ -159,6 +164,7 @@ public static class RecordWhere
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
+                    RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
                     _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
                 };
                 if (!fits) return false;
@@ -175,6 +181,7 @@ public static class RecordWhere
     {
         if (where is null) return null;
         where = RecordWhereWhen.Apply(where, parameter);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
+        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, where, parameter, ct);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
@@ -254,6 +261,12 @@ public static class RecordWhere
             });
             return true;
         }
+        if (value is JsonObject { Count: 1 } inTree && inTree[RecordTreeWhere.Key] is JsonObject tree)   // SCRUM-1250 (ERP round 1)
+        {
+            if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            filter.Add(RecordTreeWhere.Sql(RecordSql.Column(type, name), tree));
+            return true;
+        }
         if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
@@ -294,7 +307,11 @@ public static class RecordWhere
     /// </summary>
     public static string ExistsSql(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
     {
-        if (exists?["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
+        if (exists is null) return "1 = 0";
+        // SCRUM-1250 (ERP round 1): no "match" = an existence that does not depend on the row (it needs a where): with "$or" of an exists and such a notExists a list is narrowed by a
+        // map table only while the map has a row for the asked value ("no map row means every row")
+        if (exists["match"] is not JsonObject match) { if (exists["where"] is not JsonObject { Count: > 0 }) return "1 = 0"; match = []; }
+        else if (match.Count == 0) return "1 = 0";
         var userKey = new[] { "user", "userId", "employee" }.FirstOrDefault(k => exists[k] is not null);
         if (userKey is not null && userName is null) return "1 = 0";
         string table;

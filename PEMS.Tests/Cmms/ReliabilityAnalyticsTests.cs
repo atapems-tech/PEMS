@@ -24,9 +24,9 @@ public class ReliabilityAnalyticsTests
 
         await DisciplineSeeder.SeedAsync(services);
         await EquipmentClassSeeder.SeedAsync(services);
-        await FailureCauseSeeder.SeedAsync(services);
-        await FailureEffectSeeder.SeedAsync(services);
-        await FailureConsequenceSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureModeSeeder.SeedAsync(services);
 
         return ctx;

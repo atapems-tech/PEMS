@@ -266,39 +266,6 @@ public class TagWorkOrderRowDto
     public string Priority { get; set; } = "";
 }
 
-// ==================== Failure-mode catalog ====================
-
-public class FailureModeOptionDto
-{
-    public int FailureModeId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-    public int? EquipmentClassId { get; set; }
-    public string? EquipmentClassName { get; set; }
-    public List<FailureCauseOptionDto> Causes { get; set; } = new();
-}
-
-public class FailureCauseOptionDto
-{
-    public int FailureCauseId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-}
-
-public class FailureModeEditDto
-{
-    public int? FailureModeId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-    public string? Description { get; set; }
-    public int? EquipmentClassId { get; set; }
-    public List<int> CauseIds { get; set; } = new();
-    public bool IsActive { get; set; } = true;
-}
-
 // ==================== Import ====================
 
 public class StrategyImportRowResultDto

@@ -35,7 +35,7 @@ public sealed record StrategyFileAnswer(byte[] Bytes, string FileName, string Co
 /// Was: SCRUM-829: the coverage report, the tag view and the failure-mode picker of MaintenanceStrategyController as read operations over the same services (see <see cref="IStrategyPagesOperations"/>).
 /// Contract: SCRUM-829: the read screens of MaintenanceStrategyController that are not the list, details or forms: the coverage report (figures, two breakdowns, the uncovered critical equipment and its CSV), the maintenance view of one tag and the failure-mode picker. MaintenanceStrategy.View is the right the controller checked on each of them.
 /// </summary>
-public sealed class StrategyPagesFunctions(IStrategyCoverageService coverage, IStrategyAssignmentService assignments, IFailureModeCatalogService catalog,
+public sealed class StrategyPagesFunctions(IStrategyCoverageService coverage, IStrategyAssignmentService assignments,
     IMaintenanceStrategyService strategies, ICurrentUserService currentUser, IPermissionService permissions, PEMSDbContext context, IStringLocalizer<SharedResource> localizer, IMemoryCache? cache = null)
 {
 
@@ -113,10 +113,6 @@ public sealed class StrategyPagesFunctions(IStrategyCoverageService coverage, IS
     [PemsOperation("StrategyPage", "TagWorkOrders", "MaintenanceStrategy.View")]
     public async Task<List<StrategyTagWorkOrderRow>> TagWorkOrdersAsync(int equipmentId)
         => (await GetTagViewCachedAsync(equipmentId))?.OpenWorkOrders.Select(w => new StrategyTagWorkOrderRow(w.WorkOrderId, w.WorkOrderNumber, w.Status, w.Priority)).ToList() ?? [];
-
-    /// <summary>The failure-mode picker (served as JSON at /x/strategy-failure-modes): the modes of a class with their causes.</summary>
-    [PemsOperation("StrategyPage", "FailureModes", "MaintenanceStrategy.View")]
-    public Task<List<FailureModeOptionDto>> FailureModesAsync(int? classId = null, string? q = null) => catalog.SearchAsync(classId, q, 50);
 
     private Task<bool> Can(string action) => permissions.HasPermissionAsync(currentUser.Roles, "MaintenanceStrategy", action);
 
