@@ -320,12 +320,7 @@ public class RcmStrategyLifecycleTests
         await env.Assignments.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
-        var plan = await env.Plans().CreateAsync(new PlanInputDto
-        {
-            MaintenanceStrategyAssignmentId = assignmentId, Title = "Monthly lubrication P-1", TriggerType = "Calendar",
-            IntervalDays = 30, NextDueDate = DateTime.Today.AddDays(5), JobPlanId = jp.JobPlanId
-        }, RcmTestFactory.Actor(5));
-        Assert.True(plan.Success);
+        var plan = await env.AddPlanAsync(assignmentId, "Monthly lubrication P-1", 30, DateTime.Today.AddDays(5), jp.JobPlanId);
 
         var edit = RcmTestFactory.ValidInput(classId, modeId);
         edit.Frequency = "Weekly";

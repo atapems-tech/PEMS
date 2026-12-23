@@ -1,0 +1,1214 @@
+{
+  "kind": "model",
+  "key": "work.pm-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی نگهداری پیشگیرانه",
+    "en": "Preventive maintenance plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی نگهداری روی جدول MaintenancePlans: فهرست برنامه‌ها با تجهیز، استراتژی، بحرانیت و دیرکرد، و ثبت قرائت کنتور که سررسید کنتوری بعدی را جلو می‌برد.",
+    "en": "The maintenance plan on the MaintenancePlans table: the list of plans with equipment, strategy, criticality and the overdue flag, and the meter reading that moves the next meter due."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "pm-plan",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenancePlan",
+        "table": {
+          "name": "MaintenancePlans",
+          "key": "MaintenancePlanId"
+        },
+        "columns": {
+          "plan-number": "PlanNumber",
+          "title": "Title",
+          "equipment": "EquipmentId",
+          "strategy": "MaintenanceStrategyId",
+          "strategy-assignment": "MaintenanceStrategyAssignmentId",
+          "job-plan": "JobPlanId",
+          "trigger-type": "TriggerType",
+          "interval-days": "IntervalDays",
+          "meter-type": "MeterType",
+          "meter-interval": "MeterInterval",
+          "last-execution-meter-reading": "LastExecutionMeterReading",
+          "next-due-meter-reading": "NextDueMeterReading",
+          "schedule-mode": "ScheduleMode",
+          "last-execution-date": "LastExecutionDate",
+          "last-completion-date": "LastCompletionDate",
+          "next-due-date": "NextDueDate",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "plan-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره برنامه",
+          "en": "Plan number"
+        },
+        "maxLength": 50,
+        "numbering": "PM-{field:equipment.TagNumber}-{counter:MaintenancePlan:{field:equipment.TagNumber}:3}"
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance strategy"
+        },
+        "target": "entity:MaintenanceStrategy",
+        "targetLabel": "StrategyType",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "strategy-assignment",
+        "type": "number",
+        "title": {
+          "fa": "تخصیص استراتژی",
+          "en": "Strategy assignment"
+        }
+      },
+      {
+        "slug": "job-plan",
+        "type": "lookup",
+        "title": {
+          "fa": "طرح کار",
+          "en": "Job plan"
+        },
+        "target": "entity:JobPlan",
+        "targetLabel": "JobPlanNumber",
+        "labelWith": "model",
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.",
+            "en": "The job plan was not found or is inactive."
+          }
+        }
+      },
+      {
+        "slug": "trigger-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محرک",
+          "en": "Trigger type"
+        },
+        "maxLength": 20,
+        "default": "Calendar"
+      },
+      {
+        "slug": "interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه (روز)",
+          "en": "Interval (days)"
+        }
+      },
+      {
+        "slug": "meter-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع کنتور",
+          "en": "Meter type"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "meter-interval",
+        "type": "decimal",
+        "title": {
+          "fa": "بازه‌ی کنتور",
+          "en": "Meter interval"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "last-execution-meter-reading",
+        "type": "decimal",
+        "title": {
+          "fa": "قرائت کنتور در آخرین اجرا",
+          "en": "Meter reading at the last execution"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "next-due-meter-reading",
+        "type": "decimal",
+        "title": {
+          "fa": "قرائت کنتور سررسید بعدی",
+          "en": "Meter reading of the next due"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "schedule-mode",
+        "type": "text",
+        "title": {
+          "fa": "حالت زمان‌بندی",
+          "en": "Schedule mode"
+        },
+        "maxLength": 20,
+        "default": "Fixed"
+      },
+      {
+        "slug": "last-execution-date",
+        "type": "datetime",
+        "title": {
+          "fa": "آخرین اجرا",
+          "en": "Last execution"
+        }
+      },
+      {
+        "slug": "last-completion-date",
+        "type": "datetime",
+        "title": {
+          "fa": "آخرین تکمیل",
+          "en": "Last completion"
+        }
+      },
+      {
+        "slug": "next-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید بعدی",
+          "en": "Next due"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenancePlan.View"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "MaintenancePlan.Edit"
+        },
+        "create": {
+          "permission": "MaintenancePlan.Create"
+        }
+      }
+    },
+    "forms": {
+      "maintenance-plan-record-meter": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "description": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "payload": {
+          "id": "maintenance-plan-record-meter",
+          "title": {
+            "fa": "ثبت قرائت Meter",
+            "en": "Record a meter reading"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Record"
+          },
+          "actionKey": "maintenance-plan-record-meter",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "planId",
+              "label": {
+                "fa": "شناسه‌ی برنامه",
+                "en": "Plan id"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "currentReading",
+              "label": {
+                "fa": "قرائت فعلی",
+                "en": "Current reading"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "maintenance-plan-create": {
+        "version": 1,
+        "title": {
+          "en": "New maintenance plan",
+          "fa": "برنامه‌ی نگهداری جدید"
+        },
+        "description": {
+          "en": "Create a maintenance plan from a strategy assignment",
+          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص استراتژی"
+        },
+        "payload": {
+          "id": "maintenance-plan-create",
+          "title": {
+            "en": "New maintenance plan",
+            "fa": "برنامه‌ی نگهداری جدید"
+          },
+          "submitLabel": {
+            "en": "Create plan",
+            "fa": "ایجاد برنامه"
+          },
+          "actionKey": "maintenance-plan-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "permission": "MaintenancePlan.Create",
+          "load": {
+            "source": "maintenance-plan-form",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "fields": [
+            {
+              "name": "tag",
+              "label": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "strategy",
+              "label": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "failureMode",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "minLength": 5,
+              "maxLength": 200,
+              "messages": {
+                "required": {
+                  "en": "The title is required.",
+                  "fa": "عنوان الزامی است."
+                }
+              }
+            },
+            {
+              "name": "triggerType",
+              "label": {
+                "en": "Trigger type",
+                "fa": "نوع محرک"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Calendar",
+                  "label": {
+                    "en": "Calendar",
+                    "fa": "Calendar"
+                  }
+                },
+                {
+                  "value": "Meter",
+                  "label": {
+                    "en": "Meter",
+                    "fa": "Meter"
+                  }
+                },
+                {
+                  "value": "Both",
+                  "label": {
+                    "en": "Both",
+                    "fa": "Both"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "intervalDays",
+              "label": {
+                "en": "Interval (days)",
+                "fa": "بازه (روز)"
+              },
+              "kind": "number",
+              "min": 1,
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "suggestedInterval",
+              "label": {
+                "en": "Suggested interval for the criticality",
+                "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "nextDueDate",
+              "label": {
+                "en": "Next due date",
+                "fa": "سررسید بعدی"
+              },
+              "kind": "date",
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "allowPastDueDate",
+              "label": {
+                "en": "Allow a due date in the past",
+                "fa": "اجازه‌ی سررسید گذشته"
+              },
+              "kind": "switch",
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "meterType",
+              "label": {
+                "en": "Meter type",
+                "fa": "نوع کنتور"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "RunningHours",
+                  "label": {
+                    "en": "RunningHours",
+                    "fa": "RunningHours"
+                  }
+                },
+                {
+                  "value": "Cycles",
+                  "label": {
+                    "en": "Cycles",
+                    "fa": "Cycles"
+                  }
+                },
+                {
+                  "value": "ProductionUnits",
+                  "label": {
+                    "en": "ProductionUnits",
+                    "fa": "ProductionUnits"
+                  }
+                }
+              ],
+              "visible": "values.triggerType in ['Meter', 'Both']"
+            },
+            {
+              "name": "meterInterval",
+              "label": {
+                "en": "Meter interval",
+                "fa": "بازه‌ی کنتور"
+              },
+              "kind": "number",
+              "min": 0.01,
+              "visible": "values.triggerType in ['Meter', 'Both']"
+            },
+            {
+              "name": "scheduleMode",
+              "label": {
+                "en": "Schedule mode",
+                "fa": "حالت زمان‌بندی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Fixed",
+                  "label": {
+                    "en": "Fixed",
+                    "fa": "ثابت"
+                  }
+                },
+                {
+                  "value": "Floating",
+                  "label": {
+                    "en": "Floating",
+                    "fa": "شناور"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan",
+                "fa": "طرح کار"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "maintenance-plan-job-plans",
+              "messages": {
+                "required": {
+                  "en": "The job plan is required.",
+                  "fa": "طرح کار الزامی است."
+                }
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "maintenance-plan-list": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست برنامه‌های نگهداری",
+          "en": "Maintenance plans"
+        },
+        "description": {
+          "fa": "فهرست برنامه‌های نگهداری",
+          "en": "Maintenance plans"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenancePlan.View",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "fields": [
+              "plan-number",
+              "title",
+              "equipment",
+              "strategy",
+              "trigger-type",
+              "interval-days",
+              "meter-type",
+              "meter-interval",
+              "last-execution-meter-reading",
+              "next-due-meter-reading",
+              "schedule-mode",
+              "last-execution-date",
+              "next-due-date",
+              {
+                "name": "strategy-assignment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "next-due-date"
+            ],
+            "limit": 500,
+            "lookups": [
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "columns": {
+                  "equipmentName": "Name"
+                }
+              },
+              {
+                "name": "strategyType",
+                "field": "strategy",
+                "label": "StrategyType"
+              }
+            ],
+            "counts": [
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "equipment",
+                "measure": "min",
+                "field": "criticality-class",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "isOverdue",
+                "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || (row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading'])"
+              },
+              {
+                "name": "hasAssignment",
+                "expression": "row['strategy-assignment'] != null"
+              }
+            ],
+            "as": {
+              "maintenancePlanId": "id",
+              "planNumber": "plan-number",
+              "equipmentId": "equipment",
+              "strategyId": "strategy",
+              "triggerType": "trigger-type",
+              "intervalDays": "interval-days",
+              "meterType": "meter-type",
+              "meterInterval": "meter-interval",
+              "lastExecutionMeterReading": "last-execution-meter-reading",
+              "nextDueMeterReading": "next-due-meter-reading",
+              "scheduleMode": "schedule-mode",
+              "lastExecutionDate": "last-execution-date",
+              "nextDueDate": "next-due-date"
+            }
+          }
+        }
+      },
+      "maintenance-plan-form": {
+        "version": 1,
+        "title": {
+          "en": "Values of a new maintenance plan",
+          "fa": "مقادیر برنامه‌ی نگهداری جدید"
+        },
+        "description": {
+          "en": "The tag, strategy and suggested values of a new plan for one strategy assignment",
+          "fa": "تگ، استراتژی و مقادیر پیشنهادی برنامه‌ی جدید برای یک تخصیص استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "steps-row",
+          "permission": "MaintenancePlan.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "a",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaintenanceStrategyAssignment",
+                  "match": {
+                    "MaintenanceStrategyAssignmentId": "id"
+                  },
+                  "missing": {
+                    "fa": "تخصیص یافت نشد.",
+                    "en": "The assignment was not found."
+                  },
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "s",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaintenanceStrategy",
+                  "match": {
+                    "MaintenanceStrategyId": "sid"
+                  },
+                  "missing": {
+                    "fa": "تخصیص یافت نشد.",
+                    "en": "The assignment was not found."
+                  },
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "sid": "step:a.MaintenanceStrategyId"
+                }
+              },
+              {
+                "as": "e",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "Equipment",
+                  "match": {
+                    "EquipmentId": "eid"
+                  },
+                  "missing": {
+                    "fa": "تخصیص یافت نشد.",
+                    "en": "The assignment was not found."
+                  },
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "eid": "step:a.EquipmentId"
+                }
+              },
+              {
+                "as": "f",
+                "handler": "entity.read",
+                "when": "not isEmpty(steps.s.FailureModeId)",
+                "parameters": {
+                  "entity": "FailureMode",
+                  "match": {
+                    "FailureModeId": "fid"
+                  },
+                  "optional": true,
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "fid": "step:s.FailureModeId"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "EquipmentCriticality",
+                  "match": {
+                    "EquipmentId": "eid"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "optional": true,
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "eid": "step:a.EquipmentId"
+                }
+              },
+              {
+                "as": "b",
+                "handler": "values.compute",
+                "values": {
+                  "type": "step:s.StrategyType",
+                  "ostatus": "step:a.OverrideStatus",
+                  "ointerval": "step:a.OverrideIntervalDays",
+                  "inspection": "step:s.InspectionIntervalDays",
+                  "defaultinterval": "step:s.DefaultIntervalDays",
+                  "cls": "step:c.CriticalityClass"
+                },
+                "parameters": {
+                  "values": {
+                    "approved": "values.ostatus == 'Approved' and not isEmpty(values.ointerval)",
+                    "base": "if(values.ostatus == 'Approved' and not isEmpty(values.ointerval), values.ointerval, if(values.type in ['CBM', 'Predictive'] and not isEmpty(values.inspection), values.inspection, text(values.defaultinterval)))",
+                    "factor": "if(values.cls == 'A', 0.5, if(values.cls == 'C', 1.5, 1))",
+                    "cls": "if(isEmpty(values.cls), 'Unrated', values.cls)"
+                  }
+                }
+              },
+              {
+                "as": "x",
+                "handler": "values.compute",
+                "values": {
+                  "base": "step:b.base",
+                  "factor": "step:b.factor"
+                },
+                "parameters": {
+                  "values": {
+                    "x": "if(isEmpty(values.base), '', text(number(values.base) * number(values.factor)))"
+                  }
+                }
+              },
+              {
+                "as": "i",
+                "handler": "values.compute",
+                "values": {
+                  "base": "step:b.base",
+                  "approved": "step:b.approved",
+                  "x": "step:x.x"
+                },
+                "parameters": {
+                  "values": {
+                    "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, if(round(number(values.x) * 2) == number(values.x) * 2 and round(number(values.x)) != number(values.x) and round(round(number(values.x)) / 2) * 2 != round(number(values.x)), round(number(values.x)) - 1, round(number(values.x)))))))"
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "values": {
+                  "tag": "step:e.TagNumber",
+                  "sid": "step:s.id",
+                  "ver": "step:s.VersionNumber",
+                  "type": "step:s.StrategyType",
+                  "recommended": "step:s.RecommendedTriggerType",
+                  "fmname": "step:f.Name",
+                  "fmfa": "step:f.NameFa",
+                  "days": "step:i.days",
+                  "cls": "step:b.cls"
+                },
+                "parameters": {
+                  "values": {
+                    "strategy": "'#' + text(values.sid) + ' v' + text(values.ver) + ' ' + text(values.type)",
+                    "failureMode": "coalesce(values.fmname, values.fmfa, '')",
+                    "title": "text(values.tag) + if(isEmpty(values.fmname), '', ' - ' + values.fmname) + ' - ' + text(values.type)",
+                    "triggerType": "if(values.type in ['CBM', 'Predictive'], 'Calendar', text(values.recommended))",
+                    "suggestedInterval": "if(isEmpty(values.days), '', values.days + ' (' + values.cls + ')')"
+                  }
+                }
+              }
+            ],
+            "row": {
+              "id": "field:id",
+              "tag": "step:e.TagNumber",
+              "strategy": "step:v.strategy",
+              "failureMode": "step:v.failureMode",
+              "title": "step:v.title",
+              "triggerType": "step:v.triggerType",
+              "intervalDays": "step:i.days",
+              "suggestedInterval": "step:v.suggestedInterval",
+              "scheduleMode": "literal:Fixed"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "maintenance-plan-record-meter": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "description": {
+          "fa": "ثبت قرائت Meter",
+          "en": "Record a meter reading"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "plan",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "missing": {
+                    "fa": "برنامه‌ی نگهداری پیدا نشد.",
+                    "en": "The maintenance plan was not found."
+                  }
+                },
+                "values": {
+                  "id": "field:planId"
+                }
+              },
+              {
+                "as": "meter",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "where": {
+                    "id": "param:planId",
+                    "trigger-type": {
+                      "in": [
+                        "Meter",
+                        "Both"
+                      ]
+                    },
+                    "meter-interval": {
+                      "null": false
+                    }
+                  },
+                  "set": {
+                    "last-execution-meter-reading": "number(values.currentReading)",
+                    "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']"
+                  }
+                },
+                "values": {
+                  "planId": "field:planId",
+                  "currentReading": "field:currentReading"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "قرائت Meter ثبت شد.",
+            "en": "The meter reading was recorded."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-deactivate": {
+        "version": 1,
+        "title": {
+          "fa": "غیرفعال‌سازی برنامه",
+          "en": "Deactivate a plan"
+        },
+        "description": {
+          "fa": "غیرفعال‌سازی برنامه",
+          "en": "Deactivate a plan"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "deactivate": true,
+            "gate": "edit"
+          },
+          "success": {
+            "fa": "برنامه غیرفعال شد.",
+            "en": "The plan was deactivated."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a maintenance plan",
+          "fa": "ایجاد برنامه‌ی نگهداری"
+        },
+        "description": {
+          "en": "Create a maintenance plan from an assignment",
+          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "a",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaintenanceStrategyAssignment",
+                  "match": {
+                    "MaintenanceStrategyAssignmentId": "id"
+                  },
+                  "missing": {
+                    "fa": "تخصیص یافت نشد.",
+                    "en": "The assignment was not found."
+                  },
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "s",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaintenanceStrategy",
+                  "match": {
+                    "MaintenanceStrategyId": "sid"
+                  },
+                  "missing": {
+                    "fa": "تخصیص یافت نشد.",
+                    "en": "The assignment was not found."
+                  },
+                  "permission": "MaintenancePlan.Create"
+                },
+                "values": {
+                  "sid": "step:a.MaintenanceStrategyId"
+                }
+              },
+              {
+                "as": "t",
+                "handler": "values.compute",
+                "values": {
+                  "posted": "field:triggerType",
+                  "type": "step:s.StrategyType",
+                  "recommended": "step:s.RecommendedTriggerType",
+                  "active": "step:s.IsActive",
+                  "status": "step:s.Status"
+                },
+                "parameters": {
+                  "values": {
+                    "trigger": "if(isEmpty(values.posted), if(values.type in ['CBM', 'Predictive'], 'Calendar', values.recommended), trim(values.posted))",
+                    "status": "if(values.active == 'true', values.status, 'Retired')"
+                  }
+                }
+              },
+              {
+                "as": "r",
+                "handler": "values.compute",
+                "values": {
+                  "type": "step:s.StrategyType",
+                  "status": "step:t.status",
+                  "aactive": "step:a.IsActive",
+                  "astatus": "step:a.Status",
+                  "title": "field:title",
+                  "trigger": "step:t.trigger",
+                  "interval": "field:intervalDays",
+                  "due": "field:nextDueDate",
+                  "allowpast": "field:allowPastDueDate"
+                },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "not (values.type in ['Preventive', 'Predictive', 'CBM', 'Corrective', 'RunToFailure', 'FailureFinding', 'Redesign'])",
+                      "message": {
+                        "fa": "نوع استراتژی معتبر نیست.",
+                        "en": "The strategy type is not valid."
+                      }
+                    },
+                    {
+                      "when": "not (values.type in ['Preventive', 'Predictive', 'CBM', 'FailureFinding'])",
+                      "message": {
+                        "fa": "برای استراتژی {type} برنامه‌ی نگهداری ساخته نمی‌شود: کار زمان‌بندی‌شده ندارد.",
+                        "en": "A maintenance plan cannot be created for a {type} strategy: it has no scheduled task."
+                      }
+                    },
+                    {
+                      "when": "not (values.status in ['Approved', 'Active'])",
+                      "message": {
+                        "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است.",
+                        "en": "Only an approved or active strategy can be used."
+                      }
+                    },
+                    {
+                      "when": "values.aactive != 'true' or values.astatus != 'Active'",
+                      "message": {
+                        "fa": "تخصیص فعال نیست.",
+                        "en": "The assignment is not active."
+                      }
+                    },
+                    {
+                      "when": "len(trim(text(values.title))) < 5 or not matches(trim(text(values.title)), '.*[A-Za-zÀ-ɏء-يٮ-ۓ].*')",
+                      "message": {
+                        "fa": "عنوان برنامه باید حداقل 5 نویسه و شامل حروف باشد.",
+                        "en": "The plan title must be at least 5 characters and contain letters."
+                      }
+                    },
+                    {
+                      "when": "not (values.trigger in ['Calendar', 'Meter', 'Both'])",
+                      "message": {
+                        "fa": "نوع تریگر معتبر نیست.",
+                        "en": "The trigger type is not valid."
+                      }
+                    },
+                    {
+                      "when": "values.trigger in ['Calendar', 'Both'] and not (number(text(values.interval)) > 0)",
+                      "message": {
+                        "fa": "تناوب باید بزرگ‌تر از صفر باشد.",
+                        "en": "The interval must be greater than zero."
+                      }
+                    },
+                    {
+                      "when": "values.trigger in ['Calendar', 'Both'] and diffDays(text(values.due), today()) < 0 and not (lower(text(values.allowpast)) in ['true', 'on', '1'])",
+                      "message": {
+                        "fa": "سررسید بعدی در گذشته است. برای پذیرفتن آن، تایید صریح لازم است.",
+                        "en": "The next due date is in the past. Confirm explicitly to allow it."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "title": "trim(text(values.title))"
+                  }
+                }
+              },
+              {
+                "as": "n",
+                "handler": "values.compute",
+                "values": {
+                  "type": "step:s.StrategyType",
+                  "inspection": "step:s.InspectionIntervalDays",
+                  "trigger": "step:t.trigger",
+                  "interval": "field:intervalDays",
+                  "due": "field:nextDueDate",
+                  "metertype": "field:meterType",
+                  "meterinterval": "field:meterInterval",
+                  "mode": "field:scheduleMode",
+                  "jobplan": "field:jobPlanId"
+                },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.trigger in ['Meter', 'Both'] and not (values.metertype in ['RunningHours', 'Cycles', 'ProductionUnits'])",
+                      "message": {
+                        "fa": "برای تریگر مبتنی بر شمارنده، نوع شمارنده الزامی است.",
+                        "en": "The meter type is required for a meter-based trigger."
+                      }
+                    },
+                    {
+                      "when": "values.trigger in ['Meter', 'Both'] and not (number(text(values.meterinterval)) > 0)",
+                      "message": {
+                        "fa": "تناوب شمارنده باید بزرگ‌تر از صفر باشد.",
+                        "en": "The meter interval must be greater than zero."
+                      }
+                    },
+                    {
+                      "when": "values.type in ['CBM', 'Predictive'] and values.trigger != 'Calendar'",
+                      "message": {
+                        "fa": "استراتژی‌های مبتنی بر وضعیت فقط بازه‌ی بازرسی تقویمی دارند و تریگر شمارنده مجاز نیست.",
+                        "en": "Condition-based strategies use a calendar inspection interval only; a meter trigger is not allowed."
+                      }
+                    },
+                    {
+                      "when": "values.type in ['CBM', 'Predictive'] and number(text(values.interval)) > number(text(values.inspection))",
+                      "message": {
+                        "fa": "تناوب برنامه نمی‌تواند از فاصله‌ی بازرسی استراتژی ({inspection} روز) بیشتر باشد.",
+                        "en": "The plan interval cannot exceed the strategy inspection interval ({inspection} days)."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.mode) and not (values.mode in ['Fixed', 'Floating'])",
+                      "message": {
+                        "fa": "سیاست زمان‌بندی معتبر نیست.",
+                        "en": "The schedule policy is not valid."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.jobplan)",
+                      "message": {
+                        "fa": "برای این نوع استراتژی، دستورالعمل اجرا (Job Plan) الزامی است.",
+                        "en": "A job plan is required for this strategy type."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "interval": "if(values.trigger in ['Calendar', 'Both'], text(values.interval), '')",
+                    "due": "if(values.trigger in ['Calendar', 'Both'], if(isEmpty(values.due), addHours(now(), number(text(values.interval)) * 24), values.due), '')",
+                    "metertype": "if(values.trigger in ['Meter', 'Both'], text(values.metertype), '')",
+                    "meterinterval": "if(values.trigger in ['Meter', 'Both'], text(values.meterinterval), '')",
+                    "mode": "if(isEmpty(values.mode), 'Fixed', values.mode)"
+                  }
+                }
+              },
+              {
+                "as": "plan",
+                "handler": "record.create",
+                "values": {
+                  "title": "step:r.title",
+                  "equipment": "step:a.EquipmentId",
+                  "strategy": "step:a.MaintenanceStrategyId",
+                  "assignment": "step:a.id",
+                  "jobPlan": "field:jobPlanId",
+                  "trigger": "step:t.trigger",
+                  "interval": "step:n.interval",
+                  "due": "step:n.due",
+                  "meterType": "step:n.metertype",
+                  "meterInterval": "step:n.meterinterval",
+                  "mode": "step:n.mode",
+                  "description": "field:description"
+                },
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "gate": "create",
+                  "map": {
+                    "title": "title",
+                    "equipment": "equipment",
+                    "strategy": "strategy",
+                    "assignment": "strategy-assignment",
+                    "jobPlan": "job-plan",
+                    "trigger": "trigger-type",
+                    "interval": "interval-days",
+                    "due": "next-due-date",
+                    "meterType": "meter-type",
+                    "meterInterval": "meter-interval",
+                    "mode": "schedule-mode",
+                    "description": "description"
+                  },
+                  "required": [
+                    "title"
+                  ],
+                  "unique": [
+                    {
+                      "fields": [
+                        "equipment",
+                        "title"
+                      ],
+                      "where": {
+                        "is-active": true
+                      },
+                      "message": {
+                        "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.",
+                        "en": "A plan with this title already exists for this equipment."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "برنامه‌ی نگهداری ایجاد شد.",
+            "en": "Maintenance plan created."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      }
+    }
+  }
+}

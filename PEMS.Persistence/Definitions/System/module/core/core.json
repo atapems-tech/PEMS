@@ -129,7 +129,6 @@
         "core.functional-locations",
         "core.global-search",
         "core.history-import",
-        "core.history-import-review",
         "core.home",
         "core.import-center",
         "core.import-preview",
@@ -1285,7 +1284,18 @@
             },
             {
               "pattern": "MaintenanceHistoryImport/Review",
-              "target": "/p/history-import-review"
+              "target": "/p/staged-import-review?import=history-import"
+            },
+            {
+              "pattern": "p/history-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=history-import"
+            },
+            {
+              "pattern": "p/history-import-review",
+              "target": "/p/staged-import-review?import=history-import"
             },
             {
               "pattern": "Home/Error",

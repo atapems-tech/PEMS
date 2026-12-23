@@ -1020,7 +1020,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                     try
                     {
                         if (sortable) ComputedSelector(entity.ClrType, expression, fields);
-                        else ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields));
+                        else ExpressionCompiler.Compile(expression, ColumnRoots(entity.ClrType, fields, EntityGridColumns.Names(parameters)));   // SCRUM-1250 (ERP round 1): and the read-time columns
                         if (sortable && !string.IsNullOrWhiteSpace(name)) sortableComputed.Add(name);
                     }
                     catch (ExpressionException e) { errors.Add(new($"/computed/{i}/expression", e.Code, "Def_Err_Expression", e.Message)); }
@@ -1088,7 +1088,13 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var fk = EntityJson.Str(l["foreignKey"]);
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(l["name"]))) errors.Add(new($"/lookups/{i}/name", "required", "Def_Err_Required", "A lookup needs a name (the column key)."));
                 if (target is null) { errors.Add(new($"/lookups/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The looked-up entity is not registered.")); continue; }
-                if (fk is null || !entity.Readable.Contains(fk)) errors.Add(new($"/lookups/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {entity.Name}."));
+                // SCRUM-1250 (ERP round 1): "from" in place of foreignKey: the key is the text an earlier lookup of this list gave (a key the looked-up row holds), so a label is two rows away
+                if (l["from"] is { } fromNode)
+                {
+                    if (fk is not null || EntityJson.Str(fromNode) is not { } from || !lookups.Take(i).OfType<JsonObject>().Any(e => EntityJson.Str(e["name"]) == from))
+                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list (its text is the key of the row to label); it is given in place of foreignKey."));
+                }
+                else if (fk is null || !entity.Readable.Contains(fk)) errors.Add(new($"/lookups/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {entity.Name}."));
                 var label = EntityJson.Str(l["label"]);
                 if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !target.Readable.Contains(f)))
                     errors.Add(new($"/lookups/{i}/label", "not-readable", "Def_Err_NotReadable", $"'{label}' is not a readable property of {target.Name} or a template of readable properties ({{Code}} - {{Name}})."));
@@ -1107,6 +1113,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 if (!EntityLabel.IsWellFormed(template) || EntityLabel.Fields(template).Any(f => !fields.Contains(f, StringComparer.Ordinal)))
                     errors.Add(new($"/labels/{i}/template", "not-exposed", "Def_Err_NotReadable", "The template names only fields of this data source ({FirstName} {LastName})."));
             }
+        errors.AddRange(EntityGridColumns.Validate(parameters, fields, entity.KeyProperty));   // SCRUM-1250 (ERP round 1): overlaps
         // SCRUM-1146: text fields whose {{name}} tokens are filled from the definition's values (a template preview with sample values)
         if (parameters["template"] is { } templateNode) errors.AddRange(TextTemplate.Validate(templateNode, entity, fields));
         return errors;
@@ -1194,8 +1201,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var label = EntityJson.Str(l["label"]) ?? ""; var fallback = EntityJson.Str(l["labelFallback"]);
                 // SCRUM-1054: every property the label reads (a template's placeholders and the fallback) under the target's rights
                 if (targetReadable is null || !EntityAccess.Covers(targetReadable, target, EntityLabel.Fields(label).Append(fallback ?? "").Where(f => f.Length > 0).DefaultIfEmpty(""))) { foreach (var row in items) row[column] = null; continue; }
-                var fkName = EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
-                var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null).Distinct().ToList();
+                var chained = EntityJson.Str(l["from"]);   // SCRUM-1250 (ERP round 1): the key is the text of an earlier lookup column
+                var fkName = chained ?? EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
+                var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null && (chained is null || FitsKey(target, v))).Distinct().ToList();
                 var lm = typeof(EntityGridProvider).GetMethod(nameof(LabelsOf), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
                 var targetVisible = underGrid ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct, catalog: catalog);
                 var labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, target.KeyProperty, label, fallback, targetVisible, ct])!;
@@ -1211,14 +1219,18 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1146: the {{name}} tokens of the template fields, filled from the definition's values (fields already read and covered above)
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("template") ?? "null") is JsonObject textTemplate)
             foreach (var row in items) TextTemplate.Fill(textTemplate, row, request.Culture);
+        EntityGridColumns.Overlaps(request.Parameters.GetValueOrDefault("overlaps"), items);   // SCRUM-1250 (ERP round 1)
         // SCRUM-1177 (B9): computed columns, worked out per row of this page by the expression engine over the row's fields (already read and covered above), the values the rule
         // expressions see (numbers as numbers, dates as text); an expression that fails on a row leaves that cell empty
-        foreach (var (name, expression, _) in computed)
+        // SCRUM-1250 (ERP round 1): a column that is not sortable reads the read-time columns of the row too (a lookup text, a count, an overlap), by the name the definition gave them
+        var columnNames = EntityGridColumns.Names(request.Parameters);
+        foreach (var (name, expression, sortable) in computed)
         {
             CompiledExpression compiled;
-            try { compiled = ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields)); }
+            try { compiled = ExpressionCompiler.Compile(expression, sortable ? FieldRoots(entity.ClrType, fields) : ColumnRoots(entity.ClrType, fields, columnNames)); }
             catch (ExpressionException) { foreach (var row in items) row[name] = null; continue; }   // the catalog no longer has a field the definition was checked with
-            var roots = compiled.Roots.Select(r => (Root: r, Key: EntityCatalog.Camel(fields.First(f => string.Equals(f, r, StringComparison.OrdinalIgnoreCase))))).ToList();
+            var roots = compiled.Roots.Select(r => (Root: r, Key: fields.FirstOrDefault(f => string.Equals(f, r, StringComparison.OrdinalIgnoreCase)) is { } field
+                ? EntityCatalog.Camel(field) : columnNames.First(c => string.Equals(c, r, StringComparison.OrdinalIgnoreCase)))).ToList();
             foreach (var row in items)
             {
                 try
@@ -1245,6 +1257,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 
     /// <summary>SCRUM-1177 (B9): the names a computed column may read: the data source's fields, in any case.</summary>
     private static HashSet<string> FieldRoots(Type type, IEnumerable<string> fields) => new(fields.Where(f => type.GetProperty(f) is not null), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>SCRUM-1250 (ERP round 1): the names a computed column that is not sortable may read: the fields and the read-time columns of the data source (<see cref="EntityGridColumns"/>).</summary>
+    private static HashSet<string> ColumnRoots(Type type, IEnumerable<string> fields, IEnumerable<string> columns) => new(fields.Where(f => type.GetProperty(f) is not null).Concat(columns), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// SCRUM-1177 (B9): a sortable computed column as a selector the database runs (<c>x =&gt; x.OnHandQuantity - x.ReservedQuantity</c>, see <see cref="CompiledExpression.ToLinq"/>); it gives what
@@ -1275,6 +1290,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             foreach (var name in apply)
                 if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
         return names;
+    }
+
+    /// <summary>SCRUM-1250 (ERP round 1): whether a text an earlier lookup gave reads as a key of <paramref name="target"/> (an empty or foreign text labels nothing).</summary>
+    public static bool FitsKey(EntityRegistration target, object value)
+    {
+        var key = target.ClrType.GetProperty(target.KeyProperty)!.PropertyType;
+        try { return value is not string { Length: 0 } && System.Convert.ChangeType(value, Nullable.GetUnderlyingType(key) ?? key, CultureInfo.InvariantCulture) is not null; }
+        catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException) { return false; }
     }
 
     internal static Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, LambdaExpression? visible, CancellationToken ct) where T : class

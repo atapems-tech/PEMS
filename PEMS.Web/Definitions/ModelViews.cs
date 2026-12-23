@@ -17,7 +17,7 @@ namespace PEMS.Web.Definitions;
 // - view.move (IB1c) moves fields: a calendar day (the time of day and the duration kept), a timeline span, a lane; its checks run in the order of the maintenance scheduler (MoveSteps).
 // Everything here is pure, or (GateAsync) asks only the definition access, so it is tested without a database. Nothing is registered here.
 // Reused: ModelFlow (Current, Leaving, Status titles), RecordAccess.CanWriteAsync and ModelRecords.Permission (the gate of ModelFlows.CheckAsync, split as the inbox of E1 C3 splits it), the
-// expression engine with SlugWorkflowShape.ConditionRoots (the condition of a transition), and the conflict rule of CmmsCalendarService.
+// expression engine with SlugWorkflowShape.ConditionRoots (the condition of a transition), and the conflict rule of the old maintenance calendar.
 
 /// <summary>The outcome of a day or span move: the new start and end, or the refusal.</summary>
 public sealed record ViewMove(DateTime? Start, DateTime? End, TranslatableText? Refusal)
@@ -201,7 +201,7 @@ public static class ModelViews
 
     /// <summary>
     /// For each row (in order), whether it is in conflict: another row with the same <see cref="ConflictRule.Overlap"/> value whose window overlaps its own (start before the other's end and end after
-    /// the other's start). Only rows of the window count, and excepted rows neither get nor cause a conflict (CmmsCalendarService).
+    /// the other's start). Only rows of the window count, and excepted rows neither get nor cause a conflict (the rule of the old maintenance calendar).
     /// </summary>
     public static IReadOnlyList<bool> Conflicts(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, ConflictRule rule, ViewWindow window)
     {

@@ -88,6 +88,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
+            .ReadFields("MaintenancePlan.View", "TagNumber", "Name")   // SCRUM-1250 (ERP round 1): the equipment tag and name of the maintenance plan list, read with MaintenancePlan.View as MaintenancePlanPage.List did
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
@@ -315,10 +316,6 @@ internal static class EntityCatalogDefaults
         .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
         .Add<ConditionReadingImportRow>("ConditionReadingImportRowId", e => e.Read("ConditionReadingImport.View").Edit("ConditionReadingImport.Create")
             .Readable("ConditionReadingImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
-        // Robust DEC B8 REL (SCRUM-1085): the maintenance history import, the same way (toggle MaintenanceHistoryImport.Create, discard MaintenanceHistoryImport.Delete); lists, upload and commit stay on the operations
-        .Add<MaintenanceHistoryImportBatch>("MaintenanceHistoryImportBatchId", e => e.Read("MaintenanceHistoryImport.View").Delete("MaintenanceHistoryImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
-        .Add<MaintenanceHistoryImportRow>("MaintenanceHistoryImportRowId", e => e.Read("MaintenanceHistoryImport.View").Edit("MaintenanceHistoryImport.Create")
-            .Readable("MaintenanceHistoryImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
         .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
@@ -377,10 +374,18 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaintenancePlan.Create", "JobPlanNumber", "Title", "IsActive"))
         // Robust DEC B7 MNT (SCRUM-1127): the maintenance plans, for now only the job plan they use and whether they are active: the plan usage count of the job plan list reads them under JobPlan.View;
         // the maintenance plan unit (SCRUM-1128) adds its own fields
-        // SCRUM-1128: a plan is deactivated by entity.delete (IsActive false) with MaintenancePlan.Edit, the permission MaintenancePlanPage.Deactivate checked; nothing else is written generically
-        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View").Create("MaintenancePlan.Create").Edit("MaintenancePlan.Edit").Delete("MaintenancePlan.Edit")
-            .Readable("JobPlanId", "IsActive").Writable("IsActive")
+        // SCRUM-1250 (ERP round 1): the model work.pm-plan adopts the plans table with write (one writer per table: the catalog writes nothing here; the deactivation is the model's record.delete)
+        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View")
+            .Readable("JobPlanId", "IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
+        // SCRUM-1250 (ERP round 1): the strategy a maintenance plan follows, only so the plan list labels it by its type (work.pm-plan strategy, "labelWith": "model"); read only
+        // the plan create steps (work module: entity.read under MaintenancePlan.Create) and the assignment choice list read the version, status, failure mode and the suggested trigger and intervals too
+        .Add<MaintenanceStrategy>("MaintenanceStrategyId", e => e.Read("MaintenanceStrategy.View").Readable("StrategyType", "IsActive", "Status", "VersionNumber", "FailureModeId", "RecommendedTriggerType",
+            "DefaultIntervalDays", "InspectionIntervalDays"))
+        // SCRUM-1250 (ERP round 1): the assignment of a strategy to a tag, read only: the list of the assignments a maintenance plan can be created from and the plan create steps read it, with
+        // MaintenancePlan.Create as MaintenancePlanPage.AssignmentChoices, FormOf and Create checked (the catalog writes nothing here)
+        .Add<MaintenanceStrategyAssignment>("MaintenanceStrategyAssignmentId", e => e.Read("MaintenancePlan.Create")
+            .Readable("MaintenanceStrategyId", "EquipmentId", "Status", "IsActive", "OverrideStatus", "OverrideIntervalDays"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
         // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")

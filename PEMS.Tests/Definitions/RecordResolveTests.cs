@@ -93,6 +93,8 @@ public sealed class RecordResolveTests
     {
         var read = new RecordReadAction(null!);
         Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "match": { "source": "itemId" }, "missing": { "fa": "ن", "en": "None" } }""")));
-        Assert.Equal(["/missing"], read.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": { "fa": "ن", "en": "None" } }""")).Select(e => e.Pointer));
+        // SCRUM-1250 (ERP round 1): without a match it is the text for a posted id that names no row; it is a text in both languages either way
+        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": { "fa": "ن", "en": "None" } }""")));
+        Assert.Contains(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": { "en": "None" } }""")), e => e.Pointer.StartsWith("/missing"));
     }
 }
