@@ -216,7 +216,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var model = new Model(db, key);
         if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
             && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
-        if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
+        if (await FlowUser.DeniedAsync(db, p["deny"], null, invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         var entity = model.New();
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         foreach (var field in model.Kind.Fields)
