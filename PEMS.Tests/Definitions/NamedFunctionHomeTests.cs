@@ -95,7 +95,7 @@ namespace PEMS.Tests.Definitions
                     Assert.Contains(services, d => d.ServiceType == contract && d.ImplementationFactory is not null && d.Lifetime == ServiceLifetime.Scoped);
             }
             var kinds = services.Where(d => d.ServiceType == typeof(PEMS.Application.Imports.IImportPreviewKind)).ToList();
-            Assert.True(kinds.Count >= 2);                                    // the strategy and the assignment workbooks
+            Assert.NotEmpty(kinds);                                           // the strategy workbooks
         }
     }
 }

@@ -223,13 +223,11 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Defi
 builder.Services.AddScoped<PEMS.Application.Interfaces.IBuildEntitlementService, PEMS.Web.Services.BuildEntitlementService>();   // SCRUM-633
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowManagementPageService, PEMS.Web.Services.WorkflowManagementPageService>();   // SCRUM-651
 builder.Services.AddScoped<PEMS.Application.Interfaces.INumberingPageService, PEMS.Web.Services.NumberingPageService>();   // SCRUM-638
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationPageService, PEMS.Web.Services.OrganizationPageService>();   // SCRUM-639
 builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationMenuPageService, PEMS.Web.Services.NavigationMenuPageService>();   // SCRUM-636
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILicencePageService, PEMS.Web.Services.LicencePageService>();   // SCRUM-635
 builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationVisibilityPageService, PEMS.Web.Services.NavigationVisibilityPageService>();   // SCRUM-637
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPermissionMatrixPageService, PEMS.Web.Services.PermissionMatrixPageService>();   // SCRUM-641
 builder.Services.AddScoped<PEMS.Application.Interfaces.IUserAdminPageService, PEMS.Web.Services.UserAdminPageService>();   // SCRUM-650
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationImportPageService, PEMS.Web.Services.OrganizationImportPageService>();   // SCRUM-640
 builder.Services.AddScoped<PEMS.Application.Interfaces.IAuthorizationReportService, PEMS.Web.Services.AuthorizationReportService>();   // SCRUM-631
 builder.Services.AddSingleton<PEMS.Web.Definitions.OperationReader>();   // SCRUM-775: read operations as grid rows and choices
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.OperationGridProvider>();
@@ -490,11 +488,8 @@ builder.Services.AddScoped<ITechnicalQueryService, TechnicalQueryService>();
 
 // طبق «PEMS Dynamic Maintenance Organization»
 builder.Services.AddScoped<IOrganizationStructureService, OrganizationStructureService>();
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationValidationService, OrganizationValidationService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationHierarchyService, OrganizationHierarchyService>();
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationImportService, OrganizationImportService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationConsistencyService, OrganizationConsistencyService>();
 
 builder.Services.AddScoped<IWorkOrderSectionGuard, WorkOrderSectionGuard>();
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env

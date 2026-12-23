@@ -14,7 +14,6 @@ using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Services;
-using PEMS.Web.Functions.Organization;
 using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;

@@ -2228,6 +2228,303 @@
           }
         }
       }
+    },
+    "import": {
+      "organization-import": {
+        "label": {
+          "en": "Organization structure",
+          "fa": "ساختار سازمانی"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "organization/imports",
+          "maxRows": 5000,
+          "mappingVersion": "organization-structure-v1",
+          "sheets": {
+            "mode": "first",
+            "name": "Organization"
+          },
+          "header": {
+            "row": 1,
+            "required": [
+              "PositionCode"
+            ]
+          },
+          "columns": {
+            "department": [
+              "Department"
+            ],
+            "position-code": [
+              "PositionCode"
+            ],
+            "title": [
+              "PositionTitle",
+              "Position"
+            ],
+            "parent-position": [
+              "ParentPositionCode"
+            ],
+            "holder-code": [
+              "EmployeePersonnelCode"
+            ],
+            "holder-primary": [
+              "IsPrimary"
+            ],
+            "holder-type": [
+              "AssignmentType"
+            ],
+            "holder-from": [
+              "EffectiveFrom"
+            ],
+            "holder-to": [
+              "EffectiveTo"
+            ]
+          },
+          "transient": [
+            "holder-code",
+            "holder-primary",
+            "holder-type",
+            "holder-from",
+            "holder-to"
+          ],
+          "required": [
+            "position-code",
+            "title"
+          ],
+          "normalizers": {
+            "department": "trim",
+            "position-code": "trim",
+            "title": "trim",
+            "parent-position": "trim",
+            "holder-code": "trim",
+            "holder-primary": "trim",
+            "holder-type": "trim",
+            "holder-from": "trim",
+            "holder-to": "trim"
+          },
+          "lookups": {
+            "department": {
+              "match": [
+                "name"
+              ],
+              "name": "Name"
+            },
+            "parent-position": {
+              "match": [
+                "code"
+              ],
+              "code": "position-code",
+              "missing": "file"
+            }
+          },
+          "identityKey": [
+            "position-code"
+          ],
+          "existing": {
+            "mode": "update",
+            "keepWhenBlank": [
+              "department"
+            ]
+          },
+          "inFileDuplicate": "error",
+          "commit": {
+            "mode": "all-or-nothing"
+          },
+          "refuse": [
+            {
+              "when": "existing['is-active'] == false",
+              "message": {
+                "en": "The position exists but is inactive.",
+                "fa": "این سمت وجود دارد ولی غیرفعال است."
+              }
+            }
+          ],
+          "groups": {
+            "holder": {
+              "recordType": "organization.assignment",
+              "link": "position",
+              "cells": {
+                "employee": "holder-code",
+                "is-primary": "holder-primary",
+                "given-type": "holder-type",
+                "start-date": "holder-from",
+                "end-date": "holder-to"
+              },
+              "emptyWhen": [
+                "employee"
+              ],
+              "derive": [
+                {
+                  "field": "is-primary",
+                  "from": "is-primary",
+                  "cases": {
+                    "true": "true",
+                    "1": "true",
+                    "yes": "true",
+                    "false": "false",
+                    "0": "false",
+                    "no": "false"
+                  },
+                  "blank": "true",
+                  "else": "not yes or no"
+                },
+                {
+                  "field": "assignment-type",
+                  "from": "is-primary",
+                  "cases": {
+                    "true": "Primary",
+                    "false": "Secondary"
+                  },
+                  "else": "Primary"
+                }
+              ],
+              "lookups": {
+                "employee": {
+                  "match": [
+                    "code"
+                  ],
+                  "code": "PersonnelCode"
+                }
+              },
+              "onCreate": {
+                "start-date": "{now}"
+              },
+              "refuse": [
+                {
+                  "when": "!isEmpty(values['end-date']) and !isEmpty(values['start-date']) and left(values['end-date'], 10) < left(values['start-date'], 10)",
+                  "message": {
+                    "en": "EffectiveTo is earlier than EffectiveFrom.",
+                    "fa": "EffectiveTo پیش از EffectiveFrom است."
+                  }
+                },
+                {
+                  "when": "!isEmpty(values['end-date']) and left(values['end-date'], 10) < today()",
+                  "message": {
+                    "en": "The assignment has already ended; historical assignments are not imported.",
+                    "fa": "این تخصیص پایان یافته است؛ تخصیص‌های گذشته ایمپورت نمی‌شوند."
+                  }
+                },
+                {
+                  "when": "!isEmpty(cells['given-type']) and lower(cells['given-type']) != lower(values['assignment-type'])",
+                  "message": {
+                    "en": "AssignmentType does not agree with IsPrimary (Primary or Secondary; Acting is not supported).",
+                    "fa": "AssignmentType با IsPrimary نمی‌خواند (Primary یا Secondary؛ Acting پشتیبانی نمی‌شود)."
+                  }
+                }
+              ],
+              "existing": {
+                "where": {
+                  "is-active": true
+                },
+                "match": [
+                  "employee"
+                ],
+                "keepWhenBlank": [
+                  "start-date"
+                ],
+                "message": {
+                  "en": "The position is already occupied by another employee; end that assignment first.",
+                  "fa": "این سمت در اختیار کارمند دیگری است؛ ابتدا آن تخصیص را پایان دهید."
+                }
+              },
+              "uniqueRows": [
+                {
+                  "fields": [
+                    "employee",
+                    "is-primary"
+                  ],
+                  "where": {
+                    "is-active": true,
+                    "is-primary": true
+                  },
+                  "message": {
+                    "en": "The employee already has an active primary position; end or change it first.",
+                    "fa": "این کارمند هم‌اکنون سمت اصلی فعال دارد؛ ابتدا آن را پایان دهید یا تغییر دهید."
+                  }
+                }
+              ]
+            }
+          },
+          "permissions": {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          "template": {
+            "order": [
+              "department",
+              "position-code",
+              "title",
+              "parent-position",
+              "holder-code",
+              "holder-primary",
+              "holder-type",
+              "holder-from",
+              "holder-to"
+            ],
+            "references": [
+              {
+                "name": "Ref-Departments",
+                "source": "organization-import-departments",
+                "columns": [
+                  {
+                    "field": "name",
+                    "header": "Department"
+                  }
+                ]
+              },
+              {
+                "name": "Ref-Employees",
+                "source": "employees-grid-base",
+                "columns": [
+                  {
+                    "field": "personnelCode",
+                    "header": "EmployeePersonnelCode"
+                  },
+                  {
+                    "field": "firstName",
+                    "header": "FirstName"
+                  },
+                  {
+                    "field": "lastName",
+                    "header": "LastName"
+                  },
+                  {
+                    "field": "isActive",
+                    "header": "Active"
+                  }
+                ]
+              },
+              {
+                "name": "Ref-Positions",
+                "source": "organization-positions-base",
+                "columns": [
+                  {
+                    "field": "positionCode",
+                    "header": "PositionCode"
+                  },
+                  {
+                    "field": "title",
+                    "header": "PositionTitle"
+                  },
+                  {
+                    "field": "isActive",
+                    "header": "Active"
+                  }
+                ]
+              }
+            ]
+          },
+          "previewTitle": "{position-code}",
+          "previewSubtitle": "{title} | {holder-code}"
+        },
+        "success": {
+          "en": "The file was checked; nothing is saved yet. Review the rows and confirm.",
+          "fa": "فایل بررسی شد؛ هنوز چیزی ذخیره نشده است. ردیف‌ها را ببینید و تأیید کنید."
+        },
+        "review": "/p/organization-import-review?batchId={id}",
+        "back": "/p/organization-import"
+      }
     }
   }
 }
