@@ -53,7 +53,7 @@ namespace PEMS.Tests.Definitions
         [InlineData("StrategyPage", "CoverageSummary", "MaintenanceStrategy.View")]
         [InlineData("StrategyForm", "Candidates", "MaintenanceStrategy.Approve")]
         [InlineData("StrategyImport", "ImportStrategies", "MaintenanceStrategy.Create")]
-        [InlineData("Team", "AddMember", "Team.Edit")]
+        [InlineData("Team", "MoveTeamNode", "Team.Edit")]
         [InlineData("Team", "List", "Team.View")]
         public void SCRUM_1319_the_product_scan_runs_an_operation_of_the_home_on_its_class_with_the_permission_it_had(string model, string action, string permission)
         {

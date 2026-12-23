@@ -277,10 +277,10 @@
                 "inputs": {
                   "id": "members",
                   "url": "/d/team-members?f.teamId={{params.teamId|url}}",
-                  "idField": "teamMemberId",
+                  "idField": "id",
                   "columns": [
                     {
-                      "key": "employee",
+                      "key": "employeeName",
                       "header": {
                         "en": "Employee",
                         "fa": "کارمند"
@@ -288,7 +288,7 @@
                       "width": 220
                     },
                     {
-                      "key": "role",
+                      "key": "roleName",
                       "header": {
                         "en": "Role",
                         "fa": "نقش"
@@ -316,7 +316,7 @@
                             "en": "Move",
                             "fa": "انتقال"
                           },
-                          "url": "/f/team-member-move?employeeId={raw.employeeId}&fromTeamId={{params.teamId|url}}",
+                          "url": "/f/team-member-move?employeeId={raw.employee}&fromTeamId={{params.teamId|url}}",
                           "method": "get"
                         },
                         {
@@ -706,167 +706,6 @@
       }
     },
     "forms": {
-      "team-member-add": {
-        "version": 1,
-        "title": {
-          "en": "Add a member",
-          "fa": "افزودن عضو"
-        },
-        "description": {
-          "en": "Add a member",
-          "fa": "افزودن عضو"
-        },
-        "payload": {
-          "id": "team-member-add",
-          "title": {
-            "en": "Add a member",
-            "fa": "افزودن عضو"
-          },
-          "submitLabel": {
-            "en": "Add",
-            "fa": "افزودن"
-          },
-          "actionKey": "team-member-add",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "teamId",
-              "label": {
-                "en": "Team id",
-                "fa": "شناسه تیم"
-              },
-              "kind": "number",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Team id is required.",
-                  "fa": "شناسه تیم الزامی است."
-                }
-              }
-            },
-            {
-              "name": "employeeId",
-              "label": {
-                "en": "Employee",
-                "fa": "کارمند"
-              },
-              "kind": "select",
-              "optionsFrom": "team-employees",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Employee is required.",
-                  "fa": "کارمند الزامی است."
-                }
-              }
-            },
-            {
-              "name": "roleId",
-              "label": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "kind": "select",
-              "optionsFrom": "team-maintenance-roles",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Role is required.",
-                  "fa": "نقش الزامی است."
-                }
-              }
-            }
-          ]
-        }
-      },
-      "team-member-move": {
-        "version": 1,
-        "title": {
-          "en": "Move a member",
-          "fa": "انتقال عضو"
-        },
-        "description": {
-          "en": "Move a member",
-          "fa": "انتقال عضو"
-        },
-        "payload": {
-          "id": "team-member-move",
-          "title": {
-            "en": "Move a member",
-            "fa": "انتقال عضو"
-          },
-          "submitLabel": {
-            "en": "Move",
-            "fa": "انتقال"
-          },
-          "actionKey": "team-member-move",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "employeeId",
-              "label": {
-                "en": "Employee id",
-                "fa": "شناسه کارمند"
-              },
-              "kind": "number",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Employee id is required.",
-                  "fa": "شناسه کارمند الزامی است."
-                }
-              }
-            },
-            {
-              "name": "fromTeamId",
-              "label": {
-                "en": "From team id",
-                "fa": "از تیم"
-              },
-              "kind": "number",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "From team id is required.",
-                  "fa": "از تیم الزامی است."
-                }
-              }
-            },
-            {
-              "name": "toTeamId",
-              "label": {
-                "en": "To team",
-                "fa": "به تیم"
-              },
-              "kind": "select",
-              "optionsFrom": "team-team-nodes",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "To team is required.",
-                  "fa": "به تیم الزامی است."
-                }
-              }
-            },
-            {
-              "name": "roleId",
-              "label": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "kind": "select",
-              "optionsFrom": "team-maintenance-roles",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Role is required.",
-                  "fa": "نقش الزامی است."
-                }
-              }
-            }
-          ]
-        }
-      },
       "team-node-move": {
         "version": 1,
         "title": {
@@ -1525,30 +1364,6 @@
           }
         }
       },
-      "team-members": {
-        "version": 1,
-        "title": {
-          "en": "Team members",
-          "fa": "اعضای تیم"
-        },
-        "description": {
-          "en": "Team members",
-          "fa": "اعضای تیم"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Team",
-            "action": "Members",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "teamId": "param:teamId"
-            }
-          }
-        }
-      },
       "team-positions": {
         "version": 1,
         "title": {
@@ -1668,97 +1483,6 @@
       }
     },
     "actions": {
-      "team-member-add": {
-        "version": 1,
-        "title": {
-          "en": "Add a member",
-          "fa": "افزودن عضو"
-        },
-        "description": {
-          "en": "Add a member",
-          "fa": "افزودن عضو"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Team",
-            "action": "AddMember",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "teamId": "field:teamId",
-              "employeeId": "field:employeeId",
-              "roleId": "field:roleId"
-            }
-          },
-          "success": {
-            "en": "Member added.",
-            "fa": "عضو افزوده شد."
-          },
-          "redirect": "/p/team-details?teamId={teamId}"
-        }
-      },
-      "team-member-move": {
-        "version": 1,
-        "title": {
-          "en": "Move a member",
-          "fa": "انتقال عضو"
-        },
-        "description": {
-          "en": "Move a member",
-          "fa": "انتقال عضو"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Team",
-            "action": "MoveMember",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "employeeId": "field:employeeId",
-              "fromTeamId": "field:fromTeamId",
-              "toTeamId": "field:toTeamId",
-              "roleId": "field:roleId"
-            }
-          },
-          "success": {
-            "en": "Member moved.",
-            "fa": "عضو منتقل شد."
-          },
-          "redirect": "/p/team-details?teamId={toTeamId}"
-        }
-      },
-      "team-member-remove": {
-        "version": 1,
-        "title": {
-          "en": "Remove a member",
-          "fa": "حذف عضو"
-        },
-        "description": {
-          "en": "Remove a member",
-          "fa": "حذف عضو"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Team",
-            "action": "RemoveMember",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "teamMemberId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Member removed.",
-            "fa": "عضو از تیم خارج شد."
-          }
-        }
-      },
       "team-node-deactivate": {
         "version": 1,
         "title": {

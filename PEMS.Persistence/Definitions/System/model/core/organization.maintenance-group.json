@@ -1,0 +1,111 @@
+{
+  "kind": "model",
+  "key": "organization.maintenance-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance group",
+    "fa": "گروه نگهداری"
+  },
+  "description": {
+    "en": "A maintenance group of a discipline (read side): the teams of the organization sit in a group, and the discipline of a team is the discipline of its group.",
+    "fa": "گروه نگهداری یک دیسیپلین (سمت خواندن): تیم‌های سازمان در یک گروه قرار دارند و دیسیپلین تیم همان دیسیپلین گروه آن است."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "maintenance-group"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceGroup",
+        "table": {
+          "name": "MaintenanceGroups",
+          "key": "MaintenanceGroupId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "discipline": "DisciplineId",
+          "parent-group": "ParentMaintenanceGroupId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "parent-group",
+        "type": "lookup",
+        "title": {
+          "en": "Parent group",
+          "fa": "گروه بالادست"
+        },
+        "target": "organization.maintenance-group"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Team.View"
+          },
+          {
+            "permission": "Team.Edit"
+          },
+          {
+            "permission": "Team.Create"
+          }
+        ]
+      }
+    }
+  }
+}

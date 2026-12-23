@@ -6,7 +6,7 @@ namespace PEMS.Application.Interfaces;
 /// طبق «PEMS Dynamic Maintenance Organization»: عملیات پویا روی سلسله‌مراتب موجود
 /// (MaintenanceGroup تودرتو، Team تودرتو، Position، تخصیص/خروج/جابه‌جایی Employee) - هیچ
 /// سیستم سازمانی موازی نمی‌سازد؛ روی همان Entity های موجود (MaintenanceGroup/Team/Position)
-/// کار می‌کند. ITeamService/CrewService موجود دست‌نخورده می‌مانند (عضویت TeamMember/CrewMember
+/// کار می‌کند. TeamService/CrewService موجود دست‌نخورده می‌مانند (عضویت TeamMember/CrewMember
 /// از طریق MaintenanceRole - مفهومی جدا از Position/EmployeeAssignment این‌جا؛ بخش ۳-۴ سند).
 /// </summary>
 public interface IOrganizationStructureService

@@ -1,0 +1,126 @@
+{
+  "kind": "model",
+  "key": "organization.employee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Employee",
+    "fa": "کارمند"
+  },
+  "description": {
+    "en": "An employee (read side, for the steps that check a person): the two cross-discipline roles read every employee, a holder of Team.Edit only the employees of his own discipline.",
+    "fa": "کارمند (سمت خواندن، برای گام‌هایی که یک فرد را بررسی می‌کنند): دو نقش فرادیسیپلینی همه‌ی کارکنان را می‌خوانند و دارنده‌ی Team.Edit فقط کارکنان دیسیپلین خودش را."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "employee"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Employee",
+        "table": {
+          "name": "Employees",
+          "key": "EmployeeId"
+        },
+        "columns": {
+          "personnel-code": "PersonnelCode",
+          "first-name": "FirstName",
+          "last-name": "LastName",
+          "department": "DepartmentId",
+          "discipline": "DisciplineId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "personnel-code",
+        "type": "text",
+        "title": {
+          "en": "Personnel code",
+          "fa": "کد پرسنلی"
+        }
+      },
+      {
+        "slug": "first-name",
+        "type": "text",
+        "title": {
+          "en": "First name",
+          "fa": "نام"
+        },
+        "required": true
+      },
+      {
+        "slug": "last-name",
+        "type": "text",
+        "title": {
+          "en": "Last name",
+          "fa": "نام خانوادگی"
+        },
+        "required": true
+      },
+      {
+        "slug": "department",
+        "type": "lookup",
+        "title": {
+          "en": "Department",
+          "fa": "دپارتمان"
+        },
+        "target": "entity:Department",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          },
+          {
+            "permission": "Team.Edit",
+            "where": {
+              "discipline": "$userDisciplines"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

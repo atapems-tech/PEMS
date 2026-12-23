@@ -1,0 +1,725 @@
+{
+  "kind": "model",
+  "key": "organization.team-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Team member",
+    "fa": "عضو تیم"
+  },
+  "description": {
+    "en": "A person in a team with a maintenance role; one row per team and person, ended with a left date and switched on again on a new join. Read and written inside the discipline scope of the team.",
+    "fa": "یک فرد در تیم با نقش نگهداری؛ برای هر تیم و فرد یک ردیف که با تاریخ خروج پایان می‌یابد و با عضویت دوباره فعال می‌شود. خواندن و نوشتن در دامنه‌ی دیسیپلین تیم است."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "team-member"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TeamMember",
+        "table": {
+          "name": "TeamMembers",
+          "key": "TeamMemberId"
+        },
+        "columns": {
+          "team": "TeamId",
+          "employee": "EmployeeId",
+          "role": "RoleId",
+          "joined-date": "JoinedDate",
+          "left-date": "LeftDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "team",
+        "type": "lookup",
+        "title": {
+          "en": "Team",
+          "fa": "تیم"
+        },
+        "target": "organization.team",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "en": "Employee",
+          "fa": "کارمند"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "lookup",
+        "title": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "target": "entity:MaintenanceRole",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "joined-date",
+        "type": "datetime",
+        "title": {
+          "en": "Joined",
+          "fa": "عضویت"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "left-date",
+        "type": "datetime",
+        "title": {
+          "en": "Left",
+          "fa": "خروج"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          },
+          {
+            "permission": "Team.View",
+            "where": {
+              "team.maintenance-group.discipline": "$userDisciplines"
+            }
+          },
+          {
+            "permission": "Team.Edit",
+            "where": {
+              "team.maintenance-group.discipline": "$userDisciplines"
+            }
+          }
+        ]
+      }
+    },
+    "forms": {
+      "team-member-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "id": "team-member-add",
+          "title": {
+            "en": "Add a member",
+            "fa": "افزودن عضو"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "team-member-add",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "teamId",
+              "label": {
+                "en": "Team id",
+                "fa": "شناسه تیم"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Team id is required.",
+                  "fa": "شناسه تیم الزامی است."
+                }
+              }
+            },
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "kind": "select",
+              "optionsFrom": "team-employees",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee is required.",
+                  "fa": "کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "roleId",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "optionsFrom": "team-maintenance-roles",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Role is required.",
+                  "fa": "نقش الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "team-member-move": {
+        "version": 1,
+        "title": {
+          "en": "Move a member",
+          "fa": "انتقال عضو"
+        },
+        "description": {
+          "en": "Move a member",
+          "fa": "انتقال عضو"
+        },
+        "payload": {
+          "id": "team-member-move",
+          "title": {
+            "en": "Move a member",
+            "fa": "انتقال عضو"
+          },
+          "submitLabel": {
+            "en": "Move",
+            "fa": "انتقال"
+          },
+          "actionKey": "team-member-move",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "fromTeamId",
+              "label": {
+                "en": "From team id",
+                "fa": "از تیم"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "From team id is required.",
+                  "fa": "از تیم الزامی است."
+                }
+              }
+            },
+            {
+              "name": "toTeamId",
+              "label": {
+                "en": "To team",
+                "fa": "به تیم"
+              },
+              "kind": "select",
+              "optionsFrom": "team-team-nodes",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "To team is required.",
+                  "fa": "به تیم الزامی است."
+                }
+              }
+            },
+            {
+              "name": "roleId",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "optionsFrom": "team-maintenance-roles",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Role is required.",
+                  "fa": "نقش الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "team-members": {
+        "version": 1,
+        "title": {
+          "en": "Team members",
+          "fa": "اعضای تیم"
+        },
+        "description": {
+          "en": "Team members",
+          "fa": "اعضای تیم"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.team-member",
+            "fields": [
+              "employee",
+              "role",
+              "joined-date"
+            ],
+            "where": {
+              "team": "param:teamId",
+              "is-active": true
+            },
+            "sort": [
+              "employee.FirstName"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "roleName",
+                "field": "role",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "joined",
+                "expression": "left(text(row['joined-date']), 10)"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "team-member-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Team.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "team",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team",
+                  "gate": "scope"
+                },
+                "values": {
+                  "id": "field:teamId"
+                }
+              },
+              {
+                "as": "person",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee"
+                },
+                "values": {
+                  "id": "field:employeeId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "active",
+                      "recordType": "organization.team-member",
+                      "where": {
+                        "team": "param:teamId",
+                        "employee": "param:employeeId",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "teamId": "field:teamId",
+                  "employeeId": "field:employeeId"
+                }
+              },
+              {
+                "as": "member",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "key": [
+                    "team",
+                    "employee"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "teamId": "team",
+                    "employeeId": "employee",
+                    "roleId": "role",
+                    "isActive": "is-active"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.teamActive == 'false'",
+                      "message": {
+                        "en": "This team is inactive and cannot take a new member.",
+                        "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                      }
+                    },
+                    {
+                      "when": "values.personActive == 'false'",
+                      "message": {
+                        "en": "This employee is inactive and cannot be added to a new team.",
+                        "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود."
+                      }
+                    },
+                    {
+                      "when": "number(values.active) > 0",
+                      "message": {
+                        "en": "This employee is already an active member of this team.",
+                        "fa": "این کارمند از قبل عضو فعال این تیم است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "teamId": "field:teamId",
+                  "employeeId": "field:employeeId",
+                  "roleId": "field:roleId",
+                  "isActive": "literal:true",
+                  "teamActive": "step:team.is-active",
+                  "personActive": "step:person.is-active",
+                  "active": "step:m.active"
+                }
+              },
+              {
+                "as": "joined",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "team": "param:teamId",
+                    "employee": "param:employeeId",
+                    "is-active": true
+                  },
+                  "set": {
+                    "joined-date": "now()",
+                    "left-date": "null"
+                  }
+                },
+                "values": {
+                  "teamId": "field:teamId",
+                  "employeeId": "field:employeeId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Member added.",
+            "fa": "عضو افزوده شد."
+          },
+          "redirect": "/p/team-details?teamId={teamId}"
+        }
+      },
+      "team-member-move": {
+        "version": 1,
+        "title": {
+          "en": "Move a member",
+          "fa": "انتقال عضو"
+        },
+        "description": {
+          "en": "Move a member",
+          "fa": "انتقال عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Team.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "from",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team",
+                  "gate": "scope"
+                },
+                "values": {
+                  "id": "field:fromTeamId"
+                }
+              },
+              {
+                "as": "team",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team",
+                  "gate": "scope"
+                },
+                "values": {
+                  "id": "field:toTeamId"
+                }
+              },
+              {
+                "as": "person",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee"
+                },
+                "values": {
+                  "id": "field:employeeId"
+                }
+              },
+              {
+                "as": "left",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "team": "param:fromTeamId",
+                    "employee": "param:employeeId",
+                    "is-active": true
+                  },
+                  "set": {
+                    "is-active": "false",
+                    "left-date": "now()"
+                  }
+                },
+                "values": {
+                  "fromTeamId": "field:fromTeamId",
+                  "employeeId": "field:employeeId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "active",
+                      "recordType": "organization.team-member",
+                      "where": {
+                        "team": "param:teamId",
+                        "employee": "param:employeeId",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "teamId": "field:toTeamId",
+                  "employeeId": "field:employeeId"
+                }
+              },
+              {
+                "as": "member",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "key": [
+                    "team",
+                    "employee"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "teamId": "team",
+                    "employeeId": "employee",
+                    "roleId": "role",
+                    "isActive": "is-active"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.teamActive == 'false'",
+                      "message": {
+                        "en": "This team is inactive and cannot take a new member.",
+                        "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                      }
+                    },
+                    {
+                      "when": "values.personActive == 'false'",
+                      "message": {
+                        "en": "This employee is inactive and cannot be added to a new team.",
+                        "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود."
+                      }
+                    },
+                    {
+                      "when": "number(values.active) > 0",
+                      "message": {
+                        "en": "This employee is already an active member of this team.",
+                        "fa": "این کارمند از قبل عضو فعال این تیم است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "teamId": "field:toTeamId",
+                  "employeeId": "field:employeeId",
+                  "roleId": "field:roleId",
+                  "isActive": "literal:true",
+                  "teamActive": "step:team.is-active",
+                  "personActive": "step:person.is-active",
+                  "active": "step:m.active"
+                }
+              },
+              {
+                "as": "joined",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "team": "param:teamId",
+                    "employee": "param:employeeId",
+                    "is-active": true
+                  },
+                  "set": {
+                    "joined-date": "now()",
+                    "left-date": "null"
+                  }
+                },
+                "values": {
+                  "teamId": "field:toTeamId",
+                  "employeeId": "field:employeeId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Member moved.",
+            "fa": "عضو منتقل شد."
+          },
+          "redirect": "/p/team-details?teamId={toTeamId}"
+        }
+      },
+      "team-member-remove": {
+        "version": 1,
+        "title": {
+          "en": "Remove a member",
+          "fa": "حذف عضو"
+        },
+        "description": {
+          "en": "Remove a member",
+          "fa": "حذف عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Team.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "member",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team-member"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "team",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team",
+                  "gate": "scope"
+                },
+                "values": {
+                  "id": "step:member.team"
+                }
+              },
+              {
+                "as": "left",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "id": "param:memberId"
+                  },
+                  "set": {
+                    "is-active": "false",
+                    "left-date": "now()"
+                  }
+                },
+                "values": {
+                  "memberId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Member removed.",
+            "fa": "عضو از تیم خارج شد."
+          }
+        }
+      }
+    }
+  }
+}
