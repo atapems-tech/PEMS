@@ -85,7 +85,7 @@ public class TenderContractCreatorEventControllerTests
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         ctx.RolePermissions.Add(new RolePermission { RoleName = TenderOnlyRole, ModuleName = "Tender", CanView = true, CanApprove = true, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
 

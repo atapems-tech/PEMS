@@ -646,7 +646,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        await permissionService.SeedDefaultsAsync();
+        await permissionService.SeedDefaultsAsync(); await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "contracts-governance");   // SCRUM-1250: the contract rows are the matrix of that set
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
