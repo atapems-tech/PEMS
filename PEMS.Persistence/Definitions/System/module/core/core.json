@@ -1451,7 +1451,7 @@
             },
             {
               "pattern": "Warehouse/PartCatalogueAdmin/Employees",
-              "target": "/x/pc-admin-employees"
+              "target": "/p/pc-admin"
             },
             {
               "pattern": "Warehouse/PartCatalogueAdmin/Index",
@@ -1459,7 +1459,7 @@
             },
             {
               "pattern": "Warehouse/PartCatalogueAdmin/Preview",
-              "target": "/x/pc-admin-preview"
+              "target": "/p/pc-admin-diagnose"
             },
             {
               "pattern": "Warehouse/PartCatalogueReport",

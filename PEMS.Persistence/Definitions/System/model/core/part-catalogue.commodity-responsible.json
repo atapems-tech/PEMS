@@ -1,0 +1,146 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.commodity-responsible",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسئول گروه کالا",
+    "en": "Commodity responsible"
+  },
+  "description": {
+    "fa": "سمت یا کارمند مسئول هر گروه کالا برای یک مسئولیت، روی جدول CommodityGroupResponsibles.",
+    "en": "The position or employee responsible for a commodity group under a responsibility, on the table CommodityGroupResponsibles."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "commodity-responsible",
+      "titleField": "responsibility-key"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "CommodityGroupResponsible",
+        "table": {
+          "name": "CommodityGroupResponsibles",
+          "key": "CommodityGroupResponsibleId"
+        },
+        "columns": {
+          "responsibility-key": "ResponsibilityKey",
+          "commodity-group": "CommodityGroupId",
+          "position": "PositionId",
+          "employee": "EmployeeId",
+          "priority": "Priority"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "responsibility-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید مسئولیت",
+          "en": "Responsibility key"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "commodity-group",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالا",
+          "en": "Commodity group"
+        },
+        "target": "part-catalogue.commodity-group",
+        "required": true
+      },
+      {
+        "slug": "position",
+        "type": "lookup",
+        "title": {
+          "fa": "سمت",
+          "en": "Position"
+        },
+        "target": "entity:Position",
+        "targetLabel": "Title",
+        "labelWith": "model"
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "default": 1
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values.position) and isEmpty(values.employee)",
+          "field": "position",
+          "message": {
+            "fa": "یک سمت یا یک کارمند را وارد کنید.",
+            "en": "Enter a position or an employee."
+          }
+        },
+        {
+          "when": "counts.responsibility == 0",
+          "field": "responsibility-key",
+          "on": "create",
+          "counts": {
+            "responsibility": {
+              "recordType": "part-catalogue.responsibility",
+              "match": {
+                "responsibility-key": "responsibility-key"
+              },
+              "where": {
+                "kind": "CommodityPosition"
+              }
+            }
+          },
+          "message": {
+            "fa": "انتخاب نامعتبر است.",
+            "en": "Invalid selection."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "PartCatalogue.Admin",
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

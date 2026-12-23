@@ -1,0 +1,83 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.product-family",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خانواده‌ی محصول",
+    "en": "Product family"
+  },
+  "description": {
+    "fa": "خانواده‌های محصول کاتالوگ قطعه، روی جدول PartCatalogueProductFamilies.",
+    "en": "The product families of the part catalogue, on the table PartCatalogueProductFamilies."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "product-family",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueProductFamily",
+        "table": {
+          "name": "PartCatalogueProductFamilies",
+          "key": "ProductFamilyId"
+        },
+        "columns": {
+          "code": "Code",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 200,
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

@@ -189,20 +189,26 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
     /// <summary>SCRUM-1250 (wave 2f): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
     public string? Table { get; init; }
 
-    /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set }</c>; null when it is not one.</summary>
+    /// <summary>SCRUM-1067: the property (column) that keeps the place of a linked id in the list, 1 for the first: the list is then read and written in its own order. Null: ascending ids.</summary>
+    public string? Order { get; init; }
+
+    /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set, table, order }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
-                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]) }
+                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]), Order = EntityJson.Str(o["order"]) }
             : null;
 
     /// <summary>
-    /// The ids a posted list holds: split on commas, trimmed, whole numbers above zero, each once, in ascending order, without <paramref name="self"/> when <see cref="ExceptSelf"/>.
+    /// The ids a posted list holds: split on commas, trimmed, whole numbers above zero, each once, in ascending order (in the posted order when the list keeps one, <see cref="Order"/>), without <paramref name="self"/> when <see cref="ExceptSelf"/>.
     /// Anything else in the text is left out. Pure.
     /// </summary>
     public IReadOnlyList<int> Ids(object? posted, int self)
-        => (Convert.ToString(posted, CultureInfo.InvariantCulture) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(t => int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).Where(n => n > 0 && !(ExceptSelf && n == self)).Distinct().Order().ToList();
+    {
+        var ids = (Convert.ToString(posted, CultureInfo.InvariantCulture) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(t => int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).Where(n => n > 0 && !(ExceptSelf && n == self)).Distinct();
+        return Order is null ? ids.Order().ToList() : ids.ToList();
+    }
 }
 
 /// <summary>SCRUM-1250 (P1): the two real tables of a table-per-type adoption (bracketed, with schema) and their key columns (bracketed); the model's <see cref="AdoptedTable.Table"/> is the view over them.</summary>
@@ -281,7 +287,7 @@ public static class ModelAdoptions
 
     /// <summary>SCRUM-1250 (P4): the expression that reads the linked ids of a record as a comma list in ascending order (empty: null).</summary>
     public static string LinksReadSql(AdoptedLinks links, string parentKey)
-        => $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(20)), N',') WITHIN GROUP (ORDER BY l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v] FROM {links.Links}) l WHERE l.[k] = {parentKey})";
+        => $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(20)), N',') WITHIN GROUP (ORDER BY {(links.Order is null ? "" : "l.[o], ")}l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v]{(links.Order is { } order ? $", {order} AS [o]" : "")} FROM {links.Links}) l WHERE l.[k] = {parentKey})";
 
     /// <summary>
     /// SCRUM-1250 (P1): the view a table-per-type adoption reads: the mapped columns of the child and of the base table (their names unchanged) and the key, joined on the key.
@@ -467,7 +473,8 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (!CatalogInputs.Of("model.adopt.linkList").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
+                if (!CatalogInputs.Of("model.adopt.linkList").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table, order)."));
+            if (map["order"] is { } orderNode && !IsName(EntityJson.Str(orderNode))) errors.Add(new(mapAt + "/order", "wrong-type", "Def_Err_Type", "order is the property that keeps the place of a linked id in the list (1 for the first)."));
             if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the join table (instead of a mapped entity)."));
             if (!IsName(EntityJson.Str(map["links"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["value"])) || EntityJson.Str(map["key"]) == EntityJson.Str(map["value"]))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است.")));
@@ -614,8 +621,8 @@ public static class ModelAdoptions
             {
                 if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
                 {
-                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
-                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable };
+                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Append(map.Order ?? map.Key).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable, Order = map.Order is null ? null : Bracket(map.Order) };
                     linkLists[slug] = plain;
                     columns[slug] = LinksReadSql(plain, ownKey);
                     continue;
@@ -623,7 +630,9 @@ public static class ModelAdoptions
                 if (Side(map.Links, slug) is not { } side) continue;
                 var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
                 if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal));
+                var orderColumn = map.Order is null ? null : side.Column(map.Order);
+                if (map.Order is not null && orderColumn is null) continue;
+                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal)) { Order = orderColumn };
                 linkLists[slug] = resolved;
                 columns[slug] = LinksReadSql(resolved, ownKey);
             }

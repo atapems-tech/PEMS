@@ -44,6 +44,10 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordPostAction>();   // SCRUM-1250 (ERP round 1): a quantity posting (balance row, ledger row)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordBulkAction>();   // P20: one chosen action for each selected row
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RecordObjectProvider>();   // P24: one record as a JSON object for a client
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordImportAction>();   // SCRUM-1070: a one-step import of a reference list
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ActorFindingsProvider>();   // SCRUM-1070: the findings of the actor resolution
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ActorResolutionProvider>();   // SCRUM-1070: who the actor resolution names, and why
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.FlowStatusesProvider>();   // SCRUM-1070: who the actor resolution names, and why
     }
 
     static partial void AddModelSearch(IServiceCollection services)

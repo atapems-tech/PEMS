@@ -105,6 +105,11 @@ public static class RecordWhere
         return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
     }
 
+    /// <summary>SCRUM-1070: the table a one-column foreign key property of an entity points to, with its key and columns; null when the property is no such key.</summary>
+    internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? PointedTable(string entity, string property)
+        => _model?.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entity)?.GetForeignKeys().FirstOrDefault(k => k.Properties.Count == 1 && k.Properties[0].Name == property) is { } key
+            ? EntityKeyTable(key.PrincipalEntityType.ClrType.Name) : null;
+
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>
     public static IEnumerable<string> FieldNames(JsonObject? where)
     {

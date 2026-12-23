@@ -35,18 +35,20 @@
           "created-by": "CreatedBy",
           "updated-at": null,
           "updated-by": "ModifiedBy"
-        }
+        },
+        "write": true
       }
     },
     "fields": [
       {
         "slug": "section",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "بخش",
           "en": "Section"
         },
-        "required": true
+        "required": true,
+        "target": "part-catalogue.section"
       },
       {
         "slug": "commodity-group",
@@ -72,6 +74,11 @@
       "everyone": [
         "read"
       ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
       "derivedOff": [
         "create",
         "edit",

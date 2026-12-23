@@ -1,0 +1,106 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.approver",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأییدکننده‌ی گام",
+    "en": "Step approver"
+  },
+  "description": {
+    "fa": "تأییدکننده‌های هر گام مسیر، روی جدول PartCatalogueApproverAssignments.",
+    "en": "The approvers of each route step, on the table PartCatalogueApproverAssignments."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "approver",
+      "titleField": "step-key"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueApproverAssignment",
+        "table": {
+          "name": "PartCatalogueApproverAssignments",
+          "key": "ApproverAssignmentId"
+        },
+        "columns": {
+          "step-key": "StepKey",
+          "employee": "EmployeeId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "step-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید گام",
+          "en": "Step key"
+        },
+        "maxLength": 40,
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model",
+        "required": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "counts.step == 0",
+          "field": "step-key",
+          "on": "create",
+          "counts": {
+            "step": {
+              "recordType": "part-catalogue.step",
+              "match": {
+                "step-key": "step-key"
+              },
+              "where": {
+                "approver-source": "AssignedPool"
+              }
+            }
+          },
+          "message": {
+            "fa": "انتخاب نامعتبر است.",
+            "en": "Invalid selection."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "PartCatalogue.Admin",
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

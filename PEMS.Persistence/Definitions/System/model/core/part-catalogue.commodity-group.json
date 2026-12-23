@@ -35,7 +35,8 @@
           "created-by": "CreatedBy",
           "updated-at": null,
           "updated-by": "ModifiedBy"
-        }
+        },
+        "write": true
       }
     },
     "fields": [
@@ -46,8 +47,9 @@
           "fa": "کد",
           "en": "Code"
         },
-        "maxLength": 50,
-        "required": true
+        "maxLength": 30,
+        "required": true,
+        "unique": true
       },
       {
         "slug": "description",
@@ -56,7 +58,7 @@
           "fa": "شرح",
           "en": "Description"
         },
-        "maxLength": 500,
+        "maxLength": 200,
         "required": true
       },
       {
@@ -73,6 +75,11 @@
       "everyone": [
         "read"
       ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
       "derivedOff": [
         "create",
         "edit",

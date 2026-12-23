@@ -76,9 +76,13 @@ public static class RecordSideRows
             var links = table.Links[slug];
             statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0;", [id]));
             var fixedValues = links.Set.OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
+            var place = 0;
             foreach (var linked in links.Ids(posted, id))
-                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
+            {
+                place++;   // SCRUM-1067: a list that keeps its order writes the place of each id
+                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
                     [id, linked]));
+            }
         }
         return statements;
     }

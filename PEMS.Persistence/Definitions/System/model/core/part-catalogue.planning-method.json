@@ -1,0 +1,82 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.planning-method",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش برنامه‌ریزی",
+    "en": "Planning method"
+  },
+  "description": {
+    "fa": "روش‌های برنامه‌ریزی موجودی، روی جدول PartCataloguePlanningMethods.",
+    "en": "The inventory planning methods, on the table PartCataloguePlanningMethods."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "planning-method",
+      "titleField": "code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCataloguePlanningMethod",
+        "table": {
+          "name": "PartCataloguePlanningMethods",
+          "key": "PlanningMethodId"
+        },
+        "columns": {
+          "code": "Code",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 5,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 200
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

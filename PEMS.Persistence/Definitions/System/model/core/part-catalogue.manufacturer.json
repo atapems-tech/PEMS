@@ -36,7 +36,8 @@
           "created-by": "CreatedBy",
           "updated-at": null,
           "updated-by": "ModifiedBy"
-        }
+        },
+        "write": true
       }
     },
     "fields": [
@@ -57,7 +58,11 @@
           "fa": "نام نرمال‌شده",
           "en": "Compared name"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "normalize": [
+          "alphanumeric",
+          "upper"
+        ]
       },
       {
         "slug": "is-local",
@@ -82,6 +87,11 @@
       "everyone": [
         "read"
       ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
       "derivedOff": [
         "create",
         "edit",

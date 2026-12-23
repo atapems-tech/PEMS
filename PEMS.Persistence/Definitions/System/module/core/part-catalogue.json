@@ -718,82 +718,6 @@
       }
     },
     "sources": {
-      "pc-admin-employees": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue admin: employees",
-          "fa": "مدیریت کاتالوگ قطعه: کارکنان"
-        },
-        "description": {
-          "en": "Part Catalogue admin: employees",
-          "fa": "مدیریت کاتالوگ قطعه: کارکنان"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Employees",
-            "args": {
-              "userRoles": "context:roles",
-              "q": "param:q"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-admin-preview": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue admin: resolution preview",
-          "fa": "مدیریت کاتالوگ قطعه: پیش‌نمایش تعیین مسئول"
-        },
-        "description": {
-          "en": "Part Catalogue admin: resolution preview",
-          "fa": "مدیریت کاتالوگ قطعه: پیش‌نمایش تعیین مسئول"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Preview",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "key": "param:key",
-              "requesterEmployeeId": "param:requesterEmployeeId",
-              "commodityGroupId": "param:commodityGroupId"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "pc-admin-responsibilities": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue admin: Responsibilities",
-          "fa": "مدیریت کاتالوگ قطعه: Responsibilities"
-        },
-        "description": {
-          "en": "Part Catalogue admin: Responsibilities",
-          "fa": "مدیریت کاتالوگ قطعه: Responsibilities"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Responsibilities",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
-            }
-          }
-        }
-      },
       "pc-class-suggestions": {
         "version": 1,
         "title": {
@@ -1068,15 +992,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueCurrency",
-            "value": "CurrencyId",
-            "label": "Code",
-            "active": "IsActive",
-            "orderBy": [
-              "SortOrder"
-            ]
+            "recordType": "part-catalogue.currency",
+            "value": "id",
+            "label": "code",
+            "order": "sort-order"
           }
         }
       },
@@ -1092,15 +1013,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueProductFamily",
-            "value": "ProductFamilyId",
-            "label": "{Description}-{Code}",
-            "active": "IsActive",
-            "orderBy": [
-              "Description"
-            ]
+            "recordType": "part-catalogue.product-family",
+            "value": "id",
+            "label": "{description}-{code}",
+            "order": "description"
           }
         }
       },
@@ -1278,20 +1196,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueManufacturer",
-            "value": "ManufacturerId",
-            "label": "Name",
-            "active": "IsActive",
+            "recordType": "part-catalogue.manufacturer",
+            "value": "id",
+            "label": "name",
+            "order": "-is-local",
+            "limit": 50,
             "where": {
-              "IsWrong": false
-            },
-            "orderBy": [
-              "-IsLocal",
-              "Name"
-            ],
-            "limit": 50
+              "is-wrong": false
+            }
           }
         }
       },
@@ -1307,15 +1221,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCataloguePlanningMethod",
-            "value": "PlanningMethodId",
-            "label": "Code",
-            "active": "IsActive",
-            "orderBy": [
-              "Code"
-            ]
+            "recordType": "part-catalogue.planning-method",
+            "value": "id",
+            "label": "code"
           }
         }
       },
@@ -1331,16 +1241,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueSection",
-            "value": "SectionId",
-            "label": "Code",
-            "active": "IsActive",
-            "orderBy": [
-              "SortOrder",
-              "Code"
-            ]
+            "recordType": "part-catalogue.section",
+            "value": "id",
+            "label": "code",
+            "order": "sort-order"
           }
         }
       },
@@ -1356,15 +1262,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueStockGrade",
-            "value": "StockGradeId",
-            "label": "{Grade} - {Description}",
-            "active": "IsActive",
-            "orderBy": [
-              "Grade"
-            ]
+            "recordType": "part-catalogue.stock-grade",
+            "value": "id",
+            "label": "{grade} - {description}",
+            "order": "grade"
           }
         }
       },
@@ -1380,15 +1283,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueSupplier",
-            "value": "SupplierId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": [
-              "Name"
-            ],
+            "recordType": "part-catalogue.supplier",
+            "value": "id",
+            "label": "name",
             "limit": 50
           }
         }
@@ -1405,16 +1304,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueTechnicalClass",
-            "value": "TechnicalClassId",
-            "label": "{Code} - {Description}",
-            "active": "IsActive",
-            "orderBy": [
-              "Description",
-              "Code"
-            ],
+            "recordType": "part-catalogue.technical-class",
+            "value": "id",
+            "label": "{code} - {description}",
+            "order": "description",
             "limit": 50
           }
         }
@@ -1431,15 +1326,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "PartCatalogueTypeDesignation",
-            "value": "TypeDesignationId",
-            "label": "Code",
-            "active": "IsActive",
-            "orderBy": [
-              "SortOrder"
-            ]
+            "recordType": "part-catalogue.type-designation",
+            "value": "id",
+            "label": "code",
+            "order": "sort-order"
           }
         }
       },
@@ -1640,19 +1532,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PartCatalogueSection",
+            "recordType": "part-catalogue.section",
             "fields": [
-              "Code",
-              "SortOrder"
+              "code",
+              {
+                "name": "sort-order",
+                "hidden": true
+              }
             ],
             "sort": [
-              "SortOrder",
-              "Code"
+              "sort-order",
+              "code"
             ],
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         }
@@ -2294,6 +2189,1000 @@
             "fa": "حذف شد."
           },
           "redirect": "/f/pc-request-edit?id={id}"
+        }
+      }
+    },
+    "seed": {
+      "part-catalogue-reference-data": {
+        "version": 1,
+        "title": {
+          "fa": "داده‌های مرجع کاتالوگ قطعه",
+          "en": "Part catalogue reference data"
+        },
+        "description": {
+          "fa": "ردیف‌هایی که کاتالوگ قطعه با آن‌ها آغاز می‌شود: بخش‌ها، ارزها، گریدها، روش‌های برنامه‌ریزی، انواع، گام‌ها و مسئولیت‌های آن‌ها، و فهرست‌های IFS (کلاس فنی، گروه کالا، خانواده محصول) از فایل. فقط ردیف‌های گم‌شده افزوده می‌شوند؛ ویرایش مدیر حفظ می‌شود.",
+          "en": "The rows the part catalogue starts with: sections, currencies, stock grades, planning methods, type designations, steps and their responsibilities, and the IFS lists (technical class, commodity group, product family) from a file. Only missing rows are added; what an administrator edited is kept."
+        },
+        "payload": {
+          "lists": [
+            {
+              "key": "part-catalogue-commodity-group",
+              "list": "part-catalogue-commodity-group",
+              "recordType": "part-catalogue.commodity-group",
+              "owner": "platform",
+              "onlyEmpty": true,
+              "file": {
+                "name": "part-catalogue.commodity-group.xlsx",
+                "columns": [
+                  "code",
+                  "description"
+                ]
+              },
+              "addMissing": [
+                "code"
+              ]
+            },
+            {
+              "key": "part-catalogue-commodity-group-safety",
+              "list": "part-catalogue-commodity-group-safety",
+              "recordType": "part-catalogue.commodity-group",
+              "owner": "platform",
+              "addMissing": [
+                "code"
+              ],
+              "rows": [
+                {
+                  "key": "10870",
+                  "values": {
+                    "code": "10870",
+                    "description": "Firefighting",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "10880",
+                  "values": {
+                    "code": "10880",
+                    "description": "Health",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "10890",
+                  "values": {
+                    "code": "10890",
+                    "description": "Environment",
+                    "needs-confirmation": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-currency",
+              "list": "part-catalogue-currency",
+              "recordType": "part-catalogue.currency",
+              "owner": "platform",
+              "addMissing": [
+                "code"
+              ],
+              "rows": [
+                {
+                  "key": "IRR",
+                  "values": {
+                    "code": "IRR",
+                    "name": "Iranian Rial",
+                    "name-fa": "ریال",
+                    "sort-order": 1
+                  }
+                },
+                {
+                  "key": "USD",
+                  "values": {
+                    "code": "USD",
+                    "name": "US Dollar",
+                    "name-fa": "دلار",
+                    "sort-order": 2
+                  }
+                },
+                {
+                  "key": "EUR",
+                  "values": {
+                    "code": "EUR",
+                    "name": "Euro",
+                    "name-fa": "یورو",
+                    "sort-order": 3
+                  }
+                },
+                {
+                  "key": "CNY",
+                  "values": {
+                    "code": "CNY",
+                    "name": "Chinese Yuan",
+                    "name-fa": "یوان چین",
+                    "sort-order": 4
+                  }
+                },
+                {
+                  "key": "JPY",
+                  "values": {
+                    "code": "JPY",
+                    "name": "Japanese Yen",
+                    "name-fa": "ین ژاپن",
+                    "sort-order": 5
+                  }
+                },
+                {
+                  "key": "RUB",
+                  "values": {
+                    "code": "RUB",
+                    "name": "Russian Ruble",
+                    "name-fa": "روبل",
+                    "sort-order": 6
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-manufacturer",
+              "list": "part-catalogue-manufacturer",
+              "recordType": "part-catalogue.manufacturer",
+              "owner": "platform",
+              "addMissing": [
+                "name"
+              ],
+              "rows": [
+                {
+                  "key": "LOCAL",
+                  "values": {
+                    "name": "LOCAL",
+                    "normalized-name": "LOCAL",
+                    "is-local": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-planning-method",
+              "list": "part-catalogue-planning-method",
+              "recordType": "part-catalogue.planning-method",
+              "owner": "platform",
+              "addMissing": [
+                "code"
+              ],
+              "rows": [
+                {
+                  "key": "A",
+                  "values": {
+                    "code": "A",
+                    "description": "Minimum Stock and Max Consumption Rate are forced to 0"
+                  }
+                },
+                {
+                  "key": "B",
+                  "values": {
+                    "code": "B",
+                    "description": "User-entered Minimum Stock and Max Consumption Rate are used"
+                  }
+                },
+                {
+                  "key": "C",
+                  "values": {
+                    "code": "C"
+                  }
+                },
+                {
+                  "key": "D",
+                  "values": {
+                    "code": "D"
+                  }
+                },
+                {
+                  "key": "E",
+                  "values": {
+                    "code": "E"
+                  }
+                },
+                {
+                  "key": "F",
+                  "values": {
+                    "code": "F"
+                  }
+                },
+                {
+                  "key": "G",
+                  "values": {
+                    "code": "G"
+                  }
+                },
+                {
+                  "key": "K",
+                  "values": {
+                    "code": "K"
+                  }
+                },
+                {
+                  "key": "M",
+                  "values": {
+                    "code": "M"
+                  }
+                },
+                {
+                  "key": "N",
+                  "values": {
+                    "code": "N"
+                  }
+                },
+                {
+                  "key": "P",
+                  "values": {
+                    "code": "P"
+                  }
+                },
+                {
+                  "key": "T",
+                  "values": {
+                    "code": "T"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-product-family",
+              "list": "part-catalogue-product-family",
+              "recordType": "part-catalogue.product-family",
+              "owner": "platform",
+              "onlyEmpty": true,
+              "file": {
+                "name": "part-catalogue.product-family.xlsx",
+                "columns": [
+                  "code",
+                  "description"
+                ]
+              },
+              "addMissing": [
+                "code"
+              ]
+            },
+            {
+              "key": "part-catalogue-responsibility",
+              "list": "part-catalogue-responsibility",
+              "recordType": "part-catalogue.responsibility",
+              "owner": "platform",
+              "addMissing": [
+                "responsibility-key"
+              ],
+              "rows": [
+                {
+                  "key": "DirectManager",
+                  "values": {
+                    "responsibility-key": "DirectManager",
+                    "display-name": "Direct manager approval",
+                    "display-name-fa": "تأیید مدیر مستقیم",
+                    "kind": "RequesterManager",
+                    "manager-level": 1,
+                    "required-module": "PartCatalogue",
+                    "required-action": "Approve",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "SuperiorManager",
+                  "values": {
+                    "responsibility-key": "SuperiorManager",
+                    "display-name": "Superior manager approval",
+                    "display-name-fa": "تأیید مدیر مافوق",
+                    "kind": "RequesterManager",
+                    "manager-level": 2,
+                    "required-module": "PartCatalogue",
+                    "required-action": "Approve",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "MaintenanceSupervisor",
+                  "values": {
+                    "responsibility-key": "MaintenanceSupervisor",
+                    "display-name": "Maintenance supervisor review (Critical/Capital)",
+                    "display-name-fa": "بررسی سرپرست تعمیرات (Critical/Capital)",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Review",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "SparePartsSpecialist",
+                  "values": {
+                    "responsibility-key": "SparePartsSpecialist",
+                    "display-name": "Spare parts specialist review",
+                    "display-name-fa": "بررسی کارشناس قطعات",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Review",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "SourcingUnit",
+                  "values": {
+                    "responsibility-key": "SourcingUnit",
+                    "display-name": "Sourcing unit approval (new manufacturer)",
+                    "display-name-fa": "تأیید واحد سورسینگ (Manufacturer جدید)",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Approve",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "CommodityGroupReview",
+                  "values": {
+                    "responsibility-key": "CommodityGroupReview",
+                    "display-name": "Product category (commodity group) review",
+                    "display-name-fa": "بررسی گروه دسته‌بندی محصول",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Review",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "PartCataloguer",
+                  "values": {
+                    "responsibility-key": "PartCataloguer",
+                    "display-name": "Part cataloguer: IFS registration and part number",
+                    "display-name-fa": "Part Cataloguer: ثبت در IFS و درج شماره‌ی قطعه",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Review",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                },
+                {
+                  "key": "InventoryControl",
+                  "values": {
+                    "responsibility-key": "InventoryControl",
+                    "display-name": "Inventory control team review (Planning Method ≠ A)",
+                    "display-name-fa": "بررسی تیم کنترل موجودی (Planning Method ≠ A)",
+                    "kind": "AssignmentPool",
+                    "required-module": "PartCatalogue",
+                    "required-action": "Review",
+                    "scope-type": "None",
+                    "selection-strategy": "Queue"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-section",
+              "list": "part-catalogue-section",
+              "recordType": "part-catalogue.section",
+              "owner": "platform",
+              "addMissing": [
+                "code"
+              ],
+              "rows": [
+                {
+                  "key": "HSE",
+                  "values": {
+                    "code": "HSE",
+                    "name-fa": "ایمنی، بهداشت و محیط زیست",
+                    "sort-order": 10,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "SERVICES",
+                  "values": {
+                    "code": "SERVICES",
+                    "name-fa": "خدمات",
+                    "sort-order": 20,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "IT",
+                  "values": {
+                    "code": "IT",
+                    "name-fa": "فناوری اطلاعات",
+                    "sort-order": 30,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "SECURITY",
+                  "values": {
+                    "code": "SECURITY",
+                    "name-fa": "حراست",
+                    "sort-order": 40,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "PUBLIC-RELATION",
+                  "values": {
+                    "code": "PUBLIC RELATION",
+                    "name-fa": "روابط عمومی",
+                    "sort-order": 50,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "FINANCIAL",
+                  "values": {
+                    "code": "FINANCIAL",
+                    "name-fa": "مالی",
+                    "sort-order": 60,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "ENGINEERING",
+                  "values": {
+                    "code": "ENGINEERING",
+                    "name-fa": "مهندسی",
+                    "sort-order": 70,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "ASSET-INTEGRITY",
+                  "values": {
+                    "code": "ASSET INTEGRITY",
+                    "name-fa": "یکپارچگی دارایی",
+                    "sort-order": 80,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "NEW-PE-PLANT",
+                  "values": {
+                    "code": "NEW PE PLANT",
+                    "name-fa": "واحد جدید PE",
+                    "sort-order": 90,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "OUTBOUND-WAREHOUSE",
+                  "values": {
+                    "code": "OUTBOUND WAREHOUSE",
+                    "name-fa": "انبار خروجی",
+                    "sort-order": 100,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "C2-CRACKER",
+                  "values": {
+                    "code": "C2 CRACKER",
+                    "name-fa": "کراکر C2",
+                    "sort-order": 110,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "LDPE",
+                  "values": {
+                    "code": "LDPE",
+                    "name-fa": "LDPE",
+                    "sort-order": 120,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "MDPE-HDPE",
+                  "values": {
+                    "code": "MDPE/HDPE",
+                    "name-fa": "MDPE/HDPE",
+                    "sort-order": 130,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "OFFSITE",
+                  "values": {
+                    "code": "OFFSITE",
+                    "name-fa": "آفسایت",
+                    "sort-order": 140,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "BAGGING",
+                  "values": {
+                    "code": "BAGGING",
+                    "name-fa": "بسته‌بندی (Bagging)",
+                    "sort-order": 150,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "ADMIN",
+                  "values": {
+                    "code": "ADMIN",
+                    "name-fa": "اداری",
+                    "sort-order": 160,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "PROCESS",
+                  "values": {
+                    "code": "PROCESS",
+                    "name-fa": "فرآیند",
+                    "sort-order": 170,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "CENTRAL-WORKSHOP",
+                  "values": {
+                    "code": "CENTRAL WORKSHOP",
+                    "name-fa": "کارگاه مرکزی",
+                    "sort-order": 180,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "CENTRAL-LABORATORY",
+                  "values": {
+                    "code": "CENTRAL LABORATORY",
+                    "name-fa": "آزمایشگاه مرکزی",
+                    "sort-order": 190,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "LD-PE-LABORATORY",
+                  "values": {
+                    "code": "LD-PE LABORATORY",
+                    "name-fa": "آزمایشگاه LD-PE",
+                    "sort-order": 200,
+                    "requires-spare-parts-review": true,
+                    "routing-needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "RESTAURANT",
+                  "values": {
+                    "code": "RESTAURANT",
+                    "name-fa": "رستوران",
+                    "sort-order": 210,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "GENERAL",
+                  "values": {
+                    "code": "GENERAL",
+                    "name-fa": "عمومی",
+                    "sort-order": 220,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "SUPPORT-SERVICES",
+                  "values": {
+                    "code": "SUPPORT SERVICES",
+                    "name-fa": "خدمات پشتیبانی",
+                    "sort-order": 230,
+                    "requires-spare-parts-review": false,
+                    "routing-needs-confirmation": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-section-group",
+              "list": "part-catalogue-section-group",
+              "recordType": "part-catalogue.section-group",
+              "owner": "platform",
+              "onlyEmpty": true,
+              "addMissing": [
+                "section",
+                "commodity-group"
+              ],
+              "rows": [
+                {
+                  "key": "HSE-10850",
+                  "values": {
+                    "section": "key:HSE",
+                    "commodity-group": "key:10850",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "HSE-10870",
+                  "values": {
+                    "section": "key:HSE",
+                    "commodity-group": "key:10870",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "HSE-10880",
+                  "values": {
+                    "section": "key:HSE",
+                    "commodity-group": "key:10880",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "HSE-10890",
+                  "values": {
+                    "section": "key:HSE",
+                    "commodity-group": "key:10890",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "C2-CRACKER-10400",
+                  "values": {
+                    "section": "key:C2 CRACKER",
+                    "commodity-group": "key:10400",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "LDPE-10300",
+                  "values": {
+                    "section": "key:LDPE",
+                    "commodity-group": "key:10300",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "CENTRAL-WORKSHOP-10560",
+                  "values": {
+                    "section": "key:CENTRAL WORKSHOP",
+                    "commodity-group": "key:10560",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "CENTRAL-LABORATORY-10701",
+                  "values": {
+                    "section": "key:CENTRAL LABORATORY",
+                    "commodity-group": "key:10701",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "LD-PE-LABORATORY-10702",
+                  "values": {
+                    "section": "key:LD-PE LABORATORY",
+                    "commodity-group": "key:10702",
+                    "needs-confirmation": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-step",
+              "list": "part-catalogue-step",
+              "recordType": "part-catalogue.step",
+              "owner": "platform",
+              "addMissing": [
+                "step-key"
+              ],
+              "rows": [
+                {
+                  "key": "DirectManager",
+                  "values": {
+                    "step-key": "DirectManager",
+                    "step-order": 10,
+                    "name-en": "Direct manager approval",
+                    "name-fa": "تأیید مدیر مستقیم",
+                    "kind": "Approval",
+                    "approver-source": "DirectManager",
+                    "condition-key": "Always",
+                    "needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "SuperiorManager",
+                  "values": {
+                    "step-key": "SuperiorManager",
+                    "step-order": 20,
+                    "name-en": "Superior manager approval",
+                    "name-fa": "تأیید مدیر مافوق",
+                    "kind": "Approval",
+                    "approver-source": "SuperiorManager",
+                    "condition-key": "Always",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "MaintenanceSupervisor",
+                  "values": {
+                    "step-key": "MaintenanceSupervisor",
+                    "step-order": 30,
+                    "name-en": "Maintenance supervisor review (Critical/Capital)",
+                    "name-fa": "بررسی سرپرست تعمیرات (Critical/Capital)",
+                    "kind": "Review",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "CriticalOrCapital",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "SparePartsSpecialist",
+                  "values": {
+                    "step-key": "SparePartsSpecialist",
+                    "step-order": 40,
+                    "name-en": "Spare parts specialist review",
+                    "name-fa": "بررسی کارشناس قطعات",
+                    "kind": "Review",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "SectionNeedsSpareReview",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "SourcingUnit",
+                  "values": {
+                    "step-key": "SourcingUnit",
+                    "step-order": 50,
+                    "name-en": "Sourcing unit approval (new manufacturer)",
+                    "name-fa": "تأیید واحد سورسینگ (Manufacturer جدید)",
+                    "kind": "Approval",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "NewManufacturer",
+                    "needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "CommodityGroupReview",
+                  "values": {
+                    "step-key": "CommodityGroupReview",
+                    "step-order": 60,
+                    "name-en": "Product category (commodity group) review",
+                    "name-fa": "بررسی گروه دسته‌بندی محصول",
+                    "kind": "Review",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "Always",
+                    "needs-confirmation": false
+                  }
+                },
+                {
+                  "key": "PartCataloguer",
+                  "values": {
+                    "step-key": "PartCataloguer",
+                    "step-order": 70,
+                    "name-en": "Part cataloguer: IFS registration and part number",
+                    "name-fa": "Part Cataloguer: ثبت در IFS و درج شماره‌ی قطعه",
+                    "kind": "Registration",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "Always",
+                    "needs-confirmation": true
+                  }
+                },
+                {
+                  "key": "InventoryControl",
+                  "values": {
+                    "step-key": "InventoryControl",
+                    "step-order": 80,
+                    "name-en": "Inventory control team review (Planning Method ≠ A)",
+                    "name-fa": "بررسی تیم کنترل موجودی (Planning Method ≠ A)",
+                    "kind": "Review",
+                    "approver-source": "AssignedPool",
+                    "condition-key": "PlanningMethodNotA",
+                    "needs-confirmation": false
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-stock-grade",
+              "list": "part-catalogue-stock-grade",
+              "recordType": "part-catalogue.stock-grade",
+              "owner": "platform",
+              "addMissing": [
+                "grade"
+              ],
+              "rows": [
+                {
+                  "key": "1",
+                  "values": {
+                    "grade": 1,
+                    "description": "Consumable Parts / To be replaced once it is disassembled at every maintenance work",
+                    "description-fa": "اقلام مصرفی"
+                  }
+                },
+                {
+                  "key": "2",
+                  "values": {
+                    "grade": 2,
+                    "description": "Regular stock for periodical turnaround / To be replaced if any abnormality is identified (e.g. damaged, out of tolerance)",
+                    "description-fa": "اقلامی که نیاز به تعویض یا احتمال خراب شدن دارند"
+                  }
+                },
+                {
+                  "key": "3",
+                  "values": {
+                    "grade": 3,
+                    "description": "Insurance stock for long term safe operation / Possible to be deteriorated or damaged in long term operation",
+                    "description-fa": "اقلام سرمایه‌ای (ذخیره‌ی بیمه‌ای)"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "part-catalogue-technical-class",
+              "list": "part-catalogue-technical-class",
+              "recordType": "part-catalogue.technical-class",
+              "owner": "platform",
+              "onlyEmpty": true,
+              "file": {
+                "name": "part-catalogue.technical-class.xlsx",
+                "columns": [
+                  "code",
+                  "description",
+                  "long-description"
+                ]
+              },
+              "addMissing": [
+                "code"
+              ]
+            },
+            {
+              "key": "part-catalogue-type-designation",
+              "list": "part-catalogue-type-designation",
+              "recordType": "part-catalogue.type-designation",
+              "owner": "platform",
+              "addMissing": [
+                "code"
+              ],
+              "rows": [
+                {
+                  "key": "Capital-Part",
+                  "values": {
+                    "code": "Capital Part",
+                    "is-critical": false,
+                    "is-capital": true,
+                    "sort-order": 1
+                  }
+                },
+                {
+                  "key": "Critical-Part",
+                  "values": {
+                    "code": "Critical Part",
+                    "is-critical": true,
+                    "is-capital": false,
+                    "sort-order": 2
+                  }
+                },
+                {
+                  "key": "Reverse-Engineering-Part",
+                  "values": {
+                    "code": "Reverse Engineering Part",
+                    "is-critical": false,
+                    "is-capital": false,
+                    "sort-order": 3
+                  }
+                },
+                {
+                  "key": "Locally-Purchased-Part",
+                  "values": {
+                    "code": "Locally Purchased Part",
+                    "is-critical": false,
+                    "is-capital": false,
+                    "sort-order": 4
+                  }
+                },
+                {
+                  "key": "Surplus-Material",
+                  "values": {
+                    "code": "Surplus Material",
+                    "is-critical": false,
+                    "is-capital": false,
+                    "sort-order": 5
+                  }
+                },
+                {
+                  "key": "CAP-CR",
+                  "values": {
+                    "code": "CAP-CR",
+                    "is-critical": true,
+                    "is-capital": true,
+                    "sort-order": 6
+                  }
+                },
+                {
+                  "key": "CAP-CR-RE",
+                  "values": {
+                    "code": "CAP-CR-RE",
+                    "is-critical": true,
+                    "is-capital": true,
+                    "sort-order": 7
+                  }
+                },
+                {
+                  "key": "CAP-CR-LOCAL",
+                  "values": {
+                    "code": "CAP-CR-LOCAL",
+                    "is-critical": true,
+                    "is-capital": true,
+                    "sort-order": 8
+                  }
+                },
+                {
+                  "key": "CAP-CR-RE-LOCAL",
+                  "values": {
+                    "code": "CAP-CR-RE-LOCAL",
+                    "is-critical": true,
+                    "is-capital": true,
+                    "sort-order": 9
+                  }
+                },
+                {
+                  "key": "CR-RE",
+                  "values": {
+                    "code": "CR-RE",
+                    "is-critical": true,
+                    "is-capital": false,
+                    "sort-order": 10
+                  }
+                },
+                {
+                  "key": "CR-LOCAL",
+                  "values": {
+                    "code": "CR-LOCAL",
+                    "is-critical": true,
+                    "is-capital": false,
+                    "sort-order": 11
+                  }
+                },
+                {
+                  "key": "CR-RE-LOCAL",
+                  "values": {
+                    "code": "CR-RE-LOCAL",
+                    "is-critical": true,
+                    "is-capital": false,
+                    "sort-order": 12
+                  }
+                },
+                {
+                  "key": "RE-LOCAL",
+                  "values": {
+                    "code": "RE-LOCAL",
+                    "is-critical": false,
+                    "is-capital": false,
+                    "sort-order": 13
+                  }
+                }
+              ]
+            }
+          ]
         }
       }
     }

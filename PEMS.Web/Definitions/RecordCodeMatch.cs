@@ -89,10 +89,10 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
 {
     public string Key => "record-code-match";
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "probes", "mode", "min", "max", "ignore", "anyOf", "except", "holder", "sources" };
-    private static readonly HashSet<string> SourceProperties = new(StringComparer.Ordinal)
-        { "name", "recordType", "where", "allRows", "except", "code", "codes", "compare", "texts", "lookups", "holder", "columns", "order", "descending" };
-    private static readonly HashSet<string> Reserved = new(StringComparer.Ordinal) { "source", "id", "code", "matchedOn", "match", "holder" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-code-match");
+    private static readonly CatalogInputs SourceProperties = CatalogInputs.Of("source:record-code-match.source");
+    private static readonly CatalogInputs HolderProperties = CatalogInputs.Of("source:record-code-match.holder");
+    private static readonly string[] Reserved = [ "source", "id", "code", "matchedOn", "match", "holder" ];
 
     private static bool IsParameter(JsonNode? node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
     private static bool IsType(JsonNode? node) => EntityJson.Str(node) is { } key && (RecordSql.TypeKey.IsMatch(key) || RecordSql.IsModelKey(key, out _, out _));
@@ -125,7 +125,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters["except"] is { } except && !IsParameter(except)) Wrong("/except", "except names the request parameter that carries the id of a row to leave out.");
         if (parameters["holder"] is { } holderNode)
         {
-            if (holderNode is not JsonObject holder || holder.Any(h => h.Key is not ("text" or "id" or "recordType" or "field")) || (holder["text"] is null && holder["id"] is null)
+            if (holderNode is not JsonObject holder || holder.Any(h => !HolderProperties.Contains(h.Key)) || (holder["text"] is null && holder["id"] is null)
                 || (holder["text"] is { } text && !IsParameter(text)) || (holder["id"] is { } id && !IsParameter(id))
                 || (holder["id"] is not null) != (holder["recordType"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
                 || (holder["recordType"] is { } holderType && !IsType(holderType)) || (holder["field"] is { } holderField && !RecordSql.IsName(EntityJson.Str(holderField))))

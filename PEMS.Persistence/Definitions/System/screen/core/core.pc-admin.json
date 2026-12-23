@@ -130,33 +130,118 @@
                 }
               },
               {
-                "id": "counts",
-                "component": "data-grid",
+                "id": "count-technical-class",
+                "component": "kpi-tile",
                 "settings": {
-                  "pageSize": 15,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
+                  "compact": true
                 },
                 "inputs": {
-                  "id": "counts",
-                  "url": "/d/pc-admin-counts",
-                  "idField": "key",
-                  "columns": [
-                    {
-                      "key": "key",
-                      "header": {
-                        "en": "Reference",
-                        "fa": "مرجع"
-                      },
-                      "width": 260
-                    },
-                    {
-                      "key": "count",
-                      "width": 100,
-                      "type": "number"
+                  "label": {
+                    "en": "Technical classes",
+                    "fa": "کلاس‌های فنی"
+                  },
+                  "icon": "bi-collection"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/pc-admin-count-technical-class",
+                    "first": true,
+                    "map": {
+                      "value": "count"
                     }
-                  ]
+                  }
+                }
+              },
+              {
+                "id": "count-commodity-group",
+                "component": "kpi-tile",
+                "settings": {
+                  "compact": true
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Commodity groups",
+                    "fa": "گروه‌های کالا"
+                  },
+                  "icon": "bi-collection"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/pc-admin-count-commodity-group",
+                    "first": true,
+                    "map": {
+                      "value": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "count-product-family",
+                "component": "kpi-tile",
+                "settings": {
+                  "compact": true
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Product families",
+                    "fa": "خانواده‌های محصول"
+                  },
+                  "icon": "bi-collection"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/pc-admin-count-product-family",
+                    "first": true,
+                    "map": {
+                      "value": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "count-manufacturer",
+                "component": "kpi-tile",
+                "settings": {
+                  "compact": true
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Manufacturers",
+                    "fa": "سازندگان"
+                  },
+                  "icon": "bi-collection"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/pc-admin-count-manufacturer",
+                    "first": true,
+                    "map": {
+                      "value": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "count-supplier",
+                "component": "kpi-tile",
+                "settings": {
+                  "compact": true
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Suppliers",
+                    "fa": "تأمین‌کنندگان"
+                  },
+                  "icon": "bi-collection"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/pc-admin-count-supplier",
+                    "first": true,
+                    "map": {
+                      "value": "count"
+                    }
+                  }
                 }
               },
               {
@@ -1094,7 +1179,7 @@
                 "inputs": {
                   "id": "stages",
                   "url": "/d/pc-admin-stages",
-                  "idField": "name",
+                  "idField": "slug",
                   "columns": [
                     {
                       "key": "order",
@@ -1102,7 +1187,7 @@
                       "type": "number"
                     },
                     {
-                      "key": "name",
+                      "key": "title",
                       "header": {
                         "en": "Stage",
                         "fa": "مرحله"
@@ -1118,7 +1203,7 @@
                       "width": 180
                     },
                     {
-                      "key": "entryCondition",
+                      "key": "condition",
                       "header": {
                         "en": "Entry condition",
                         "fa": "شرط ورود"
@@ -1812,16 +1897,38 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Approvers",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
+            "recordType": "part-catalogue.approver",
+            "fields": [
+              "step-key",
+              {
+                "name": "employee",
+                "hidden": true
+              },
+              "id"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "step-key",
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "assignmentId": "id",
+              "stepKey": "step-key",
+              "employee": "employeeName"
             }
-          }
+          },
+          "permission": "PartCatalogue.Admin"
         }
       },
       "pc-admin-commodity-responsibles": {
@@ -1836,40 +1943,186 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "CommodityResponsibles",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
+            "recordType": "part-catalogue.commodity-responsible",
+            "fields": [
+              "responsibility-key",
+              {
+                "name": "commodity-group",
+                "hidden": true
+              },
+              {
+                "name": "position",
+                "hidden": true
+              },
+              {
+                "name": "employee",
+                "hidden": true
+              },
+              "priority",
+              "is-active",
+              "id"
+            ],
+            "sort": [
+              "responsibility-key",
+              "commodity-group"
+            ],
+            "lookups": [
+              {
+                "name": "group",
+                "field": "commodity-group",
+                "label": "{description}-{code}"
+              },
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "positionText",
+                "recordType": "part-catalogue.position",
+                "parent": "position-no",
+                "on": "position",
+                "measure": "list",
+                "text": "{title}[ ({team.Name})]"
+              }
+            ],
+            "as": {
+              "responsibilityKey": "responsibility-key",
+              "position": "positionText",
+              "employee": "employeeName",
+              "isActive": "is-active"
             }
-          }
+          },
+          "permission": "PartCatalogue.Admin"
         }
       },
-      "pc-admin-counts": {
+      "pc-admin-count-commodity-group": {
         "version": 1,
         "title": {
-          "en": "Part Catalogue admin: Counts",
-          "fa": "مدیریت کاتالوگ قطعه: Counts"
+          "en": "Commodity groups",
+          "fa": "گروه‌های کالا"
         },
         "description": {
-          "en": "Part Catalogue admin: Counts",
-          "fa": "مدیریت کاتالوگ قطعه: Counts"
+          "en": "The number of rows of the reference list",
+          "fa": "تعداد ردیف‌های فهرست مرجع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Counts",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
-            }
-          }
+            "recordType": "part-catalogue.commodity-group",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-count-manufacturer": {
+        "version": 1,
+        "title": {
+          "en": "Manufacturers",
+          "fa": "سازندگان"
+        },
+        "description": {
+          "en": "The number of rows of the reference list",
+          "fa": "تعداد ردیف‌های فهرست مرجع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "part-catalogue.manufacturer",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-count-product-family": {
+        "version": 1,
+        "title": {
+          "en": "Product families",
+          "fa": "خانواده‌های محصول"
+        },
+        "description": {
+          "en": "The number of rows of the reference list",
+          "fa": "تعداد ردیف‌های فهرست مرجع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "part-catalogue.product-family",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-count-supplier": {
+        "version": 1,
+        "title": {
+          "en": "Suppliers",
+          "fa": "تأمین‌کنندگان"
+        },
+        "description": {
+          "en": "The number of rows of the reference list",
+          "fa": "تعداد ردیف‌های فهرست مرجع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "part-catalogue.supplier",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-count-technical-class": {
+        "version": 1,
+        "title": {
+          "en": "Technical classes",
+          "fa": "کلاس‌های فنی"
+        },
+        "description": {
+          "en": "The number of rows of the reference list",
+          "fa": "تعداد ردیف‌های فهرست مرجع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "part-catalogue.technical-class",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
         }
       },
       "pc-admin-findings": {
@@ -1884,16 +2137,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Findings",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
-            }
-          }
+          "provider": "actor-findings",
+          "permission": "PartCatalogue.Admin"
         }
       },
       "pc-admin-group2-maps": {
@@ -1908,34 +2153,99 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PartCatalogueCommodityGroupChild",
+            "recordType": "part-catalogue.group-child",
             "fields": [
-              "ParentGroupId",
-              "ChildGroupId",
-              "NeedsConfirmation",
-              "CommodityGroupChildId"
+              {
+                "name": "parent-group",
+                "hidden": true
+              },
+              {
+                "name": "child-group",
+                "hidden": true
+              },
+              "needs-confirmation",
+              "id"
             ],
             "sort": [
-              "CommodityGroupChildId"
+              "id"
             ],
             "lookups": [
               {
                 "name": "parent",
-                "entity": "PartCatalogueCommodityGroup",
-                "foreignKey": "ParentGroupId",
-                "label": "{Description}-{Code}"
+                "field": "parent-group",
+                "label": "{description}-{code}"
               },
               {
                 "name": "child",
-                "entity": "PartCatalogueCommodityGroup",
-                "foreignKey": "ChildGroupId",
-                "label": "{Description}-{Code}"
+                "field": "child-group",
+                "label": "{description}-{code}"
               }
-            ]
+            ],
+            "as": {
+              "commodityGroupChildId": "id",
+              "needsConfirmation": "needs-confirmation"
+            }
           },
           "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-responsibilities": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Responsibilities",
+          "fa": "مدیریت کاتالوگ قطعه: مسئولیت‌ها"
+        },
+        "description": {
+          "en": "The responsibilities that own the approval steps, with their positions",
+          "fa": "مسئولیت‌هایی که مالک گام‌های تأییدند، با سمت‌هایشان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PartCatalogue.Admin",
+          "parameters": {
+            "recordType": "part-catalogue.responsibility",
+            "fields": [
+              "id",
+              "responsibility-key",
+              "display-name",
+              "kind",
+              "required-action",
+              "role-name",
+              "scope-type",
+              "scope-value",
+              "manager-level",
+              "selection-strategy",
+              "is-active"
+            ],
+            "sort": [
+              "responsibility-key"
+            ],
+            "counts": [
+              {
+                "name": "positions",
+                "recordType": "part-catalogue.responsibility-position",
+                "parent": "responsibility",
+                "measure": "list",
+                "text": "{position.Title}[ ({position.TeamId.Name})] ({priority})",
+                "order": "priority",
+                "separator": ", "
+              }
+            ],
+            "as": {
+              "key": "responsibility-key",
+              "name": "display-name",
+              "requiredAction": "required-action",
+              "role": "role-name",
+              "scopeType": "scope-type",
+              "scopeValue": "scope-value",
+              "managerLevel": "manager-level",
+              "strategy": "selection-strategy",
+              "isActive": "is-active"
+            }
+          }
         }
       },
       "pc-admin-section-groups": {
@@ -1950,16 +2260,44 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "SectionGroups",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
+            "recordType": "part-catalogue.section-group",
+            "fields": [
+              {
+                "name": "section",
+                "hidden": true
+              },
+              {
+                "name": "commodity-group",
+                "hidden": true
+              },
+              "needs-confirmation",
+              "id"
+            ],
+            "sort": [
+              "section",
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "sectionCode",
+                "field": "section",
+                "label": "code"
+              },
+              {
+                "name": "group",
+                "field": "commodity-group",
+                "label": "{description}-{code}"
+              }
+            ],
+            "as": {
+              "mapId": "id",
+              "section": "sectionCode",
+              "needsConfirmation": "needs-confirmation"
             }
-          }
+          },
+          "permission": "PartCatalogue.Admin"
         }
       },
       "pc-admin-sections": {
@@ -1974,20 +2312,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PartCatalogueSection",
+            "recordType": "part-catalogue.section",
             "fields": [
-              "Code",
-              "NameFa",
-              "RequiresSparePartsReview",
-              "RoutingNeedsConfirmation",
-              "IsActive",
-              "SortOrder"
+              "code",
+              "name-fa",
+              "requires-spare-parts-review",
+              "routing-needs-confirmation",
+              "is-active",
+              "sort-order"
             ],
             "sort": [
-              "SortOrder"
-            ]
+              "sort-order"
+            ],
+            "as": {
+              "sectionId": "id",
+              "nameFa": "name-fa",
+              "requiresSparePartsReview": "requires-spare-parts-review",
+              "routingNeedsConfirmation": "routing-needs-confirmation",
+              "isActive": "is-active"
+            }
           },
           "permission": "PartCatalogue.Admin"
         }
@@ -2004,16 +2349,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "flow-statuses",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "WorkflowStages",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
-            }
-          }
+            "recordType": "part-catalogue.request",
+            "responsible": true
+          },
+          "permission": "PartCatalogue.Admin"
         }
       },
       "pc-admin-steps": {
@@ -2028,23 +2369,34 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PartCatalogueWorkflowStep",
+            "recordType": "part-catalogue.step",
             "fields": [
-              "StepOrder",
-              "StepKey",
-              "NameEn",
-              "NameFa",
-              "Kind",
-              "ApproverSource",
-              "ConditionKey",
-              "IsActive",
-              "NeedsConfirmation"
+              "step-order",
+              "step-key",
+              "name-en",
+              "name-fa",
+              "kind",
+              "approver-source",
+              "condition-key",
+              "is-active",
+              "needs-confirmation"
             ],
             "sort": [
-              "StepOrder"
-            ]
+              "step-order"
+            ],
+            "as": {
+              "workflowStepId": "id",
+              "stepOrder": "step-order",
+              "stepKey": "step-key",
+              "nameEn": "name-en",
+              "nameFa": "name-fa",
+              "approverSource": "approver-source",
+              "conditionKey": "condition-key",
+              "isActive": "is-active",
+              "needsConfirmation": "needs-confirmation"
+            }
           },
           "permission": "PartCatalogue.Admin"
         }
@@ -2063,17 +2415,42 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "AddApprover",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "stepKey": "field:stepKey",
-              "approverEmployeeId": "field:approverEmployeeId"
-            }
+            "steps": [
+              {
+                "as": "approver",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "part-catalogue.approver",
+                  "key": [
+                    "step-key",
+                    "employee"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "stepKey": "step-key",
+                    "employeeId": "employee",
+                    "isActive": "is-active"
+                  },
+                  "deny": [
+                    {
+                      "when": "row['is-active'] == true",
+                      "message": {
+                        "en": "Already exists.",
+                        "fa": "قبلاً ثبت شده است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "stepKey": "field:stepKey",
+                  "employeeId": "field:approverEmployeeId",
+                  "isActive": "literal:true"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Saved.",
@@ -2094,20 +2471,41 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "AddCommodityResponsible",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "responsibilityKey": "field:responsibilityKey",
-              "commodityGroupId": "field:commodityGroupId",
-              "positionId": "field:positionId",
-              "responsibleEmployeeId": "field:responsibleEmployeeId",
-              "priority": "field:priority"
-            }
+            "steps": [
+              {
+                "as": "responsible",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "part-catalogue.commodity-responsible",
+                  "key": [
+                    "responsibility-key",
+                    "commodity-group",
+                    "position",
+                    "employee"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "responsibilityKey": "responsibility-key",
+                    "commodityGroupId": "commodity-group",
+                    "positionId": "position",
+                    "employeeId": "employee",
+                    "priority": "priority",
+                    "isActive": "is-active"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "responsibilityKey": "field:responsibilityKey",
+                  "commodityGroupId": "field:commodityGroupId",
+                  "positionId": "field:positionId",
+                  "employeeId": "field:responsibleEmployeeId",
+                  "priority": "field:priority",
+                  "isActive": "literal:true"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Saved.",
@@ -2128,40 +2526,18 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "PartCatalogueCommodityGroupChild",
+            "recordType": "part-catalogue.group-child",
             "map": {
-              "parentGroupId": "ParentGroupId",
-              "childGroupId": "ChildGroupId"
-            },
-            "required": [
-              "ParentGroupId",
-              "ChildGroupId"
-            ],
-            "transform": {
-              "ParentGroupId": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "PartCatalogueCommodityGroup",
-                  "key": "parentGroupId",
-                  "property": "CommodityGroupId"
-                }
-              ],
-              "ChildGroupId": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "PartCatalogueCommodityGroup",
-                  "key": "childGroupId",
-                  "property": "CommodityGroupId"
-                }
-              ]
+              "parentGroupId": "parent-group",
+              "childGroupId": "child-group"
             },
             "unique": [
               {
                 "fields": [
-                  "ParentGroupId",
-                  "ChildGroupId"
+                  "parent-group",
+                  "child-group"
                 ],
                 "message": {
                   "en": "Already exists.",
@@ -2189,40 +2565,18 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "PartCatalogueSectionCommodityGroup",
+            "recordType": "part-catalogue.section-group",
             "map": {
-              "sectionId": "SectionId",
-              "commodityGroupId": "CommodityGroupId"
-            },
-            "required": [
-              "SectionId",
-              "CommodityGroupId"
-            ],
-            "transform": {
-              "SectionId": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "PartCatalogueSection",
-                  "key": "sectionId",
-                  "property": "SectionId"
-                }
-              ],
-              "CommodityGroupId": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "PartCatalogueCommodityGroup",
-                  "key": "commodityGroupId",
-                  "property": "CommodityGroupId"
-                }
-              ]
+              "sectionId": "section",
+              "commodityGroupId": "commodity-group"
             },
             "unique": [
               {
                 "fields": [
-                  "SectionId",
-                  "CommodityGroupId"
+                  "section",
+                  "commodity-group"
                 ],
                 "message": {
                   "en": "Already exists.",
@@ -2250,21 +2604,144 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "Import",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "kind": "field:kind",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 15
-            }
+            "steps": [
+              {
+                "as": "technicalclass",
+                "when": "values.kind == 'TechnicalClass'",
+                "handler": "record.import",
+                "parameters": {
+                  "recordType": "part-catalogue.technical-class",
+                  "maxFileMb": 15,
+                  "maxRows": 100000,
+                  "columns": [
+                    "code",
+                    "description",
+                    "long-description"
+                  ],
+                  "required": [
+                    "code",
+                    "description"
+                  ],
+                  "key": "code",
+                  "restore": {
+                    "is-active": true
+                  }
+                },
+                "values": {}
+              },
+              {
+                "as": "commoditygroup",
+                "when": "values.kind == 'CommodityGroup'",
+                "handler": "record.import",
+                "parameters": {
+                  "recordType": "part-catalogue.commodity-group",
+                  "maxFileMb": 15,
+                  "maxRows": 100000,
+                  "settle": {
+                    "needs-confirmation": false
+                  },
+                  "columns": [
+                    "code",
+                    "description"
+                  ],
+                  "required": [
+                    "code",
+                    "description"
+                  ],
+                  "key": "code",
+                  "restore": {
+                    "is-active": true
+                  }
+                },
+                "values": {}
+              },
+              {
+                "as": "productfamily",
+                "when": "values.kind == 'ProductFamily'",
+                "handler": "record.import",
+                "parameters": {
+                  "recordType": "part-catalogue.product-family",
+                  "maxFileMb": 15,
+                  "maxRows": 100000,
+                  "columns": [
+                    "code",
+                    "description"
+                  ],
+                  "required": [
+                    "code",
+                    "description"
+                  ],
+                  "key": "code",
+                  "restore": {
+                    "is-active": true
+                  }
+                },
+                "values": {}
+              },
+              {
+                "as": "manufacturer",
+                "when": "values.kind == 'Manufacturer'",
+                "handler": "record.import",
+                "parameters": {
+                  "recordType": "part-catalogue.manufacturer",
+                  "maxFileMb": 15,
+                  "maxRows": 100000,
+                  "values": {
+                    "normalized-name": "row.name",
+                    "is-wrong": "endsWith(lower(row.name), '(wrong)')",
+                    "is-local": "upper(trim(row.name)) == 'LOCAL'"
+                  },
+                  "columns": [
+                    "name"
+                  ],
+                  "required": [
+                    "name"
+                  ],
+                  "key": "name",
+                  "skipRows": 0,
+                  "header": [
+                    "Name",
+                    "Manufacturer",
+                    "Supplier",
+                    "Supplier Name",
+                    "Manufacturer Name"
+                  ]
+                },
+                "values": {}
+              },
+              {
+                "as": "supplier",
+                "when": "values.kind == 'Supplier'",
+                "handler": "record.import",
+                "parameters": {
+                  "recordType": "part-catalogue.supplier",
+                  "maxFileMb": 15,
+                  "maxRows": 100000,
+                  "existing": "keep",
+                  "values": {
+                    "normalized-name": "row.name"
+                  },
+                  "columns": [
+                    "name"
+                  ],
+                  "required": [
+                    "name"
+                  ],
+                  "key": "name",
+                  "skipRows": 0,
+                  "header": [
+                    "Name",
+                    "Manufacturer",
+                    "Supplier",
+                    "Supplier Name",
+                    "Manufacturer Name"
+                  ]
+                },
+                "values": {}
+              }
+            ]
           },
           "success": {
             "en": "Saved.",
@@ -2285,10 +2762,10 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.delete",
+          "handler": "record.delete",
           "parameters": {
-            "entity": "PartCatalogueApproverAssignment",
-            "deactivate": "IsActive"
+            "recordType": "part-catalogue.approver",
+            "deactivate": true
           },
           "success": {
             "en": "Saved.",
@@ -2309,16 +2786,10 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.delete",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "RemoveCommodityResponsible",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "field:id"
-            }
+            "recordType": "part-catalogue.commodity-responsible",
+            "deactivate": true
           },
           "success": {
             "en": "Saved.",
@@ -2339,9 +2810,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.delete",
+          "handler": "record.delete",
           "parameters": {
-            "entity": "PartCatalogueCommodityGroupChild"
+            "recordType": "part-catalogue.group-child"
           },
           "success": {
             "en": "Saved.",
@@ -2362,9 +2833,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.delete",
+          "handler": "record.delete",
           "parameters": {
-            "entity": "PartCatalogueSectionCommodityGroup"
+            "recordType": "part-catalogue.section-group"
           },
           "success": {
             "en": "Saved.",
@@ -2385,27 +2856,96 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "SaveResponsibility",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "input": {
-                "Id": "field:id",
-                "Kind": "field:kind",
-                "RequiredAction": "field:requiredAction",
-                "RoleName": "field:roleName",
-                "ScopeType": "field:scopeType",
-                "ScopeValue": "field:scopeValue",
-                "ManagerLevel": "field:managerLevel",
-                "SelectionStrategy": "field:selectionStrategy",
-                "IsActive": "field:isActive",
-                "PositionIds": "field:positionIds"
+            "steps": [
+              {
+                "as": "responsibility",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "part-catalogue.responsibility",
+                  "map": {
+                    "kind": "kind",
+                    "requiredAction": "required-action",
+                    "roleName": "role-name",
+                    "scopeType": "scope-type",
+                    "scopeValue": "scope-value",
+                    "managerLevel": "manager-level",
+                    "selectionStrategy": "selection-strategy",
+                    "isActive": "is-active",
+                    "positionIds": "positions"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "kind": "field:kind",
+                  "requiredAction": "field:requiredAction",
+                  "roleName": "field:roleName",
+                  "scopeType": "field:scopeType",
+                  "scopeValue": "field:scopeValue",
+                  "managerLevel": "field:managerLevel",
+                  "selectionStrategy": "field:selectionStrategy",
+                  "isActive": "field:isActive",
+                  "positionIds": "field:positionIds"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "isEmpty(trim(values.requiredAction))",
+                "parameters": {
+                  "recordType": "part-catalogue.responsibility",
+                  "map": {
+                    "module": "required-module"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "module": "literal:"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "!isEmpty(trim(values.requiredAction))",
+                "parameters": {
+                  "recordType": "part-catalogue.responsibility",
+                  "map": {
+                    "module": "required-module"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "module": "literal:PartCatalogue"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "values.scopeType == 'None'",
+                "parameters": {
+                  "recordType": "part-catalogue.responsibility",
+                  "map": {
+                    "scope": "scope-value"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "scope": "literal:"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "values.kind != 'RequesterManager'",
+                "parameters": {
+                  "recordType": "part-catalogue.responsibility",
+                  "map": {
+                    "level": "manager-level"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "level": "literal:"
+                }
               }
-            }
+            ]
           },
           "success": {
             "en": "Saved.",
@@ -2426,21 +2966,27 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "PartCatalogueSection",
-            "map": {
-              "requiresSparePartsReview": "RequiresSparePartsReview",
-              "isActive": "IsActive"
-            },
-            "transform": {
-              "RoutingNeedsConfirmation": [
-                {
-                  "kind": "compute",
-                  "expression": "false"
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "part-catalogue.section",
+                  "map": {
+                    "requiresSparePartsReview": "requires-spare-parts-review",
+                    "isActive": "is-active",
+                    "confirm": "routing-needs-confirmation"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "requiresSparePartsReview": "field:requiresSparePartsReview",
+                  "isActive": "field:isActive",
+                  "confirm": "literal:false"
                 }
-              ]
-            }
+              }
+            ]
           },
           "success": {
             "en": "Saved.",
@@ -2461,35 +3007,42 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "PartCatalogueWorkflowStep",
-            "map": {
-              "order": "StepOrder",
-              "isActive": "IsActive",
-              "conditionKey": "ConditionKey"
-            },
-            "transform": {
-              "NeedsConfirmation": [
-                {
-                  "kind": "compute",
-                  "expression": "false"
-                }
-              ]
-            },
-            "deny": [
+            "steps": [
               {
-                "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
-                "message": {
-                  "en": "Invalid selection.",
-                  "fa": "انتخاب نامعتبر است."
-                }
-              },
-              {
-                "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
-                "message": {
-                  "en": "The order is a whole number from 1 to 1000.",
-                  "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است."
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "part-catalogue.step",
+                  "map": {
+                    "order": "step-order",
+                    "isActive": "is-active",
+                    "conditionKey": "condition-key",
+                    "confirm": "needs-confirmation"
+                  },
+                  "deny": [
+                    {
+                      "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
+                      "message": {
+                        "en": "Invalid selection.",
+                        "fa": "انتخاب نامعتبر است."
+                      }
+                    },
+                    {
+                      "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
+                      "message": {
+                        "en": "The order is a whole number from 1 to 1000.",
+                        "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "order": "field:order",
+                  "isActive": "field:isActive",
+                  "conditionKey": "field:conditionKey",
+                  "confirm": "literal:false"
                 }
               }
             ]
