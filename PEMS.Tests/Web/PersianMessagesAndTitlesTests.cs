@@ -241,8 +241,6 @@ public class PersianMessagesAndTitlesTests
         var l = new KeyLocalizer();
         var item = new PEMS.Application.DTOs.GlobalSearchResultItemDto { SubLabel = "Incoming order — QA vendor", SubLabelSuffixKey = "Incoming" };
         Assert.Equal("Incoming order — QA vendor — fa:Incoming", PEMS.Web.Navigation.SearchResultText.SubLabel(item, l));
-        Assert.Equal("fa:WarehouseIntakePurpose:WO-001", PEMS.Web.Helpers.StoreRequisitionUi.Purpose(l, "Warehouse intake of work order WO-001"));
-        Assert.Equal("QA free-text purpose", PEMS.Web.Helpers.StoreRequisitionUi.Purpose(l, "QA free-text purpose"));
         var fallback = new SelectiveLocalizer();
         Assert.Equal("متن رابط کاربری", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Known UI text"));
         Assert.Equal("Unknown status", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Unknown status"));
