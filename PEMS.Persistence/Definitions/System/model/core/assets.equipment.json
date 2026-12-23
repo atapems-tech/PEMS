@@ -929,8 +929,7 @@
                   ],
                   "measures": {
                     "count": {
-                      "fn": "count",
-                      "when": "true"
+                      "calc": "count"
                     }
                   }
                 }

@@ -761,7 +761,7 @@
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
     "pipeline.compute": { "type": "object", "description": { "en": "The inputs of pipeline.compute.", "fa": "ورودی‌های pipeline.compute." }, "properties": {
-      "fn": { "description": { "en": "The function: days, hours, ln, exp or pow.", "fa": "تابع: days، hours، ln، exp یا pow." } },
+      "calc": { "description": { "en": "The function: days, hours, ln, exp or pow.", "fa": "تابع: days، hours، ln، exp یا pow." } },
       "from": { "description": { "en": "The column with the start date and time.", "fa": "ستونی که تاریخ و ساعت آغاز را دارد." } },
       "to": { "description": { "en": "The column with the end date and time.", "fa": "ستونی که تاریخ و ساعت پایان را دارد." } },
       "of": { "description": { "en": "The column the function reads.", "fa": "ستونی که تابع می‌خواند." } },
@@ -774,12 +774,12 @@
     "pipeline.join": { "type": "object", "description": { "en": "The inputs of pipeline.join.", "fa": "ورودی‌های pipeline.join." }, "properties": {
       "source": { "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود." } },
       "args": { "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
-      "on": { "description": { "en": "Which rows belong together: own column to the column of the other source.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: ستون خودی به ستون منبع دیگر." } },
+      "match": { "description": { "en": "Which rows belong together: own column to the column of the other source.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: ستون خودی به ستون منبع دیگر." } },
       "columns": { "description": { "en": "The columns added: new name to the column of the other source.", "fa": "ستون‌های افزوده: نام تازه به ستون منبع دیگر." } },
       "default": { "description": { "en": "The value of a row without a match.", "fa": "مقدار ردیفی که جفتی ندارد." } }
     } },
     "pipeline.measure": { "type": "object", "description": { "en": "The inputs of pipeline.measure.", "fa": "ورودی‌های pipeline.measure." }, "properties": {
-      "fn": { "description": { "en": "The function: count, countDistinct, sum, avg, min, max, first, last, slope, intercept; in a window rank, previous, next, runningSum, sum, count.", "fa": "تابع: count، countDistinct، sum، avg، min، max، first، last، slope، intercept؛ در پنجره rank، previous، next، runningSum، sum، count." } },
+      "calc": { "description": { "en": "The function: count, countDistinct, sum, avg, min, max, first, last, slope, intercept; in a window rank, previous, next, runningSum, sum, count.", "fa": "تابع: count، countDistinct، sum، avg، min، max، first، last، slope، intercept؛ در پنجره rank، previous، next، runningSum، sum، count." } },
       "of": { "description": { "en": "The column the function reads.", "fa": "ستونی که تابع می‌خواند." } },
       "over": { "description": { "en": "The column the regression runs over (slope, intercept).", "fa": "ستونی که رگرسیون روی آن است (slope، intercept)." } },
       "when": { "description": { "en": "A condition on the rows that count, over row and param.", "fa": "شرط ردیف‌هایی که شمرده می‌شوند، روی row و param." } }

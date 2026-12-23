@@ -895,4 +895,4 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **`via` on a lookup of a record source** (`RecordLookupVia.cs`): `{ "name": "branchName", "via": "unit", "field": "branch", "label": "Name" }` labels a row two steps away.
 - **Where part `endless`** (`RecordEndlessWhere.cs`): `"parent-item": { "endless": true }` finds the rows whose chain of parents never ends. Not inside `$or`.
 - **Three-part placeholders in a list text** (`RecordListTexts.cs`): `{buyer.Department.Name}`.
-- Watch out: an object whose keys are all two letters with text values (`{ "fn": "count" }`, `{ "id": "id" }`) is read as a translated text by the definition store and refused. Add a longer key (`"when": "true"`) or write the value another way.
+- Watch out: an object whose keys are all two letters with text values (`{ "of": "x" }`, `{ "id": "id" }`) is read as a translated text by the definition store and refused, except under `match`, `map`, `values`, `where` and the other names of `NotText`. Name an engine input with more than two letters.

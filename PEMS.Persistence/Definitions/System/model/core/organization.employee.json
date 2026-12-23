@@ -863,7 +863,7 @@
               {
                 "join": {
                   "source": "employee-manager-positions",
-                  "on": {
+                  "match": {
                     "parentPosition": "id"
                   },
                   "columns": {
