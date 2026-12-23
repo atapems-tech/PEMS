@@ -252,7 +252,7 @@ public static class RecordPosting
     /// undoes the transaction).
     /// </summary>
     internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, int? recordId, IReadOnlyDictionary<string, object?>? record,
-        ActionInvocation invocation, CancellationToken ct)
+        ActionInvocation invocation, CancellationToken ct, List<int>? ledgers = null)
     {
         var now = DateTime.Now;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
@@ -293,7 +293,7 @@ public static class RecordPosting
             var roots = new Dictionary<string, object?>(head, StringComparer.Ordinal);
             if (line is not null) roots["line"] = Shown(line);
             foreach (var leg in (spec["legs"] as JsonArray ?? []).OfType<JsonObject>())
-                if (await LegAsync(services, db, registry, leg, roots, invocation, now, ct) is { } refused) return refused;
+                if (await LegAsync(services, db, registry, leg, roots, invocation, now, ledgers, ct) is { } refused) return refused;
         }
         return null;
     }
@@ -307,7 +307,7 @@ public static class RecordPosting
     };
 
     private static async Task<ActionOutcome?> LegAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, JsonObject leg, Dictionary<string, object?> roots, ActionInvocation invocation,
-        DateTime now, CancellationToken ct)
+        DateTime now, List<int>? ledgers, CancellationToken ct)
     {
         var allowed = roots.Keys.ToList();
         var context = new ExpressionContext(roots, now);
@@ -391,7 +391,9 @@ public static class RecordPosting
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست."));
             entry[slug] = value;
         }
-        return await RecordWrites.CreateAsync(services, db, ledgerType, entry, invocation.UserName, invocation.Roles, null, ct);
+        if (await RecordWrites.CreateAsync(services, db, ledgerType, entry, invocation.UserName, invocation.Roles, null, ct) is { } unlogged) return unlogged;
+        if (ledgers is not null && RecordLookups.Id(entry.GetValueOrDefault("id")) is { } ledgerId) ledgers.Add(ledgerId);   // the ledger rows written, for the step's answer (record.post returns the last as "ledger")
+        return null;
     }
 }
 
@@ -440,8 +442,15 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
             if (record is null) return notFound;
             id = posted;
         }
+        // "ledger": the id of the last ledger row the posting wrote (none: no key), so a step after it can keep it on the record that was posted
+        var ledgers = new List<int>();
         return await RecordTransaction.RunAsync(db, async () =>
-            await RecordPosting.RunAsync(services, db, spec, id, record, invocation, ct)
-                ?? ActionOutcome.Done(null, null, id is { } done ? new Dictionary<string, string?> { ["id"] = done.ToString(CultureInfo.InvariantCulture) } : null), ct);
+        {
+            if (await RecordPosting.RunAsync(services, db, spec, id, record, invocation, ct, ledgers) is { } refused) return refused;
+            var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
+            if (id is { } done) returned["id"] = done.ToString(CultureInfo.InvariantCulture);
+            if (ledgers.Count > 0) returned["ledger"] = ledgers[^1].ToString(CultureInfo.InvariantCulture);
+            return ActionOutcome.Done(null, null, returned.Count > 0 ? returned : null);
+        }, ct);
     }
 }
