@@ -116,7 +116,7 @@
           "en": "Inspection test plan",
           "fa": "طرح بازرسی"
         },
-        "target": "warehouse.inspection-plan"
+        "target": "quality.itp"
       },
       {
         "slug": "inspection-released-at",

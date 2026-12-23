@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350 (ERP round 1): receiving against purchase order lines is on definitions: the read-only model warehouse.order-line (no price) with the quantities per line, the over / short / damaged
-/// report and the actions of warehouse.irn-line, the inspection release of core.po-line, and the hold task of the receipt's own actions. The quantities are held against
+/// report and the actions of warehouse.irn-line and the inspection release of core.po-line (the hold task of the receipt: IrnFlowShippedTests). The quantities are held against
 /// <see cref="PoLineSupply"/>, the one rule set they had (net demand still uses it).
 /// </summary>
 public sealed class ReceivingShippedTests
@@ -26,7 +26,6 @@ public sealed class ReceivingShippedTests
     private static readonly (string Model, string Action, string Permission)[] Actions =
     [
         ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("core.po-line", "po-release-inspection", "IRN.Approve"),
-        ("warehouse.irn", "irn-approve", "IRN.View"), ("warehouse.irn", "irn-resolve-hold", "IRN.View"),
     ];
 
     [Fact]
@@ -63,7 +62,6 @@ public sealed class ReceivingShippedTests
         Assert.Equal(["read"], ((JsonArray)model["access"]!["everyone"]!).Select(a => (string)a!).ToArray());
         Assert.DoesNotContain("UnitPrice", ((JsonObject)adopt["columns"]!).Select(c => (string)c.Value!));
         foreach (var (_, column) in (JsonObject)adopt["columns"]!) Assert.NotNull(typeof(PurchaseOrderLine).GetProperty((string)column!));
-        foreach (var (_, column) in (JsonObject)Model("warehouse.inspection-plan")["storage"]!["adopt"]!["columns"]!) Assert.NotNull(typeof(InspectionTestPlan).GetProperty((string)column!));
         foreach (var (_, column) in (JsonObject)Model("warehouse.irn-line")["storage"]!["adopt"]!["columns"]!) Assert.NotNull(typeof(IrnReceiptLine).GetProperty((string)column!));
     }
 
@@ -76,30 +74,6 @@ public sealed class ReceivingShippedTests
         Assert.Equal(["Not found.", "Not found.", "Unknown decision.", "This receipt line is not linked to a PO line.", "The decision is possible after the disposition is approved.", "Nothing was rejected on this line."],
             Refusals("warehouse.irn-line", "irn-decide-rejection"));
         Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued.", "This line is already released for shipment.", "The selected ITP was not found."], Refusals("core.po-line", "po-release-inspection"));
-    }
-
-    [Fact]
-    public void An_open_hold_starts_the_task_of_the_warehouse_manager_and_the_last_resolved_one_ends_it()
-    {
-        var approve = Steps("warehouse.irn", "irn-approve");
-        Assert.Equal(["workflow.transition", "record.measure", "workflow.start"], approve.Select(s => (string)s["handler"]!).ToArray());
-        Assert.Equal("steps.holds.open != '0'", (string)approve[2]["when"]!);
-        Assert.Equal(PEMS.Persistence.Workflow.IrnHoldResolutionFlow.BusinessObjectType, (string)approve[2]["parameters"]!["objectType"]!);
-        Assert.True(ShippedDefinitions.Exists("workflow", (string)approve[2]["parameters"]!["workflow"]!));
-        var where = (JsonObject)approve[1]["parameters"]!["measures"]![0]!["where"]!;
-        Assert.Equal("closed", (string)where["irn.state"]!);
-        Assert.True(where.ContainsKey("hold-resolved-at") && where["hold-resolved-at"] is null);
-
-        // the role that may resolve a hold is the role as the catalog of roles names it
-        var step = ((JsonArray)ShippedDefinitions.ContainerPayload("flow", "warehouse.irn")["transitions"]!).OfType<JsonObject>().Single(t => (string)t["slug"]! == "resolve-hold");
-        Assert.Equal([PEMS.Persistence.Identity.RoleCatalog.WarehouseManager, "SystemAdmin"], ((JsonArray)step["roles"]!).Select(r => (string)r!).ToArray());
-
-        // the manager completes the task; who else may resolve a hold is no holder of its stage, so the task is ended without a decision
-        var resolve = Steps("warehouse.irn", "irn-resolve-hold");
-        Assert.Equal(["workflow.transition", "record.measure", "values.compute", "workflow.execute", "workflow.cancel"], resolve.Select(s => (string)s["handler"]!).ToArray());
-        Assert.Contains($"hasRole('{PEMS.Persistence.Identity.RoleCatalog.WarehouseManager}')", (string)resolve[2]["parameters"]!["values"]!["manager"]!);
-        Assert.All(resolve.Skip(3), s => Assert.StartsWith("steps.holds.open == '0'", (string)s["when"]!));
-        Assert.Equal("skip", (string)resolve[3]["parameters"]!["idle"]!);
     }
 
     // ------------------------------------------------------------------ the quantities, against PoLineSupply

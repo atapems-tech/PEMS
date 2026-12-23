@@ -191,8 +191,14 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                         else if (keys is not null && from[(name.Length + 1)..] is var key && (key.StartsWith("before.", StringComparison.Ordinal) || key.StartsWith("after.", StringComparison.Ordinal)) && !keys.Contains(key))
                             errors.Add(new($"{at}/values/{target}", "not-readable", "Def_Err_UnknownField", $"'{key}' is not returned by step '{name}': before.X and after.X name a readable property X of its entity."));
                     }
+                    else if (StepTexts.Is(text))   // SCRUM-1250 (ERP round 1): text:..., a line composed from the posted values and the earlier steps
+                    {
+                        if (!StepTexts.Fits(text)) errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", $"A text source is text: and 1 to {StepTexts.MaxLength} characters."));
+                        foreach (var unknown in StepTexts.Steps(text).Where(n => !earlier.ContainsKey(n)))
+                            errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{unknown}' is not an earlier step (a step can only use the result of a step before it)."));
+                    }
                     else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || text is ContextEmployee or ContextUserId))   // SCRUM-1250 (wave 2): context:employeeId, context:userId
-                        errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text, step:name.key, context:employeeId or context:userId."));
+                        errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text, text:line, step:name.key, context:employeeId or context:userId."));
                 }
             else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
             // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
@@ -245,6 +251,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 {
                     var text = DataSourceDefinitionKind.Str(source) ?? "";
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
+                        : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
                         : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                         : invocation.Values.GetValueOrDefault(text[6..]);

@@ -24,7 +24,6 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         services.AddSingleton(_ctx);
         var provider = services.BuildServiceProvider();
         await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
-        await ShippedFlows.ShipAsync(provider, ShippedFlows.NcrApproval);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.Permit);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.WorkOrderReview);

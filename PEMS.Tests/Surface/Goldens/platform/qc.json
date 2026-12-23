@@ -1,22 +1,32 @@
 {
   "addresses": {
     "/a/qc-itp-add-line-item": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-itp-add-line-item",
       "kind": "action",
       "parameters": {
-        "action": "ItpAddLineItem",
-        "args": {
-          "acceptanceCriteria": "field:acceptanceCriteria",
-          "activity": "field:activity",
-          "inspectionCategory": "field:inspectionCategory",
-          "itpId": "field:itpId",
-          "qcDisciplineId": "field:qcDisciplineId",
-          "referenceCodeStandard": "field:referenceCodeStandard",
-          "responsibleParty": "field:responsibleParty"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "acceptanceCriteria": "acceptance-criteria",
+                "activity": "activity",
+                "inspectionCategory": "inspection-category",
+                "itpId": "itp",
+                "qcDisciplineId": "discipline",
+                "referenceCodeStandard": "reference-standard",
+                "responsibleParty": "responsible-party"
+              },
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
       "redirect": "/p/qc-itp-details?id={itpId}",
       "success": {
@@ -25,16 +35,24 @@
       }
     },
     "/a/qc-itp-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-itp-approve",
       "kind": "action",
       "parameters": {
-        "action": "ItpApprove",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.itp"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
       "redirect": "/p/qc-itp-details?id={id}",
       "success": {
@@ -43,42 +61,87 @@
       }
     },
     "/a/qc-itp-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-itp-create",
       "kind": "action",
       "parameters": {
-        "action": "ItpCreate",
-        "args": {
-          "contractId": "field:contractId",
-          "description": "field:description",
-          "equipmentId": "field:equipmentId",
-          "itpNumber": "field:itpNumber",
-          "procurementPackageId": "field:procurementPackageId",
-          "projectId": "field:projectId",
-          "qcDisciplineId": "field:qcDisciplineId",
-          "referenceCodeStandard": "field:referenceCodeStandard",
-          "title": "field:title"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "contractId": "contract",
+                "description": "description",
+                "equipmentId": "equipment",
+                "itpNumber": "itp-number",
+                "procurementPackageId": "package",
+                "projectId": "project",
+                "qcDisciplineId": "discipline",
+                "referenceCodeStandard": "reference-standard",
+                "title": "title"
+              },
+              "recordType": "quality.itp"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
-      "redirect": "/p/qc-itp-details?id={result}",
+      "redirect": "/p/qc-itp-details?id={new.id}",
       "success": {
         "en": "The ITP was created.",
         "fa": "ITP ساخته شد."
       }
     },
     "/a/qc-itp-notify-hold-point": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-itp-notify-hold-point",
       "kind": "action",
       "parameters": {
-        "action": "ItpNotifyHoldPoint",
-        "args": {
-          "lineItemId": "field:lineItemId"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId"
+            }
+          },
+          {
+            "as": "notice",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "notifiedBy": "notified-by",
+                "notifiedDate": "notified-date"
+              },
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId",
+              "notifiedBy": "context:employeeId",
+              "notifiedDate": "literal:$now"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId",
+              "transition": "literal:notify"
+            },
+            "when": "steps.line.status == 'pending'"
+          }
+        ]
       },
       "redirect": "/p/qc-itps",
       "success": {
@@ -87,19 +150,92 @@
       }
     },
     "/a/qc-itp-perform-inspection": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-itp-perform-inspection",
       "kind": "action",
       "parameters": {
-        "action": "ItpPerformInspection",
-        "args": {
-          "description": "field:description",
-          "inspector": "field:inspector",
-          "lineItemId": "field:lineItemId",
-          "result": "field:result"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId"
+            }
+          },
+          {
+            "as": "plan",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "quality.itp"
+            },
+            "values": {
+              "id": "step:line.itp"
+            }
+          },
+          {
+            "as": "inspection",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "inspection-date": "$now"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "This ITP is linked to no equipment; an inspection cannot be recorded on a line item without equipment.",
+                    "fa": "این ITP به هیچ تجهیزی وصل نیست - ثبت بازرسی روی ردیف بدون تجهیز ممکن نیست."
+                  },
+                  "when": "isEmpty(values.equipment)"
+                }
+              ],
+              "map": {
+                "description": "description",
+                "disciplineId": "discipline",
+                "equipmentId": "equipment",
+                "inspectionType": "inspection-type",
+                "inspector": "inspector",
+                "lineId": "itp-line",
+                "result": "result"
+              },
+              "recordType": "quality.inspection-record"
+            },
+            "values": {
+              "disciplineId": "step:line.discipline",
+              "equipmentId": "step:plan.equipment",
+              "id": "literal:",
+              "inspectionType": "step:line.activity",
+              "lineId": "field:lineItemId"
+            }
+          },
+          {
+            "as": "passed",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId",
+              "transition": "literal:pass"
+            },
+            "when": "values.result == 'Acceptable'"
+          },
+          {
+            "as": "failed",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.itp-line"
+            },
+            "values": {
+              "id": "field:lineItemId",
+              "transition": "literal:fail"
+            },
+            "when": "values.result != 'Acceptable'"
+          }
+        ]
       },
       "redirect": "/p/qc-itps",
       "success": {
@@ -108,18 +244,39 @@
       }
     },
     "/a/qc-ncr-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-ncr-approve",
       "kind": "action",
       "parameters": {
-        "action": "NcrApprove",
-        "args": {
-          "comment": "field:comment",
-          "decision": "field:decision",
-          "id": "field:id"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "approved",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.ncr"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:approve"
+            },
+            "when": "values.decision == 'Approve'"
+          },
+          {
+            "as": "rejected",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.ncr"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:reject"
+            },
+            "when": "values.decision != 'Approve'"
+          }
+        ]
       },
       "redirect": "/p/qc-ncr-details?id={id}",
       "success": {
@@ -128,16 +285,24 @@
       }
     },
     "/a/qc-ncr-close": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-ncr-close",
       "kind": "action",
       "parameters": {
-        "action": "NcrClose",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.ncr"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:close"
+            }
+          }
+        ]
       },
       "redirect": "/p/qc-ncr-details?id={id}",
       "success": {
@@ -146,44 +311,77 @@
       }
     },
     "/a/qc-ncr-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-ncr-create",
       "kind": "action",
       "parameters": {
-        "action": "NcrCreate",
-        "args": {
-          "description": "field:description",
-          "equipmentId": "field:equipmentId",
-          "itpLineItemId": "field:itpLineItemId",
-          "ncrNumber": "field:ncrNumber",
-          "projectId": "field:projectId",
-          "qcDisciplineId": "field:qcDisciplineId",
-          "severity": "field:severity"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "description": "description",
+                "equipmentId": "equipment",
+                "itpLineItemId": "itp-line",
+                "ncrNumber": "ncr-number",
+                "projectId": "project",
+                "qcDisciplineId": "discipline",
+                "severity": "severity"
+              },
+              "recordType": "quality.ncr"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
-      "redirect": "/p/qc-ncr-details?id={result}",
+      "redirect": "/p/qc-ncr-details?id={new.id}",
       "success": {
         "en": "The NCR was raised.",
         "fa": "NCR ثبت شد."
       }
     },
     "/a/qc-ncr-disposition": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "qc-ncr-disposition",
       "kind": "action",
       "parameters": {
-        "action": "NcrDisposition",
-        "args": {
-          "correctiveAction": "field:correctiveAction",
-          "disposition": "field:disposition",
-          "id": "field:id",
-          "preventiveAction": "field:preventiveAction",
-          "rootCause": "field:rootCause"
-        },
-        "model": "Qc"
+        "steps": [
+          {
+            "as": "texts",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "correctiveAction": "corrective-action",
+                "disposition": "disposition",
+                "preventiveAction": "preventive-action",
+                "rootCause": "root-cause"
+              },
+              "recordType": "quality.ncr",
+              "required": [
+                "disposition"
+              ]
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "quality.ncr"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:disposition,disposition-critical"
+            }
+          }
+        ]
       },
       "redirect": "/p/qc-ncr-details?id={id}",
       "success": {
@@ -191,16 +389,41 @@
         "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است."
       }
     },
+    "/d/qc-active-itp-count": {
+      "key": "qc-active-itp-count",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "activeItpCount"
+          }
+        ],
+        "recordType": "quality.itp",
+        "where": {
+          "is-active": true,
+          "status": "active"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/qc-contract-options": {
       "key": "qc-contract-options",
       "kind": "data-source",
       "parameters": {
-        "action": "ContractOptions",
-        "label": "label",
-        "model": "Qc",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Contract",
+        "field": "contract",
+        "label": "ContractNo",
+        "model": "quality.itp",
+        "orderBy": [
+          "-CreatedDate"
+        ],
+        "value": "ContractId"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -210,7 +433,9 @@
       "parameters": {
         "active": "IsActive",
         "entity": "QCDiscipline",
+        "field": "discipline",
         "label": "Name",
+        "model": "quality.itp",
         "value": "QCDisciplineId"
       },
       "provider": "entity-options",
@@ -221,12 +446,18 @@
       "key": "qc-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "action": "EquipmentOptions",
-        "label": "label",
-        "model": "Qc",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Equipment",
+        "field": "equipment",
+        "label": "{TagNumber} - {Name}",
+        "limit": 300,
+        "model": "quality.itp",
+        "orderBy": [
+          "TagNumber"
+        ],
+        "value": "EquipmentId"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -234,13 +465,60 @@
       "key": "qc-itp-head",
       "kind": "data-source",
       "parameters": {
-        "action": "ItpHead",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "approvedDate": "approved-date",
+          "contract": "contractName",
+          "contractId": "contract",
+          "discipline": "disciplineName",
+          "equipment": "equipmentName",
+          "itpNumber": "itp-number",
+          "package": "packageName",
+          "packageId": "package",
+          "referenceCodeStandard": "reference-standard",
+          "status": "statusName"
         },
-        "model": "Qc"
+        "fields": [
+          "itp-number",
+          "title",
+          "status",
+          "revision",
+          "discipline",
+          "equipment",
+          "package",
+          "contract",
+          "reference-standard",
+          "description",
+          "approved-date"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          },
+          {
+            "field": "package",
+            "label": "PackageNumber",
+            "name": "packageName"
+          },
+          {
+            "field": "contract",
+            "label": "ContractNo",
+            "name": "contractName"
+          }
+        ],
+        "recordType": "quality.itp"
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -248,13 +526,51 @@
       "key": "qc-itp-line-items",
       "kind": "data-source",
       "parameters": {
-        "action": "ItpLineItems",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "acceptanceCriteria": "acceptance-criteria",
+          "discipline": "disciplineName",
+          "inspectionCategory": "categoryName",
+          "notifiedDate": "notified-date",
+          "referenceCodeStandard": "reference-standard",
+          "responsibleParty": "responsible-party",
+          "sequenceNo": "sequence-no",
+          "status": "statusName"
         },
-        "model": "Qc"
+        "fields": [
+          "sequence-no",
+          "activity",
+          "discipline",
+          "inspection-category",
+          "acceptance-criteria",
+          "reference-standard",
+          "responsible-party",
+          "status",
+          "notified-date"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "inspection-category",
+            "name": "categoryName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          }
+        ],
+        "recordType": "quality.itp-line",
+        "sort": [
+          "sequence-no"
+        ],
+        "where": {
+          "itp": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -262,10 +578,47 @@
       "key": "qc-itp-list",
       "kind": "data-source",
       "parameters": {
-        "action": "ItpList",
-        "model": "Qc"
+        "as": {
+          "createdDate": "created-at",
+          "discipline": "disciplineName",
+          "equipment": "equipmentName",
+          "itpNumber": "itp-number",
+          "status": "statusName"
+        },
+        "fields": [
+          "itp-number",
+          "title",
+          "discipline",
+          "equipment",
+          "status",
+          "revision",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          }
+        ],
+        "recordType": "quality.itp",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -273,10 +626,37 @@
       "key": "qc-kpi",
       "kind": "data-source",
       "parameters": {
-        "action": "Kpi",
-        "model": "Qc"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "totalNcr"
+          },
+          {
+            "fn": "count",
+            "name": "closed",
+            "where": {
+              "$expr": "row['closed-date'] != null"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "onTime",
+            "where": {
+              "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)"
+            }
+          },
+          {
+            "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)",
+            "fn": "expr",
+            "name": "closedOnTimeRate"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -284,10 +664,58 @@
       "key": "qc-kpi-by-discipline",
       "kind": "data-source",
       "parameters": {
-        "action": "KpiByDiscipline",
-        "model": "Qc"
+        "groupBy": "discipline",
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "group"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "open",
+            "where": {
+              "status": {
+                "ne": "closed"
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "critical",
+            "where": {
+              "severity": "critical"
+            }
+          },
+          {
+            "days": {
+              "from": "raised-date",
+              "to": "closed-date"
+            },
+            "fn": "avg",
+            "name": "days"
+          },
+          {
+            "expr": "coalesce(measures.days, 0)",
+            "fn": "expr",
+            "name": "avgDaysToClose"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "sort": [
+          "-total"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -295,10 +723,21 @@
       "key": "qc-kpi-by-month",
       "kind": "data-source",
       "parameters": {
-        "action": "KpiByMonth",
-        "model": "Qc"
+        "bucket": "month",
+        "groupBy": "raised-date",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          }
+        ],
+        "months": 12,
+        "recordType": "quality.ncr",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -306,10 +745,25 @@
       "key": "qc-kpi-by-severity",
       "kind": "data-source",
       "parameters": {
-        "action": "KpiBySeverity",
-        "model": "Qc"
+        "groupBy": "severity",
+        "lookups": [
+          {
+            "field": "severity",
+            "name": "group"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -317,13 +771,68 @@
       "key": "qc-ncr-head",
       "kind": "data-source",
       "parameters": {
-        "action": "NcrHead",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "closedDate": "closed-date",
+          "correctiveAction": "corrective-action",
+          "discipline": "disciplineName",
+          "disposition": "dispositionName",
+          "dispositionedDate": "dispositioned-date",
+          "equipment": "equipmentName",
+          "ncrNumber": "ncr-number",
+          "preventiveAction": "preventive-action",
+          "raisedDate": "raised-date",
+          "rootCause": "root-cause",
+          "severity": "severityName",
+          "status": "statusName"
         },
-        "model": "Qc"
+        "fields": [
+          "ncr-number",
+          "discipline",
+          "equipment",
+          "severity",
+          "status",
+          "description",
+          "disposition",
+          "root-cause",
+          "corrective-action",
+          "preventive-action",
+          "raised-date",
+          "dispositioned-date",
+          "closed-date",
+          "itp-line"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "severity",
+            "name": "severityName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          },
+          {
+            "field": "disposition",
+            "name": "dispositionName"
+          },
+          {
+            "field": "itp-line",
+            "label": "activity",
+            "name": "lineItem"
+          }
+        ],
+        "recordType": "quality.ncr"
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -331,10 +840,81 @@
       "key": "qc-ncr-list",
       "kind": "data-source",
       "parameters": {
-        "action": "NcrList",
-        "model": "Qc"
+        "as": {
+          "closedDate": "closed-date",
+          "discipline": "disciplineName",
+          "disposition": "dispositionName",
+          "equipment": "equipmentName",
+          "ncrNumber": "ncr-number",
+          "raisedDate": "raised-date",
+          "severity": "severityName",
+          "status": "statusName"
+        },
+        "fields": [
+          "ncr-number",
+          "discipline",
+          "equipment",
+          "severity",
+          "status",
+          "disposition",
+          "raised-date",
+          "closed-date"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "severity",
+            "name": "severityName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          },
+          {
+            "field": "disposition",
+            "name": "dispositionName"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "sort": [
+          "-raised-date"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/qc-open-ncr-count": {
+      "key": "qc-open-ncr-count",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "openNcrCount"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "where": {
+          "is-active": true,
+          "status": {
+            "ne": "closed"
+          }
+        }
+      },
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -342,12 +922,17 @@
       "key": "qc-package-options",
       "kind": "data-source",
       "parameters": {
-        "action": "PackageOptions",
-        "label": "label",
-        "model": "Qc",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "ProcurementPackage",
+        "field": "package",
+        "label": "PackageNumber",
+        "model": "quality.itp",
+        "orderBy": [
+          "-CreatedDate"
+        ],
+        "value": "ProcurementPackageId"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -355,12 +940,14 @@
       "key": "qc-project-options",
       "kind": "data-source",
       "parameters": {
-        "action": "ProjectOptions",
-        "label": "label",
-        "model": "Qc",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Project",
+        "field": "project",
+        "label": "ProjectName",
+        "model": "quality.itp",
+        "value": "ProjectId"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -368,10 +955,48 @@
       "key": "qc-recent-itps",
       "kind": "data-source",
       "parameters": {
-        "action": "RecentItps",
-        "model": "Qc"
+        "as": {
+          "createdDate": "created-at",
+          "discipline": "disciplineName",
+          "equipment": "equipmentName",
+          "itpNumber": "itp-number",
+          "status": "statusName"
+        },
+        "fields": [
+          "itp-number",
+          "title",
+          "discipline",
+          "equipment",
+          "status",
+          "revision",
+          "created-at"
+        ],
+        "limit": 10,
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          }
+        ],
+        "recordType": "quality.itp",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -379,21 +1004,60 @@
       "key": "qc-recent-ncrs",
       "kind": "data-source",
       "parameters": {
-        "action": "RecentNcrs",
-        "model": "Qc"
+        "as": {
+          "closedDate": "closed-date",
+          "discipline": "disciplineName",
+          "disposition": "dispositionName",
+          "equipment": "equipmentName",
+          "ncrNumber": "ncr-number",
+          "raisedDate": "raised-date",
+          "severity": "severityName",
+          "status": "statusName"
+        },
+        "fields": [
+          "ncr-number",
+          "discipline",
+          "equipment",
+          "severity",
+          "status",
+          "disposition",
+          "raised-date",
+          "closed-date"
+        ],
+        "limit": 10,
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentName"
+          },
+          {
+            "field": "severity",
+            "name": "severityName"
+          },
+          {
+            "field": "status",
+            "name": "statusName"
+          },
+          {
+            "field": "disposition",
+            "name": "dispositionName"
+          }
+        ],
+        "recordType": "quality.ncr",
+        "sort": [
+          "-raised-date"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/qc-summary": {
-      "key": "qc-summary",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Summary",
-        "model": "Qc"
-      },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -474,28 +1138,28 @@
                 "en": "H - Hold",
                 "fa": "H - توقف"
               },
-              "value": "H"
+              "value": "h"
             },
             {
               "label": {
                 "en": "W - Witness",
                 "fa": "W - شاهد"
               },
-              "value": "W"
+              "value": "w"
             },
             {
               "label": {
                 "en": "R - Review",
                 "fa": "R - بازبینی"
               },
-              "value": "R"
+              "value": "r"
             },
             {
               "label": {
                 "en": "S - Surveillance",
                 "fa": "S - نظارت"
               },
-              "value": "S"
+              "value": "s"
             }
           ],
           "ordered": false,
@@ -691,28 +1355,28 @@
                 "en": "H - Hold",
                 "fa": "H - توقف"
               },
-              "value": "H"
+              "value": "h"
             },
             {
               "label": {
                 "en": "W - Witness",
                 "fa": "W - شاهد"
               },
-              "value": "W"
+              "value": "w"
             },
             {
               "label": {
                 "en": "R - Review",
                 "fa": "R - بازبینی"
               },
-              "value": "R"
+              "value": "r"
             },
             {
               "label": {
                 "en": "S - Surveillance",
                 "fa": "S - نظارت"
               },
-              "value": "S"
+              "value": "s"
             }
           ],
           "ordered": false,
@@ -2109,21 +2773,21 @@
                 "en": "Minor",
                 "fa": "Minor"
               },
-              "value": "Minor"
+              "value": "minor"
             },
             {
               "label": {
                 "en": "Major",
                 "fa": "Major"
               },
-              "value": "Major"
+              "value": "major"
             },
             {
               "label": {
                 "en": "Critical",
                 "fa": "Critical"
               },
-              "value": "Critical"
+              "value": "critical"
             }
           ],
           "ordered": false,
@@ -2319,21 +2983,21 @@
                 "en": "Minor",
                 "fa": "Minor"
               },
-              "value": "Minor"
+              "value": "minor"
             },
             {
               "label": {
                 "en": "Major",
                 "fa": "Major"
               },
-              "value": "Major"
+              "value": "major"
             },
             {
               "label": {
                 "en": "Critical",
                 "fa": "Critical"
               },
-              "value": "Critical"
+              "value": "critical"
             }
           ],
           "ordered": false,
@@ -2408,35 +3072,35 @@
                 "en": "UseAsIs",
                 "fa": "UseAsIs"
               },
-              "value": "UseAsIs"
+              "value": "use-as-is"
             },
             {
               "label": {
                 "en": "Rework",
                 "fa": "Rework"
               },
-              "value": "Rework"
+              "value": "rework"
             },
             {
               "label": {
                 "en": "Repair",
                 "fa": "Repair"
               },
-              "value": "Repair"
+              "value": "repair"
             },
             {
               "label": {
                 "en": "Reject",
                 "fa": "Reject"
               },
-              "value": "Reject"
+              "value": "reject"
             },
             {
               "label": {
                 "en": "Concession",
                 "fa": "Concession"
               },
-              "value": "Concession"
+              "value": "concession"
             }
           ],
           "ordered": false,
@@ -2582,35 +3246,35 @@
                 "en": "UseAsIs",
                 "fa": "UseAsIs"
               },
-              "value": "UseAsIs"
+              "value": "use-as-is"
             },
             {
               "label": {
                 "en": "Rework",
                 "fa": "Rework"
               },
-              "value": "Rework"
+              "value": "rework"
             },
             {
               "label": {
                 "en": "Repair",
                 "fa": "Repair"
               },
-              "value": "Repair"
+              "value": "repair"
             },
             {
               "label": {
                 "en": "Reject",
                 "fa": "Reject"
               },
-              "value": "Reject"
+              "value": "reject"
             },
             {
               "label": {
                 "en": "Concession",
                 "fa": "Concession"
               },
-              "value": "Concession"
+              "value": "concession"
             }
           ],
           "ordered": false,
@@ -2712,33 +3376,16 @@
       "partOrder": [
         "links",
         "counts",
+        "itp-counts",
         "recent-itps",
         "recent-ncrs"
       ],
       "parts": {
         "counts": {
           "columnOrder": [
-            "openNcrCount",
-            "activeItpCount"
+            "openNcrCount"
           ],
           "columns": {
-            "activeItpCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active ITPs",
-                "fa": "ITP فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeItpCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
             "openNcrCount": {
               "actions": [],
               "filterable": true,
@@ -2759,7 +3406,35 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/qc-summary"
+            "url": "/d/qc-open-ncr-count"
+          }
+        },
+        "itp-counts": {
+          "columnOrder": [
+            "activeItpCount"
+          ],
+          "columns": {
+            "activeItpCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active ITPs",
+                "fa": "ITP فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "activeItpCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/qc-active-itp-count"
           }
         },
         "links": {
@@ -3177,7 +3852,9 @@
                   "method": "post",
                   "tone": "secondary",
                   "url": "/a/qc-itp-notify-hold-point",
-                  "values": {}
+                  "values": {
+                    "lineItemId": "{id}"
+                  }
                 },
                 {
                   "key": "inspect",
@@ -3380,7 +4057,9 @@
                   "method": "post",
                   "tone": "secondary",
                   "url": "/a/qc-itp-notify-hold-point",
-                  "values": {}
+                  "values": {
+                    "lineItemId": "{id}"
+                  }
                 },
                 {
                   "key": "inspect",
@@ -3970,11 +4649,11 @@
         },
         "by-month": {
           "columnOrder": [
-            "group",
+            "raised-date",
             "total"
           ],
           "columns": {
-            "group": {
+            "raised-date": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3984,7 +4663,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "group",
+              "key": "raised-date",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4590,6 +5269,7 @@
       "qc-ncr-disposition"
     ],
     "data-source": [
+      "qc-active-itp-count",
       "qc-contract-options",
       "qc-discipline-options",
       "qc-equipment-options",
@@ -4602,11 +5282,11 @@
       "qc-kpi-by-severity",
       "qc-ncr-head",
       "qc-ncr-list",
+      "qc-open-ncr-count",
       "qc-package-options",
       "qc-project-options",
       "qc-recent-itps",
-      "qc-recent-ncrs",
-      "qc-summary"
+      "qc-recent-ncrs"
     ],
     "form": [
       "qc-itp-add-line-item",
@@ -4654,9 +5334,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -4666,11 +5345,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -4698,6 +5376,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -4755,9 +5434,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -4767,11 +5445,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -4799,6 +5476,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -4856,9 +5534,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -4868,11 +5545,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -4900,6 +5576,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -4957,9 +5634,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -4969,11 +5645,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5001,6 +5676,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5058,9 +5734,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5070,11 +5745,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5102,6 +5776,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5159,9 +5834,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5171,11 +5845,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5205,6 +5878,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5262,9 +5936,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5274,11 +5947,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5306,6 +5978,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5363,9 +6036,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5375,11 +6047,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5407,6 +6078,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5464,9 +6136,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5476,11 +6147,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5508,6 +6178,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5565,9 +6236,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5577,11 +6247,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5609,6 +6278,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5666,9 +6336,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5678,11 +6347,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5710,6 +6378,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5767,9 +6436,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5779,11 +6447,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5811,6 +6478,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5868,9 +6536,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -5880,11 +6547,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5912,6 +6578,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -5969,7 +6636,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -5981,11 +6648,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6013,6 +6679,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6070,7 +6737,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -6082,11 +6749,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6114,6 +6780,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6171,7 +6838,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -6183,11 +6850,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6217,6 +6883,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6274,7 +6941,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -6286,11 +6953,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6320,6 +6986,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6377,9 +7044,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6389,11 +7055,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6421,6 +7086,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6478,9 +7144,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6490,11 +7155,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6522,6 +7186,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6579,9 +7244,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6591,11 +7255,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6623,6 +7286,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6680,9 +7344,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6692,11 +7355,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6724,6 +7386,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6781,9 +7444,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6793,11 +7455,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6825,6 +7486,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6882,9 +7544,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6894,11 +7555,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -6926,6 +7586,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -6983,9 +7644,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -6995,11 +7655,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7027,6 +7686,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7084,9 +7744,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7096,11 +7755,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7128,6 +7786,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7185,9 +7844,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7197,11 +7855,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7229,6 +7886,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7286,9 +7944,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7298,11 +7955,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7330,6 +7986,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7387,9 +8044,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7399,11 +8055,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7431,6 +8086,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7488,9 +8144,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7500,11 +8155,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7532,6 +8186,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7589,9 +8244,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7601,11 +8255,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7633,6 +8286,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7690,9 +8344,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7702,11 +8355,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7734,6 +8386,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7791,9 +8444,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7803,11 +8455,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7835,6 +8486,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7892,9 +8544,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -7904,11 +8555,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -7936,6 +8586,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -7993,9 +8644,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8005,11 +8655,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8037,6 +8686,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8094,9 +8744,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8106,11 +8755,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8138,6 +8786,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8195,9 +8844,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8207,11 +8855,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8239,6 +8886,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8296,9 +8944,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8308,11 +8955,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8340,6 +8986,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8397,9 +9044,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8409,11 +9055,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8441,6 +9086,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8498,9 +9144,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8510,11 +9155,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8542,6 +9186,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8599,9 +9244,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8611,11 +9255,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8643,6 +9286,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8700,9 +9344,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8712,11 +9355,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8744,6 +9386,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8801,9 +9444,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -8813,11 +9455,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8845,6 +9486,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -8902,7 +9544,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -8914,11 +9556,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -8946,6 +9587,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9003,9 +9645,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9015,11 +9656,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9047,6 +9687,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9104,9 +9745,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9116,11 +9756,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9148,6 +9787,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9205,9 +9845,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9217,11 +9856,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9249,6 +9887,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9306,9 +9945,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9318,11 +9956,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9350,6 +9987,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9407,9 +10045,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9419,11 +10056,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9451,6 +10087,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9508,9 +10145,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9520,11 +10156,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9552,6 +10187,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9609,9 +10245,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9621,11 +10256,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9653,6 +10287,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9710,9 +10345,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9722,11 +10356,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9754,6 +10387,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9811,9 +10445,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9823,11 +10456,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9855,6 +10487,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -9912,9 +10545,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -9924,11 +10556,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -9956,6 +10587,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10013,9 +10645,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10025,11 +10656,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10057,6 +10687,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10114,9 +10745,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10126,11 +10756,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10158,6 +10787,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10215,7 +10845,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -10227,11 +10857,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10261,6 +10890,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10318,9 +10948,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10330,11 +10959,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10362,6 +10990,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10419,9 +11048,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10431,11 +11059,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10463,6 +11090,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10520,9 +11148,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10532,11 +11159,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10564,6 +11190,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10621,9 +11248,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10633,11 +11259,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10665,6 +11290,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10722,9 +11348,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10734,11 +11359,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10766,6 +11390,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10823,9 +11448,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10835,11 +11459,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10867,6 +11490,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -10924,9 +11548,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -10936,11 +11559,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -10968,6 +11590,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11025,9 +11648,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11037,11 +11659,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11069,6 +11690,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11126,9 +11748,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11138,11 +11759,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11170,6 +11790,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11227,9 +11848,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11239,11 +11859,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11271,6 +11890,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11328,9 +11948,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11340,11 +11959,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11372,6 +11990,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11429,9 +12048,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11441,11 +12059,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11473,6 +12090,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11530,9 +12148,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11542,11 +12159,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11574,6 +12190,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11631,9 +12248,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11643,11 +12259,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11675,6 +12290,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11732,9 +12348,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11744,11 +12359,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11776,6 +12390,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11833,9 +12448,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11845,11 +12459,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11877,6 +12490,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -11934,9 +12548,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -11946,11 +12559,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -11978,6 +12590,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12035,9 +12648,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12047,11 +12659,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12079,6 +12690,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12136,9 +12748,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12148,11 +12759,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12180,6 +12790,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12237,9 +12848,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12249,11 +12859,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12281,6 +12890,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12338,9 +12948,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12350,11 +12959,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12382,6 +12990,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12439,9 +13048,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12451,11 +13059,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12483,6 +13090,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12540,9 +13148,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12552,11 +13159,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12584,6 +13190,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12641,7 +13248,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -12653,11 +13260,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12687,6 +13293,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12744,7 +13351,7 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
@@ -12756,11 +13363,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12788,6 +13394,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12845,9 +13452,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12857,11 +13463,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12889,6 +13494,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true
@@ -12946,9 +13552,8 @@
         "/a/qc-ncr-close": true,
         "/a/qc-ncr-create": true,
         "/a/qc-ncr-disposition": true,
-        "/d/qc-contract-options": true,
+        "/d/qc-active-itp-count": true,
         "/d/qc-discipline-options": true,
-        "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
         "/d/qc-itp-list": true,
@@ -12958,11 +13563,10 @@
         "/d/qc-kpi-by-severity": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
-        "/d/qc-package-options": true,
+        "/d/qc-open-ncr-count": true,
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
-        "/d/qc-summary": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -12990,6 +13594,7 @@
       "shows": {
         "/p/qc": {
           "counts": true,
+          "itp-counts": true,
           "links": true,
           "recent-itps": {
             "open": true

@@ -26,8 +26,8 @@ public static class ModelFlowAuthority
 {
     public const int MaxRules = 500;
     public static readonly string[] ValueRoots = ["record"];
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.authority");
-    private static readonly CatalogInputs RangeProperties = CatalogInputs.Of("flow.authority.range");
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.transition.authority");
+    private static readonly CatalogInputs RangeProperties = CatalogInputs.Of("flow.transition.authority.range");
 
     public static FlowAuthority? Parse(JsonNode? node)
     {

@@ -20,7 +20,8 @@ namespace PEMS.Web.Definitions;
 /// Values: <c>instanceId</c>, <c>actionType</c>, <c>comment</c>.
 /// SCRUM-1250 (ERP round 1): as a step after a write of the record the instance belongs to, the instance is named by its record: parameter <c>objectType</c> (the name the runtime keeps the record
 /// under, one of <c>objectTypes</c>) with the value <c>recordId</c> in place of <c>instanceId</c>; with <c>"idle": "skip"</c> a record without a running instance is left as it is (the step is done,
-/// nothing runs) in place of a refusal.
+/// nothing runs) in place of a refusal. <c>"unavailable": "skip"</c> does the same when the workflow does not offer the action to this user: the write before it stands, and the message says that the task
+/// stays open.
 /// </summary>
 public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -35,6 +36,7 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
         if (parameters["objectType"] is { } named && !types.Any(t => (string?)t == EntityJson.Str(named)))
             errors.Add(new("/objectType", "wrong-type", "Def_Err_Type", "objectType is one of objectTypes: the name the runtime keeps the record of the value recordId under."));
         if (parameters["idle"] is { } idle && EntityJson.Str(idle) != "skip") errors.Add(new("/idle", "wrong-type", "Def_Err_Type", "idle is \"skip\": a record without a running instance is left as it is."));
+        if (parameters["unavailable"] is { } unavailable && EntityJson.Str(unavailable) != "skip") errors.Add(new("/unavailable", "wrong-type", "Def_Err_Type", "unavailable is \"skip\": an action the workflow does not offer to this user is left out."));
         return errors;
     }
 
@@ -72,6 +74,8 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
         var roles = invocation.Roles.ToList();
         var actions = await readModel.GetAvailableActionsAsync(instanceId, new WorkflowUserContext(employeeId, roles), ct);
         var action = actions.FirstOrDefault(a => a.ActionType == actionType);
+        if (action is not { IsAllowed: true } && EntityJson.Str(invocation.Parameters?["unavailable"]) == "skip")
+            return ActionOutcome.Done(Msg("Saved. The workflow task stays open: its action is not available to you.", "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست."));
         if (action is null) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not available to you at the current stage.", $"اقدام «{actionType}» در مرحله‌ی جاری برای شما در دسترس نیست."));
         if (!action.IsAllowed) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not allowed ({action.DeniedReason}).", $"اقدام «{actionType}» مجاز نیست ({action.DeniedReason})."));
 

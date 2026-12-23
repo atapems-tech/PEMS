@@ -2498,7 +2498,7 @@
                 "std-applicability": "Applicable",
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "ConceptuallyMapped",
-                "std-evidence": "PEMS.Persistence/Definitions/System/flow/core/quality.ncr-critical-approval.json (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
+                "std-evidence": "PEMS.Persistence/Definitions/System/flow/core/quality.ncr.json (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
               },
               "links": {
                 "related": [

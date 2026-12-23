@@ -16,7 +16,7 @@ public sealed record NumberScheme(string Type, string? Project, string? Discipli
 public static class RecordNumberScheme
 {
     public const string Property = "numberingScheme";
-    private static readonly CatalogInputs Known = CatalogInputs.Of("numberingScheme");
+    private static readonly CatalogInputs Known = CatalogInputs.Of("model.field.numberingScheme");
 
     /// <summary>The scheme of a valid <c>numberingScheme</c>; null when the field has none or it does not validate.</summary>
     public static NumberScheme? Parse(JsonNode? node)

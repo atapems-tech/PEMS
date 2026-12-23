@@ -290,7 +290,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Inventory/NetDemandIncomingSupplyTests.cs | NetDemandIncomingSupplyTests | 4 |
 | in-memory | Inventory/NetDemandServiceTests.cs | NetDemandServiceTests | 9 |
 | in-memory | Inventory/ReplenishmentRecommendationServiceTests.cs | ReplenishmentRecommendationServiceTests | 24 |
-| in-memory | Inventory/StockRowIntegrityFlowTests.cs | StockRowIntegrityFlowTests | 5 |
 | in-memory | Inventory/StockRowIntegrityTests.cs | StockRowIntegrityTests | 19 |
 | in-memory | Inventory/StoreRequisitionClosureGateTests.cs | StoreRequisitionClosureGateTests | 10 |
 | in-memory | Inventory/StoreRequisitionGridPaginationTests.cs | StoreRequisitionGridPaginationTests | 9 |

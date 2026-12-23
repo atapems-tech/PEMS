@@ -86,7 +86,7 @@ public static class RecordRuleHolds
             var hat = $"{at}/{Root}/{name}";
             if (!HoldName.IsMatch(name)) errors.Add(new(hat, "invalid-name", "Def_Err_Key", "A holds name starts with a small letter and has letters and digits only."));
             if (value is not JsonObject h) { errors.Add(new(hat, "wrong-type", "Def_Err_Type", "A holds entry is { role, permission }.")); continue; }
-            foreach (var p in h) if (!CatalogInputs.Of("rule.hold").Contains(p.Key)) errors.Add(new($"{hat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a holds entry."));
+            foreach (var p in h) if (!CatalogInputs.Of("rule.holds").Contains(p.Key)) errors.Add(new($"{hat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a holds entry."));
             if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" }) errors.Add(new($"{hat}/role", "unknown-field", "Def_Err_UnknownField", "role is a text field of the record: it holds a role name."));
             if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null) errors.Add(new($"{hat}/permission", "wrong-type", "Def_Err_Type", "permission is \"Module.Action\"."));
         }

@@ -355,7 +355,7 @@
                 "when": "!isEmpty(values.inspectionTestPlanId)",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "warehouse.inspection-plan",
+                  "recordType": "quality.itp",
                   "match": {
                     "id": "planKey"
                   },
