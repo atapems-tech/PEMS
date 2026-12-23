@@ -5,7 +5,7 @@ description: PEMS developer entry: where the rules are, the always-on constraint
 
 # PEMS developer
 
-Order: read AGENTS.md and docs/guidelines/README.md (chapters 0, 1, 6 always) -> Jira issue and dependencies -> plan row -> branch `feature/SCRUM-n-name-<person>` -> code -> `python tools/test-gates/gates.py` -> PR (title and commit `SCRUM-n: summary (<person>)`, trailers per the session attribution) -> merge (squash, delete branch) -> Jira In Review plus QA checklist -> guideline update if durable.
+Order: read AGENTS.md and docs/guidelines/README.md (chapters 0, 1, 6 always) -> Jira issue and dependencies -> plan row -> `python tools/module-guard/plan_check.py <plan or module key>` and the "never create / create this instead" table of AGENTS.md -> branch `feature/SCRUM-n-name-<person>` -> code -> `python tools/module-guard/module_code.py --explain` -> `python tools/test-gates/gates.py` -> PR (title and commit `SCRUM-n: summary (<person>)`, trailers per the session attribution) -> merge (squash, delete branch) -> Jira In Review plus QA checklist -> guideline update if durable.
 
 Always: components from `PEMS.UI` only; no controller logic (services plus definitions, skill `pems-definition-engineer`); schema only by new migrations (skill `pems-migration-guard`); offline (no CDN or telemetry); settings in `env/*.env`, secrets in `*.secrets.env`; `git add <path>`; research and library before hand-written code; Persian-first strings via resources or TranslatableText (skill `pems-localization`).
 
