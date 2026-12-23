@@ -23,7 +23,8 @@ Bad manners are refused, and every refusal teaches the pattern-based way instead
   size  - the code tokens and lines of each MODULE place only go down (a string literal is one token, comments are not code). Only
           ADDED code is growth (v5): a file is compared with its own content at the base, so a file that is counted under another
           place now (it lost its last [PemsOperation], or one of its operation models), or that was renamed or moved with the same
-          code, brings its base size with it: moved, not grown (a note names it)
+          code, brings its base size with it (never more than its size now): moved, not grown (a note names it). Only module code
+          moves: an open file that the pull request renames or edits into a module place is new module code
   calls - the definition sites that call module C# (the targets above, counted) only go down, per operation model or module (so a
           definition cannot be re-pointed to another module's C#); the platform's own admin operations (PLATFORM_OPERATIONS) are free
   lock  - tools/module-guard, .github/workflows and .github/CODEOWNERS change only with a lock-exception approval
@@ -407,7 +408,7 @@ def size(masked: str, vendor: bool = False) -> tuple[int, int]:
 
 DECL = re.compile(r"\b(class|interface|struct|record(?:\s+(?:class|struct))?)\s+([A-Za-z_]\w*)")
 _LEAD = re.compile(r"(?:^|[;{}\]]|\b(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|file|unsafe|new|ref))\s*$")
-_RAW_LEAD = re.compile(r"(?:^|[\n;{}\]]|\b(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|file|unsafe|new|ref))[ \t]*$")
+_RAW_LEAD = re.compile(r"(?:^|[\n;{}\]]|\*/|\b(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|file|unsafe|new|ref|record))\s*$")
 NSDECL = re.compile(r"\bnamespace\s+(@?[A-Za-z_][\w.@\s]*?)\s*([;{])")
 
 
@@ -481,8 +482,8 @@ def is_product(rel: str) -> bool:
 
 def relevant(rel: str) -> bool:
     parts = rel.split("/")
-    if (len(parts) > 1 and parts[1] in {"bin", "obj"}) or "node_modules" in parts or parts[0] == ".git":
-        return False   # only the project-level bin/obj: a nested obj inside PEMS.Web/Functions is compiled, so it is counted
+    if (len(parts) > 1 and parts[1] in {"bin", "obj"}) or ("node_modules" in parts and not rel.lower().endswith(".cs")) or parts[0] == ".git":
+        return False   # C# in a folder named node_modules is compiled outside the Web project, so it is read   # only the project-level bin/obj: a nested obj inside PEMS.Web/Functions is compiled, so it is counted
     if rel.startswith(LOCKED_FILES):
         return True
     ext = os.path.splitext(rel)[1].lower()
@@ -665,12 +666,12 @@ def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[
         prose, not a record named engine (v5; it made every later comment with those two words a 'new class')."""
         if rel not in quick:
             text, found = cs[rel], []
-            for kw in ("class ", "record ", "struct ", "interface "):
+            for kw in ("class", "record", "struct", "interface"):   # any white space may follow the keyword (a tab, a line break)
                 i = text.find(kw)
                 while i >= 0:
-                    m = _HEADER.match(text, i + len(kw) - 1)
+                    m = _HEADER.match(text, i + len(kw))
                     if m and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")) and _RAW_LEAD.search(text[max(0, i - 40):i]):
-                        found.append((kw.strip(), m.group(1), set(re.findall(r"[A-Za-z_]\w*", m.group(2) or ""))))
+                        found.append((kw, m.group(1), set(re.findall(r"[A-Za-z_]\w*", m.group(2) or ""))))
                     i = text.find(kw, i + 1)
             quick[rel] = found
         return quick[rel]
@@ -1163,18 +1164,23 @@ def measure(rel: str, text: str) -> tuple[int, int]:
     return size(text, True) if "/wwwroot/lib/" in rel else size(lex(text, os.path.splitext(rel)[1].lower())[1])
 
 
-def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> tuple[dict, dict]:
-    """(credit, origin). Growth is ADDED code, so each file is compared with its own content at the base (owner 2026-12-23, SCRUM-1344).
+def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> tuple[dict, dict, dict]:
+    """(credit, origin, renamed). renamed: {head file: base file} of the module files renamed or moved with the same code. Growth is ADDED code, so each file is compared with its own content at the base (owner 2026-12-23, SCRUM-1344).
     origin: {head file: (base file, its base place or '', tokens, lines)} for a module file that the base commit counted elsewhere:
       - the same path under another module place: the file lost its last [PemsOperation] or one of its operation models, so the whole
         file is counted under 'operations of <the models left>' or under the module its name says;
-      - the same path under no module place (read from the base text);
-      - another path that is gone at the head and has the same code (a rename or a move; namespace and using lines apart).
-    credit: {place: [tokens, lines]} = the place at the base, less the files that left it this way, plus the files that arrived this
-    way with their BASE size. A place is red only when its head is above its credit, so code that was already there is never growth,
-    and any line or token really added still is. Without the texts only the first kind is seen (the others count as new: stricter)."""
+      - the same path under no module place, with the same text (something else re-counted it; a file the pull request itself
+        edits into a module place is new module code);
+      - another path of a MODULE place that is gone at the head and has the same code (a rename or a move; namespace and using lines
+        apart). A file that comes from an open place (an engine file renamed into a module place) is new module code, not a move.
+    credit: {place: [tokens, lines]} = the place at the base, less the files that left it this way (their base size), plus the files
+    that arrived this way with the SMALLER of their base and head size: what a file brings is its own, so an arrived file that
+    shrinks leaves no room for other code in its new place. A place is red only when its head is above its credit, so code that was
+    already there is never growth, and any line or token really added still is. Without the texts only the first kind is seen (the
+    others count as new: stricter)."""
     B, H = base["file-sizes"], head["file-sizes"]
     origin: dict[str, tuple[str, str, int, int]] = {}
+    renamed: dict[str, str] = {}
     gone: dict[str, list[str]] = {}
     if texts is not None and base_texts is not None:
         for rel in sorted(base_texts):
@@ -1186,23 +1192,25 @@ def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts
             if B[rel][0] != place:
                 origin[rel] = (rel, B[rel][0], B[rel][1], B[rel][2])
         elif base_texts is not None and rel in base_texts:
-            same = texts is not None and texts.get(rel) == base_texts[rel]
-            origin[rel] = (rel, "", *((c, k) if same else measure(rel, base_texts[rel])))
-        elif texts is not None and rel in texts and gone.get(code_key(texts[rel])):
-            old = gone[code_key(texts[rel])].pop(0)
-            if old not in B:
-                origin[rel] = (old, "", *measure(old, base_texts[old]))
-            elif B[old][0] != place:   # the same place: its total already holds the old file
-                origin[rel] = (old, B[old][0], B[old][1], B[old][2])
+            if texts is not None and texts.get(rel) == base_texts[rel]:
+                origin[rel] = (rel, "", c, k)
+        elif texts is not None and rel in texts:
+            olds = gone.get(code_key(texts[rel]), [])
+            old = next((o for o in olds if o in B), None)   # only module code moves; a file from an open place is new here
+            if old is not None:
+                olds.remove(old)
+                renamed[rel] = old
+                if B[old][0] != place:   # the same place: its total already holds the old file
+                    origin[rel] = (old, B[old][0], B[old][1], B[old][2])
     credit = {place: list(s) for place, s in base["size"].items()}
     for rel, (old, old_place, c, k) in origin.items():
         to = credit.setdefault(H[rel][0], [0, 0])
-        to[0] += c
-        to[1] += k
+        to[0] += min(c, H[rel][1])
+        to[1] += min(k, H[rel][2])
         if old_place:
             credit[old_place][0] -= c
             credit[old_place][1] -= k
-    return credit, origin
+    return credit, origin, renamed
 
 
 def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False, patterns: dict | None = None,
@@ -1214,7 +1222,7 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
     module_named = set(base["module-named"]) | set(head["module-named"])
     problems, notes, growth = [], [], []
     refused_files: set[str] = set()
-    credit, origin = base_credit(base, head, texts, base_texts)
+    credit, origin, renamed = base_credit(base, head, texts, base_texts)
     for key, (headline, _) in WHY.items():
         if key == "lock-files":
             if not bootstrap:
@@ -1224,6 +1232,8 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
         for item in sorted(set(head[key]) - set(base[key])):
             if key == "targets" and not module_target(item, modules, module_named):
                 continue   # a new engine key: good
+            if key == "named-classes" and f"{item.split(' @ ')[0]} @ {renamed.get(item.split(' @ ')[-1])}" in base[key]:
+                continue   # the same class in a renamed or moved module file (v5): not new
             if key == "files":
                 place = head["file-sizes"].get(item, [None])[0]
                 if place and all(h <= b for h, b in zip(head["size"].get(place, [0, 0]), credit.get(place, [0, 0]))):
@@ -1535,7 +1545,15 @@ def self_test() -> int:
     no_stock_op = edit(imat, "    [PemsOperation(\"MaterialStock\", \"Move\")]\n", "")
     no_authority = edit(ipo, "    [PemsOperation(\"PoAuthority\", \"Limits\")]\n    int Limits(int id);\n", "")
     moved_letter = {letter: None, "PEMS.Web/Services/LetterComposeService.cs": base_files[letter].replace("PEMS.Persistence.Services", "PEMS.Web.Services")}
+    iwr = "PEMS.Application/Interfaces/IWorkRequestService.cs"
+    wrs = "PEMS.Persistence/Servises/WorkRequestService.cs"
+    rows = "PEMS.Web/Definitions/RecordRows.cs"
+    tags = "PEMS.Web/Functions/Shop/Tags.cs"
+    no_request_op = edit(iwr, "    [PemsOperation(\"WorkRequest\", \"Raise\")]\n", "")
+    gutted = {wrs: "public class WorkRequestService : IWorkRequestService\n{\n    public int Raise() => 1;\n}\n"}
     good += [
+        ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags]}, "R9: a renamed module file keeps its named classes (not new)"),
+        ({**no_request_op, **gutted}, "R0: a re-counted service that also shrinks is moved, not grown"),
         (no_stock_op, "F1 (PR 1347): an interface loses its last [PemsOperation]; it and its unchanged service are counted under the module "
                       "their name says, and nothing grew"),
         (no_authority, "F2 (the purchase branch): an interface loses the operations of one of its two models; the whole file is counted under "
@@ -1630,6 +1648,36 @@ def self_test() -> int:
          None, "F3: a new module file is growth"),
         (append(orders, "/*\npublic sealed class Hidden : INamedQuery { }\n*/\n"), "Hidden @", None,
          "F4: a declaration the scanner does not see as code still counts (the raw text is read)"),
+        (append(orders, "public static class T\n{\n    public const string S = \"*/ class Hidden2 : INamedQuery { }\";\n}\n"), "Hidden2 @", None,
+         "F4: a declaration right after a block comment end is read from the raw text"),
+        ({desk: base_files[desk].replace("public class OrderDesk", "public\u00a0class OrderDesk").replace("}\n", logic + "}\n")}, "operations of Shop", None,
+         "R7: a declaration with another white space after its modifier is still read (the service of an operation grows)"),
+        ({desk: base_files[desk].replace("public class OrderDesk", "public class\tOrderDesk").replace("}\n", logic + "}\n")}, "operations of Shop", None,
+         "R7: a tab after the keyword class"),
+        ({"PEMS.Persistence/Servises/DeskExtra.cs": "public sealed record class DeskExtra : IOrderDesk\n{\n" + logic + "}\n"}, "operations of Shop", None,
+         "R7: a new 'record class' that implements an operation interface"),
+        ({"PEMS.Persistence/Servises/node_modules/LetterDraftService.cs": "public class LetterDraftService\n{\n    " + op.format(a="Reopen")
+          + "\n    public int Reopen() => 1;\n" + logic + "}\n"}, "Shop.Reopen", None, "R8: C# in a folder named node_modules is read"),
+        ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags] + "public sealed class More : INamedQuery\n{\n    public string Name => \"shop.more\";\n}\n"},
+         "More @", None, "R9: a renamed file with one more named class"),
+        # the review of SCRUM-1344: what a moved file brings is its own, and only module code moves
+        ({**no_request_op, **gutted, "PEMS.Persistence/Servises/WorkService.cs": "public class WorkService\n{\n"
+          + "".join(f"    public int B{i}(int x) => x * {i};\n" for i in range(6)) + "}\n"}, "work code in PEMS.Persistence/Servises", None,
+         "R1: a re-counted file that shrinks leaves no room for new code in its new place"),
+        ({letter: None, "PEMS.Web/Services/LetterComposeService.cs": base_files[letter].replace(
+            "    public int A() => 1;\n", "    public int A() => 1;\n    using var a = Hidden.Do(1, 2, 3); Hidden.More(a, 4, 5);\n")},
+         "correspondence code in PEMS.Web/Services", None, "R2: growth hidden as a rename (the added lines start with 'using')"),
+        ({rows: None, "PEMS.Web/Services/ShopRows.cs": base_files[rows].replace("PEMS.Web.Definitions", "PEMS.Web.Services")},
+         "shop code in PEMS.Web/Services", None, "R3: an engine file renamed into a module place is new module code"),
+        ({**edit(eng, "    public string Title(string m) => m == \"x\" ? \"a\" : \"b\";\n", ""),
+          svc: base_files[svc].replace("    public int B() =>", "    public string Title(string m) => m == \"x\" ? \"a\" : \"b\";\n    public int B() =>")},
+         "shop code in PEMS.Web/Services", None, "R4: code moved from an engine file into a module file is growth"),
+        ({**moved_letter, "PEMS.Application/DTOs/LetterDto.cs": "public class LetterDto\n{\n" + logic + "}\n"}, "correspondence code in PEMS.Application",
+         None, "R5: a move to one place does not cover new code in another"),
+        ({letter: None, "PEMS.Web/Services/LetterDraftService.cs": base_files[letter].replace("LetterComposeService", "LetterDraftService").replace(
+            "=> 1;", "=> 1;\n" + logic)}, "correspondence code in PEMS.Web/Services", None, "R5: deleted in one place and added bigger in another"),
+        (edit(rows, "    public int Count() => 0;", "    [PemsOperation(\"MaterialStock\", \"Move\")]\n    public int Count() => 0;"),
+         "operations of MaterialStock", None, "R6: an engine file the pull request itself tags with an operation is new module code"),
     ]
     for changes, text, pid, what in bad:
         problems = run(changes)
