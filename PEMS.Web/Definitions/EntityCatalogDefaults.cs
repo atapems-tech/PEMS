@@ -249,10 +249,12 @@ internal static class EntityCatalogDefaults
             .Writable("IsActive")
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the PM template choices of the RCM decision form, the class's templates, read with RCMFMEA.View as RcmFmeaPage.PmTemplateOptions checked
             .ReadFields("RCMFMEA.View", "Name", "IsActive", "EquipmentClassId")
+            .ReadFields("Equipment.View", "EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive")   // SCRUM-1090: what an equipment inherits from its class (equipment passport)
             .ReadFields("Reliability.View", "EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive"))
         .Add<StandardReference>("StandardReferenceId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Organization", "StandardNumber", "Title", "TitleFa", "Category", "Description", "IsSystemDefault", "IsActive", "Edition", "PublishedDate", "EffectiveFrom", "EffectiveTo", "Status", "CreatedDate")
-            .Writable("Code", "Organization", "StandardNumber", "Title", "Category", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+            .Writable("Code", "Organization", "StandardNumber", "Title", "Category", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
+            .ReadFields("Equipment.View", "Code", "Title"))   // SCRUM-1090: the standards an equipment inherits from its class
         .Add<Certification>("CertificationId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate").Writable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate")
             // SCRUM-1181: the employee form choices of B5 (roles)

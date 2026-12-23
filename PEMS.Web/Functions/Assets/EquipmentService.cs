@@ -652,7 +652,7 @@ public class EquipmentService : IEquipmentService
         // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §2/§5-1: پایش وضعیت باید
         // همین‌جا هم خلاصه دیده شود - جزئیات کامل همچنان روی Reliability/ConditionMonitoring
         // و Finding/Index می‌مانند. هیچ منطق ارزیابی/محاسبه‌ی تازه‌ای این‌جا نیست - فقط همون
-        // Query هایی که ConditionMonitoringService/FindingController از قبل دارند.
+        // Query هایی که منبع‌های پایش وضعیت و یافته‌ها از قبل دارند.
         var cmPoints = await _context.ConditionMonitoringPoints
             .Where(x => x.EquipmentId == equipmentId && x.IsActive)
             .Include(x => x.EvaluationProfile)

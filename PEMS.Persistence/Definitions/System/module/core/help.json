@@ -2406,7 +2406,7 @@
                 "std-applicability": "Applicable",
                 "std-verification": "OfficialSourceVerified",
                 "std-implementation": "ConceptuallyMapped",
-                "std-evidence": "PEMS.Persistence/Servises/RCMService.cs; PEMS.Domain/Entities/RcmFmea.cs (RCMAnalysis/RCMDecision)"
+                "std-evidence": "PEMS.Persistence/Definitions/System/model/core/reliability.rcm-analysis.json; PEMS.Domain/Entities/RcmFmea.cs (RCMAnalysis/RCMDecision)"
               },
               "links": {
                 "related": [

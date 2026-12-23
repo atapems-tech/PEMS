@@ -267,7 +267,7 @@ public class ReliabilityAnalyticsTests
     public async Task MTTR_NegativeDurationWorkOrder_NotExcludedOrClamped_ProvesGapG1()
     {
         // ثابت می‌کند Gap G-1: هیچ محافظی برای CompletionDate < StartDate در محاسبه‌ی MTTR
-        // وجود ندارد - با اینکه ReliabilityDataQualityService دقیقاً همین شرط را به عنوان یک
+        // وجود ندارد - با اینکه منبع rel-data-quality دقیقاً همین شرط را به عنوان یک
         // مشکل کیفیت داده ردیابی می‌کند (FailureRecordsWithNegativeDuration)، ReliabilityService
         // آن را از میانگین MTTR حذف یا Clamp نمی‌کند.
         var ctx = await SeedFullBaselineAsync(nameof(MTTR_NegativeDurationWorkOrder_NotExcludedOrClamped_ProvesGapG1));

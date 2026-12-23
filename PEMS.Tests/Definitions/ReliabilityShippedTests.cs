@@ -1,0 +1,185 @@
+using System.Text.Json.Nodes;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+using static PEMS.Tests.TestSupport.ShippedRows;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1090: the reliability analytics are SHIPPED sources over the failure records, work orders and classes; the analytics, RAM/Weibull, simulation, class intelligence and data quality
+/// services are deleted. Spec tests on the shipped definitions for what the services worked out. Pure: no database, synthetic rows only.
+/// </summary>
+public sealed class ReliabilityShippedTests
+{
+    private static readonly DateTime Now = new(2026, 12, 23, 10, 0, 0);
+
+    private static double? Number(object? value) => value is null ? null : Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
+
+    private static Dictionary<string, object?> Failure(int id, int equipment, DateTime at, string? mode = "Leak", double downtime = 2, double repair = 4)
+        => Row(("id", id), ("failureRecordId", id), ("equipmentId", equipment), ("tagNumber", "P-" + equipment), ("equipmentType", "Pump"), ("equipmentClassId", 1), ("failureDate", at), ("modeName", mode),
+            ("failureMode", null), ("downtimeHours", downtime), ("workStart", at), ("workEnd", at.AddHours(repair)));
+
+    private static ShippedRows Rows(params (string Source, List<Dictionary<string, object?>> Rows)[] stored) => new(Now, stored.ToDictionary(s => s.Source, s => s.Rows, StringComparer.Ordinal));
+
+    private static ShippedRows Unit(params Dictionary<string, object?>[] failures) => Rows(("equipment-one", [Row(("id", 1), ("tagNumber", "P-1"))]), ("failure-rows", [.. failures]));
+
+    /// <summary>Failures of one unit with the given hours between them.</summary>
+    private static Dictionary<string, object?>[] Spaced(params double[] gaps)
+    {
+        var at = new DateTime(2025, 1, 1); var list = new List<Dictionary<string, object?>> { Failure(1, 1, at) };
+        foreach (var gap in gaps) list.Add(Failure(list.Count + 1, 1, at = at.AddHours(gap)));
+        return [.. list];
+    }
+
+    [Fact]
+    public void Every_reading_of_the_analytics_asks_the_right_to_view_reliability()
+    {
+        foreach (var key in new[] { "rel-bad-actors", "rel-failure-mode-pareto", "rel-failure-cause-pareto", "rel-pm-compliance", "rel-repeat-failures", "rel-weibull", "rel-ram", "rel-simulation", "rel-fleet", "rel-data-quality", "rel-trend" })
+            Assert.Equal("Reliability.View", (string?)Source(key)["permission"]);
+    }
+
+    [Fact]
+    public void The_time_between_failures_is_the_span_over_the_intervals_and_needs_two_failures()
+    {
+        var ram = Assert.Single(Unit(Spaced(100, 300)).Read("rel-ram", ("id", "1")));
+        Assert.Equal(200d, Number(ram["mtbfHours"])!.Value, 6);
+        Assert.Equal(4d, Number(ram["mttrHours"])!.Value, 6);
+        Assert.Equal(200d / 204 * 100, Number(ram["availabilityPercent"])!.Value, 6);
+        Assert.Equal("READY", ram["reliabilityDataStatus"]);
+
+        var once = Assert.Single(Unit(Spaced()).Read("rel-ram", ("id", "1")));
+        Assert.Null(once["mtbfHours"]);
+        Assert.Equal("INSUFFICIENT_DATA", once["reliabilityDataStatus"]);
+
+        var never = Assert.Single(Unit().Read("rel-ram", ("id", "1")));
+        Assert.Equal("NOT_READY", never["reliabilityDataStatus"]);
+    }
+
+    [Theory]
+    [InlineData(3, "INSUFFICIENT_DATA")]   // four failures
+    [InlineData(4, "PARTIAL")]             // five failures
+    [InlineData(7, "READY")]               // eight failures
+    public void A_weibull_line_is_fitted_from_five_failures_and_is_ready_from_eight(int intervals, string status)
+    {
+        var fit = Assert.Single(Unit(Spaced([.. Enumerable.Range(1, intervals).Select(i => 100d + 40 * i)])).Read("rel-weibull", ("id", "1")));
+
+        Assert.Equal(status, fit["dataStatus"]);
+        Assert.Equal(status == "INSUFFICIENT_DATA", fit["beta"] is null);
+        Assert.Equal(status == "READY", fit["reason"] is null);
+        if (fit["beta"] is null) return;
+        Assert.InRange(Number(fit["beta"])!.Value, 1.1, 20);   // near-even intervals: a wear-out pattern
+        Assert.InRange(Number(fit["rSquared"])!.Value, 0.8, 1.000001);
+        Assert.StartsWith("Increasing", (string)fit["betaInterpretation"]!);
+    }
+
+    [Fact]
+    public void Failures_on_the_same_moment_are_no_interval_of_the_fit()
+    {
+        var fit = Assert.Single(Unit(Spaced(100, 0, 0, 200)).Read("rel-weibull", ("id", "1")));
+
+        Assert.Equal("INSUFFICIENT_DATA", fit["dataStatus"]);
+        Assert.Equal(2d, Number(fit["sampleSize"]));
+    }
+
+    [Fact]
+    public void A_simulation_gives_the_same_numbers_again_and_none_without_a_fit()
+    {
+        var unit = Unit(Spaced(140, 180, 220, 260, 300, 340, 380));
+        var first = Assert.Single(unit.Read("rel-simulation", ("id", "1"), ("iterations", "200")));
+        var second = Assert.Single(unit.Read("rel-simulation", ("id", "1"), ("iterations", "200")));
+
+        Assert.Equal("READY", first["dataStatus"]);
+        Assert.Equal(first["meanAvailabilityPercent"], second["meanAvailabilityPercent"]);
+        Assert.InRange(Number(first["meanAvailabilityPercent"])!.Value, 90, 100);
+        Assert.True(Number(first["p10AvailabilityPercent"]) <= Number(first["p90AvailabilityPercent"]));
+
+        var none = Assert.Single(Unit(Spaced(100)).Read("rel-simulation", ("id", "1")));
+        Assert.Equal("NOT_READY", none["dataStatus"]);
+        Assert.Null(none["meanAvailabilityPercent"]);
+        Assert.NotNull(none["reason"]);
+    }
+
+    [Fact]
+    public void The_pareto_counts_named_modes_in_the_dates_and_shows_the_running_share()
+    {
+        var rows = Rows(("failure-rows", [Failure(1, 1, new(2026, 1, 1)), Failure(2, 1, new(2026, 2, 1)), Failure(3, 2, new(2026, 3, 1)), Failure(4, 2, new(2026, 3, 1), "Wear"), Failure(5, 2, new(2026, 3, 2), null), Failure(6, 2, new(2024, 3, 2), "Wear")]));
+        var pareto = rows.Read("rel-failure-mode-pareto", ("from", "2026-01-01"), ("to", "2026-12-31"));
+
+        Assert.Equal(["Leak", "Wear"], pareto.Select(r => r["key"]));
+        Assert.Equal([3d, 1d], pareto.Select(r => Number(r["count"])!.Value));
+        Assert.Equal([75d, 100d], pareto.Select(r => Number(r["cumulativePercent"])!.Value));
+        Assert.Single(rows.Read("rel-failure-mode-pareto", ("top", "1")));
+    }
+
+    [Fact]
+    public void A_failure_repeats_when_the_same_mode_comes_back_within_ninety_days()
+    {
+        var repeats = Rows(("failure-rows",
+        [
+            Failure(1, 1, new(2026, 1, 1)), Failure(2, 1, new(2026, 3, 1)),                      // 59 days
+            Failure(3, 2, new(2026, 1, 1)), Failure(4, 2, new(2026, 6, 1)),                      // 151 days
+            Failure(5, 3, new(2026, 1, 1)), Failure(6, 3, new(2026, 1, 5), "Wear")               // two modes
+        ])).Read("rel-repeat-failures");
+
+        var row = Assert.Single(repeats);
+        Assert.Equal(1, row["equipmentId"]);
+        Assert.Equal(2d, Number(row["occurrenceCount"]));
+    }
+
+    [Fact]
+    public void The_compliance_counts_only_the_orders_whose_result_is_known()
+    {
+        static Dictionary<string, object?> Order(string status, DateTime? due, DateTime? done) => Row(("equipmentId", 1), ("equipmentClassId", 1), ("status", status), ("dueDate", due), ("completionDate", done));
+        var result = Assert.Single(Rows(("pm-work-orders",
+        [
+            Order("Closed", new(2026, 5, 10), new(2026, 5, 10, 18, 0, 0)), Order("Completed", new(2026, 5, 10), new(2026, 5, 11)), Order("Open", new(2026, 5, 10), null),
+            Order("Open", new(2027, 5, 10), null), Order("Cancelled", new(2026, 5, 10), null), Order("Completed", new(2026, 5, 10), null), Order("Open", null, null)
+        ])).Read("rel-pm-compliance"));
+
+        Assert.Equal(7d, Number(result["totalQualifyingWorkOrders"]));
+        Assert.Equal([1d, 1d, 1d, 1d, 1d, 2d], new[] { "compliantCount", "completedLateCount", "overdueCount", "notYetDueCount", "cancelledCount", "insufficientDataCount" }.Select(c => Number(result[c])!.Value));
+        Assert.Equal(33.3, Number(result["compliancePercent"])!.Value, 3);
+        Assert.Equal("PARTIAL", result["dataStatus"]);
+    }
+
+    [Fact]
+    public void Without_a_planned_order_the_compliance_is_not_ready_rather_than_zero()
+    {
+        var result = Assert.Single(Rows(("pm-work-orders", [])).Read("rel-pm-compliance"));
+
+        Assert.Equal("NOT_READY", result["dataStatus"]);
+        Assert.Null(result["compliancePercent"]);
+    }
+
+    [Fact]
+    public void A_class_is_covered_by_what_is_defined_on_it_or_above_it()
+    {
+        var rows = Rows(("class-rows", [Row(("id", 1), ("code", "ROT"), ("name", "Rotating")), Row(("id", 2), ("code", "PMP"), ("name", "Pump")), Row(("id", 3), ("code", "VLV"), ("name", "Valve"))]),
+            ("class-all-rows", [Row(("id", 1), ("code", "ROT"), ("name", "Rotating"), ("parentId", null)), Row(("id", 2), ("code", "PMP"), ("name", "Pump"), ("parentId", 1)), Row(("id", 3), ("code", "VLV"), ("name", "Valve"), ("parentId", null))]),
+            ("rcm-class-equipment", [Row(("equipmentClassId", 2), ("count", 4)), Row(("equipmentClassId", 3), ("count", 1))]),
+            ("rcm-activity-rows", [Row(("id", 10), ("classIds", "1"), ("standardIds", "5, 6"), ("strategyTypeIds", null))]),
+            ("class-pm-template-rows", [Row(("id", 20), ("equipmentClassId", 2))]), ("class-job-plan-rows", []), ("rcm-mode-rows", []));
+
+        var pump = rows.Read("class-coverage").Single(r => (string?)r["name"] == "Pump");
+        Assert.Equal([1d, 1d, 2d, 0d], new[] { "activities", "pmTemplates", "standardReferences", "failureModes" }.Select(c => Number(pump[c])!.Value));
+        Assert.Contains("Missing failure taxonomy", (string)pump["gaps"]!);
+        Assert.DoesNotContain("Missing PM template", (string)pump["gaps"]!);
+
+        var summary = Assert.Single(rows.Read("classification-coverage-summary"));
+        Assert.Equal(2d, Number(summary["classesWithEquipment"]));
+        Assert.Equal(50d, Number(summary["activityCoveragePercent"]));
+        Assert.Equal(0d, Number(summary["failureModeCoveragePercent"]));
+    }
+
+    [Theory]
+    [InlineData("7", null, null, 7)]
+    [InlineData(null, null, null, 30)]
+    [InlineData("custom", "2020-01-01", "2026-01-01", 730)]   // a longer range is cut to two years
+    public void The_range_of_a_trend_is_bounded(string? range, string? from, string? to, int days)
+    {
+        var row = Assert.Single(Rows(("condition-point-row", [Row(("id", 1))])).Read("condition-trend-range", ("pointId", "1"), ("range", range), ("from", from), ("to", to)));
+        static DateTime At(object? value) => value is DateTime at ? at : DateTime.Parse((string)value!, System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.Equal(days, (At(row["toDate"]) - At(row["fromDate"])).TotalDays, 1);
+    }
+}
