@@ -67,7 +67,7 @@ public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLabo
     [PEMS.Application.Common.PemsOperation("WorkOrderWarehouse", "SetSupplyCode", "WorkOrder.Edit")]
     public async Task<(bool Success, string? Error)> SetMaterialSupplyCodeAsync(int workOrderMaterialId, int workOrderId, string supplyCode, int? actorEmployeeId, List<string> userRoles, string? userName)
     {
-        if (!await context.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == workOrderMaterialId && x.WorkOrderId == workOrderId)) return (false, "NotFound");
+        if (!await context.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == workOrderMaterialId && x.WorkOrderId == workOrderId && x.WorkOrder!.IsActive)) return (false, "NotFound");
         var refusal = await reads.RunAsync("work-order-material-supply", new { id = workOrderMaterialId, supplyCode });
         return (refusal is null, refusal);
     }
