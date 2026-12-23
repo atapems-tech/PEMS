@@ -1,0 +1,227 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست کاتالوگ قطعه",
+    "en": "Part catalogue request"
+  },
+  "description": {
+    "fa": "درخواست ثبت یا تغییر قطعه روی جدول PartCatalogueRequests: شماره‌ها و سازنده‌ی قطعه برای جستجوی قطعه‌ی موجود و بررسی تکراری (سمت خواندن).",
+    "en": "The request to register or change a part, on the table PartCatalogueRequests: the numbers and the maker of the part for the existing part search and the duplicate check (read side)."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request",
+      "titleField": "request-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequest",
+        "table": {
+          "name": "PartCatalogueRequests",
+          "key": "PartCatalogueRequestId"
+        },
+        "columns": {
+          "request-number": "RequestNumber",
+          "request-type": "RequestType",
+          "status": "Status",
+          "requester": "RequesterEmployeeId",
+          "unit-of-measure": "UnitOfMeasureId",
+          "manufacturer": "ManufacturerId",
+          "new-manufacturer-name": "NewManufacturerName",
+          "manufacturer-part-number": "ManufacturerPartNumber",
+          "supplier-part-number": "SupplierPartNumber",
+          "old-manufacturer-part-number": "OldManufacturerPartNumber",
+          "assigned-part-number": "AssignedPartNumber",
+          "submitted-date": "SubmittedDate",
+          "completed-date": "CompletedDate",
+          "free-format-text": {
+            "child": "PartCatalogueRequestAttribute",
+            "key": "PartCatalogueRequestId",
+            "where": {
+              "Name": "FREE FORMAT TEXT"
+            },
+            "column": "Value",
+            "table": "PartCatalogueRequestAttributes",
+            "rowKey": "RequestAttributeId",
+            "new": {
+              "SortOrder": 0
+            }
+          }
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "request-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره درخواست",
+          "en": "Request number"
+        },
+        "maxLength": 40
+      },
+      {
+        "slug": "request-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع درخواست",
+          "en": "Request type"
+        },
+        "maxLength": 10
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "requester",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "required": true
+      },
+      {
+        "slug": "unit-of-measure",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سنجش",
+          "en": "Unit of measure"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code"
+      },
+      {
+        "slug": "manufacturer",
+        "type": "lookup",
+        "title": {
+          "fa": "سازنده",
+          "en": "Manufacturer"
+        },
+        "target": "part-catalogue.manufacturer"
+      },
+      {
+        "slug": "new-manufacturer-name",
+        "type": "text",
+        "title": {
+          "fa": "نام سازنده‌ی جدید",
+          "en": "New manufacturer name"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه سازنده",
+          "en": "Manufacturer part number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "supplier-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه تأمین‌کننده",
+          "en": "Supplier part number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "old-manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه‌ی قبلی سازنده",
+          "en": "Old manufacturer part number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "assigned-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه‌ی ثبت‌شده",
+          "en": "Assigned part number"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "submitted-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ارسال",
+          "en": "Submitted date"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تکمیل",
+          "en": "Completed date"
+        }
+      },
+      {
+        "slug": "free-format-text",
+        "type": "text",
+        "title": {
+          "fa": "شرح آزاد",
+          "en": "Free format text"
+        },
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PartCatalogue.Admin"
+          },
+          {
+            "permission": "PartCatalogue.Review"
+          },
+          {
+            "permission": "PartCatalogue.Approve"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "requester": "$userEmployee"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

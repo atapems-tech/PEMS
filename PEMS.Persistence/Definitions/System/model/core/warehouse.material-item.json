@@ -1,0 +1,125 @@
+{
+  "kind": "model",
+  "key": "warehouse.material-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم کالا",
+    "en": "Material item"
+  },
+  "description": {
+    "fa": "قلم‌های Material Master روی جدول MaterialItems (سمت خواندن): کد، شرح، سازنده و شماره قطعه‌ی سازنده.",
+    "en": "The items of the material master on the table MaterialItems (read side): code, description, maker and maker part number."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "material-item",
+      "titleField": "material-code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaterialItem",
+        "table": {
+          "name": "MaterialItems",
+          "key": "MaterialItemId"
+        },
+        "columns": {
+          "material-code": "MaterialCode",
+          "description": "Description",
+          "long-description": "LongDescription",
+          "unit-of-measure": "UomId",
+          "manufacturer": "Manufacturer",
+          "manufacturer-part-number": "ManufacturerPartNumber"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "material-code",
+        "type": "text",
+        "title": {
+          "fa": "کد کالا",
+          "en": "Material code"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 4000,
+        "required": true
+      },
+      {
+        "slug": "long-description",
+        "type": "text",
+        "title": {
+          "fa": "شرح کامل",
+          "en": "Long description"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "unit-of-measure",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سنجش",
+          "en": "Unit of measure"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code"
+      },
+      {
+        "slug": "manufacturer",
+        "type": "text",
+        "title": {
+          "fa": "سازنده",
+          "en": "Manufacturer"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه سازنده",
+          "en": "Manufacturer part number"
+        },
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialItem.View"
+          }
+        ]
+      }
+    }
+  }
+}

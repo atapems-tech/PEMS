@@ -27,10 +27,10 @@ public sealed record MaterialRequisitionPartRow(string PartNumber, string Text, 
 /// <summary>
 /// SCRUM-1331 (W3-S): in the named-function home of the module supply: the operations of the area MaterialRequisition, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-726: what MaterialRequisitionController showed and did, as operations over IMaterialRequisitionService.
-/// Contract: The material requisition (MR) and its quotations (MRQ) as operations (SCRUM-726): reads over IMaterialRequisitionService, the part lookup over IPartCatalogueDuplicateService, the lookups of the form, and
+/// Contract: The material requisition (MR) and its quotations (MRQ) as operations (SCRUM-726): reads over IMaterialRequisitionService, the part lookup over the data source of the registered parts, the lookups of the form, and
 /// the commands. The item lines are typed one per line as "description | part number | quantity | unit" (a row with only a registered part number keeps; the service takes the description from the part).
 /// </summary>
-public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, IPartCatalogueDuplicateService parts, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters)
+public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, PEMS.Web.Definitions.IDefinedReads reads, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters)
 {
     private const int ListLimit = 2000;
 
@@ -70,7 +70,7 @@ public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService ser
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "PartLookup", "MaterialRequisition.Create")]
     public async Task<List<MaterialRequisitionPartRow>> PartLookupAsync(string? q = null)
-        => (await parts.SearchExistingPartsAsync(q)).Select(h => new MaterialRequisitionPartRow(h.PartNumber, string.IsNullOrWhiteSpace(h.Description) ? h.PartNumber : $"{h.PartNumber} — {h.Description}", h.Description ?? "", h.Unit ?? "")).ToList();
+        => (await reads.RowsAsync<RegisteredPart>(RegisteredPart.SearchSource, new { q }, 20)).Select(h => new MaterialRequisitionPartRow(h.PartNumber, string.IsNullOrWhiteSpace(h.Description) ? h.PartNumber : $"{h.PartNumber} — {h.Description}", h.Description ?? "", h.Unit ?? "")).ToList();
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Create", "MaterialRequisition.Create")]
     public async Task<(bool Success, string? Error)> CreateAsync(string mrNumber, int projectId, int disciplineId, string? equipmentTagNumber, string description, DateTime? requiredDate, int? responsibleEngineerId, string? items)

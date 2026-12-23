@@ -20,9 +20,6 @@ public class PartCatalogueHomeTests
         { "PcForm", "RemoveEquipment", null },
         { "PcForm", "UploadAttachment", null },
         { "PcForm", "RemoveAttachment", null },
-        { "PartCatalogueDedup", "DuplicateLines", null },
-        { "PartCatalogueDedup", "ExistingParts", null },
-        { "PartCatalogueDedup", "DuplicateCandidates", null },
         { "PartCatalogueReport", "Summary", null },
         { "PartCatalogueReport", "ByStatus", null },
         { "PartCatalogueReport", "ByStep", null },
@@ -85,8 +82,7 @@ public class PartCatalogueHomeTests
         var home = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
 
         foreach (var contract in new[] { typeof(PEMS.Application.Interfaces.IPartCatalogueService),
-                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService),
-                     typeof(PEMS.Application.Interfaces.IPartCatalogueDuplicateService) })
+                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService) })
             Assert.Contains(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }
 }

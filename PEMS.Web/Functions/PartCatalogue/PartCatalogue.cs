@@ -22,19 +22,16 @@ public sealed record PcReportSummaryRow(int Total, int Add, int Change, int Open
 public sealed record PcReportEquipmentLine(string EquipmentKey, string Tag, string Name, bool InRegister, int Requests, int RegisteredPartNumbers, int InProgress, int Critical);
 
 /// <summary>A file of the Part Catalogue (a workbook): served by the file host.</summary>
-/// <summary>SCRUM-947: one existing part that matches the part numbers of a request (the baseline duplicate check, read only).</summary>
-public sealed record PcDuplicateLine(string PartNumber, string MatchedOn, string Description, string Manufacturer, string ManufacturerPartNumber, string Source);
 public sealed record PcFileResult(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
 
 /// <summary>
 /// SCRUM-1336 (W4-S): in the named-function home of the module part-catalogue: the operations of the area PartCatalogue, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-659, 660, 661: what the Part Catalogue lookup, dedup and report controllers answered, as operations; the services and the workbook builder are the same.
-/// Contract: The machine answers and the reports of the Part Catalogue (SCRUM-659, 660, 661) as operations served by the file host: the lookups and the duplicate checks that the request form scripts call (the same services, the same JSON; the old addresses redirect to /x/{key}), and the report with its workbook. Each is allowed to the users the old controller allowed (any Part Catalogue action for the lookups and checks; View, Review, Approve or Admin for the reports); a user without any gets a refusal.
+/// Contract: The machine answers and the reports of the Part Catalogue (SCRUM-659, 660, 661) as operations served by the file host: the report with its workbook (the lookups and the duplicate checks are data sources over the models). Each is allowed to the users the old controller allowed (View, Review, Approve or Admin); a user without any gets a refusal.
 /// </summary>
-public sealed class PartCatalogueFunctions(IPartCatalogueDuplicateService duplicates, IPartCatalogueReportService reports, IRoleModuleActionService actions,
+public sealed class PartCatalogueFunctions(IPartCatalogueReportService reports, IRoleModuleActionService actions,
     IStringLocalizer<SharedResource> localizer, PEMSDbContext context)
 {
-    private static readonly string[] AnyAction = ["Create", "View", "Review", "Approve", "Admin"];
     private static readonly string[] ReportActions = ["View", "Review", "Approve", "Admin"];
     private static readonly string[] Tabs = ["summary", "people", "activity", "equipment", "parts", "stages"];
 
@@ -42,26 +39,6 @@ public sealed class PartCatalogueFunctions(IPartCatalogueDuplicateService duplic
     {
         foreach (var a in allowed) if (await actions.HasActionAsync(roles, "PartCatalogue", a)) return;
         throw new UnauthorizedAccessException();
-    }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueDedup", "DuplicateLines")]
-    public async Task<List<PcDuplicateLine>> DuplicateLinesAsync(List<string> userRoles, string? manufacturerPartNumber = null, string? supplierPartNumber = null, int? manufacturerId = null, string? newManufacturerName = null, int? excludeRequestId = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        if (string.IsNullOrWhiteSpace(manufacturerPartNumber) && string.IsNullOrWhiteSpace(supplierPartNumber)) return [];
-        var r = await duplicates.FindDuplicateCandidatesAsync(new PcDuplicateProbe { ManufacturerPartNumber = manufacturerPartNumber, SupplierPartNumber = supplierPartNumber, ManufacturerId = manufacturerId, NewManufacturerName = newManufacturerName, ExcludeRequestId = excludeRequestId });
-        return r.Candidates.Select(h => new PcDuplicateLine(h.PartNumber, h.MatchedOn, h.Description ?? "", h.ManufacturerName ?? "", h.ManufacturerPartNumber ?? "", h.Source)).ToList();
-    }
-
-    // ---- duplicate checks
-    [PEMS.Application.Common.PemsOperation("PartCatalogueDedup", "ExistingParts")]
-    public async Task<object?> ExistingPartsAsync(List<string> userRoles, string? q = null) { await RequireAsync(userRoles, AnyAction); return await duplicates.SearchExistingPartsAsync(q); }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueDedup", "DuplicateCandidates")]
-    public async Task<object?> DuplicateCandidatesAsync(List<string> userRoles, string? manufacturerPartNumber = null, string? supplierPartNumber = null, int? manufacturerId = null, string? newManufacturerName = null, int? excludeRequestId = null)
-    {
-        await RequireAsync(userRoles, AnyAction);
-        return await duplicates.FindDuplicateCandidatesAsync(new PcDuplicateProbe { ManufacturerPartNumber = manufacturerPartNumber, SupplierPartNumber = supplierPartNumber, ManufacturerId = manufacturerId, NewManufacturerName = newManufacturerName, ExcludeRequestId = excludeRequestId });
     }
 
     // ---- the report

@@ -1463,14 +1463,6 @@
               "target": "/x/pc-admin-preview"
             },
             {
-              "pattern": "Warehouse/PartCatalogueDedup/DuplicateCandidates",
-              "target": "/x/pc-duplicate-candidates"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueDedup/ExistingParts",
-              "target": "/x/pc-existing-parts"
-            },
-            {
               "pattern": "Warehouse/PartCatalogueReport",
               "target": "/p/pc-report"
             },
