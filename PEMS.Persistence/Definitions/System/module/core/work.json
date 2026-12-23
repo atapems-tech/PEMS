@@ -21,7 +21,8 @@
         "work.maintenance-history",
         "work.pm-plan",
         "work.work-order",
-        "work.job-plan"
+        "work.job-plan",
+        "work.spare-usage"
       ]
     },
     "forms": {

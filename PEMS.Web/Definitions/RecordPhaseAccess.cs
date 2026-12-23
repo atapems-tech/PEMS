@@ -587,10 +587,11 @@ public static partial class PhaseGuard
 // The step values name the record the decision is for (recordId), the row the log line is about (recordRef) and a reason (reason). "optional": a row that belongs to no record is not guarded: the
 // step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of the step, in both languages. record: one log row, best effort (a failure
 // never undoes the change); audit and before are texts with {value} placeholders of the step's values.
-// In an action with "transaction": false the row of a refusal is kept and the row of a change is written after the save, as operation.invoke does; inside a transaction a refusal rolls its own
-// row back with everything else.
+// The row of a refusal is kept: with "transaction": false it is written at once; inside a transaction, where it is rolled back with everything else, the refusal is logged again after the
+// rollback, in a scope of its own (ActionAfterRollback). The row of a change is written with the change.
 public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandler
 {
+    protected IServiceScopeFactory Scopes => scopes;
     public abstract string Key { get; }
     public IReadOnlyCollection<string>? AllowedRoles => null;
     protected abstract CatalogInputs Properties { get; }
@@ -645,7 +646,15 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
             ["recordType"] = EntityJson.Str(p["recordType"]), ["part"] = EntityJson.Str(p["part"]), ["action"] = EntityJson.Str(p["action"]),
             ["recordId"] = "field:recordId", ["recordRef"] = "field:recordRef", ["reason"] = "field:reason",
         };
-        var (refusal, _) = await PhaseGuard.AuthorizeAsync(services, guard, source => source is null ? null : invocation.Values.GetValueOrDefault(source[6..]), await CallerAsync(services, invocation, ct));
+        string? Value(string? source) => source is null ? null : invocation.Values.GetValueOrDefault(source[6..]);
+        var caller = await CallerAsync(services, invocation, ct);
+        var (refusal, _) = await PhaseGuard.AuthorizeAsync(services, guard, Value, caller);
+        if (refusal is not null && services.GetRequiredService<PEMSDbContext>() is { Database.CurrentTransaction: not null } db)
+            ActionAfterRollback.Hold(db, async () =>
+            {
+                using var own = Scopes.CreateScope();
+                await PhaseGuard.AuthorizeAsync(own.ServiceProvider, guard, Value, caller);
+            });
         return refusal ?? Passed();
     }
 }

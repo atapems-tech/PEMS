@@ -213,7 +213,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<IDefinitionAccess>(new PEMS.Persistence.Definitions.PermissionDefinitionAccess(new PermissionService(Ctx, AccessControl)))
             .AddSingleton<IWorkOrderLifecycleService>(Svc)
             .AddSingleton<ICrewService>(new CrewService(Ctx))
-            .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton(PhaseAccess)
             .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
@@ -223,7 +222,8 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
-                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes)];
+                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
+                    new PEMS.Web.Definitions.ValuesComputeStep(), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"

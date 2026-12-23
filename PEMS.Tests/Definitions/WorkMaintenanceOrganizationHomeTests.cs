@@ -83,7 +83,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Work.WorkOrderReviewService), typeof(IWorkOrderReviewService) },
         { typeof(PEMS.Web.Functions.Work.WorkOrderLaborService), typeof(IWorkOrderLaborService) },
         { typeof(PEMS.Web.Functions.Work.WorkOrderReleaseGateService), typeof(IWorkOrderReleaseGateService) },
-        { typeof(PEMS.Web.Functions.Work.WorkOrderChildService), typeof(IWorkOrderChildService) },
         { typeof(PEMS.Web.Functions.Work.PMGenerationService), typeof(IPMGenerationService) },
         { typeof(PEMS.Web.Functions.Maintenance.StrategyAssignmentService), typeof(IStrategyAssignmentService) },
         { typeof(PEMS.Web.Functions.Organization.CrewService), typeof(ICrewService) },

@@ -1,0 +1,184 @@
+using System.Collections;
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
+using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.TestSupport;
+
+/// <summary>
+/// SCRUM-1350: the record steps record.read, record.create and record.post over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
+/// rows are the entities of the tables the shipped models adopt; the calculation and the refusals are the engine's own (<see cref="RecordPosting.Change"/>, <see cref="RecordPosting.Refused"/>).
+/// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine.
+/// </summary>
+public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string handler) : IActionHandler
+{
+    public string Key => handler;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
+
+    public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
+        => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post")];
+
+    /// <summary>A shipped model and the entity type of its table.</summary>
+    private sealed class Model
+    {
+        private readonly JsonObject _columns;
+        private readonly string? _active;
+        private readonly string _id;
+        public Type Clr { get; }
+        public RecordType Kind { get; }
+
+        public Model(PEMSDbContext db, string key)
+        {
+            var payload = ShippedDefinitions.Payload("model", key);
+            var adopt = (JsonObject)payload["adopt"]!;
+            var table = (string?)adopt["table"]?["name"];
+            Clr = (table is not null
+                ? typeof(PEMSDbContext).GetProperty(table)?.PropertyType.GetGenericArguments()[0]
+                : db.Model.GetEntityTypes().Single(t => t.ClrType.Name == (string)adopt["entity"]!).ClrType) ?? throw new InvalidOperationException($"No table for {key}.");
+            _id = db.Model.FindEntityType(Clr)!.FindPrimaryKey()!.Properties.Single().Name;
+            _columns = (JsonObject)adopt["columns"]!;
+            _active = (string?)adopt["system"]?["is-active"];
+            var own = (JsonObject)payload.DeepClone();
+            own.Remove("adopt");
+            var dot = key.IndexOf('.');
+            Kind = ModelRecords.Parse(key[..dot], key[(dot + 1)..], own);
+        }
+
+        private System.Reflection.PropertyInfo Property(string slug)
+            => Clr.GetProperty(slug == "id" ? _id : slug == "is-active" ? _active! : (string)_columns[slug]!) ?? throw new InvalidOperationException($"{slug} has no column.");
+
+        public Dictionary<string, object?> Row(object entity)
+        {
+            var row = _columns.ToDictionary(c => c.Key, c => Property(c.Key).GetValue(entity), StringComparer.Ordinal);
+            row["id"] = Property("id").GetValue(entity);
+            if (_active is not null) row["is-active"] = Property("is-active").GetValue(entity);
+            return row;
+        }
+
+        public void Set(object entity, string slug, object? value) => Property(slug).SetValue(entity, To(Property(slug).PropertyType, value));
+
+        public object New() => Activator.CreateInstance(Clr)!;
+
+        public List<object> Rows(PEMSDbContext db)
+            => ((IEnumerable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(Clr).Invoke(db, null)!).Cast<object>().OrderBy(e => Convert.ToInt32(Row(e)["id"], CultureInfo.InvariantCulture)).ToList();
+    }
+
+    private static object? To(Type type, object? value)
+    {
+        var plain = Nullable.GetUnderlyingType(type) ?? type;
+        var text = RecordPosting.Text(value);
+        if (string.IsNullOrEmpty(text)) return plain == typeof(string) || plain != type ? null : throw new InvalidOperationException("A value is required.");
+        if (plain == typeof(DateTime)) return DateTime.Parse(text, CultureInfo.InvariantCulture);
+        if (plain == typeof(int)) return (int)decimal.Parse(text, CultureInfo.InvariantCulture);
+        return Convert.ChangeType(text, plain, CultureInfo.InvariantCulture);
+    }
+
+    private static bool Same(object? held, object? asked)
+    {
+        var (a, b) = (RecordPosting.Text(held) ?? "", RecordPosting.Text(asked) ?? "");
+        return decimal.TryParse(a, NumberStyles.Number, CultureInfo.InvariantCulture, out var x) && decimal.TryParse(b, NumberStyles.Number, CultureInfo.InvariantCulture, out var y)
+            ? x == y : string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool Flag(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+
+    private static ActionOutcome Refuse(JsonNode? message, IReadOnlyDictionary<string, string?> values)
+    {
+        string Fill(string text) => values.Aggregate(text, (t, v) => t.Replace("{" + v.Key + "}", v.Value ?? ""));
+        return ActionOutcome.Refused(TranslatableText.Of(("en", Fill((string)message!["en"]!)), ("fa", Fill((string)message["fa"]!))));
+    }
+
+    private static Dictionary<string, string?> Texts(Dictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordPosting.Text(r.Value), StringComparer.Ordinal);
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var p = invocation.Parameters!;
+        if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+        return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
+    }
+
+    private static ActionOutcome Read(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
+    {
+        var model = new Model(db, (string)p["recordType"]!);
+        var rows = model.Rows(db).Select(model.Row)
+            .Where(r => (p["match"] as JsonObject ?? []).All(m => Same(r[m.Key], invocation.Values.GetValueOrDefault((string)m.Value!))))
+            .Where(r => (p["where"] as JsonObject ?? []).All(w => Same(r[w.Key], w.Value is JsonValue v && v.TryGetValue<bool>(out var on) ? on : (string?)w.Value)))
+            .ToList();
+        if ((string?)p["orderExpr"] is { } source)
+        {
+            var order = ExpressionCompiler.Compile(source, ["row"]);
+            decimal Of(Dictionary<string, object?> r) => RecordPosting.Number(order.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = r }, DateTime.Now))) ?? 0m;
+            rows = (Flag(p["desc"]) ? rows.OrderByDescending(Of) : rows.OrderBy(Of)).ToList();   // stable: rows that give the same keep the order of their ids
+        }
+        if (rows.Count == 0) return Refuse(p["missing"], invocation.Values);
+        if (p["agree"] is JsonObject agree && rows.Any(r => agree["fields"]!.AsArray().Any(f => !Same(r[(string)f!], rows[0][(string)f!])))) return Refuse(agree["message"], invocation.Values);
+        return ActionOutcome.Done(null, null, Texts(rows[0]));
+    }
+
+    private static async Task<ActionOutcome> CreateAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var model = new Model(db, (string)p["recordType"]!);
+        var entity = model.New();
+        foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
+        db.Add(entity);
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
+    }
+
+    private static async Task<ActionOutcome> PostAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var now = DateTime.Now;
+        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
+        var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["record"] = new Dictionary<string, object?>(StringComparer.Ordinal),
+            ["posted"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = invocation.UserName, ["employee"] = employee },
+        };
+        object? Worked(JsonNode? expression, IReadOnlyDictionary<string, object?> over) => ExpressionCompiler.Compile((string)expression!, over.Keys.ToList()).Evaluate(new ExpressionContext(over, now));
+        ActionOutcome Undo(TranslatableText why) { db.ChangeTracker.Clear(); return ActionOutcome.Refused(why); }
+
+        if (RecordPosting.Refused(p["refuse"], roots, now) is { } head) return Undo(head);
+        foreach (var leg in p["legs"]!.AsArray().OfType<JsonObject>())
+        {
+            var model = new Model(db, (string)leg["balance"]!);
+            var key = ((JsonObject)leg["key"]!).ToDictionary(k => k.Key, k => Worked(k.Value, roots), StringComparer.Ordinal);
+            var found = model.Rows(db).Where(e => model.Row(e) is var r && key.All(k => Same(r[k.Key], k.Value)) && (!Flag(leg["activeOnly"]) || r["is-active"] is true)).ToList();
+            if (found.Count > 1) return Undo(RecordPosting.Ambiguous(model.Kind, found.Select(e => Convert.ToInt32(model.Row(e)["id"], CultureInfo.InvariantCulture))));
+            var entity = found.SingleOrDefault();
+            if (entity is null && Flag(leg["create"]))
+            {
+                entity = model.New();
+                foreach (var (slug, value) in key) model.Set(entity, slug, value);
+                db.Add(entity);
+            }
+            var before = entity is null ? new Dictionary<string, object?>(StringComparer.Ordinal) : model.Row(entity);
+            var (changes, delta, problem) = RecordPosting.Change(leg, model.Kind, before, roots, invocation.UserName, now);
+            Assert.True(changes is not null, $"'{problem}' of {model.Kind.Key} could not be worked out");
+            var after = new Dictionary<string, object?>(before, StringComparer.Ordinal);
+            foreach (var (slug, value) in changes!) after[slug] = value;
+            var over = new Dictionary<string, object?>(roots, StringComparer.Ordinal) { ["balance"] = RecordPosting.Shown(before), ["after"] = RecordPosting.Shown(after), ["delta"] = delta };
+            if (RecordPosting.Refused(leg["refuse"], over, now) is { } refused) return Undo(refused);
+            if (entity is null) return Undo(RecordPosting.Message(leg["missing"], over));
+            foreach (var (slug, value) in changes) model.Set(entity, slug, value);
+            if ((string?)leg["stamp"] is { } stamp) model.Set(entity, stamp, now.ToString("s", CultureInfo.InvariantCulture));
+            if (leg["ledger"] is not JsonObject ledger) continue;
+            var book = new Model(db, (string)ledger["model"]!);
+            var entry = book.New();
+            foreach (var (slug, expression) in (JsonObject)ledger["values"]!) book.Set(entry, slug, Worked(expression, over));
+            db.Add(entry);
+        }
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done();
+    }
+}

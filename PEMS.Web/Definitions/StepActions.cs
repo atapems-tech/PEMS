@@ -65,6 +65,7 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             var outcome = await body();
             if (outcome.Ok) await transaction.CommitAsync(ct); else await transaction.RollbackAsync(ct);
+            if (outcome.Ok) ActionAfterRollback.Discard(db); else await ActionAfterRollback.ReleaseAsync(db);   // SCRUM-1350: the log of a refusal outlives the rollback
             return outcome;
         });
     }

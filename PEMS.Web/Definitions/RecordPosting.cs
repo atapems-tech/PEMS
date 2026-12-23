@@ -16,6 +16,7 @@ namespace PEMS.Web.Definitions;
 //     "legs": [ { "when": "line['accepted'] > 0",                  the leg is left out when it does not hold
 //                 "balance": "shop.stock",                         the model of the balance rows
 //                 "key": { "item": "line.item", "store": "record.store", "bin": "line.bin" },   the ONE balance row: its fields equal to these values (an empty value: the field is empty)
+//                                                                  SCRUM-1350: the name "id" is the id of the row itself (a posting on one known row; it goes with no "create")
 //                 "activeOnly": true,                              only an active row is the balance row
 //                 "create": true,                                  no such row: a new one (the model's defaults, the key values) through the create pipeline
 //                 "add": { "on-hand": "line['accepted']" },        the field becomes its value plus this number
@@ -34,6 +35,8 @@ public static class RecordPosting
 {
     public const string Kind = "post";
     public const int MaxLegs = 6, MaxKey = 6, MaxRefuse = 8, MaxLines = 500, MaxCandidates = 5;
+    /// <summary>SCRUM-1350: the name of the row's own id in the key of a leg.</summary>
+    public const string RowId = "id";
     public static readonly IReadOnlyCollection<string> HeadRoots = ["record", "posted", "user"];
     public static readonly IReadOnlyCollection<string> LineRoots = ["record", "posted", "user", "line"];
     public static readonly IReadOnlyCollection<string> LegRoots = ["record", "posted", "user", "line", "balance", "after", "delta"];
@@ -73,6 +76,7 @@ public static class RecordPosting
             if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
             if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey) errors.Add(new(l + "/key", "required", "Def_Err_Required", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row."));
             else Expressions(key, l + "/key", roots, errors);
+            if (leg["key"]?[RowId] is not null && leg["create"] is JsonValue made && made.TryGetValue<bool>(out var creating) && creating) errors.Add(new(l + "/create", "wrong-type", "Def_Err_Type", "A key that names the row by its id finds a row; it never creates one."));
             foreach (var flag in new[] { "activeOnly", "create" })
                 if (leg[flag] is { } f && !(f is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{l}/{flag}", "wrong-type", "Def_Err_Type", flag + " is true or false."));
             var legRoots = hasLine ? LegRoots : LegRoots.Where(r => r != "line").ToList();
@@ -322,7 +326,7 @@ public static class RecordPosting
         var key = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (slug, node) in leg["key"] as JsonObject ?? [])
         {
-            if (type.Field(slug) is not { } field || EntityJson.Str(node) is not { } expression) return NotSetUp();
+            if ((slug == RowId ? RecordFields.Of(type, slug) : type.Field(slug)) is not { } field || EntityJson.Str(node) is not { } expression) return NotSetUp();
             object? result;
             try { result = ExpressionCompiler.Compile(expression, allowed).Evaluate(context); }
             catch (ExpressionException) { return NotSetUp(); }

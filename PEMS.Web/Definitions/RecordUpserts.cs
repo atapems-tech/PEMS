@@ -238,6 +238,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
+        RecordReadPick.Check(parameters, errors);   // SCRUM-1350: orderExpr, agree
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
@@ -277,7 +278,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         }
         var id = RecordSql.Sys(type, "id");
         var desc = p["desc"] is JsonValue dv && dv.TryGetValue<bool>(out var down) && down ? " DESC" : "";
-        var order = EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;
+        var order = RecordReadPick.Order(type, p, desc.Length > 0) is { } byExpression ? byExpression : EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;
         return ($"SELECT TOP (1) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order};", parameters);
     }
 
@@ -307,6 +308,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             if (id is { } asked && !await RecordRowAccess.CanSeeAsync(db, type, asked, invocation.Roles, invocation.UserName, ct)) return notFound;
         }
         if (id is not { } found || await RecordFields.RowAsync(db, type, found, ct) is not { } row) return notFound;
+        if (await RecordReadPick.RefusalAsync(services, db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);
         returned["id"] = found.ToString(CultureInfo.InvariantCulture);
