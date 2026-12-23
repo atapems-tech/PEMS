@@ -91,12 +91,10 @@ public interface IPurchaseOrderReceivingService
     [PEMS.Application.Common.PemsOperation("Irn", "DecideRejection", "PurchaseOrder.Edit")]
     Task<PoReceivingResult> DecideRejectionAsync(int irnReceiptLineId, string action, PoReceivingActor actor);
 
-    /// <summary>D7: after the disposition is approved, an IRN with Hold quantity becomes a task for the Warehouse Manager.</summary>
-    Task<PoReceivingResult> StartHoldResolutionAsync(int irnReceiptId, int? employeeId);
-
-    /// <summary>D7: the Warehouse Manager splits the Hold quantity into accepted (posted to stock) and rejected (D6b).</summary>
-    [PEMS.Application.Common.PemsOperation("Irn", "ResolveHold", "IRN.Edit")]
-    Task<PoReceivingResult> ResolveHoldAsync(int irnReceiptLineId, decimal accepted, decimal rejected, string? notes, PoReceivingActor actor);
+    /// <summary>D7: the task of the Warehouse Manager in My Work follows the Hold of an IRN: started while a closed IRN has an open Hold, done when none is left. Called after the steps
+    /// approve and resolve-hold of the flow warehouse.irn (which post the quantities); it changes no quantity.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "HoldTask", "IRN.View")]
+    Task<PoReceivingResult> SyncHoldTaskAsync(int irnReceiptId, PoReceivingActor actor);
 
     /// <summary>Inspection release before shipment (optionally against an ITP), where the package requires inspection.</summary>
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "ReleaseInspection", "PurchaseOrder.View")]

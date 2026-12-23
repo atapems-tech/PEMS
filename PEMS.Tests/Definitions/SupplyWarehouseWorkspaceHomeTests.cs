@@ -13,9 +13,6 @@ public class SupplyWarehouseWorkspaceHomeTests
     {
         { "Irn", "PoLines", "IRN.View" },
         { "Irn", "Osd", "IRN.View" },
-        { "Irn", "Disposition", "IRN.Edit" },
-        { "Irn", "DispositionLines", "IRN.Edit" },
-        { "Irn", "Approve", "IRN.Approve" },
         { "Irn", "ReceiveFromPo", "IRN.Create" },
         { "Notification", "Inbox", null },
         { "Notification", "MarkRead", null },
