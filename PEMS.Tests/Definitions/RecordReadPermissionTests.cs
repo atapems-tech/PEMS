@@ -110,7 +110,7 @@ public sealed class RecordReadPermissionTests
     [InlineData("supply.contract-approval-rule", "roles")]
     public void The_model_gives_its_rows_to_its_own_readers_only(string model, string rule)
     {
-        Assert.Equal([rule], Rules(Payload(model))!);
+        Assert.Equal(rule, Assert.Single(Rules(Payload(model))!));
         if (rule == "roles") Assert.Equal("SystemAdmin", (string)Assert.Single(Payload(model)["access"]!["rowAccess"]!["rules"]![0]!["roles"]!.AsArray())!);
     }
 
@@ -174,7 +174,7 @@ public sealed class RecordReadPermissionTests
                 else if ((string)step["handler"]! is "record.read" or "record.update" or "record.update-where" or "workflow.start" or "workflow.transition") await Check(parameters, permission, key);
             }
         }
-        foreach (var (key, source) in payload["sources"]!.AsObject())
+        foreach (var (key, source) in payload["sources"]?.AsObject() ?? [])
         {
             if (source!["payload"]!["parameters"] is not JsonObject parameters || (string?)source["payload"]!["provider"] is not ("record" or "record-options")) continue;
             var permission = (string?)source["payload"]!["permission"];

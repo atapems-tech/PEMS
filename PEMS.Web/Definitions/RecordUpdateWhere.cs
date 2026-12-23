@@ -124,7 +124,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         var (gated, gate) = await GateAsync(services, invocation, ct);
-        if (gate.Refusal is { } refusal) return refusal;
+        if (gate.Refusal is { } denied) return denied;
         var (set, where) = ((JsonObject)p!["set"]!, (JsonObject)p["where"]!);
         var type = gated!;
         var db = services.GetRequiredService<PEMSDbContext>();
