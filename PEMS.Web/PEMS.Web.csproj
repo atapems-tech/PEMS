@@ -62,11 +62,6 @@
     <ProjectReference Include="..\PEMS.WorkflowPlatform\PEMS.WorkflowPlatform.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- قالب چاپ فرم INWH-PLA-FO-001 (Rev.3) - داخل Assembly تا به مسیر Deploy وابسته نباشد -->
-    <EmbeddedResource Include="Templates\PartCatalogue\INWH-PLA-FO-001.xlsx" LogicalName="PEMS.Templates.INWH-PLA-FO-001.xlsx" />
-  </ItemGroup>
-
   <!-- Smaller deployment package (env publishes only: dotnet publish -p:PemsEnv=<name>): no debug symbols, and only the UI languages' satellite resources
        (the self-contained build otherwise ships ~14 MB of zh/ja/ko/... resource folders of third-party libraries). -->
   <PropertyGroup Condition="'$(PemsEnv)' != ''">

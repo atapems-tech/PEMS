@@ -102,6 +102,9 @@ public static class PdfLayoutRenderer
         public bool Truthy(string path) { var s = Value(path); return !string.IsNullOrWhiteSpace(s) && s != "0" && !string.Equals(s, "false", StringComparison.OrdinalIgnoreCase); }
     }
 
+    /// <summary>SCRUM-1069: a text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
+    public static string FillText(string text, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture) => new Context(data, culture).Fill(text);
+
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n is JsonValue v2 ? v2.ToString() : null;
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
     private static bool Flag(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
@@ -288,6 +291,7 @@ public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvi
         var datasets = parameters?["datasets"] as JsonObject ?? [];
         foreach (var (name, spec) in datasets)
         {
+            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }   // SCRUM-1069: the rows of a grid data source
             if (spec is JsonObject named && named["query"] is not null)   // SCRUM-1324 (G-DL): a named query of the function home (its own permission, ComputedSources.ReadAsync)
             {
                 foreach (var p in named) if (!CatalogInputs.Of("source:pdf.dataset").Contains(p.Key)) errors.Add(new($"/datasets/{name}/{p.Key}", "unknown-parameter", "Def_Err_UnknownField", $"'{p.Key}' is not a setting of a query dataset (query, args)."));
