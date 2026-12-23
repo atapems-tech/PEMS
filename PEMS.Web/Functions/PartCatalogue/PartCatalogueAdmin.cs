@@ -9,7 +9,6 @@ namespace PEMS.Web.Functions.PartCatalogue;
 public sealed record PcAdminCountRow(string Key, int Count);
 /// <summary>SCRUM-947: one line of the baseline resolver diagnosis: the state, a selected or eligible person, or a person left out with the reason.</summary>
 public sealed record PcAdminPreviewLine(string Kind, string Name, string Detail);
-public sealed record PcAdminSettingsRow(string PartNoGenerationMethod, string PartNoFormat, DateTime? ModifiedDate, string ModifiedBy, bool IsPersisted);
 public sealed record PcAdminSectionGroupLine(int MapId, string Section, string Group, bool NeedsConfirmation);
 public sealed record PcAdminApproverLine(int AssignmentId, string StepKey, string Employee);
 public sealed record PcAdminResponsibilityLine(int Id, string Key, string Name, string Kind, string RequiredAction, string Role, string ScopeType, string ScopeValue, int? ManagerLevel, string Strategy, bool IsActive, string Positions);
@@ -19,10 +18,10 @@ public sealed record PcAdminStageLine(string Name, int Order, string Responsibil
 
 /// <summary>
 /// SCRUM-1336 (W4-S): in the named-function home of the module part-catalogue: the operations of the area PartCatalogueAdmin, moved without change (same model, action, permission, parameters and texts).
-/// Was: SCRUM-658: what PartCatalogueAdminController showed and did, as operations over the Part Catalogue admin, lookup and settings services.
-/// Contract: The Part Catalogue administration (SCRUM-658) as operations: the overview (settings, sections and their commodity groups, workflow steps and approvers, group maps, responsibilities, findings) as read operations, the diagnosis of who would be resolved for a responsibility and the two lookups of the page as file-host answers, and every command of the old controller (settings, the reference imports, sections, group maps, steps, approvers, responsibilities, commodity responsibles). Every operation checks the PartCatalogue Admin action like the controller did (the services check it again). The service messages are shown as text of the page language.
+/// Was: SCRUM-658: what PartCatalogueAdminController showed and did, as operations over the Part Catalogue admin service.
+/// Contract: The Part Catalogue administration (SCRUM-658) as operations: the overview (sections and their commodity groups, workflow steps and approvers, group maps, responsibilities, findings) as read operations, the diagnosis of who would be resolved for a responsibility and the two lookups of the page as file-host answers, and every command of the old controller (the reference imports, sections, group maps, steps, approvers, responsibilities, commodity responsibles). Every operation checks the PartCatalogue Admin action like the controller did (the services check it again). The service messages are shown as text of the page language.
 /// </summary>
-public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin, IPartCatalogueLookupService lookups, IPartCatalogueSettingsService settings, IRoleModuleActionService actions,
+public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin, IRoleModuleActionService actions,
     IStringLocalizer<SharedResource> localizer)
 {
     private const long MaxImportBytes = 15L * 1024 * 1024;
@@ -44,14 +43,6 @@ public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin
 
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Counts")]
     public async Task<List<PcAdminCountRow>> CountsAsync(List<string> userRoles, int? employeeId, int? userId) => (await OverviewAsync(userRoles, employeeId, userId)).Counts.Select(c => new PcAdminCountRow(c.Key, c.Value)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Settings")]
-    public async Task<List<PcAdminSettingsRow>> SettingsAsync(List<string> userRoles, int? employeeId, int? userId)
-    {
-        await ActorAsync(userRoles, employeeId, userId);
-        var s = await settings.GetAsync();
-        return [new PcAdminSettingsRow(s.PartNoGenerationMethod, s.PartNoFormat ?? "", s.ModifiedDate, s.ModifiedBy ?? "", s.IsPersisted)];
-    }
 
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SectionGroups")]
     public async Task<List<PcAdminSectionGroupLine>> SectionGroupsAsync(List<string> userRoles, int? employeeId, int? userId)
@@ -98,25 +89,11 @@ public sealed class PartCatalogueAdminFunctions(IPartCatalogueAdminService admin
     public async Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null)
         => await admin.PreviewResolutionAsync(key, requesterEmployeeId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId));
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "CommodityGroups")]
-    public async Task<object?> CommodityGroupsAsync(List<string> userRoles, string? q = null)
-    {
-        await ActorAsync(userRoles, null, null);
-        return await lookups.SearchCommodityGroupsAsync(q);
-    }
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Employees")]
     public async Task<object?> EmployeesAsync(List<string> userRoles, string? q = null)
     {
         await ActorAsync(userRoles, null, null);
         return await admin.SearchEmployeesAsync(q);
-    }
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SaveSettings")]
-    public async Task<(bool Success, string? Error)> SaveSettingsAsync(List<string> userRoles, int? employeeId, int? userId, string? partNoGenerationMethod, string? partNoFormat)
-    {
-        var actor = await ActorAsync(userRoles, employeeId, userId);
-        return Back(await settings.SaveAsync(partNoGenerationMethod, partNoFormat, (await settings.GetAsync()).RowVersion, actor));
     }
 
     /// <summary>Imports a reference workbook: kind is TechnicalClass, CommodityGroup, ProductFamily, Manufacturer or Supplier.</summary>

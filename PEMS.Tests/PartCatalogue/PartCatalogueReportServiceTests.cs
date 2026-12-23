@@ -297,7 +297,7 @@ public class PartCatalogueReportServiceTests
     {
         // SCRUM-661: the report is an operation now; a user without any Part Catalogue action is refused, the page and the workbook alike
         var env = await SeedAsync();
-        var operations = new PEMS.Web.Functions.PartCatalogue.PartCatalogueFunctions(null!, null!, env.Svc, new FakeActions(), new KeyLocalizer(), env.Db);
+        var operations = new PEMS.Web.Functions.PartCatalogue.PartCatalogueFunctions(null!, env.Svc, new FakeActions(), new KeyLocalizer(), env.Db);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ReportSummaryAsync(new List<string> { "Other" }, "nobody"));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ReportExportAsync(new List<string> { "Other" }, "nobody", "en"));
     }

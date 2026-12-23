@@ -168,18 +168,6 @@ public sealed class PcLookupItem
     public string? Extra { get; set; }
 }
 
-/// <summary>
-/// نتیجه‌ی تطبیق FREE FORMAT TEXT با Technical Class برای UI. Status: "resolved" | "ambiguous" | "none".
-/// فقط پیشنهاد است؛ سرور هنگام ذخیره TechnicalClassId را مستقلاً (وجود/فعال‌بودن) اعتبارسنجی می‌کند.
-/// </summary>
-public sealed class PcTechnicalClassResolution
-{
-    public string Status { get; set; } = "none";
-    public string Reason { get; set; } = "None";
-    public PcLookupItem? Resolved { get; set; }
-    public List<PcLookupItem> Candidates { get; set; } = new();
-}
-
 public sealed class PartCatalogueActionState
 {
     public bool CanEdit { get; set; }
@@ -292,56 +280,4 @@ public sealed class PcAdminOverview
     public List<PcAdminStepRow> Steps { get; set; } = new();
     public List<(int Id, string Parent, string Child, bool NeedsConfirmation)> Group2Maps { get; set; } = new();
     public Dictionary<string, int> Counts { get; set; } = new();
-}
-
-// ---------------------------------------------------------------- جستجوی قطعه‌ی موجود / کاندیدهای تکراری (فقط‌خواندنی، بدون تغییر Schema)
-
-/// <summary>یک قطعه‌ی موجود (درخواست تکمیل‌شده‌ی کاتالوگ یا ردیف Material Master) که با جستجو/کاندید تکراری مطابقت دارد.</summary>
-public sealed class PcExistingPartHit
-{
-    /// <summary>"CatalogueRequest" | "MaterialItem".</summary>
-    public string Source { get; set; } = string.Empty;
-    public int SourceId { get; set; }
-    public string PartNumber { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public string? ManufacturerName { get; set; }
-    public string? ManufacturerPartNumber { get; set; }
-    public string? SupplierPartNumber { get; set; }
-
-    /// <summary>SCRUM-428: کد واحد سنجش قطعه (MaterialUOM.Code) برای پر کردن واحد ردیف MR.</summary>
-    public string? Unit { get; set; }
-
-    /// <summary>فیلدی که مطابقت داده شد: PartNumber | ManufacturerPartNumber | SupplierPartNumber | OldManufacturerPartNumber | Description.</summary>
-    public string MatchedOn { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Exact = مقدار نرمال‌شده برابر؛ Partial = شامل جستجو. برای کاندید تکراری: SameMpnSameManufacturer (قوی) |
-    /// SameMpnOtherManufacturer | SameMpnManufacturerUnknown | SameSupplierPartNumber.
-    /// </summary>
-    public string MatchKind { get; set; } = string.Empty;
-}
-
-public sealed class PcDuplicateProbe
-{
-    public string? ManufacturerPartNumber { get; set; }
-    public string? SupplierPartNumber { get; set; }
-    public int? ManufacturerId { get; set; }
-    public string? NewManufacturerName { get; set; }
-
-    /// <summary>خودِ درخواست در حال ویرایش از نتیجه حذف می‌شود.</summary>
-    public int? ExcludeRequestId { get; set; }
-}
-
-public sealed class PcDuplicateResult
-{
-    public List<PcExistingPartHit> Candidates { get; set; } = new();
-
-    /// <summary>بیش از یک قطعه‌ی تأییدشده با MPN و سازنده‌ی یکسان ⇒ انتخاب خودکار ممنوع؛ تصمیم با انسان.</summary>
-    public bool IsAmbiguous { get; set; }
-
-    /// <summary>تعداد درخواست‌های «در جریان» دیگر با همان MPN (جزئیات عمداً فاش نمی‌شود).</summary>
-    public int InFlightRequestsWithSameMpn { get; set; }
-
-    /// <summary>همیشه false: این سامانه هیچ ادغام خودکاری انجام نمی‌دهد.</summary>
-    public bool AutoMergeAllowed => false;
 }

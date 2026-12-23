@@ -5,9 +5,11 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.PartCatalogue;
 
 namespace PEMS.Web.Functions.Supply;
+
+/// <summary>SCRUM-1250: a registered part (a completed part catalogue request, else a material item) as the data sources answer it: the search by a typed text (q) and the part with exactly a typed number (partNumber).</summary>
+public sealed record RegisteredPart(string Source, int Id, string PartNumber, string Description, string Unit) { public const string SearchSource = "pc-existing-parts", ExactSource = "pc-registered-part"; }
 
 public class MaterialRequisitionService : IMaterialRequisitionService
 {
@@ -29,14 +31,14 @@ public class MaterialRequisitionService : IMaterialRequisitionService
     };
 
     private readonly INumberingService _numbering;
-    private readonly IPartCatalogueDuplicateService _parts;
+    private readonly PEMS.Web.Definitions.IDefinedReads? _reads;
 
     // SCRUM-40/428: شماره‌گذاری و جستجوی قطعه‌ی ثبت‌شده اختیاری در سازنده تا تست‌های تک‌پارامتری سازگار بمانند؛ DI آن‌ها را می‌دهد
-    public MaterialRequisitionService(PEMSDbContext context, INumberingService? numbering = null, IPartCatalogueDuplicateService? parts = null)
+    public MaterialRequisitionService(PEMSDbContext context, INumberingService? numbering = null, PEMS.Web.Definitions.IDefinedReads? reads = null)
     {
         _context = context;
         _numbering = numbering ?? new NumberingService(context);
-        _parts = parts ?? new PartCatalogueDuplicateService(context);
+        _reads = reads;
     }
 
     // طبق سند «PEMS — Global Data Grid Standard» (فاز ۶B - Wave A): قبلاً کل جدول با ۳
@@ -180,7 +182,7 @@ public class MaterialRequisitionService : IMaterialRequisitionService
         // می‌شود (مرورگر نمی‌تواند آن را جعل کند). ردیفی که شرح ندارد ولی قطعه‌ی ثبت‌شده دارد، شرح و واحد را از خود قطعه می‌گیرد.
         foreach (var item in items)
         {
-            var part = string.IsNullOrWhiteSpace(item.part) ? null : await _parts.FindRegisteredPartAsync(item.part);
+            var part = string.IsNullOrWhiteSpace(item.part) || _reads is null ? null : (await _reads.RowsAsync<RegisteredPart>(RegisteredPart.ExactSource, new { partNumber = item.part.Trim() }, 1)).FirstOrDefault();
             var itemDescription = !string.IsNullOrWhiteSpace(item.desc) ? item.desc.Trim() : part?.Description;
             if (string.IsNullOrWhiteSpace(itemDescription)) continue;
 
@@ -190,8 +192,8 @@ public class MaterialRequisitionService : IMaterialRequisitionService
                 PartNumber = part?.PartNumber ?? (string.IsNullOrWhiteSpace(item.part) ? null : item.part.Trim()),
                 Quantity = item.qty,
                 Unit = !string.IsNullOrWhiteSpace(item.unit) ? item.unit.Trim() : part?.Unit,
-                MaterialItemId = part?.Source == "MaterialItem" ? part.SourceId : null,
-                PartCatalogueRequestId = part?.Source == "CatalogueRequest" ? part.SourceId : null,
+                MaterialItemId = part?.Source == "MaterialItem" ? part.Id : null,
+                PartCatalogueRequestId = part?.Source == "CatalogueRequest" ? part.Id : null,
             });
         }
 

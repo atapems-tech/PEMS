@@ -134,33 +134,6 @@ public sealed class PartCataloguePrintModel
 /// <summary>Role: Originator | SpareSpecialist | MaintPlanning | PartCataloguer | InventoryController.</summary>
 public sealed record PrintSignature(string Role, string Name, DateTime? Date, string Tel);
 
-public interface IPartCatalogueLookupService
-{
-    Task<List<PcLookupItem>> SearchTechnicalClassesAsync(string? q, int take = 30);
-    Task<PcLookupItem?> GetTechnicalClassAsync(int id);
-
-    /// <summary>تطبیق قطعی متن FREE FORMAT TEXT با Technical Classهای فعال (TechnicalClassMatcher)؛ هیچ داده‌ای نمی‌نویسد.</summary>
-    Task<PcTechnicalClassResolution> ResolveTechnicalClassAsync(string? freeFormatText);
-    Task<List<PcLookupItem>> SearchManufacturersAsync(string? q, int take = 30);
-    Task<List<PcLookupItem>> SearchSuppliersAsync(string? q, int take = 30);
-    Task<List<PcLookupItem>> SearchCommodityGroupsAsync(string? q, int take = 30);
-    Task<List<PcLookupItem>> SearchEquipmentAsync(string? q, int take = 20);
-
-    Task<List<PcLookupItem>> GetSectionsAsync();
-    Task<List<PcLookupItem>> GetCommodityGroup1Async(int? sectionId);
-    Task<List<PcLookupItem>> GetCommodityGroup2Async(int? group1Id);
-    Task<List<PcLookupItem>> GetProductFamiliesAsync();
-    Task<List<PcLookupItem>> GetUnitsAsync();
-    Task<List<PcLookupItem>> GetCurrenciesAsync();
-    Task<List<PcLookupItem>> GetStockGradesAsync();
-    Task<List<PcLookupItem>> GetPlanningMethodsAsync();
-
-    /// <summary>Extra = "CR" / "CAP" / "CR,CAP" / "" برای نمایش مشتق‌های Is Critical/Is Capital در کلاینت.</summary>
-    Task<List<PcLookupItem>> GetTypeDesignationsAsync();
-
-    Task<(List<string> Exact, List<string> Similar)> CheckManufacturerNameAsync(string name);
-}
-
 public interface IPartCatalogueService
 {
     Task<int> CreateDraftAsync(string requestType, PcActor actor);

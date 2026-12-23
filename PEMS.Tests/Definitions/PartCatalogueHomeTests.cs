@@ -4,7 +4,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1336 (W4-S): the operations of the part catalogue request form, the lookups, duplicate checks and report, the administration and the requests run from the named-function home
+/// SCRUM-1336 (W4-S): the operations of the part catalogue request form, the duplicate checks and report, the administration and the requests run from the named-function home
 /// (PEMS.Web.Functions.PartCatalogue) with the model, action and permission each had on its deleted *Operations interface. None had a permission: each checks the PartCatalogue actions
 /// of the user in its own code, like before.
 /// </summary>
@@ -20,22 +20,6 @@ public class PartCatalogueHomeTests
         { "PcForm", "RemoveEquipment", null },
         { "PcForm", "UploadAttachment", null },
         { "PcForm", "RemoveAttachment", null },
-        { "PcForm", "Group1", null },
-        { "PcForm", "Group2", null },
-        { "PartCatalogueLookup", "TechnicalClasses", null },
-        { "PartCatalogueLookup", "TechnicalClass", null },
-        { "PartCatalogueLookup", "ResolveTechnicalClass", null },
-        { "PartCatalogueLookup", "Manufacturers", null },
-        { "PartCatalogueLookup", "Suppliers", null },
-        { "PartCatalogueLookup", "Equipment", null },
-        { "PartCatalogueLookup", "Group1", null },
-        { "PartCatalogueLookup", "Group2", null },
-        { "PartCatalogueLookup", "ClassSuggestions", null },
-        { "PartCatalogueLookup", "ManufacturerMatches", null },
-        { "PartCatalogueDedup", "DuplicateLines", null },
-        { "PartCatalogueLookup", "CheckManufacturer", null },
-        { "PartCatalogueDedup", "ExistingParts", null },
-        { "PartCatalogueDedup", "DuplicateCandidates", null },
         { "PartCatalogueReport", "Summary", null },
         { "PartCatalogueReport", "ByStatus", null },
         { "PartCatalogueReport", "ByStep", null },
@@ -48,7 +32,6 @@ public class PartCatalogueHomeTests
         { "PartCatalogueReport", "Employees", null },
         { "PartCatalogueReport", "Export", null },
         { "PartCatalogueAdmin", "Counts", null },
-        { "PartCatalogueAdmin", "Settings", null },
         { "PartCatalogueAdmin", "SectionGroups", null },
         { "PartCatalogueAdmin", "Approvers", null },
         { "PartCatalogueAdmin", "Responsibilities", null },
@@ -57,9 +40,7 @@ public class PartCatalogueHomeTests
         { "PartCatalogueAdmin", "WorkflowStages", null },
         { "PartCatalogueAdmin", "PreviewLines", null },
         { "PartCatalogueAdmin", "Preview", null },
-        { "PartCatalogueAdmin", "CommodityGroups", null },
         { "PartCatalogueAdmin", "Employees", null },
-        { "PartCatalogueAdmin", "SaveSettings", null },
         { "PartCatalogueAdmin", "Import", null },
         { "PartCatalogueAdmin", "AddApprover", null },
         { "PartCatalogueAdmin", "SaveResponsibility", null },
@@ -100,9 +81,8 @@ public class PartCatalogueHomeTests
     {
         var home = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
 
-        foreach (var contract in new[] { typeof(PEMS.Application.Interfaces.IPartCatalogueService), typeof(PEMS.Application.Interfaces.IPartCatalogueLookupService),
-                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService), typeof(PEMS.Application.Interfaces.IPartCatalogueSettingsService),
-                     typeof(PEMS.Application.Interfaces.IPartCatalogueDuplicateService) })
+        foreach (var contract in new[] { typeof(PEMS.Application.Interfaces.IPartCatalogueService),
+                     typeof(PEMS.Application.Interfaces.IPartCatalogueReportService) })
             Assert.Contains(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
     }
 }

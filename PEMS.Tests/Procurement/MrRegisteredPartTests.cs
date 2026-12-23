@@ -1,9 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.PartCatalogue;
 using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
@@ -11,7 +9,7 @@ namespace PEMS.Tests.Procurement;
 /// <summary>
 /// SCRUM-428: an MR item's part number is resolved on the server against the registered parts (completed part catalogue requests,
 /// then Material Master). A registered part is linked and fills an empty description and unit; a typed part number that is not
-/// registered stays free text ("not catalogued"); the lookup carries the unit; the create form wires the lookup.
+/// registered stays free text ("not catalogued"). SCRUM-1250: the registered parts are read from the data source pc-registered-part.
 /// </summary>
 public class MrRegisteredPartTests
 {
@@ -36,7 +34,10 @@ public class MrRegisteredPartTests
         db.PartCatalogueRequests.Add(new PartCatalogueRequest { RequesterEmployeeId = 1, Status = "Draft", AssignedPartNumber = "DRAFT-1" });
         db.MaterialItems.Add(new MaterialItem { MaterialCode = "MAT-9", Description = "Gasket 2in", UomId = each.MaterialUOMId, IsActive = true });
         await db.SaveChangesAsync();
-        return (db, new MaterialRequisitionService(db, parts: new PartCatalogueDuplicateService(db)));
+        var material = await db.MaterialItems.SingleAsync(m => m.MaterialCode == "MAT-9");
+        // the registered parts as the data source pc-registered-part answers them (the matching itself is the generic record-code-match, tested with its definitions)
+        var parts = new Parts(new RegisteredPart("CatalogueRequest", request.PartCatalogueRequestId, "PCR-ABC-001", "PLC CPU 1214C", "SET"), new RegisteredPart("MaterialItem", material.MaterialItemId, "MAT-9", "Gasket 2in", "EA"));
+        return (db, new MaterialRequisitionService(db, reads: parts));
     }
 
     [Fact]
@@ -77,28 +78,19 @@ public class MrRegisteredPartTests
         Assert.Equal(new[] { true, true, false, false }, dto!.Items.OrderBy(i => i.MRItemId).Select(i => i.IsCatalogued));
     }
 
-    [Fact]
-    public async Task Exact_lookup_prefers_the_catalogue_and_the_search_carries_the_unit()
+    /// <summary>The data source of the registered parts, answered from a fixed list: the part whose number is the typed one by its letters and digits.</summary>
+    private sealed class Parts(params RegisteredPart[] parts) : PEMS.Web.Definitions.IDefinedReads
     {
-        var (db, _) = await EnvAsync(nameof(Exact_lookup_prefers_the_catalogue_and_the_search_carries_the_unit));
-        db.MaterialItems.Add(new MaterialItem { MaterialCode = "PCR-ABC-001", Description = "same part in Material Master", IsActive = true });
-        await db.SaveChangesAsync();
-        var parts = new PartCatalogueDuplicateService(db);
+        public Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(string key, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default)
+            => throw new NotSupportedException();
 
-        var hit = await parts.FindRegisteredPartAsync("PCR ABC 001");
-        Assert.Equal(("CatalogueRequest", "PCR-ABC-001", "SET"), (hit!.Source, hit.PartNumber, hit.Unit));
-        Assert.Null(await parts.FindRegisteredPartAsync("PCR-ABC"));      // exact only, never a partial match
-        Assert.Null(await parts.FindRegisteredPartAsync("  "));
+        public Task<List<T>> RowsAsync<T>(string key, object? filters = null, int take = 200, CancellationToken ct = default)
+        {
+            var typed = PEMS.Web.Definitions.SimilarNames.Key(filters?.GetType().GetProperty("partNumber")?.GetValue(filters) as string);
+            return Task.FromResult(key == RegisteredPart.ExactSource ? parts.Where(p => PEMS.Web.Definitions.SimilarNames.Key(p.PartNumber) == typed).Cast<T>().Take(take).ToList() : new List<T>());
+        }
 
-        var search = await parts.SearchExistingPartsAsync("MAT-9");
-        Assert.Equal("EA", Assert.Single(search).Unit);
-    }
-
-
-    private static string FindRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
-        return dir!.FullName;
+        public Task<int> CountAsync(string key, CancellationToken ct = default) => Task.FromResult(0);
+        public Task<string?> RunAsync(string key, object values, CancellationToken ct = default) => Task.FromResult<string?>(null);
     }
 }

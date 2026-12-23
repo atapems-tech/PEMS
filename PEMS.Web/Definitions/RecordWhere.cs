@@ -18,6 +18,7 @@ namespace PEMS.Web.Definitions;
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
+//                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
@@ -134,7 +135,10 @@ public static class RecordWhere
             }
             if (name is Exists or NotExists)
             {
-                if (value is not JsonObject e || e["match"] is not JsonObject { Count: >= 1 and <= RecordRowAccess.MaxMatch } match) return false;
+                if (value is not JsonObject e) return false;
+                // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
+                var match = e["match"] as JsonObject ?? [];
+                if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
@@ -294,7 +298,11 @@ public static class RecordWhere
     /// </summary>
     public static string ExistsSql(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
     {
-        if (exists?["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
+        if (exists is null) return "1 = 0";
+        // SCRUM-1250 (ERP round 1): no "match" = an existence that does not depend on the row (it needs a where): with "$or" of an exists and such a notExists a list is narrowed by a
+        // map table only while the map has a row for the asked value ("no map row means every row")
+        if (exists["match"] is not JsonObject match) { if (exists["where"] is not JsonObject { Count: > 0 }) return "1 = 0"; match = []; }
+        else if (match.Count == 0) return "1 = 0";
         var userKey = new[] { "user", "userId", "employee" }.FirstOrDefault(k => exists[k] is not null);
         if (userKey is not null && userName is null) return "1 = 0";
         string table;

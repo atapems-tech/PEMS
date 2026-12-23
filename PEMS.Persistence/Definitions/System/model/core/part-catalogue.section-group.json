@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.section-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه کالای مجاز بخش",
+    "en": "Section commodity group"
+  },
+  "description": {
+    "fa": "گروه‌های کالای ۱ مجاز برای هر بخش، روی جدول PartCatalogueSectionCommodityGroups.",
+    "en": "The commodity groups 1 allowed for a section, on the table PartCatalogueSectionCommodityGroups."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "section-group",
+      "titleField": "commodity-group"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueSectionCommodityGroup",
+        "table": {
+          "name": "PartCatalogueSectionCommodityGroups",
+          "key": "SectionCommodityGroupId"
+        },
+        "columns": {
+          "section": "SectionId",
+          "commodity-group": "CommodityGroupId",
+          "needs-confirmation": "NeedsConfirmation"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "section",
+        "type": "number",
+        "title": {
+          "fa": "بخش",
+          "en": "Section"
+        },
+        "required": true
+      },
+      {
+        "slug": "commodity-group",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالا",
+          "en": "Commodity group"
+        },
+        "target": "part-catalogue.commodity-group",
+        "required": true
+      },
+      {
+        "slug": "needs-confirmation",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند تایید",
+          "en": "Needs confirmation"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}
