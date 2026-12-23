@@ -24,9 +24,9 @@ public sealed record FlowStatusRow(int Id, string? Title, bool Active, IReadOnly
 
 public static class ModelFlowRows
 {
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "scope", "statuses", "transitions", "field", "mirror", "onFinal", "onReopen", "gate", "notify", "resolve" };
-    private static readonly HashSet<string> StatusProperties = new(StringComparer.Ordinal) { "model", "match", "title", "active", "order", "initial", "final" };
-    private static readonly HashSet<string> TransitionProperties = new(StringComparer.Ordinal) { "model", "match", "from", "to" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.rows");
+    private static readonly CatalogInputs StatusProperties = CatalogInputs.Of("flow.rows.statuses");
+    private static readonly CatalogInputs TransitionProperties = CatalogInputs.Of("flow.rows.transitions");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     public static readonly TranslatableText NotAvailable = Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست.");
     public static readonly TranslatableText NoInitial = Msg("The scope has no active initial status.", "این دامنه وضعیت آغازین فعال ندارد.");
@@ -74,7 +74,7 @@ public static class ModelFlowRows
         if (rows["resolve"] is { } resolve && !RecordNotify.CheckTypes(resolve)) Bad("/resolve", "resolve is a list of 1 to 5 related types of notifications marked as resolved when a step closes the record.");
         foreach (var name in new[] { "onFinal", "onReopen" })
             if (rows[name] is { } list && (list is not JsonArray effects || effects.Any(e => e is not JsonObject o || EntityJson.Str(o["kind"]) != "set-field" || !RecordSql.IsName(EntityJson.Str(o["field"]))
-                || o.Any(p => p.Key is not ("kind" or "field" or "value")) || (o["value"] is not null && o["value"] is not JsonValue))))
+                || o.Any(p => !CatalogInputs.Of("flow.rows.effect").Contains(p.Key)) || (o["value"] is not null && o["value"] is not JsonValue))))
                 Bad("/" + name, name + " lists set-field effects: { kind: set-field, field, value } (now, user, a value, or null to clear).");
         if (rows["gate"] is { } gate && !RecordSql.IsName(EntityJson.Str(gate))) Bad("/gate", "gate is the name of a row gate of the model.");
         // a rows-driven flow is plain: no vote, responsible status, timer or cut-over

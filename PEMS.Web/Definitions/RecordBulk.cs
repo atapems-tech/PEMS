@@ -25,7 +25,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     public const int DefaultMax = 200, MaxMax = 500, MaxActions = 12;
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "ids", "max", "choose", "actions", "pass", "label", "result", "unknown" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.bulk");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static bool IsValueName(string? name) => name is { Length: > 0 and <= 64 } && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
 
