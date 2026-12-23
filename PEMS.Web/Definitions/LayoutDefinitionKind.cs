@@ -14,8 +14,8 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
 {
     private const int MaxDepth = 8;
     private static readonly HashSet<string> Tags = new(StringComparer.Ordinal) { "div", "section", "header", "main", "aside", "footer", "nav", "article" };
-    private static readonly HashSet<string> NodeProperties = new(StringComparer.Ordinal) { "tag", "css", "attrs", "children" };
-    private static readonly HashSet<string> RegionProperties = new(StringComparer.Ordinal) { "region", "required" };
+    private static readonly CatalogInputs NodeProperties = CatalogInputs.Of("layout.node");
+    private static readonly CatalogInputs RegionProperties = CatalogInputs.Of("layout.region");
     private static readonly Regex RegionName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
     private static readonly Regex AttributeName = new("^(role|id|aria-[a-z-]+|data-[a-z0-9-]+)$", RegexOptions.Compiled);
     private static readonly Regex CssClasses = new(@"^[A-Za-z0-9_\- ]{0,200}$", RegexOptions.Compiled);

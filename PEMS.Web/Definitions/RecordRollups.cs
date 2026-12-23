@@ -24,7 +24,7 @@ public sealed record RecordRollup(string RecordType, string Parent, string Measu
 public static class RecordRollups
 {
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "avg", "latest" };
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "parent", "measure", "field", "where", "order" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("rollup");
     private const int MaxDepth = 3;
 
     public static RecordRollup? Parse(JsonNode? node)

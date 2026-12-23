@@ -23,7 +23,7 @@ public static class RecordWhereWhen
         var taken = new HashSet<string>(outer.Select(o => o.Key), StringComparer.Ordinal);
         foreach (var entry in Entries(list))
         {
-            if (entry.Any(p => p.Key is not ("param" or "equals" or "where"))) return false;
+            if (entry.Any(p => !PEMS.Application.Definitions.CatalogInputs.Of("where.when").Contains(p.Key))) return false;
             if (EntityJson.Str(entry["param"]) is not { } name || !RecordLookups.Label.IsMatch(name)) return false;
             if (entry["equals"] is { } equals && !(equals is JsonValue && EntityJson.Str(equals) is { Length: > 0 and <= 100 })) return false;
             if (entry["where"] is not JsonObject inner || inner.ContainsKey(Key) || inner.Any(p => p.Value is JsonObject o && o.ContainsKey(RecordWhere.ByParam))) return false;

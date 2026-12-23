@@ -219,7 +219,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
 {
     public const string HandlerKey = "record.import.template";
     public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "columns", "header", "skipRows", "sheets", "template", "fileName", "get" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.template");
     private static readonly Regex FileName = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
 
     public string Key => HandlerKey;
@@ -277,7 +277,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
 public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.import.errors";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "profile", "batchField", "get" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.errors");
     private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "sourceRowNumber", "sheetName"];
 
     public string Key => HandlerKey;
