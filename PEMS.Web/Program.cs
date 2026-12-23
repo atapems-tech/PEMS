@@ -703,9 +703,6 @@ builder.Services.AddScoped<ISparePartService, SparePartService>();
 
 // طبق «PEMS Phase 7.6 — Engineering Criticality Assessment & Controlled Maintenance Activation»
 
-// طبق «PEMS Phase 8 — Operational Maintenance & Reliability Data Activation» بند ۲۱/۲۲
-builder.Services.AddScoped<ICmmsOperationsService, CmmsOperationsService>();
-
 
 // طبق ممیزی امنیتی (P0 - Engineering File Security Containment): ریشه‌ی ذخیره‌سازی عمداً بیرون
 // از wwwroot (خواهر آن، نه زیرشاخه‌اش) - این همان چیزی است که آسیب‌پذیری اصلی را می‌بندد؛

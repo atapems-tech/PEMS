@@ -682,8 +682,9 @@ public static partial class ExpressionCompiler
             if (type == typeof(DateTime))   // SCRUM-1177: its day, as Eval reads it ("yyyy-MM-dd")
                 return new(e.Type == type
                     ? Lx.Expression.Convert(Lx.Expression.Property(e, nameof(DateTime.Date)), typeof(DateTime?))
-                    : Lx.Expression.Condition(Lx.Expression.Equal(e, Lx.Expression.Constant(null, e.Type)), Lx.Expression.Constant(null, typeof(DateTime?)),
-                        Lx.Expression.Convert(Lx.Expression.Property(Lx.Expression.Property(e, nameof(Nullable<DateTime>.Value)), nameof(DateTime.Date)), typeof(DateTime?))), Kind.Date);
+                    // HasValue, not "== null": EF Core removes a null check written as "x == null ? null : x...", and the day of an empty date then throws where the query runs in memory
+                    : Lx.Expression.Condition(Lx.Expression.Property(e, nameof(Nullable<DateTime>.HasValue)),
+                        Lx.Expression.Convert(Lx.Expression.Property(Lx.Expression.Property(e, nameof(Nullable<DateTime>.Value)), nameof(DateTime.Date)), typeof(DateTime?)), Lx.Expression.Constant(null, typeof(DateTime?))), Kind.Date);
             throw No($"\"{path}\" ({type.Name})");
         }
 

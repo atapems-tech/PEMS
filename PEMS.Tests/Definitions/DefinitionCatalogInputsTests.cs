@@ -20,7 +20,7 @@ public sealed partial class DefinitionCatalogInputsTests
         "EntityAggregate.cs:Functions", "EntityFilters.cs:Operators", "FileActions.cs:Folders", "FunctionCallAction.cs:ContextNames", "OperationDefinitions.cs:ContextNames",
         "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordData.cs:WhereOperators", "RecordData.cs:Functions", "RecordData.cs:Derived", "RecordRanks.cs:WhereOperators",
-        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordTypes.cs:FieldTypes", "RecordWorkflowRead.cs:Parts", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
+        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordTypes.cs:FieldTypes", "RecordWorkflowRead.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
         "RowsPipelineStages.cs:WindowFunctions",
     };
 

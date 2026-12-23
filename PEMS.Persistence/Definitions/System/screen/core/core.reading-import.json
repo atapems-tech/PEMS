@@ -8,8 +8,8 @@
     "fa": "ورود قرائت‌های وضعیت"
   },
   "description": {
-    "en": "Staged workbook import: upload, review the rows, then commit or discard (page definition)",
-    "fa": "ورود فایل مرحله‌ای: بارگذاری، بررسی ردیف‌ها، سپس تأیید یا دور ریختن (تعریف صفحه)"
+    "fa": "ورود فایل مرحله‌ای قرائت‌های وضعیت: بارگذاری، بازبینی ردیف‌ها، سپس ثبت نهایی یا لغو",
+    "en": "Staged workbook import of condition reading: upload, review the rows, then commit or discard"
   },
   "payload": {
     "screen": {
@@ -28,26 +28,59 @@
           "fa": "ورود قرائت‌های وضعیت"
         },
         "description": {
-          "en": "Staged workbook import: upload, review the rows, then commit or discard (page definition)",
-          "fa": "ورود فایل مرحله‌ای: بارگذاری، بررسی ردیف‌ها، سپس تأیید یا دور ریختن (تعریف صفحه)"
+          "fa": "ورود فایل مرحله‌ای قرائت‌های وضعیت: بارگذاری، بازبینی ردیف‌ها، سپس ثبت نهایی یا لغو",
+          "en": "Staged workbook import of condition reading: upload, review the rows, then commit or discard"
         },
         "payload": {
-          "layout": "detail-page",
+          "layout": "list-page",
           "route": "reading-import",
+          "permission": "ConditionReadingImport.View",
           "regions": {
             "content": [
               {
-                "id": "new",
+                "id": "links",
                 "component": "content-blocks",
                 "inputs": {
-                  "id": "new",
+                  "id": "reading-import-links",
                   "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "fa": "فایل اکسل قرائت‌های وضعیت را بارگذاری کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تأیید شما هیچ قرائتی ثبت نمی‌شود.",
+                        "en": "Upload the condition reading Excel file - it is validated and staged first; no reading is written until you confirm."
+                      }
+                    },
                     {
                       "type": "link",
                       "href": "/f/reading-import-upload",
                       "text": {
                         "en": "Upload a workbook",
                         "fa": "بارگذاری فایل"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/import-center",
+                      "text": {
+                        "en": "Import center",
+                        "fa": "مرکز ورود داده"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-batches",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-batches",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Recent import batches",
+                        "fa": "آخرین بسته‌های ایمپورت"
                       }
                     }
                   ]
@@ -56,99 +89,76 @@
               {
                 "id": "batches",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "height": 480,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
                 "inputs": {
-                  "id": "batches",
-                  "url": "/d/reading-import-batches",
-                  "idField": "batchId",
+                  "id": "reading-import-batches",
+                  "url": "/d/reading-import-batches-grid",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "fileName",
+                      "width": 240,
                       "header": {
                         "en": "File",
                         "fa": "فایل"
-                      },
-                      "width": 260
-                    },
-                    {
-                      "key": "importDate",
-                      "header": {
-                        "en": "Imported",
-                        "fa": "تاریخ"
-                      },
-                      "width": 140,
-                      "type": "date"
+                      }
                     },
                     {
                       "key": "status",
                       "width": 110
                     },
                     {
-                      "key": "importedBy",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 160
-                    },
-                    {
                       "key": "totalRows",
-                      "header": {
-                        "en": "Rows",
-                        "fa": "ردیف"
-                      },
                       "width": 80,
-                      "type": "number"
+                      "type": "number",
+                      "header": {
+                        "en": "Total",
+                        "fa": "جمع"
+                      }
                     },
                     {
-                      "key": "newCount",
-                      "header": {
-                        "en": "New",
-                        "fa": "جدید"
-                      },
+                      "key": "validRows",
                       "width": 80,
-                      "type": "number"
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
                     },
                     {
-                      "key": "duplicateCount",
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "duplicateRows",
+                      "width": 100,
+                      "type": "number",
                       "header": {
                         "en": "Duplicate",
                         "fa": "تکراری"
-                      },
-                      "width": 90,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "unresolvedCount",
-                      "header": {
-                        "en": "Unresolved",
-                        "fa": "نامشخص"
-                      },
+                      "key": "committedRows",
                       "width": 100,
-                      "type": "number"
+                      "type": "number",
+                      "header": {
+                        "en": "Committed",
+                        "fa": "ثبت‌شده"
+                      }
                     },
                     {
-                      "key": "conflictCount",
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
                       "header": {
-                        "en": "Conflict",
-                        "fa": "متعارض"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
-                    {
-                      "key": "validationErrorCount",
-                      "header": {
-                        "en": "Errors",
-                        "fa": "خطا"
-                      },
-                      "width": 80,
-                      "type": "number"
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
                     },
                     {
                       "key": "_actions",
@@ -158,22 +168,23 @@
                       "filterable": false,
                       "actions": [
                         {
-                          "key": "open",
-                          "label": {
-                            "en": "Review",
-                            "fa": "بررسی"
-                          },
-                          "url": "/p/reading-import-review?batchId={id}",
+                          "key": "review",
+                          "url": "/p/staged-import-review?batchId={id}&import=reading-import",
                           "method": "get"
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "viewsKey": "reading-import-batches"
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]
-          },
-          "permission": "ConditionReadingImport.View"
+          }
         }
       }
     },
@@ -181,24 +192,24 @@
       "reading-import-upload": {
         "version": 1,
         "title": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
+          "fa": "بارگذاری فایل قرائت‌های وضعیت",
+          "en": "Upload a condition reading workbook"
         },
         "description": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
+          "fa": "بارگذاری فایل قرائت‌های وضعیت",
+          "en": "Upload a condition reading workbook"
         },
         "payload": {
           "id": "reading-import-upload",
           "title": {
-            "en": "Upload a workbook",
-            "fa": "بارگذاری فایل"
+            "fa": "بارگذاری فایل قرائت‌های وضعیت",
+            "en": "Upload a condition reading workbook"
           },
           "submitLabel": {
-            "en": "Upload",
-            "fa": "بارگذاری"
+            "fa": "بارگذاری فایل قرائت‌های وضعیت",
+            "en": "Upload a condition reading workbook"
           },
-          "actionKey": "reading-import-upload",
+          "actionKey": "reading-import-stage",
           "columns": 1,
           "fields": [
             {
@@ -209,73 +220,137 @@
               },
               "kind": "file",
               "required": true
-            },
-            {
-              "name": "fileName",
-              "label": {
-                "en": "File name (with extension)",
-                "fa": "نام فایل (با پسوند)"
-              },
-              "kind": "text",
-              "maxLength": 200
             }
           ]
         }
-      }
-    },
-    "sources": {
-      "reading-import-batches": {
+      },
+      "reading-import-commit": {
         "version": 1,
         "title": {
-          "en": "Condition Reading Import batches",
-          "fa": "دسته‌های ورود قرائت‌های وضعیت"
+          "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت",
+          "en": "Commit condition reading import batch"
         },
         "description": {
-          "en": "Condition Reading Import batches",
-          "fa": "دسته‌های ورود قرائت‌های وضعیت"
+          "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت",
+          "en": "Commit condition reading import batch"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ConditionReadingImport",
-            "action": "Batches"
-          }
-        }
-      }
-    },
-    "actions": {
-      "reading-import-upload": {
-        "version": 1,
-        "title": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
-        },
-        "description": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ConditionReadingImport",
-            "action": "Upload",
-            "args": {
-              "employeeId": "context:employeeId",
-              "file": "file:file",
-              "fileName": "field:fileName"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
+          "id": "reading-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت",
+            "en": "Commit condition reading import batch"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
+          },
+          "actionKey": "reading-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
             }
+          ]
+        }
+      },
+      "reading-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت",
+          "en": "Discard condition reading import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت",
+          "en": "Discard condition reading import batch"
+        },
+        "payload": {
+          "id": "reading-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت",
+            "en": "Discard condition reading import batch"
           },
-          "success": {
-            "en": "The file was staged; open the new batch to review it.",
-            "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
           },
-          "redirect": "/p/reading-import"
+          "actionKey": "reading-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "reading-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ورود قرائت‌های وضعیت",
+          "en": "Reject condition reading import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ورود قرائت‌های وضعیت",
+          "en": "Reject condition reading import rows"
+        },
+        "payload": {
+          "id": "reading-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ورود قرائت‌های وضعیت",
+            "en": "Reject condition reading import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "reading-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
         }
       }
     }

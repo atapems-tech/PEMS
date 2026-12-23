@@ -20,6 +20,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
 {
     public const string ProviderKey = "steps-row";
     public const int MaxColumns = 40;
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:steps-row");
     /// <summary>The step handlers that only read: the only ones a data source may run.</summary>
     public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, EntityReadAction.HandlerKey, ValuesComputeStep.HandlerKey };
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,60}$", RegexOptions.Compiled);
@@ -32,7 +33,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (p.Key is not ("steps" or "row")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of steps-row."));
+        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of steps-row."));
         var steps = parameters?["steps"] as JsonArray;
         errors.AddRange(Steps().ValidateParameters(new JsonObject { ["steps"] = steps?.DeepClone() }));
         var names = new HashSet<string>(StringComparer.Ordinal);

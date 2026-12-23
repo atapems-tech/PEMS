@@ -478,6 +478,50 @@
             }
           }
         }
+      },
+      "reading-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ورود قرائت‌های وضعیت",
+          "en": "Condition reading staged import history"
+        },
+        "description": {
+          "fa": "فهرست دسته‌های بارگذاری‌شده‌ی قرائت‌های وضعیت با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
+          "en": "Staged import batches of condition readings with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "reliability.condition-reading"
+            }
+          }
+        }
       }
     }
   }

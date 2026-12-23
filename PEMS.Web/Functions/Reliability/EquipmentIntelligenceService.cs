@@ -8,12 +8,12 @@ namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// طبق «PEMS Phase 9» بند ۱۹. مستقیماً از PEMSDbContext هم برای خواندن‌های ساده استفاده
-/// می‌کند (همان الگوی CmmsOperationsService فاز ۸) - جایی که یک سرویس موجود دقیقاً این شکل
+/// می‌کند (همان الگوی CMMS dashboard فاز ۸) - جایی که یک سرویس موجود دقیقاً این شکل
 /// داده را برنمی‌گرداند.
 /// </summary>
 public class EquipmentIntelligenceService : IEquipmentIntelligenceService
 {
-    // همان قرارداد CmmsOperationsService (فاز ۸) - وضعیت‌های غیرنهایی WorkOrder
+    // همان قرارداد CMMS dashboard (فاز ۸) - وضعیت‌های غیرنهایی WorkOrder
     private static readonly string[] OpenWorkOrderStatuses = { "Open", "Assigned", "InProgress", "OnHold" };
 
     private readonly PEMSDbContext _context;
