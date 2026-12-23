@@ -58,7 +58,7 @@ public sealed class RecordSetsTests
         var run = await RunAsync(Json(Shop), Tables);
 
         Assert.Equal(("10|11", "7|1"), (Column(run["totals"], "item"), Column(run["totals"], "quantity")));
-        Assert.Equal("Short,Many|NoStock,Short", Column(run["copied"], "all"));
+        Assert.Equal("Many,Short|NoStock,Short", Column(run["copied"], "all"));
         Assert.Equal("5|2|1", Column(run["same"], "asked"));
         Assert.Equal("a|b|c", Column(run["parts"], "note"));
     }

@@ -625,7 +625,7 @@
                     ]
                   },
                   "store-requisition": {
-                    "ne": null
+                    "null": false
                   }
                 },
                 "add": {

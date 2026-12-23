@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
 //                 "join":  { "item": { "set": "stock", "on": { "item": "row.itemId" } } },     the first row of that set whose columns hold these values; its alias is a root (null: no row); "on": "row.itemId" matches the column id
 //                 "add":   { "total": "row.qty * 2" },      columns, each may read the ones before it
-//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list ({ "list": "stock.issues" }: the codes of another list)
+//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list in alphabetical order ({ "list": "stock.issues" }: the codes of another list)
 //                 "digest": { "print": [ "id", "total" ] }, a SHA-256 text of these columns
 //                 "when":  "row.total > 0",                 only the rows that keep it
 //                 "group": { "by": [ "itemId" ], "measures": { "total": { "fn": "sum", "expr": "row.total", "when": "..." } } },

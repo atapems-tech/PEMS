@@ -254,7 +254,7 @@ public sealed class ReplenishmentShippedTests
     {
         var row = Assert.Single(await ResultAsync(new(World()) { ["stockRows"] = [Stock(3), Stock(4)] }));
 
-        Assert.Equal("StockAmbiguousRows,NotCalculable", Text(row, "blocking"));
+        Assert.Equal("NotCalculable,StockAmbiguousRows", Text(row, "blocking"));
         Assert.Equal("0", Text(row, "shortage"));
     }
 

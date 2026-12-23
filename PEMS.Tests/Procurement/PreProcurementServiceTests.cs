@@ -59,7 +59,7 @@ public class PreProcurementServiceTests
     {
         var rec = new ReplenishmentRecommendation
         {
-            MaterialItemId = e.Item, WarehouseId = e.Wh, Status = ReplenishmentStatuses.Open, Revision = 1, ShortageQuantity = 5, RecommendedQuantity = 5, IsCurrentlyDefinitive = true, InputFingerprint = "x",
+            MaterialItemId = e.Item, WarehouseId = e.Wh, UomId = (await e.Db.MaterialItems.AsNoTracking().SingleAsync()).UomId, Status = ReplenishmentStatuses.Open, Revision = 1, ShortageQuantity = 5, RecommendedQuantity = 5, IsCurrentlyDefinitive = true, InputFingerprint = "x",
         };
         e.Db.ReplenishmentRecommendations.Add(rec);
         await e.Db.SaveChangesAsync();
