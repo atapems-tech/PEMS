@@ -114,7 +114,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
             return ActionOutcome.Refused(posted, Msg("This file is not accepted: choose an .xlsx spreadsheet.", "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید."));
 
-        var columns = EntityJson.Names(p["columns"]);
+        var columns = EntityJson.Names(p["columns"]).ToList();
         var maxRows = Number(p, "maxRows", DefaultMaxRows);
         List<(int Row, string[] Cells)>? lines;
         try
