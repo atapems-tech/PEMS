@@ -1013,7 +1013,8 @@
       "lifecycle": { "description": { "en": "flow or legacy: for which records the move is offered.", "fa": "flow یا legacy: این جابه‌جایی برای کدام رکوردها عرضه می‌شود." } },
       "inbox": { "description": { "en": "false keeps the step out of My Work.", "fa": "مقدار false این گام را از «کارهای من» بیرون نگه می‌دارد." } },
       "route": { "type": "object", "description": { "en": "The check of the whole route before the move: { otherwise, states, reason, explain }.", "fa": "بررسی کل مسیر پیش از جابه‌جایی: { otherwise, states, reason, explain }." } },
-      "comment": { "type": "string", "description": { "en": "\"required\": the step needs a comment.", "fa": "\"required\": این گام توضیح لازم دارد." } }
+      "comment": { "type": "string", "description": { "en": "\"required\": the step needs a comment.", "fa": "\"required\": این گام توضیح لازم دارد." } },
+      "by": { "type": "string", "description": { "en": "\"gate\": who passes the gate takes the step, not the candidates of the status.", "fa": "\"gate\": کسی که از دروازه می‌گذرد این گام را برمی‌دارد، نه نامزدهای وضعیت." } }
     } },
     "flow.responsible": { "type": "object", "description": { "en": "The inputs of flow.responsible.", "fa": "ورودی‌های flow.responsible." }, "properties": {
       "kind": { "description": { "en": "Which kind of part this is; it decides the other inputs.", "fa": "اینکه این بخش از چه گونه‌ای است؛ ورودی‌های دیگر را تعیین می‌کند." } },

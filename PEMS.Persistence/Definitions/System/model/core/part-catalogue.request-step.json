@@ -1,0 +1,151 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام درخواست",
+    "en": "Request step"
+  },
+  "description": {
+    "fa": "گام‌های مسیر یک درخواست کاتالوگ قطعه؛ گردش‌کار آن‌ها را می‌نویسد، روی جدول PartCatalogueRequestSteps.",
+    "en": "The steps of the route of a part catalogue request, written by its flow, on the table PartCatalogueRequestSteps."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request-step",
+      "titleField": "step-key"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequestStep",
+        "table": {
+          "name": "PartCatalogueRequestSteps",
+          "key": "RequestStepId"
+        },
+        "columns": {
+          "request": "PartCatalogueRequestId",
+          "step-key": "StepKey",
+          "step-order": "StepOrder",
+          "status": "Status",
+          "skip-reason": "SkipReason",
+          "assigned-employee": "AssignedEmployeeId",
+          "activated-date": "ActivatedDate",
+          "decided-date": "DecidedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست",
+          "en": "Request"
+        },
+        "target": "part-catalogue.request",
+        "required": true
+      },
+      {
+        "slug": "step-key",
+        "type": "text",
+        "title": {
+          "fa": "گام",
+          "en": "Step"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "step-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "default": 0
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20,
+        "default": "Pending"
+      },
+      {
+        "slug": "skip-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل رد شدن",
+          "en": "Skip reason"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "assigned-employee",
+        "type": "lookup",
+        "title": {
+          "fa": "مسئول",
+          "en": "Assigned to"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}"
+      },
+      {
+        "slug": "activated-date",
+        "type": "datetime",
+        "title": {
+          "fa": "فعال شدن",
+          "en": "Activated"
+        }
+      },
+      {
+        "slug": "decided-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تصمیم",
+          "en": "Decided"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Create",
+        "edit": "PartCatalogue.Create",
+        "delete": "PartCatalogue.Create"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "request"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -17,7 +17,10 @@ namespace PEMS.Web.Definitions;
 //       before the move every responsible status of the flow whose "when" holds is resolved. One that no one can take refuses the step and names every such status (with the resolver's state for who
 //       holds the permission explain). When the only failures are the named states, the transition "otherwise" (from the same status) is taken instead and the reason is written into the field; a
 //       transition named by a route is never offered or taken by itself.
+//       Without otherwise such a state refuses the step too, and the refusal names the reason.
 //   transition "comment": "required"
+//   transition "by": "gate"
+//       who passes the transition's gate takes it, also from a status that has a responsible person (the requester who withdraws a request another person is looking at).
 //   status "enter": [ effects ]
 //       run when a record settles in the status (after its owner was found, not on a status it skips); posted.candidate is the employee id when exactly one person was selected.
 
@@ -25,7 +28,7 @@ namespace PEMS.Web.Definitions;
 public sealed record FlowFact(string Name, string Field, string? Lookup, JsonNode? None);
 
 /// <summary>The check of the whole route before a move, and the transition taken when only the named states stand in its way.</summary>
-public sealed record FlowRoute(string Otherwise, IReadOnlyList<string> States, string? Reason, string? Explain);
+public sealed record FlowRoute(string? Otherwise, IReadOnlyList<string> States, string? Reason, string? Explain);
 
 /// <summary>What the check of a route found: the statuses no one can take, and the reason of the first failure in one of the route's own states.</summary>
 public sealed record FlowRouteAhead(IReadOnlyList<(FlowStatus Status, string State)> Failed, string? Blocked);
@@ -48,7 +51,10 @@ public static class ModelFlowRouting
             .Select(f => new FlowFact(f.Key, EntityJson.Str(f.Value!["field"])!, EntityJson.Str(f.Value!["lookup"]), f.Value!["none"]?.DeepClone())).ToList();
 
     public static FlowRoute? RouteOf(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["otherwise"]) is { } otherwise ? new FlowRoute(otherwise, EntityJson.Names(o["states"]), EntityJson.Str(o["reason"]), EntityJson.Str(o["explain"])) : null;
+        => node is JsonObject o ? new FlowRoute(EntityJson.Str(o["otherwise"]), EntityJson.Names(o["states"]), EntityJson.Str(o["reason"]), EntityJson.Str(o["explain"])) : null;
+
+    /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
+    public static bool ByGate(JsonObject transition) => EntityJson.Str(transition["by"]) == "gate";
 
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
@@ -72,13 +78,15 @@ public static class ModelFlowRouting
         {
             var at = $"/transitions/{i}";
             if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.Add(new(at + "/comment", "wrong-type", "Def_Err_Type", "comment is \"required\"."));
+            if (transitions[i]["by"] is not null && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.Add(new(at + "/by", "wrong-type", "Def_Err_Type", "by is \"gate\", on a transition that names its gate."));
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.Add(new(at + "/route", "wrong-type", "Def_Err_Type", "route is { otherwise, states, reason, explain }.")); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
             var leaves = EntityJson.Names(transitions[i]["from"]);
-            if (transitions.FirstOrDefault(t => EntityJson.Str(t["slug"]) == EntityJson.Str(r["otherwise"])) is not { } other || r["otherwise"] is null || leaves.Except(EntityJson.Names(other["from"])).Any())
+            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => EntityJson.Str(t["slug"]) == EntityJson.Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
                 errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
             if (EntityJson.Names(r["states"]).Count == 0) errors.Add(new(at + "/route/states", "required", "Def_Err_Required", "states lists the resolver's states that lead to otherwise."));
+            if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
             if (r["reason"] is { } reason && !Slug.IsValid(EntityJson.Str(reason))) errors.Add(new(at + "/route/reason", "invalid-name", "Def_Err_Key", "reason is the field the reason is written into."));
             if (r["explain"] is { } explain && EntityJson.Str(explain) is not { Length: > 0 and <= 200 }) errors.Add(new(at + "/route/explain", "wrong-type", "Def_Err_Type", "explain is the permission of who sees the resolver's state."));
         }

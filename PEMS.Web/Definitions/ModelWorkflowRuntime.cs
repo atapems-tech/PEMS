@@ -257,7 +257,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             var from = Names(t["from"]);
             transitions.Add(new FlowTransition(slug, en, fa, from, to, Names(t["roles"]), KindChecks.Str(t["condition"]), effects, Flag(t["retired"]))
             {
-                ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
+                ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = !ModelFlowRouting.ByGate(t) && from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),   // SCRUM-1069: by: "gate"
                 ByVote = from.Any(f => statuses.Any(x => x.Slug == f && x.Vote is { } vote && (vote.Approve == slug || vote.Reject == slug))),
                 PerRoleVote = from.Any(f => statuses.Any(x => x.Slug == f && x.Vote is { PerRole: true } vote && (vote.Approve == slug || vote.Reject == slug))),
                 RequirePermission = Flag(t["requirePermission"]),

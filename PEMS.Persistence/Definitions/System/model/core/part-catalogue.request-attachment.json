@@ -1,0 +1,173 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request-attachment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوست درخواست",
+    "en": "Request attachment"
+  },
+  "description": {
+    "fa": "پیوست‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestAttachments.",
+    "en": "The attachments of a part catalogue request, on the table PartCatalogueRequestAttachments."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request-attachment",
+      "titleField": "file-name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequestAttachment",
+        "table": {
+          "name": "PartCatalogueRequestAttachments",
+          "key": "RequestAttachmentId"
+        },
+        "columns": {
+          "request": "PartCatalogueRequestId",
+          "file-name": "FileName",
+          "storage-key": "StorageKey",
+          "content-type": "ContentType",
+          "file-size": "FileSize",
+          "file-hash": "FileHash",
+          "kind": "Kind",
+          "uploaded-by": "UploadedByEmployeeId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "UploadedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست",
+          "en": "Request"
+        },
+        "target": "part-catalogue.request",
+        "required": true
+      },
+      {
+        "slug": "file-name",
+        "type": "text",
+        "title": {
+          "fa": "نام فایل",
+          "en": "File name"
+        },
+        "maxLength": 260,
+        "required": true
+      },
+      {
+        "slug": "storage-key",
+        "type": "text",
+        "title": {
+          "fa": "نشانی فایل",
+          "en": "Stored file"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "content-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع فایل",
+          "en": "Content type"
+        },
+        "maxLength": 150
+      },
+      {
+        "slug": "file-size",
+        "type": "number",
+        "title": {
+          "fa": "حجم",
+          "en": "Size"
+        },
+        "default": 0
+      },
+      {
+        "slug": "file-hash",
+        "type": "text",
+        "title": {
+          "fa": "اثر انگشت فایل",
+          "en": "File hash"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "maxLength": 20,
+        "default": "Document"
+      },
+      {
+        "slug": "uploaded-by",
+        "type": "lookup",
+        "title": {
+          "fa": "بارگذار",
+          "en": "Uploaded by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Create",
+        "edit": "PartCatalogue.Create",
+        "delete": "PartCatalogue.Create"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "request"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "PartCatalogue.Create",
+          "where": {
+            "request.requester": "$userEmployee",
+            "request.status": {
+              "in": [
+                "Draft",
+                "Returned"
+              ]
+            }
+          },
+          "message": {
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
+            "en": "The request cannot be edited in its current status."
+          }
+        }
+      }
+    }
+  }
+}

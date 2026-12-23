@@ -1,0 +1,2611 @@
+{
+  "kind": "flow",
+  "key": "part-catalogue.request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست کاتالوگ قطعه",
+    "en": "Part catalogue request approval"
+  },
+  "description": {
+    "fa": "مسیر تأیید درخواست کاتالوگ قطعه: هشت گام با مسئول، ارسال، برگشت، لغو و توقف برای ساختار سازمانی.",
+    "en": "The approval route of a part catalogue request: eight steps with a responsible person, submit, return, cancel and the stop for the organization structure."
+  },
+  "payload": {
+    "flow": {
+      "slug": "request",
+      "model": "request"
+    },
+    "facts": {
+      "SectionNeedsSpareReview": {
+        "lookup": "section",
+        "field": "requires-spare-parts-review",
+        "none": true
+      },
+      "PlanningMethodCode": {
+        "lookup": "planning-method",
+        "field": "code"
+      },
+      "CommodityGroup1Id": {
+        "field": "commodity-group-1"
+      },
+      "CommodityGroup2Id": {
+        "field": "commodity-group-2"
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "returned",
+        "title": {
+          "fa": "برگشت برای اصلاح",
+          "en": "Returned"
+        },
+        "enter": [
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "requester"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction",
+              "en": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "blocked",
+        "title": {
+          "fa": "در انتظار تعیین ساختار سازمانی",
+          "en": "Organization resolution required"
+        }
+      },
+      {
+        "slug": "direct-manager",
+        "title": {
+          "fa": "مدیر مستقیم",
+          "en": "Direct manager"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "DirectManager",
+          "skip": "skip-direct-manager"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "DirectManager"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "DirectManager"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "superior-manager",
+        "title": {
+          "fa": "مدیر مافوق",
+          "en": "Superior manager"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "SuperiorManager",
+          "skip": "skip-superior-manager"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "SuperiorManager"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SuperiorManager"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "maintenance-supervisor",
+        "title": {
+          "fa": "سرپرست تعمیرات",
+          "en": "Maintenance supervisor"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "MaintenanceSupervisor",
+          "when": "record['is-critical'] == true or record['is-capital'] == true",
+          "skip": "skip-maintenance-supervisor"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "MaintenanceSupervisor"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "MaintenanceSupervisor"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "spare-parts-specialist",
+        "title": {
+          "fa": "کارشناس قطعات",
+          "en": "Spare parts specialist"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "SparePartsSpecialist",
+          "when": "record['SectionNeedsSpareReview'] == true",
+          "skip": "skip-spare-parts-specialist"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "SparePartsSpecialist"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SparePartsSpecialist"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "sourcing-unit",
+        "title": {
+          "fa": "واحد سورسینگ",
+          "en": "Sourcing unit"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "SourcingUnit",
+          "when": "record['is-new-manufacturer'] == true",
+          "skip": "skip-sourcing-unit"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "SourcingUnit"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SourcingUnit"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "commodity-group-review",
+        "title": {
+          "fa": "بررسی گروه کالایی",
+          "en": "Commodity group review"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "CommodityGroupReview",
+          "skip": "skip-commodity-group-review"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "CommodityGroupReview"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "CommodityGroupReview"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "part-cataloguer",
+        "title": {
+          "fa": "کاتالوگ‌کننده قطعه",
+          "en": "Part cataloguer"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "PartCataloguer",
+          "skip": "skip-part-cataloguer"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "PartCataloguer"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "PartCataloguer"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "inventory-control",
+        "title": {
+          "fa": "کنترل موجودی",
+          "en": "Inventory control"
+        },
+        "responsible": {
+          "kind": "responsibility",
+          "key": "InventoryControl",
+          "when": "upper(trim(coalesce(record['PlanningMethodCode'], ''))) != 'A'",
+          "skip": "skip-inventory-control"
+        },
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "current-step-key",
+            "value": "InventoryControl"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "InventoryControl"
+            },
+            "set": {
+              "status": "'Active'",
+              "activated-date": "now()",
+              "assigned-employee": "posted.candidate"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "candidates": true
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
+              "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "requester"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "قطعه در IFS ثبت شد / Part registered in IFS",
+              "en": "قطعه در IFS ثبت شد / Part registered in IFS"
+            },
+            "text": {
+              "fa": "{request-number} - {assigned-part-number}",
+              "en": "{request-number} - {assigned-part-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "enter": [
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "Completed"
+          },
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "current-step-key"
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-approval",
+            "match": {
+              "request": "id"
+            },
+            "first": {
+              "order": "id",
+              "desc": true
+            },
+            "set": {
+              "to-status": "'Completed'"
+            }
+          },
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "requester"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed",
+              "en": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed"
+            },
+            "text": {
+              "fa": "{request-number} - {assigned-part-number}",
+              "en": "{request-number} - {assigned-part-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "enter": [
+          {
+            "kind": "resolve-notifications",
+            "types": [
+              "PartCatalogueRequest",
+              "model:part-catalogue.request"
+            ]
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "employee": "requester"
+              }
+            ],
+            "exceptActor": true,
+            "title": {
+              "fa": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled",
+              "en": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled"
+            },
+            "text": {
+              "fa": "{request-number}",
+              "en": "{request-number}"
+            },
+            "link": "/Warehouse/PartCatalogueRequest/Details/{id}"
+          }
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "fa": "ارسال برای تأیید",
+          "en": "Submit for approval"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "direct-manager",
+        "start": true,
+        "gate": "edit",
+        "inbox": false,
+        "guards": [
+          {
+            "when": "isEmpty(values['request-number'])",
+            "message": {
+              "fa": "ابتدا شماره درخواست را تولید کنید.",
+              "en": "Generate the request number first."
+            }
+          },
+          {
+            "when": "values['section'] == null",
+            "message": {
+              "fa": "بخش: این فیلد الزامی است.",
+              "en": "Section: This field is required."
+            }
+          },
+          {
+            "when": "values['technical-class'] == null",
+            "message": {
+              "fa": "کلاس فنی: این فیلد الزامی است.",
+              "en": "Technical class: This field is required."
+            }
+          },
+          {
+            "when": "values['commodity-group-1'] == null",
+            "message": {
+              "fa": "گروه کالا ۱: این فیلد الزامی است.",
+              "en": "Commodity group 1: This field is required."
+            }
+          },
+          {
+            "when": "values['commodity-group-2'] == null",
+            "message": {
+              "fa": "گروه کالا ۲: این فیلد الزامی است.",
+              "en": "Commodity group 2: This field is required."
+            }
+          },
+          {
+            "when": "values['product-family'] == null",
+            "message": {
+              "fa": "خانواده محصول: این فیلد الزامی است.",
+              "en": "Product family: This field is required."
+            }
+          },
+          {
+            "when": "values['unit-of-measure'] == null",
+            "message": {
+              "fa": "واحد اندازه‌گیری: این فیلد الزامی است.",
+              "en": "Unit of measure: This field is required."
+            }
+          },
+          {
+            "when": "values['is-new-manufacturer'] != true and values.manufacturer == null",
+            "message": {
+              "fa": "سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer: This field is required."
+            }
+          },
+          {
+            "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
+            "message": {
+              "fa": "حداقل موجودی: این فیلد الزامی است.",
+              "en": "Minimum stock: This field is required."
+            },
+            "lookups": {
+              "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['max-consumption-rate'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
+            "message": {
+              "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
+              "en": "Maximum consumption rate: This field is required."
+            },
+            "lookups": {
+              "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['stock-grade'] == null",
+            "message": {
+              "fa": "درجه موجودی: این فیلد الزامی است.",
+              "en": "Stock grade: This field is required."
+            }
+          },
+          {
+            "when": "values['free-format-text'] == null or values['free-format-text'] == ''",
+            "message": {
+              "fa": "FREE FORMAT TEXT الزامی است.",
+              "en": "FREE FORMAT TEXT is required."
+            }
+          },
+          {
+            "when": "values['is-new-equipment'] == true and counts.lines == 0",
+            "message": {
+              "fa": "برای تجهیز جدید حداقل یک ردیف تجهیز متنی وارد کنید.",
+              "en": "For a new equipment, enter at least one equipment line as text."
+            },
+            "counts": {
+              "lines": {
+                "recordType": "part-catalogue.request-equipment",
+                "match": {
+                  "request": "id"
+                }
+              }
+            }
+          },
+          {
+            "when": "isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true) and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
+            "message": {
+              "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.",
+              "en": "A Pos/Item reference needs a drawing or document attachment."
+            },
+            "lookups": {
+              "maker": "manufacturer"
+            },
+            "counts": {
+              "drawings": {
+                "recordType": "part-catalogue.request-attachment",
+                "match": {
+                  "request": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['existing-part-number'])",
+            "message": {
+              "fa": "شماره قطعه موجود: این فیلد الزامی است.",
+              "en": "Existing part number: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == null",
+            "message": {
+              "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
+              "en": "The changes match the inventory: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true)",
+            "message": {
+              "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer part number: This field is required."
+            },
+            "lookups": {
+              "maker": "manufacturer"
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and counts.requests == 0 and counts.materials == 0",
+            "message": {
+              "fa": "شماره قطعه موجود یافت نشد.",
+              "en": "The existing part number was not found."
+            },
+            "counts": {
+              "requests": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "materials": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number"
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and ((counts.requests > 0 and counts.same == 0 and counts.none == 0) or (counts.requests == 0 and counts.materials > 0 and counts.material == 0))",
+            "message": {
+              "fa": "واحد اندازه‌گیری در درخواست Change قابل تغییر نیست.",
+              "en": "Unit of Measure cannot be changed on a Change request."
+            },
+            "counts": {
+              "requests": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "same": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number",
+                  "unit-of-measure": "unit-of-measure"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "none": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed",
+                  "unit-of-measure": null
+                }
+              },
+              "materials": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number"
+                },
+                "where": {
+                  "uom": {
+                    "null": false
+                  }
+                }
+              },
+              "material": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number",
+                  "uom": "unit-of-measure"
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
+            "message": {
+              "fa": "درخواست Change نیازمند پیوست مستند پشتیبان است.",
+              "en": "A Change request needs a supporting document attachment."
+            },
+            "counts": {
+              "support": {
+                "recordType": "part-catalogue.request-attachment",
+                "match": {
+                  "request": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Support",
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "route": {
+          "otherwise": "block",
+          "states": [
+            "ORGANIZATION_RESOLUTION_REQUIRED"
+          ],
+          "reason": "routing-block-reason",
+          "explain": "PartCatalogue.Admin"
+        },
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "null",
+              "action": "'Submit'",
+              "actor": "user.employee",
+              "comment": "null",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'DirectManager'",
+              "step-order": "10",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SuperiorManager'",
+              "step-order": "20",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'MaintenanceSupervisor'",
+              "step-order": "30",
+              "status": "(record['is-critical'] == true or record['is-capital'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-critical'] == true or record['is-capital'] == true) ? null : 'Condition:CriticalOrCapital'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "spareReview",
+                "field": "section",
+                "label": "requires-spare-parts-review"
+              }
+            ],
+            "values": {
+              "step-key": "'SparePartsSpecialist'",
+              "step-order": "40",
+              "status": "(record.section == null or lower(text(record.spareReview)) == 'true') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record.section == null or lower(text(record.spareReview)) == 'true') ? null : 'Condition:SectionNeedsSpareReview'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SourcingUnit'",
+              "step-order": "50",
+              "status": "(record['is-new-manufacturer'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-new-manufacturer'] == true) ? null : 'Condition:NewManufacturer'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'CommodityGroupReview'",
+              "step-order": "60",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'PartCataloguer'",
+              "step-order": "70",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "planningCode",
+                "field": "planning-method",
+                "label": "code"
+              }
+            ],
+            "values": {
+              "step-key": "'InventoryControl'",
+              "step-order": "80",
+              "status": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? null : 'Condition:PlanningMethodNotA'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "submitted-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "routing-block-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "InApproval"
+          }
+        ]
+      },
+      {
+        "slug": "resubmit",
+        "title": {
+          "fa": "ارسال دوباره",
+          "en": "Submit again"
+        },
+        "from": [
+          "returned"
+        ],
+        "to": "direct-manager",
+        "start": true,
+        "gate": "edit",
+        "inbox": false,
+        "guards": [
+          {
+            "when": "isEmpty(values['request-number'])",
+            "message": {
+              "fa": "ابتدا شماره درخواست را تولید کنید.",
+              "en": "Generate the request number first."
+            }
+          },
+          {
+            "when": "values['section'] == null",
+            "message": {
+              "fa": "بخش: این فیلد الزامی است.",
+              "en": "Section: This field is required."
+            }
+          },
+          {
+            "when": "values['technical-class'] == null",
+            "message": {
+              "fa": "کلاس فنی: این فیلد الزامی است.",
+              "en": "Technical class: This field is required."
+            }
+          },
+          {
+            "when": "values['commodity-group-1'] == null",
+            "message": {
+              "fa": "گروه کالا ۱: این فیلد الزامی است.",
+              "en": "Commodity group 1: This field is required."
+            }
+          },
+          {
+            "when": "values['commodity-group-2'] == null",
+            "message": {
+              "fa": "گروه کالا ۲: این فیلد الزامی است.",
+              "en": "Commodity group 2: This field is required."
+            }
+          },
+          {
+            "when": "values['product-family'] == null",
+            "message": {
+              "fa": "خانواده محصول: این فیلد الزامی است.",
+              "en": "Product family: This field is required."
+            }
+          },
+          {
+            "when": "values['unit-of-measure'] == null",
+            "message": {
+              "fa": "واحد اندازه‌گیری: این فیلد الزامی است.",
+              "en": "Unit of measure: This field is required."
+            }
+          },
+          {
+            "when": "values['is-new-manufacturer'] != true and values.manufacturer == null",
+            "message": {
+              "fa": "سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer: This field is required."
+            }
+          },
+          {
+            "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
+            "message": {
+              "fa": "حداقل موجودی: این فیلد الزامی است.",
+              "en": "Minimum stock: This field is required."
+            },
+            "lookups": {
+              "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['max-consumption-rate'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
+            "message": {
+              "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
+              "en": "Maximum consumption rate: This field is required."
+            },
+            "lookups": {
+              "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['stock-grade'] == null",
+            "message": {
+              "fa": "درجه موجودی: این فیلد الزامی است.",
+              "en": "Stock grade: This field is required."
+            }
+          },
+          {
+            "when": "values['free-format-text'] == null or values['free-format-text'] == ''",
+            "message": {
+              "fa": "FREE FORMAT TEXT الزامی است.",
+              "en": "FREE FORMAT TEXT is required."
+            }
+          },
+          {
+            "when": "values['is-new-equipment'] == true and counts.lines == 0",
+            "message": {
+              "fa": "برای تجهیز جدید حداقل یک ردیف تجهیز متنی وارد کنید.",
+              "en": "For a new equipment, enter at least one equipment line as text."
+            },
+            "counts": {
+              "lines": {
+                "recordType": "part-catalogue.request-equipment",
+                "match": {
+                  "request": "id"
+                }
+              }
+            }
+          },
+          {
+            "when": "isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true) and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
+            "message": {
+              "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.",
+              "en": "A Pos/Item reference needs a drawing or document attachment."
+            },
+            "lookups": {
+              "maker": "manufacturer"
+            },
+            "counts": {
+              "drawings": {
+                "recordType": "part-catalogue.request-attachment",
+                "match": {
+                  "request": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['existing-part-number'])",
+            "message": {
+              "fa": "شماره قطعه موجود: این فیلد الزامی است.",
+              "en": "Existing part number: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == null",
+            "message": {
+              "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
+              "en": "The changes match the inventory: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true)",
+            "message": {
+              "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer part number: This field is required."
+            },
+            "lookups": {
+              "maker": "manufacturer"
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and counts.requests == 0 and counts.materials == 0",
+            "message": {
+              "fa": "شماره قطعه موجود یافت نشد.",
+              "en": "The existing part number was not found."
+            },
+            "counts": {
+              "requests": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "materials": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number"
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and ((counts.requests > 0 and counts.same == 0 and counts.none == 0) or (counts.requests == 0 and counts.materials > 0 and counts.material == 0))",
+            "message": {
+              "fa": "واحد اندازه‌گیری در درخواست Change قابل تغییر نیست.",
+              "en": "Unit of Measure cannot be changed on a Change request."
+            },
+            "counts": {
+              "requests": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "same": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number",
+                  "unit-of-measure": "unit-of-measure"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed"
+                }
+              },
+              "none": {
+                "recordType": "part-catalogue.request",
+                "match": {
+                  "assigned-part-number": "existing-part-number"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": "Completed",
+                  "unit-of-measure": null
+                }
+              },
+              "materials": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number"
+                },
+                "where": {
+                  "uom": {
+                    "null": false
+                  }
+                }
+              },
+              "material": {
+                "recordType": "warehouse.material-item",
+                "match": {
+                  "material-code": "existing-part-number",
+                  "uom": "unit-of-measure"
+                }
+              }
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
+            "message": {
+              "fa": "درخواست Change نیازمند پیوست مستند پشتیبان است.",
+              "en": "A Change request needs a supporting document attachment."
+            },
+            "counts": {
+              "support": {
+                "recordType": "part-catalogue.request-attachment",
+                "match": {
+                  "request": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Support",
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "route": {
+          "otherwise": "block-again",
+          "states": [
+            "ORGANIZATION_RESOLUTION_REQUIRED"
+          ],
+          "reason": "routing-block-reason",
+          "explain": "PartCatalogue.Admin"
+        },
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "null",
+              "action": "'Resubmit'",
+              "actor": "user.employee",
+              "comment": "null",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'DirectManager'",
+              "step-order": "10",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SuperiorManager'",
+              "step-order": "20",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'MaintenanceSupervisor'",
+              "step-order": "30",
+              "status": "(record['is-critical'] == true or record['is-capital'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-critical'] == true or record['is-capital'] == true) ? null : 'Condition:CriticalOrCapital'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "spareReview",
+                "field": "section",
+                "label": "requires-spare-parts-review"
+              }
+            ],
+            "values": {
+              "step-key": "'SparePartsSpecialist'",
+              "step-order": "40",
+              "status": "(record.section == null or lower(text(record.spareReview)) == 'true') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record.section == null or lower(text(record.spareReview)) == 'true') ? null : 'Condition:SectionNeedsSpareReview'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SourcingUnit'",
+              "step-order": "50",
+              "status": "(record['is-new-manufacturer'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-new-manufacturer'] == true) ? null : 'Condition:NewManufacturer'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'CommodityGroupReview'",
+              "step-order": "60",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'PartCataloguer'",
+              "step-order": "70",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "planningCode",
+                "field": "planning-method",
+                "label": "code"
+              }
+            ],
+            "values": {
+              "step-key": "'InventoryControl'",
+              "step-order": "80",
+              "status": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? null : 'Condition:PlanningMethodNotA'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "routing-block-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "InApproval"
+          }
+        ]
+      },
+      {
+        "slug": "block",
+        "title": {
+          "fa": "توقف برای تعیین ساختار سازمانی",
+          "en": "Stop for the organization structure"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "blocked",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "null",
+              "action": "'OrgResolutionRequired'",
+              "actor": "user.employee",
+              "comment": "record['routing-block-reason']",
+              "from-status": "record.status",
+              "to-status": "'OrgResolution'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "submitted-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "OrgResolution"
+          }
+        ]
+      },
+      {
+        "slug": "block-again",
+        "title": {
+          "fa": "توقف برای تعیین ساختار سازمانی",
+          "en": "Stop for the organization structure"
+        },
+        "from": [
+          "returned"
+        ],
+        "to": "blocked",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "null",
+              "action": "'OrgResolutionRequired'",
+              "actor": "user.employee",
+              "comment": "record['routing-block-reason']",
+              "from-status": "record.status",
+              "to-status": "'OrgResolution'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "OrgResolution"
+          }
+        ]
+      },
+      {
+        "slug": "retry-routing",
+        "title": {
+          "fa": "تلاش دوباره برای تعیین مسیر",
+          "en": "Retry the routing"
+        },
+        "from": [
+          "blocked"
+        ],
+        "to": "direct-manager",
+        "gate": "retry",
+        "inbox": false,
+        "route": {
+          "states": [
+            "ORGANIZATION_RESOLUTION_REQUIRED"
+          ],
+          "explain": "PartCatalogue.Admin"
+        },
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "null",
+              "action": "'RetryRouting'",
+              "actor": "user.employee",
+              "comment": "null",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'DirectManager'",
+              "step-order": "10",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SuperiorManager'",
+              "step-order": "20",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'MaintenanceSupervisor'",
+              "step-order": "30",
+              "status": "(record['is-critical'] == true or record['is-capital'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-critical'] == true or record['is-capital'] == true) ? null : 'Condition:CriticalOrCapital'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "spareReview",
+                "field": "section",
+                "label": "requires-spare-parts-review"
+              }
+            ],
+            "values": {
+              "step-key": "'SparePartsSpecialist'",
+              "step-order": "40",
+              "status": "(record.section == null or lower(text(record.spareReview)) == 'true') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record.section == null or lower(text(record.spareReview)) == 'true') ? null : 'Condition:SectionNeedsSpareReview'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'SourcingUnit'",
+              "step-order": "50",
+              "status": "(record['is-new-manufacturer'] == true) ? 'Pending' : 'Skipped'",
+              "skip-reason": "(record['is-new-manufacturer'] == true) ? null : 'Condition:NewManufacturer'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'CommodityGroupReview'",
+              "step-order": "60",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "values": {
+              "step-key": "'PartCataloguer'",
+              "step-order": "70",
+              "status": "'Pending'",
+              "skip-reason": "null",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-step",
+            "field": "request",
+            "key": [
+              "step-key"
+            ],
+            "lookups": [
+              {
+                "name": "planningCode",
+                "field": "planning-method",
+                "label": "code"
+              }
+            ],
+            "values": {
+              "step-key": "'InventoryControl'",
+              "step-order": "80",
+              "status": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? 'Pending' : 'Skipped'",
+              "skip-reason": "(upper(trim(coalesce(record.planningCode, ''))) != 'A') ? null : 'Condition:PlanningMethodNotA'",
+              "assigned-employee": "null",
+              "activated-date": "null",
+              "decided-date": "null"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "routing-block-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "InApproval"
+          }
+        ]
+      },
+      {
+        "slug": "approve-direct-manager",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "direct-manager"
+        ],
+        "to": "superior-manager",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'DirectManager'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "DirectManager"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-direct-manager",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "direct-manager"
+        ],
+        "to": "superior-manager",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "DirectManager",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-superior-manager",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "superior-manager"
+        ],
+        "to": "maintenance-supervisor",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'SuperiorManager'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SuperiorManager"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-superior-manager",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "superior-manager"
+        ],
+        "to": "maintenance-supervisor",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SuperiorManager",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-maintenance-supervisor",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "maintenance-supervisor"
+        ],
+        "to": "spare-parts-specialist",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'MaintenanceSupervisor'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "MaintenanceSupervisor"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-maintenance-supervisor",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "maintenance-supervisor"
+        ],
+        "to": "spare-parts-specialist",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "MaintenanceSupervisor",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-spare-parts-specialist",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "spare-parts-specialist"
+        ],
+        "to": "sourcing-unit",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'SparePartsSpecialist'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SparePartsSpecialist"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-spare-parts-specialist",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "spare-parts-specialist"
+        ],
+        "to": "sourcing-unit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SparePartsSpecialist",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-sourcing-unit",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "sourcing-unit"
+        ],
+        "to": "commodity-group-review",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'SourcingUnit'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SourcingUnit"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-sourcing-unit",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "sourcing-unit"
+        ],
+        "to": "commodity-group-review",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "SourcingUnit",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-commodity-group-review",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "commodity-group-review"
+        ],
+        "to": "part-cataloguer",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'CommodityGroupReview'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "CommodityGroupReview"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-commodity-group-review",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "commodity-group-review"
+        ],
+        "to": "part-cataloguer",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "CommodityGroupReview",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-part-cataloguer",
+        "title": {
+          "fa": "ثبت شماره قطعه",
+          "en": "Register the part number"
+        },
+        "from": [
+          "part-cataloguer"
+        ],
+        "to": "inventory-control",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "assigned-part-number",
+            "value": "param:partNumber"
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'PartCataloguer'",
+              "action": "'RegisterPartNumber'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "PartCataloguer"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-part-cataloguer",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "part-cataloguer"
+        ],
+        "to": "inventory-control",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "PartCataloguer",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve-inventory-control",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "inventory-control"
+        ],
+        "to": "completed",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "'InventoryControl'",
+              "action": "'Approve'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'InApproval'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "InventoryControl"
+            },
+            "set": {
+              "status": "'Approved'",
+              "decided-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "skip-inventory-control",
+        "title": {
+          "fa": "رد شدن از گام",
+          "en": "Skip the step"
+        },
+        "from": [
+          "inventory-control"
+        ],
+        "to": "completed",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "step-key": "InventoryControl",
+              "status": "Pending"
+            },
+            "set": {
+              "status": "'Skipped'",
+              "skip-reason": "'NoSuperiorManager'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "return",
+        "title": {
+          "fa": "برگشت برای اصلاح",
+          "en": "Return for correction"
+        },
+        "from": [
+          "direct-manager",
+          "superior-manager",
+          "maintenance-supervisor",
+          "spare-parts-specialist",
+          "sourcing-unit",
+          "commodity-group-review",
+          "part-cataloguer",
+          "inventory-control"
+        ],
+        "to": "returned",
+        "comment": "required",
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "record['current-step-key']",
+              "action": "'Return'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'Returned'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-note",
+            "field": "request",
+            "values": {
+              "text": "step.comment",
+              "author": "user.employee",
+              "step-key": "record['current-step-key']"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "status": "Active"
+            },
+            "set": {
+              "status": "'Pending'",
+              "activated-date": "null"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "Returned"
+          },
+          {
+            "kind": "set-field",
+            "field": "current-step-key"
+          }
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو درخواست",
+          "en": "Cancel the request"
+        },
+        "from": [
+          "draft",
+          "returned",
+          "blocked",
+          "direct-manager",
+          "superior-manager",
+          "maintenance-supervisor",
+          "spare-parts-specialist",
+          "sourcing-unit",
+          "commodity-group-review",
+          "part-cataloguer",
+          "inventory-control"
+        ],
+        "to": "cancelled",
+        "by": "gate",
+        "gate": "cancel",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "part-catalogue.request-approval",
+            "field": "request",
+            "values": {
+              "step-key": "record['current-step-key']",
+              "action": "'Cancel'",
+              "actor": "user.employee",
+              "comment": "step.comment",
+              "from-status": "record.status",
+              "to-status": "'Cancelled'",
+              "action-date": "now()"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "part-catalogue.request-step",
+            "match": {
+              "request": "id"
+            },
+            "where": {
+              "status": "Active"
+            },
+            "set": {
+              "status": "'Pending'",
+              "activated-date": "null"
+            }
+          },
+          {
+            "kind": "set-field",
+            "field": "status",
+            "value": "Cancelled"
+          },
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "current-step-key"
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "entity": "PartCatalogueRequest",
+      "businessObjectType": "PartCatalogueRequest",
+      "values": {
+        "draft": "draft",
+        "returned": "returned",
+        "blocked": "blocked",
+        "direct-manager": "direct-manager",
+        "superior-manager": "superior-manager",
+        "maintenance-supervisor": "maintenance-supervisor",
+        "spare-parts-specialist": "spare-parts-specialist",
+        "sourcing-unit": "sourcing-unit",
+        "commodity-group-review": "commodity-group-review",
+        "part-cataloguer": "part-cataloguer",
+        "inventory-control": "inventory-control",
+        "completed": "completed",
+        "cancelled": "cancelled"
+      },
+      "stages": {
+        "DirectManager": "direct-manager",
+        "SuperiorManager": "superior-manager",
+        "MaintenanceSupervisor": "maintenance-supervisor",
+        "SparePartsSpecialist": "spare-parts-specialist",
+        "SourcingUnit": "sourcing-unit",
+        "CommodityGroupReview": "commodity-group-review",
+        "PartCataloguer": "part-cataloguer",
+        "InventoryControl": "inventory-control"
+      }
+    }
+  }
+}

@@ -58,6 +58,7 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
 // SCRUM-1250 (wave 2, batch B; P19): a where of a row access rule, of a named gate and of a named condition (RecordGates) also takes
 //   "$or": [ { where }, { where } ]                    one of the branches holds (each branch is a where of the same grammar)
 //   "work-space.owner-department": "$userDepartment"   a path of one step: the field of the row a lookup to a model points to
+//   "candidate": true                                  the user's employee is a selected candidate of the row's open flow task (who may act on it now; SCRUM-1069)
 //   "activeEmployee": true                             the user's employee is active (also as a property of a rule and of an exists)
 // The lookups' target models are read when the type is bound (RowAccessBound.Targets); a path whose target is not bound lets no row through.
 
@@ -102,6 +103,7 @@ public static class RecordRowAccess
     public const string Exists = "exists";
     public const string Or = "$or";                          // SCRUM-1250 (wave 2, P19)
     public const string ActiveEmployee = "activeEmployee";  // SCRUM-1250 (wave 2, P19)
+    public const string Candidate = "candidate";            // SCRUM-1069
     public const int MaxOr = 6;
     public const int MaxMatch = 3;
     public const int MaxGrantValues = 500;
@@ -136,6 +138,11 @@ public static class RecordRowAccess
         foreach (var branch in (where[Or] as JsonArray ?? []).OfType<JsonObject>())
             foreach (var inner in Branches(branch)) yield return inner;
     }
+
+    /// <summary>SCRUM-1069: the condition "the user's employee is a selected candidate of the row's open flow task" (no user, no employee or no task: false).</summary>
+    public static string CandidateCondition(RecordType type, string? userName, Func<object?, string> param)
+        => userName is null || !RecordSql.IsModelKey(type.Key, out var module, out var model) ? "1 = 0"
+            : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN [AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND c_t.[record] = {RecordSql.Sys(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
 
     /// <summary>SCRUM-1250 (wave 2, P19): the condition "the user's employee is active" (no user or no employee: false).</summary>
     public static string ActiveEmployeeCondition(string? userName, Func<object?, string> param)
@@ -255,6 +262,11 @@ public static class RecordRowAccess
         if (name == ActiveEmployee)
         {
             if (value is not JsonValue v || !v.TryGetValue<bool>(out var active) || !active) errors.Add(new(at, "wrong-type", "Def_Err_Type", "activeEmployee is true: the user's employee is active."));
+            return true;
+        }
+        if (name == Candidate)   // SCRUM-1069
+        {
+            if (value is not JsonValue c || !c.TryGetValue<bool>(out var candidate) || !candidate || !type.IsModel) errors.Add(new(at, "wrong-type", "Def_Err_Type", "candidate is true: the user is a selected candidate of the record's open flow task (a model's rows only)."));
             return true;
         }
         if (!name.Contains('.')) return false;
@@ -416,6 +428,7 @@ public static class RecordRowAccess
                 // SCRUM-1250 (wave 2, P19): one of several wheres, the user's active employee, the field of a looked-up row
                 if (name == Or) { all.Add(OrCondition(type, value, userName, param)); continue; }
                 if (name == ActiveEmployee) { all.Add(ActiveEmployeeCondition(userName, param)); continue; }
+                if (name == Candidate) { all.Add(CandidateCondition(type, userName, param)); continue; }   // SCRUM-1069
                 if (name.Contains('.')) { all.Add(PathCondition(type, name, value, userName, param)); continue; }
                 var field = RecordFields.Of(type, name);
                 if (field is null) { all.Add("1 = 0"); continue; }

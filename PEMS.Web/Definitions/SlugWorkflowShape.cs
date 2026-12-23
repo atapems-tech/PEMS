@@ -128,7 +128,7 @@ public static class SlugWorkflowShape
                     var leaving = (from ?? []).Select(KindChecks.Str).OfType<string>().ToList();
                     if (KindChecks.Str(t["slug"]) is { } tslug) leaves.TryAdd(tslug, leaving);
                     // SCRUM-1304: a responsible status has no role gate (the old engine checked none there), and one step serves one kind of status (ruling 8: split it, one per kind)
-                    var fromResponsible = leaving.Count(responsible.Contains);
+                    var fromResponsible = ModelFlowRouting.ByGate(t) ? 0 : leaving.Count(responsible.Contains);   // SCRUM-1069: by: "gate" is taken by who passes its gate, whatever the status
                     if (fromResponsible > 0 && fromResponsible < leaving.Count)
                         errors.Add(new(at + "/from", "mixed-owners", "Def_Err_Type", "A transition leaves either responsible statuses or role statuses, not both: split it into one transition per kind (the same slug with a suffix)."));
                     if (fromResponsible > 0 && t["roles"] is not null)
