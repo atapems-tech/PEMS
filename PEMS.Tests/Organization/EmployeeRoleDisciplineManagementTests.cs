@@ -288,7 +288,7 @@ public class EmployeeRoleDisciplineManagementTests
     public async Task EmployeeCreateAndEdit_RejectInvalidOrInactiveDepartmentDiscipline()
     {
         var e = NewEnv(); var (dept, disc) = await Org(e.Ctx);
-        var ops = new PEMS.Web.Functions.Organization.EmployeeFunctions(e.Ctx, e.Users, null!, null!, new UserRoleAssignmentSynchronizer(e.Ctx), null!);
+        var ops = new PEMS.Web.Functions.Organization.EmployeeFunctions(e.Ctx, e.Users, new UserRoleAssignmentSynchronizer(e.Ctx), null!);
         var roles = new List<string>();
         Assert.False((await ops.CreateAsync(roles, "A", "B", dept, 0)).Success);          // discipline 0
         Assert.False((await ops.CreateAsync(roles, "A", "B", 9999, disc)).Success);       // unknown department

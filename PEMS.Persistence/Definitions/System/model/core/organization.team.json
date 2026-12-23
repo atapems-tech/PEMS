@@ -1,0 +1,164 @@
+{
+  "kind": "model",
+  "key": "organization.team",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Team",
+    "fa": "تیم"
+  },
+  "description": {
+    "en": "A team, sub-team or shift of a maintenance group (read side). The gate scope is the discipline scope of every team write: the two cross-discipline roles pass, anybody else only in the discipline of his own employee.",
+    "fa": "تیم، زیرتیم یا شیفت یک گروه نگهداری (سمت خواندن). گیت scope دامنه‌ی دیسیپلین همه‌ی نوشتن‌های تیم است: دو نقش فرادیسیپلینی عبور می‌کنند و بقیه فقط در دیسیپلین کارمند خودشان."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "team"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Team",
+        "table": {
+          "name": "Teams",
+          "key": "TeamId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "maintenance-group": "MaintenanceGroupId",
+          "parent-team": "ParentTeamId",
+          "node-kind": "NodeKind",
+          "shift": "Shift",
+          "supervisor": "SupervisorEmployeeId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "required": true
+      },
+      {
+        "slug": "maintenance-group",
+        "type": "lookup",
+        "title": {
+          "en": "Maintenance group",
+          "fa": "گروه نگهداری"
+        },
+        "target": "organization.maintenance-group",
+        "required": true
+      },
+      {
+        "slug": "parent-team",
+        "type": "lookup",
+        "title": {
+          "en": "Parent team",
+          "fa": "تیم بالادست"
+        },
+        "target": "organization.team"
+      },
+      {
+        "slug": "node-kind",
+        "type": "text",
+        "title": {
+          "en": "Kind",
+          "fa": "نوع"
+        },
+        "required": true,
+        "default": "Team"
+      },
+      {
+        "slug": "shift",
+        "type": "text",
+        "title": {
+          "en": "Shift",
+          "fa": "شیفت"
+        }
+      },
+      {
+        "slug": "supervisor",
+        "type": "lookup",
+        "title": {
+          "en": "Supervisor",
+          "fa": "سرپرست"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Team.View"
+          },
+          {
+            "permission": "Team.Edit"
+          },
+          {
+            "permission": "Team.Create"
+          }
+        ]
+      },
+      "gates": {
+        "all-disciplines": {
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ]
+        },
+        "own-discipline": {
+          "where": {
+            "maintenance-group.discipline": "$userDisciplines"
+          }
+        },
+        "scope": {
+          "anyOf": [
+            "all-disciplines",
+            "own-discipline"
+          ],
+          "message": {
+            "en": "You may not do this.",
+            "fa": "اجازه‌ی انجام این کار را ندارید."
+          }
+        }
+      }
+    }
+  }
+}

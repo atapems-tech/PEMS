@@ -15,8 +15,6 @@ public sealed record TeamRow(int TeamId, string Code, string Name, string Group,
 /// <summary>The header of the team page (one row).</summary>
 public sealed record TeamProfileRow(string Name, string Code, string Kind, string Discipline, string Supervisor, int Members, int Positions, int VacantPositions);
 
-public sealed record TeamMemberRow(int TeamMemberId, int EmployeeId, string Employee, string Role, string Joined);
-
 public sealed record TeamNodeRow(int TeamId, string Code, string Name, string Kind, string Supervisor, int Members, int Positions, int VacantPositions);
 
 public sealed record TeamPositionRow(int PositionId, string Title, string Description, int SortOrder, string Occupant, string Status, string Since);
@@ -30,7 +28,7 @@ public sealed record TeamResult(bool Success, string? Error);
 
 /// <summary>
 /// The Team pages as operations (SCRUM-682's neighbour, SCRUM-757): the team list, the team page (members, sub-teams, positions, assignment history) and the writes of the controller, over the same
-/// ITeamService and IOrganizationStructureService. The discipline scope is the old rule: SystemAdmin and EngineeringManager work across disciplines, everybody else only in the discipline of their own
+/// IOrganizationStructureService; the members are the model organization.team-member (SCRUM-1250). The discipline scope is the old rule: SystemAdmin and EngineeringManager work across disciplines, everybody else only in the discipline of their own
 /// employee record (fail closed). The organization chart shell stays in the controller; its JSON reads are operations served at /x/team-* (SCRUM-831).
 /// </summary>
 public sealed record TeamMemberChoice(int EmployeeId, string Name, string Role);
@@ -41,7 +39,7 @@ public sealed record TeamChartChoice(string Value, string Label);
 /// Was: SCRUM-757: what TeamController read and did, as operations. The discipline scope is the old rule (SystemAdmin and EngineeringManager are cross-discipline; everybody else only in the discipline of their own employee, fail closed).
 /// Contract: 
 /// </summary>
-public sealed class TeamFunctions(PEMSDbContext context, ITeamService teams, IOrganizationStructureService organization)
+public sealed class TeamFunctions(PEMSDbContext context, IOrganizationStructureService organization)
 {
     /// <summary>SCRUM-1319: a message in the language of the request (fa as before, en for an English user).</summary>
     private static string Say(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
@@ -98,14 +96,6 @@ public sealed class TeamFunctions(PEMSDbContext context, ITeamService teams, IOr
         if (!await CanSeeTeamAsync(userRoles, userName, teamId)) return [];
         var t = await organization.GetTeamDetailsAsync(teamId);
         return t is null ? [] : [new TeamProfileRow(t.Name, t.Code, t.NodeKind, t.DisciplineName ?? "", t.SupervisorName ?? "", t.MemberCount, t.PositionCount, t.VacantPositionCount)];
-    }
-
-    [PemsOperation("Team", "Members", "Team.View")]
-    public async Task<List<TeamMemberRow>> MembersAsync(List<string> userRoles, string userName, int teamId)
-    {
-        if (!await CanSeeTeamAsync(userRoles, userName, teamId)) return [];
-        return (await context.TeamMembers.AsNoTracking().Include(x => x.Employee).Include(x => x.Role).Where(x => x.TeamId == teamId && x.IsActive).OrderBy(x => x.Employee!.FirstName).ToListAsync())
-            .Select(x => new TeamMemberRow(x.TeamMemberId, x.EmployeeId, x.Employee!.FirstName + " " + x.Employee.LastName, x.Role?.Name ?? "", x.JoinedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))).ToList();
     }
 
     [PemsOperation("Team", "SubNodes", "Team.View")]
@@ -168,35 +158,6 @@ public sealed class TeamFunctions(PEMSDbContext context, ITeamService teams, IOr
         await context.Teams.AddAsync(new Team { Code = code.Trim(), Name = name.Trim(), MaintenanceGroupId = maintenanceGroupId, Shift = shift, SupervisorEmployeeId = supervisorEmployeeId, IsActive = true, CreatedDate = DateTime.Now });
         await context.SaveChangesAsync();
         return new(true, Say("تیم ساخته شد.", "The team was created."));
-    }
-
-    [PemsOperation("Team", "AddMember", "Team.Edit")]
-    public async Task<TeamResult> AddMemberAsync(List<string> userRoles, string userName, int teamId, int employeeId, int roleId)
-    {
-        if (!Cross(userRoles)) { var mine = await MyDisciplineAsync(userName); if (!await TeamInScopeAsync(teamId, mine) || !await EmployeeInScopeAsync(employeeId, mine)) return Refused; }
-        return await RunAsync(() => teams.AddOrReactivateMemberAsync(teamId, employeeId, roleId), Say("عضو اضافه شد.", "The member was added."));
-    }
-
-    [PemsOperation("Team", "RemoveMember", "Team.Edit")]
-    public async Task<TeamResult> RemoveMemberAsync(List<string> userRoles, string userName, int teamMemberId)
-    {
-        if (!Cross(userRoles))
-        {
-            var teamId = await context.TeamMembers.AsNoTracking().Where(x => x.TeamMemberId == teamMemberId).Select(x => (int?)x.TeamId).FirstOrDefaultAsync();
-            if (!teamId.HasValue || !await TeamInScopeAsync(teamId.Value, await MyDisciplineAsync(userName))) return Refused;
-        }
-        return await RunAsync(() => teams.RemoveMemberAsync(teamMemberId), Say("عضو از تیم خارج شد.", "The member left the team."));
-    }
-
-    [PemsOperation("Team", "MoveMember", "Team.Edit")]
-    public async Task<TeamResult> MoveMemberAsync(List<string> userRoles, string userName, int employeeId, int fromTeamId, int toTeamId, int roleId)
-    {
-        if (!Cross(userRoles))
-        {
-            var mine = await MyDisciplineAsync(userName);
-            if (!await TeamInScopeAsync(fromTeamId, mine) || !await TeamInScopeAsync(toTeamId, mine) || !await EmployeeInScopeAsync(employeeId, mine)) return Refused;
-        }
-        return await RunAsync(() => teams.MoveMemberAsync(employeeId, fromTeamId, toTeamId, roleId), Say("کارمند به تیم جدید منتقل شد.", "The employee moved to the new team."));
     }
 
     [PemsOperation("Team", "CreateSubTeam", "Team.Create")]
