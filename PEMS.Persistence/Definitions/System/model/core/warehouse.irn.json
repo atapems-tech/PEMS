@@ -1,0 +1,417 @@
+{
+  "kind": "model",
+  "key": "warehouse.irn",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رسید ورودی (IRN)",
+    "en": "Incoming receipt (IRN)"
+  },
+  "description": {
+    "fa": "رسید ورود کالا روی جدول IrnReceipts: فهرست، سرِ صفحه‌ی جزئیات و ایجاد پیش‌نویس با شماره‌ی IRN. وضعیت را هنوز سرویس چرخه‌ی عمر می‌نویسد.",
+    "en": "The goods receipt on the table IrnReceipts: the list, the head of the details page and the creation of a Draft with its IRN number. The status is still written by the lifecycle service."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "irn",
+      "titleField": "irn-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "IrnReceipt",
+        "table": {
+          "name": "IrnReceipts",
+          "key": "IrnReceiptId"
+        },
+        "write": true,
+        "columns": {
+          "irn-number": "IrnNumber",
+          "status": "Status",
+          "vendor": "VendorId",
+          "receiving-date": "ReceivingDate",
+          "warehouse": "WarehouseId",
+          "purchase-order": "PurchaseOrderId",
+          "received-by": "ReceivedById",
+          "notes": "Notes"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "irn-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی IRN",
+          "en": "IRN number"
+        },
+        "maxLength": 50,
+        "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "required": true,
+        "default": "Draft"
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "receiving-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ دریافت",
+          "en": "Receiving date"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "warehouse",
+        "type": "lookup",
+        "title": {
+          "fa": "انبار",
+          "en": "Warehouse"
+        },
+        "target": "entity:Warehouse",
+        "targetLabel": "Code",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "purchase-order",
+        "type": "lookup",
+        "title": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "target": "entity:PurchaseOrder",
+        "targetLabel": "PoNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "received-by",
+        "type": "lookup",
+        "title": {
+          "fa": "دریافت‌کننده",
+          "en": "Received by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "not isEmpty(values['purchase-order']) and counts.po == 0",
+          "field": "purchase-order",
+          "counts": {
+            "po": {
+              "entity": "PurchaseOrder",
+              "match": {
+                "PoId": "purchase-order",
+                "VendorId": "vendor"
+              }
+            }
+          },
+          "message": {
+            "fa": "سفارش خرید متعلق به این فروشنده نیست.",
+            "en": "The purchase order does not belong to this vendor."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "IRN.View"
+          }
+        ]
+      }
+    },
+    "actions": {
+      "irn-create": {
+        "version": 1,
+        "title": {
+          "fa": "رسید ورودی جدید",
+          "en": "New incoming receipt"
+        },
+        "description": {
+          "fa": "رسید ورودی جدید",
+          "en": "New incoming receipt"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "IRN.Create",
+          "parameters": {
+            "recordType": "warehouse.irn",
+            "map": {
+              "vendorId": "vendor",
+              "warehouseId": "warehouse",
+              "receivingDate": "receiving-date",
+              "purchaseOrderId": "purchase-order",
+              "notes": "notes"
+            }
+          },
+          "success": {
+            "fa": "رسید به‌صورت پیش‌نویس ساخته شد.",
+            "en": "The receipt was created as a Draft."
+          },
+          "redirect": "/p/irn-receipts"
+        }
+      }
+    },
+    "sources": {
+      "irn-grid": {
+        "version": 1,
+        "title": {
+          "fa": "رسیدهای ورودی",
+          "en": "Incoming receipts"
+        },
+        "description": {
+          "fa": "رسیدهای ورودی",
+          "en": "Incoming receipts"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "IRN.View",
+          "parameters": {
+            "recordType": "warehouse.irn",
+            "fields": [
+              "id",
+              "irn-number",
+              "status",
+              "receiving-date",
+              {
+                "name": "vendor",
+                "hidden": true
+              },
+              {
+                "name": "warehouse",
+                "hidden": true
+              },
+              {
+                "name": "received-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "status": "param:status?"
+            },
+            "sort": [
+              "-receiving-date",
+              "-id"
+            ],
+            "limit": 2000,
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "warehouseCode",
+                "field": "warehouse",
+                "label": "Code"
+              },
+              {
+                "name": "receivedBy",
+                "field": "received-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "lineCount",
+                "recordType": "warehouse.irn-line",
+                "parent": "irn"
+              }
+            ],
+            "as": {
+              "irnReceiptId": "id",
+              "irnNumber": "irn-number",
+              "receivingDate": "receiving-date"
+            }
+          }
+        }
+      },
+      "irn-detail": {
+        "version": 1,
+        "title": {
+          "fa": "رسید ورودی",
+          "en": "Incoming receipt"
+        },
+        "description": {
+          "fa": "رسید ورودی",
+          "en": "Incoming receipt"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "IRN.View",
+          "parameters": {
+            "recordType": "warehouse.irn",
+            "fields": [
+              "id",
+              "irn-number",
+              "status",
+              "receiving-date",
+              "notes",
+              {
+                "name": "vendor",
+                "hidden": true
+              },
+              {
+                "name": "warehouse",
+                "hidden": true
+              },
+              {
+                "name": "purchase-order",
+                "hidden": true
+              },
+              {
+                "name": "received-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "warehouseCode",
+                "field": "warehouse",
+                "label": "Code"
+              },
+              {
+                "name": "poNumber",
+                "field": "purchase-order",
+                "label": "PoNumber"
+              },
+              {
+                "name": "receivedBy",
+                "field": "received-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "irnReceiptId": "id",
+              "irnNumber": "irn-number",
+              "receivingDate": "receiving-date"
+            }
+          }
+        }
+      },
+      "irn-purchase-orders": {
+        "version": 1,
+        "title": {
+          "fa": "سفارش‌های خرید صادرشده",
+          "en": "Issued purchase orders"
+        },
+        "description": {
+          "fa": "سفارش‌های خرید صادرشده",
+          "en": "Issued purchase orders"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "IRN.Create",
+          "parameters": {
+            "entity": "PurchaseOrder",
+            "value": "PoId",
+            "label": "{PoNumber} - {Vendor.Name}",
+            "active": "IsActive",
+            "where": {
+              "Status": "Issued"
+            },
+            "orderBy": "-PoId",
+            "limit": 500
+          }
+        }
+      },
+      "irn-stock-materials": {
+        "version": 1,
+        "title": {
+          "fa": "متریال‌های انباری",
+          "en": "Stock materials"
+        },
+        "description": {
+          "fa": "متریال‌های انباری",
+          "en": "Stock materials"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "IRN.Create",
+          "parameters": {
+            "entity": "MaterialItem",
+            "value": "MaterialItemId",
+            "label": "{MaterialCode} - {Description}",
+            "active": "IsActive",
+            "where": {
+              "IsStockItem": true
+            },
+            "orderBy": "MaterialCode",
+            "limit": 5000
+          }
+        }
+      }
+    }
+  }
+}

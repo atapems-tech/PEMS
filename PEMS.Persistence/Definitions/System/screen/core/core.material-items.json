@@ -171,7 +171,7 @@
                       "width": 300
                     },
                     {
-                      "key": "category",
+                      "key": "categoryName",
                       "header": {
                         "en": "Category",
                         "fa": "دسته‌بندی"
@@ -179,7 +179,7 @@
                       "width": 160
                     },
                     {
-                      "key": "uom",
+                      "key": "uomCode",
                       "header": {
                         "en": "Unit",
                         "fa": "واحد"
@@ -299,33 +299,6 @@
             }
           },
           "permission": "MaterialItem.View"
-        }
-      },
-      "material-items-grid": {
-        "version": 1,
-        "title": {
-          "en": "Material master",
-          "fa": "اقلام مواد"
-        },
-        "description": {
-          "en": "Material master",
-          "fa": "اقلام مواد"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-items",
-            "args": {
-              "q": "param:q?",
-              "categoryId": "param:categoryId?",
-              "lowStockOnly": "param:lowStockOnly?",
-              "criticalOnly": "param:criticalOnly?"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
         }
       }
     },
