@@ -7,6 +7,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1334 (W4-M): the operations of the work order details, work order pages, work order task, calendar, crew, maintenance plan, employee and CMMS operations areas run from the
 /// named-function home with the model, action, permission and roles each had on its deleted *Operations interface (the employee operations keep their role list and no permission, like before).
+/// SCRUM-1250 (ERP round 1): the CMMS operations area left the home, its reads are data sources now (CmmsOperationsShippedTests).
 /// The services of the lane moved into the home too; the home registers each as itself and as the contracts it had in Program.cs, so their callers get the same service.
 /// </summary>
 public class WorkMaintenanceOrganizationHomeTests
@@ -66,13 +67,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "Employee", "RemoveCertification", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "SetLaborRate", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "Export", null, "SystemAdmin,EngineeringManager" },
-        { "CmmsOperations", "Totals", "WorkOrder.View", null },
-        { "CmmsOperations", "WorkRequestsByStatus", "WorkOrder.View", null },
-        { "CmmsOperations", "WorkOrdersByStatus", "WorkOrder.View", null },
-        { "CmmsOperations", "PmCompliance", "WorkOrder.View", null },
-        { "CmmsOperations", "TypeBreakdown", "WorkOrder.View", null },
-        { "CmmsOperations", "TypeSummary", "WorkOrder.View", null },
-        { "CmmsOperations", "Backlog", "WorkOrder.View", null },
     };
 
     [Theory]

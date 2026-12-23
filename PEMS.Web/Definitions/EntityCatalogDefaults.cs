@@ -274,7 +274,8 @@ internal static class EntityCatalogDefaults
         // here: no writable property and no create, edit or delete permission); the entity providers read it for the system administrator only
         .Add<MOC>("MOCId", e => e.Roles(AdminRoles, null))
         // SCRUM-1250 (wave 3): the work requests table, so the model work.work-request can adopt it with write (one writer per table: the catalog writes nothing here; the old service writes only its status steps, which move to the model later)
-        .Add<WorkRequest>("WorkRequestId", e => e.Roles(AdminRoles, null))
+        // SCRUM-1250 (ERP round 1): a reader with WorkOrder.View counts the active requests by status (the CMMS operations dashboard, as its deleted operations did); no other field is opened
+        .Add<WorkRequest>("WorkRequestId", e => e.Roles(AdminRoles, null).Readable("Status", "IsActive").ReadFields("WorkOrder.View", "Status", "IsActive"))
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
         .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
@@ -292,7 +293,9 @@ internal static class EntityCatalogDefaults
         // the sources a finding is recorded from (copyFrom of finding-create-from-reading and -inspection): CreateFromReading and CreateFromInspection read them under CMFinding.Create, so the
         // same right reads them here, and only what the finding copies is readable (the reading's point gives the equipment)
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))
-        .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId"))
+        // SCRUM-1350 (ERP round 1): the staged import of readings (import reading-import of the model reliability.condition-reading) finds the point by its tag among the active points of an equipment and
+        // reads its thresholds and evaluation profile at the commit (lookup parentCode, profile fill), so these are readable too
+        .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "Tag", "IsActive", "AlarmThresholdLow", "AlarmThresholdHigh", "EvaluationProfileId"))
         // SCRUM-1086 (B8, coordinator ruling): the inspection fleet list reads with Inspection.View (Inspection.Fleet's check); a finding creator keeps only the fields a finding copies
         // (copyFrom accepts a field grant that covers the copied property)
         .Add<InspectionRecord>("InspectionRecordId", e => e.Read("Inspection.View")
@@ -311,11 +314,6 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentClassId", "Title", "Description", "Revision", "Status", "AnalysisDate", "PreparedBy", "ReviewedBy", "ApprovedBy", "ApprovedAt", "IsActive", "CreatedDate"))
         .Add<RCMAnalysis>("RCMAnalysisId", e => e.Read("RCMFMEA.View")
             .Readable("EquipmentClassId", "FMEAAnalysisId", "Revision", "Status", "PreparedBy", "ReviewedBy", "ApprovedBy", "ApprovedAt", "IsActive", "CreatedDate"))
-        // Robust DEC B8 REL (SCRUM-1084): the condition reading import, with the permissions IWorkImportOperations checked (the row include toggle ConditionReadingImport.Create, the discard ConditionReadingImport.Delete);
-        // the lists, the upload and the commit stay on the operations (the importer name is an Employee read, SCRUM-1140; the rows are parsed from the staged workbook payload)
-        .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
-        .Add<ConditionReadingImportRow>("ConditionReadingImportRowId", e => e.Read("ConditionReadingImport.View").Edit("ConditionReadingImport.Create")
-            .Readable("ConditionReadingImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
         .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
@@ -394,7 +392,7 @@ internal static class EntityCatalogDefaults
             .Readable("ProductionRunId", "MaterialItemId", "ProductionBatchId", "Quantity", "UomId", "OutputClassification", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"))
         .Add<ProductionLoss>("ProductionLossId", e => e.Read("Production.View")
             .Readable("ProductionRunId", "Quantity", "UomId", "LossCategory", "EmployeeId", "TransactionDate", "Notes"))
-        // Robust DEC B7 MNT, work orders (SCRUM-1129): the work order and its spare usage, read only, with WorkOrder.View, the permission the WorkOrderPage, WorkOrderDetail and CmmsOperations reads check;
+        // Robust DEC B7 MNT, work orders (SCRUM-1129): the work order and its spare usage, read only, with WorkOrder.View, the permission the WorkOrderPage and WorkOrderDetail reads check (and the CMMS dashboard and backlog sources read with);
         // every scalar column of the domain is readable (the reports, calendar and home figures of B3 read them); the writes stay on the work order lifecycle service
         .Add<WorkOrder>("WorkOrderId", e => e.Read("WorkOrder.View")
             .Readable("EquipmentId", "MaintenancePlanId", "DueDate", "SourceWorkRequestId", "WorkOrderNumber", "WorkOrderType", "Priority", "Status", "AssignedTo", "AssignedTeamId", "AssignedEmployeeId",

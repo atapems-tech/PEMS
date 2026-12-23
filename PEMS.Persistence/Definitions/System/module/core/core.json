@@ -243,7 +243,6 @@
         "core.rcm-fmea",
         "core.rcm-fmea-class",
         "core.reading-import",
-        "core.reading-import-review",
         "core.relationship-explorer",
         "core.relationship-gap-report",
         "core.reliability",
@@ -1625,7 +1624,18 @@
             },
             {
               "pattern": "ConditionReadingImport/Review",
-              "target": "/p/reading-import-review"
+              "target": "/p/staged-import-review?import=reading-import"
+            },
+            {
+              "pattern": "p/reading-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=reading-import"
+            },
+            {
+              "pattern": "p/reading-import-review",
+              "target": "/p/staged-import-review?import=reading-import"
             },
             {
               "pattern": "Relationship/BulkSuggestions",

@@ -1031,6 +1031,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, a sortable computed column or a path Reference.Field to a readable field of a registered entity (Crew.Name)."));
         // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
         if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the url filter
+        errors.AddRange(EntityWhereUnless.Validate(entity, parameters, catalog));   // SCRUM-1250 (ERP round 1): the conditions that hold while the request gives no value for a parameter
         if (EntityRows.CheckPurpose(entity, parameters["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
         var presetNames = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["presets"] is JsonObject presets)
@@ -1141,6 +1142,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             whereJson = bound.ToJsonString();
             grid = grid with { Filters = given.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList() };
         }
+        // SCRUM-1250 (ERP round 1): whereUnless, after the parameters are bound (an optional parameter the request did not give has left its entry)
+        whereJson = EntityWhereUnless.Apply(whereJson, request.Parameters.GetValueOrDefault(EntityWhereUnless.Key),
+            name => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value);
         // SCRUM-1194: a value read through another entity (after the parameters, so its key is bound); none reads no row
         if (JsonNode.Parse(whereJson ?? "{}") is JsonObject lookupWhere && EntityFilters.HasLookup(lookupWhere))
         {
@@ -1286,6 +1290,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var names = fields.Concat(search).ToList();
         if (JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") is JsonObject where)
             names.AddRange(EntityFilters.EntryNames(where).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')));   // SCRUM-1194: an OR group's entries
+        names.AddRange(EntityWhereUnless.Names(parameters.GetValueOrDefault(EntityWhereUnless.Key)).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')));   // SCRUM-1250 (ERP round 1)
         if (apply.Length > 0 && JsonNode.Parse(parameters.GetValueOrDefault("presets") ?? "{}") is JsonObject presets)
             foreach (var name in apply)
                 if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
