@@ -49,7 +49,7 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : IGrid
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
         var appKey = WorkbenchRows.FilterValue(request, "appKey");
-        var reference = WorkbenchRows.FilterValue(request, "ref");
+        var reference = ServedDefinitions.Plain(WorkbenchRows.FilterValue(request, "ref"));   // SCRUM-1358: the editor's stored view comes here with its mark; the list knows the definition
         if (reference.Split(':', 3) is [var refApp, var refKind, { Length: > 0 }] && kind.Length == 0 && appKey.Length == 0) (appKey, kind) = (refApp, refKind);
         var search = (request.Grid.Search ?? "").Trim();
 
@@ -150,7 +150,7 @@ public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : 
     {
         var toKind = WorkbenchRows.FilterValue(request, "toKind");
         var toKey = WorkbenchRows.FilterValue(request, "toKey");
-        if (toKind.Length == 0 && toKey.Length == 0 && WorkbenchRows.FilterValue(request, "ref").Split(':', 3) is [_, var refKind, var refKey]) (toKind, toKey) = (refKind, refKey);
+        if (toKind.Length == 0 && toKey.Length == 0 && ServedDefinitions.Plain(WorkbenchRows.FilterValue(request, "ref")).Split(':', 3) is [_, var refKind, var refKey]) (toKind, toKey) = (refKind, refKey);
         if (toKind.Length == 0 || toKey.Length == 0) return ([], 0);
         using var scope = scopes.CreateScope();
         var users = await scope.ServiceProvider.GetRequiredService<IDefinitionImpact>().UsedByAsync(toKind, toKey, ct);
@@ -324,6 +324,13 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         if (served is null || version?.Document is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);
+        // SCRUM-1358: the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
+        if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
+            && DefinitionSections.IsSectioned(served.Summary.Kind, sections))
+        {
+            var places = order.Select((name, at) => (name, at)).ToDictionary(p => p.name, p => p.at, StringComparer.Ordinal);
+            rows = rows.OrderBy(r => places.GetValueOrDefault((string)((Dictionary<string, object?>)r)["index"]!, int.MaxValue)).ToList();
+        }
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
