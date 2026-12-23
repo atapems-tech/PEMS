@@ -290,7 +290,7 @@ public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvi
         {
             if (spec is JsonObject named && named["query"] is not null)   // SCRUM-1324 (G-DL): a named query of the function home (its own permission, ComputedSources.ReadAsync)
             {
-                foreach (var p in named) if (p.Key is not ("query" or "args")) errors.Add(new($"/datasets/{name}/{p.Key}", "unknown-parameter", "Def_Err_UnknownField", $"'{p.Key}' is not a setting of a query dataset (query, args)."));
+                foreach (var p in named) if (!CatalogInputs.Of("source:pdf.dataset").Contains(p.Key)) errors.Add(new($"/datasets/{name}/{p.Key}", "unknown-parameter", "Def_Err_UnknownField", $"'{p.Key}' is not a setting of a query dataset (query, args)."));
                 if (!ComputedSources.IsName(EntityJson.Str(named["query"]))) errors.Add(new($"/datasets/{name}/query", "required", "Def_Err_Required", "query is the name of a named query (module.name)."));
                 if (named["args"] is { } args && args is not JsonObject) errors.Add(new($"/datasets/{name}/args", "wrong-type", "Def_Err_Type", "args is an object: argument name to value or param:name."));
                 continue;

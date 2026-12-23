@@ -2673,7 +2673,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             if (EntityCreateManyInputs.IsLines(source)) { errors.AddRange(EntityCreateManyInputs.CheckLines(source, child, at)); continue; }   // SCRUM-1250 (ERP round 1): the lines of a text as a source
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null) { errors.Add(new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The source entity is not registered.")); continue; }
-            foreach (var p in source) if (p.Key is not ("entity" or "where" or "sort" or "limit" or "map")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
+            foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.source").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
             if (source["where"] is { } where)
             {
                 if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog));

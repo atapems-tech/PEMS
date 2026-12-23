@@ -41,7 +41,7 @@ public static class ModelLinks
         {
             var here = $"{at}/{i}";
             if (list[i] is not JsonObject action) { errors.Add(new(here, "wrong-type", "Def_Err_Type", "An action is { url, icon, title, permission }.")); continue; }
-            KindChecks.UnknownProperties(action, here, new HashSet<string>(StringComparer.Ordinal) { "url", "icon", "title", "permission" }, errors);
+            KindChecks.UnknownProperties(action, here, CatalogInputs.Of("model.palette.action"), errors);
             if (!Address(action["url"])) errors.Add(new($"{here}/url", "required", "Def_Err_Required", "url is a local address starting with a slash."));
             if (!Icon(action["icon"])) errors.Add(new($"{here}/icon", "required", "Def_Err_Required", "icon is a bootstrap icon name, bi-...."));
             if (!Label(action["title"])) errors.Add(new($"{here}/title", "required", "Def_Err_Required", "title is { fa, en }, both filled."));
@@ -82,7 +82,7 @@ public static class ModelLinks
             foreach (var entry in entries)
             {
                 if (entry is not JsonObject e) { errors.Add(new(here, "wrong-type", "Def_Err_Type", "An entry is { address | model, id, when }.")); continue; }
-                KindChecks.UnknownProperties(e, here, new HashSet<string>(StringComparer.Ordinal) { "address", "model", "id", "when" }, errors);
+                KindChecks.UnknownProperties(e, here, CatalogInputs.Of("module.documentTarget"), errors);
                 var hasAddress = e["address"] is not null;
                 if (hasAddress == (e["model"] is not null)) errors.Add(new(here, "required", "Def_Err_Required", "An entry names an address or a model, not both."));
                 else if (hasAddress && (!Address(e["address"]) || (KindChecks.Str(e["address"]) ?? "").Split("{id}").Length != 2)) errors.Add(new($"{here}/address", "wrong-type", "Def_Err_Type", "An address is local, starts with a slash and holds {id} once."));

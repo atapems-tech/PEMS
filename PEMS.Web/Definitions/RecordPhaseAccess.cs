@@ -34,29 +34,27 @@ namespace PEMS.Web.Definitions;
 /// <summary>The names every object of the phase access takes: the one place of them (one list per object).</summary>
 internal static class PhaseInputs
 {
-    private static HashSet<string> Of(params string[] names) => new(names, StringComparer.Ordinal);
-
     // the model: access.phaseAccess and the objects in it
-    public static readonly HashSet<string> PhaseAccess = Of("status", "stage", "phases", "parts", "correct", "flags", "messages", "log", "denial");
-    public static readonly HashSet<string> Stage = Of("instanceKey");
-    public static readonly HashSet<string> Phases = Of("key", "title", "status", "stage", "stageStartsWith", "final", "default");
-    public static readonly HashSet<string> Parts = Of("title", "permission", "access", "default");
-    public static readonly HashSet<string> Correct = Of("permission");
-    public static readonly HashSet<string> Flags = Of("phases", "permission");
-    public static readonly HashSet<string> Messages = Of("hidden", "final", "read", "permission", "correctPermission", "reason", "missing", "noRecord");
-    public static readonly HashSet<string> Message = Of("code", "text");
-    public static readonly HashSet<string> Log = Of("entity", "map");
-    public static readonly HashSet<string> Denial = Of("resource", "action", "reason");
+    public static readonly CatalogInputs PhaseAccess = CatalogInputs.Of("model.phaseAccess");
+    public static readonly CatalogInputs Stage = CatalogInputs.Of("model.phaseAccess.stage");
+    public static readonly CatalogInputs Phases = CatalogInputs.Of("model.phaseAccess.phase");
+    public static readonly CatalogInputs Parts = CatalogInputs.Of("model.phaseAccess.part");
+    public static readonly CatalogInputs Correct = CatalogInputs.Of("model.phaseAccess.correct");
+    public static readonly CatalogInputs Flags = CatalogInputs.Of("model.phaseAccess.flag");
+    public static readonly CatalogInputs Messages = CatalogInputs.Of("model.phaseAccess.messages");
+    public static readonly CatalogInputs Message = CatalogInputs.Of("model.phaseAccess.message");
+    public static readonly CatalogInputs Log = CatalogInputs.Of("model.phaseAccess.log");
+    public static readonly CatalogInputs Denial = CatalogInputs.Of("model.phaseAccess.denial");
 
     // the setting "phaseGuard" of operation.invoke and view.move
-    public static readonly HashSet<string> Guard = Of("recordType", "part", "action", "recordId", "reason", "recordRef", "audit", "recordRefFromResult", "beforeFromResult");
+    public static readonly CatalogInputs Guard = CatalogInputs.Of("operation.phaseGuard");
 
     // the parameters of the steps phase.check and phase.record
-    public static readonly HashSet<string> Check = Of("recordType", "part", "action", "optional");
-    public static readonly HashSet<string> Record = Of("recordType", "part", "action", "optional", "audit", "before");
+    public static readonly CatalogInputs Check = CatalogInputs.Of("action:phase.check");
+    public static readonly CatalogInputs Record = CatalogInputs.Of("action:phase.record");
 
     // the "phase" setting of an entity grid
-    public static readonly HashSet<string> Columns = Of("recordType", "record", "columns");
+    public static readonly CatalogInputs Columns = CatalogInputs.Of("entity.phase");
 }
 
 /// <summary>What a phase lets a user do with a part of a record.</summary>
@@ -595,7 +593,7 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
 {
     public abstract string Key { get; }
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    protected abstract IReadOnlySet<string> Properties { get; }
+    protected abstract CatalogInputs Properties { get; }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -637,7 +635,7 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
 {
     public const string HandlerKey = "phase.check";
     public override string Key => HandlerKey;
-    protected override IReadOnlySet<string> Properties => PhaseInputs.Check;
+    protected override CatalogInputs Properties => PhaseInputs.Check;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
@@ -656,7 +654,7 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
 {
     public const string HandlerKey = "phase.record";
     public override string Key => HandlerKey;
-    protected override IReadOnlySet<string> Properties => PhaseInputs.Record;
+    protected override CatalogInputs Properties => PhaseInputs.Record;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {

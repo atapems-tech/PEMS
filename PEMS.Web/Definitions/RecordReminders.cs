@@ -29,7 +29,7 @@ public static class RecordReminders
     public const int MaxRecipients = 3;
     public const int MaxRowsPerReminder = 500;
     public static readonly IReadOnlyCollection<string> Roots = ["values"];
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "name", "when", "to", "title", "message", "url", "where" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("reminder");
 
     /// <summary>The reminders of a valid payload; null when the record type declares none. SCRUM-1260: <paramref name="defaultUrl"/> is where a reminder leads when <c>url</c> is left out (a model's detail).</summary>
     public static IReadOnlyList<RecordReminder>? Parse(JsonNode? node, string? defaultUrl = null)

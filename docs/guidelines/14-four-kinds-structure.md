@@ -419,7 +419,7 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 ## 11. Adopted tables and two lifecycles (SCRUM-1323, fast wave W2-M)
 
 - **`storage.adopt`** holds the old model property `adopt` (F1 of the fast waves: an EF table is adopted, never moved): `{ "entity", "columns", "system", "write" }`, the shape of
-  `ModelAdoption.cs`. The entity must be in the EntityCatalog; a writable adoption may not adopt an entity the catalog writes (one writer per table, F2).
+  `ModelAdoption.cs`. **A model you write or convert names its table itself: `"table": { "name", "key" }` next to `columns`. It needs no entity class, no `DbSet` and no EntityCatalog row** (SCRUM-1250 wave 2f, 34 shipped models; `"entity"` is then only the label of the audit trail). Only an old adoption without `table` reads its entity from the EntityCatalog; do not add a row for it, give it a `table`. A writable adoption may not adopt an entity the catalog writes (one writer per table, F2).
 - **G-WA, a table without every system column.** A writable adoption names every system column, each mapped to a property or to `null` when the table has no such column:
   `"system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }`. `is-active` and `created-at` are always
   properties. A write stamps only the columns the table has (`ModelAdoptions.Stamp`, `HasSystem`); a name left out is still refused (the definition says what the table lacks).

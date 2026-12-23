@@ -26,7 +26,7 @@ public static class RecordNotify
 {
     public const int MaxTargets = 6;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
-    public static readonly IReadOnlyCollection<string> Properties = ["to", "exceptActor", "when", "title", "link"];
+    public static readonly CatalogInputs Properties = CatalogInputs.Of("notify.extended");
 
     /// <summary>Whether the effect uses the inputs of this part (else it is the old roles effect).</summary>
     public static bool IsExtended(JsonObject? effect) => effect is not null && Properties.Any(p => effect[p] is not null);
@@ -182,7 +182,7 @@ public static class RecordEffects
         {
             var at = $"/after/{i}";
             if (list[i] is not JsonObject effect || EntityJson.Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
-            foreach (var p in effect) if (p.Key is not ("kind" or "roles" or "text") && !RecordNotify.Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a notify effect."));
+            foreach (var p in effect) if (!CatalogInputs.Of("effect.notify").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a notify effect."));
             if (effect["to"] is null && effect["roles"] is null) errors.Add(new(at + "/to", "required", "Def_Err_Required", "A notify effect names who it tells (to)."));
             if (effect["title"] is null) errors.Add(new(at + "/title", "required", "Def_Err_Required", "A notify effect after a record action has a title in fa and en."));
             if (effect["text"] is { } text) DataSourceDefinitionKind.CheckLabel(text, at + "/text", errors);

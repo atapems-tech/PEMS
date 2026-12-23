@@ -96,7 +96,7 @@ public static class RecordSearch
         if (node is null) return;
         if (node is not JsonObject o) { errors.Add(new("/search", "wrong-type", "Def_Err_Type", "search is an object { fields, label, subLabel, where, url, title, project, weights }.")); return; }
         foreach (var p in o)
-            if (p.Key is not ("fields" or "label" or "subLabel" or "where" or "url" or "title" or "project" or "weights" or "icon")) errors.Add(new($"/search/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of search."));
+            if (!CatalogInputs.Of("search").Contains(p.Key)) errors.Add(new($"/search/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of search."));
         // SCRUM-1250 (E11): subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
         if (o["subLabel"] is JsonArray subLabels)
         {

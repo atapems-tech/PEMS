@@ -20,10 +20,9 @@ namespace PEMS.Web.Definitions;
 public sealed class WorkflowDefinitionKind : IDefinitionKind
 {
     private static readonly Regex StageKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "$schema", "module", "context", "name", "description", "stages", "transitions" };
-    private static readonly HashSet<string> Stage = new(StringComparer.Ordinal) { "key", "name", "nameFa", "order", "stageType", "responsibleRole", "approvalStrategy", "minimumApprovalCount", "isMandatory", "isSkippable",
-        "isDelegatable", "isEscalatable", "timeoutHours", "escalationRole", "notificationKey", "description", "businessStatus", "responsibilityKey", "entryCondition", "responsible" };
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "from", "to", "action", "condition", "priority", "permission", "forbidInitiator", "label", "labelFa" };
+    private static readonly CatalogInputs Root = CatalogInputs.Of("workflow");
+    private static readonly CatalogInputs Stage = CatalogInputs.Of("workflow.stage");
+    private static readonly CatalogInputs Transition = CatalogInputs.Of("workflow.transition");
 
     public string Key => "workflow";
 

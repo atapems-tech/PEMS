@@ -7,7 +7,8 @@ description: How to add or change a PEMS page, form, action, data source, menu o
 
 **Model first (owner 2026-12-16, [chapter 10 section 0.2a](../../../docs/guidelines/10-module-development-pattern.md)). Read this before the rest; it wins.**
 - Put forms, lists, detail page, actions, rules, access, print layout, import and texts **inside the model definition**, and the life cycle into its **flow**. A screen definition is only for a page that joins several models or none. Sections: [chapter 14](../../../docs/guidelines/14-four-kinds-structure.md).
-- Write **no new** `[PemsOperation]`, named function, service, entity class or `EntityCatalogDefaults` row, and do not move old module code to another folder. A missing capability is an engine input; a special behaviour of one definition is an optional engine input that only that definition sets; an engine or component never names a module, a slug, a table or a module entity (the lock refuses it: `engine-names`).
+- Write **no new** `[PemsOperation]`, named function, service, entity class or `EntityCatalogDefaults` row (the model names its table in `storage.adopt.table`), and do not move old module code to another folder. A missing capability is an engine input; a special behaviour of one definition is an optional engine input that only that definition sets; an engine or component never names a module, a slug, a table or a module entity (the lock refuses it: `engine-names`).
+- Before the first edit run `python tools/module-guard/plan_check.py <plan or module key>`; before pushing `python tools/module-guard/module_code.py --explain`.
 - A module is finished completely before the next one starts. Moved code is not progress.
 - The `operation.invoke` text below explains the old code that is still running.
 

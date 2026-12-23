@@ -108,7 +108,7 @@ public sealed class DefinitionCatalogTests
         Assert.Same(DefinitionCatalog.Schema("model"), DefinitionCatalog.SchemaFor("model", HeldMemberWorld.SameRowModel()));
         Assert.Same(DefinitionCatalog.HeadSchema("model"), DefinitionCatalog.SchemaFor("model", new JsonObject { ["fields"] = new JsonArray() }));
         Assert.Same(DefinitionCatalog.Schema("flow"), DefinitionCatalog.SchemaFor("flow", HeldMemberWorld.Flow()));
-        Assert.Null(DefinitionCatalog.SchemaFor("action", new JsonObject { ["handler"] = "x" }));
+        Assert.Null(DefinitionCatalog.SchemaFor("form", new JsonObject { ["fields"] = new JsonArray() }));   // SCRUM-1362: an action, a data source and a page are declared now (documents)
     }
 
     [Fact]
@@ -123,6 +123,7 @@ public sealed class DefinitionCatalogTests
         void Visit(JsonNode? schema, IReadOnlyList<JsonNode> values, string path, int depth)
         {
             if (schema is JsonObject raw && raw["$ref"]?.ToString() == "#/definitions/members") return;   // held definitions are described by their own kind
+            if (schema is JsonObject input && input["$ref"]?.ToString().StartsWith("#/inputs/", StringComparison.Ordinal) == true) return;   // SCRUM-1362: an engine's own inputs; DefinitionCatalogInputsTests asks that an engine reads each
             if (Deref(schema) is not JsonObject s) return;
             if (s["properties"] is JsonObject properties)
                 foreach (var (name, sub) in properties)

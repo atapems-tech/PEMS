@@ -76,7 +76,7 @@ public static class EntityCreateManyInputs
     /// <summary>The checks of a line source: <c>lines</c> names a value, the map sets writable properties from the line, a constant or a value of the invocation.</summary>
     public static IEnumerable<DefinitionFieldError> CheckLines(JsonObject source, EntityRegistration child, string at)
     {
-        foreach (var p in source) if (p.Key is not ("lines" or "map")) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a line source.");
+        foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.lines").Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a line source.");
         if (string.IsNullOrWhiteSpace(EntityJson.Str(source["lines"]))) yield return new($"{at}/lines", "wrong-type", "Def_Err_Type", "lines is the name of a value of the action whose text lines become rows.");
         if (source["map"] is not JsonObject { Count: > 0 } map) { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: property of the new row to its value."); yield break; }
         foreach (var (prop, spec) in map)

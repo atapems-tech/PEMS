@@ -30,18 +30,18 @@ public static class SlugWorkflowShape
     public static readonly string[] ValueRoots = ["record", "user", "posted", "step", "row"];   // SCRUM-1250 (ERP round 1): step (the step, ModelFlows.StepRoot), row (update-records: the matched row)
 
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
-    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy", "timers", "rows" };   // SCRUM-1250 (wave 2, P17): rows   // SCRUM-1304 B12: timers
+    private static readonly CatalogInputs Root = CatalogInputs.Of("flow");   // SCRUM-1250 (wave 2, P17): rows   // SCRUM-1304 B12: timers
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
-    private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole", "vote" };   // SCRUM-1304 B3: the SLA; B11: vote
+    private static readonly CatalogInputs Status = CatalogInputs.Of("flow.status");   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check", "gate", "lifecycle", "inbox" };   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
-    private static readonly HashSet<string> Effect = new(["kind", "field", "value", "model", "roles", "text", "function", "values", "match", "where", "exceptSelf", "set", "transition", "children", "link", "to", "exceptActor", "when", "title", "types", "lookups", "first", .. RecordAllocations.Properties, RecordPosting.Kind], StringComparer.Ordinal);   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
+    private static readonly CatalogInputs Transition = CatalogInputs.Of("flow.transition");   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
+    private static readonly CatalogInputs Effect = CatalogInputs.Of("flow.effect");   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
     // SCRUM-1304 (E1-B10): when (the first entry of a list whose when holds), key (kind responsibility), function (kind function)
-    private static readonly HashSet<string> Responsible = new(StringComparer.Ordinal) { "kind", "level", "field", "skip", "when", "key", "function" };
+    private static readonly CatalogInputs Responsible = CatalogInputs.Of("flow.responsible");
 
     /// <summary>SCRUM-1304: the kinds of a status's owner, the shapes of the old stage's <c>responsible</c> (<see cref="PEMS.Persistence.Workflow.ShippedResponsible"/>).</summary>
     public static readonly IReadOnlyList<string> ResponsibleKinds = [PEMS.Persistence.Workflow.ShippedResponsible.RequesterManager, PEMS.Persistence.Workflow.ShippedResponsible.RecordField,
@@ -193,8 +193,8 @@ public static class SlugWorkflowShape
     /// <summary>SCRUM-1304 (E1-B10): the most owners of an approver chain.</summary>
     public const int MaxChain = 10;
 
-    private static readonly HashSet<string> TimerProperties = new(StringComparer.Ordinal) { "status", "afterHours", "repeatHours", "notify", "transition" };
-    private static readonly HashSet<string> NotifyProperties = new(StringComparer.Ordinal) { "roles", "text" };
+    private static readonly CatalogInputs TimerProperties = CatalogInputs.Of("flow.timer");
+    private static readonly CatalogInputs NotifyProperties = CatalogInputs.Of("flow.timer.notify");
 
     /// <summary>SCRUM-1304 (E1-B12): the most timers of a flow.</summary>
     public const int MaxTimers = 20;
@@ -232,7 +232,7 @@ public static class SlugWorkflowShape
         }
     }
 
-    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject", "perRole", "eachVote", "empty", "choices" };   // SCRUM-1250: perRole, eachVote
+    private static readonly CatalogInputs VoteProperties = CatalogInputs.Of("flow.vote");   // SCRUM-1250: perRole, eachVote
 
     /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount).</summary>
     public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
@@ -267,7 +267,7 @@ public static class SlugWorkflowShape
             else errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));
     }
 
-    private static readonly HashSet<string> EachProperties = new(StringComparer.Ordinal) { "each", "voters", "title", "legacyRole" };
+    private static readonly CatalogInputs EachProperties = CatalogInputs.Of("flow.vote.each");
 
     private static bool PropertyName(string? n) => n is { Length: > 0 and <= 64 } && char.IsAsciiLetter(n[0]) && n.All(char.IsAsciiLetterOrDigit);
 
@@ -277,7 +277,7 @@ public static class SlugWorkflowShape
         KindChecks.UnknownProperties(p, at, EachProperties, errors);
         if (!Slug.IsValid(KindChecks.Str(p["each"]))) errors.Add(new(at + "/each", "invalid-name", "Def_Err_Key", "each is the slug of a field of the record: a link list or a comma list of values."));
         if (p["voters"] is not JsonObject voters || !PropertyName(KindChecks.Str(voters["entity"])) || !PropertyName(KindChecks.Str(voters["match"])) || (voters["active"] is { } a && !PropertyName(KindChecks.Str(a)))
-            || voters.Any(x => x.Key is not ("entity" or "match" or "active")))
+            || voters.Any(x => !CatalogInputs.Of("flow.vote.voters").Contains(x.Key)))
             errors.Add(new(at + "/voters", "required", "Def_Err_Required", "voters is { entity, match, active? }: an employee of the entity whose match property equals the value may vote (and whose active property is true)."));
         if (p["title"] is { } title && (title is not JsonObject t || !PropertyName(KindChecks.Str(t["entity"])) || !PropertyName(KindChecks.Str(t["label"]))))
             errors.Add(new(at + "/title", "wrong-type", "Def_Err_Type", "title is { entity, label }: the label property of the entity row whose key is the value."));
@@ -339,7 +339,7 @@ public static class SlugWorkflowShape
         if (effect["exceptSelf"] is { } self && !(self is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(e + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
         if (effect["first"] is { } first)   // SCRUM-1250 (wave 2d): only the first matched row, in an order
         {
-            if (first is not JsonObject firstOrder || firstOrder.Any(p => p.Key is not ("order" or "desc")) || !Slug.IsValid(KindChecks.Str(firstOrder["order"])) || (firstOrder["desc"] is { } down && !(down is JsonValue dv && dv.TryGetValue<bool>(out _))))
+            if (first is not JsonObject firstOrder || firstOrder.Any(p => !CatalogInputs.Of("flow.effect.first").Contains(p.Key)) || !Slug.IsValid(KindChecks.Str(firstOrder["order"])) || (firstOrder["desc"] is { } down && !(down is JsonValue dv && dv.TryGetValue<bool>(out _))))
                 errors.Add(new(e + "/first", "wrong-type", "Def_Err_Type", "first is { order: a field of the matched model, desc: true or false }: only the first matched row is changed."));
         }
         var hasSet = effect["set"] is not null;
