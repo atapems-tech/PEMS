@@ -12,7 +12,7 @@ public static class RecordLinkTexts
 {
     public const string Key = "linkTexts";
     public const int MaxColumns = 5;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "name", "field", "entity", "label", "second", "active", "separator" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("record.linkTexts");
 
     private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 

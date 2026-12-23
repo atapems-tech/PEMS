@@ -194,7 +194,7 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
     public const string DefaultLabel = "{code} - {name}";
     public string Key => "record-text-match";
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "code", "name", "text", "codePattern", "label", "max" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-text-match");
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
