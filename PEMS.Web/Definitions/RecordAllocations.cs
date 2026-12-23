@@ -28,7 +28,7 @@ namespace PEMS.Web.Definitions;
 public static class RecordAllocations
 {
     public static readonly IReadOnlyList<string> Kinds = ["allocate", "consume", "release", "settle"];
-    public static readonly IReadOnlyList<string> Properties = ["lines", "balance", "allocation", "ledger", "only", "amount", "texts", "none", "orphans"];
+    public static readonly CatalogInputs Properties = CatalogInputs.Of("allocation");
     public static readonly string[] Roots = ["record", "line", "allocation", "balance", "user", "posted", "quantity"];
     public const int MaxLines = 500;
 

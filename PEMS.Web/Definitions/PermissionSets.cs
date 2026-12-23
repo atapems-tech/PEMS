@@ -60,7 +60,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
-        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants" or "separationOfDuties" or "replaces" or "matrix")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
+        foreach (var p in root) if (!CatalogInputs.Of("permission-set").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
         var module = EntityJson.Str(root["module"]);
         if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
 
@@ -75,7 +75,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         {
             var at = $"/permissions/{i}";
             if (permissions[i] is not JsonObject p) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A permission is an object { name, title, destructive }.")); continue; }
-            foreach (var x in p) if (x.Key is not ("name" or "title" or "description" or "destructive")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a permission."));
+            foreach (var x in p) if (!CatalogInputs.Of("permission-set.permission").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a permission."));
             var name = EntityJson.Str(p["name"]);
             if (name is null || !Name.IsMatch(name) || !name.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A permission is named {module}.Action."));
             else if (!declared.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The permission '{name}' is declared twice."));
@@ -92,7 +92,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/roles/{i}";
                 if (list[i] is not JsonObject role) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role is an object { name, title, description }.")); continue; }
-                foreach (var x in role) if (x.Key is not ("name" or "title" or "description")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a role."));
+                foreach (var x in role) if (!CatalogInputs.Of("permission-set.role").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a role."));
                 var name = EntityJson.Str(role["name"]);
                 if (name is null || !RoleName.IsMatch(name) || !name.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A role of the module is named {module}.Role."));
                 else if (!roles.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The role '{name}' is declared twice."));
@@ -108,7 +108,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/grants/{i}";
                 if (grants[i] is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A grant is an object { permission, roles }.")); continue; }
-                foreach (var x in grant) if (x.Key is not ("permission" or "roles" or "keepActive")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
+                foreach (var x in grant) if (!CatalogInputs.Of("permission-set.grant").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
                 if (grant["keepActive"] is { } k && !(k is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/keepActive", "wrong-type", "Def_Err_Type", "keepActive is true or false."));
                 if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "") && !IsDerived(module, EntityJson.Str(grant["permission"])))
                     errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", $"A set grants only the permissions it declares, or those its module's models derive ({ModuleSlug(module)}.model.action)."));
@@ -127,7 +127,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A matrix row is an object { role, module, view, create, edit, delete, approve, manualNumber, freeze, unfreeze, hold, releaseHold }.")); continue; }
                 foreach (var x in row)
                 {
-                    if (!MatrixFlags.ContainsKey(x.Key) && x.Key is not ("role" or "module")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a matrix row."));
+                    if (!MatrixFlags.ContainsKey(x.Key) && !CatalogInputs.Of("permission-set.matrix").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a matrix row."));
                     else if (MatrixFlags.ContainsKey(x.Key) && !(x.Value is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{x.Key}", "wrong-type", "Def_Err_Type", $"{x.Key} is true or false."));
                 }
                 if (EntityJson.Str(row["role"]) is not { } matrixRole || !RoleName.IsMatch(matrixRole)) errors.Add(new($"{at}/role", "required", "Def_Err_Required", "A matrix row names its role."));
@@ -146,7 +146,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 {
                     var at = $"/replaces/{i}";
                     if (list[i] is not JsonObject item) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A replacement is an object { permission, by }.")); continue; }
-                    foreach (var x in item) if (x.Key is not ("permission" or "by")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a replacement."));
+                    foreach (var x in item) if (!CatalogInputs.Of("permission-set.replacement").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a replacement."));
                     var old = EntityJson.Str(item["permission"]);
                     if (old is null || !Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/permission", "invalid-name", "Def_Err_Key", $"permission is an old permission of the module, named {module}.Action."));
                     else if (declared.Contains(old)) errors.Add(new($"{at}/permission", "invalid-name", "Def_Err_Key", "A permission the set still declares is not replaced."));
@@ -167,7 +167,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/separationOfDuties/{i}";
                 if (pairs[i] is not JsonObject pair) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A separation of duties is an object { first, second, description }.")); continue; }
-                foreach (var x in pair) if (x.Key is not ("first" or "second" or "description")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a separation of duties."));
+                foreach (var x in pair) if (!CatalogInputs.Of("permission-set.separation").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a separation of duties."));
                 var first = EntityJson.Str(pair["first"]);
                 var second = EntityJson.Str(pair["second"]);
                 if (!declared.Contains(first ?? "") && !IsDerived(module, first)) errors.Add(new($"{at}/first", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));

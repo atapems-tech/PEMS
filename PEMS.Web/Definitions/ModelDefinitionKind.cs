@@ -21,12 +21,10 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
-        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property, "gates", "conditions", ModelLinks.Property, ModelLinks.PaletteProperty };   // SCRUM-1250 (E6, E6c, T3, E7, wave 3 link and palette)
-    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "numberingScope", RecordNumberScheme.Property, "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property, "twin", "normalize", "sanitize", "codec", "clampInsteadOfRefuse", "mustExist" };   // SCRUM-1250 (E6b): labelWith; (wave 2, P6): twin
-    private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
-    private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("model");   // SCRUM-1250 (E6, E6c, T3, E7, wave 3 link and palette)
+    private static readonly CatalogInputs FieldProperties = CatalogInputs.Of("model.field");   // SCRUM-1250 (E6b): labelWith; (wave 2, P6): twin
+    private static readonly CatalogInputs ChoiceProperties = CatalogInputs.Of("model.field.choice");
+    private static readonly CatalogInputs IndexProperties = CatalogInputs.Of("model.index");
 
     public string Key => Kind;
 
@@ -88,7 +86,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             if (f["requireActive"] is { } requireActive && (type != "lookup" || entityTarget || requireActive is not JsonValue rav || !rav.TryGetValue<bool>(out _)))
                 errors.Add(new(at + "/requireActive", "wrong-type", "Def_Err_Type", Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل.")));
             // SCRUM-1250 (wave 2): mustExist, on a lookup to an entity: { "where": { "IsActive": true }, "message": { "fa", "en" } } (RecordWrites.EntityLookupProblemAsync)
-            if (f["mustExist"] is { } mustExist && (!entityTarget || mustExist is not JsonObject me || me.Any(p => p.Key is not ("where" or "message")) || !KindChecks.IsText(me["message"])
+            if (f["mustExist"] is { } mustExist && (!entityTarget || mustExist is not JsonObject me || me.Any(p => !CatalogInputs.Of("model.field.mustExist").Contains(p.Key)) || !KindChecks.IsText(me["message"])
                     || me["where"] is { } mw && (mw is not JsonObject mwo || mwo.Count == 0 || mwo.Any(w => !System.Text.RegularExpressions.Regex.IsMatch(w.Key, "^[A-Za-z][A-Za-z0-9]{0,63}$") || w.Value is not JsonValue))))
                 errors.Add(new(at + "/mustExist", "wrong-type", "Def_Err_Type", Both("mustExist is { where, message } on a lookup to an entity: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی به یک موجودیت است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ message متن رد به فارسی و انگلیسی است.")));
             if (entityTarget && f["targetLabel"] is null)

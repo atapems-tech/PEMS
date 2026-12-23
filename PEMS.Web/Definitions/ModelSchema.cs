@@ -78,15 +78,15 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
         ("RowVersion", "row-version"),
     ];
 
-    private static readonly HashSet<string> LegacyProperties = new(StringComparer.Ordinal) { "recordType", "columns", "choices", "views" };
-    private static readonly HashSet<string> ViewProperties = new(StringComparer.Ordinal) { "key", "columns" };
+    private static readonly CatalogInputs LegacyProperties = CatalogInputs.Of("model.legacy");
+    private static readonly CatalogInputs ViewProperties = CatalogInputs.Of("model.legacy.view");
 
     /// <summary>SCRUM-1270: the shape of an old grid's views key and of an old grid column key.</summary>
     public static readonly System.Text.RegularExpressions.Regex ViewsKey = new("^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"), GridKey = new("^[A-Za-z_][A-Za-z0-9_]{0,99}$");
 
     /// <summary>SCRUM-1270: the saved views of the old lists of the record type (their views keys), which move to the model's list; see <see cref="ModelLegacyViews"/>.</summary>
     public IReadOnlyList<ModelLegacyView> Views { get; init; } = [];
-    private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "column", "field", "recordType", "value" };
+    private static readonly CatalogInputs ChoiceProperties = CatalogInputs.Of("model.legacy.choice");
 
     /// <summary>The <c>legacy</c> of a model payload; null when it has none or it is not well formed (the model kind reports why, <see cref="Validate"/>).</summary>
     public static ModelLegacy? Parse(JsonNode? node)

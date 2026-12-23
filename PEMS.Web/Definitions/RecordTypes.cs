@@ -237,7 +237,7 @@ public sealed class RecordTypeKind : IDefinitionKind
 {
     public const int MaxFields = 200;
     public static readonly IReadOnlySet<string> FieldTypes = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "choice", "lookup", "user", "file", "status" };
-    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "searchable", "sortable", "compute", "numbering", "rollup", "settings" };
+    private static readonly CatalogInputs FieldProperties = CatalogInputs.Of("record-type.field");
 
     public string Key => "record-type";
 
@@ -246,7 +246,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A record type is an object.")];
         foreach (var p in root)
-            if (p.Key is not ("$schema" or "titleField" or "fields" or "permissions" or "roles" or "rowAccess" or "rules" or "search" or "reminders" or "listPage" or "unique" or "defaults")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a record type."));
+            if (!CatalogInputs.Of("record-type").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a record type."));
         if (root["fields"] is not JsonArray fields || fields.Count == 0) { errors.Add(new("/fields", "required", "Def_Err_Required", "A record type has at least one field.")); return errors; }
         if (fields.Count > MaxFields) errors.Add(new("/fields", "too-many", "Def_Err_Range", $"A record type has at most {MaxFields} fields."));
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -315,14 +315,14 @@ public sealed class RecordTypeKind : IDefinitionKind
         {
             if (perms is not JsonObject po) errors.Add(new("/permissions", "wrong-type", "Def_Err_Type", "permissions is an object { read, create, edit, delete }."));
             else foreach (var p in po)
-                if (p.Key is not ("read" or "create" or "edit" or "delete") || EntityJson.Str(p.Value) is not { } perm || !RecordSql.Permission.IsMatch(perm))
+                if (!CatalogInputs.Of("record-type.permissions").Contains(p.Key) || EntityJson.Str(p.Value) is not { } perm || !RecordSql.Permission.IsMatch(perm))
                     errors.Add(new($"/permissions/{p.Key}", "wrong-permission", "Def_Err_Type", "read, create, edit and delete each name a permission Module.Action."));
         }
         if (root["roles"] is { } roles)
         {
             if (roles is not JsonObject ro) errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is an object { read: [], write: [] }."));
             else foreach (var r in ro)
-                if (r.Key is not ("read" or "write") || r.Value is not JsonArray list || list.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))
+                if (!CatalogInputs.Of("record-type.roles").Contains(r.Key) || r.Value is not JsonArray list || list.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))
                     errors.Add(new($"/roles/{r.Key}", "wrong-type", "Def_Err_Type", "roles.read and roles.write are lists of role names."));
         }
         return errors;

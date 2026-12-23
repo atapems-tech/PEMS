@@ -38,9 +38,9 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
     public const int DefaultMaxQuestion = 1000, MaxPrompt = 8000, MaxContext = 12000;
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "part", "question", "maxQuestion", "context", "prompt", "temperature", "maxTokens", "empty", "noAnswer", "failure", "answer" };
-    private static readonly HashSet<string> ContextProperties = new(StringComparer.Ordinal) { "recordType", "match", "where", "text", "missing", "none" };
-    private static readonly HashSet<string> AnswerProperties = new(StringComparer.Ordinal) { "title", "label", "note", "backLabel", "back", "backNone" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:answer.ask");
+    private static readonly CatalogInputs ContextProperties = CatalogInputs.Of("action:answer.ask.context");
+    private static readonly CatalogInputs AnswerProperties = CatalogInputs.Of("action:answer.ask.answer");
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)\}", RegexOptions.Compiled);
     private static readonly Regex Tags = new("<[^>]+>", RegexOptions.Compiled);
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));

@@ -58,7 +58,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var p in parameters ?? [])
-            if (p.Key is not ("values" or "refuse" or "texts")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
+            if (!CatalogInputs.Of("action:values.compute").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
         // SCRUM-1350: texts in two languages, returned in the language of the user; a step with texts needs no values
         var hasTexts = false;
         if (parameters?["texts"] is { } textsNode)

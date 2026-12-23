@@ -27,8 +27,8 @@ namespace PEMS.Web.Definitions;
 public sealed record RecordMailSpec(string To, string? ToName, string Subject, string Body, string Status, string Attempts, string Error, string? SentAt, string Queued, string Sent, string Failed, int MaxAttempts)
 {
     public const int DefaultAttempts = 3, MaxError = 1000;
-    private static readonly string[] FieldKeys = ["to", "toName", "subject", "body", "status", "attempts", "error", "sentAt"];
-    private static readonly string[] StateKeys = ["queued", "sent", "failed"];
+    private static readonly CatalogInputs FieldKeys = CatalogInputs.Of("mail.fields");
+    private static readonly CatalogInputs StateKeys = CatalogInputs.Of("mail.states");
 
     /// <summary>The spec of the parameters of the step (or of the text a job carries); null when a required part is missing.</summary>
     public static RecordMailSpec? Parse(JsonObject? p)
@@ -137,7 +137,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "record.mail";
     public const int MaxRows = 500;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "fields", "states", "maxAttempts" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.mail");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 

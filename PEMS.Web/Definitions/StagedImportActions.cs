@@ -209,12 +209,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     public const int AbsoluteMaxRows = 20000;
 
     private static readonly Regex FolderRegex = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(new[]
-    {
-        "recordType", "mappingVersion", "columns", "required", "normalizers", "identityKey",
-        "contextMap", "parentField", "defaults", "previewTitle", "previewSubtitle",
-        "file", "folder", "skipRows", "maxRows", "redirect", "notesField",
-    }.Concat(StagedImportProfile.Properties), StringComparer.Ordinal);
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.stage");   // SCRUM-1362: its own inputs and the ones of the profile (import.profile)
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -633,7 +628,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => StagedImportGate.MayAsync(scopes, invocation, StagedImportGate.Commit, ct);   // SCRUM-1283; SCRUM-1305: permissions.commit
 
     public const string HandlerKey = "record.import.commit";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "batchField", "identityKey", "redirect", "profile" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.commit");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -1119,7 +1114,7 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IAc
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => StagedImportGate.MayAsync(scopes, invocation, StagedImportGate.Discard, ct);   // SCRUM-1283; SCRUM-1305: permissions.discard
 
     public const string HandlerKey = "record.import.discard";
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "batchField", "redirect", "profile" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.discard");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -1195,7 +1190,7 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : IAct
 
     public const string HandlerKey = "record.import.reject";
     public const int MaxRows = 1000;
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "batchField", "redirect", "profile" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import.reject");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -1371,11 +1366,7 @@ internal static class StagedImportSteps
 public static class StagedImportProfile
 {
     /// <summary>The v2 properties of the stage action.</summary>
-    public static readonly IReadOnlyCollection<string> Properties =
-        ["profile", "sheets", "header", "skipRowWhen", "sheetField", "lookups", "values", "split", "existing", "existingFirst", "inFileDuplicate", "conflictOn", "commit", "hooks", "permissions", "template", "statuses", "actions",
-         "groups", "derive", "lenient",   // SCRUM-1250 (wave 2, E1): the repeated column blocks, the fields derived from them, the fields that may be left empty
-         "transient", "onCreate", "warnWhen", "links",   // SCRUM-1250 (wave 2, MDR): texts no field keeps, values of a new row, row warnings, rows the commit links to the row
-         "post", "taken", "cells"];   // SCRUM-1250 (ERP round 1): a posting per committed line, the value a new row takes when its own is taken, the cells kept with a line (StagedImportUse)
+    public static readonly CatalogInputs Properties = CatalogInputs.Of("import.profile");   // SCRUM-1362: declared in the definition catalog
 
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
     public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];
@@ -1510,7 +1501,7 @@ public static class StagedImportProfile
                 if (EntityJson.Str(s["mode"]) == "named" && string.IsNullOrWhiteSpace(EntityJson.Str(s["name"]))) errors.Add(new("/sheets/name", "required", "Def_Err_Required", "A named sheet needs its name."));
                 if (s["skip"] is { } skip && !Texts(skip)) Bad("/sheets/skip", "sheets.skip is a list of words.");
                 if (s["prefer"] is { } prefer && !Texts(prefer)) Bad("/sheets/prefer", "sheets.prefer is a list of words.");
-                foreach (var x in s) if (x.Key is not ("mode" or "name" or "skip" or "prefer" or "nameFrom")) errors.Add(new("/sheets/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of sheets."));
+                foreach (var x in s) if (!CatalogInputs.Of("import.profile.sheets").Contains(x.Key)) errors.Add(new("/sheets/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of sheets."));
             }
         }
         if (p["header"] is { } header)
@@ -1623,7 +1614,7 @@ public static class StagedImportProfile
                 if (c["partial"] is { } partial && !Bool(partial)) Bad("/commit/partial", "partial is true or false.");
                 if (c["auto"] is { } auto && !Bool(auto)) Bad("/commit/auto", "auto is true or false.");
                 if (c["flush"] is { } flush && !Int(flush, 1, 10000)) errors.Add(new("/commit/flush", "range", "Def_Err_Range", "flush is between 1 and 10000 rows."));
-                foreach (var x in c) if (x.Key is not ("mode" or "groupBy" or "parentKey" or "partial" or "auto" or "flush")) errors.Add(new("/commit/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of commit."));
+                foreach (var x in c) if (!CatalogInputs.Of("import.profile.commit").Contains(x.Key)) errors.Add(new("/commit/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of commit."));
             }
         }
         if (p["hooks"] is { } hooks)
