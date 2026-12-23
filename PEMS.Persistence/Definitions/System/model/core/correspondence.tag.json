@@ -235,10 +235,10 @@
     "rules": {
       "validation": [
         {
-          "when": "lookups.up['is-active'] != true",
+          "when": "lookups.parentTag['is-active'] != true",
           "missing": true,
           "lookups": {
-            "up": "parent"
+            "parentTag": "parent"
           },
           "field": "parent",
           "message": {
@@ -247,9 +247,9 @@
           }
         },
         {
-          "when": "lookups.up.owner != null and lookups.up.owner != values.owner",
+          "when": "lookups.parentTag.owner != null and lookups.parentTag.owner != values.owner",
           "lookups": {
-            "up": "parent"
+            "parentTag": "parent"
           },
           "field": "parent",
           "message": {
