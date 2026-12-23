@@ -179,6 +179,9 @@
         "rules": [
           {
             "permission": "Reliability.View"
+          },
+          {
+            "permission": "WorkOrder.View"
           }
         ]
       }

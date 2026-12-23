@@ -39,6 +39,15 @@ public sealed class ReliabilityShippedTests
     }
 
     [Fact]
+    public void A_work_order_reader_reads_the_failure_rows_but_none_of_the_reliability_lists()
+    {
+        var rules = (JsonArray)ShippedDefinitions.ContainerPayload("model", "reliability.failure-record")["access"]!["rowAccess"]!["rules"]!;
+
+        Assert.Equal(["Reliability.View", "WorkOrder.View"], rules.Select(r => (string?)r!["permission"]));
+        Assert.Equal("Reliability.View", (string?)Source("failure-rows")["permission"]);   // every list of the analytics stands on it, and a refused source refuses the list
+    }
+
+    [Fact]
     public void The_time_between_failures_is_the_span_over_the_intervals_and_needs_two_failures()
     {
         var ram = Assert.Single(Unit(Spaced(100, 300)).Read("rel-ram", ("id", "1")));
