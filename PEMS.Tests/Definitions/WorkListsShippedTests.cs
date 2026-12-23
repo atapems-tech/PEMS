@@ -104,6 +104,8 @@ public sealed class WorkListsShippedTests
         var type = ShippedDefinitions.Payload("model", model);
         Assert.Equal("none", (string?)type["rowAccess"]!["default"]);
         Assert.Contains(type["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == permission);
-        Assert.NotEqual(true, (bool?)type["adopt"]!["write"]);   // written by the lifecycle only
+        // the flow of the work request writes its history (create-record effect), never a page: the derived create, edit and delete are off; the work order history is still written by its service
+        Assert.Equal(model == "work.work-request-status", (bool?)type["adopt"]!["write"] ?? false);
+        Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, type["derivedOff"]!.AsArray().Select(d => (string?)d)));
     }
 }
