@@ -163,7 +163,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
         private object? Evaluate(JsonNode? expression, IReadOnlyCollection<string> allowed, ExpressionContext context) => RecordSets.Value(ExpressionCompiler.Compile(EntityJson.Str(expression)!, allowed.ToList()).Evaluate(context));
 
         /// <summary>The fields of <paramref name="target"/> worked out from <paramref name="values"/>; the refusal when one is unknown or does not fit.</summary>
-        private ActionOutcome? Fill(JsonNode? values, RecordType target, IReadOnlyDictionary<string, object?> roots, Dictionary<string, object?> into)
+        private ActionOutcome? Fill(JsonNode? values, RecordType target, IReadOnlyDictionary<string, object?> roots, Dictionary<string, object?> into, bool cut = true)
         {
             if (values is not JsonObject map || map.Count == 0) return null;
             var context = Context(roots);
@@ -175,7 +175,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 try { result = Evaluate(expression, allowed, context); }
                 catch (ExpressionException) { return ActionOutcome.Refused(Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود.")); }
                 var text = result is System.Collections.IEnumerable and not string ? RecordSets.TextOf(result) : RecordPosting.Text(result);
-                if (field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
+                if (cut && field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
                 var value = RecordValues.Convert(field, text, invocation.UserName);
                 if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست."));
                 into[slug] = value;
@@ -188,7 +188,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
         public async Task<ActionOutcome> LoggedAsync(JsonObject log, RecordType logType, int attempts)
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (Fill(log["key"], logType, head, row) is { } keyRefused) return keyRefused;
+            if (Fill(log["key"], logType, head, row, cut: false) is { } keyRefused) return keyRefused;
             var (keyField, key) = row.First();
             if (key is null) { key = Guid.NewGuid().ToString("N"); row[keyField] = key; }
             if (await FirstAsync(log, logType, keyField, key) is { } first) return first;

@@ -47,7 +47,6 @@ public class DynamicSidebarBuilder
     private readonly NavigationVisibilityResolver _visibility;
     private readonly IPermissionService _permissions;
     private readonly IRoleModuleActionService _roleActions;
-    private readonly IReplenishmentAvailability _replenishment;
     private readonly PEMS.Application.Definitions.HydrationCache? _cache;
     private readonly PEMS.Application.Definitions.ModuleSwitch? _modules;
 
@@ -55,7 +54,7 @@ public class DynamicSidebarBuilder
     public const int MenuCacheSeconds = 60;
 
     public DynamicSidebarBuilder(INavigationMenuService menu, NavigationVisibilityResolver visibility, IPermissionService permissions,
-        IRoleModuleActionService roleActions, IReplenishmentAvailability replenishment, PEMS.Application.Definitions.HydrationCache? cache = null,
+        IRoleModuleActionService roleActions, PEMS.Application.Definitions.HydrationCache? cache = null,
         PEMS.Application.Definitions.ModuleSwitch? modules = null)
     {
         _cache = cache;
@@ -64,7 +63,6 @@ public class DynamicSidebarBuilder
         _visibility = visibility;
         _permissions = permissions;
         _roleActions = roleActions;
-        _replenishment = replenishment;
     }
 
     public async Task<List<SidebarNode>> BuildAsync(ClaimsPrincipal user, IReadOnlyList<string> roles, SidebarRouteContext route,
@@ -155,7 +153,6 @@ public class DynamicSidebarBuilder
             ["PartCatalogueAdmin"] = pc["Admin"],
             // SCRUM-478: the reports are for everyone who may view the Part Catalogue
             ["PartCatalogueReports"] = pc["Review"] || pc["Approve"] || pc["Admin"] || await _roleActions.HasActionAsync(roles, "PartCatalogue", "View"),
-            ["Replenishment"] = _replenishment.IsEnabled && await _permissions.HasPermissionAsync(roles, "ReplenishmentRecommendation", "View"),
             ["DisciplineMaster"] = await _permissions.HasPermissionAsync(roles, "DisciplineMaster", "View"),
         };
 

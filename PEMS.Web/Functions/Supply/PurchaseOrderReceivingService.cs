@@ -14,14 +14,12 @@ namespace PEMS.Web.Functions.Supply;
 /// <list type="bullet">
 /// <item>An IRN of an issued PO is built from its lines; an over-receipt, an unreleased inspection or another warehouse is a warning
 /// (owner 2026-10-30), never a silent change.</item>
-/// <item>Quantities per PO line come from <see cref="PoLineSupply"/> (one rule set for the PO view, the OS&amp;D report and net demand).</item>
+/// <item>Quantities per PO line come from <see cref="PoLineSupply"/> (one rule set for the PO view, and the OS&amp;D report).</item>
 /// <item>D6b: the buyer decides replace / close short for a rejected quantity; D7: the Warehouse Manager resolves Hold from My Work
 /// (posting stays in <see cref="IIrnReceiptService"/>).</item>
-/// <item>As <see cref="IIncomingSupplyProvider"/>: open quantity of stock lines of <b>issued</b> POs, at the line's delivery warehouse,
-/// plus quantity in QC at the IRN warehouse. Imported POs without lines carry no quantities and are left out (D8).</item>
 /// </list>
 /// </summary>
-public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIncomingSupplyProvider
+public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService
 {
     private const string Running = "Running";
 
@@ -256,78 +254,7 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
             irn.PurchaseOrder?.PoNumber, irn.ReceivedBy != null ? irn.ReceivedBy.FirstName + " " + irn.ReceivedBy.LastName : null, rows);
     }
 
-    // ================================================================== incoming supply (net demand)
-
-    public async Task<IncomingSupplySnapshot> GetIncomingSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default)
-    {
-        var q = _context.PurchaseOrderLines.AsNoTracking().Where(l => l.PurchaseOrder!.Status == PurchaseOrderStatuses.Issued
-            && l.PurchaseOrder.IsActive && l.MaterialItemId != null && l.IsStockLine);
-        if (materialItemIds is { Count: > 0 }) q = q.Where(l => materialItemIds.Contains(l.MaterialItemId!.Value));
-        var lines = await q.Select(l => new
-        {
-            l.PurchaseOrderLineId, Item = l.MaterialItemId!.Value, l.WarehouseId, l.Quantity, l.Unit,
-            UomCode = l.MaterialItem!.Uom != null ? l.MaterialItem.Uom.Code : null,
-            UomName = l.MaterialItem.Uom != null ? l.MaterialItem.Uom.Name : null
-        }).ToListAsync(ct);
-
-        var quantities = new Dictionary<StockKey, decimal>();
-        var keyIssues = new Dictionary<StockKey, List<NetDemandIssue>>();
-        var itemIssues = new Dictionary<int, List<NetDemandIssue>>();
-        if (lines.Count == 0) return IncomingSupplySnapshot.Empty;
-
-        var receipts = await ReceiptsByLineAsync(lines.Select(l => l.PurchaseOrderLineId).ToList(), beforeIrnId: null, ct);
-
-        void Add(StockKey key, decimal qty)
-        {
-            if (qty <= 0m) return;
-            quantities[key] = quantities.GetValueOrDefault(key) + qty;
-        }
-
-        foreach (var l in lines)
-        {
-            if (!SameUnit(l.Unit, l.UomCode, l.UomName))
-            {
-                var issue = new NetDemandIssue(NetDemandIssueCode.IncomingUnitIncompatible, $"PO line {l.PurchaseOrderLineId}: unit '{l.Unit}'");
-                if (l.WarehouseId.HasValue) Push(keyIssues, new StockKey(l.Item, l.WarehouseId.Value), issue);
-                else Push(itemIssues, l.Item, issue);
-                continue;
-            }
-
-            var lineReceipts = receipts.GetValueOrDefault(l.PurchaseOrderLineId) ?? new List<PoLineReceipt>();
-            var b = PoLineSupply.Compute(l.Quantity, lineReceipts);
-
-            if (b.Outstanding > 0m)
-            {
-                if (l.WarehouseId.HasValue) Add(new StockKey(l.Item, l.WarehouseId.Value), b.Outstanding);
-                else Push(itemIssues, l.Item, new NetDemandIssue(NetDemandIssueCode.IncomingWarehouseUnknown, $"PO line {l.PurchaseOrderLineId}"));
-            }
-
-            // D6a: in QC counts as incoming at the warehouse where it was received
-            foreach (var r in lineReceipts.Where(r => PoLineSupply.IsInQc(r.IrnStatus)))
-                Add(new StockKey(l.Item, r.WarehouseId), r.Received);
-        }
-
-        return new IncomingSupplySnapshot(quantities,
-            keyIssues.ToDictionary(k => k.Key, k => (IReadOnlyList<NetDemandIssue>)k.Value),
-            itemIssues.ToDictionary(k => k.Key, k => (IReadOnlyList<NetDemandIssue>)k.Value));
-    }
-
     // ================================================================== helpers
-
-    private static void Push<TKey>(Dictionary<TKey, List<NetDemandIssue>> map, TKey key, NetDemandIssue issue) where TKey : notnull
-    {
-        if (!map.TryGetValue(key, out var list)) map[key] = list = new List<NetDemandIssue>();
-        list.Add(issue);
-    }
-
-    /// <summary>A PO line without a unit is in the material's unit; otherwise the text must name that unit (no conversion, D5).</summary>
-    internal static bool SameUnit(string? lineUnit, string? uomCode, string? uomName)
-    {
-        if (string.IsNullOrWhiteSpace(lineUnit)) return true;
-        var u = lineUnit.Trim();
-        return (uomCode != null && string.Equals(u, uomCode.Trim(), StringComparison.OrdinalIgnoreCase))
-               || (uomName != null && string.Equals(u, uomName.Trim(), StringComparison.OrdinalIgnoreCase));
-    }
 
     private async Task<Dictionary<int, List<PoLineReceipt>>> ReceiptsByLineAsync(IReadOnlyCollection<int> poLineIds, int? beforeIrnId, CancellationToken ct = default)
     {

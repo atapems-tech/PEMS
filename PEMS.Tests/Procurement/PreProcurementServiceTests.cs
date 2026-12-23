@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using PEMS.Application.Interfaces;
-using PEMS.Application.Replenishment;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Workflow;
@@ -22,14 +21,12 @@ public class PreProcurementServiceTests
     {
         public required PEMSDbContext Db { get; init; }
         public required PreProcurementService Service { get; init; }
-        public required ReplenishmentRecommendationService Replenishment { get; init; }
         public required FakeWorkflowRuntime Runtime { get; init; }
         public required FakePermissionService Perms { get; init; }
         public int Item, Wh, Project, Discipline;
     }
 
     private static readonly PreProcurementActor Buyer = new(30, new[] { "PRC.Buyer" }, "buyer");
-    private static readonly ReplenishmentActor Warehouse = new(1, 1, new[] { "WH.Manager" });
 
     private static async Task<Env> NewAsync()
     {
@@ -46,37 +43,28 @@ public class PreProcurementServiceTests
         var item = new MaterialItem { MaterialCode = "M-1", Description = "Bearing", UomId = uom.MaterialUOMId, IsStockItem = true };
         db.MaterialItems.Add(item);
         await db.SaveChangesAsync();
-        db.MaterialStocks.Add(new MaterialStock { MaterialItemId = item.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 3 });
-        var sr = new StoreRequisition { RequisitionNumber = "SR-1", Status = "Approved", WarehouseId = wh.WarehouseId, RequestedById = 1 };
-        sr.Lines.Add(new StoreRequisitionLine { MaterialItemId = item.MaterialItemId, RequestedQuantity = 8, ApprovedQuantity = 8 });   // shortage 5
-        db.StoreRequisitions.Add(sr);
-        await db.SaveChangesAsync();
 
         var perms = new FakePermissionService();
         var runtime = new FakeWorkflowRuntime();
         var service = new PreProcurementService(db, runtime, perms, new MaterialRequisitionService(db));
-        var replenishment = new ReplenishmentRecommendationService(db,
-            new NetDemandService(new NetDemandCollector(db), new UsableStockService(db), perms), perms, service);
         return new Env
         {
-            Db = db, Service = service, Replenishment = replenishment, Runtime = runtime, Perms = perms,
+            Db = db, Service = service, Runtime = runtime, Perms = perms,
             Item = item.MaterialItemId, Wh = wh.WarehouseId, Project = project.ProjectId, Discipline = discipline.DisciplineId
         };
     }
 
-    private static async Task<ReplenishmentRunResult> RunAsync(Env e)
-    {
-        e.Db.ChangeTracker.Clear();
-        var r = await e.Replenishment.RunAsync(new ReplenishmentRunRequest(), Warehouse);
-        Assert.True(r.Success, r.Error);
-        e.Db.ChangeTracker.Clear();
-        return r;
-    }
-
+    /// <summary>An open recommendation as the shipped run leaves it (warehouse.replenishment): shortage 5.</summary>
     private static async Task<int> OpenRecommendationAsync(Env e)
     {
-        await RunAsync(e);
-        return (await e.Db.ReplenishmentRecommendations.SingleAsync(r => r.Status == ReplenishmentStatuses.Open)).ReplenishmentRecommendationId;
+        var rec = new ReplenishmentRecommendation
+        {
+            MaterialItemId = e.Item, WarehouseId = e.Wh, Status = ReplenishmentStatuses.Open, Revision = 1, ShortageQuantity = 5, RecommendedQuantity = 5, IsCurrentlyDefinitive = true, InputFingerprint = "x",
+        };
+        e.Db.ReplenishmentRecommendations.Add(rec);
+        await e.Db.SaveChangesAsync();
+        e.Db.ChangeTracker.Clear();
+        return rec.ReplenishmentRecommendationId;
     }
 
     private static async Task<int> SentDemandAsync(Env e)
@@ -135,74 +123,6 @@ public class PreProcurementServiceTests
 
         Assert.Equal("Ppr_Err_Forbidden", (await e.Service.SendRecommendationAsync(recId, Buyer)).Error);
         Assert.Empty(e.Db.ProcurementDemands);
-    }
-
-    // ------------------------------------------------------------ planned supply: never recommended twice
-
-    [Fact]
-    public async Task While_procurement_has_the_shortage_the_next_run_does_not_recommend_it_again()
-    {
-        var e = await NewAsync();
-        await SentDemandAsync(e);
-
-        var run = await RunAsync(e);
-
-        Assert.Equal(0, run.Created);
-        Assert.DoesNotContain(e.Db.ReplenishmentRecommendations, r => r.Status == ReplenishmentStatuses.Open);
-    }
-
-    [Fact]
-    public async Task A_dismissed_demand_lets_the_next_run_recommend_the_shortage_again()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-        Assert.True((await e.Service.DismissAsync(demandId, "stock arrives from the other site", Buyer)).Success);
-        Assert.Equal("Cancelled", (await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demandId))!.Status);
-
-        var run = await RunAsync(e);
-
-        Assert.Equal(1, run.Created);
-        Assert.Single(e.Db.ReplenishmentRecommendations, r => r.Status == ReplenishmentStatuses.Open);
-    }
-
-    [Fact]
-    public async Task A_converted_demand_counts_until_its_MR_is_cancelled()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-        var converted = await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer);
-        Assert.True(converted.Success, converted.Error);
-
-        Assert.Equal(0, (await RunAsync(e)).Created);   // MR in Draft: still in procurement
-
-        var mr = await e.Db.MaterialRequisitions.SingleAsync(m => m.MRId == converted.Id);
-        mr.Status = "Cancelled";
-        await e.Db.SaveChangesAsync();
-
-        Assert.Equal(1, (await RunAsync(e)).Created);
-    }
-
-    [Theory]
-    [InlineData(PurchaseOrderStatuses.Draft, 5)]
-    [InlineData(PurchaseOrderStatuses.Approved, 5)]
-    [InlineData(PurchaseOrderStatuses.Issued, 1)]
-    [InlineData(PurchaseOrderStatuses.Closed, 1)]
-    public async Task SCRUM473_Quantity_on_an_issued_PO_line_leaves_planned_supply(string poStatus, decimal expectedPlanned)
-    {
-        // once ordered on an issued PO, the quantity is incoming supply of the PO line; counting it here too would count it twice
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-        var converted = await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer);
-        Assert.True(converted.Success, converted.Error);
-        var mrItem = await e.Db.MaterialRequisitionItems.SingleAsync(i => i.MRId == converted.Id);
-        var po = new PurchaseOrder { PoNumber = "PO-473", ProjectId = e.Project, VendorId = 1, Status = poStatus, IsActive = true };
-        po.Lines.Add(new PurchaseOrderLine { LineNo = 1, MaterialRequisitionItemId = mrItem.MRItemId, MaterialItemId = e.Item, Description = "x", Quantity = 4 });
-        e.Db.PurchaseOrders.Add(po);
-        await e.Db.SaveChangesAsync();
-
-        var planned = await e.Service.GetPlannedSupplyAsync(null);
-
-        Assert.Equal(expectedPlanned, Assert.Single(planned).Value);
     }
 
     // ------------------------------------------------------------ buyer decisions on a material demand

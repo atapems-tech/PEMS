@@ -76,13 +76,3 @@ public interface IPreProcurementService
     [PEMS.Application.Common.PemsOperation("PreProcurement", "Dismiss", "PreProcurement.Edit")]
     Task<PreProcurementResult> DismissAsync(int procurementDemandId, string reason, PreProcurementActor actor);
 }
-
-/// <summary>
-/// SCRUM-471 / net-demand design §6.1 (PlannedSupply): quantity already handed to procurement for a stock shortage, so the next
-/// replenishment run does not recommend it again. Ends when the demand is dismissed or its MR is closed or cancelled
-/// (until PO lines and receipts exist, SCRUM-470/473).
-/// </summary>
-public interface IProcurementPipeline
-{
-    Task<IReadOnlyDictionary<(int MaterialItemId, int WarehouseId), decimal>> GetPlannedSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default);
-}

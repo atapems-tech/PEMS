@@ -724,6 +724,7 @@
     } },
     "sets.code": { "type": "object", "description": { "en": "The inputs of sets.code.", "fa": "ورودی‌های sets.code." }, "properties": {
       "code": { "description": { "en": "The code that is listed.", "fa": "کدی که فهرست می‌شود." } },
+      "of": { "description": { "en": "An expression that gives a list: all its codes are listed.", "fa": "عبارتی که فهرستی می‌دهد: همه کدهای آن فهرست می‌شوند." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } }
     } },
     "sets.group": { "type": "object", "description": { "en": "The inputs of sets.group.", "fa": "ورودی‌های sets.group." }, "properties": {

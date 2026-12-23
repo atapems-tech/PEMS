@@ -17,14 +17,14 @@ namespace PEMS.Web.Functions.Supply;
 /// MR line (two-way link), accepts the MR, or dismisses / returns it with a reason. One live demand per source (filtered unique
 /// index plus a pre-check); concurrent decisions are caught on the demand's RowVersion.
 /// </summary>
-public class PreProcurementService : IPreProcurementService, IProcurementPipeline
+public class PreProcurementService : IPreProcurementService
 {
     public const string Module = "PreProcurement";
     private const string MrIssuedToProcurement = "Issued to Procurement";
     private const string MrApproved = "Approved";
     private const string MrDraft = "Draft";
-    private static readonly string[] EndedMrStatuses = { "Closed", "Cancelled" };
     private const string RunningInstance = "Running";
+    internal static readonly string[] ReleasedWorkOrderStatuses = ["Assigned", "InProgress", "OnHold"];
 
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
@@ -81,7 +81,7 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
 
         var wo = await _context.WorkOrders.AsNoTracking().FirstOrDefaultAsync(w => w.WorkOrderId == workOrderId && w.IsActive);
         if (wo == null) return PreProcurementResult.Fail("Ppr_Err_NotFound");
-        if (!WarehouseIntakeService.ReleasedWorkOrderStatuses.Contains(wo.Status)) return PreProcurementResult.Fail("Whi_Err_NotReleased");
+        if (!ReleasedWorkOrderStatuses.Contains(wo.Status)) return PreProcurementResult.Fail("Whi_Err_NotReleased");
 
         var lines = await _context.WorkOrderMaterials.AsNoTracking().Include(m => m.MaterialItem)
             .Where(m => m.WorkOrderId == workOrderId && m.SupplyCode == WorkOrderMaterialSupplyCodes.DirectPurchase)
@@ -316,58 +316,6 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
             return PreProcurementResult.Fail("Ppr_Err_AlreadyDecided");   // another buyer decided it first
         }
         return new PreProcurementResult(true, null, mrId);
-    }
-
-    // ================================================================== planned supply (for the replenishment run)
-
-    public async Task<IReadOnlyDictionary<(int MaterialItemId, int WarehouseId), decimal>> GetPlannedSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default)
-    {
-        var q = _context.ProcurementDemands.AsNoTracking().Where(d => d.SourceType == ProcurementDemandSources.Replenishment
-            && d.MaterialItemId != null && d.WarehouseId != null
-            && (d.Status == ProcurementDemandStatuses.Open
-                || (d.Status == ProcurementDemandStatuses.Converted && d.MaterialRequisition != null && !EndedMrStatuses.Contains(d.MaterialRequisition.Status))));
-        if (materialItemIds is { Count: > 0 }) q = q.Where(d => materialItemIds.Contains(d.MaterialItemId!.Value));
-        var rows = await q.Select(d => new { d.ProcurementDemandId, Item = d.MaterialItemId!.Value, Wh = d.WarehouseId!.Value, d.Quantity }).ToListAsync(ct);
-
-        // SCRUM-473: once the MR item is on a line of an issued (or closed) PO, that quantity is incoming supply from the PO line
-        // (net demand, IIncomingSupplyProvider); it leaves planned supply so the same unit is never counted twice.
-        var ids = rows.Select(r => r.ProcurementDemandId).ToList();
-        var onIssuedPo = ids.Count == 0 ? new Dictionary<int, decimal>() : (await _context.PurchaseOrderLines.AsNoTracking()
-                .Where(l => l.MaterialRequisitionItem != null && l.MaterialRequisitionItem.ProcurementDemandId != null
-                            && ids.Contains(l.MaterialRequisitionItem.ProcurementDemandId.Value)
-                            && (l.PurchaseOrder!.Status == PurchaseOrderStatuses.Issued || l.PurchaseOrder.Status == PurchaseOrderStatuses.Closed))
-                .Select(l => new { DemandId = l.MaterialRequisitionItem!.ProcurementDemandId!.Value, l.Quantity })
-                .ToListAsync(ct))
-            .GroupBy(x => x.DemandId).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
-
-        return rows.GroupBy(r => (r.Item, r.Wh))
-            .ToDictionary(g => g.Key, g => g.Sum(x => Math.Max(0m, x.Quantity - onIssuedPo.GetValueOrDefault(x.ProcurementDemandId))));
-    }
-
-    // ================================================================== helpers
-
-    private static readonly System.Linq.Expressions.Expression<Func<ProcurementDemand, ProcurementDemandRow>> RowProjection = d => new ProcurementDemandRow(
-        d.ProcurementDemandId, d.SourceType, d.SourceId, null,
-        d.MaterialItem != null ? d.MaterialItem.MaterialCode : null, d.Description, d.Quantity,
-        d.Uom != null ? d.Uom.Name : null, d.Warehouse != null ? d.Warehouse.Code : null, d.Status, d.RaisedAt, d.RaisedByUserName,
-        d.MaterialRequisitionId, d.MaterialRequisition != null ? d.MaterialRequisition.MRNumber : null);
-
-    /// <summary>Readable source reference: the work-order number, the MR number or the recommendation id.</summary>
-    private async Task<IReadOnlyList<ProcurementDemandRow>> WithSourceNumbersAsync(List<ProcurementDemandRow> rows)
-    {
-        var woLineIds = rows.Where(r => r.SourceType == ProcurementDemandSources.WorkOrderDirectPurchase).Select(r => r.SourceId).ToList();
-        var woNumbers = woLineIds.Count == 0 ? new Dictionary<int, string>() : await _context.WorkOrderMaterials.AsNoTracking()
-            .Where(m => woLineIds.Contains(m.WorkOrderMaterialId)).Select(m => new { m.WorkOrderMaterialId, m.WorkOrder!.WorkOrderNumber })
-            .ToDictionaryAsync(x => x.WorkOrderMaterialId, x => x.WorkOrderNumber);
-        return rows.Select(r => r with
-        {
-            SourceNumber = r.SourceType switch
-            {
-                ProcurementDemandSources.WorkOrderDirectPurchase => woNumbers.GetValueOrDefault(r.SourceId),
-                ProcurementDemandSources.MaterialRequisition => r.MaterialRequisitionNumber,
-                _ => "#" + r.SourceId.ToString(CultureInfo.InvariantCulture)
-            }
-        }).ToList();
     }
 
     private Task<bool> IsLiveAsync(string sourceType, int sourceId) =>

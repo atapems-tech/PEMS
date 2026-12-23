@@ -70,7 +70,7 @@ public static class PemsWorkflowContracts
             new[] { "Approve", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>(),
             RequiresBusinessStatus: true),
 
-        // WarehouseIntakeService (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
+        // warehouse-intake-source-all / -line (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
         new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 

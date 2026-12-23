@@ -195,95 +195,16 @@ public class PurchaseOrderReceivingServiceTests
         Assert.Equal("Rcv_Err_Forbidden", (await e.Service.ReceiveAgainstPoAsync(irnId, new[] { new IrnPoLineInput(e.Line1, 1) }, Clerk)).Error);
     }
 
-    // ================================================================== incoming supply
-
-    [Fact]
-    public async Task IncomingSupply_IsOpenQuantityAtTheDeliveryWarehouse_PlusInQcAtTheReceivingWarehouse()
-    {
-        var e = await NewAsync();
-        var before = await e.Service.GetIncomingSupplyAsync(null);
-        Assert.Equal(20, before.QuantityFor(new StockKey(e.Item1, Wh)));
-        Assert.Equal(5, before.QuantityFor(new StockKey(e.Item2, Wh)));
-
-        await ReceiveAndSubmitAsync(e, 12, wh: Wh2);   // in QC at WH-02
-
-        var after = await e.Service.GetIncomingSupplyAsync(new[] { e.Item1 });
-        Assert.Equal(8, after.QuantityFor(new StockKey(e.Item1, Wh)));
-        Assert.Equal(12, after.QuantityFor(new StockKey(e.Item1, Wh2)));
-        Assert.Equal(0, after.QuantityFor(new StockKey(e.Item2, Wh)));   // filtered out
-    }
-
-    [Fact]
-    public async Task IncomingSupply_AfterApproval_AcceptedIsStock_HoldIsNeither_RejectedReopens()
-    {
-        var e = await NewAsync();
-        var irnId = await ReceiveAndSubmitAsync(e, 12);
-        await DispositionAsync(e, irnId, accepted: 9, rejected: 1, hold: 2);
-
-        var s = await e.Service.GetIncomingSupplyAsync(null);
-
-        Assert.Equal(9, s.QuantityFor(new StockKey(e.Item1, Wh)));   // 8 open + 1 reopened (replace is the default)
-        Assert.Equal(9, (await e.Db.MaterialStocks.SingleAsync(m => m.MaterialItemId == e.Item1)).OnHandQuantity);
-    }
-
-    [Theory]
-    [InlineData(PurchaseOrderStatuses.Draft)]
-    [InlineData(PurchaseOrderStatuses.Approved)]
-    [InlineData(PurchaseOrderStatuses.Closed)]
-    [InlineData(PurchaseOrderStatuses.Cancelled)]
-    public async Task IncomingSupply_CountsOnlyIssuedPos(string status)
-    {
-        var e = await NewAsync(status);
-        Assert.Empty((await e.Service.GetIncomingSupplyAsync(null)).Quantities);
-    }
-
-    [Fact]
-    public async Task ImportedPoWithoutLines_IsLeftOut_D8()
-    {
-        var e = await NewAsync(PurchaseOrderStatuses.Cancelled);
-        e.Db.PurchaseOrders.Add(new PurchaseOrder { PoNumber = "IMP-1", ProjectId = 1, VendorId = Vendor, Status = PurchaseOrderStatuses.Issued, Value = 1000, IsActive = true });
-        await e.Db.SaveChangesAsync();
-
-        var s = await e.Service.GetIncomingSupplyAsync(null);
-        Assert.Empty(s.Quantities);
-        Assert.Empty(s.Issues);
-    }
-
-    [Fact]
-    public async Task OtherUnit_IsNotCounted_AndBlocksTheResult()
-    {
-        var e = await NewAsync(line1Unit: "BOX");
-        var s = await e.Service.GetIncomingSupplyAsync(null);
-
-        Assert.Equal(0, s.QuantityFor(new StockKey(e.Item1, Wh)));
-        var issue = Assert.Single(s.IssuesFor(new StockKey(e.Item1, Wh)));
-        Assert.Equal(NetDemandIssueCode.IncomingUnitIncompatible, issue.Code);
-        Assert.True(issue.IsBlocking);
-    }
-
-    [Fact]
-    public async Task OpenStockLineWithoutWarehouse_IsReportedForEveryWarehouseOfTheItem()
-    {
-        var e = await NewAsync(line1Wh: null);
-        var s = await e.Service.GetIncomingSupplyAsync(null);
-
-        Assert.Contains(s.IssuesFor(new StockKey(e.Item1, Wh2)), i => i.Code == NetDemandIssueCode.IncomingWarehouseUnknown);
-        Assert.Equal(0, s.QuantityFor(new StockKey(e.Item1, Wh)));
-    }
-
     // ================================================================== D6b rejection decision
 
     [Fact]
-    public async Task CloseShort_RemovesTheRejectedQuantityFromIncoming()
+    public async Task CloseShort_IsSavedWithTheBuyerWhoDecided()
     {
         var e = await NewAsync();
         var irnId = await ReceiveAndSubmitAsync(e, 12);
         var lineId = await DispositionAsync(e, irnId, accepted: 9, rejected: 3, hold: 0);
-        Assert.Equal(11, (await e.Service.GetIncomingSupplyAsync(null)).QuantityFor(new StockKey(e.Item1, Wh)));
-
         Assert.True((await e.Service.DecideRejectionAsync(lineId, IrnRejectionActions.CloseShort, Buyer)).Success);
 
-        Assert.Equal(8, (await e.Service.GetIncomingSupplyAsync(null)).QuantityFor(new StockKey(e.Item1, Wh)));
         var saved = await e.Db.IrnReceiptLines.AsNoTracking().SingleAsync(l => l.IrnReceiptLineId == lineId);
         Assert.Equal("buyer", saved.RejectionDecidedByUserName);
     }

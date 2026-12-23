@@ -84,28 +84,3 @@ public static class PoLineSupply
             Outstanding: Math.Max(0m, open), OverReceived: Math.Max(0m, -open));
     }
 }
-
-/// <summary>Incoming supply per (material, warehouse), with the keys whose incoming could not be counted.</summary>
-public sealed record IncomingSupplySnapshot(
-    IReadOnlyDictionary<StockKey, decimal> Quantities,
-    IReadOnlyDictionary<StockKey, IReadOnlyList<NetDemandIssue>> Issues,
-    IReadOnlyDictionary<int, IReadOnlyList<NetDemandIssue>>? ItemIssues = null)
-{
-    public static readonly IncomingSupplySnapshot Empty =
-        new(new Dictionary<StockKey, decimal>(), new Dictionary<StockKey, IReadOnlyList<NetDemandIssue>>());
-
-    public decimal QuantityFor(StockKey key) => Quantities.TryGetValue(key, out var q) ? q : 0m;
-
-    /// <summary>Issues of this key plus those of the material as a whole (e.g. an open stock line without a delivery warehouse).</summary>
-    public IReadOnlyList<NetDemandIssue> IssuesFor(StockKey key)
-    {
-        var own = Issues.TryGetValue(key, out var list) ? list : Array.Empty<NetDemandIssue>();
-        return ItemIssues != null && ItemIssues.TryGetValue(key.MaterialItemId, out var item) ? own.Concat(item).ToList() : own;
-    }
-}
-
-/// <summary>Read-only source of incoming supply for the net-demand calculation (implemented on the purchase-order side).</summary>
-public interface IIncomingSupplyProvider
-{
-    Task<IncomingSupplySnapshot> GetIncomingSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default);
-}

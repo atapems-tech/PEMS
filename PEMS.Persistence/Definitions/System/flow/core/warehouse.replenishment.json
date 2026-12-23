@@ -1,0 +1,196 @@
+{
+  "kind": "flow",
+  "key": "warehouse.replenishment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی توصیه‌ی تأمین",
+    "en": "Replenishment recommendation lifecycle"
+  },
+  "description": {
+    "fa": "باز، ردشده (با دلیل، قابل بازگشایی)، تبدیل‌شده به تقاضای خرید، بسته. اجرای محاسبه توصیه را می‌بندد یا دوباره باز می‌کند؛ این دو گام برای کاربر نیست. هر گام یک ردیف تاریخچه دارد.",
+    "en": "Open, dismissed (with a reason, can be reopened), converted to a procurement demand, closed. The run closes a recommendation or opens it again; those two steps are not for a user. Every step has a history row."
+  },
+  "payload": {
+    "flow": {
+      "slug": "replenishment",
+      "model": "replenishment"
+    },
+    "statuses": [
+      {
+        "slug": "open",
+        "title": {
+          "fa": "باز",
+          "en": "Open"
+        },
+        "initial": true
+      },
+      {
+        "slug": "dismissed",
+        "title": {
+          "fa": "ردشده",
+          "en": "Dismissed"
+        }
+      },
+      {
+        "slug": "converted",
+        "title": {
+          "fa": "تبدیل‌شده",
+          "en": "Converted"
+        },
+        "final": true
+      },
+      {
+        "slug": "superseded",
+        "title": {
+          "fa": "جایگزین‌شده",
+          "en": "Superseded"
+        },
+        "final": true
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "fa": "بسته",
+          "en": "Closed"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "dismiss",
+        "title": {
+          "fa": "رد کردن",
+          "en": "Dismiss"
+        },
+        "from": [
+          "open"
+        ],
+        "to": "dismissed",
+        "gate": "review",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "dismissed-at",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-reason",
+            "value": "param:reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "warehouse.replenishment-history",
+            "field": "replenishment",
+            "values": {
+              "revision": "record.revision",
+              "action": "'Dismissed'",
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "shortage-quantity": "record['shortage-quantity']",
+              "usable-quantity": "record['usable-quantity']",
+              "unreserved-demand": "record['unreserved-demand']",
+              "input-fingerprint": "record['input-fingerprint']",
+              "actor": "user.employee",
+              "note": "trim(posted.reason)",
+              "occurred-at": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reopen",
+        "title": {
+          "fa": "بازگشایی",
+          "en": "Reopen"
+        },
+        "from": [
+          "dismissed"
+        ],
+        "to": "open",
+        "gate": "review",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "dismissed-at",
+            "value": null
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-by",
+            "value": null
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-reason",
+            "value": null
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-shortage",
+            "value": null
+          },
+          {
+            "kind": "set-field",
+            "field": "dismissed-source-keys",
+            "value": null
+          },
+          {
+            "kind": "create-record",
+            "model": "warehouse.replenishment-history",
+            "field": "replenishment",
+            "values": {
+              "revision": "record.revision",
+              "action": "'Reopened'",
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "shortage-quantity": "record['shortage-quantity']",
+              "usable-quantity": "record['usable-quantity']",
+              "unreserved-demand": "record['unreserved-demand']",
+              "input-fingerprint": "record['input-fingerprint']",
+              "actor": "user.employee",
+              "note": "isEmpty(posted.note) ? null : trim(posted.note)",
+              "occurred-at": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "auto-reopen",
+        "title": {
+          "fa": "بازگشایی توسط محاسبه",
+          "en": "Reopened by the run"
+        },
+        "from": [
+          "dismissed"
+        ],
+        "to": "open",
+        "condition": "false",
+        "inbox": false
+      },
+      {
+        "slug": "close",
+        "title": {
+          "fa": "بستن توسط محاسبه",
+          "en": "Closed by the run"
+        },
+        "from": [
+          "open",
+          "dismissed"
+        ],
+        "to": "closed",
+        "condition": "false",
+        "inbox": false
+      }
+    ]
+  }
+}

@@ -115,7 +115,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Organization.EmployeeSkillService), typeof(IEmployeeSkillService) },
         { typeof(PEMS.Web.Functions.Supply.MaterialRequisitionService), typeof(IMaterialRequisitionService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IPreProcurementService) },
-        { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IProcurementPipeline) },
     };
 
     [Theory]

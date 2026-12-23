@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
 //                 "join":  { "item": { "set": "stock", "on": { "item": "row.itemId" } } },     the first row of that set whose columns hold these values; its alias is a root (null: no row)
 //                 "add":   { "total": "row.qty * 2" },      columns, each may read the ones before it
-//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list
+//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list ({ "of": "stock.issues" }: the codes of another list)
 //                 "digest": { "print": [ "id", "total" ] }, a SHA-256 text of these columns
 //                 "when":  "row.total > 0",                 only the rows that keep it
 //                 "group": { "by": [ "itemId" ], "measures": { "total": { "fn": "sum", "expr": "row.total", "when": "..." } } },
@@ -27,7 +27,7 @@ namespace PEMS.Web.Definitions;
 internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted, IReadOnlyDictionary<string, object?> user, DateTime now,
     IReadOnlyCollection<string>? permissions = null)
 {
-    public const int MaxSets = 40;
+    public const int MaxSets = 60;
     private const int MaxExpression = 2000;
     private const int PageRows = 5000;
     private const int MaxLoaded = 200_000;
@@ -118,9 +118,10 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
                     if (!IsColumn(column) || list is not JsonArray { Count: > 0 } entries) { errors.Add(new($"{s}/codes/{column}", "wrong-type", "Def_Err_Type", "A codes column is a list of { code, when }.")); continue; }
                     for (var i = 0; i < entries.Count; i++)
                     {
-                        if (entries[i] is not JsonObject entry || CatalogInputs.Of("sets.code").Unknown(entry).Any() || EntityJson.Str(entry["code"]) is not { Length: > 0 })
-                            errors.Add(new($"{s}/codes/{column}/{i}", "wrong-type", "Def_Err_Type", "A code is { code, when }."));
-                        else CheckExpression(entry["when"], $"{s}/codes/{column}/{i}/when", roots, errors);
+                        if (entries[i] is not JsonObject entry || CatalogInputs.Of("sets.code").Unknown(entry).Any() || EntityJson.Str(entry["code"]) is not { Length: > 0 } == (entry["of"] is null))
+                        { errors.Add(new($"{s}/codes/{column}/{i}", "wrong-type", "Def_Err_Type", "A code is { code, when } or { of, when }: one code, or the codes of a list.")); continue; }
+                        if (entry["of"] is { } of) CheckExpression(of, $"{s}/codes/{column}/{i}/of", roots, errors);
+                        if (entry["when"] is not null || entry["of"] is null) CheckExpression(entry["when"], $"{s}/codes/{column}/{i}/when", roots, errors);
                     }
                 }
         }
@@ -174,13 +175,16 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
 
     // ---- the run
 
+    /// <summary>The rows of a set that reads a table, given by the caller instead of the database (a test of a shipped calculation).</summary>
+    internal Func<string, List<Dictionary<string, object?>>>? Given { get; init; }
+
     /// <summary>Works out every set in order.</summary>
     public async Task RunAsync(JsonObject sets, CancellationToken ct)
     {
         foreach (var (name, node) in sets)
         {
             var set = (JsonObject)node!;
-            _sets[name] = Steps(set, await LoadAsync(set, ct));
+            _sets[name] = Steps(set, set["from"] is null && Given is not null ? Given(name) : await LoadAsync(set, ct));
         }
     }
 
@@ -330,7 +334,7 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
             roots.Add(alias);
         }
         var add = (set["add"] as JsonObject ?? []).Select(a => (a.Key, Expression: Compile(a.Value, roots))).ToList();
-        var codes = (set["codes"] as JsonObject ?? []).Select(c => (c.Key, Entries: ((JsonArray)c.Value!).Select(e => (Code: EntityJson.Str(e!["code"])!, When: Compile(e["when"], roots))).ToList())).ToList();
+        var codes = (set["codes"] as JsonObject ?? []).Select(c => (c.Key, Entries: ((JsonArray)c.Value!).Select(e => (Code: EntityJson.Str(e!["code"]), Of: e["of"] is { } of ? Compile(of, roots) : null, When: e["when"] is { } holds ? Compile(holds, roots) : null)).ToList())).ToList();
         var digest = (set["digest"] as JsonObject ?? []).Select(d => (d.Key, Columns: EntityJson.Names(d.Value))).ToList();
         var when = set["when"] is { } w ? Compile(w, roots) : null;
 
@@ -348,7 +352,7 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
             {
                 var context = Context(at);
                 foreach (var (column, entries) in codes)
-                    row[column] = Listed(row.GetValueOrDefault(column)).Concat(entries.Where(e => e.When.EvaluateCondition(context)).Select(e => e.Code)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+                    row[column] = Listed(row.GetValueOrDefault(column)).Concat(entries.Where(e => e.When?.EvaluateCondition(context) != false).SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
             }
             foreach (var (column, columns) in digest) row[column] = Digest(columns.Select(c => row.GetValueOrDefault(c)));
             if (when is null || when.EvaluateCondition(Context(at))) kept.Add((row, at));

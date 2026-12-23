@@ -5,7 +5,10 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Workflow;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
+using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Work;
 
@@ -14,7 +17,7 @@ namespace PEMS.Web.Functions.Work;
 /// Was: SCRUM-764: the task check-off, labor entry, supply code and warehouse request of WorkOrderController (same rules and messages); the section guard is the sectionGuard of the action definition.
 /// Contract: SCRUM-764: the task check-off, the labor entry and the warehouse and supply commands of WorkOrderController as operations. The work order section guard (section x phase x permission, with the denial record and the change log) is the <c>sectionGuard</c> of each action definition; the module permission floor (WorkOrder.Edit) is the one of the operation. The details page, the status steps, create and the discipline review stay on the controller.
 /// </summary>
-public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLaborService labor, IWarehouseIntakeService warehouseIntake, IStringLocalizer<SharedResource> localizer, IPreProcurementService? preProcurement = null)
+public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLaborService labor, IDefinedReads reads, IWorkflowRuntime runtime, IStringLocalizer<SharedResource> localizer, IPreProcurementService? preProcurement = null)
 {
 
     // both ids are queried together, so a task of another work order is never even read
@@ -65,19 +68,31 @@ public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLabo
     public async Task<(bool Success, string? Error)> SetMaterialSupplyCodeAsync(int workOrderMaterialId, int workOrderId, string supplyCode, int? actorEmployeeId, List<string> userRoles, string? userName)
     {
         if (!await context.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == workOrderMaterialId && x.WorkOrderId == workOrderId)) return (false, "NotFound");
-        var r = await warehouseIntake.SetSupplyCodeAsync(workOrderMaterialId, supplyCode, new WarehouseIntakeActor(actorEmployeeId, userRoles, userName));
-        return r.Success ? (true, null) : (false, Text(r.Error!));
+        var refusal = await reads.RunAsync("work-order-material-supply", new { id = workOrderMaterialId, supplyCode });
+        return (refusal is null, refusal);
     }
 
     /// <summary>Sends the unsourced stock lines to the warehouse queue and the direct-purchase lines to the procurement queue.</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrderWarehouse", "RequestMaterials", "WorkOrder.Edit")]
     public async Task<(bool Success, string? Error)> RequestWarehouseMaterialsAsync(int workOrderId, int? actorEmployeeId, List<string> userRoles, string? userName)
     {
-        var actor = new WarehouseIntakeActor(actorEmployeeId, userRoles, userName);
         // direct-purchase lines go to the procurement queue; stock lines go to the warehouse queue
-        var purchase = preProcurement == null ? null : await preProcurement.RaiseDirectPurchaseLinesAsync(workOrderId, new PreProcurementActor(actor.EmployeeId, actor.Roles, actor.UserName));
-        var stock = await warehouseIntake.RequestMaterialsAsync(workOrderId, actor);
-        if (stock.Success || purchase is { Success: true, Count: > 0 }) return (true, null);
-        return (false, Text(purchase is { Success: false } ? purchase.Error! : stock.Error!));
+        var purchase = preProcurement == null ? null : await preProcurement.RaiseDirectPurchaseLinesAsync(workOrderId, new PreProcurementActor(actorEmployeeId, userRoles, userName));
+        var stock = await RequestStockAsync(workOrderId, actorEmployeeId);
+        if (stock is null || purchase is { Success: true, Count: > 0 }) return (true, null);
+        return (false, Text(purchase is { Success: false } ? purchase.Error! : stock));
+    }
+
+    /// <summary>Starts the warehouse intake of the unsourced stock lines (the shipped source work-order-intake-lines); the text key of the refusal, else null.</summary>
+    private async Task<string?> RequestStockAsync(int workOrderId, int? employeeId)
+    {
+        var status = await context.WorkOrders.Where(w => w.WorkOrderId == workOrderId && w.IsActive).Select(w => w.Status).FirstOrDefaultAsync();
+        if (status is null) return "Whi_Err_NotFound";
+        if (!Supply.PreProcurementService.ReleasedWorkOrderStatuses.Contains(status)) return "Whi_Err_NotReleased";
+        var lines = await reads.RowsAsync<WorkOrderIntakeLine>("work-order-intake-lines", new { id = workOrderId });
+        if (lines.Any(l => l.IntakeOpen)) return "Whi_Err_AlreadyRequested";
+        if (!lines.Any(l => l.Unsourced > 0)) return "Whi_Err_NothingToRequest";
+        await runtime.StartInstanceAsync(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.BusinessObjectType, workOrderId, WarehouseIntakeFlow.Category, null, employeeId);
+        return null;
     }
 }
