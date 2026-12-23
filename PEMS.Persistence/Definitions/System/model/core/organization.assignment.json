@@ -727,6 +727,51 @@
             ]
           }
         }
+      },
+      "employee-primary-position": {
+        "version": 1,
+        "title": {
+          "en": "The primary position of an employee",
+          "fa": "سمت اصلی یک کارمند"
+        },
+        "description": {
+          "en": "The primary position of an employee",
+          "fa": "سمت اصلی یک کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.assignment",
+            "fields": [
+              "position"
+            ],
+            "where": {
+              "employee": "param:id",
+              "is-active": true,
+              "is-primary": true,
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "positionTitle",
+                "field": "position",
+                "label": "title",
+                "columns": {
+                  "parentPosition": "parent-position",
+                  "positionActive": "is-active"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {

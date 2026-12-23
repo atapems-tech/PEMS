@@ -97,90 +97,6 @@ public class PositionManagementUiTests
         Assert.True((await svc.SetPrimaryPositionAsync(1, pos[2].PositionId)).Success == false);          // still held by employee 2
     }
 
-    // ------------------------------------------------------------------ Employee operations → canonical assignment service (SCRUM-687)
-
-    private static PEMS.Web.Functions.Organization.EmployeeFunctions NewEmployeeOperations(PEMSDbContext db)
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton(db); services.AddLogging();
-        services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>();
-        var sp = services.BuildServiceProvider();
-        return new PEMS.Web.Functions.Organization.EmployeeFunctions(db, sp.GetRequiredService<UserManager<ApplicationUser>>(), new UserRoleAssignmentSynchronizer(db), Svc(db));
-    }
-
-    [Fact]
-    public async Task EmployeeCreate_AsSystemAdmin_AssignsCanonicalPrimaryPosition_AndSyncsDisplayTitle()
-    {
-        var db = Db(); var (dept, disc) = await Org(db); await Svc(db).CreatePositionAsync("Mechanical Engineer", "ENG-MEC", dept, null, null);
-        var pos = await db.Positions.SingleAsync();
-        var ops = NewEmployeeOperations(db);
-
-        await ops.CreateAsync([SystemRoles.SystemAdmin], "Ali", "Ahmadi", dept, disc, positionId: pos.PositionId);
-
-        var emp = await db.Employees.SingleAsync();
-        var asg = await db.EmployeeAssignments.SingleAsync();
-        Assert.Equal(pos.PositionId, asg.PositionId); Assert.True(asg.IsPrimary); Assert.True(asg.IsActive); Assert.Equal(emp.EmployeeId, asg.EmployeeId);
-        Assert.Equal("Mechanical Engineer", emp.Position);                                              // legacy text only mirrors the title
-        Assert.Equal(disc, emp.DisciplineId);
-    }
-
-    [Fact]
-    public async Task EmployeeCreateAndSetPosition_AsEngineeringManager_CannotAssignOrChangePosition_ServerSide()
-    {
-        var db = Db(); var (dept, disc) = await Org(db); await Svc(db).CreatePositionAsync("P", "P-1", null, null, null);
-        var pos = await db.Positions.SingleAsync();
-        var ops = NewEmployeeOperations(db);
-        var manager = new List<string> { SystemRoles.EngineeringManager };
-
-        var created = await ops.CreateAsync(manager, "Eve", "Smith", dept, disc, positionId: pos.PositionId);
-        Assert.True(created.Success);                                      // employee itself is saved (personnel data is theirs to manage)
-        Assert.Single(db.Employees);
-        Assert.Empty(db.EmployeeAssignments);                              // the position is not
-        Assert.Contains("SystemAdmin", created.Error);                     // and the user is told
-
-        var emp = await db.Employees.SingleAsync();
-        Assert.False((await ops.SetPositionAsync(manager, emp.EmployeeId, pos.PositionId)).Success);
-        Assert.Empty(db.EmployeeAssignments);
-    }
-
-    [Fact]
-    public async Task EmployeeSetPosition_AsSystemAdmin_ChangesAndClearsPosition_AndDoesNotWipeLegacyTitle()
-    {
-        var db = Db(); var (dept, disc) = await Org(db); var svc = Svc(db);
-        await svc.CreatePositionAsync("Pos One", "P-1", null, null, null); await svc.CreatePositionAsync("Pos Two", "P-2", null, null, null);
-        var p1 = await db.Positions.SingleAsync(p => p.PositionCode == "P-1"); var p2 = await db.Positions.SingleAsync(p => p.PositionCode == "P-2");
-        db.Employees.Add(new Employee { EmployeeId = 7, FirstName = "Z", LastName = "Y", DepartmentId = dept, DisciplineId = disc, IsActive = true, Position = "Legacy title" });
-        await db.SaveChangesAsync();
-        var ops = NewEmployeeOperations(db);
-        var admin = new List<string> { SystemRoles.SystemAdmin };
-
-        Assert.Equal("Legacy title", (await db.Employees.AsNoTracking().SingleAsync()).Position);
-        Assert.Empty(db.EmployeeAssignments);
-
-        Assert.True((await ops.SetPositionAsync(admin, 7, p1.PositionId)).Success);
-        Assert.Equal(p1.PositionId, (await db.EmployeeAssignments.SingleAsync(a => a.IsActive)).PositionId);
-        Assert.Equal("Pos One", (await db.Employees.AsNoTracking().SingleAsync()).Position);
-
-        Assert.True((await ops.SetPositionAsync(admin, 7, p2.PositionId)).Success);
-        Assert.Equal(p2.PositionId, (await db.EmployeeAssignments.SingleAsync(a => a.IsActive)).PositionId);
-        Assert.Equal(2, await db.EmployeeAssignments.CountAsync());                                    // history kept
-
-        Assert.True((await ops.SetPositionAsync(admin, 7, null)).Success);                             // clear
-        Assert.Empty(await db.EmployeeAssignments.Where(a => a.IsActive).ToListAsync());
-    }
-
-    [Fact]
-    public async Task EmployeeVacantPositions_OfferOnlyUnoccupiedPositions()
-    {
-        var db = Db(); var (dept, disc) = await Org(db); await Svc(db).CreatePositionAsync("Planner", "PLN", null, null, null);
-        var pos = await db.Positions.SingleAsync();
-        db.Employees.Add(new Employee { EmployeeId = 9, FirstName = "P", LastName = "Q", DepartmentId = dept, DisciplineId = disc, IsActive = true }); await db.SaveChangesAsync();
-        await Svc(db).SetPrimaryPositionAsync(9, pos.PositionId);
-        var ops = NewEmployeeOperations(db);
-
-        Assert.DoesNotContain(await ops.VacantPositionsAsync(), v => v.Value == pos.PositionId.ToString());   // occupied: not offered to others
-    }
-
     // ------------------------------------------------------------------ authorization + discoverability
 
     [Fact]
@@ -207,30 +123,6 @@ public class PositionManagementUiTests
             Assert.DoesNotContain("Flag:DisciplineMaster", item.VisibilityRule);   // Position management is never exposed through the permission-only path
         }
         Assert.DoesNotContain(side, d => d.Controller == "Organization");
-    }
-
-    [Fact]
-    public async Task EmployeeSetPosition_RejectedChange_KeepsCurrentAssignmentAndLegacyText_AndRefuses()
-    {
-        var db = Db(); var (dept, disc) = await Org(db); var svc = Svc(db);
-        await svc.CreatePositionAsync("Mine", "P-MINE", null, null, null); await svc.CreatePositionAsync("Taken", "P-TAKEN", null, null, null); await svc.CreatePositionAsync("Old", "P-OLD", null, null, null);
-        var mine = await db.Positions.SingleAsync(p => p.PositionCode == "P-MINE"); var taken = await db.Positions.SingleAsync(p => p.PositionCode == "P-TAKEN"); var old = await db.Positions.SingleAsync(p => p.PositionCode == "P-OLD");
-        db.Employees.AddRange(new Employee { EmployeeId = 1, FirstName = "A", LastName = "A", DepartmentId = dept, DisciplineId = disc, IsActive = true },
-                              new Employee { EmployeeId = 2, FirstName = "B", LastName = "B", DepartmentId = dept, DisciplineId = disc, IsActive = true });
-        await db.SaveChangesAsync();
-        await svc.SetPrimaryPositionAsync(1, mine.PositionId); await svc.SetPrimaryPositionAsync(2, taken.PositionId);
-        await svc.SetPositionActiveAsync(old.PositionId, false);
-        var ops = NewEmployeeOperations(db);
-        var admin = new List<string> { SystemRoles.SystemAdmin };
-        var before = await db.Employees.AsNoTracking().SingleAsync(e => e.EmployeeId == 1);
-
-        Assert.False((await ops.SetPositionAsync(admin, 1, taken.PositionId)).Success);   // occupied
-        Assert.Equal(mine.PositionId, (await db.EmployeeAssignments.SingleAsync(a => a.EmployeeId == 1 && a.IsActive)).PositionId);
-        Assert.False((await ops.SetPositionAsync(admin, 1, old.PositionId)).Success);     // inactive
-        Assert.Equal(mine.PositionId, (await db.EmployeeAssignments.SingleAsync(a => a.EmployeeId == 1 && a.IsActive)).PositionId);
-        Assert.Equal(before.Position, (await db.Employees.AsNoTracking().SingleAsync(e => e.EmployeeId == 1)).Position);                 // legacy text consistent with the kept assignment
-        Assert.False((await ops.SetPositionAsync(admin, 1, 99999)).Success);              // unknown
-        Assert.Equal(mine.PositionId, (await db.EmployeeAssignments.SingleAsync(a => a.EmployeeId == 1 && a.IsActive)).PositionId);
     }
 
     [Fact]

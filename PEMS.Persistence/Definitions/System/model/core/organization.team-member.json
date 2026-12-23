@@ -393,6 +393,107 @@
             }
           }
         }
+      },
+      "employee-team-history-base": {
+        "version": 1,
+        "title": {
+          "en": "Team history of an employee, all rows",
+          "fa": "تاریخچه‌ی تیم کارمند، همه‌ی ردیف‌ها"
+        },
+        "description": {
+          "en": "Team history of an employee, all rows",
+          "fa": "تاریخچه‌ی تیم کارمند، همه‌ی ردیف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.team-member",
+            "fields": [
+              "team",
+              "role",
+              "joined-date",
+              "left-date",
+              "is-active"
+            ],
+            "where": {
+              "employee": "param:id"
+            },
+            "sort": [
+              "-joined-date"
+            ],
+            "as": {
+              "team": "teamName",
+              "role": "roleName"
+            },
+            "lookups": [
+              {
+                "name": "teamName",
+                "field": "team",
+                "label": "name"
+              },
+              {
+                "name": "roleName",
+                "field": "role",
+                "label": "Name"
+              },
+              {
+                "name": "supervisor",
+                "via": "team",
+                "field": "supervisor",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "joinedDate",
+                "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)"
+              },
+              {
+                "name": "leftDate",
+                "expression": "row['left-date'] == null ? '' : left(text(row['left-date']), 10)"
+              },
+              {
+                "name": "status",
+                "expression": "row['is-active'] ? 'Active' : 'Left'"
+              }
+            ]
+          }
+        }
+      },
+      "employee-team-history": {
+        "version": 1,
+        "title": {
+          "en": "Employee team history",
+          "fa": "تاریخچه تیم کارمند"
+        },
+        "description": {
+          "en": "Employee team history",
+          "fa": "تاریخچه تیم کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "sources": [
+              "employee-team-history-base"
+            ],
+            "pass": [
+              "id"
+            ],
+            "sort": [
+              "-joinedDate"
+            ]
+          }
+        }
       }
     },
     "actions": {

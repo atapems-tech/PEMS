@@ -1090,28 +1090,6 @@
           }
         }
       },
-      "employee-profile": {
-        "version": 1,
-        "title": {
-          "en": "Employee profile",
-          "fa": "پروفایل کارمند"
-        },
-        "description": {
-          "en": "Employee profile",
-          "fa": "پروفایل کارمند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Employee",
-            "action": "Profile",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "employee-qualification-choices": {
         "version": 1,
         "title": {
@@ -1131,80 +1109,6 @@
             "label": "Name",
             "active": "IsActive"
           }
-        }
-      },
-      "employee-team-history": {
-        "version": 1,
-        "title": {
-          "en": "Employee team history",
-          "fa": "تاریخچه تیم کارمند"
-        },
-        "description": {
-          "en": "Employee team history",
-          "fa": "تاریخچه تیم کارمند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Employee",
-            "action": "TeamHistory",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "employee-vacant-positions": {
-        "version": 1,
-        "title": {
-          "en": "Vacant positions",
-          "fa": "سمت‌های خالی"
-        },
-        "description": {
-          "en": "Vacant positions",
-          "fa": "سمت‌های خالی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Employee",
-            "action": "VacantPositions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      }
-    },
-    "actions": {
-      "employee-position": {
-        "version": 1,
-        "title": {
-          "en": "Set the organizational position",
-          "fa": "تعیین سمت سازمانی"
-        },
-        "description": {
-          "en": "Set the organizational position",
-          "fa": "تعیین سمت سازمانی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Employee",
-            "action": "SetPosition",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "field:employeeId",
-              "positionId": "field:positionId"
-            }
-          },
-          "success": {
-            "en": "Position updated.",
-            "fa": "سمت سازمانی به‌روز شد."
-          },
-          "redirect": "/p/employee-details?id={employeeId}"
         }
       }
     }

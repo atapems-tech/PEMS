@@ -315,57 +315,9 @@
             ]
           }
         }
-      },
-      "employees-grid": {
-        "version": 1,
-        "title": {
-          "en": "Employees",
-          "fa": "کارکنان"
-        },
-        "description": {
-          "en": "Employees",
-          "fa": "کارکنان"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Employee",
-            "action": "List",
-            "args": {
-              "search": "param:search",
-              "departmentId": "param:departmentId",
-              "disciplineId": "param:disciplineId"
-            }
-          }
-        }
       }
     },
     "actions": {
-      "employee-export": {
-        "version": 1,
-        "title": {
-          "en": "Export employees to Excel",
-          "fa": "خروجی اکسل کارکنان"
-        },
-        "description": {
-          "en": "Export employees to Excel",
-          "fa": "خروجی اکسل کارکنان"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Employee",
-            "action": "Export",
-            "args": {}
-          },
-          "success": {
-            "en": "Employees exported.",
-            "fa": "خروجی کارکنان آماده شد."
-          }
-        }
-      },
       "employee-import": {
         "version": 1,
         "title": {
@@ -396,32 +348,6 @@
             "fa": "ایمپورت تمام شد."
           },
           "redirect": "/p/import-center"
-        }
-      },
-      "employee-toggle-active": {
-        "version": 1,
-        "title": {
-          "en": "Activate or deactivate an employee",
-          "fa": "فعال یا غیرفعال کردن کارمند"
-        },
-        "description": {
-          "en": "Activate or deactivate an employee",
-          "fa": "فعال یا غیرفعال کردن کارمند"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Employee",
-            "action": "ToggleActive",
-            "args": {
-              "employeeId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Employee status changed.",
-            "fa": "وضعیت کارمند تغییر کرد."
-          }
         }
       }
     }

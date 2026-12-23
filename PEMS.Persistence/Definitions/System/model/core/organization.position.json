@@ -190,6 +190,15 @@
             "en": "You may not do this.",
             "fa": "اجازه‌ی انجام این کار را ندارید."
           }
+        },
+        "administrators": {
+          "roles": [
+            "SystemAdmin"
+          ],
+          "message": {
+            "en": "Only a system administrator sets the organizational position; leave it empty.",
+            "fa": "تغییر سمت سازمانی فقط برای SystemAdmin مجاز است؛ آن را خالی بگذارید."
+          }
         }
       }
     },
@@ -1611,6 +1620,114 @@
             "source": "team-vacant-position-rows",
             "value": "id",
             "label": "{teamName} — {title}"
+          }
+        }
+      },
+      "employee-vacant-positions": {
+        "version": 1,
+        "title": {
+          "en": "Vacant positions",
+          "fa": "سمت‌های خالی"
+        },
+        "description": {
+          "en": "Vacant positions",
+          "fa": "سمت‌های خالی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.position",
+            "label": "{title} [{position-code}]",
+            "where": {
+              "is-active": true,
+              "notExists": {
+                "model": "organization.assignment",
+                "match": {
+                  "position": "id"
+                },
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "employee-manager-positions": {
+        "version": 1,
+        "title": {
+          "en": "The holders of the positions",
+          "fa": "دارندگان سمت‌ها"
+        },
+        "description": {
+          "en": "The holders of the positions",
+          "fa": "دارندگان سمت‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.position",
+            "fields": [
+              "title"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "counts": [
+              {
+                "name": "managerName",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName}",
+                "where": {
+                  "is-active": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                  "exists": {
+                    "entity": "Employee",
+                    "match": {
+                      "EmployeeId": "employee"
+                    },
+                    "where": {
+                      "IsActive": true
+                    }
+                  }
+                }
+              },
+              {
+                "name": "managerIds",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee}",
+                "where": {
+                  "is-active": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                  "exists": {
+                    "entity": "Employee",
+                    "match": {
+                      "EmployeeId": "employee"
+                    },
+                    "where": {
+                      "IsActive": true
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

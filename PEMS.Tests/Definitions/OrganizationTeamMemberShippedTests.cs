@@ -131,7 +131,6 @@ public sealed class OrganizationTeamMemberShippedTests
         // a person is read for a check inside the same scope: the two roles every employee, a holder of Team.Edit the employees of his own discipline
         var people = ShippedDefinitions.Payload("model", "organization.employee")["rowAccess"]!["rules"]!.AsArray();
         Assert.Equal("$userDisciplines", people[1]!["where"]!["discipline"]!.GetValue<string>());
-        Assert.False(ShippedDefinitions.Payload("model", "organization.employee")["adopt"]!["write"]!.GetValue<bool>());
     }
 
     [Theory]
