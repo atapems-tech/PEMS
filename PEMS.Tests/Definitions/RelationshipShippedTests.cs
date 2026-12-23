@@ -115,6 +115,18 @@ public sealed class RelationshipShippedTests
         Assert.Equal("param:id", (string?)Source("equipment-suggested-links")["parameters"]!["args"]!["equipmentId"]);
     }
 
+    [Theory]
+    [InlineData("equipment-strategies", "maintenance.strategy")]
+    [InlineData("equipment-plan-list-rows", "work.pm-plan")]
+    public void The_equipment_page_lists_only_the_active_strategies_and_plans_of_its_own_equipment(string source, string model)
+    {
+        var parameters = Source(source)["parameters"]!;
+
+        Assert.Equal(model, (string?)parameters["recordType"]);
+        Assert.Equal("param:id", (string?)parameters["where"]!["equipment"]);
+        Assert.True((bool)parameters["where"]!["is-active"]!);
+    }
+
     [Fact]
     public void The_plans_of_the_equipment_page_start_with_the_next_one_and_end_with_the_ones_without_a_date()
     {
