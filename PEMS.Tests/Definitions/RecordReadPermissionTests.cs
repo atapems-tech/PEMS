@@ -1,6 +1,12 @@
+using System.Data;
+using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -177,6 +183,83 @@ public sealed class RecordReadPermissionTests
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>()) await Check(count, permission, $"{key}, count {count["name"]}");
         }
         Assert.True(read > 0);
+    }
+
+    // ---------------------------------------------------------------- workflow.start, run
+
+    private sealed class Shipped : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(ShippedDefinitions.Exists(kind, key) ? new PublishedDefinition(kind, key, "core", 1, ShippedDefinitions.Payload(kind, key).ToJsonString(), key) : null);
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
+    }
+
+    /// <summary>A connection that answers without a server: a query returns one row of empty columns, a row access question is true unless its condition lets nobody through.</summary>
+    private sealed class OneRowConnection : DbConnection
+    {
+        private ConnectionState _state = ConnectionState.Closed;
+        [AllowNull] public override string ConnectionString { get; set; } = "";
+        public override string Database => "";
+        public override string DataSource => "";
+        public override string ServerVersion => "16.0";
+        public override ConnectionState State => _state;
+        public override void ChangeDatabase(string databaseName) { }
+        public override void Open() => _state = ConnectionState.Open;
+        public override void Close() => _state = ConnectionState.Closed;
+        protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) => throw new NotSupportedException();
+        protected override DbCommand CreateDbCommand() => new Command { Connection = this };
+
+        private sealed class Command : DbCommand
+        {
+            private readonly Microsoft.Data.SqlClient.SqlCommand _parameters = new();   // only its parameter list is used
+            [AllowNull] public override string CommandText { get; set; } = "";
+            public override int CommandTimeout { get; set; }
+            public override CommandType CommandType { get; set; } = CommandType.Text;
+            public override bool DesignTimeVisible { get; set; }
+            public override UpdateRowSource UpdatedRowSource { get; set; }
+            protected override DbConnection? DbConnection { get; set; }
+            protected override DbParameterCollection DbParameterCollection => _parameters.Parameters;
+            protected override DbTransaction? DbTransaction { get; set; }
+            public override void Cancel() { }
+            public override void Prepare() { }
+            public override int ExecuteNonQuery() => throw new NotSupportedException(CommandText);
+            public override object? ExecuteScalar() => CommandText.Contains("1 = 0", StringComparison.Ordinal) ? 0 : 1;
+            protected override DbParameter CreateDbParameter() => new Microsoft.Data.SqlClient.SqlParameter();
+            protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)
+            {
+                var table = new DataTable();
+                foreach (var _ in CommandText[..CommandText.IndexOf(" FROM ", StringComparison.Ordinal)].Split(", ")) table.Columns.Add();
+                table.Rows.Add(table.NewRow());
+                return table.CreateDataReader();
+            }
+        }
+    }
+
+    /// <summary>The shipped workflow.start step of the action, run for a user who holds <paramref name="permission"/>: a receipt with a held line, an issued requisition, a submitted order.</summary>
+    [Theory]
+    [InlineData("warehouse.irn", "irn-approve", "IRN.View", "IrnHold")]
+    [InlineData(Requisition, "mr-change-status", "MaterialRequisition.Edit", "ProcurementDemand")]
+    [InlineData(Order, "po-submit", "PurchaseOrder.Edit", "PurchaseOrder")]
+    [InlineData(Order, "po-route", "PurchaseOrder.Edit", "PurchaseOrder")]
+    public async Task The_shipped_start_step_starts_the_flow_for_a_user_with_the_right_of_the_action(string model, string action, string permission, string objectType)
+    {
+        var payload = Payload(model)["actions"]![action]!["payload"]!;
+        Assert.Equal(permission, (string)payload["permission"]!);
+        var step = payload["parameters"]!["steps"]!.AsArray().Single(s => (string)s!["handler"]! == "workflow.start")!;
+        if (action == "irn-approve") Assert.Equal("number(steps.holds.open) > 0", (string)step["when"]!);   // only with a held line
+
+        var runtime = new FakeWorkflowRuntime();
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().AddSingleton<IWorkflowRuntime>(runtime)
+            .AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission)))
+            .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options)).BuildServiceProvider();
+        var start = new WorkflowStartAction(services.GetRequiredService<IServiceScopeFactory>());
+        ActionInvocation By(string role) => new(new Dictionary<string, string?> { ["recordId"] = "7" }, "en", [role], null, (JsonObject)step["parameters"]!);
+
+        Assert.False((await start.ExecuteAsync(By("Stranger"), default)).Ok);   // no right on the model: not found, or refused by the named permission
+        Assert.Null(await runtime.GetInstanceAsync(objectType, 7));
+        var outcome = await start.ExecuteAsync(By("Reader"), default);
+        Assert.True(outcome.Ok, outcome.FormError?.ToString());
+        Assert.Equal("Running", (await runtime.GetInstanceAsync(objectType, 7))!.Status);
     }
 
     // ---------------------------------------------------------------- the queue
