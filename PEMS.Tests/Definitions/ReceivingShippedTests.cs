@@ -90,6 +90,10 @@ public sealed class ReceivingShippedTests
         Assert.Equal("closed", (string)where["irn.state"]!);
         Assert.True(where.ContainsKey("hold-resolved-at") && where["hold-resolved-at"] is null);
 
+        // the role that may resolve a hold is the role as the catalog of roles names it
+        var step = ((JsonArray)ShippedDefinitions.ContainerPayload("flow", "warehouse.irn")["transitions"]!).OfType<JsonObject>().Single(t => (string)t["slug"]! == "resolve-hold");
+        Assert.Equal([PEMS.Persistence.Identity.RoleCatalog.WarehouseManager, "SystemAdmin"], ((JsonArray)step["roles"]!).Select(r => (string)r!).ToArray());
+
         // the manager completes the task; who else may resolve a hold is no holder of its stage, so the task is ended without a decision
         var resolve = Steps("warehouse.irn", "irn-resolve-hold");
         Assert.Equal(["workflow.transition", "record.measure", "values.compute", "workflow.execute", "workflow.cancel"], resolve.Select(s => (string)s["handler"]!).ToArray());

@@ -71,7 +71,7 @@ public sealed class IrnFlowShippedTests
         string[] Roles(string slug) => Transitions[slug]["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToArray();
         Assert.Equal(new[] { "SystemAdmin", "QAManager" }, Roles("approve"));
         Assert.Equal(new[] { "SystemAdmin", "QAManager" }, Roles("reject"));
-        Assert.Equal(new[] { "WarehouseManager", "SystemAdmin" }, Roles("resolve-hold"));
+        Assert.Equal(new[] { PEMS.Persistence.Identity.RoleCatalog.WarehouseManager, "SystemAdmin" }, Roles("resolve-hold"));
     }
 
     [Fact]

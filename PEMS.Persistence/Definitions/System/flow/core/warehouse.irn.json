@@ -597,7 +597,7 @@
         ],
         "to": "closed",
         "roles": [
-          "WarehouseManager",
+          "WH.Manager",
           "SystemAdmin"
         ],
         "gate": "resolve-hold",
