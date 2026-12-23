@@ -18,7 +18,7 @@ public sealed record EquipmentEditRow(
 /// Was: SCRUM-692: the equipment list and the passport over the same services the controller called.
 /// Contract: The equipment list and the digital equipment passport as operations (SCRUM-692): the list (the service page of all equipment, the grid pages it in the browser), the passport (the service answer; the data sources reach its parts with their <c>path</c>: Equipment, Documents, VDRItems, RelatedMRs, WorkOrders, WorkRequests, Strategies, Plans, NonConformanceReports, MOCs, TechnicalQueries, SuggestedLinks, Instrument, Asset, MechanicalEquipment, ConditionMonitoring), the inspections, the pending classification suggestion and its explanation, the maintenance intelligence and the choices of the create form. EquipmentController checked no permission on its reads, so the operations carry none (signed-in users only, as before); the create is an entity action with the permission the controller checked (Equipment.Create).
 /// </summary>
-public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentService equipment, IInspectionService inspections, IEquipmentClassificationService classification, IMaintenanceIntelligenceService intelligence)
+public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentService equipment, IEquipmentClassificationService classification, IMaintenanceIntelligenceService intelligence)
 {
     private const int RowLimit = 5000;
 
@@ -27,9 +27,6 @@ public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentSer
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "Passport")]
     public Task<EquipmentPassportDto?> PassportAsync(int id) => equipment.GetPassportAsync(id);
-
-    [PEMS.Application.Common.PemsOperation("EquipmentPage", "Inspections")]
-    public Task<List<InspectionListItemDto>> InspectionsAsync(int id) => inspections.GetForEquipmentAsync(id);
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "ClassificationSuggestion")]
     public Task<ReviewQueueItemDto?> ClassificationSuggestionAsync(int id) => classification.GetPendingSuggestionForEquipmentAsync(id);
@@ -64,33 +61,6 @@ public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentSer
             .Where(r => !string.IsNullOrWhiteSpace(r.Name))
             .Select(r => new EquipmentDisciplineCountRow(r.Name, r.Count))
             .ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ByFunctionalLocation")]
-    public async Task<List<EquipmentDto>> ByFunctionalLocationAsync(int functionalLocationId)
-    {
-        return await context.Equipments
-            .AsNoTracking()
-            .Where(e => e.IsActive && e.FunctionalLocationId == functionalLocationId)
-            .OrderBy(e => e.TagNumber)
-            .Select(e => new EquipmentDto
-            {
-                EquipmentId = e.EquipmentId,
-                TagNumber = e.TagNumber,
-                Name = e.Name,
-                EquipmentType = e.EquipmentType,
-                ProjectId = e.ProjectId,
-                ProjectName = e.Project != null ? e.Project.ProjectName : "",
-                DisciplineId = e.DisciplineId,
-                DisciplineName = e.Discipline != null ? e.Discipline.Name : "",
-                Manufacturer = e.Manufacturer,
-                Model = e.Model,
-                Status = e.Status,
-                Area = e.Area,
-                PIDNumber = e.PIDNumber,
-                FunctionalLocationId = e.FunctionalLocationId
-            })
-            .ToListAsync();
     }
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "Hierarchy")]

@@ -82,6 +82,7 @@ public static class RecordLookups
                 if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(EntityJson.Str(visibleAs) ?? "") || taken.Contains(EntityJson.Str(visibleAs), StringComparer.Ordinal)
                         || (l["columns"] as JsonObject)?.ContainsKey(EntityJson.Str(visibleAs)!) == true))
                     errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type", "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
+                RecordLookupPaths.Check(l, i, errors);   // SCRUM-1250 (ERP round 1): the path of a row of a tree model
             }
     }
 
@@ -165,6 +166,12 @@ public static class RecordLookups
             var column = EntityJson.Str(l["name"])!;
             var source = type.Field(EntityJson.Str(l["field"]));
             var label = LabelFor(l["label"], culture);   // SCRUM-1250 (wave 2, P6): one per language
+            if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
+            {
+                // SCRUM-1250 (ERP round 1): the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
+                await RecordLookupPaths.ApplyAsync(services, db, type, l, column, label, rows, roles, userName, culture, ct);
+                continue;
+            }
             if (source is { Type: "choice" or "status" })
             {
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language

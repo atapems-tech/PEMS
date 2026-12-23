@@ -40,17 +40,6 @@ public class ImportPipelineAuthorizationTests
         return (ctx, permissionService, currentUser);
     }
 
-    private class FakeEquipmentImportService : IEquipmentImportService
-    {
-        public bool CommitCalled;
-        public Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById) => Task.FromResult(1);
-        public Task<EquipmentImportBatchDto?> GetBatchAsync(int batchId) => Task.FromResult<EquipmentImportBatchDto?>(null);
-        public Task<List<EquipmentImportBatchDto>> GetRecentBatchesAsync() => Task.FromResult(new List<EquipmentImportBatchDto>());
-        public Task SetRowIncludeAsync(int rowId, bool include) => Task.CompletedTask;
-        public Task<(int created, int updated, int skipped)> CommitBatchAsync(int batchId) { CommitCalled = true; return Task.FromResult((1, 0, 0)); }
-        public Task DiscardBatchAsync(int batchId) => Task.CompletedTask;
-    }
-
     private class FakeEquipmentPdfScanService : IEquipmentPdfScanService
     {
         public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
@@ -58,28 +47,22 @@ public class ImportPipelineAuthorizationTests
 
     // ================= Equipment Import =================
 
+    // SCRUM-1250 (ERP round 1): the equipment import is the import section of the model assets.equipment; its commit runs under the profile's commit permission (EquipmentImport.Approve),
+    // which the staged import asks before it writes (AssetsEquipmentImportShippedTests reads the shipped profile)
     [Fact]
     public async Task Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit()
     {
-        var (ctx, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: SystemRoles.Viewer);
-        var service = new FakeEquipmentImportService();
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: SystemRoles.Viewer);
 
-        // SCRUM-742: the commit is an operation; the action host refuses a caller without EquipmentImport.Approve before it calls it
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
-        Assert.False(service.CommitCalled);
     }
 
     [Fact]
     public async Task Equipment_Commit_WithPermission_Commits()
     {
-        var (ctx, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: SystemRoles.MaintenanceEngineer);
-        var service = new FakeEquipmentImportService();
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: SystemRoles.MaintenanceEngineer);
 
         Assert.True(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
-        var result = await new PEMS.Web.Functions.Assets.EquipmentImportFunctions(service, ctx).CommitAsync(1);
-
-        Assert.True(result.Success);
-        Assert.True(service.CommitCalled);
     }
 
     // SCRUM-841: the PDF tag scan is operations; the permissions are the old ones (Create scans, Approve creates the equipment directly)

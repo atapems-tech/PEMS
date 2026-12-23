@@ -15,6 +15,22 @@
     "module": {
       "slug": "assets"
     },
+    "contents": {
+      "models": [
+        "assets.alarm",
+        "assets.asset",
+        "assets.calibration",
+        "assets.cause-effect",
+        "assets.control-loop",
+        "assets.equipment",
+        "assets.functional-location",
+        "assets.inspection",
+        "assets.instrument",
+        "assets.mechanical-equipment",
+        "assets.rotating-equipment",
+        "assets.static-equipment"
+      ]
+    },
     "forms": {
       "asset": {
         "version": 1,
@@ -1064,27 +1080,6 @@
       }
     },
     "sources": {
-      "asset-location-options": {
-        "version": 1,
-        "title": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Asset",
-            "action": "LocationOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "equipment-discipline-options": {
         "version": 1,
         "title": {
@@ -1144,31 +1139,6 @@
             "action": "ProjectOptions",
             "value": "value",
             "label": "label"
-          }
-        }
-      },
-      "functional-location-tree-nodes": {
-        "version": 1,
-        "title": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "FunctionalLocation",
-            "action": "TreeNodes",
-            "args": {
-              "parentId": "param:parentId",
-              "q": "param:q",
-              "page": "param:page"
-            },
-            "disposition": "inline"
           }
         }
       }
