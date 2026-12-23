@@ -145,9 +145,9 @@ public sealed class RelationshipShippedTests
     {
         var rows = new ShippedRows(Now, new(StringComparer.Ordinal)
         {
-            ["condition-point-rows"] = monitored ? [Row(("id", 1), ("cbmStrategyCount", 1)), Row(("id", 2), ("cbmStrategyCount", 0))] : [],
-            ["cbm-due-plans"] = [Row(("id", 9), ("strategyId", 5), ("nextDueDate", new DateTime(2027, 1, 1)))], ["cbm-strategy-points"] = [Row(("id", 5), ("pointId", 1))],
-            ["equipment-open-findings"] = [Row(("openFindingCount", 4))]
+            ["equipment-point-rows"] = monitored ? [Row(("id", 1), ("equipmentId", 1), ("cbmStrategyCount", 1)), Row(("id", 2), ("equipmentId", 1), ("cbmStrategyCount", 0))] : [],
+            ["equipment-cbm-strategies"] = [Row(("id", 5), ("pointId", 1), ("nextDueDate", new DateTime(2027, 1, 1)))],
+            ["equipment-open-findings"] = [Row(("equipmentId", 1), ("openFindingCount", 4))]
         }).Read("equipment-condition-monitoring", ("id", "1"));
 
         Assert.Equal(lines, rows.Count);
@@ -160,9 +160,24 @@ public sealed class RelationshipShippedTests
     [Theory]
     [InlineData("equipment-strategies")]
     [InlineData("equipment-plans")]
+    [InlineData("equipment-plan-list-rows")]
     [InlineData("equipment-condition-monitoring")]
     [InlineData("equipment-condition-points")]
-    [InlineData("equipment-suggested-links")]
+    [InlineData("equipment-point-rows")]
+    [InlineData("equipment-cbm-strategies")]
     public void The_parts_of_the_equipment_page_ask_the_right_of_the_page(string source)
         => Assert.Equal("Equipment.View", (string?)Source(source)["permission"]);
+
+    [Theory]
+    [InlineData("maintenance.strategy")]
+    [InlineData("work.pm-plan")]
+    [InlineData("reliability.condition-point")]
+    [InlineData("reliability.condition-reading")]
+    [InlineData("vdr.item")]
+    public void A_reader_of_equipment_reads_these_rows_on_the_page_of_an_equipment_only(string model)
+        => Assert.DoesNotContain("Equipment.View", ShippedDefinitions.ContainerPayload("model", model)["access"]!["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]));
+
+    [Fact]
+    public void The_suggested_links_of_the_equipment_page_ask_the_right_of_the_suggestions()
+        => Assert.Equal("Relationship.View", (string?)Source("equipment-suggested-links")["permission"]);
 }

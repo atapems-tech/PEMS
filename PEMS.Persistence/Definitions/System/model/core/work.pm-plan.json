@@ -259,9 +259,6 @@
           },
           {
             "permission": "Reliability.View"
-          },
-          {
-            "permission": "Equipment.View"
           }
         ]
       },

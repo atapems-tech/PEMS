@@ -471,7 +471,6 @@ internal static class EntityCatalogDefaults
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
                 "RelatedDocumentId", "IsActive", "CreatedDate")
-            .ReadFields("Equipment.View", "MRNumber")   // SCRUM-1349: the suggested links of an equipment on its page
             .ReadFields("Relationship.View", "MRNumber", "EquipmentTagNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the requisition a document refers to when it does not exist
             .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate")
@@ -517,7 +516,6 @@ internal static class EntityCatalogDefaults
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
             .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate")
-            .ReadFields("Equipment.View", "PoNumber")   // SCRUM-1349: the suggested links of an equipment on its page
             .ReadFields("Relationship.View", "PoNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the purchase order a document refers to when it does not exist
             .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate")

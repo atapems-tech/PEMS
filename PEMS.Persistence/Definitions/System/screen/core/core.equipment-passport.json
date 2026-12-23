@@ -400,7 +400,8 @@
                   "icon": "bi-info-circle",
                   "showCount": false,
                   "countInTab": false
-                }
+                },
+                "permission": "Relationship.View"
               },
               {
                 "id": "instrument",
@@ -2789,14 +2790,17 @@
           "provider": "rows-pipeline",
           "permission": "Equipment.View",
           "parameters": {
-            "source": "condition-point-rows",
+            "source": "equipment-point-rows",
             "args": {
-              "equipmentId": "param:id"
+              "id": "param:id"
             },
             "stages": [
               {
                 "join": {
-                  "source": "cbm-plan-rows",
+                  "source": "equipment-cbm-strategies",
+                  "args": {
+                    "id": "param:id"
+                  },
                   "match": {
                     "id": "pointId"
                   },
@@ -2866,9 +2870,9 @@
           "provider": "rows-pipeline",
           "permission": "Equipment.View",
           "parameters": {
-            "source": "condition-point-rows",
+            "source": "equipment-point-rows",
             "args": {
-              "equipmentId": "param:id"
+              "id": "param:id"
             },
             "stages": [
               {
@@ -3143,7 +3147,8 @@
               "strategyType": "strategy-type",
               "recommendedTriggerType": "trigger",
               "consequenceCategory": "consequence"
-            }
+            },
+            "allRows": true
           }
         }
       },
@@ -3160,7 +3165,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "Equipment.View",
+          "permission": "Relationship.View",
           "parameters": {
             "source": "relationship-suggested-requisitions",
             "args": {
@@ -3304,6 +3309,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Equipment.View",
           "parameters": {
             "recordType": "work.pm-plan",
             "fields": [
@@ -3343,7 +3349,8 @@
               "intervalDays": "interval-days",
               "lastExecutionDate": "last-execution-date",
               "nextDueDate": "next-due-date"
-            }
+            },
+            "allRows": true
           }
         }
       },
@@ -3375,6 +3382,156 @@
             "groupBy": [
               "EquipmentId"
             ]
+          }
+        }
+      },
+      "equipment-point-rows": {
+        "version": 1,
+        "title": {
+          "en": "Monitoring points of one equipment with their last reading",
+          "fa": "نقطه‌های پایش یک تجهیز با آخرین قرائت"
+        },
+        "description": {
+          "en": "Monitoring points of one equipment with their last reading",
+          "fa": "نقطه‌های پایش یک تجهیز با آخرین قرائت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Equipment.View",
+          "parameters": {
+            "recordType": "reliability.condition-point",
+            "fields": [
+              "variable-type",
+              "tag",
+              "unit",
+              "alarm-low",
+              "alarm-high",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": "param:id"
+            },
+            "counts": [
+              {
+                "name": "readingCount",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "everyRow": true
+              },
+              {
+                "name": "lastReadingDate",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "reading-date",
+                "order": "reading-date",
+                "everyRow": true
+              },
+              {
+                "name": "lastValue",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "value",
+                "order": "reading-date",
+                "everyRow": true
+              },
+              {
+                "name": "lastIsAlarm",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "is-alarm",
+                "order": "reading-date",
+                "everyRow": true
+              },
+              {
+                "name": "lastStatus",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "evaluation-status",
+                "order": "reading-date",
+                "everyRow": true
+              },
+              {
+                "name": "lastReadingId",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "id",
+                "order": "reading-date",
+                "everyRow": true
+              },
+              {
+                "name": "cbmStrategyCount",
+                "recordType": "maintenance.strategy",
+                "parent": "condition-point",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "variableType": "variable-type",
+              "alarmThresholdLow": "alarm-low",
+              "alarmThresholdHigh": "alarm-high"
+            },
+            "allRows": true
+          }
+        }
+      },
+      "equipment-cbm-strategies": {
+        "version": 1,
+        "title": {
+          "en": "Condition based strategies of one equipment with their next plan",
+          "fa": "استراتژی‌های پایش وضعیت یک تجهیز با نزدیک‌ترین برنامه"
+        },
+        "description": {
+          "en": "Condition based strategies of one equipment with their next plan",
+          "fa": "استراتژی‌های پایش وضعیت یک تجهیز با نزدیک‌ترین برنامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Equipment.View",
+          "parameters": {
+            "recordType": "maintenance.strategy",
+            "allRows": true,
+            "fields": [
+              "strategy-type",
+              {
+                "name": "condition-point",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "condition-point.equipment": "param:id"
+            },
+            "counts": [
+              {
+                "name": "nextDueDate",
+                "recordType": "work.pm-plan",
+                "parent": "strategy",
+                "measure": "min",
+                "field": "next-due-date",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "as": {
+              "pointId": "condition-point"
+            }
           }
         }
       }
