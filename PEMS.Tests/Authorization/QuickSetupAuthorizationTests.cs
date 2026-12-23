@@ -77,20 +77,8 @@ public class QuickSetupAuthorizationTests
         await ctx.SaveChangesAsync();
         await AccessControlSeeder.SeedFromLegacyAsync(BuildProvider(ctx));
 
-        // SCRUM-695: the batches page reads through an operation with EquipmentImport.View; the data host refuses a role without it
-        Assert.Equal("EquipmentImport.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Assets.EquipmentImportFunctions).GetMethod("BatchesAsync")!
-            .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
+        // SCRUM-1250 (ERP round 1): the batches page and its rows are read under the read permission of the import profile of the model assets.equipment (EquipmentImport.View)
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "View"));
-    }
-
-    private class FakeEquipmentImportService : IEquipmentImportService
-    {
-        public Task<int> StageFromExcelAsync(Stream fileStream, string fileName, int projectId, int? importedById) => Task.FromResult(1);
-        public Task<PEMS.Application.DTOs.EquipmentImportBatchDto?> GetBatchAsync(int batchId) => Task.FromResult<PEMS.Application.DTOs.EquipmentImportBatchDto?>(null);
-        public Task<List<PEMS.Application.DTOs.EquipmentImportBatchDto>> GetRecentBatchesAsync() => Task.FromResult(new List<PEMS.Application.DTOs.EquipmentImportBatchDto>());
-        public Task SetRowIncludeAsync(int rowId, bool include) => Task.CompletedTask;
-        public Task<(int created, int updated, int skipped)> CommitBatchAsync(int batchId) => Task.FromResult((0, 0, 0));
-        public Task DiscardBatchAsync(int batchId) => Task.CompletedTask;
     }
 
     private class FakeEquipmentPdfScanService : IEquipmentPdfScanService

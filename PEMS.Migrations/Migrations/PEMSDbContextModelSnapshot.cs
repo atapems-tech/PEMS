@@ -4806,81 +4806,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("EquipmentFunctionalLocationAssignmentRows");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.EquipmentImportBatch", b =>
-                {
-                    b.Property<int>("EquipmentImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EquipmentImportBatchId"));
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("EquipmentImportBatchId");
-
-                    b.HasIndex("ImportedById");
-
-                    b.HasIndex("ProjectId");
-
-                    b.ToTable("EquipmentImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.EquipmentImportRow", b =>
-                {
-                    b.Property<int>("EquipmentImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EquipmentImportRowId"));
-
-                    b.Property<int?>("CreatedEquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("EquipmentImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsUpdate")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("EquipmentImportRowId");
-
-                    b.HasIndex("EquipmentImportBatchId");
-
-                    b.ToTable("EquipmentImportRows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.EquipmentNozzle", b =>
                 {
                     b.Property<int>("EquipmentNozzleId")
@@ -21813,35 +21738,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Batch");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.EquipmentImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ImportedBy")
-                        .WithMany()
-                        .HasForeignKey("ImportedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Project", "Project")
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("ImportedBy");
-
-                    b.Navigation("Project");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.EquipmentImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.EquipmentImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("EquipmentImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.EquipmentNozzle", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
@@ -26083,11 +25979,6 @@ namespace PEMS.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.EquipmentFunctionalLocationAssignmentBatch", b =>
-                {
-                    b.Navigation("Rows");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.EquipmentImportBatch", b =>
                 {
                     b.Navigation("Rows");
                 });

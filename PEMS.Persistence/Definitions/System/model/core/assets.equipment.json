@@ -8,8 +8,8 @@
     "fa": "تجهیز"
   },
   "description": {
-    "en": "The equipment register on the Equipments table, read side: the equipment of a functional location and the equipment count of the location list are data. The writes are still the entity actions of the module.",
-    "fa": "رجیستر تجهیز روی جدول Equipments، سمت خواندن: تجهیزهای یک محل عملکردی و شمار تجهیز فهرست محل‌ها در تعریف است. نوشتن‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+    "en": "The equipment register on the Equipments table: the equipment of a functional location, the equipment count of the location list and the staged import of an equipment workbook (import section) are data. The forms are still the entity actions of the module.",
+    "fa": "ثبت تجهیزات روی جدول Equipments: تجهیزات یک محل عملکردی، شمار تجهیز فهرست محل‌ها و ورود مرحله‌ای فایل تجهیزات (بخش import) در تعریف‌اند. فرم‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
   },
   "payload": {
     "model": {
@@ -20,7 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "Equipment",
-        "write": false,
+        "write": true,
         "columns": {
           "tag-number": "TagNumber",
           "name": "Name",
@@ -36,7 +36,9 @@
           "pid-number": "PIDNumber",
           "functional-location": "FunctionalLocationId",
           "parent-equipment": "ParentEquipmentId",
-          "installation-date": "InstallationDate"
+          "installation-date": "InstallationDate",
+          "mr-number-raw": "MRNumberRaw",
+          "po-number-raw": "PONumberRaw"
         },
         "system": {
           "is-active": "IsActive",
@@ -193,6 +195,24 @@
           "en": "Installation date",
           "fa": "تاریخ نصب"
         }
+      },
+      {
+        "slug": "mr-number-raw",
+        "type": "text",
+        "title": {
+          "en": "MR number (as imported)",
+          "fa": "شماره MR (متن ورودی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "po-number-raw",
+        "type": "text",
+        "title": {
+          "en": "PO number (as imported)",
+          "fa": "شماره PO (متن ورودی)"
+        },
+        "maxLength": 200
       }
     ],
     "access": {
@@ -256,6 +276,153 @@
               "functionalLocationId": "functional-location"
             }
           }
+        }
+      }
+    },
+    "import": {
+      "equipment-import": {
+        "label": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "equipment/imports",
+          "maxRows": 20000,
+          "mappingVersion": "equipment-register-v1",
+          "contextMap": {
+            "projectId": "project"
+          },
+          "sheets": {
+            "mode": "all"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "tag",
+                "itemname",
+                "description",
+                "eqtype",
+                "devicetype"
+              ],
+              "match": "contains"
+            },
+            "missing": "skip-sheet"
+          },
+          "skipRowWhen": {
+            "blank": "tag-number"
+          },
+          "columns": {
+            "tag-number": [
+              "tagno",
+              "tag"
+            ],
+            "name": [
+              "itemname",
+              "description",
+              "packagesubequipment"
+            ],
+            "equipment-type": [
+              "eqtype",
+              "type",
+              "devicetype"
+            ],
+            "discipline": [
+              "disc",
+              "discipline"
+            ],
+            "area": [
+              "area",
+              "unit"
+            ],
+            "pid-number": [
+              "pidnumber",
+              "pid"
+            ],
+            "description": [
+              "description"
+            ],
+            "manufacturer": [
+              "vendor",
+              "manufacturer"
+            ],
+            "mr-number-raw": [
+              "mrno",
+              "mrqno"
+            ],
+            "po-number-raw": [
+              "pono",
+              "ponumber",
+              "purchaseorderno"
+            ]
+          },
+          "required": [
+            "tag-number"
+          ],
+          "normalizers": {
+            "tag-number": "trim",
+            "name": "trim",
+            "equipment-type": "trim",
+            "area": "trim",
+            "pid-number": "trim",
+            "description": "trim",
+            "manufacturer": "trim",
+            "mr-number-raw": "trim",
+            "po-number-raw": "trim"
+          },
+          "defaults": {
+            "status": "Active"
+          },
+          "onCreate": {
+            "equipment-type": "Unspecified"
+          },
+          "identityKey": [
+            "project",
+            "tag-number",
+            {
+              "coalesce": [
+                "description",
+                "name"
+              ]
+            }
+          ],
+          "existing": {
+            "mode": "update",
+            "keepWhenBlank": [
+              "name",
+              "equipment-type",
+              "discipline"
+            ]
+          },
+          "inFileDuplicate": "warn",
+          "lookups": {
+            "discipline": {
+              "match": [
+                "code",
+                "aliases",
+                "name",
+                "loose"
+              ],
+              "code": "Code",
+              "name": "Name",
+              "aliases": "ImportAliases",
+              "else": "first"
+            }
+          },
+          "previewTitle": "{tag-number}",
+          "previewSubtitle": "{name} | {equipment-type} | {area}",
+          "permissions": {
+            "stage": "EquipmentImport.Create",
+            "commit": "EquipmentImport.Approve",
+            "discard": "EquipmentImport.Delete",
+            "reject": "EquipmentImport.Approve",
+            "read": "EquipmentImport.View"
+          }
+        },
+        "success": {
+          "en": "The workbook was staged; review the rows before the commit.",
+          "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
         }
       }
     }

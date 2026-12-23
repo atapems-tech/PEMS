@@ -118,7 +118,6 @@
         "core.equipment-criticalities",
         "core.equipment-hierarchy",
         "core.equipment-import",
-        "core.equipment-import-review",
         "core.equipment-passport",
         "core.equipments",
         "core.executive-dashboard",
@@ -1246,7 +1245,18 @@
             },
             {
               "pattern": "EquipmentImport/Review",
-              "target": "/p/equipment-import-review"
+              "target": "/p/staged-import-review?import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "target": "/p/staged-import-review?import=equipment-import"
             },
             {
               "pattern": "EquipmentImport/ScanPdfForm",

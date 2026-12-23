@@ -181,7 +181,8 @@ public static class StagedImportClassifier
                 }
 
                 // lookups by text, in declaration order (a lookup within a parent comes after it)
-                var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name);
+                var fallbacks = new HashSet<string>(StringComparer.Ordinal);   // the fields whose value is only the first row of `else: first` (the file named none that was found)
+                var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name, fallbacks);
 
                 // the child rows of the repeated column blocks (E1-a): converted by the group's record type, their lookups resolved, the profile's derived fields worked out from them
                 Dictionary<string, IReadOnlyList<ChildRow>>? childRows = null;
@@ -215,11 +216,20 @@ public static class StagedImportClassifier
                 foreach (var f in target.Fields.Where(f => f.Default is not null))
                     if (mapped.GetValueOrDefault(f.Name) is null or "" && RecordValues.Default(f, f.Default, data.UserName) is var fv and not EntityJson.NotConvertible)
                         mapped[f.Name] = fv;
-                foreach (var req in required)
-                    if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
-                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
 
                 var idKey = StagedImportParser.BuildIdentityKey(KeyRow(keyParts, keyNames, mapped), keyNames);
+                // the record that already holds the key: a row with none is a new record and takes the profile's onCreate values before the required fields are asked;
+                // a row with one may leave a required field empty when the update keeps the record's own value (keepWhenBlank, fill-blanks)
+                var held = string.IsNullOrEmpty(idKey) ? null : data.Existing?.GetValueOrDefault(idKey);
+                if (held is null && onCreate is not null)
+                    foreach (var (name, v) in onCreate)
+                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
+                            mapped[name] = cv2;
+                bool Kept(string name) => held is not null && !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name));
+                foreach (var req in required)
+                    if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
+                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
+
                 if (idField is not null && !string.IsNullOrEmpty(idKey)) mapped[idField] = idKey;
 
                 // the outcome: errors first, then the in-file repeat and the existing row (in the profile's order)
@@ -238,11 +248,6 @@ public static class StagedImportClassifier
                     if (!existingFirst) decided ??= AgainstExisting();
                     outcome = decided ?? Outcomes.New;
                 }
-
-                if (outcome == Outcomes.New && onCreate is not null)   // only a new row takes these: an existing row keeps its own value where the file has none
-                    foreach (var (name, v) in onCreate)
-                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
-                            mapped[name] = cv2;
 
                 string? InFile()
                 {
@@ -289,6 +294,7 @@ public static class StagedImportClassifier
                                 var before = old.Values.GetValueOrDefault(f);
                                 var after = mapped.GetValueOrDefault(f);
                                 if (mode == Modes.FillBlanks) { if (Blank(before) && !Blank(after)) changes[f] = after; continue; }
+                                if (fallbacks.Contains(f) && keepWhenBlank.Contains(f) && !Blank(before)) continue;   // the first row of `else: first` is not what the file said: a kept field keeps the record's own value
                                 if (Blank(after)) { if (!keepWhenBlank.Contains(f) && !Blank(before)) changes[f] = null; }
                                 else if (!Same(before, after)) changes[f] = after;
                             }
@@ -450,7 +456,7 @@ public static class StagedImportClassifier
     /// takes the first active row when there is no text or no hit. <paramref name="poolOf"/> gives the candidates of a field, <paramref name="label"/> its name in a message.
     /// </summary>
     private static (string Outcome, string Field)? ResolveLookups(IReadOnlyList<LookupSpec> specs, Dictionary<string, string> lookupText, Dictionary<string, object?> mapped, Dictionary<string, string> creates,
-        List<Message> messages, Func<string, IReadOnlyList<LookupCandidate>> poolOf, Func<string, string> label)
+        List<Message> messages, Func<string, IReadOnlyList<LookupCandidate>> poolOf, Func<string, string> label, ISet<string>? fallbacks = null)
     {
         (string Outcome, string Field)? failure = null;
         foreach (var spec in specs)
@@ -468,7 +474,7 @@ public static class StagedImportClassifier
                 }
                 else
                 {
-                    if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } fallback) mapped[spec.Field] = fallback.Id;
+                    if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } fallback) { mapped[spec.Field] = fallback.Id; fallbacks?.Add(spec.Field); }
                     continue;
                 }
             }
@@ -492,7 +498,7 @@ public static class StagedImportClassifier
                 messages.Add(new(spec.Field, "ambiguous", Levels.Error, TranslatableText.Of(("en", $"{shown}: '{text}' matches more than one row."), ("fa", $"{shown}: «{text}» با بیش از یک ردیف جور است."))));
                 failure ??= (Outcomes.Ambiguous, spec.Field);
             }
-            else if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } first) mapped[spec.Field] = first.Id;
+            else if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } first) { mapped[spec.Field] = first.Id; fallbacks?.Add(spec.Field); }
             else if (spec.Create) creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
             else if (spec.Ignore) { }   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Soft)

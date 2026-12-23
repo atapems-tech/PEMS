@@ -452,8 +452,6 @@ public class PEMSDbContext
     public DbSet<WorkflowBinding> WorkflowBindings { get; set; }
     public DbSet<WorkflowConfigAudit> WorkflowConfigAudits { get; set; }
 
-    public DbSet<EquipmentImportBatch> EquipmentImportBatches { get; set; }
-    public DbSet<EquipmentImportRow> EquipmentImportRows { get; set; }
 
     public DbSet<RoutingRule> RoutingRules { get; set; }
     public DbSet<AIConfidenceSettings> AIConfidenceSettings { get; set; }
@@ -954,25 +952,6 @@ public class PEMSDbContext
         // ==============================
         // پیکربندی Document, EngineeringDocument, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
-
-        // طبق درخواست: ایمپورت اکسل تجهیزات (CMMS)
-        modelBuilder.Entity<EquipmentImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<EquipmentImportBatch>()
-            .HasOne(x => x.ImportedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ImportedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<EquipmentImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.EquipmentImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import»: همون الگوی
         // Batch/Row بالا - فقط Staging پیشنهاد تخصیص، بدون ساخت Equipment/FunctionalLocation جدید.
