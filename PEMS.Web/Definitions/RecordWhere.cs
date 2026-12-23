@@ -19,6 +19,7 @@ namespace PEMS.Web.Definitions;
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
 //                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
+//   "candidate": true                   the user is a selected candidate of the open flow task of the row, "waiting for me" (SCRUM-1069)
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
@@ -49,6 +50,9 @@ public static class RecordWhere
         catch (ExpressionException) { return null; }
     }
     public const int MaxOr = 10;
+
+    /// <summary>SCRUM-1069: <c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
+    private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && value is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
     /// <summary>
     /// SCRUM-1250 (wave 2c): <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
@@ -116,6 +120,7 @@ public static class RecordWhere
         foreach (var (name, value) in where ?? [])
         {
             if (name == ExprKey) { foreach (var n in ExprNames(EntityJson.Str(value)) ?? []) yield return n; }
+            else if (IsCandidate(name, value)) continue;   // SCRUM-1069: no field
             else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
             else if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
@@ -224,6 +229,7 @@ public static class RecordWhere
             filter.Add("(" + sql + ")");
             return true;
         }
+        if (IsCandidate(name, value)) { filter.Add(RecordRowAccess.CandidateCondition(type, userName, filter.Param)); return true; }   // SCRUM-1069
         if (name == RecordWhereWhen.Key) { filter.Add("1 = 0"); return true; }   // SCRUM-1250 (ERP round 1): a read that did not prepare its where keeps no row (never a wider read)
         if (name == EntityFilters.OrKey)
         {

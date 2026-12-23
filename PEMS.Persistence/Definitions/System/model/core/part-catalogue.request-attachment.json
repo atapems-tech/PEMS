@@ -166,6 +166,18 @@
             "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
             "en": "The request cannot be edited in its current status."
           }
+        },
+        "create": {
+          "anyOf": [
+            {
+              "on": "request",
+              "gate": "edit"
+            }
+          ],
+          "message": {
+            "en": "The request cannot be edited in its current status.",
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست."
+          }
         }
       }
     }

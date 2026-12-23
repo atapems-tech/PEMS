@@ -926,7 +926,9 @@
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "order": { "type": "string", "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
       "desc": { "type": "boolean", "description": { "en": "Descending order.", "fa": "ترتیب نزولی." } },
-      "missing": { "type": "object", "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } }
+      "missing": { "type": "object", "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
+      "optional": { "type": "boolean", "description": { "en": "Whether a match without a row is allowed: the step then returns found = false.", "fa": "آیا match بدون ردیف مجاز است: گام found = false برمی‌گرداند." } },
+      "allRows": { "type": "boolean", "description": { "en": "A match reads the rows its where keeps, also those the user may not see in a list.", "fa": "تطبیق، ردیف‌های شرط where را می‌خواند، حتی آن‌ها که کاربر در فهرست نمی‌بیند." } }
     } },
     "seed.row": { "type": "object", "description": { "en": "The inputs of seed.row.", "fa": "ورودی‌های seed.row." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1518,6 +1520,10 @@
       "field": { "type": "string", "description": { "en": "The column of the rows.", "fa": "ستون ردیف‌ها." } },
       "header": { "description": { "en": "The heading in both languages.", "fa": "سرستون به هر دو زبان." } }
     } },
+    "orderBy": { "type": "object", "description": { "en": "An entry of the order by an expression.", "fa": "یک مدخل ترتیب با عبارت." }, "properties": {
+      "expression": { "type": "string", "description": { "en": "The expression over row that has a database form.", "fa": "عبارت روی row که شکل پایگاه‌داده دارد." } },
+      "desc": { "type": "boolean", "description": { "en": "Descending order.", "fa": "ترتیب نزولی." } }
+    } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
     } },
@@ -1692,7 +1698,8 @@
       "labels": { "type": "array", "description": { "en": "Label columns added for lookups.", "fa": "ستون‌های برچسب که برای جست‌وجوها افزوده می‌شوند." } },
       "rowsFrom": { "type": "object", "description": { "en": "One row per column of each record: columns, name, value, skipEmpty, with.", "fa": "برای هر ستون از هر رکورد یک ردیف: columns، name، value، skipEmpty، with." } },
       "inactiveParam": { "type": "string", "description": { "en": "The request parameter that adds the inactive rows.", "fa": "پارامتر درخواستی که ردیف‌های غیرفعال را می‌افزاید." } },
-      "other": { "type": "object", "description": { "en": "The other side of a two-sided row, or the value used for any other case.", "fa": "طرف دیگر ردیف دوطرفه، یا مقداری که برای حالت‌های دیگر به‌کار می‌رود." } }
+      "other": { "type": "object", "description": { "en": "The other side of a two-sided row, or the value used for any other case.", "fa": "طرف دیگر ردیف دوطرفه، یا مقداری که برای حالت‌های دیگر به‌کار می‌رود." } },
+      "orderBy": { "type": "array", "description": { "en": "The default order by expressions over the row, before sort.", "fa": "ترتیب پیش‌فرض با عبارت‌هایی روی ردیف، پیش از sort." } }
     } },
     "source:record-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider record-aggregate.", "fa": "پارامترهای فراهم‌کننده داده record-aggregate." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

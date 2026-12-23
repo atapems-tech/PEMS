@@ -374,6 +374,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
         // SCRUM-1250 (wave 2): "category.name" orders by a field of the record a lookup field (one of the fields) points to
         foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
+        RecordOrderBy.Check(parameters, errors);   // SCRUM-1069
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"
@@ -517,7 +518,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
 
         var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
-        var order = new List<string>();
+        var order = request.Grid.Sort.Count > 0 ? [] : RecordOrderBy.Sql(type, request.Parameters.GetValueOrDefault(RecordOrderBy.Parameter), hidden);   // SCRUM-1069: the default order by an expression comes first
         foreach (var s in sorts.Take(5))
         {
             if (request.Grid.Sort.Count == 0 && LabelSort(s.Field) is { } label)   // SCRUM-1250 (wave 2): only a default sort names a field of a looked-up record

@@ -910,7 +910,7 @@
                             "en": "Download",
                             "fa": "دریافت"
                           },
-                          "url": "/x/pc-request-attachment?id={{params.id}}&attachmentId={id}",
+                          "url": "/a/pc-request-attachment?key={storageKey}&fileName={fileName}",
                           "method": "get"
                         }
                       ]
@@ -1529,15 +1529,39 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Approvals",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
+            "recordType": "part-catalogue.request-approval",
+            "fields": [
+              "action-date",
+              "step-key",
+              "action",
+              "comment",
+              "to-status",
+              {
+                "name": "actor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id"
+            },
+            "sort": [
+              "action-date",
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "actorName",
+                "field": "actor",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "actionDate": "action-date",
+              "stepKey": "step-key",
+              "toStatus": "to-status",
+              "actor": "actorName"
             }
           }
         }
@@ -1554,15 +1578,40 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Attachments",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
+            "recordType": "part-catalogue.request-attachment",
+            "fields": [
+              "file-name",
+              "kind",
+              "file-size",
+              "created-at",
+              "storage-key",
+              {
+                "name": "uploaded-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "uploader",
+                "field": "uploaded-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "fileName": "file-name",
+              "fileSize": "file-size",
+              "uploadedDate": "created-at",
+              "storageKey": "storage-key",
+              "uploadedBy": "uploader"
             }
           }
         }
@@ -1579,16 +1628,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Attributes",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
-            }
+            "recordType": "part-catalogue.request-attribute",
+            "fields": [
+              "name",
+              "value",
+              {
+                "name": "sort-order",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id"
+            },
+            "sort": [
+              "sort-order",
+              "id"
+            ]
           }
         }
       },
@@ -1604,15 +1661,41 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Equipment",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
+            "recordType": "part-catalogue.request-equipment",
+            "fields": [
+              "installed-quantity",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "equipment-text",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "tag",
+                "field": "equipment",
+                "label": "{TagNumber} - {Name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "text",
+                "expression": "if(row.equipment != null, row.tag, row['equipment-text'])"
+              }
+            ],
+            "as": {
+              "installedQuantity": "installed-quantity"
             }
           }
         }
@@ -1629,15 +1712,280 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Head",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
+            "recordType": "part-catalogue.request",
+            "fields": [
+              "request-number",
+              "request-type",
+              "status",
+              "assigned-part-number",
+              "created-at",
+              "submitted-date",
+              "free-format-text",
+              "asset-type",
+              "manufacturer-part-number",
+              "supplier-part-number",
+              "is-critical",
+              "is-capital",
+              "spare-part-serial-no",
+              "equipment-serial-no",
+              "manufacturer-drawing-no",
+              "document-no",
+              "existing-part-number",
+              "wanted-receipt-date",
+              "storage-volume",
+              "urgent",
+              {
+                "name": "requester",
+                "hidden": true
+              },
+              {
+                "name": "section",
+                "hidden": true
+              },
+              {
+                "name": "technical-class",
+                "hidden": true
+              },
+              {
+                "name": "commodity-group-1",
+                "hidden": true
+              },
+              {
+                "name": "commodity-group-2",
+                "hidden": true
+              },
+              {
+                "name": "product-family",
+                "hidden": true
+              },
+              {
+                "name": "unit-of-measure",
+                "hidden": true
+              },
+              {
+                "name": "manufacturer",
+                "hidden": true
+              },
+              {
+                "name": "is-new-manufacturer",
+                "hidden": true
+              },
+              {
+                "name": "new-manufacturer-name",
+                "hidden": true
+              },
+              {
+                "name": "supplier",
+                "hidden": true
+              },
+              {
+                "name": "part-price",
+                "hidden": true
+              },
+              {
+                "name": "currency",
+                "hidden": true
+              },
+              {
+                "name": "type-designation",
+                "hidden": true
+              },
+              {
+                "name": "planning-method",
+                "hidden": true
+              },
+              {
+                "name": "stock-grade",
+                "hidden": true
+              },
+              {
+                "name": "current-step-key",
+                "hidden": true
+              },
+              {
+                "name": "routing-block-reason",
+                "hidden": true
+              },
+              {
+                "name": "minimum-stock",
+                "hidden": true
+              },
+              {
+                "name": "max-consumption-rate",
+                "hidden": true
+              },
+              {
+                "name": "first-purchase-quantity",
+                "hidden": true
+              },
+              {
+                "name": "issued-qty",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "id": "param:id",
+              "is-active": true
+            },
+            "lookups": [
+              {
+                "name": "requesterName",
+                "field": "requester",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "sectionCode",
+                "field": "section",
+                "label": "code"
+              },
+              {
+                "name": "technicalClass",
+                "field": "technical-class",
+                "label": "{code} - {description}"
+              },
+              {
+                "name": "classDefinition",
+                "field": "technical-class",
+                "label": "long-description"
+              },
+              {
+                "name": "commodityGroup1",
+                "field": "commodity-group-1",
+                "label": "{description}-{code}"
+              },
+              {
+                "name": "commodityGroup2",
+                "field": "commodity-group-2",
+                "label": "{description}-{code}"
+              },
+              {
+                "name": "productFamily",
+                "field": "product-family",
+                "label": "{description}-{code}"
+              },
+              {
+                "name": "unit",
+                "field": "unit-of-measure",
+                "label": "Code"
+              },
+              {
+                "name": "manufacturerName",
+                "field": "manufacturer",
+                "label": "name"
+              },
+              {
+                "name": "supplierName",
+                "field": "supplier",
+                "label": "name"
+              },
+              {
+                "name": "currencyCode",
+                "field": "currency",
+                "label": "code"
+              },
+              {
+                "name": "typeDesignation",
+                "field": "type-designation",
+                "label": "code"
+              },
+              {
+                "name": "planningMethod",
+                "field": "planning-method",
+                "label": "code"
+              },
+              {
+                "name": "stockGrade",
+                "field": "stock-grade",
+                "label": "{grade} - {description}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "maker",
+                "expression": "if(row['is-new-manufacturer'] == true, row['new-manufacturer-name'], row.manufacturerName)"
+              },
+              {
+                "name": "technicalClassDefinition",
+                "expression": "if(row.status == 'Draft', row.classDefinition, '')"
+              },
+              {
+                "name": "price",
+                "expression": "if(row['part-price'] == null, '', trim(text(row['part-price']) + ' ' + coalesce(row.currencyCode, '')))"
+              },
+              {
+                "name": "minimumStock",
+                "expression": "if(row['minimum-stock'] == null, '', text(row['minimum-stock']))"
+              },
+              {
+                "name": "maxConsumptionRate",
+                "expression": "if(row['max-consumption-rate'] == null, '', text(row['max-consumption-rate']))"
+              },
+              {
+                "name": "firstPurchaseQuantity",
+                "expression": "if(row['first-purchase-quantity'] == null, '', text(row['first-purchase-quantity']))"
+              },
+              {
+                "name": "issuedQty",
+                "expression": "if(row['issued-qty'] == null, '', text(row['issued-qty']))"
+              },
+              {
+                "name": "activeStep",
+                "expression": "if(row.status == 'InApproval', row['current-step-key'], '')"
+              },
+              {
+                "name": "canEdit",
+                "gate": "edit"
+              },
+              {
+                "name": "canAct",
+                "gate": "act"
+              },
+              {
+                "name": "canAddNote",
+                "expression": "row.status == 'InApproval' or row.status == 'Draft' or row.status == 'Returned'"
+              },
+              {
+                "name": "isOrganizationBlocked",
+                "expression": "row.status == 'OrgResolution'"
+              },
+              {
+                "name": "organizationBlockReason",
+                "expression": "if(row.status == 'OrgResolution', row['routing-block-reason'], '')"
+              },
+              {
+                "name": "mayRetry",
+                "gate": "retry"
+              },
+              {
+                "name": "canRetryRouting",
+                "expression": "row.status == 'OrgResolution' and row.mayRetry == true"
+              }
+            ],
+            "as": {
+              "requestNumber": "request-number",
+              "requestType": "request-type",
+              "requester": "requesterName",
+              "assignedPartNumber": "assigned-part-number",
+              "createdDate": "created-at",
+              "submittedDate": "submitted-date",
+              "freeFormatText": "free-format-text",
+              "section": "sectionCode",
+              "assetType": "asset-type",
+              "manufacturer": "maker",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "supplier": "supplierName",
+              "supplierPartNumber": "supplier-part-number",
+              "isCritical": "is-critical",
+              "isCapital": "is-capital",
+              "sparePartSerialNo": "spare-part-serial-no",
+              "equipmentSerialNo": "equipment-serial-no",
+              "manufacturerDrawingNo": "manufacturer-drawing-no",
+              "documentNo": "document-no",
+              "existingPartNumber": "existing-part-number",
+              "wantedReceiptDate": "wanted-receipt-date",
+              "storageVolume": "storage-volume"
             }
           }
         }
@@ -1654,15 +2002,36 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Notes",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "param:id"
+            "recordType": "part-catalogue.request-note",
+            "fields": [
+              "created-at",
+              "step-key",
+              "text",
+              {
+                "name": "author",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id"
+            },
+            "sort": [
+              "created-at",
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "authorName",
+                "field": "author",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "createdDate": "created-at",
+              "stepKey": "step-key",
+              "author": "authorName"
             }
           }
         }
@@ -1679,15 +2048,141 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Steps",
+            "source": "pc-request-step-rows",
             "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
               "id": "param:id"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "pc-step-kinds",
+                  "on": {
+                    "stepKey": "stepKey"
+                  },
+                  "columns": {
+                    "kind": "kind"
+                  },
+                  "default": ""
+                }
+              },
+              {
+                "sort": [
+                  "order"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "pc-request-step-rows": {
+        "version": 1,
+        "title": {
+          "en": "Steps of a request as stored",
+          "fa": "گام‌های یک درخواست، همان‌گونه که ثبت شده‌اند"
+        },
+        "description": {
+          "en": "Steps of a request as stored",
+          "fa": "گام‌های یک درخواست، همان‌گونه که ثبت شده‌اند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.request-step",
+            "fields": [
+              "step-order",
+              "step-key",
+              "status",
+              "skip-reason",
+              "decided-date",
+              {
+                "name": "assigned-employee",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "request": "param:id"
+            },
+            "sort": [
+              "step-order"
+            ],
+            "lookups": [
+              {
+                "name": "assignedTo",
+                "field": "assigned-employee",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "order": "step-order",
+              "stepKey": "step-key",
+              "skipReason": "skip-reason",
+              "decidedDate": "decided-date"
+            }
+          }
+        }
+      },
+      "pc-step-kinds": {
+        "version": 1,
+        "title": {
+          "en": "Steps of the approval route",
+          "fa": "گام‌های مسیر تأیید"
+        },
+        "description": {
+          "en": "Steps of the approval route",
+          "fa": "گام‌های مسیر تأیید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.step",
+            "fields": [
+              "step-key",
+              "kind",
+              "name-en",
+              "name-fa",
+              "step-order"
+            ],
+            "sort": [
+              "step-order"
+            ],
+            "as": {
+              "stepKey": "step-key",
+              "nameEn": "name-en",
+              "nameFa": "name-fa",
+              "order": "step-order"
+            }
+          }
+        }
+      },
+      "pc-request-files": {
+        "version": 1,
+        "title": {
+          "en": "Files of the requests the user sees",
+          "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند"
+        },
+        "description": {
+          "en": "Files of the requests the user sees",
+          "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.request-attachment",
+            "fields": [
+              "file-name",
+              "storage-key"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "as": {
+              "fileName": "file-name",
+              "storageKey": "storage-key"
             }
           }
         }
@@ -1706,16 +2201,78 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PcForm",
-            "action": "AddEquipment",
-            "args": {
-              "id": "field:id",
-              "equipmentId": "field:equipmentId",
-              "equipmentText": "field:equipmentText",
-              "installedQuantity": "field:installedQuantity"
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "not isEmpty(values.installedQuantity) and number(values.installedQuantity) < 0",
+                      "message": {
+                        "en": "Value cannot be negative.",
+                        "fa": "مقدار نمی‌تواند منفی باشد."
+                      }
+                    },
+                    {
+                      "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))",
+                      "message": {
+                        "en": "Enter the equipment as text.",
+                        "fa": "تجهیز را به‌صورت متن وارد کنید."
+                      }
+                    },
+                    {
+                      "when": "not (lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentId)",
+                      "message": {
+                        "en": "Choose the equipment.",
+                        "fa": "تجهیز را انتخاب کنید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "equipment": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), '', values.equipmentId)",
+                    "text": "if((lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on'), trim(values.equipmentText), '')",
+                    "quantity": "if(isEmpty(values.installedQuantity), '0', values.installedQuantity)"
+                  }
+                },
+                "values": {
+                  "isNew": "step:req.is-new-equipment"
+                }
+              },
+              {
+                "as": "line",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "part-catalogue.request-equipment",
+                  "gate": "create",
+                  "map": {
+                    "request": "request",
+                    "equipment": "equipment",
+                    "text": "equipment-text",
+                    "quantity": "installed-quantity"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "request": "field:id",
+                  "equipment": "step:v.equipment",
+                  "text": "step:v.text",
+                  "quantity": "step:v.quantity"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Equipment added.",
@@ -1736,17 +2293,69 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "AddNote",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "field:id",
-              "text": "field:text"
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.employee)",
+                      "message": {
+                        "en": "Your user account is not linked to an employee record.",
+                        "fa": "حساب کاربری شما به پرونده کارمند متصل نیست."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(coalesce(values.text, '')))",
+                      "message": {
+                        "en": "This field is required.",
+                        "fa": "این فیلد الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "text": "trim(values.text)"
+                  }
+                },
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "note",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "part-catalogue.request-note",
+                  "gate": "create",
+                  "map": {
+                    "request": "request",
+                    "text": "text",
+                    "author": "author",
+                    "step": "step-key"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "request": "field:id",
+                  "text": "step:v.text",
+                  "author": "context:employeeId",
+                  "step": "step:req.current-step-key"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The note was added.",
@@ -1767,19 +2376,72 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Execute",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "field:id",
-              "action": "field:action",
-              "comment": "field:comment",
-              "partNumber": "field:partNumber"
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.action != 'Approve' and values.action != 'Return' and values.action != 'Cancel'",
+                      "message": {
+                        "en": "Unknown action.",
+                        "fa": "اقدام ناشناخته."
+                      }
+                    },
+                    {
+                      "when": "values.action != 'Cancel' and values.status != 'InApproval'",
+                      "message": {
+                        "en": "This request has no step you can act on.",
+                        "fa": "این درخواست گامی ندارد که شما بتوانید روی آن اقدام کنید."
+                      }
+                    },
+                    {
+                      "when": "values.action == 'Cancel' and isEmpty(trim(coalesce(values.comment, '')))",
+                      "message": {
+                        "en": "A comment is required.",
+                        "fa": "توضیح الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "transition": "if(values.action == 'Approve', 'approve-' + coalesce(values.route, ''), lower(values.action))",
+                    "number": "if(isEmpty(trim(coalesce(values.partNumber, ''))) and values.type == 'Change', coalesce(values.existing, ''), trim(coalesce(values.partNumber, '')))"
+                  }
+                },
+                "values": {
+                  "status": "step:req.status",
+                  "route": "step:req.route-status",
+                  "type": "step:req.request-type",
+                  "existing": "step:req.existing-part-number"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "step:v.transition",
+                  "comment": "field:comment",
+                  "partNumber": "step:v.number"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",
@@ -1800,14 +2462,56 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PcForm",
-            "action": "GenerateNumber",
-            "args": {
-              "id": "field:id",
-              "rowVersion": "field:rowVersion"
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "not isEmpty(values.number)",
+                      "message": {
+                        "en": "A request number was already generated.",
+                        "fa": "شماره درخواست قبلاً تولید شده است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "free": "'true'"
+                  }
+                },
+                "values": {
+                  "number": "step:req.request-number"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "record.number",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "gate": "edit",
+                  "into": [
+                    "request-number"
+                  ],
+                  "pattern": "PCR-{yyyy}-{counter:PartCatalogueRequest:{yyyy}:4}"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Number generated.",
@@ -1828,14 +2532,273 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PcForm",
-            "action": "LoadPart",
-            "args": {
-              "id": "field:id",
-              "existingPartNumber": "field:existingPartNumber"
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.type != 'Change'",
+                      "message": {
+                        "en": "This is not a Change request.",
+                        "fa": "این درخواست از نوع Change نیست."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(coalesce(values.existingPartNumber, '')))",
+                      "message": {
+                        "en": "This field is required.",
+                        "fa": "این فیلد الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "part": "trim(values.existingPartNumber)"
+                  }
+                },
+                "values": {
+                  "type": "step:req.request-type"
+                }
+              },
+              {
+                "as": "src",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "match": {
+                    "assigned-part-number": "part"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "status": "Completed"
+                  },
+                  "order": "completed-date",
+                  "desc": true,
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "part": "step:v.part"
+                }
+              },
+              {
+                "as": "maker",
+                "handler": "record.read",
+                "when": "steps.src.found == 'true' and not isEmpty(steps.src.manufacturer)",
+                "parameters": {
+                  "recordType": "part-catalogue.manufacturer"
+                },
+                "values": {
+                  "id": "step:src.manufacturer"
+                }
+              },
+              {
+                "as": "mat",
+                "handler": "record.read",
+                "when": "steps.src.found != 'true'",
+                "parameters": {
+                  "recordType": "warehouse.material-item",
+                  "match": {
+                    "material-code": "part"
+                  },
+                  "where": {
+                    "material-code": {
+                      "null": false
+                    }
+                  },
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "part": "step:v.part"
+                }
+              },
+              {
+                "as": "w",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.inCatalogue != 'true' and values.inMaterials != 'true'",
+                      "message": {
+                        "en": "The existing part number was not found.",
+                        "fa": "شماره قطعه موجود یافت نشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "oldName": "coalesce(values.makerName, values.newName, '')",
+                    "line": "'FREE FORMAT TEXT = ' + collapse(coalesce(values.short, '') + ' ' + coalesce(values.long, ''))"
+                  }
+                },
+                "values": {
+                  "inCatalogue": "step:src.found",
+                  "inMaterials": "step:mat.found",
+                  "makerName": "step:maker.name",
+                  "newName": "step:src.new-manufacturer-name",
+                  "short": "step:mat.description",
+                  "long": "step:mat.long-description"
+                }
+              },
+              {
+                "as": "fromCatalogue",
+                "handler": "record.update",
+                "when": "steps.src.found == 'true'",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "gate": "edit",
+                  "map": {
+                    "section": "section",
+                    "technicalClass": "technical-class",
+                    "assetType": "asset-type",
+                    "commodityGroup1": "commodity-group-1",
+                    "commodityGroup2": "commodity-group-2",
+                    "productFamily": "product-family",
+                    "unitOfMeasure": "unit-of-measure",
+                    "manufacturer": "manufacturer",
+                    "manufacturerPartNumber": "manufacturer-part-number",
+                    "supplier": "supplier",
+                    "supplierPartNumber": "supplier-part-number",
+                    "partPrice": "part-price",
+                    "currency": "currency",
+                    "typeDesignation": "type-designation",
+                    "isCritical": "is-critical",
+                    "isCapital": "is-capital",
+                    "sparePartSerialNo": "spare-part-serial-no",
+                    "equipmentSerialNo": "equipment-serial-no",
+                    "manufacturerDrawingNo": "manufacturer-drawing-no",
+                    "documentNo": "document-no",
+                    "minimumStock": "minimum-stock",
+                    "maxConsumptionRate": "max-consumption-rate",
+                    "firstPurchaseQuantity": "first-purchase-quantity",
+                    "planningMethod": "planning-method",
+                    "primaryIssuedRequired": "primary-issued-required",
+                    "issuedQty": "issued-qty",
+                    "stockGrade": "stock-grade",
+                    "storageVolume": "storage-volume",
+                    "attributes": "attributes",
+                    "existingPart": "existing-part-number",
+                    "oldName": "old-manufacturer-name",
+                    "oldNumber": "old-manufacturer-part-number",
+                    "isNew": "is-new-manufacturer",
+                    "newName": "new-manufacturer-name"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "section": "step:src.section",
+                  "technicalClass": "step:src.technical-class",
+                  "assetType": "step:src.asset-type",
+                  "commodityGroup1": "step:src.commodity-group-1",
+                  "commodityGroup2": "step:src.commodity-group-2",
+                  "productFamily": "step:src.product-family",
+                  "unitOfMeasure": "step:src.unit-of-measure",
+                  "manufacturer": "step:src.manufacturer",
+                  "manufacturerPartNumber": "step:src.manufacturer-part-number",
+                  "supplier": "step:src.supplier",
+                  "supplierPartNumber": "step:src.supplier-part-number",
+                  "partPrice": "step:src.part-price",
+                  "currency": "step:src.currency",
+                  "typeDesignation": "step:src.type-designation",
+                  "isCritical": "step:src.is-critical",
+                  "isCapital": "step:src.is-capital",
+                  "sparePartSerialNo": "step:src.spare-part-serial-no",
+                  "equipmentSerialNo": "step:src.equipment-serial-no",
+                  "manufacturerDrawingNo": "step:src.manufacturer-drawing-no",
+                  "documentNo": "step:src.document-no",
+                  "minimumStock": "step:src.minimum-stock",
+                  "maxConsumptionRate": "step:src.max-consumption-rate",
+                  "firstPurchaseQuantity": "step:src.first-purchase-quantity",
+                  "planningMethod": "step:src.planning-method",
+                  "primaryIssuedRequired": "step:src.primary-issued-required",
+                  "issuedQty": "step:src.issued-qty",
+                  "stockGrade": "step:src.stock-grade",
+                  "storageVolume": "step:src.storage-volume",
+                  "attributes": "step:src.attributes",
+                  "existingPart": "step:v.part",
+                  "oldName": "step:w.oldName",
+                  "oldNumber": "step:src.manufacturer-part-number",
+                  "isNew": "literal:false",
+                  "newName": "literal:"
+                }
+              },
+              {
+                "as": "fromMaterials",
+                "handler": "record.update",
+                "when": "steps.mat.found == 'true'",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "gate": "edit",
+                  "map": {
+                    "unit": "unit-of-measure",
+                    "existingPart": "existing-part-number",
+                    "oldName": "old-manufacturer-name",
+                    "oldNumber": "old-manufacturer-part-number",
+                    "makerNumber": "manufacturer-part-number",
+                    "attributes": "attributes"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "unit": "step:mat.uom",
+                  "existingPart": "step:v.part",
+                  "oldName": "step:mat.manufacturer",
+                  "oldNumber": "step:mat.manufacturer-part-number",
+                  "makerNumber": "step:mat.manufacturer-part-number",
+                  "attributes": "step:w.line"
+                }
+              },
+              {
+                "as": "known",
+                "handler": "record.read",
+                "when": "steps.mat.found == 'true' and not isEmpty(steps.mat.manufacturer)",
+                "parameters": {
+                  "recordType": "part-catalogue.manufacturer",
+                  "match": {
+                    "normalized-name": "name"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "is-wrong": false
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "name": "step:mat.manufacturer"
+                }
+              },
+              {
+                "as": "named",
+                "handler": "record.update",
+                "when": "steps.known.found == 'true'",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "gate": "edit",
+                  "map": {
+                    "maker": "manufacturer",
+                    "isNew": "is-new-manufacturer"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "maker": "step:known.id",
+                  "isNew": "literal:false"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Part loaded.",
@@ -1856,16 +2819,21 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "RetryRouting",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "id": "field:id"
-            }
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:retry-routing"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The routing was retried.",
@@ -1886,25 +2854,132 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PcForm",
-            "action": "UploadAttachment",
-            "args": {
-              "id": "field:id",
-              "file": "file:file",
-              "kind": "field:kind"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
+            "steps": [
+              {
+                "as": "req",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "part-catalogue.request"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "files",
+                      "recordType": "part-catalogue.request-attachment",
+                      "where": {
+                        "request": "param:id",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "number(values.files) >= 30",
+                      "message": {
+                        "en": "Too many attachments.",
+                        "fa": "تعداد پیوست‌ها بیش از حد مجاز است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "kind": "if(values.kind == 'Drawing' or values.kind == 'Support', values.kind, 'Document')"
+                  }
+                },
+                "values": {
+                  "files": "step:n.files"
+                }
+              },
+              {
+                "as": "up",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "file",
+                  "profile": "attachment",
+                  "folder": "part-catalogue",
+                  "maxFileMb": 20,
+                  "required": true
+                },
+                "values": {}
+              },
+              {
+                "as": "row",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "part-catalogue.request-attachment",
+                  "gate": "create",
+                  "map": {
+                    "request": "request",
+                    "name": "file-name",
+                    "key": "storage-key",
+                    "type": "content-type",
+                    "size": "file-size",
+                    "hash": "file-hash",
+                    "kind": "kind",
+                    "by": "uploaded-by"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "request": "field:id",
+                  "name": "step:up.fileName",
+                  "key": "step:up.key",
+                  "type": "step:up.contentType",
+                  "size": "step:up.size",
+                  "hash": "step:up.hash",
+                  "kind": "step:v.kind",
+                  "by": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Attachment added.",
             "fa": "پیوست افزوده شد."
           },
           "redirect": "/f/pc-request-edit?id={id}"
+        }
+      },
+      "pc-request-attachment": {
+        "version": 1,
+        "title": {
+          "en": "Download an attachment",
+          "fa": "دریافت پیوست"
+        },
+        "description": {
+          "en": "Download an attachment",
+          "fa": "دریافت پیوست"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.download",
+          "parameters": {
+            "field": "key",
+            "prefix": "part-catalogue",
+            "maxMb": 25,
+            "inline": true,
+            "authorizeBy": {
+              "dataSource": "pc-request-files",
+              "filter": "storageKey"
+            }
+          }
         }
       }
     }

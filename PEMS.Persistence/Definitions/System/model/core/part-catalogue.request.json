@@ -118,8 +118,7 @@
           "fa": "شماره درخواست",
           "en": "Request number"
         },
-        "maxLength": 40,
-        "numbering": "PCR-{yyyy}-{counter:PartCatalogueRequest:{yyyy}:4}"
+        "maxLength": 40
       },
       {
         "slug": "request-type",
@@ -770,6 +769,38 @@
           "message": {
             "fa": "برای این اقدام مجوز ندارید.",
             "en": "You are not authorized for this action."
+          }
+        },
+        "act-step": {
+          "where": {
+            "status": "InApproval"
+          },
+          "any": [
+            "candidate"
+          ],
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
+          }
+        },
+        "act-cancel": {
+          "where": {
+            "status": "InApproval",
+            "requester": "$userEmployee"
+          },
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
+          }
+        },
+        "act": {
+          "anyOf": [
+            "act-step",
+            "act-cancel"
+          ],
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
           }
         }
       },
