@@ -56,21 +56,6 @@ public class ImportPipelineAuthorizationTests
         public Task<List<string>> ScanForTagCandidatesAsync(string filePath) => Task.FromResult(new List<string>());
     }
 
-    private class FakeMrsImportService : IMrsImportService
-    {
-        public bool CommitCalled;
-        public Task<(bool Success, string? Error, int? BatchId)> StageFromExcelAsync(Stream fileStream, string fileName, string? sheetName, int? importedById, int? sourceAttachmentId = null)
-            => Task.FromResult<(bool, string?, int?)>((true, null, 1));
-        public Task<List<MrsImportBatchSummaryDto>> GetBatchesAsync() => Task.FromResult(new List<MrsImportBatchSummaryDto>());
-        public Task<MrsImportBatchDetailDto?> GetBatchDetailAsync(int batchId, string? matchStatusFilter = null, int page = 1, int pageSize = 50) => Task.FromResult<MrsImportBatchDetailDto?>(null);
-        public Task<(bool Success, string? Error, int Committed, int Skipped)> CommitAsync(int batchId, List<int> rowIds, int? reviewedById)
-        { CommitCalled = true; return Task.FromResult<(bool, string?, int, int)>((true, null, rowIds.Count, 0)); }
-        public Task<(bool Success, string? Error)> RejectRowsAsync(int batchId, List<int> rowIds, int? reviewedById) => Task.FromResult<(bool, string?)>((true, null));
-        public Task<(bool Success, string? Error, int Committed, int Skipped)> CommitByStatusAsync(int batchId, string matchStatusFilter, int? reviewedById)
-        { CommitCalled = true; return Task.FromResult<(bool, string?, int, int)>((true, null, 1, 0)); }
-        public Task<(bool Success, string? Error, int Count)> RejectByStatusAsync(int batchId, string matchStatusFilter, int? reviewedById) => Task.FromResult<(bool, string?, int)>((true, null, 0));
-    }
-
     // ================= Equipment Import =================
 
     [Fact]
@@ -112,7 +97,5 @@ public class ImportPipelineAuthorizationTests
     // ================= VDR Import =================
     // طبق بند ۱۰ ممیزی: فقط Commit این Pipeline گیت داشت؛ Index/Discard برای هر کاربر
     // احرازهویت‌شده‌ای باز بودند - با ماژول "VDR" موجود (نه ماژول جدید) هم‌راستا شد.
-
-    // ================= MRS Import =================
 
 }

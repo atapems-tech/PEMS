@@ -110,6 +110,7 @@ public static class RecordWhere
         foreach (var (name, value) in where ?? [])
         {
             if (name == ExprKey) { foreach (var n in ExprNames(EntityJson.Str(value)) ?? []) yield return n; }
+            else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
             else if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
             else yield return name.Split('.')[0];
@@ -125,6 +126,7 @@ public static class RecordWhere
         foreach (var (name, value) in where)
         {
             if (name == ExprKey) { if (ExprNames(EntityJson.Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
+            if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value, where)) return false; continue; }   // SCRUM-1250 (ERP round 1)
             if (name == EntityFilters.OrKey)
             {
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
@@ -172,6 +174,7 @@ public static class RecordWhere
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
+        where = RecordWhereWhen.Apply(where, parameter);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
@@ -212,6 +215,7 @@ public static class RecordWhere
             filter.Add("(" + sql + ")");
             return true;
         }
+        if (name == RecordWhereWhen.Key) { filter.Add("1 = 0"); return true; }   // SCRUM-1250 (ERP round 1): a read that did not prepare its where keeps no row (never a wider read)
         if (name == EntityFilters.OrKey)
         {
             var groups = (value as JsonArray ?? []).OfType<JsonObject>().Select(branch =>

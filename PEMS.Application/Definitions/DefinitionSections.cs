@@ -51,13 +51,9 @@ public static class DefinitionSections
     };
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>
-    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
-    {
-        [Model] = ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index", "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
-        [Flow] = ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
-        [Screen] = ["screen", "pages", "forms", "sources", "actions"],
-        [Module] = ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
-    };
+    /// <remarks>SCRUM-1358: the names and their order are the catalog's (<see cref="DefinitionCatalog.Sections"/>, the document <c>definition-catalog.json</c>), the one place the definition editor
+    /// also reads: a new section is written there, with its description, and nowhere else.</remarks>
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = DefinitionCatalog.Sections;
 
     /// <summary>
     /// The mapping table (HEAD_MAP of the converter): old kind, then old payload property to (section, property in the section; null = the whole section). A screen has no rows: every

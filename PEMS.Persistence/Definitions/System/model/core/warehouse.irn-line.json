@@ -1,0 +1,334 @@
+{
+  "kind": "model",
+  "key": "warehouse.irn-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم رسید ورودی",
+    "en": "Incoming receipt line"
+  },
+  "description": {
+    "fa": "یک قلم رسید ورودی روی جدول IrnReceiptLines: فهرست اقلام یک رسید و افزودن قلم تا وقتی رسید پیش‌نویس است. مقدارهای پذیرفته، ردشده و معلق را هنوز سرویس چرخه‌ی عمر می‌نویسد.",
+    "en": "One line of a goods receipt on the table IrnReceiptLines: the lines of a receipt and adding a line while the receipt is a Draft. The accepted, rejected and hold quantities are still written by the lifecycle service."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "irn-line",
+      "titleField": "material-item"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "IrnReceiptLine",
+        "table": {
+          "name": "IrnReceiptLines",
+          "key": "IrnReceiptLineId"
+        },
+        "write": true,
+        "columns": {
+          "irn": "IrnReceiptId",
+          "material-item": "MaterialItemId",
+          "received-quantity": "ReceivedQuantity",
+          "accepted-quantity": "AcceptedQuantity",
+          "rejected-quantity": "RejectedQuantity",
+          "hold-quantity": "HoldQuantity",
+          "uom": "UomId",
+          "notes": "Notes",
+          "rejection-action": "RejectionAction",
+          "hold-accepted-quantity": "HoldAcceptedQuantity",
+          "hold-rejected-quantity": "HoldRejectedQuantity",
+          "hold-resolved-at": "HoldResolvedAt"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "irn",
+        "type": "lookup",
+        "title": {
+          "fa": "رسید ورودی",
+          "en": "Incoming receipt"
+        },
+        "target": "warehouse.irn",
+        "required": true
+      },
+      {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "fa": "متریال",
+          "en": "Material"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "{MaterialCode} - {Description}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "received-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار دریافتی",
+          "en": "Received quantity"
+        },
+        "precision": 18,
+        "scale": 3,
+        "required": true
+      },
+      {
+        "slug": "accepted-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "پذیرفته",
+          "en": "Accepted"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "rejected-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "hold-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "معلق",
+          "en": "Hold"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "rejection-action",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم رد",
+          "en": "Rejection action"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "hold-accepted-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "پذیرفته از معلق",
+          "en": "Accepted from hold"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "hold-rejected-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "ردشده از معلق",
+          "en": "Rejected from hold"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "hold-resolved-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان رفع تعلیق",
+          "en": "Hold resolved at"
+        }
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values['received-quantity'] <= 0",
+          "field": "received-quantity",
+          "message": {
+            "fa": "مقدار دریافتی باید بیشتر از صفر باشد.",
+            "en": "Received quantity must be greater than zero."
+          }
+        },
+        {
+          "on": "create",
+          "when": "lookups.receipt.status != 'Draft'",
+          "lookups": {
+            "receipt": "irn"
+          },
+          "field": "irn",
+          "message": {
+            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.",
+            "en": "Lines can only be added while the IRN is in Draft status."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "IRN.View"
+          }
+        ]
+      }
+    },
+    "actions": {
+      "irn-add-line": {
+        "version": 1,
+        "title": {
+          "fa": "افزودن قلم",
+          "en": "Add a line"
+        },
+        "description": {
+          "fa": "افزودن قلم",
+          "en": "Add a line"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "IRN.Create",
+          "parameters": {
+            "recordType": "warehouse.irn-line",
+            "map": {
+              "irnReceiptId": "irn",
+              "materialItemId": "material-item",
+              "receivedQuantity": "received-quantity"
+            }
+          },
+          "success": {
+            "fa": "قلم افزوده شد.",
+            "en": "The line was added."
+          },
+          "redirect": "/p/irn-details?id={irnReceiptId}"
+        }
+      }
+    },
+    "sources": {
+      "irn-lines": {
+        "version": 1,
+        "title": {
+          "fa": "اقلام رسید ورودی",
+          "en": "Incoming receipt lines"
+        },
+        "description": {
+          "fa": "اقلام رسید ورودی",
+          "en": "Incoming receipt lines"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "IRN.View",
+          "parameters": {
+            "recordType": "warehouse.irn-line",
+            "fields": [
+              "id",
+              "received-quantity",
+              "accepted-quantity",
+              "rejected-quantity",
+              "hold-quantity",
+              "rejection-action",
+              "notes",
+              {
+                "name": "material-item",
+                "hidden": true
+              },
+              {
+                "name": "uom",
+                "hidden": true
+              },
+              {
+                "name": "hold-accepted-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-rejected-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-resolved-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "irn": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "material",
+                "field": "material-item",
+                "label": "{MaterialCode} - {Description}"
+              },
+              {
+                "name": "unit",
+                "field": "uom",
+                "label": "Code"
+              }
+            ],
+            "computed": [
+              {
+                "name": "holdResolution",
+                "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))"
+              }
+            ],
+            "as": {
+              "irnReceiptLineId": "id",
+              "received": "received-quantity",
+              "accepted": "accepted-quantity",
+              "rejected": "rejected-quantity",
+              "hold": "hold-quantity",
+              "rejectionAction": "rejection-action"
+            }
+          }
+        }
+      }
+    }
+  }
+}

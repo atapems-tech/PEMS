@@ -20964,6 +20964,7 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr-import-batches-grid": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,

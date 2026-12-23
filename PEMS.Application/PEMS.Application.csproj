@@ -13,6 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- SCRUM-1358: the one catalog of the four definition kinds (sections and inputs), read by DefinitionCatalog: the engines' section table and the definition editor -->
+    <EmbeddedResource Include="Definitions\definition-catalog.json" LogicalName="PEMS.Definitions.definition-catalog.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Mappings\" />
     <Folder Include="Exceptions\" />
     <Folder Include="ViewModels\" />

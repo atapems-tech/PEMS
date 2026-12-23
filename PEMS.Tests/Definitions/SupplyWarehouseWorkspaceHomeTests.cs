@@ -4,7 +4,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1331 (W3-S): the operations of the material requisition, store requisition, IRN, MRS import, notification, shell and my-profile areas run from the named-function home with the
+/// SCRUM-1331 (W3-S): the operations of the material requisition, IRN, MRS import, notification, shell and my-profile areas run from the named-function home with the
 /// model, action and permission each had on its deleted *Operations interface (an operation that had no permission keeps none: it checks the signed-in user in its own code, like before).
 /// </summary>
 public class SupplyWarehouseWorkspaceHomeTests
@@ -22,41 +22,12 @@ public class SupplyWarehouseWorkspaceHomeTests
         { "MaterialRequisition", "ChangeStatus", "MaterialRequisition.Edit" },
         { "MaterialRequisition", "AddQuotation", "MaterialRequisition.Edit" },
         { "MaterialRequisition", "UpdateQuotationEvaluation", "MaterialRequisition.Edit" },
-        { "StoreRequisition", "List", "StoreRequisition.View" },
-        { "StoreRequisition", "Detail", "StoreRequisition.View" },
-        { "StoreRequisition", "Lines", "StoreRequisition.View" },
-        { "StoreRequisition", "History", "StoreRequisition.View" },
-        { "StoreRequisition", "Create", "StoreRequisition.Create" },
-        { "StoreRequisition", "AddLine", "StoreRequisition.Create" },
-        { "StoreRequisition", "Advance", "StoreRequisition.View" },
-        { "StoreRequisition", "Reject", "StoreRequisition.View" },
-        { "StoreRequisition", "Cancel", "StoreRequisition.View" },
-        { "StoreRequisition", "CloseShort", "StoreRequisition.View" },
-        { "StoreRequisition", "SetApprovedQuantity", "StoreRequisition.View" },
-        { "StoreRequisition", "IssueAll", "StoreRequisition.View" },
-        { "StoreRequisition", "IssueLine", "StoreRequisition.View" },
-        { "Irn", "List", "IRN.View" },
-        { "Irn", "Detail", "IRN.View" },
-        { "Irn", "Lines", "IRN.View" },
-        { "Irn", "History", "IRN.View" },
-        { "Irn", "Dispositions", "IRN.View" },
         { "Irn", "PoLines", "IRN.View" },
         { "Irn", "Osd", "IRN.View" },
-        { "Irn", "Vendors", "IRN.Create" },
-        { "Irn", "Warehouses", "IRN.Create" },
-        { "Irn", "PurchaseOrders", "IRN.Create" },
-        { "Irn", "StockMaterials", "IRN.Create" },
-        { "Irn", "Create", "IRN.Create" },
-        { "Irn", "AddLine", "IRN.Create" },
         { "Irn", "Disposition", "IRN.Edit" },
         { "Irn", "DispositionLines", "IRN.Edit" },
         { "Irn", "Approve", "IRN.Approve" },
         { "Irn", "ReceiveFromPo", "IRN.Create" },
-        { "MrsImport", "Upload", "MrsImport.Create" },
-        { "MrsImport", "Commit", "MrsImport.Approve" },
-        { "MrsImport", "Reject", "MrsImport.Create" },
-        { "MrsImport", "CommitByStatus", "MrsImport.Approve" },
-        { "MrsImport", "RejectByStatus", "MrsImport.Create" },
         { "Notification", "Inbox", null },
         { "Notification", "MarkRead", null },
         { "Notification", "Dismiss", null },
