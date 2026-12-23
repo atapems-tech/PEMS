@@ -1,0 +1,89 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1350: the work order list, my work orders, the counters, the work request list and the discipline and failure mode choices of the request form are sources over the models
+/// (the operations WorkOrderPage.List, Mine, Counts and WorkRequestPage.List, DisciplineChoices, FailureModeChoices are deleted). What the operations answered, on the shipped sources.
+/// </summary>
+public sealed class WorkListsShippedTests
+{
+    private static JsonObject Payload(string key) => ShippedDefinitions.Payload("data-source", key);
+    private static JsonObject Parameters(string key) => (JsonObject)Payload(key)["parameters"]!;
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(Objects),
+        _ => [],
+    };
+
+    private static List<string> Columns(string page) => Objects(ShippedDefinitions.Payload("page", page)).Where(o => (string?)o["id"] is "list" or "requests")
+        .SelectMany(o => (o["inputs"]?["columns"] as JsonArray ?? []).Select(c => (string)c!["key"]!)).Where(k => k != "_actions").ToList();
+
+    [Theory]
+    [InlineData("work-order-list", "work-orders", "WorkOrder.View")]
+    [InlineData("work-order-mine", "work-orders-mine", "WorkOrder.View")]
+    [InlineData("work-request-list", "work-requests", "WorkRequest.View")]
+    public void A_list_is_a_valid_record_source_that_gives_every_column_of_its_page_under_the_old_permission(string source, string page, string permission)
+    {
+        Assert.Equal(("record", permission), ((string?)Payload(source)["provider"], (string?)Payload(source)["permission"]));
+        var p = Parameters(source);
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
+        var given = p["fields"]!.AsArray().OfType<JsonValue>().Select(f => (string)f!).Concat(p["lookups"]!.AsArray().Select(l => (string)l!["name"]!)).Concat(((JsonObject)p["as"]!).Select(a => a.Key)).ToHashSet(StringComparer.Ordinal);
+        var columns = Columns(page);
+        Assert.NotEmpty(columns);
+        Assert.Empty(columns.Where(c => !given.Contains(c)));
+        Assert.All(p["lookups"]!.AsArray(), l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the list, as before
+        Assert.Null(p["limit"]);   // every row, paged
+        Assert.True((bool)p["where"]!["is-active"]!);
+        Assert.Equal("param:status?", (string?)p["where"]!["status"]);
+    }
+
+    [Fact]
+    public void My_work_orders_are_the_list_of_the_users_employee()
+    {
+        var all = (JsonObject)Parameters("work-order-list").DeepClone();
+        var mine = (JsonObject)Parameters("work-order-mine").DeepClone();
+        Assert.Equal("$userEmployee", (string?)mine["where"]!["assigned-employee"]);
+        ((JsonObject)mine["where"]!).Remove("assigned-employee");
+        Assert.True(JsonNode.DeepEquals(all, mine));
+        Assert.Equal("param:equipmentId?", (string?)all["where"]!["equipment"]);
+        Assert.Equal("-created-at", (string?)all["sort"]![0]);
+    }
+
+    [Fact]
+    public void The_counters_count_the_active_work_orders_by_the_old_statuses()
+    {
+        var p = Parameters("work-order-counts");
+        Assert.Equal(("record-aggregate", "WorkOrder.View"), ((string?)Payload("work-order-counts")["provider"], (string?)Payload("work-order-counts")["permission"]));
+        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(p));
+        Assert.True((bool)p["where"]!["is-active"]!);
+        string Where(string name) => p["measures"]!.AsArray().Single(m => (string?)m!["name"] == name)!["where"]!.ToJsonString();
+        Assert.Equal("""{"status":"Open"}""", Where("open"));
+        Assert.Equal("""{"status":{"in":["InProgress","Assigned"]}}""", Where("inProgress"));
+        Assert.Equal("""{"status":{"in":["Completed","Closed"]}}""", Where("completed"));
+        Assert.Equal("""{"priority":"Critical","status":{"notIn":["Completed","Closed"]}}""", Where("criticalOpen"));
+    }
+
+    [Fact]
+    public void The_choices_of_the_request_form_need_the_right_to_create_a_request_and_its_user_may_read_them()
+    {
+        foreach (var key in new[] { "work-request-disciplines", "work-request-failure-modes" }) Assert.Equal("WorkRequest.Create", (string?)Payload(key)["permission"]);
+
+        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Parameters("work-request-failure-modes")));
+        Assert.Equal("{code} - {name}", (string?)Parameters("work-request-failure-modes")["label"]);
+        Assert.Contains(ShippedDefinitions.Payload("model", "maintenance.failure-mode")["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == "WorkRequest.Create");
+
+        // the discipline names are read through the lookup of the request: its label and nothing more
+        var disciplines = Parameters("work-request-disciplines");
+        var request = ShippedDefinitions.Payload("model", "work.work-request");
+        var field = request["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)disciplines["field"])!;
+        Assert.Equal(("work.work-request", (string?)field["targetLabel"], "model"), ((string?)disciplines["model"], (string?)disciplines["label"], (string?)field["labelWith"]));
+        Assert.Contains("read", request["everyone"]!.AsArray().Select(e => (string?)e));
+        Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row
+    }
+}

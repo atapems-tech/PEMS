@@ -170,7 +170,9 @@
                         "en": "Requested by",
                         "fa": "درخواست‌دهنده"
                       },
-                      "width": 180
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "requestedDate",
@@ -182,8 +184,12 @@
                       "type": "date"
                     },
                     {
-                      "key": "equipment",
-                      "width": 130
+                      "key": "equipmentTag",
+                      "width": 130,
+                      "header": {
+                        "fa": "تجهیز",
+                        "en": "Equipment"
+                      }
                     },
                     {
                       "key": "_actions",
@@ -221,12 +227,55 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "WorkRequest.View",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "List",
-            "args": {
-              "status": "param:status"
+            "recordType": "work.work-request",
+            "fields": [
+              "request-number",
+              "title",
+              "status",
+              "priority",
+              "requested-date",
+              {
+                "name": "requested-by",
+                "hidden": true
+              },
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "status": "param:status?"
+            },
+            "sort": [
+              "-requested-date"
+            ],
+            "search": [
+              "request-number",
+              "title",
+              "equipment.TagNumber"
+            ],
+            "lookups": [
+              {
+                "name": "requestedBy",
+                "field": "requested-by",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "workRequestId": "id",
+              "requestNumber": "request-number",
+              "requestedDate": "requested-date"
             }
           }
         }

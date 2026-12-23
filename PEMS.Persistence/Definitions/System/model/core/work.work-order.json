@@ -30,7 +30,10 @@
           "due-date": "DueDate",
           "planned-start": "PlannedStart",
           "planned-finish": "PlannedFinish",
-          "description": "Description"
+          "description": "Description",
+          "assigned-to": "AssignedTo",
+          "assigned-team": "AssignedTeamId",
+          "assigned-employee": "AssignedEmployeeId"
         },
         "system": {
           "is-active": "IsActive",
@@ -117,9 +120,42 @@
           "en": "Description"
         },
         "multiline": true
+      },
+      {
+        "slug": "assigned-to",
+        "type": "text",
+        "title": {
+          "fa": "تخصیص به (متن قدیمی)",
+          "en": "Assigned to (old text)"
+        }
+      },
+      {
+        "slug": "assigned-team",
+        "type": "lookup",
+        "title": {
+          "fa": "تیم",
+          "en": "Team"
+        },
+        "target": "entity:Team",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "assigned-employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
       }
     ],
     "access": {
+      "everyone": [
+        "read"
+      ],
       "derivedOff": [
         "create",
         "edit",

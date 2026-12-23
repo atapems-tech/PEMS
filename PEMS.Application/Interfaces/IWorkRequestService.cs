@@ -8,7 +8,6 @@ namespace PEMS.Application.Interfaces;
 /// </summary>
 public interface IWorkRequestService
 {
-    Task<PagedResult<WorkRequestListDto>> GetListAsync(int page = 1, int pageSize = 50, string? status = null);
 
     Task<WorkRequestDetailDto?> GetDetailsAsync(int workRequestId);
 

@@ -3,12 +3,8 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Security;
-using System.Globalization;
 
 namespace PEMS.Web.Functions.Work;
-
-public sealed record WorkOrderListRow(int Id, string WorkOrderNumber, string? EquipmentTag, string WorkOrderType, string Priority, string? Team, string? Employee, string? AssignedTo, string Status, DateTime CreatedDate);
-public sealed record WorkOrderCountsRow(int Id, int Open, int InProgress, int Completed, int CriticalOpen);
 
 /// <summary>The answer of the new work order command: <c>NewId</c> opens the new work order (redirect with {result}).</summary>
 public sealed record WorkOrderCreateAnswer(bool Success, string? Error, int NewId);
@@ -21,46 +17,11 @@ public sealed record WorkOrderCreateAnswer(bool Success, string? Error, int NewI
 public sealed class WorkOrderPagesFunctions(PEMSDbContext context, ICurrentUserService currentUser, IWorkOrderLifecycleService lifecycle, INumberingService numbering)
 {
 
-    private const int Take = 5000;
     private static readonly string[] ValidWorkOrderTypes = { "Preventive", "Corrective", "Emergency", "Predictive" };
     private static readonly string[] ValidPriorities = { "Low", "Medium", "High", "Critical" };
 
-    private static bool Fa => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
-
     private async Task<int?> EmployeeIdAsync()
         => currentUser.UserId.HasValue ? await context.Users.Where(u => u.Id == currentUser.UserId.Value).Select(u => u.EmployeeId).FirstOrDefaultAsync() : null;
-
-    private IQueryable<PEMS.Domain.Entities.WorkOrder> Active() => context.WorkOrders.AsNoTracking().Where(x => x.IsActive);
-
-    private static IQueryable<WorkOrderListRow> Rows(IQueryable<PEMS.Domain.Entities.WorkOrder> q)
-        => q.OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.WorkOrderId).Take(Take).Select(x => new WorkOrderListRow(x.WorkOrderId, x.WorkOrderNumber, x.Equipment != null ? x.Equipment.TagNumber : null, x.WorkOrderType, x.Priority,
-            x.AssignedTeam != null ? x.AssignedTeam.Name : null, x.AssignedEmployee != null ? x.AssignedEmployee.FirstName + " " + x.AssignedEmployee.LastName : null, x.AssignedTo, x.Status, x.CreatedDate));
-
-    // the filters of the address (?status=Open&equipmentId=7) keep working: the page passes them to the list; empty means no filter
-    private IQueryable<PEMS.Domain.Entities.WorkOrder> Filtered(IQueryable<PEMS.Domain.Entities.WorkOrder> q, string? status, string? equipmentId)
-    {
-        if (!string.IsNullOrWhiteSpace(status)) q = q.Where(x => x.Status == status);
-        if (int.TryParse(equipmentId, out var eq)) q = q.Where(x => x.EquipmentId == eq);
-        return q;
-    }
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "List", "WorkOrder.View")]
-    public async Task<List<WorkOrderListRow>> ListAsync(string? status = null, string? equipmentId = null) => await Rows(Filtered(Active(), status, equipmentId)).ToListAsync();
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "Mine", "WorkOrder.View")]
-    public async Task<List<WorkOrderListRow>> MineAsync(string? status = null, string? equipmentId = null)
-    {
-        var employeeId = await EmployeeIdAsync();
-        return await Rows(Filtered(Active().Where(x => x.AssignedEmployeeId == employeeId), status, equipmentId)).ToListAsync();
-    }
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "Counts", "WorkOrder.View")]
-    public async Task<List<WorkOrderCountsRow>> CountsAsync()
-    {
-        var q = Active();
-        return [new WorkOrderCountsRow(1, await q.CountAsync(x => x.Status == "Open"), await q.CountAsync(x => x.Status == "InProgress" || x.Status == "Assigned"),
-            await q.CountAsync(x => x.Status == "Completed" || x.Status == "Closed"), await q.CountAsync(x => x.Priority == "Critical" && x.Status != "Completed" && x.Status != "Closed"))];
-    }
 
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "Create", "WorkOrder.Create")]
     public async Task<WorkOrderCreateAnswer> CreateAsync(int equipmentId, string workOrderType, string priority, string? description = null)
@@ -82,6 +43,7 @@ public sealed class WorkOrderPagesFunctions(PEMSDbContext context, ICurrentUserS
         return created && newId.HasValue ? new(true, null, newId.Value) : new(false, error, 0);
     }
 
+    // SCRUM-1350: the list, my work orders and the counters are record sources of the model work.work-order (the operations List, Mine and Counts are deleted)
     // SCRUM-1250 (ERP round 1, job e08): the scheduled and the unscheduled work orders of the maintenance calendar are the entity grids maintenance-calendar-items and
     // maintenance-calendar-unscheduled of the screen core.maintenance-calendar (the operations CalendarItems and CalendarUnscheduled and CmmsCalendarService are deleted)
 

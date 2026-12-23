@@ -1232,10 +1232,65 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "Counts"
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "open",
+                "fn": "count",
+                "where": {
+                  "status": "Open"
+                }
+              },
+              {
+                "name": "inProgress",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "InProgress",
+                      "Assigned"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "completed",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "criticalOpen",
+                "fn": "count",
+                "where": {
+                  "priority": "Critical",
+                  "status": {
+                    "notIn": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "id",
+                "fn": "expr",
+                "expr": "1"
+              }
+            ]
           }
         }
       },
@@ -1300,12 +1355,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "DisciplineChoices",
-            "value": "value",
-            "label": "label"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "work.work-request",
+            "field": "suggested-discipline"
           }
         }
       },
@@ -1321,12 +1379,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "FailureModeChoices",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-mode",
+            "value": "id",
+            "label": "{code} - {name}",
+            "order": "display-order",
+            "where": {
+              "is-active": true
+            }
           }
         }
       },

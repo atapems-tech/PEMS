@@ -201,6 +201,9 @@
           },
           {
             "permission": "MaintenanceStrategy.View"
+          },
+          {
+            "permission": "WorkRequest.Create"
           }
         ]
       },

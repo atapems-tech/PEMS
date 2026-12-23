@@ -1,17 +1,5 @@
 namespace PEMS.Application.DTOs;
 
-public class WorkRequestListDto
-{
-    public int WorkRequestId { get; set; }
-    public string RequestNumber { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Status { get; set; } = "";
-    public string Priority { get; set; } = "";
-    public string RequestedByName { get; set; } = "";
-    public DateTime RequestedDate { get; set; }
-    public string? EquipmentTagNumber { get; set; }
-}
-
 /// <summary>
 /// طبق CMMS Production Baseline v1 بند ۸: جزئیات کامل یک Work Request - شامل تاریخچه‌ی
 /// تغییر وضعیت (Append-only) برای ردیابی کامل مسیر Draft تا Converted/Rejected/Cancelled.

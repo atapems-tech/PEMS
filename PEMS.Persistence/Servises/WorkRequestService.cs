@@ -238,38 +238,6 @@ public class WorkRequestService : IWorkRequestService
     // طبق سند «PEMS — Global Data Grid Standard» (فاز ۶B - Wave A): قبلاً کل جدول فیلترشده
     // با ToListAsync (بدون Skip/Take) بارگذاری می‌شد. دو Include قبلی هم غیرضروری بودند - چون
     // Select پایین‌تر مستقیم فیلد اسکالر می‌گیرد، نه خودِ Entity ناوبری‌شده را.
-    public async Task<PagedResult<WorkRequestListDto>> GetListAsync(int page = 1, int pageSize = 50, string? status = null)
-    {
-        var query = _context.WorkRequests.Where(x => x.IsActive).AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
-
-        var totalCount = await query.CountAsync();
-
-        page = page < 1 ? 1 : page;
-        pageSize = DataGridPageSize.Normalize(pageSize);
-
-        var items = await query
-            .OrderByDescending(x => x.RequestedDate)
-            .ThenByDescending(x => x.WorkRequestId)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(x => new WorkRequestListDto
-            {
-                WorkRequestId = x.WorkRequestId,
-                RequestNumber = x.RequestNumber,
-                Title = x.Title,
-                Status = x.Status,
-                Priority = x.Priority,
-                RequestedByName = x.RequestedBy != null ? x.RequestedBy.FirstName + " " + x.RequestedBy.LastName : "",
-                RequestedDate = x.RequestedDate,
-                EquipmentTagNumber = x.Equipment != null ? x.Equipment.TagNumber : null
-            })
-            .ToListAsync();
-
-        return new PagedResult<WorkRequestListDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
-    }
-
     public async Task<WorkRequestDetailDto?> GetDetailsAsync(int workRequestId)
     {
         var wr = await _context.WorkRequests

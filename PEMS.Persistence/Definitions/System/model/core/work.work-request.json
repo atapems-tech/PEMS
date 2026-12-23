@@ -399,6 +399,9 @@
       ]
     },
     "access": {
+      "everyone": [
+        "read"
+      ],
       "derivedOff": [
         "create",
         "edit",
