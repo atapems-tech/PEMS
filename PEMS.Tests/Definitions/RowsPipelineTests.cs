@@ -147,4 +147,37 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "sorts": [], "stages": [ { "limit": 5 } ] }""", "/sorts")]
     public void A_wrong_pipeline_is_refused_when_it_is_saved(string parameters, string? pointer)
         => Assert.Equal(pointer is null ? [] : new[] { pointer }, new RowsPipelineProvider(null!).ValidateParameters(Obj(parameters)).Select(e => e.Pointer));
+
+    // SCRUM-1067: union, unpivot, texts and the median
+
+    [Fact]
+    public void The_rows_of_another_source_are_added_under_the_names_of_these()
+    {
+        var result = Run("""[ { "union": { "source": "x", "columns": { "kind": "type", "n": "count" } } }, { "sort": ["-n"] } ]""",
+            [Row(("kind", "a"), ("n", 2))], null, (0, [Row(("type", "b"), ("count", 5), ("other", 1))]));
+        Assert.Equal(["b", "a"], result.Select(r => r["kind"]));
+        Assert.False(result[0].ContainsKey("other"));
+    }
+
+    [Fact]
+    public void A_row_of_totals_becomes_a_list_with_the_texts_of_the_reader()
+    {
+        var rows = new List<Dictionary<string, object?>> { Row(("open", 4), ("closed", null), ("year", 2026)) };
+        const string stages = """
+            [ { "unpivot": { "columns": ["open", "closed"], "name": "state", "value": "n", "skipEmpty": true } },
+              { "texts": { "title": { "of": "state", "texts": { "open": { "en": "Open", "fa": "باز" } } } } } ]
+            """;
+        List<Dictionary<string, object?>> In(string culture) => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), Now, culture);
+        var one = Assert.Single(In("en"));
+        Assert.Equal(("open", 4, 2026, "Open"), (one["state"], one["n"], one["year"], one["title"]));
+        Assert.Equal("باز", Assert.Single(In("fa"))["title"]);
+    }
+
+    [Fact]
+    public void The_median_is_the_middle_number_or_the_mean_of_the_two_middle_ones()
+    {
+        const string stages = """[ { "group": { "by": ["g"], "measures": { "m": { "fn": "median", "of": "n" } } } }, { "sort": ["g"] } ]""";
+        var result = Run(stages, [Row(("g", "a"), ("n", 9)), Row(("g", "a"), ("n", 1)), Row(("g", "a"), ("n", 2)), Row(("g", "b"), ("n", 4)), Row(("g", "b"), ("n", 1))]);
+        Assert.Equal([2d, 2.5d], result.Select(r => Convert.ToDouble(r["m"])));
+    }
 }
