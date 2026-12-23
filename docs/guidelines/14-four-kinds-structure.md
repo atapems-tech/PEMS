@@ -110,6 +110,8 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 - **Texts:** texts are `{ "en", "fa" }`.
 - **Extensible:** a new section or property may be added when a later step needs it. Add it to this chapter (and to the spec brief) in the
   same commit; the converter refuses a payload property it has no row for (`HEAD_MAP`), so a new one is added there too.
+  SCRUM-1358: the section names live in `PEMS.Application/Definitions/definition-catalog.json` (the engines' section table and the definition
+  editor read it); a new section, and a new input of a section, is written there with its description in en and fa (chapter 15, last section).
 - **Old payloads move unchanged** into their section, keyed by their old key. Every old address keeps working: `/p/{key}`, `/f/{key}`,
   `/d/{key}` and `/a/{key}` resolve to the section that now holds that key (the section loader of SCRUM-1313 indexes the sections).
 - **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it (SCRUM-1318:
