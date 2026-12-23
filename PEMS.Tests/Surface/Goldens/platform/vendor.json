@@ -77,23 +77,107 @@
       }
     },
     "/a/vendor-qualification": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "vendor-qualification",
       "kind": "action",
       "parameters": {
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "category": "field:category",
-          "effectiveDate": "field:effectiveDate",
-          "evidenceReference": "field:evidenceReference",
-          "expiryDate": "field:expiryDate",
-          "newStatus": "field:newStatus",
-          "reason": "field:reason",
-          "vendorId": "field:id"
-        },
-        "function": "supply.vendor-set-qualification"
+        "steps": [
+          {
+            "as": "vendor",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "Vendor not found.",
+                "fa": "فروشنده یافت نشد."
+              },
+              "recordType": "core.vendor"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "history",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The qualification status is not valid.",
+                    "fa": "وضعیت صلاحیت نامعتبر است."
+                  },
+                  "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'"
+                },
+                {
+                  "message": {
+                    "en": "The expiry date is before the effective date.",
+                    "fa": "تاریخ انقضا پیش از تاریخ اعتبار است."
+                  },
+                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)"
+                }
+              ],
+              "gate": "record",
+              "map": {
+                "category": "category",
+                "changeDate": "change-date",
+                "changedBy": "changed-by",
+                "effectiveDate": "effective-date",
+                "evidenceReference": "evidence-reference",
+                "expiryDate": "expiry-date",
+                "newStatus": "new-status",
+                "previousStatus": "previous-status",
+                "reason": "reason",
+                "vendorId": "vendor"
+              },
+              "recordType": "core.vendor-qualification"
+            },
+            "values": {
+              "category": "field:category",
+              "changeDate": "literal:$now",
+              "changedBy": "context:employeeId",
+              "effectiveDate": "field:effectiveDate",
+              "evidenceReference": "field:evidenceReference",
+              "expiryDate": "field:expiryDate",
+              "newStatus": "field:newStatus",
+              "previousStatus": "step:vendor.qualification-status",
+              "reason": "field:reason",
+              "vendorId": "field:id"
+            }
+          },
+          {
+            "as": "set",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "qualify",
+              "map": {
+                "category": "qualification-category",
+                "effectiveDate": "qualification-effective-date",
+                "evidenceReference": "qualification-evidence-reference",
+                "expiryDate": "qualification-expiry-date",
+                "newStatus": "qualification-status",
+                "reason": "qualification-notes",
+                "reviewedBy": "qualification-reviewed-by"
+              },
+              "recordType": "core.vendor"
+            },
+            "values": {
+              "category": "field:category",
+              "effectiveDate": "field:effectiveDate",
+              "evidenceReference": "field:evidenceReference",
+              "expiryDate": "field:expiryDate",
+              "id": "field:id",
+              "newStatus": "field:newStatus",
+              "reason": "field:reason",
+              "reviewedBy": "context:employeeId"
+            }
+          }
+        ]
       },
+      "permission": "Vendors.Edit",
       "redirect": "/p/vendor-details?id={id}",
       "success": {
         "en": "The qualification was saved.",
@@ -324,15 +408,48 @@
       "key": "vendor-qualification-history",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "date": "change-date",
+          "effective": "effective-date",
+          "evidence": "evidence-reference",
+          "expiry": "expiry-date",
+          "from": "previous-status",
+          "index": "id",
+          "to": "new-status"
         },
-        "filterable": [
-          "*"
+        "fields": [
+          "id",
+          "previous-status",
+          "new-status",
+          "category",
+          "effective-date",
+          "expiry-date",
+          "evidence-reference",
+          "reason",
+          "change-date",
+          {
+            "hidden": true,
+            "name": "changed-by"
+          }
         ],
-        "query": "supply.vendor-qualification-history"
+        "lookups": [
+          {
+            "field": "changed-by",
+            "label": "{FirstName} {LastName}",
+            "name": "by"
+          }
+        ],
+        "recordType": "core.vendor-qualification",
+        "sort": [
+          "-change-date",
+          "-id"
+        ],
+        "where": {
+          "vendor": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "Vendors.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
