@@ -111,4 +111,99 @@ public sealed class StockReadsShippedTests
         foreach (var screen in new[] { "core.inventory", "core.material-items", "core.material-item-details" })
             Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.Text("screen", screen));
     }
+
+    // ------------------------------------------------------------------ IRN: list, head, lines, history, disposition records, options, create and add line
+
+    [Theory]
+    [InlineData("irn")]
+    [InlineData("irn-line")]
+    [InlineData("irn-history")]
+    [InlineData("irn-disposition")]
+    public void The_receipt_models_parse_with_their_table(string slug)
+        => Assert.NotEmpty(ModelRecords.Parse("warehouse", slug, ShippedDefinitions.Payload("model", "warehouse." + slug).ToJsonString()).Fields);
+
+    [Theory]
+    [InlineData("irn-grid")]
+    [InlineData("irn-detail")]
+    [InlineData("irn-lines")]
+    [InlineData("irn-history")]
+    [InlineData("irn-dispositions")]
+    public void The_shipped_receipt_reads_are_valid_record_grids_under_the_view_permission(string source)
+    {
+        var payload = ShippedDefinitions.Payload("source", source);
+        Assert.Equal("record", (string?)payload["provider"]);
+        Assert.Equal("IRN.View", (string?)payload["permission"]);
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
+    }
+
+    [Fact]
+    public void The_receipt_list_keeps_its_filter_its_order_and_its_cap()
+    {
+        var p = Parameters("irn-grid");
+        Assert.Equal(["-receiving-date", "-id"], EntityJson.Names(p["sort"]));
+        Assert.Equal(2000, (int?)p["limit"]);
+        Assert.True((bool?)p["where"]!["is-active"]);
+        Assert.Equal("param:status?", (string?)p["where"]!["status"]);
+        Assert.Equal("lineCount", (string?)p["counts"]![0]!["name"]);
+    }
+
+    [Theory]
+    [InlineData("irn-purchase-orders", "PurchaseOrder", 500)]
+    [InlineData("irn-stock-materials", "MaterialItem", 5000)]
+    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity, int limit)
+    {
+        var payload = ShippedDefinitions.Payload("source", source);
+        Assert.Equal("entity-options", (string?)payload["provider"]);
+        Assert.Equal("IRN.Create", (string?)payload["permission"]);
+        Assert.Equal(entity, (string?)payload["parameters"]!["entity"]);
+        Assert.Equal(limit, (int?)payload["parameters"]!["limit"]);
+    }
+
+    [Theory]
+    [InlineData("irn-create", "warehouse.irn")]
+    [InlineData("irn-add-line", "warehouse.irn-line")]
+    public void Create_and_add_line_are_record_creates_with_the_permission_their_operation_had(string action, string recordType)
+    {
+        var payload = ShippedDefinitions.Payload("action", action);
+        Assert.Equal("record.create", (string?)payload["handler"]);
+        Assert.Equal("IRN.Create", (string?)payload["permission"]);
+        Assert.Equal(recordType, (string?)payload["parameters"]!["recordType"]);
+    }
+
+    [Fact]
+    public void A_new_receipt_is_a_draft_of_the_users_employee_and_its_order_is_the_vendors()
+    {
+        var type = ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString());
+        Assert.Equal("Draft", (string?)RecordFields.Of(type, "status")!.Default);
+        Assert.Equal("$employee", (string?)RecordFields.Of(type, "received-by")!.Default);
+        Assert.Equal("$now", (string?)RecordFields.Of(type, "receiving-date")!.Default);
+        var rule = Assert.Single(type.Rules!);
+        Assert.Equal("purchase-order", rule.Field);
+        var count = Assert.Single(rule.Counts);
+        Assert.Equal("PurchaseOrder", count.Entity);
+        Assert.Equal(["PoId", "VendorId"], count.Match!.Select(m => m.Key));
+        // the create posts only what the form sends: the status and the receiver are never posted
+        var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;
+        Assert.DoesNotContain(map, m => (string?)m.Value is "status" or "received-by" or "irn-number");
+    }
+
+    [Fact]
+    public void A_line_needs_a_quantity_above_zero_and_a_receipt_that_is_a_draft()
+    {
+        var type = ModelRecords.Parse("warehouse", "irn-line", ShippedDefinitions.Payload("model", "warehouse.irn-line").ToJsonString());
+        Assert.Equal(2, type.Rules!.Count);
+        Assert.Equal("received-quantity", type.Rules[0].Field);
+        Assert.Equal("create", type.Rules[1].On);
+        Assert.Equal("irn", type.Rules[1].Lookups["receipt"]);
+        Assert.Contains("'Draft'", type.Rules[1].When);
+    }
+
+    [Fact]
+    public void The_receipt_pages_read_the_models_and_keep_only_the_operations_of_the_lifecycle()
+    {
+        Assert.DoesNotContain("\"provider\": \"operation\"", ShippedDefinitions.Text("screen", "core.irn-receipts"));
+        Assert.DoesNotContain("operation.invoke", ShippedDefinitions.Text("screen", "core.irn-receipts"));
+        var details = ShippedDefinitions.Text("screen", "core.irn-details");
+        foreach (var gone in new[] { "\"Lines\"", "\"History\"", "\"Dispositions\"", "\"StockMaterials\"", "\"AddLine\"" }) Assert.DoesNotContain("\"action\": " + gone, details);
+    }
 }

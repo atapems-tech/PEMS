@@ -794,6 +794,7 @@ Converted, not verified against a database: the run (`RunAsync`) has no SQL test
 - The inner `where` is the where grammar without `$when` and without `byParam`; it may hold `param:` values. Its keys may not repeat a key of the where around it or of another entry.
 - Every read that prepares its where (`RecordWhere.PrepareAsync`: record grid, aggregate, options) applies it; a read that does not prepare keeps no row (never a wider read).
 - The same job moved the reads of the material master and of the inventory home to model sources and record aggregates (no new input): counts `sum` with `on`, `computed`, `lookups.columns`, a measure `where`.
+- IRN list, head, lines, status history, disposition records, choices, create and add line are sources and `record.create` actions of the models `warehouse.irn`, `warehouse.irn-line`, `warehouse.irn-history`, `warehouse.irn-disposition` (no new input: numbering by platform counter, defaults `Draft` / `$now` / `$employee`, a rule count over an entity, a rule `lookups` on the parent's status, entity-options with a related placeholder and a read grant `IRN.Create` on PurchaseOrder).
 
 ## ERP round 1, store requisition (SCRUM-1250, e04-requisition, hamid; spec tests `PEMS.Tests/Definitions/StoreRequisitionShippedTests.cs`; converted, not verified in a running main)
 

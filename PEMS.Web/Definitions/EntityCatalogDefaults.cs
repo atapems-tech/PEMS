@@ -499,7 +499,8 @@ internal static class EntityCatalogDefaults
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
             .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate")
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the purchase order a document refers to when it does not exist
-            .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate"))
+            .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate")
+            .ReadFields("IRN.Create", "PoNumber", "VendorId", "Status", "IsActive"))   // SCRUM-1250 (ERP round 1): the issued orders a new IRN chooses from (source irn-purchase-orders; the operation Irn.PurchaseOrders read them with IRN.Create)
         // Robust DEC B10 PUR (SCRUM-1055): procurement packages and their approval history, read only with ProcurementPackage.View, the permission the ProcurementPackage list, detail
         // and approvals operations checked; the fields the list, detail and history show and the procurement report reads (B3). Create, stages, links and closeout stay on the operations
         .Add<ProcurementPackage>("ProcurementPackageId", e => e.Read("ProcurementPackage.View")
