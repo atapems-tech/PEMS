@@ -28,7 +28,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
     public const int MaxRows = 40;
     public string Key => "record-pairs";
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "sort", "label", "pair", "id" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-pairs");
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -41,7 +41,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
             errors.Add(new("/sort", "wrong-type", "Def_Err_Type", "sort is a list of 1 to 5 field names (a leading - for descending)."));
         if (!RecordSql.IsName(EntityJson.Str(parameters["label"]))) errors.Add(new("/label", "required", "Def_Err_Required", "label names the field that labels a row and a column."));
         if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(EntityJson.Str(pair["recordType"])) || !RecordSql.IsName(EntityJson.Str(pair["from"])) || !RecordSql.IsName(EntityJson.Str(pair["to"]))
-            || pair.Any(p => p.Key is not ("recordType" or "from" or "to" or "where")) || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
+            || pair.Any(p => !CatalogInputs.Of("source:record-pairs.pair").Contains(p.Key)) || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
             errors.Add(new("/pair", "required", "Def_Err_Required", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups."));
         if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id))) errors.Add(new("/id", "wrong-type", "Def_Err_Type", "id names the request parameter each cell carries as its id."));
         return errors;

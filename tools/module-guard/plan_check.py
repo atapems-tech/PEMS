@@ -128,7 +128,7 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
         for f in (root / "PEMS.Application").rglob("*.cs"):
             text = f.read_text(encoding="utf-8-sig", errors="replace")
             for c in contracts:
-                if re.search(rf"\binterface\s+{c}\b", text):
+                if re.search(rf"\binterface\s+{re.escape(c)}\b", text):   # a base written with arguments (IFoo(x)) is no pattern
                     for m in OP.finditer(text):
                         member = re.search(r"\b(\w+)\s*(?:<[^()]*>)?\s*\(", text[m.end():m.end() + 400].split("]", 1)[-1])
                         impl = next((r for r, t in texts.items() if member and member.group(1) in t), f.relative_to(root).as_posix())

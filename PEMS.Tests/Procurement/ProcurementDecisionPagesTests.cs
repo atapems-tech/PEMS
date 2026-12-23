@@ -75,10 +75,10 @@ public class ProcurementDecisionPagesTests
         foreach (var column in new[] { "index", "date", "from", "to", "effective", "expiry", "evidence" })   // the names the page binds
             Assert.NotNull(source["parameters"]!["as"]![column]);
 
-        var web = typeof(VendorService).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.VendorQualification"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.VendorReads"));
-        Assert.Equal(new[] { "FindOrCreateByNameAsync" }, typeof(IVendorService).GetMethods().Select(m => m.Name).ToArray());
+        var web = typeof(PEMS.Web.Definitions.EngineRegistrations).Assembly;
+        foreach (var gone in new[] { "VendorQualification", "VendorReads", "VendorService" })   // SCRUM-1350: the find-or-create by name is the engine's (IRecordCreator.FindOrCreateByTitleAsync)
+            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + gone));
+        Assert.Null(typeof(PEMS.Application.Interfaces.IRecordCreator).Assembly.GetType("PEMS.Application.Interfaces.IVendorService"));
     }
 
     [Fact]

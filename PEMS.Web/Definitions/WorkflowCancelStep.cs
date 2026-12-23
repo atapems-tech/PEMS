@@ -28,7 +28,7 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : IActionH
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         foreach (var p in parameters ?? [])
-            if (p.Key is not ("recordType" or WorkflowStartAction.ObjectType)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of workflow.cancel."));
+            if (!CatalogInputs.Of("action:workflow.cancel").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of workflow.cancel."));
         if (parameters?[WorkflowStartAction.ObjectType] is { } objectType && !WorkflowStartAction.IsObjectType(EntityJson.Str(objectType)))
             errors.Add(new("/" + WorkflowStartAction.ObjectType, "wrong-type", "Def_Err_Type", "objectType is the name the runtime keeps the record under: letters, digits, . and -, a letter first, at most 100."));
         return errors;

@@ -35,7 +35,7 @@ public static class ModelAttachments
     public const int MaxFileMb = 500;
 
     private static readonly System.Text.RegularExpressions.Regex FolderName = new("^[a-z0-9][a-z0-9/_-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "link", "folder", "profile", "maxFileMb" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.attachments");
 
     // the columns of DocumentAttachments that are not the key of an owning record
     private static readonly HashSet<string> NotLinks = new(StringComparer.Ordinal) { nameof(DocumentAttachment.AttachmentId), nameof(DocumentAttachment.UploadedById) };
@@ -197,7 +197,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 {
     public const string HandlerKey = "record.attach";
     private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "id", "file", "nameField" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.attach");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;

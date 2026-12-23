@@ -8,8 +8,8 @@
     "en": "Tender invitation email"
   },
   "description": {
-    "fa": "سابقه‌ی ایمیل‌های دعوت یک مناقصه روی جدول TenderInvitationDispatches (فقط خواندن): نشانی، نتیجه، تعداد تلاش و آخرین خطا.",
-    "en": "The log of the invitation emails of a tender, on the table TenderInvitationDispatches (read only): address, result, attempts and the last error."
+    "fa": "صندوق ارسال ایمیل‌های دعوت یک مناقصه روی جدول TenderInvitationDispatches: برای هر فروشنده یک ردیف با متن دقیق ارسالی، نتیجه، تعداد تلاش و آخرین خطا. ردیف‌ها پاک نمی‌شوند؛ ارسال دوباره ردیف تازه است.",
+    "en": "The outbox of the invitation emails of a tender, on the table TenderInvitationDispatches: one row per vendor with the text exactly as sent, the result, the attempts and the last error. Rows are never deleted; a resend adds a new row."
   },
   "payload": {
     "model": {
@@ -24,11 +24,14 @@
           "name": "TenderInvitationDispatches",
           "key": "TenderInvitationDispatchId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "tender": "TenderId",
           "vendor": "VendorId",
           "to-address": "ToAddress",
+          "to-name": "ToName",
+          "subject": "Subject",
+          "body": "Body",
           "dispatch-status": "Status",
           "attempts": "Attempts",
           "last-error": "LastError",
@@ -38,7 +41,10 @@
         },
         "system": {
           "is-active": null,
-          "created-at": null
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
         }
       }
     },
@@ -71,7 +77,38 @@
         "title": {
           "fa": "به",
           "en": "To"
-        }
+        },
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "slug": "to-name",
+        "type": "text",
+        "title": {
+          "fa": "نام گیرنده",
+          "en": "Recipient name"
+        },
+        "maxLength": 256
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "slug": "body",
+        "type": "text",
+        "title": {
+          "fa": "متن",
+          "en": "Body"
+        },
+        "required": true,
+        "multiline": true
       },
       {
         "slug": "dispatch-status",
@@ -79,7 +116,10 @@
         "title": {
           "fa": "وضعیت",
           "en": "Status"
-        }
+        },
+        "required": true,
+        "maxLength": 20,
+        "default": "Queued"
       },
       {
         "slug": "attempts",
@@ -87,7 +127,8 @@
         "title": {
           "fa": "تلاش‌ها",
           "en": "Attempts"
-        }
+        },
+        "default": 0
       },
       {
         "slug": "last-error",
@@ -95,7 +136,8 @@
         "title": {
           "fa": "آخرین خطا",
           "en": "Last error"
-        }
+        },
+        "maxLength": 1000
       },
       {
         "slug": "queued-by",
@@ -103,7 +145,8 @@
         "title": {
           "fa": "ثبت‌کننده",
           "en": "Queued by"
-        }
+        },
+        "maxLength": 256
       },
       {
         "slug": "queued-at",
@@ -111,7 +154,8 @@
         "title": {
           "fa": "زمان ثبت",
           "en": "Queued"
-        }
+        },
+        "default": "$now"
       },
       {
         "slug": "sent-at",
@@ -124,7 +168,10 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit",
+        "steps"
       ],
       "derivedOff": [
         "create",
@@ -147,6 +194,351 @@
             "permission": "Tender.Approve"
           }
         ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "Tender.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "actions": {
+      "tender-send-invitations": {
+        "version": 1,
+        "title": {
+          "en": "Send the invitations",
+          "fa": "ارسال دعوت‌نامه‌ها"
+        },
+        "description": {
+          "fa": "برای هر فروشنده‌ی دعوت‌شده یک ردیف در صندوق ارسال می‌سازد (در صف، یا ردشده وقتی ایمیل تماس معتبر ندارد) و ارسال را به سرور ایمیل سازمان می‌سپارد.",
+          "en": "Makes one outbox row per invited vendor (queued, or skipped when it has no valid contact email) and hands the sending to the mail server of the organisation."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Tender.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "mail.check"
+              },
+              {
+                "as": "tender",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "match": {
+                    "id": "tenderKey"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "مناقصه پیدا نشد.",
+                    "en": "Tender not found."
+                  }
+                },
+                "values": {
+                  "tenderKey": "field:tenderId"
+                }
+              },
+              {
+                "as": "package",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.procurement-package"
+                },
+                "values": {
+                  "id": "step:tender.package"
+                }
+              },
+              {
+                "as": "x",
+                "handler": "values.compute",
+                "parameters": {
+                  "texts": {
+                    "subject": {
+                      "fa": "دعوت به مناقصه‌ی {TenderNumber}: {Title}",
+                      "en": "Invitation to tender {TenderNumber}: {Title}"
+                    },
+                    "body": {
+                      "fa": "{Vendor} گرامی،\n\n{Company} از شما دعوت می‌کند برای مناقصه‌ی زیر پیشنهاد ارسال کنید.\n\nشماره‌ی مناقصه: {TenderNumber}\nعنوان: {Title}\nپکیج خرید: {Package}\nتاریخ انتشار: {IssueDate}\nمهلت ارسال پیشنهاد: {Deadline}\n\nالزامات:\n{Requirements}\n\nلطفاً دریافت این دعوت‌نامه را تأیید کنید و پیشنهاد خود را پیش از مهلت ارسال کنید. اسناد مناقصه را واحد تدارکات در اختیار شما می‌گذارد.\n\nبا احترام،\nتدارکات {Company}",
+                      "en": "Dear {Vendor},\n\n{Company} invites you to submit a bid for the tender below.\n\nTender: {TenderNumber}\nTitle: {Title}\nProcurement package: {Package}\nIssue date: {IssueDate}\nBid deadline: {Deadline}\n\nRequirements:\n{Requirements}\n\nPlease confirm receipt and send your bid before the deadline. The tender documents are provided by the procurement team.\n\nRegards,\n{Company} procurement"
+                    },
+                    "lang": {
+                      "fa": "fa",
+                      "en": "en"
+                    },
+                    "noAddress": {
+                      "fa": "فروشنده ایمیل تماس معتبر ندارد (فروشندگان > ویرایش).",
+                      "en": "The vendor has no valid contact email (Vendors > edit)."
+                    }
+                  }
+                }
+              },
+              {
+                "as": "t",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Draft' and values.status != 'Open'",
+                      "message": {
+                        "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود.",
+                        "en": "Invitations can be sent only while the tender is Draft or Open."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "all": "isEmpty(values.vendorIds) ? 'true' : ''",
+                    "one": "isEmpty(values.vendorIds) ? '' : 'true'",
+                    "stamp": "now()",
+                    "company": "site.name",
+                    "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0') : left(values.issue, 10))",
+                    "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0') : left(values.due, 10))",
+                    "requirements": "(isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)) + (isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)) + (isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)) + (isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual))"
+                  }
+                },
+                "values": {
+                  "status": "step:tender.tender-status",
+                  "issue": "step:tender.issue-date",
+                  "due": "step:tender.response-deadline",
+                  "lang": "step:x.lang",
+                  "technical": "step:tender.technical-requirements",
+                  "commercial": "step:tender.commercial-requirements",
+                  "inspection": "step:tender.inspection-requirements",
+                  "contractual": "step:tender.contractual-requirements"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "subject": "replace(replace(replace(replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)",
+                    "body": "replace(replace(replace(replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)"
+                  }
+                },
+                "values": {
+                  "subject": "step:x.subject",
+                  "body": "step:x.body",
+                  "number": "step:tender.tender-number",
+                  "title": "step:tender.title",
+                  "package": "step:package.package-number",
+                  "issueDate": "step:t.issueDate",
+                  "deadline": "step:t.deadline",
+                  "requirements": "step:t.requirements",
+                  "company": "step:t.company"
+                }
+              },
+              {
+                "as": "rows",
+                "handler": "record.createFrom",
+                "parameters": {
+                  "recordType": "core.tender-invitation-dispatch",
+                  "source": {
+                    "recordType": "core.vendor",
+                    "order": "name",
+                    "where": {
+                      "exists": {
+                        "model": "core.tender-invited-vendor",
+                        "match": {
+                          "vendor": "id"
+                        },
+                        "where": {
+                          "tender": "param:tenderId",
+                          "is-active": true
+                        }
+                      },
+                      "$when": [
+                        {
+                          "param": "one",
+                          "where": {
+                            "id": "param:vendorIds"
+                          }
+                        },
+                        {
+                          "param": "all",
+                          "where": {
+                            "notExists": {
+                              "model": "core.tender-invitation-dispatch",
+                              "match": {
+                                "vendor": "id"
+                              },
+                              "where": {
+                                "tender": "param:tenderId"
+                              },
+                              "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'"
+                            },
+                            "$or": [
+                              {
+                                "notExists": {
+                                  "model": "core.tender-invitation-dispatch",
+                                  "match": {
+                                    "vendor": "id"
+                                  },
+                                  "where": {
+                                    "tender": "param:tenderId",
+                                    "dispatch-status": "Skipped"
+                                  }
+                                }
+                              },
+                              {
+                                "$expr": "!isEmpty(row['contact-email'])"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "map": {
+                    "name": "to-name"
+                  },
+                  "values": {
+                    "tender": "values.tenderId",
+                    "vendor": "source.id",
+                    "to-address": "isEmpty(source['contact-email']) ? '-' : left(trim(source['contact-email']), 256)",
+                    "to-name": "left(coalesce(source['contact-name'], source.name), 256)",
+                    "subject": "left(replace(values.subject, '{Vendor}', coalesce(source['contact-name'], source.name)), 400)",
+                    "body": "replace(values.body, '{Vendor}', coalesce(source['contact-name'], source.name))",
+                    "dispatch-status": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? 'Queued' : 'Skipped'",
+                    "last-error": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? '' : values.noAddress",
+                    "queued-at": "values.stamp"
+                  },
+                  "defaults": {
+                    "queued-by": "$user",
+                    "attempts": 0
+                  }
+                },
+                "values": {
+                  "all": "step:t.all",
+                  "one": "step:t.one",
+                  "stamp": "step:t.stamp",
+                  "subject": "step:m.subject",
+                  "body": "step:m.body",
+                  "noAddress": "step:x.noAddress"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.count == '0'",
+                      "message": {
+                        "fa": "همه‌ی فروشندگان دعوت‌شده قبلاً با ایمیل دعوت شده‌اند. برای یک فروشنده از «ارسال دوباره» استفاده کنید.",
+                        "en": "Every invited vendor has already been invited by email. Use \"Send again\" for a single vendor."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "rows": "values.count"
+                  }
+                },
+                "values": {
+                  "count": "step:rows.count"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "queued",
+                      "recordType": "core.tender-invitation-dispatch",
+                      "where": {
+                        "tender": "param:tenderId",
+                        "queued-at": "param:stamp",
+                        "dispatch-status": "Queued"
+                      }
+                    },
+                    {
+                      "name": "skipped",
+                      "recordType": "core.tender-invitation-dispatch",
+                      "where": {
+                        "tender": "param:tenderId",
+                        "queued-at": "param:stamp",
+                        "dispatch-status": "Skipped"
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "stamp": "step:t.stamp"
+                }
+              },
+              {
+                "as": "mail",
+                "handler": "record.mail",
+                "parameters": {
+                  "recordType": "core.tender-invitation-dispatch",
+                  "where": {
+                    "tender": "param:tenderId",
+                    "queued-at": "param:stamp"
+                  },
+                  "fields": {
+                    "to": "to-address",
+                    "toName": "to-name",
+                    "subject": "subject",
+                    "body": "body",
+                    "status": "dispatch-status",
+                    "attempts": "attempts",
+                    "error": "last-error",
+                    "sentAt": "sent-at"
+                  },
+                  "states": {
+                    "queued": "Queued",
+                    "sent": "Sent",
+                    "failed": "Failed"
+                  },
+                  "maxAttempts": 3
+                },
+                "values": {
+                  "stamp": "step:t.stamp"
+                }
+              },
+              {
+                "handler": "record.note",
+                "when": "isEmpty(values.vendorIds)",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "action": "SendInvitations",
+                  "text": "Queued: {queued}\nSkipped (no email): {skipped}"
+                },
+                "values": {
+                  "id": "field:tenderId",
+                  "queued": "step:c.queued",
+                  "skipped": "step:c.skipped"
+                }
+              },
+              {
+                "handler": "record.note",
+                "when": "!isEmpty(values.vendorIds)",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "action": "ResendInvitations",
+                  "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}"
+                },
+                "values": {
+                  "id": "field:tenderId",
+                  "queued": "step:c.queued",
+                  "skipped": "step:c.skipped"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The invitations were queued.",
+            "fa": "دعوت‌نامه‌ها در صف ارسال قرار گرفتند."
+          },
+          "redirect": "/p/tender-details?id={tenderId}"
+        }
       }
     },
     "sources": {

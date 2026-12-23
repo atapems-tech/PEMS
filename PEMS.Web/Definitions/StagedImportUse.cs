@@ -207,7 +207,7 @@ public static class StagedImportUse
                     if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } field) { Bad(at, "A match rule is { field, how }."); continue; }
                     RecordFields.CheckNames([field], at + "/field", errors);
                     if (rule["how"] is { } how && EntityJson.Str(how) is not ("same" or "near")) Bad(at + "/how", "how is same or near.");
-                    foreach (var x in rule) if (x.Key is not ("field" or "how")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a match rule."));
+                    foreach (var x in rule) if (!CatalogInputs.Of("import.profile.matchRule").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a match rule."));
                 }
         }
         if (p["post"] is { } post) RecordPosting.Check(post, "/post", errors, action: false);
@@ -218,7 +218,7 @@ public static class StagedImportUse
         }
         if (p["cells"] is { } cells)
         {
-            if (cells is not JsonObject c || c.Any(x => x.Key is not ("exact" or "names" or "ignore") || (x.Key == "ignore" ? EntityJson.Str(x.Value) is null : !TextMap(x.Value))))
+            if (cells is not JsonObject c || c.Any(x => !CatalogInputs.Of("import.profile.cells").Contains(x.Key) || (x.Key == "ignore" ? EntityJson.Str(x.Value) is null : !TextMap(x.Value))))
                 Bad("/cells", "cells is { exact: { header: name }, names: { normalised header: name }, ignore: characters }.");
         }
         if (p["sheets"] is JsonObject sheets && sheets["nameFrom"] is { } nameFrom && string.IsNullOrWhiteSpace(EntityJson.Str(nameFrom))) Bad("/sheets/nameFrom", "sheets.nameFrom is the form field that names the sheet.");

@@ -20,7 +20,7 @@ public sealed class EntityImportAction(IServiceScopeFactory scopes, EntityCatalo
 {
     public const int DefaultMaxRows = 5000;
     public const int AbsoluteMaxRows = 20000;
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "entity", "columns", "required", "unique", "defaults", "file", "skipRows", "maxRows", "redirect", "deny", "validate", "map" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:entity.import");
 
     protected override string? PermissionOf(EntityRegistration e) => e.CreatePermission;
     protected override bool NeedsMap => false;

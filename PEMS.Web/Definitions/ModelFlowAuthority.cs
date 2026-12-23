@@ -26,8 +26,8 @@ public static class ModelFlowAuthority
 {
     public const int MaxRules = 500;
     public static readonly string[] ValueRoots = ["record"];
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "model", "where", "order", "range", "equal", "role", "none", "noMatch", "notHolder" };
-    private static readonly HashSet<string> RangeProperties = new(StringComparer.Ordinal) { "value", "min", "max" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.authority");
+    private static readonly CatalogInputs RangeProperties = CatalogInputs.Of("flow.authority.range");
 
     public static FlowAuthority? Parse(JsonNode? node)
     {

@@ -19,7 +19,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
     public const string ProviderKey = "rows-union";
     public string Key => ProviderKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "sources", "pass", "require", "min", "distinct", "limit" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-union");
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {

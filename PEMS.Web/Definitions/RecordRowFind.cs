@@ -36,7 +36,7 @@ public static class RecordRowFind
     {
         if (parameters[Find] is { } findNode)
         {
-            if (findNode is not JsonObject find || find.Any(p => p.Key is not ("source" or "params")) || !Slug.IsValid(EntityJson.Str(find["source"]))
+            if (findNode is not JsonObject find || find.Any(p => !CatalogInputs.Of("update-where.find").Contains(p.Key)) || !Slug.IsValid(EntityJson.Str(find["source"]))
                 || find["params"] is not JsonObject { Count: > 0 and <= MaxParams } asked || asked.Any(p => !RecordSql.IsName(p.Key)))
                 errors.Add(new("/" + Find, "wrong-type", "Def_Err_Type", $"find is {{ source: a grid data source key, params: 1 to {MaxParams} request parameters, each an expression over values and row }}."));
             else foreach (var (name, node) in asked) Expression(node, ParamRoots, $"/{Find}/params/{name}", errors);

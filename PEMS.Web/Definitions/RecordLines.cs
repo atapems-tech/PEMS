@@ -23,8 +23,8 @@ public static class RecordLines
 {
     public const string Parameter = "lines";
     public const int MaxCells = 12, MaxLines = 500, MaxValues = 30, MaxSeparator = 3;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "from", "recordType", "parent", "separator", "cells", "find", "skip", "values" };
-    private static readonly HashSet<string> FindProperties = new(StringComparer.Ordinal) { "source", "param", "cell" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("lines");
+    private static readonly CatalogInputs FindProperties = CatalogInputs.Of("lines.find");
     public static readonly IReadOnlyCollection<string> Roots = ["line", "found"];
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 

@@ -52,8 +52,8 @@ public static class RecordRules
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row", RecordRuleHolds.Root];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
     private static readonly Regex EntityName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> RuleProperties = new(StringComparer.Ordinal) { "when", "message", "field", "settings", "counts", "lookups", "on", "missing", RecordRuleHolds.Root };
-    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "recordType", "entity", "parent", "match", "where" };
+    private static readonly CatalogInputs RuleProperties = CatalogInputs.Of("rule");
+    private static readonly CatalogInputs CountProperties = CatalogInputs.Of("rule.count");
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
         => node is JsonArray rules

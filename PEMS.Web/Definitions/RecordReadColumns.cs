@@ -27,7 +27,7 @@ public static class RecordReadColumns
     public const int MaxColumns = 20, MaxLimit = 5000;
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list" };
     public static readonly string[] Roots = ["row", "user"];
-    private static readonly HashSet<string> CountProperties = new(StringComparer.Ordinal) { "name", "recordType", "parent", "measure", "field", "order", "where", "everyRow", "on", "expr" };
+    private static readonly CatalogInputs CountProperties = CatalogInputs.Of("count");
 
     /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
     public static void Check(JsonObject? parameters, IEnumerable<string> taken, List<DefinitionFieldError> errors)
