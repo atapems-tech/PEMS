@@ -87,9 +87,7 @@
           "en": "Failure mode",
           "fa": "مد خرابی"
         },
-        "target": "maintenance.failure-mode",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-mode"
       },
       {
         "slug": "mode-text",
@@ -106,9 +104,7 @@
           "en": "Failure cause",
           "fa": "علت خرابی"
         },
-        "target": "maintenance.failure-cause",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-cause"
       },
       {
         "slug": "cause-text",
@@ -248,8 +244,7 @@
               }
             ],
             "sort": [
-              "failure-date",
-              "id"
+              "failure-date"
             ],
             "lookups": [
               {
@@ -328,10 +323,7 @@
             ],
             "where": {
               "IsActive": true
-            },
-            "sort": [
-              "EquipmentId"
-            ]
+            }
           }
         }
       },
@@ -362,10 +354,7 @@
             ],
             "where": {
               "EquipmentId": "param:id"
-            },
-            "sort": [
-              "EquipmentId"
-            ]
+            }
           }
         }
       },
@@ -1656,15 +1645,6 @@
                 "fn": "count"
               },
               {
-                "name": "typed",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": {
-                    "ne": ""
-                  }
-                }
-              },
-              {
                 "name": "completedOrClosedWorkOrders",
                 "fn": "count",
                 "where": {
@@ -1935,9 +1915,17 @@
                   "source": "work-order-quality",
                   "columns": {
                     "totalWorkOrders": "totalWorkOrders",
-                    "typed": "typed",
                     "completedOrClosedWorkOrders": "completedOrClosedWorkOrders",
                     "workOrdersMissingCompletionDate": "workOrdersMissingCompletionDate"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "work-orders-typed",
+                  "columns": {
+                    "typed": "typed"
                   },
                   "default": 0
                 }
@@ -2012,9 +2000,6 @@
                 "null": false
               }
             },
-            "sort": [
-              "WorkOrderId"
-            ],
             "lookups": [
               {
                 "name": "equipmentClassId",
@@ -2138,9 +2123,6 @@
               "WorkOrderType",
               "CreatedDate",
               "DowntimeHours"
-            ],
-            "sort": [
-              "WorkOrderId"
             ]
           }
         }
@@ -2168,10 +2150,7 @@
             ],
             "where": {
               "IsActive": true
-            },
-            "sort": [
-              "WorkOrderLaborId"
-            ]
+            }
           }
         }
       },
@@ -3697,6 +3676,10 @@
               {
                 "name": "equipment",
                 "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
               }
             ],
             "sort": [
@@ -3922,9 +3905,6 @@
             "entity": "Discipline",
             "fields": [
               "Name"
-            ],
-            "sort": [
-              "DisciplineId"
             ]
           }
         }
@@ -3946,9 +3926,6 @@
             "entity": "Equipment",
             "fields": [
               "TagNumber"
-            ],
-            "sort": [
-              "EquipmentId"
             ]
           }
         }
@@ -3979,6 +3956,70 @@
                     "readings": {
                       "calc": "sum",
                       "of": "readingCount"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "work-orders-by-type": {
+        "version": 1,
+        "title": {
+          "en": "Work orders of each type",
+          "fa": "دستور کارهای هر نوع"
+        },
+        "description": {
+          "en": "Work orders of each type",
+          "fa": "دستور کارهای هر نوع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "WorkOrder",
+            "where": {
+              "IsActive": true
+            },
+            "groupBy": [
+              "WorkOrderType"
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "work-orders-typed": {
+        "version": 1,
+        "title": {
+          "en": "Work orders with a type",
+          "fa": "دستور کارهای دارای نوع"
+        },
+        "description": {
+          "en": "Work orders with a type",
+          "fa": "دستور کارهای دارای نوع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "work-orders-by-type",
+            "stages": [
+              {
+                "where": "not isEmpty(row.workOrderType)"
+              },
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "typed": {
+                      "calc": "sum",
+                      "of": "count"
                     }
                   }
                 }

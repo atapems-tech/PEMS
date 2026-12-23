@@ -71,9 +71,7 @@
           "en": "Parent class",
           "fa": "کلاس بالاتر"
         },
-        "target": "assets.equipment-class",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "assets.equipment-class"
       }
     ],
     "access": {
@@ -161,9 +159,6 @@
                 "name": "parent",
                 "hidden": true
               }
-            ],
-            "sort": [
-              "id"
             ],
             "asStored": true,
             "as": {
@@ -359,10 +354,7 @@
               "EquipmentClassId": {
                 "null": false
               }
-            },
-            "sort": [
-              "PMTemplateId"
-            ]
+            }
           }
         }
       },
@@ -423,10 +415,7 @@
               "EquipmentClassId": {
                 "null": false
               }
-            },
-            "sort": [
-              "JobPlanId"
-            ]
+            }
           }
         }
       },
@@ -887,9 +876,6 @@
             "where": {
               "is-active": true
             },
-            "sort": [
-              "id"
-            ],
             "lookups": [
               {
                 "name": "maintenanceGroupName",
@@ -921,10 +907,7 @@
             ],
             "where": {
               "is-active": true
-            },
-            "sort": [
-              "id"
-            ]
+            }
           }
         }
       },
@@ -946,9 +929,6 @@
             "fields": [
               "Code",
               "Title"
-            ],
-            "sort": [
-              "StandardReferenceId"
             ]
           }
         }

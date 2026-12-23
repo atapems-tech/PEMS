@@ -53,7 +53,7 @@ public sealed class CriticalityShippedTests
     [InlineData("equipment-criticality-counts", "EquipmentCriticality.View")]
     public void Each_source_asks_the_view_right_and_reads_no_operation(string source, string permission)
     {
-        var payload = ShippedDefinitions.Payload("source", source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
 
         Assert.Equal(permission, (string?)payload["permission"]);
         Assert.NotEqual("operation", (string?)payload["provider"]);

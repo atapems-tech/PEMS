@@ -198,8 +198,7 @@
               "is-active": true
             },
             "sort": [
-              "criticality-class",
-              "id"
+              "criticality-class"
             ],
             "lookups": [
               {

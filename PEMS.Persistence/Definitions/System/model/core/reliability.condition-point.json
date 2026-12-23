@@ -587,9 +587,6 @@
             "where": {
               "is-active": true
             },
-            "sort": [
-              "id"
-            ],
             "lookups": [
               {
                 "name": "equipmentTagNumber",
@@ -701,9 +698,6 @@
             "where": {
               "id": "param:id"
             },
-            "sort": [
-              "id"
-            ],
             "lookups": [
               {
                 "name": "equipmentTagNumber",
@@ -999,9 +993,6 @@
                 "null": false
               }
             },
-            "sort": [
-              "id"
-            ],
             "fields": [
               "strategy-type",
               {
@@ -1639,6 +1630,9 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "reliability.condition-point",
+                  "match": {
+                    "id": "id"
+                  },
                   "where": {
                     "is-active": true
                   },
@@ -1881,6 +1875,9 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "reliability.condition-point",
+                  "match": {
+                    "id": "id"
+                  },
                   "where": {
                     "is-active": true
                   },

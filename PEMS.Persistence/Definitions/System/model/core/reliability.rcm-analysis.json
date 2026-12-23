@@ -72,8 +72,6 @@
           "fa": "تحلیل FMEA"
         },
         "target": "reliability.fmea-analysis",
-        "targetLabel": "title",
-        "labelWith": "model",
         "required": true
       },
       {

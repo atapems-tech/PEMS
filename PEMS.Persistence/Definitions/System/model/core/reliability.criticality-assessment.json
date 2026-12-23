@@ -138,9 +138,7 @@
           "en": "Replaced by",
           "fa": "جایگزین‌شده با"
         },
-        "target": "reliability.criticality-assessment",
-        "targetLabel": "framework-version",
-        "labelWith": "model"
+        "target": "reliability.criticality-assessment"
       },
       {
         "slug": "safety-score",
@@ -683,9 +681,6 @@
             "recordType": "assets.equipment-class",
             "fields": [
               "name"
-            ],
-            "sort": [
-              "id"
             ]
           }
         }

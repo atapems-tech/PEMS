@@ -2819,6 +2819,10 @@
                     "nextDueDate": {
                       "calc": "min",
                       "of": "due"
+                    },
+                    "equipmentId": {
+                      "calc": "first",
+                      "of": "equipmentId"
                     }
                   }
                 }
@@ -2829,8 +2833,8 @@
               {
                 "join": {
                   "source": "equipment-open-findings",
-                  "args": {
-                    "id": "param:id"
+                  "match": {
+                    "equipmentId": "equipmentId"
                   },
                   "columns": {
                     "openFindingCount": "openFindingCount"
@@ -3132,8 +3136,7 @@
               "equipment": "param:id"
             },
             "sort": [
-              "strategy-type",
-              "id"
+              "strategy-type"
             ],
             "as": {
               "maintenanceStrategyId": "id",
@@ -3331,8 +3334,7 @@
               "equipment": "param:id"
             },
             "sort": [
-              "next-due-date",
-              "id"
+              "next-due-date"
             ],
             "as": {
               "maintenancePlanId": "id",
@@ -3348,12 +3350,12 @@
       "equipment-open-findings": {
         "version": 1,
         "title": {
-          "en": "Open findings of one equipment",
-          "fa": "یافته‌های باز یک تجهیز"
+          "en": "Open findings by equipment",
+          "fa": "یافته‌های باز هر تجهیز"
         },
         "description": {
-          "en": "Open findings of one equipment",
-          "fa": "یافته‌های باز یک تجهیز"
+          "en": "Open findings by equipment",
+          "fa": "یافته‌های باز هر تجهیز"
         },
         "payload": {
           "kind": "grid",
@@ -3362,14 +3364,16 @@
             "entity": "Finding",
             "where": {
               "IsActive": true,
-              "Status": "Open",
-              "EquipmentId": "param:id"
+              "Status": "Open"
             },
             "measures": [
               {
                 "name": "openFindingCount",
                 "fn": "count"
               }
+            ],
+            "groupBy": [
+              "EquipmentId"
             ]
           }
         }

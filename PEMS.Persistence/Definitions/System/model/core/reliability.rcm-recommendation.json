@@ -70,8 +70,6 @@
           "fa": "استراتژی"
         },
         "target": "maintenance.strategy",
-        "targetLabel": "strategy-type",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -81,9 +79,7 @@
           "en": "RCM decision",
           "fa": "تصمیم RCM"
         },
-        "target": "reliability.rcm-decision",
-        "targetLabel": "decision-type",
-        "labelWith": "model"
+        "target": "reliability.rcm-decision"
       },
       {
         "slug": "reason",
@@ -368,9 +364,6 @@
                 "hidden": true
               }
             ],
-            "sort": [
-              "id"
-            ],
             "as": {
               "equipmentId": "equipment",
               "code": "failure-mode-code"
@@ -408,9 +401,6 @@
                 "name": "equipment",
                 "hidden": true
               }
-            ],
-            "sort": [
-              "id"
             ],
             "as": {
               "strategyId": "strategy",

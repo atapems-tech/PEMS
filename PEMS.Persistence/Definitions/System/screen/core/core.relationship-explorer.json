@@ -2584,10 +2584,7 @@
               "IsActive": true,
               "ProjectId": "param:projectId?",
               "EquipmentId": "param:equipmentId?"
-            },
-            "sort": [
-              "EquipmentId"
-            ]
+            }
           }
         }
       },
@@ -2608,9 +2605,6 @@
             "entity": "MaterialRequisition",
             "fields": [
               "MRNumber"
-            ],
-            "sort": [
-              "MRId"
             ]
           }
         }
@@ -2632,9 +2626,6 @@
             "entity": "PurchaseOrder",
             "fields": [
               "PoNumber"
-            ],
-            "sort": [
-              "PoId"
             ]
           }
         }
@@ -2672,9 +2663,6 @@
                 "null": false
               }
             },
-            "sort": [
-              "id"
-            ],
             "as": {
               "documentNumber": "document-number",
               "orderId": "po"
@@ -3019,6 +3007,9 @@
               {
                 "handler": "values.compute",
                 "parameters": {
+                  "values": {
+                    "suggested": "values.found"
+                  },
                   "refuse": [
                     {
                       "when": "values.found == '0' or isEmpty(values.found)",

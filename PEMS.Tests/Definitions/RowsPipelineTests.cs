@@ -25,13 +25,14 @@ public sealed class RowsPipelineTests
         var result = Run("""
             [ { "where": "not isEmpty(row.mode)" },
               { "group": { "by": ["mode"], "measures": { "n": { "calc": "count" } } } },
-              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "calc": "rank" }, "running": { "calc": "runningSum", "of": "n" }, "all": { "calc": "sum", "of": "n" } } } },
+              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "calc": "rank" }, "running": { "calc": "runningSum", "of": "n" }, "all": { "calc": "sum", "of": "n" }, "least": { "calc": "min", "of": "n" }, "most": { "calc": "max", "of": "n" } } } },
               { "compute": { "share": "row.running * 100 / row.all" } }, { "sort": ["-n"] } ]
             """, rows);
 
         Assert.Equal(["leak", "wear"], result.Select(r => r["mode"]));
         Assert.Equal([1, 2], result.Select(r => Convert.ToInt32(r["place"])));
         Assert.Equal([75d, 100d], result.Select(r => Convert.ToDouble(r["share"])));
+        Assert.All(result, r => Assert.Equal((1, 3), (Convert.ToInt32(r["least"]), Convert.ToInt32(r["most"]))));
     }
 
     [Fact]

@@ -60,8 +60,6 @@
           "fa": "تحلیل RCM"
         },
         "target": "reliability.rcm-analysis",
-        "targetLabel": "revision",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -72,8 +70,6 @@
           "fa": "ردیف FMEA"
         },
         "target": "reliability.fmea-item",
-        "targetLabel": "id",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -93,9 +89,7 @@
           "en": "Strategy type",
           "fa": "نوع استراتژی"
         },
-        "target": "maintenance.strategy-type",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.strategy-type"
       },
       {
         "slug": "pm-template",
@@ -532,8 +526,7 @@
               "analysis.is-active": true
             },
             "sort": [
-              "-analysis",
-              "id"
+              "-analysis"
             ],
             "lookups": [
               {

@@ -202,9 +202,6 @@
             "where": {
               "is-active": true
             },
-            "sort": [
-              "id"
-            ],
             "counts": [
               {
                 "name": "resultCount",

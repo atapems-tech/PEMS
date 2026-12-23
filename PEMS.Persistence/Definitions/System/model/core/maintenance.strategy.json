@@ -81,9 +81,7 @@
           "en": "Strategy type (catalogue)",
           "fa": "نوع استراتژی (کاتالوگ)"
         },
-        "target": "maintenance.strategy-type",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.strategy-type"
       },
       {
         "slug": "failure-mode",
@@ -92,9 +90,7 @@
           "en": "Failure mode",
           "fa": "حالت خرابی"
         },
-        "target": "maintenance.failure-mode",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-mode"
       },
       {
         "slug": "failure-mode-code",
@@ -226,9 +222,7 @@
           "en": "Monitoring point",
           "fa": "نقطه‌ی پایش"
         },
-        "target": "reliability.condition-point",
-        "targetLabel": "tag",
-        "labelWith": "model"
+        "target": "reliability.condition-point"
       }
     ],
     "access": {

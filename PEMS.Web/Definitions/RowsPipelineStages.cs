@@ -19,7 +19,7 @@ public static class RowsPipelineStages
     public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "ancestors", "simulate", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "first", "last", "slope", "intercept" };
-    public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "count" };
+    public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "min", "max", "count" };
     public static readonly string[] Roots = ["row", "param"];
 
     /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join or union stage names, read before (by the place of the stage).</summary>
@@ -172,6 +172,7 @@ public static class RowsPipelineStages
             {
                 var values = ordered.Select(r => r.GetValueOrDefault(of)).ToList();   // read before the column is written, so a column may take the name of the one it reads
                 var total = fn == "sum" ? values.Sum(v => Number(v) ?? 0) : 0;
+                var ends = fn is "min" or "max" ? values.Where(v => v is not null && !(v is string { Length: 0 })).Order(ByValue).ToList() : [];
                 var running = 0d;
                 for (var i = 0; i < ordered.Count; i++)
                     ordered[i][name] = fn switch
@@ -182,6 +183,8 @@ public static class RowsPipelineStages
                         "next" => i < values.Count - 1 ? values[i + 1] : null,
                         "runningSum" => running += Number(values[i]) ?? 0,
                         "sum" => total,
+                        "min" => ends.FirstOrDefault(),
+                        "max" => ends.LastOrDefault(),
                         _ => null,
                     };
             }

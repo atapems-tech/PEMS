@@ -58,8 +58,6 @@
           "fa": "تحلیل FMEA"
         },
         "target": "reliability.fmea-analysis",
-        "targetLabel": "title",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -81,8 +79,6 @@
           "fa": "حالت خرابی"
         },
         "target": "maintenance.failure-mode",
-        "targetLabel": "name",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -92,9 +88,7 @@
           "en": "Failure cause",
           "fa": "علت خرابی"
         },
-        "target": "maintenance.failure-cause",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-cause"
       },
       {
         "slug": "mechanism",
@@ -111,9 +105,7 @@
           "en": "Failure effect",
           "fa": "اثر خرابی"
         },
-        "target": "maintenance.failure-effect",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-effect"
       },
       {
         "slug": "consequence",
@@ -122,9 +114,7 @@
           "en": "Failure consequence",
           "fa": "پیامد خرابی"
         },
-        "target": "maintenance.failure-consequence",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-consequence"
       },
       {
         "slug": "detection-method",
@@ -187,9 +177,7 @@
           "en": "Strategy type",
           "fa": "نوع استراتژی"
         },
-        "target": "maintenance.strategy-type",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.strategy-type"
       },
       {
         "slug": "standard-reference",
@@ -415,8 +403,7 @@
               "analysis.is-active": true
             },
             "sort": [
-              "-analysis",
-              "id"
+              "-analysis"
             ],
             "lookups": [
               {

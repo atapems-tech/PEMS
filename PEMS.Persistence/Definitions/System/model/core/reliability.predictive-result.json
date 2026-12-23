@@ -46,8 +46,6 @@
           "fa": "مدل"
         },
         "target": "reliability.predictive-model",
-        "targetLabel": "target-name",
-        "labelWith": "model",
         "required": true
       },
       {

@@ -48,8 +48,6 @@
           "fa": "ارزیابی"
         },
         "target": "reliability.criticality-assessment",
-        "targetLabel": "framework-version",
-        "labelWith": "model",
         "required": true
       },
       {

@@ -156,9 +156,7 @@
           "en": "Failure effect",
           "fa": "اثر خرابی"
         },
-        "target": "model:maintenance.failure-effect",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-effect"
       },
       {
         "slug": "consequence",
@@ -167,9 +165,7 @@
           "en": "Failure consequence",
           "fa": "پیامد خرابی"
         },
-        "target": "model:maintenance.failure-consequence",
-        "targetLabel": "name",
-        "labelWith": "model"
+        "target": "maintenance.failure-consequence"
       }
     ],
     "rules": {

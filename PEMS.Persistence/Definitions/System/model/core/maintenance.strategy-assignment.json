@@ -48,8 +48,6 @@
           "fa": "استراتژی"
         },
         "target": "maintenance.strategy",
-        "targetLabel": "strategy-type",
-        "labelWith": "model",
         "required": true
       },
       {
