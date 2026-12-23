@@ -30,7 +30,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
     public string Key => ProviderKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "require", "where", "sort", "fields", "add", "lists", "flags", "found" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-object");
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
 
@@ -66,7 +66,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             else foreach (var (name, node) in named)
             {
                 var at = "/lists/" + name;
-                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || list.Any(p => p.Key is not ("linkedFrom" or "where" or "fields" or "limit"))
+                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || list.Any(p => !CatalogInputs.Of("source:record-object.list").Contains(p.Key))
                     || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxListRows))
                 { errors.Add(new(at, "wrong-type", "Def_Err_Type", $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}.")); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
@@ -77,7 +77,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.Add(new("/flags", "wrong-type", "Def_Err_Type", $"flags is an object of 1 to {MaxLists} flags."));
             else foreach (var (name, node) in named)
                 if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(EntityJson.Str(flag["recordType"])) || !RecordSql.IsName(EntityJson.Str(flag["parent"]))
-                    || flag.Any(p => p.Key is not ("recordType" or "parent" or "where")) || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
+                    || flag.Any(p => !CatalogInputs.Of("source:record-object.flag").Contains(p.Key)) || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
                     errors.Add(new("/flags/" + name, "wrong-type", "Def_Err_Type", "A flag is { recordType, parent, where }: a row of the child model points to the record."));
         }
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();

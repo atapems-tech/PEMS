@@ -28,7 +28,7 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
     public const int MaxTexts = 10;
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "entity", "match", "where", "optional", "defaults", "texts", "deny", "missing", "permission" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:entity.read");
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)(?::([^{}]{1,40}))?\}", RegexOptions.Compiled);
     private static readonly Regex PermissionName = new(@"^[A-Z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", RegexOptions.Compiled);
     private static readonly Regex TextName = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);

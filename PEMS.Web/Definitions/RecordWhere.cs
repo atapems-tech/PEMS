@@ -56,7 +56,7 @@ public static class RecordWhere
     /// </summary>
     public const string ByParam = "byParam";
 
-    private static readonly HashSet<string> ByParamKeys = new(StringComparer.Ordinal) { ByParam, "map", "other", "missing" };
+    private static readonly CatalogInputs ByParamKeys = CatalogInputs.Of("where.byParam");
 
     /// <summary>The shape of a <see cref="ByParam"/> entry: the parameter's name, a map of 1 to 20 conditions and the optional <c>other</c> and <c>missing</c> conditions.</summary>
     public static bool ByParamShape(JsonObject by)
@@ -139,7 +139,7 @@ public static class RecordWhere
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
-                if (e.Any(p => p.Key is not ("model" or "entity" or "match" or "user" or "userId" or "employee" or "where" or "expr" or RecordRowAccess.ActiveEmployee))) return false;
+                if (e.Any(p => !CatalogInputs.Of("where.exists").Contains(p.Key))) return false;
                 if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled))) return false;   // SCRUM-1250 (wave 2c)
                 if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2)
                 if (new[] { "user", "userId", "employee" }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee" }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;

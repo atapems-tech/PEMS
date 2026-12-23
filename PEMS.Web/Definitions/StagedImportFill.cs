@@ -178,7 +178,7 @@ public static class StagedImportFill
                 if (lookup is JsonObject l && l["parentCode"] is { } parentCode)
                 {
                     var at = $"/lookups/{field}/parentCode";
-                    if (parentCode is not JsonObject pc || pc.Any(x => x.Key is not ("entity" or "code" or "source"))
+                    if (parentCode is not JsonObject pc || CatalogInputs.Of("import.profile.parentCode").Unknown(pc).Any()
                         || string.IsNullOrWhiteSpace(EntityJson.Str(pc["entity"])) || EntityJson.Str(pc["code"]) is not { } code || !PropertyName.IsMatch(code) || EntityJson.Str(pc["source"]) is not { } source)
                         Bad(at, "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's text.");
                     else
@@ -189,7 +189,7 @@ public static class StagedImportFill
                 }
 
         if (p[Property] is not { } node) return;
-        if (node is not JsonObject fill || fill.Any(x => x.Key is not ("read" or "set"))) { Bad("/fill", "fill is { read: [ { as, entity, id | where, band } ], set: { field: expression } }."); return; }
+        if (node is not JsonObject fill || CatalogInputs.Of("import.profile.fill").Unknown(fill).Any()) { Bad("/fill", "fill is { read: [ { as, entity, id | where, band } ], set: { field: expression } }."); return; }
         var names = new List<string> { ValuesRoot };
         if (fill["read"] is { } readNode)
         {
@@ -198,7 +198,7 @@ public static class StagedImportFill
                 for (var i = 0; i < reads.Count; i++)
                 {
                     var at = $"/fill/read/{i}";
-                    if (reads[i] is not JsonObject step || step.Any(x => x.Key is not ("as" or "entity" or "id" or "where" or "band"))) { Bad(at, "A read is { as, entity, id } or { as, entity, where, band }."); continue; }
+                    if (reads[i] is not JsonObject step || CatalogInputs.Of("import.profile.fill.read").Unknown(step).Any()) { Bad(at, "A read is { as, entity, id } or { as, entity, where, band }."); continue; }
                     var name = EntityJson.Str(step["as"]);
                     if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.Add(new(at + "/as", "invalid-name", "Def_Err_Key", "as is a new name that starts with a small letter and has letters and digits only."));
                     if (string.IsNullOrWhiteSpace(EntityJson.Str(step["entity"]))) errors.Add(new(at + "/entity", "required", "Def_Err_Required", "A read names the catalog entity it reads."));
@@ -217,7 +217,7 @@ public static class StagedImportFill
                     }
                     if (step["band"] is { } bandNode)
                     {
-                        if (bandNode is not JsonObject band || step["where"] is null || band.Any(x => x.Key != "value" && x.Key != "order" && !BandProperties.Contains(x.Key))
+                        if (bandNode is not JsonObject band || step["where"] is null || CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any()
                             || BandProperties.Any(k => band[k] is { } v && (EntityJson.Str(v) is not { } property || !PropertyName.IsMatch(property)))
                             || band["low"] is null && band["high"] is null || (band["by"] is null) != (band["order"] is null)
                             || band["order"] is { } order && (order is not JsonArray ranks || ranks.Count == 0 || ranks.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x)))))

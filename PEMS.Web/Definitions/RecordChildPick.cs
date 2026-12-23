@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 // The child is read as an exists reads its member: its own rows, not under the child's row access.
 public static class RecordChildPick
 {
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "model", "match", "pick", "order", "field" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("pick");
 
     /// <summary>The picks of a read, alias to definition (JSON text in the request); empty for none.</summary>
     public static IReadOnlyDictionary<string, JsonObject> Read(string? text)

@@ -37,8 +37,8 @@ public static class RecordPosting
     public static readonly IReadOnlyCollection<string> HeadRoots = ["record", "posted", "user"];
     public static readonly IReadOnlyCollection<string> LineRoots = ["record", "posted", "user", "line"];
     public static readonly IReadOnlyCollection<string> LegRoots = ["record", "posted", "user", "line", "balance", "after", "delta"];
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "refuse", "each", "legs" };
-    private static readonly HashSet<string> LegProperties = new(StringComparer.Ordinal) { "when", "balance", "key", "activeOnly", "create", "add", "set", "stamp", "refuse", "missing", "ledger" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("posting");
+    private static readonly CatalogInputs LegProperties = CatalogInputs.Of("posting.leg");
     private static readonly Regex Placeholder = new(@"\{(record|posted|line|balance|after|delta)\.([A-Za-z0-9-]+)\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex Computed = new(@"\{=([^{}]{1,400})\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -58,7 +58,7 @@ public static class RecordPosting
         if (spec["each"] is { } eachNode)
         {
             if (eachNode is not JsonObject each || !RecordSql.IsTypeKey(EntityJson.Str(each["model"])) || each["match"] is not JsonObject { Count: > 0 } match
-                || match.Any(m => !RecordSql.IsName(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))) || each.Any(p => p.Key is not ("model" or "match" or "where")))
+                || match.Any(m => !RecordSql.IsName(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))) || each.Any(p => !CatalogInputs.Of("posting.each").Contains(p.Key)))
                 errors.Add(new(at + "/each", "wrong-type", "Def_Err_Type", "each is { model, match, where }: the rows of a model whose fields (match) hold the fields of the record (id for its id)."));
             else if (each["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/each/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         }
@@ -91,7 +91,7 @@ public static class RecordPosting
             if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
             if (leg["ledger"] is { } ledgerNode)
             {
-                if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(EntityJson.Str(ledger["model"])) || ledger["values"] is not JsonObject { Count: > 0 } values || ledger.Any(p => p.Key is not ("model" or "values")))
+                if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(EntityJson.Str(ledger["model"])) || ledger["values"] is not JsonObject { Count: > 0 } values || ledger.Any(p => !CatalogInputs.Of("posting.ledger").Contains(p.Key)))
                     errors.Add(new(l + "/ledger", "wrong-type", "Def_Err_Type", "ledger is { model, values }: the row written for the change, a field of that model to an expression."));
                 else Expressions(values, l + "/ledger/values", legRoots, errors);
             }
@@ -118,7 +118,7 @@ public static class RecordPosting
         if (node is not JsonArray list || list.Count is 0 or > MaxRefuse) { errors.Add(new(at, "wrong-type", "Def_Err_Type", $"refuse is a list of 1 to {MaxRefuse} {{ when, message }}.")); return; }
         for (var i = 0; i < list.Count; i++)
         {
-            if (list[i] is not JsonObject rule || rule.Any(p => p.Key is not ("when" or "message")) || rule["message"] is null) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "A refusal is { when, message }: an expression and its text in fa and en.")); continue; }
+            if (list[i] is not JsonObject rule || rule.Any(p => !CatalogInputs.Of("posting.refusal").Contains(p.Key)) || rule["message"] is null) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "A refusal is { when, message }: an expression and its text in fa and en.")); continue; }
             Expression(rule["when"], $"{at}/{i}/when", roots, errors);
             DataSourceDefinitionKind.CheckLabel(rule["message"]!, $"{at}/{i}/message", errors);
         }

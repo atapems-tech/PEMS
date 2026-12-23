@@ -141,7 +141,7 @@ public static class RecordSeeds
             {
                 var at = $"/seed/{i}";
                 if (list[i] is not JsonObject row || !RecordSql.IsTypeKey(EntityJson.Str(row["recordType"])) || !RecordSql.IsName(EntityJson.Str(row["parent"])) || row["values"] is not JsonObject values
-                    || row.Any(p => p.Key is not ("recordType" or "parent" or "as" or "values")))
+                    || row.Any(p => !CatalogInputs.Of("seed.row").Contains(p.Key)))
                 { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values.")); continue; }
                 foreach (var (field, value) in values)
                 {
@@ -156,7 +156,7 @@ public static class RecordSeeds
         if (parameters["seedPairs"] is { } pairsNode)
         {
             if (pairsNode is not JsonObject pairs || !RecordSql.IsTypeKey(EntityJson.Str(pairs["recordType"])) || !RecordSql.IsName(EntityJson.Str(pairs["parent"])) || !RecordSql.IsName(EntityJson.Str(pairs["from"]))
-                || !RecordSql.IsName(EntityJson.Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf || pairs.Any(p => p.Key is not ("recordType" or "parent" or "of" or "from" or "to")))
+                || !RecordSql.IsName(EntityJson.Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf || pairs.Any(p => !CatalogInputs.Of("seed.pairs").Contains(p.Key)))
                 errors.Add(new("/seedPairs", "wrong-type", "Def_Err_Type", $"seedPairs is {{ recordType, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows named in of."));
             else foreach (var name in EntityJson.Names(of).Where(n => !names.Contains(n)))
                 errors.Add(new("/seedPairs/of", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not a seed row (as)."));
@@ -217,7 +217,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     public const string HandlerKey = "record.read";
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "match", "where", "order", "desc", "missing" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)

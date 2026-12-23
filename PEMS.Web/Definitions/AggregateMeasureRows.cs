@@ -38,7 +38,7 @@ public static class AggregateMeasureRows
                 if (measures[i] is JsonObject measure && measure["label"] is { } label && !IsText(label))
                     yield return new($"/measures/{i}/label", "wrong-type", "Def_Err_Type", "The label of a measure is a text, or a text per language ({ \"en\": ..., \"fa\": ... }).");
         if (parameters[Key] is not { } node) yield break;
-        if (node is not JsonObject shape || shape.Any(p => p.Key is not ("label" or "value" or "skipZero" or "largestFirst")) || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
+        if (node is not JsonObject shape || CatalogInputs.Of("entity-aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
             || EntityJson.Str(shape["label"]) == EntityJson.Str(shape["value"]) || !IsFlag(shape["skipZero"]) || !IsFlag(shape["largestFirst"]))
             yield return new("/" + Key, "wrong-type", "Def_Err_Type", ShapeText);
         if (parameters["groupBy"] is not null)

@@ -23,7 +23,7 @@ public static class RecordResolve
 {
     public const string Parameter = "resolve";
     public const int MaxEntries = 5;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "from", "field", "by", "prefer", "message", "create" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("resolve");
     public const int MaxCreateValues = 12;
 
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -51,7 +51,7 @@ public static class RecordResolve
 
     private static void CheckCreate(JsonNode create, string at, List<DefinitionFieldError> errors)
     {
-        if (create is not JsonObject c || c.Any(p => p.Key is not ("values" or "permission")) || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
+        if (create is not JsonObject c || c.Any(p => !CatalogInputs.Of("resolve.create").Contains(p.Key)) || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
             || values.Any(v => !RecordLookups.ColumnName.IsMatch(v.Key) || v.Value is null or JsonObject or JsonArray))
             errors.Add(new(at, "wrong-type", "Def_Err_Type", $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a property of the row to a text with {{text}} or {{now}}, a number or true or false."));
         else if (c["permission"] is { } permission && (EntityJson.Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)))
@@ -122,7 +122,7 @@ public static class RecordAuditNote
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Parameter] is not { } node) return;
-        if (node is not JsonObject o || o.Any(p => p.Key is not ("action" or "text" or "max")) || EntityJson.Str(o["action"]) is not { Length: > 0 and <= 50 } || EntityJson.Str(o["text"]) is not { Length: > 0 and <= 500 }
+        if (node is not JsonObject o || o.Any(p => !CatalogInputs.Of("note").Contains(p.Key)) || EntityJson.Str(o["action"]) is not { Length: > 0 and <= 50 } || EntityJson.Str(o["text"]) is not { Length: > 0 and <= 500 }
             || o["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxText))
             errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"note is {{ action, text, max }}: the action name and the text of one more audit row; {{name}} in the text is a posted value, cut to max (1 to {MaxText})."));
     }
