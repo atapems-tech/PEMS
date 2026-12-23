@@ -899,8 +899,8 @@ using (var scope = app.Services.CreateScope())
     // طبق «PEMS — Enterprise Maintenance Master Data & Standards Implementation»: تاکسونومی
     // مرجع نگهداری - ترتیب مهم است (Type/StrategyType/EquipmentClass/StandardReference همه
     // قبل از Activity، چون Activity به کدهای آن‌ها ارجاع می‌دهد)
+    // SCRUM-1250 (ERP round 1): the strategy types and the failure causes, effects and consequences are seed lists of the module maintenance now, added above by ModuleDataAppliers.
     await PEMS.Persistence.Seed.MaintenanceTypeSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaintenanceStrategyTypeSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.EquipmentClassSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.StandardReferenceSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.ConditionPriorityMappingSeeder.SeedAsync(scope.ServiceProvider);
@@ -911,10 +911,7 @@ using (var scope = app.Services.CreateScope())
     // همه چون هم به EquipmentClass هم به Effect/Consequence/Cause ارجاع می‌دهد)، سپس PMTemplate
     // (به EquipmentClass/StrategyType/MaintenanceType/StandardReference نیاز دارد - همه قبلاً
     // Seed شده‌اند) و در نهایت Backfill غیرمخرب طبقه‌بندی Equipment های موجود.
-    await PEMS.Persistence.Seed.FailureCauseSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureMechanismSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureEffectSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureConsequenceSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureCauseMechanismSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.PMTemplateSeeder.SeedAsync(scope.ServiceProvider);

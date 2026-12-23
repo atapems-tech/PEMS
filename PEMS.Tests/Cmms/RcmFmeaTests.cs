@@ -23,15 +23,15 @@ public class RcmFmeaTests
         await DisciplineSeeder.SeedAsync(services);
         await MaintenanceGroupSeeder.SeedAsync(services);
         await MaintenanceTypeSeeder.SeedAsync(services);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
         await StandardReferenceSeeder.SeedAsync(services);
         await MaintenanceActivitySeeder.SeedAsync(services);
 
-        await FailureCauseSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
         await FailureMechanismSeeder.SeedAsync(services);
-        await FailureEffectSeeder.SeedAsync(services);
-        await FailureConsequenceSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureCauseMechanismSeeder.SeedAsync(services);
         await FailureModeSeeder.SeedAsync(services);
         await PMTemplateSeeder.SeedAsync(services);

@@ -154,9 +154,9 @@ public class RcmFmeaAuthorizationTests
         // Seed کافی برای ساخت یک FailureMode واقعی
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await FailureCauseSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureEffectSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureConsequenceSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureModeSeeder.SeedAsync(services.BuildServiceProvider());
         var failureMode = await ctx.FailureModes.FirstAsync();
 
@@ -187,9 +187,9 @@ public class RcmFmeaAuthorizationTests
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await FailureCauseSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureEffectSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureConsequenceSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureModeSeeder.SeedAsync(services.BuildServiceProvider());
         var failureMode = await ctx.FailureModes.FirstAsync();
 
@@ -221,9 +221,9 @@ public class RcmFmeaAuthorizationTests
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await FailureCauseSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureEffectSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureConsequenceSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureModeSeeder.SeedAsync(services.BuildServiceProvider());
         var failureMode = await ctx.FailureModes.FirstAsync();
 
@@ -263,9 +263,9 @@ public class RcmFmeaAuthorizationTests
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
-        await FailureCauseSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureEffectSeeder.SeedAsync(services.BuildServiceProvider());
-        await FailureConsequenceSeeder.SeedAsync(services.BuildServiceProvider());
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureModeSeeder.SeedAsync(services.BuildServiceProvider());
         var failureMode = await ctx.FailureModes.FirstAsync();
 

@@ -26,7 +26,9 @@
         "columns": {
           "code": "Code",
           "name": "Name",
-          "name-fa": "NameFa"
+          "name-fa": "NameFa",
+          "display-order": "DisplayOrder",
+          "system-default": "IsSystemDefault"
         },
         "system": {
           "is-active": "IsActive",
@@ -65,6 +67,22 @@
           "fa": "نام فارسی"
         },
         "maxLength": 200
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      },
+      {
+        "slug": "system-default",
+        "type": "bool",
+        "title": {
+          "en": "Shipped row",
+          "fa": "ردیف پیش‌فرض سامانه"
+        }
       }
     ],
     "access": {

@@ -781,3 +781,11 @@ The catalogue service, its interface, its DTOs and seven operations left C# for 
 - **Grid `linkTexts`** (`RecordLinkTexts.cs`): `"linkTexts": [ { "name": "causeNames", "field": "causes", "entity": "FailureCause", "label": "Name", "second": "NameFa", "active": "IsActive", "separator": ", " } ]`: a read-time column with the names of the rows a link-list field (P4) links, in the order of the label; `second` is added after " / " when it is not empty, `active` leaves the inactive rows out. `field` is one of the grid's fields (it may be `hidden`). The linked rows are read with the entity's own read rights; a reader without them sees an empty column.
 - **Normalize step `replace`** (`RecordFieldInputs.cs`): `"normalize": ["trim", "upper", { "replace": [" ", "_"] }]`.
 - **Reused**: link-list field (P4) with `linkedFrom` for the causes of a mode, `record-options` with a template label, the grid `label` from a `labels` column (e05), `mustExist`, `rules.unique` and `rules.validation`, model gates by permission.
+
+## ERP round 1, e13 maintenance code lists as seed (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/MaintenanceSeedShippedTests.cs`)
+
+No new engine input. Four C# seeders (failure cause, failure effect, failure consequence, maintenance strategy type) left for seed lists of the module `maintenance` over the models `maintenance.failure-cause`, `maintenance.failure-effect`, `maintenance.failure-consequence` and `maintenance.strategy-type` (adopted tables, read only for users).
+
+- **`addMissing` with `defaults`** (wave 2f) is the rule the seeders had: a row is added when no stored row has its `code`, a stored row is never changed or retired; `defaults` gives the shipped-row flag (`system-default`) to a new row only.
+- **Order**: the lists are applied by `ModuleDataAppliers` before the C# seeders that still read these codes (failure modes, cause to mechanism links, activities, PM templates).
+- **Tests on an entity context**: `PEMS.Tests/TestSupport/ShippedSeedRows.cs` writes the rows of such a list as entities (the adopted table names the entity, the columns the properties), for fixtures on the in-memory provider, where the engine's SQL does not run.

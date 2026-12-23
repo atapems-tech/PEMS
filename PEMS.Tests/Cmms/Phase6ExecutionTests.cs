@@ -36,14 +36,14 @@ public class Phase6ExecutionTests
         await DisciplineSeeder.SeedAsync(provider);
         await MaintenanceGroupSeeder.SeedAsync(provider);
         await MaintenanceTypeSeeder.SeedAsync(provider);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(provider);
         await StandardReferenceSeeder.SeedAsync(provider);
         await MaintenanceActivitySeeder.SeedAsync(provider);
-        await FailureCauseSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
         await FailureMechanismSeeder.SeedAsync(provider);
-        await FailureEffectSeeder.SeedAsync(provider);
-        await FailureConsequenceSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureCauseMechanismSeeder.SeedAsync(provider);
         await FailureModeSeeder.SeedAsync(provider);
         await PMTemplateSeeder.SeedAsync(provider);

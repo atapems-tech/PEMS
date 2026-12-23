@@ -11,7 +11,7 @@ namespace PEMS.Persistence.Seed;
 /// Standard Reference) - دقیقاً همون مثال‌های سند (Rotating/Electrical/Instrumentation/Static/
 /// Piping/Lubrication). این کاتالوگ عمداً از MaintenanceTask/JobPlan (که قالب اجرای قابل‌استفاده‌ی
 /// مجدد برای یک WorkOrder خاص است) جدا نگه داشته شده - این‌جا تاکسونومی مرجع است.
-/// اجرا باید بعد از MaintenanceGroupSeeder/MaintenanceTypeSeeder/MaintenanceStrategyTypeSeeder/
+/// اجرا باید بعد از MaintenanceGroupSeeder/MaintenanceTypeSeeder/فهرست seed انواع استراتژی (ماژول maintenance)/
 /// EquipmentClassSeeder/StandardReferenceSeeder باشد (به کدهای آن‌ها ارجاع می‌دهد).
 /// </summary>
 public static class MaintenanceActivitySeeder

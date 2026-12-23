@@ -1,0 +1,113 @@
+{
+  "kind": "model",
+  "key": "maintenance.failure-effect",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Failure effect",
+    "fa": "اثر خرابی"
+  },
+  "description": {
+    "en": "The failure effects of the ISO 14224 catalogue on the FailureEffects table (read only for users; the shipped rows arrive by the seed list of the module).",
+    "fa": "اثرهای خرابی کاتالوگ ISO 14224 روی جدول FailureEffects (برای کاربر فقط خواندنی؛ ردیف‌های پیش‌فرض با فهرست seed ماژول می‌آیند)."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "failure-effect",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "FailureEffects",
+          "key": "FailureEffectId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "display-order": "DisplayOrder",
+          "system-default": "IsSystemDefault"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Persian name",
+          "fa": "نام فارسی"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      },
+      {
+        "slug": "system-default",
+        "type": "bool",
+        "title": {
+          "en": "Shipped row",
+          "fa": "ردیف پیش‌فرض سامانه"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
+          }
+        ]
+      }
+    }
+  }
+}

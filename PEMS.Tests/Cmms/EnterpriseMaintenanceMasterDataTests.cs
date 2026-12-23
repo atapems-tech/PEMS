@@ -27,7 +27,7 @@ public class EnterpriseMaintenanceMasterDataTests
         await DisciplineSeeder.SeedAsync(services);
         await MaintenanceGroupSeeder.SeedAsync(services);
         await MaintenanceTypeSeeder.SeedAsync(services);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
         await StandardReferenceSeeder.SeedAsync(services);
         await MaintenanceActivitySeeder.SeedAsync(services);
@@ -133,7 +133,7 @@ public class EnterpriseMaintenanceMasterDataTests
         await DisciplineSeeder.SeedAsync(services);
         await MaintenanceGroupSeeder.SeedAsync(services);
         await MaintenanceTypeSeeder.SeedAsync(services);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
         await StandardReferenceSeeder.SeedAsync(services);
         await MaintenanceActivitySeeder.SeedAsync(services);
