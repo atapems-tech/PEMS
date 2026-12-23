@@ -1619,16 +1619,16 @@
     "action:record.update-where": { "type": "object", "description": { "en": "The parameters of the action handler record.update-where.", "fa": "پارامترهای هندلر کنش record.update-where." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-      "set": { "type": "object", "description": { "en": "A field of the row to an expression over values and row.", "fa": "فیلد ردیف به عبارتی روی values و row." } },
-      "first": { "$ref": "#/inputs/update-where.first", "description": { "en": "Only the first matched row in this order changes: order, desc.", "fa": "فقط اولین ردیف یافته‌شده در این ترتیب تغییر می‌کند: order، desc." } }
+      "set": { "type": "object", "description": { "en": "Field to the expression that gives its new value.", "fa": "فیلد به عبارتی که مقدار تازه آن را می‌دهد." } },
+      "first": { "$ref": "#/inputs/action:record.update-where.first", "description": { "en": "Only the first matched row changes: order, desc.", "fa": "فقط نخستین ردیف تطبیق‌یافته تغییر می‌کند: order، desc." } }
     } },
-    "update-where.first": { "type": "object", "description": { "en": "The one row that changes.", "fa": "تنها ردیفی که تغییر می‌کند." }, "properties": {
-      "order": { "type": "string", "description": { "en": "The field the rows are ordered by.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
-      "desc": { "type": "boolean", "description": { "en": "Whether the order is descending.", "fa": "آیا ترتیب نزولی است." } }
+    "action:record.update-where.first": { "type": "object", "description": { "en": "The inputs of action:record.update-where.first.", "fa": "ورودی‌های action:record.update-where.first." }, "properties": {
+      "order": { "type": "string", "description": { "en": "The field the matched rows are ordered by.", "fa": "فیلدی که ردیف‌های تطبیق‌یافته با آن مرتب می‌شوند." } },
+      "desc": { "type": "boolean", "description": { "en": "Descending order.", "fa": "ترتیب نزولی." } }
     } },
     "action:values.compute": { "type": "object", "description": { "en": "The parameters of the action handler values.compute.", "fa": "پارامترهای هندلر کنش values.compute." }, "properties": {
-      "values": { "type": "object", "description": { "en": "Names to expressions over values, user and site; a later step reads them.", "fa": "نام به عبارتی روی values، user و site؛ گام بعدی آن‌ها را می‌خواند." } },
-      "refuse": { "type": "array", "description": { "en": "Rules asked first: the first when that holds refuses the action with its message.", "fa": "قاعده‌هایی که اول پرسیده می‌شوند: اولین when برقرار، کنش را با پیام خود رد می‌کند." } },
+      "values": { "type": "object", "description": { "en": "Name to the expression that works the value out, for the steps after it.", "fa": "نام به عبارتی که مقدار را برای گام‌های بعد حساب می‌کند." } },
+      "refuse": { "type": "array", "description": { "en": "Rules asked first; the first that holds refuses with its message.", "fa": "قاعده‌هایی که اول پرسیده می‌شوند؛ نخستین قاعده برقرار، با پیام خود رد می‌کند." } },
       "texts": { "type": "object", "description": { "en": "Names to texts in fa and en, returned in the language of the user.", "fa": "نام به متن فارسی و انگلیسی که به زبان کاربر برگردانده می‌شود." } }
     } },
     "source:record-steps": { "type": "object", "description": { "en": "The parameters of the data provider record-steps.", "fa": "پارامترهای فراهم‌کننده داده record-steps." }, "properties": {
