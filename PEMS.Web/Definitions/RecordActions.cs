@@ -171,6 +171,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters?["redirect"] is { } r && (EntityJson.Str(r) is not { } s || !s.StartsWith('/') || s.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
         RecordSeeds.Check(parameters, errors);   // SCRUM-1250 (wave 2, P13): seed, seedPairs
+        RecordLines.Check(parameters, errors);   // SCRUM-1250 (ERP round 1): lines (child rows typed as lines of text)
         return errors;
     }
 
@@ -189,9 +190,9 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                 () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied ? ActionOutcome.Refused(denied) : null,
                 ct, p);
         // SCRUM-1250 (wave 2, P13, P21): the seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
-        var more = RecordSeeds.Has(p) || RecordEffects.Has(p);
+        var more = RecordSeeds.Has(p) || RecordEffects.Has(p) || RecordLines.Has(p);   // SCRUM-1250 (ERP round 1): lines
         if (await (more
-                ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct)
+                ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct) ?? await RecordLines.WriteAsync(services, db, type, p, row, invocation, ct)
                     ?? await RecordEffects.AfterAsync(services, db, type, p, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct), done => done is null, ct)
                 : Create()) is { } refused) return refused;
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
