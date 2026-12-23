@@ -720,11 +720,11 @@
     } },
     "sets.join": { "type": "object", "description": { "en": "The inputs of sets.join.", "fa": "ورودی‌های sets.join." }, "properties": {
       "set": { "description": { "en": "The earlier row set that is read.", "fa": "مجموعه‌ردیف پیشینی که خوانده می‌شود." } },
-      "on": { "description": { "en": "The columns of the joined set, each to an expression over this row.", "fa": "ستون‌های مجموعه پیوسته، هرکدام به عبارتی روی این ردیف." } }
+      "on": { "description": { "en": "The columns of the joined set, each to an expression over this row; an expression alone matches the column id.", "fa": "ستون‌های مجموعه پیوسته، هرکدام به عبارتی روی این ردیف؛ عبارت تنها با ستون id تطبیق می‌شود." } }
     } },
     "sets.code": { "type": "object", "description": { "en": "The inputs of sets.code.", "fa": "ورودی‌های sets.code." }, "properties": {
       "code": { "description": { "en": "The code that is listed.", "fa": "کدی که فهرست می‌شود." } },
-      "of": { "description": { "en": "An expression that gives a list: all its codes are listed.", "fa": "عبارتی که فهرستی می‌دهد: همه کدهای آن فهرست می‌شوند." } },
+      "list": { "description": { "en": "An expression that gives a list: all its codes are listed.", "fa": "عبارتی که فهرستی می‌دهد: همه کدهای آن فهرست می‌شوند." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } }
     } },
     "sets.group": { "type": "object", "description": { "en": "The inputs of sets.group.", "fa": "ورودی‌های sets.group." }, "properties": {

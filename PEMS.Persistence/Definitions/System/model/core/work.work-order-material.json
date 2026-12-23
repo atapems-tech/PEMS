@@ -310,15 +310,11 @@
                 "join": {
                   "head": {
                     "set": "requisitions",
-                    "on": {
-                      "id": "row.requisition"
-                    }
+                    "on": "row.requisition"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "head.warehouse"
-                    }
+                    "on": "head.warehouse"
                   }
                 },
                 "when": "not isEmpty(head)",
@@ -373,15 +369,11 @@
                 "join": {
                   "item": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "unit": {
                     "set": "units",
-                    "on": {
-                      "id": "coalesce(row.uom, item.uom)"
-                    }
+                    "on": "coalesce(row.uom, item.uom)"
                   },
                   "got": {
                     "set": "supplies",

@@ -540,9 +540,7 @@
                 "join": {
                   "head": {
                     "set": "requisitions",
-                    "on": {
-                      "id": "row.requisition"
-                    }
+                    "on": "row.requisition"
                   }
                 },
                 "add": {
@@ -579,7 +577,8 @@
                   ],
                   "measures": {
                     "lines": {
-                      "fn": "count"
+                      "fn": "count",
+                      "expr": "1"
                     }
                   }
                 }
@@ -594,7 +593,8 @@
                   ],
                   "measures": {
                     "lines": {
-                      "fn": "count"
+                      "fn": "count",
+                      "expr": "1"
                     }
                   }
                 }
@@ -799,9 +799,7 @@
                 "join": {
                   "material": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "own": {
                     "set": "lineReservations",
@@ -863,15 +861,11 @@
                 "join": {
                   "order": {
                     "set": "workOrders",
-                    "on": {
-                      "id": "row.workOrder"
-                    }
+                    "on": "row.workOrder"
                   },
                   "material": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "sourcing": {
                     "set": "linked",
@@ -1098,9 +1092,7 @@
                 "join": {
                   "order": {
                     "set": "orders",
-                    "on": {
-                      "id": "row.order"
-                    }
+                    "on": "row.order"
                   },
                   "wanted": {
                     "set": "demand",
@@ -1110,15 +1102,11 @@
                   },
                   "material": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "unit": {
                     "set": "units",
-                    "on": {
-                      "id": "material.uom"
-                    }
+                    "on": "material.uom"
                   }
                 },
                 "add": {
@@ -1166,15 +1154,11 @@
                 "join": {
                   "receipt": {
                     "set": "receipts",
-                    "on": {
-                      "id": "row.receipt"
-                    }
+                    "on": "row.receipt"
                   },
                   "ordered": {
                     "set": "supplyLines",
-                    "on": {
-                      "id": "row.line"
-                    }
+                    "on": "row.line"
                   }
                 },
                 "add": {
@@ -1323,9 +1307,7 @@
                 "join": {
                   "asked": {
                     "set": "requestItems",
-                    "on": {
-                      "id": "row.requestItem"
-                    }
+                    "on": "row.requestItem"
                   }
                 },
                 "add": {
@@ -1349,9 +1331,7 @@
                 "join": {
                   "request": {
                     "set": "requests",
-                    "on": {
-                      "id": "row.request"
-                    }
+                    "on": "row.request"
                   },
                   "bought": {
                     "set": "ordered",
@@ -1379,15 +1359,11 @@
                 "join": {
                   "material": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "row.warehouse"
-                    }
+                    "on": "row.warehouse"
                   },
                   "stock": {
                     "set": "stock",
@@ -1433,16 +1409,16 @@
                 "codes": {
                   "blocking": [
                     {
-                      "of": "row.issues"
+                      "list": "row.issues"
                     },
                     {
-                      "of": "orders.issues"
+                      "list": "orders.issues"
                     },
                     {
-                      "of": "supply.issues"
+                      "list": "supply.issues"
                     },
                     {
-                      "of": "supplyItem.issues"
+                      "list": "supplyItem.issues"
                     },
                     {
                       "code": "MaterialNotFound",
@@ -1503,7 +1479,7 @@
                   ],
                   "notices": [
                     {
-                      "of": "row.demandNotices"
+                      "list": "row.demandNotices"
                     },
                     {
                       "code": "StockNoRecord",
@@ -1618,9 +1594,7 @@
                 "join": {
                   "material": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   }
                 },
                 "add": {
@@ -2169,9 +2143,7 @@
                       "join": {
                         "head": {
                           "set": "heads",
-                          "on": {
-                            "id": "row.recommendation"
-                          }
+                          "on": "row.recommendation"
                         }
                       },
                       "when": "row.revision == head.revision",
@@ -2377,15 +2349,11 @@
                 "join": {
                   "item": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "row.warehouse"
-                    }
+                    "on": "row.warehouse"
                   }
                 },
                 "add": {
@@ -2665,21 +2633,15 @@
                 "join": {
                   "item": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "row.warehouse"
-                    }
+                    "on": "row.warehouse"
                   },
                   "run": {
                     "set": "runs",
-                    "on": {
-                      "id": "row.lastRun"
-                    }
+                    "on": "row.lastRun"
                   }
                 },
                 "add": {
@@ -2777,9 +2739,7 @@
                 "join": {
                   "head": {
                     "set": "heads",
-                    "on": {
-                      "id": "row.recommendation"
-                    }
+                    "on": "row.recommendation"
                   }
                 },
                 "when": "row.revision == head.revision",
@@ -2842,27 +2802,19 @@
                 "join": {
                   "line": {
                     "set": "lines",
-                    "on": {
-                      "id": "row.line"
-                    }
+                    "on": "row.line"
                   },
                   "requisition": {
                     "set": "requisitions",
-                    "on": {
-                      "id": "line.requisition"
-                    }
+                    "on": "line.requisition"
                   },
                   "orderLine": {
                     "set": "orderLines",
-                    "on": {
-                      "id": "row.orderLine"
-                    }
+                    "on": "row.orderLine"
                   },
                   "order": {
                     "set": "orders",
-                    "on": {
-                      "id": "orderLine.order"
-                    }
+                    "on": "orderLine.order"
                   }
                 },
                 "add": {
@@ -2953,9 +2905,7 @@
                 "join": {
                   "person": {
                     "set": "people",
-                    "on": {
-                      "id": "row.actor"
-                    }
+                    "on": "row.actor"
                   }
                 },
                 "add": {

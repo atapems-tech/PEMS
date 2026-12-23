@@ -922,15 +922,11 @@
                       "join": {
                         "head": {
                           "set": "requisitions",
-                          "on": {
-                            "id": "row.requisition"
-                          }
+                          "on": "row.requisition"
                         },
                         "site": {
                           "set": "sites",
-                          "on": {
-                            "id": "head.warehouse"
-                          }
+                          "on": "head.warehouse"
                         }
                       },
                       "when": "not isEmpty(head)",
@@ -985,15 +981,11 @@
                       "join": {
                         "item": {
                           "set": "materials",
-                          "on": {
-                            "id": "row.item"
-                          }
+                          "on": "row.item"
                         },
                         "unit": {
                           "set": "units",
-                          "on": {
-                            "id": "coalesce(row.uom, item.uom)"
-                          }
+                          "on": "coalesce(row.uom, item.uom)"
                         },
                         "got": {
                           "set": "supplies",
@@ -1019,7 +1011,8 @@
                     "site": {
                       "entity": "Warehouse",
                       "fields": {
-                        "id": "WarehouseId"
+                        "id": "WarehouseId",
+                        "code": "Code"
                       },
                       "where": {
                         "WarehouseId": "param:warehouseId",
@@ -1038,9 +1031,7 @@
                       "join": {
                         "picked": {
                           "set": "picked",
-                          "on": {
-                            "id": "row.id"
-                          }
+                          "on": "row.id"
                         }
                       },
                       "group": {
@@ -1281,15 +1272,11 @@
                       "join": {
                         "head": {
                           "set": "requisitions",
-                          "on": {
-                            "id": "row.requisition"
-                          }
+                          "on": "row.requisition"
                         },
                         "site": {
                           "set": "sites",
-                          "on": {
-                            "id": "head.warehouse"
-                          }
+                          "on": "head.warehouse"
                         }
                       },
                       "when": "not isEmpty(head)",
@@ -1344,15 +1331,11 @@
                       "join": {
                         "item": {
                           "set": "materials",
-                          "on": {
-                            "id": "row.item"
-                          }
+                          "on": "row.item"
                         },
                         "unit": {
                           "set": "units",
-                          "on": {
-                            "id": "coalesce(row.uom, item.uom)"
-                          }
+                          "on": "coalesce(row.uom, item.uom)"
                         },
                         "got": {
                           "set": "supplies",
@@ -1378,7 +1361,8 @@
                     "site": {
                       "entity": "Warehouse",
                       "fields": {
-                        "id": "WarehouseId"
+                        "id": "WarehouseId",
+                        "code": "Code"
                       },
                       "where": {
                         "WarehouseId": "param:warehouseId",
@@ -1397,9 +1381,7 @@
                       "join": {
                         "picked": {
                           "set": "picked",
-                          "on": {
-                            "id": "row.id"
-                          }
+                          "on": "row.id"
                         }
                       },
                       "group": {
@@ -1909,15 +1891,11 @@
                 "join": {
                   "head": {
                     "set": "requisitions",
-                    "on": {
-                      "id": "row.requisition"
-                    }
+                    "on": "row.requisition"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "head.warehouse"
-                    }
+                    "on": "head.warehouse"
                   }
                 },
                 "when": "not isEmpty(head)",
@@ -1972,15 +1950,11 @@
                 "join": {
                   "item": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "unit": {
                     "set": "units",
-                    "on": {
-                      "id": "coalesce(row.uom, item.uom)"
-                    }
+                    "on": "coalesce(row.uom, item.uom)"
                   },
                   "got": {
                     "set": "supplies",
@@ -2163,15 +2137,11 @@
                 "join": {
                   "head": {
                     "set": "requisitions",
-                    "on": {
-                      "id": "row.requisition"
-                    }
+                    "on": "row.requisition"
                   },
                   "site": {
                     "set": "sites",
-                    "on": {
-                      "id": "head.warehouse"
-                    }
+                    "on": "head.warehouse"
                   }
                 },
                 "when": "not isEmpty(head)",
@@ -2226,15 +2196,11 @@
                 "join": {
                   "item": {
                     "set": "materials",
-                    "on": {
-                      "id": "row.item"
-                    }
+                    "on": "row.item"
                   },
                   "unit": {
                     "set": "units",
-                    "on": {
-                      "id": "coalesce(row.uom, item.uom)"
-                    }
+                    "on": "coalesce(row.uom, item.uom)"
                   },
                   "got": {
                     "set": "supplies",

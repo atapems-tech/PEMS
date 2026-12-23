@@ -27,7 +27,8 @@ public sealed class RecordSetsTests
           "lines": { "from": "orders", "join": { "held": { "set": "stock", "on": { "item": "row.item" } } }, "add": { "left": "coalesce(held.quantity, 0) - row.quantity", "low": "row.left < 0" },
             "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(held)" }, { "code": "Short", "when": "row.low" } ] }, "digest": { "print": [ "item", "quantity" ] }, "sort": [ "-quantity" ], "number": "index" },
           "totals": { "from": "lines", "group": { "by": [ "item" ], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" }, "lines": { "fn": "count" }, "issues": { "fn": "list", "expr": "row.issues" } } } },
-          "copied": { "from": "totals", "codes": { "all": [ { "of": "row.issues" }, { "code": "Many", "when": "row.lines > 1" } ] } },
+          "copied": { "from": "totals", "codes": { "all": [ { "list": "row.issues" }, { "code": "Many", "when": "row.lines > 1" } ] } },
+          "same": { "from": "lines", "join": { "order": { "set": "orders", "on": "row.id" } }, "add": { "asked": "order.quantity" } },
           "parts": { "from": "orders", "split": { "field": "notes", "by": ";", "as": "note" }, "when": "not isEmpty(row.note)" } }
         """;
 
@@ -56,6 +57,7 @@ public sealed class RecordSetsTests
 
         Assert.Equal([(10m, 7m), (11m, 1m)], run["totals"].Select(t => ((decimal)t["item"]!, (decimal)t["quantity"]!)));
         Assert.Equal(["Short,Many", "NoStock,Short"], run["copied"].Select(c => RecordSets.TextOf(c["all"])));
+        Assert.Equal([5m, 2m, 1m], run["same"].Select(s => s["asked"]));
         Assert.Equal(["a", "b", "c"], run["parts"].Select(p => (string)p["note"]!));
     }
 
@@ -64,7 +66,7 @@ public sealed class RecordSetsTests
     [InlineData("""{ "a": { "model": "shop.order" } }""")]                                                                   // no fields
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "wrong": 1 } }""")]
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "add": { "x": "other.id" } } }""")]             // an unknown root
-    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "codes": { "x": [ { "of": "row.id", "code": "A" } ] } } }""")]
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "codes": { "x": [ { "list": "row.id", "code": "A" } ] } } }""")]
     public void A_wrong_set_is_refused(string sets)
     {
         var errors = new List<DefinitionFieldError>();
