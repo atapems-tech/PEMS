@@ -23,8 +23,9 @@ namespace PEMS.Web.Definitions;
 //                                                                           characters), null when it has none.
 //   sheets.nameFrom: form field                                             when the form gives a sheet name, that sheet is read (else the profile's mode).
 //   lookups.<field>.codeNormalizer: normalizer                              the code of each candidate is normalised before it is compared (a prefix the file does not write).
-//   normalizers "capture:<regex>" and "date"                                the first group of the pattern that matched (else empty); a date text as ISO (a y/m/d with a year
-//                                                                           between 1300 and 1500 is read as a Jalali date), empty when it is no date.
+//   normalizers "capture:<regex>", "date" and "number"                      the first group of the pattern that matched (else empty); a date text as ISO (a y/m/d with a year
+//                                                                           between 1300 and 1500 is read as a Jalali date), empty when it is no date; a number text without
+//                                                                           group marks (1,250.5 gives 1250.5), empty when it is no number.
 public static class StagedImportUse
 {
     public const string Mode = "use";
@@ -114,6 +115,10 @@ public static class StagedImportUse
         }
         catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException) { return ""; }
     }
+
+    /// <summary>Normalizer <c>number</c>: a number text in the invariant form, without group marks; a text that is no number is empty.</summary>
+    public static string NumberText(string value)
+        => decimal.TryParse(value.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var number) ? number.ToString(CultureInfo.InvariantCulture) : "";
 
     /// <summary>Normalizer <c>date</c>: a date text as ISO; year/month/day with a year between 1300 and 1500 is a Jalali date; a text that is no date is empty.</summary>
     public static string DateText(string value)

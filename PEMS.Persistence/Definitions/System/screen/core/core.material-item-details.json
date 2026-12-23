@@ -416,7 +416,7 @@
                         "fa": "فایل"
                       },
                       "width": 240,
-                      "href": "/p/mrs-import-review?batchId={id}"
+                      "href": "/p/mrs-import"
                     },
                     {
                       "key": "importDate",

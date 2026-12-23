@@ -138,7 +138,7 @@ public static class StagedImportParser
     }
 
     /// <summary>
-    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, trim-end:{characters}, date, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
+    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, trim-end:{characters}, date, number, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
     /// so it may hold commas).
     /// </summary>
     public static string Normalize(string value, string? spec)
@@ -154,6 +154,7 @@ public static class StagedImportParser
             result = step.ToLowerInvariant() switch
             {
                 "date" => StagedImportUse.DateText(result),   // SCRUM-1250 (ERP round 1): a date text as ISO (a Jalali year/month/day too)
+                "number" => StagedImportUse.NumberText(result),   // a number text without group marks
                 "trim" => result.Trim(),
                 "upper" => result.ToUpperInvariant(),
                 "lower" => result.ToLowerInvariant(),

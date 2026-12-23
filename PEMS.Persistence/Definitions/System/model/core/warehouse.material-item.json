@@ -1,0 +1,491 @@
+{
+  "kind": "model",
+  "key": "warehouse.material-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم متریال",
+    "en": "Material item"
+  },
+  "description": {
+    "fa": "قلم متریال روی جدول MaterialItems: کد، شرح، واحد، دیسیپلین، تأمین‌کننده و اندازه. ورود دفتر MRS (فایل Excel) پروفایل mrs-import همین مدل است: هر ردیف فایل به قلم موجود وصل می‌شود یا قلم تازه می‌سازد و مقدار دریافتی و صادرشده‌اش را در موجودی انبار ثبت می‌کند. کد قلم اینجا الزامی نیست، چون ورود MRS برای ردیف بدون کد، کد می‌سازد.",
+    "en": "A material item on the table MaterialItems: code, description, unit, discipline, supplier and size. The MRS ledger import (an Excel file) is the profile mrs-import of this model: each line of the file is matched to an existing item or makes a new one, and posts its received and issued quantity to the warehouse stock. The code is not required here, because the MRS import makes a code for a line that has none."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "material-item",
+      "titleField": "material-code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaterialItem",
+        "table": {
+          "name": "MaterialItems",
+          "key": "MaterialItemId"
+        },
+        "write": true,
+        "columns": {
+          "material-code": "MaterialCode",
+          "description": "Description",
+          "uom": "UomId",
+          "discipline": "DisciplineId",
+          "vendor": "VendorId",
+          "size": "Size",
+          "is-stock-item": "IsStockItem"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "material-code",
+        "type": "text",
+        "title": {
+          "fa": "کد متریال",
+          "en": "Material code"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "required": true,
+        "multiline": true
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "size",
+        "type": "text",
+        "title": {
+          "fa": "اندازه",
+          "en": "Size"
+        }
+      },
+      {
+        "slug": "is-stock-item",
+        "type": "bool",
+        "title": {
+          "fa": "قلم انباری",
+          "en": "Stock item"
+        },
+        "default": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialItem.View"
+          }
+        ]
+      }
+    },
+    "import": {
+      "mrs-import": {
+        "label": {
+          "fa": "MRS",
+          "en": "MRS"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "mrs-import",
+          "maxRows": 20000,
+          "mappingVersion": "mrs-ledger-v1",
+          "sheets": {
+            "mode": "most-rows",
+            "nameFrom": "sheetName"
+          },
+          "header": {
+            "detect": {
+              "scan": 10,
+              "keys": [
+                "description",
+                "description packing list"
+              ],
+              "match": "equals"
+            },
+            "required": [
+              "description"
+            ]
+          },
+          "columns": {
+            "description": [
+              "description",
+              "descriptionpackinglist"
+            ],
+            "material-code": [
+              "itemcode",
+              "codegoods",
+              "coderahkaran"
+            ],
+            "uom": [
+              "unt",
+              "unit",
+              "uom"
+            ],
+            "discipline": [
+              "deciplin",
+              "discipline",
+              "typeofmaterial",
+              "matrial"
+            ],
+            "vendor": [
+              "suplyer",
+              "supplier",
+              "vendor"
+            ],
+            "size": [
+              "size",
+              "size1",
+              "size2",
+              "size3"
+            ],
+            "mrs-no": [
+              "mrsno",
+              "mrs"
+            ],
+            "warehouse": [
+              "mrsno",
+              "mrs"
+            ],
+            "warehouse-code": [
+              "mrsno",
+              "mrs"
+            ],
+            "packing-no": [
+              "packingno",
+              "packno"
+            ],
+            "po-no": [
+              "pono",
+              "p/ono"
+            ],
+            "qty-received": [
+              "qtyrecived",
+              "qtyreceived"
+            ],
+            "qty-issued": [
+              "qtyissued"
+            ],
+            "inventory": [
+              "inventory"
+            ],
+            "date-received": [
+              "daterecived",
+              "datereceived"
+            ],
+            "date-issued": [
+              "dateissued"
+            ],
+            "miv-no": [
+              "mivno"
+            ],
+            "mrv-no": [
+              "mrvno"
+            ],
+            "location": [
+              "location"
+            ],
+            "equipment-tag": [
+              "heat/tag/serno",
+              "tag"
+            ]
+          },
+          "transient": [
+            "mrs-no",
+            "warehouse-code",
+            "packing-no",
+            "po-no",
+            "qty-received",
+            "qty-issued",
+            "inventory",
+            "date-received",
+            "date-issued",
+            "miv-no",
+            "mrv-no",
+            "location",
+            "equipment-tag"
+          ],
+          "required": [
+            "description"
+          ],
+          "normalizers": {
+            "description": "trim",
+            "material-code": "trim",
+            "warehouse": "upper,capture:^(?:WH-([^-]+)|([A-Z]+)(?:-|$))",
+            "warehouse-code": "upper,capture:^(?:WH-([^-]+)|([A-Z]+)(?:-|$))",
+            "date-received": "date",
+            "date-issued": "date",
+            "qty-received": "number",
+            "qty-issued": "number",
+            "inventory": "number"
+          },
+          "identityKey": [
+            "description"
+          ],
+          "existing": {
+            "mode": "use",
+            "match": [
+              {
+                "field": "material-code",
+                "how": "same"
+              },
+              {
+                "field": "description",
+                "how": "near"
+              }
+            ]
+          },
+          "existingFirst": true,
+          "inFileDuplicate": "use",
+          "statuses": {
+            "new": "New",
+            "update": "MatchedExisting",
+            "duplicateInFile": "DuplicateInBatch",
+            "invalid": "Invalid",
+            "unresolved": "Invalid",
+            "ambiguous": "Invalid"
+          },
+          "lookups": {
+            "uom": {
+              "match": [
+                "code",
+                "name"
+              ],
+              "code": "Code",
+              "name": "Name",
+              "missing": "ignore"
+            },
+            "discipline": {
+              "match": [
+                "code",
+                "aliases",
+                "name",
+                "loose"
+              ],
+              "code": "Code",
+              "name": "Name",
+              "aliases": "ImportAliases",
+              "missing": "ignore"
+            },
+            "vendor": {
+              "match": [
+                "name"
+              ],
+              "name": "Name",
+              "missing": "create",
+              "create": {
+                "values": {
+                  "Name": "{text}",
+                  "RiskLevel": "Unknown",
+                  "IsActive": true,
+                  "CreatedDate": "{now}"
+                }
+              }
+            },
+            "warehouse": {
+              "entity": "Warehouse",
+              "match": [
+                "code"
+              ],
+              "code": "Code",
+              "name": "Name",
+              "codeNormalizer": "upper,capture:^(?:WH-)?(.+)$",
+              "missing": "warn",
+              "warnWhenBlank": true
+            }
+          },
+          "taken": {
+            "material-code": "MRS-{warehouse-code|'GEN'}-{staged.id}"
+          },
+          "post": {
+            "legs": [
+              {
+                "when": "not isEmpty(posted.warehouse)",
+                "balance": "warehouse.stock",
+                "key": {
+                  "material-item": "record.id",
+                  "warehouse": "posted.warehouse",
+                  "storage-location": "null"
+                },
+                "create": true,
+                "add": {
+                  "on-hand-quantity": "max(coalesce(number(posted['qty-received']), 0), 0)"
+                },
+                "stamp": "last-updated",
+                "ledger": {
+                  "model": "warehouse.movement",
+                  "values": {
+                    "material-item": "record.id",
+                    "warehouse": "posted.warehouse",
+                    "transaction-type": "'Receipt'",
+                    "quantity": "delta['on-hand-quantity']",
+                    "reference-type": "'MrsImport'",
+                    "reference-id": "number(posted.batchId)",
+                    "transaction-date": "isEmpty(posted['date-received']) ? now() : posted['date-received']",
+                    "reason": "'MRS Import - ' + coalesce(posted['mrs-no'], '')"
+                  }
+                }
+              },
+              {
+                "when": "not isEmpty(posted.warehouse) and coalesce(number(posted['qty-issued']), 0) > 0",
+                "balance": "warehouse.stock",
+                "key": {
+                  "material-item": "record.id",
+                  "warehouse": "posted.warehouse",
+                  "storage-location": "null"
+                },
+                "create": true,
+                "add": {
+                  "on-hand-quantity": "0 - number(posted['qty-issued'])"
+                },
+                "stamp": "last-updated",
+                "ledger": {
+                  "model": "warehouse.movement",
+                  "values": {
+                    "material-item": "record.id",
+                    "warehouse": "posted.warehouse",
+                    "transaction-type": "'Issue'",
+                    "quantity": "number(posted['qty-issued'])",
+                    "reference-type": "'MrsImport'",
+                    "reference-id": "number(posted.batchId)",
+                    "transaction-date": "isEmpty(posted['date-issued']) ? now() : posted['date-issued']",
+                    "reason": "'MRS Import - ' + coalesce(posted['mrs-no'], '')"
+                  }
+                }
+              }
+            ]
+          },
+          "cells": {
+            "ignore": "():",
+            "exact": {
+              "QTY check": "QtyCheck",
+              "QTY check2": "QtyCheck2",
+              "QTY CHECK": "CheckedQuantity"
+            },
+            "names": {
+              "logno": "LogNo",
+              "coderahkaran": "CodeRahkaran",
+              "packno": "PackNumber",
+              "packingno": "PackNumber",
+              "pono": "PurchaseOrderNumber",
+              "p/ono": "PurchaseOrderNumber",
+              "purchasenumber": "PurchaseOrderNumber",
+              "ponumber": "PurchaseOrderNumber",
+              "purchaseno": "PurchaseOrderNumber",
+              "mrsno": "MRSNumber",
+              "typeofmaterial": "TypeOfMaterial",
+              "vendor": "VendorName",
+              "vendorname": "VendorName",
+              "supplier": "VendorName",
+              "suppliername": "VendorName",
+              "descriptionpackinglist": "Description",
+              "description": "Description",
+              "چک": "Check",
+              "size1": "Size1",
+              "size2": "Size2",
+              "size3": "Size3",
+              "qty": "Quantity",
+              "qtymiv": "MIVQuantity",
+              "qtymrv": "MRVQuantity",
+              "qtyissue": "IssuedQuantity",
+              "qtyissued": "IssuedQuantity",
+              "qtyremain": "RemainingQuantity",
+              "unit": "Unit",
+              "unt": "Unit",
+              "uom": "Unit",
+              "location": "StorageLocation",
+              "mivno": "MIVNumber",
+              "receivedby": "ReceivedBy",
+              "mrvno": "MRVNumber",
+              "colour": "Colour",
+              "color": "Colour",
+              "drumno": "DrumNumber",
+              "checkmark": "CheckMark",
+              "heat/tag/serno": "HeatTagSerial",
+              "tag": "HeatTagSerial",
+              "wight": "Weight",
+              "weight": "Weight",
+              "daterecived": "ReceivedDate",
+              "datereceived": "ReceivedDate",
+              "checkdate": "CheckDate",
+              "remark": "Remark",
+              "note": "Note"
+            }
+          },
+          "commit": {
+            "partial": true
+          },
+          "previewTitle": "{description}",
+          "previewSubtitle": "{material-code}",
+          "permissions": {
+            "stage": "MrsImport.Create",
+            "commit": "MrsImport.Approve",
+            "discard": "MrsImport.Delete",
+            "reject": "MrsImport.Create",
+            "read": "MrsImport.View"
+          }
+        },
+        "success": {
+          "fa": "فایل برای بازبینی مرحله‌بندی شد.",
+          "en": "The file was staged for review."
+        }
+      }
+    }
+  }
+}

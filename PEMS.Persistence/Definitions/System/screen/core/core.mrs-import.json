@@ -18,7 +18,10 @@
       "origin": {
         "kind": "page",
         "key": "mrs-import"
-      }
+      },
+      "replaces": [
+        "mrs-import-review"
+      ]
     },
     "pages": {
       "mrs-import": {
@@ -62,7 +65,142 @@
                 }
               },
               {
+                "id": "h-batches",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-batches",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "fa": "دسته‌های ورود",
+                        "en": "Import batches"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
                 "id": "batches",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "mrs-import-batches",
+                  "url": "/d/mrs-import-batches-grid",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "width": 240,
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "totalRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Total",
+                        "fa": "جمع"
+                      }
+                    },
+                    {
+                      "key": "validRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
+                    },
+                    {
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "duplicateRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      }
+                    },
+                    {
+                      "key": "committedRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Committed",
+                        "fa": "ثبت‌شده"
+                      }
+                    },
+                    {
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
+                      "header": {
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "label": {
+                            "fa": "بررسی",
+                            "en": "Review"
+                          },
+                          "url": "/p/staged-import-review?batchId={id}&import=mrs-import",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "viewsKey": "mrs-import-batches"
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-earlier",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-earlier",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)",
+                        "en": "Batches from before the staged import (read only)"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "earlier",
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
@@ -71,7 +209,7 @@
                   "density": "compact"
                 },
                 "inputs": {
-                  "id": "batches",
+                  "id": "earlier",
                   "url": "/d/mrs-import-batch",
                   "idField": "mrsImportBatchId",
                   "columns": [
@@ -157,24 +295,6 @@
                       },
                       "width": 140,
                       "type": "date"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "review",
-                          "label": {
-                            "en": "Review",
-                            "fa": "بررسی"
-                          },
-                          "url": "/p/mrs-import-review?batchId={id}",
-                          "method": "get"
-                        }
-                      ]
                     }
                   ]
                 }
@@ -206,7 +326,7 @@
             "en": "Upload and stage",
             "fa": "بارگذاری و مرحله‌بندی"
           },
-          "actionKey": "mrs-import-upload",
+          "actionKey": "mrs-import-stage",
           "columns": 1,
           "fields": [
             {
@@ -229,40 +349,198 @@
             }
           ]
         }
-      }
-    },
-    "actions": {
-      "mrs-import-upload": {
+      },
+      "mrs-import-commit": {
         "version": 1,
         "title": {
-          "en": "Upload an MRS file",
-          "fa": "بارگذاری فایل MRS"
+          "fa": "ثبت نهایی ردیف‌های ورود MRS",
+          "en": "Commit MRS import rows"
         },
         "description": {
-          "en": "Upload an MRS file",
-          "fa": "بارگذاری فایل MRS"
+          "fa": "ثبت نهایی ردیف‌های ورود MRS",
+          "en": "Commit MRS import rows"
         },
         "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MrsImport",
-            "action": "Upload",
-            "args": {
-              "file": "file:file",
-              "sheetName": "field:sheetName",
-              "employeeId": "context:employeeId"
+          "id": "mrs-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی ردیف‌های ورود MRS",
+            "en": "Commit MRS import rows"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های انتخاب‌شده",
+            "en": "Commit the chosen rows"
+          },
+          "actionKey": "mrs-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ورود",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
             },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)",
+                "en": "Row ids (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)",
+                "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)"
+              },
+              "kind": "text",
+              "maxLength": 60
             }
+          ]
+        }
+      },
+      "mrs-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ورود MRS",
+          "en": "Discard MRS import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ورود MRS",
+          "en": "Discard MRS import batch"
+        },
+        "payload": {
+          "id": "mrs-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ورود MRS",
+            "en": "Discard MRS import batch"
           },
-          "success": {
-            "en": "The file was staged; open the new batch to review it.",
-            "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
           },
-          "redirect": "/p/mrs-import"
+          "actionKey": "mrs-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ورود",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "mrs-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ورود MRS",
+          "en": "Reject MRS import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ورود MRS",
+          "en": "Reject MRS import rows"
+        },
+        "payload": {
+          "id": "mrs-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ورود MRS",
+            "en": "Reject MRS import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "mrs-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ورود",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)",
+                "en": "Row ids (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
+                "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mrs-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "دسته‌های ورود MRS",
+          "en": "MRS import batches"
+        },
+        "description": {
+          "fa": "دسته‌های ورود مرحله‌ای MRS با تعداد ردیف‌ها و وضعیت ثبت نهایی.",
+          "en": "Staged MRS import batches with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "warehouse.material-item"
+            }
+          }
         }
       }
     }
