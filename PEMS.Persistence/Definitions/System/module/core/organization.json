@@ -386,62 +386,30 @@
           }
         }
       },
-      "organization-blocked-rows": {
-        "version": 1,
-        "title": {
-          "en": "Blocked requests",
-          "fa": "Blocked requests"
-        },
-        "description": {
-          "en": "Blocked requests rows",
-          "fa": "Blocked requests rows"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Organization",
-            "action": "Blocked"
-          }
-        }
-      },
-      "organization-department-consistency-rows": {
-        "version": 1,
-        "title": {
-          "en": "Department consistency",
-          "fa": "Department consistency"
-        },
-        "description": {
-          "en": "Department consistency rows",
-          "fa": "Department consistency rows"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Organization",
-            "action": "DepartmentConsistency"
-          }
-        }
-      },
       "organization-departments": {
         "version": 1,
         "title": {
           "en": "Departments",
-          "fa": "Departments"
+          "fa": "دپارتمان‌ها"
         },
         "description": {
           "en": "Departments",
-          "fa": "Departments"
+          "fa": "دپارتمان‌ها"
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "Organization",
-            "action": "DepartmentOptions",
-            "value": "value",
-            "label": "label"
+            "entity": "Department",
+            "value": "DepartmentId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": [
+              "Name"
+            ]
           }
         }
       },
@@ -449,79 +417,27 @@
         "version": 1,
         "title": {
           "en": "Employees",
-          "fa": "Employees"
+          "fa": "کارکنان"
         },
         "description": {
           "en": "Employees",
-          "fa": "Employees"
+          "fa": "کارکنان"
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "Organization",
-            "action": "EmployeeOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "organization-legacy-positions-rows": {
-        "version": 1,
-        "title": {
-          "en": "Legacy positions",
-          "fa": "Legacy positions"
-        },
-        "description": {
-          "en": "Legacy positions rows",
-          "fa": "Legacy positions rows"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Organization",
-            "action": "LegacyPositions"
-          }
-        }
-      },
-      "organization-positions-options": {
-        "version": 1,
-        "title": {
-          "en": "Positions",
-          "fa": "Positions"
-        },
-        "description": {
-          "en": "Positions",
-          "fa": "Positions"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Organization",
-            "action": "PositionOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "organization-readiness-rows": {
-        "version": 1,
-        "title": {
-          "en": "Organization readiness",
-          "fa": "Organization readiness"
-        },
-        "description": {
-          "en": "Organization readiness rows",
-          "fa": "Organization readiness rows"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Organization",
-            "action": "Readiness"
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName} · {PersonnelCode}",
+            "active": "IsActive",
+            "orderBy": [
+              "LastName",
+              "FirstName"
+            ]
           }
         }
       },
@@ -558,11 +474,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-tree",
+          "permission": "Team.View",
           "parameters": {
-            "model": "Team",
-            "action": "ChartDisciplines",
-            "disposition": "inline"
+            "source": "team-chart-discipline-list"
           }
         }
       },
@@ -627,14 +542,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-tree",
+          "permission": "Team.View",
           "parameters": {
-            "model": "Team",
-            "action": "MembersOf",
-            "args": {
-              "teamId": "param:teamId"
-            },
-            "disposition": "inline"
+            "source": "team-member-choices",
+            "pass": [
+              "teamId"
+            ]
           }
         }
       },
@@ -650,14 +564,29 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-tree",
+          "permission": "Team.View",
           "parameters": {
-            "model": "Team",
-            "action": "OrganizationTree",
-            "args": {
-              "disciplineId": "param:disciplineId"
-            },
-            "disposition": "inline"
+            "source": "team-chart-groups",
+            "pass": [
+              "disciplineId"
+            ],
+            "id": "maintenanceGroupId",
+            "parent": "parentGroupId",
+            "lists": {
+              "teams": {
+                "source": "team-chart-teams",
+                "on": "groupId",
+                "id": "teamId",
+                "parent": "parentTeamId",
+                "lists": {
+                  "positions": {
+                    "source": "team-chart-positions",
+                    "on": "teamId"
+                  }
+                }
+              }
+            }
           }
         }
       }

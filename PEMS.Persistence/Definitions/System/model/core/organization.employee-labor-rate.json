@@ -119,7 +119,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",

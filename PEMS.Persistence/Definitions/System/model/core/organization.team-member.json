@@ -106,7 +106,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",
@@ -343,6 +344,53 @@
                 "expression": "left(text(row['joined-date']), 10)"
               }
             ]
+          }
+        }
+      },
+      "team-member-choices": {
+        "version": 1,
+        "title": {
+          "en": "Active members of a team, for a choice",
+          "fa": "اعضای فعال تیم، برای انتخاب"
+        },
+        "description": {
+          "en": "Active members of a team, for a choice",
+          "fa": "اعضای فعال تیم، برای انتخاب"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.team-member",
+            "fields": [
+              "employee",
+              "role"
+            ],
+            "where": {
+              "team": "param:teamId",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "allRows": true,
+            "lookups": [
+              {
+                "name": "name",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "roleName",
+                "field": "role",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "employeeId": "employee",
+              "role": "roleName"
+            }
           }
         }
       }

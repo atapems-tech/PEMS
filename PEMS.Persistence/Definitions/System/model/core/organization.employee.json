@@ -28,7 +28,8 @@
           "first-name": "FirstName",
           "last-name": "LastName",
           "department": "DepartmentId",
-          "discipline": "DisciplineId"
+          "discipline": "DisciplineId",
+          "legacy-position": "PositionId"
         },
         "system": {
           "is-active": "IsActive",
@@ -90,6 +91,15 @@
         "targetLabel": "Name",
         "labelWith": "model",
         "required": true
+      },
+      {
+        "slug": "legacy-position",
+        "type": "lookup",
+        "title": {
+          "en": "Position on the employee record",
+          "fa": "سمت روی پرونده‌ی کارمند"
+        },
+        "target": "organization.position"
       }
     ],
     "access": {
@@ -102,7 +112,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",
@@ -120,6 +131,263 @@
             }
           }
         ]
+      }
+    },
+    "sources": {
+      "organization-issue-no-primary": {
+        "version": 1,
+        "title": {
+          "en": "Organization check: no-primary",
+          "fa": "Organization check: no-primary"
+        },
+        "description": {
+          "en": "Organization check: no-primary",
+          "fa": "Organization check: no-primary"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "id",
+              "first-name",
+              "last-name"
+            ],
+            "where": {
+              "is-active": true,
+              "exists": {
+                "entity": "ApplicationUser",
+                "match": {
+                  "EmployeeId": "id"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              },
+              "notExists": {
+                "model": "organization.assignment",
+                "match": {
+                  "employee": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "is-primary": true
+                },
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "computed": [
+              {
+                "name": "severity",
+                "expression": "'P2'"
+              },
+              {
+                "name": "code",
+                "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'"
+              },
+              {
+                "name": "subject",
+                "expression": "trim(row['first-name'] + ' ' + row['last-name'])"
+              },
+              {
+                "name": "message",
+                "expression": "'Active user has no effective primary position; their direct manager cannot be resolved.'"
+              }
+            ]
+          }
+        }
+      },
+      "organization-readiness-employees-rows": {
+        "version": 1,
+        "title": {
+          "en": "Organization readiness: employees",
+          "fa": "آمادگی سازمان: کارکنان"
+        },
+        "description": {
+          "en": "Organization readiness: employees",
+          "fa": "آمادگی سازمان: کارکنان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "activeEmployees",
+                "fn": "count"
+              },
+              {
+                "name": "activeEmployeesWithPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "organization.assignment",
+                    "match": {
+                      "employee": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "is-primary": true
+                    },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              },
+              {
+                "name": "activeEmployeesWithoutPersonnelCode",
+                "fn": "count",
+                "where": {
+                  "$expr": "isEmpty(row['personnel-code'])"
+                }
+              },
+              {
+                "name": "activeUsersWithoutPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "entity": "ApplicationUser",
+                    "match": {
+                      "EmployeeId": "id"
+                    },
+                    "where": {
+                      "IsActive": true
+                    }
+                  },
+                  "notExists": {
+                    "model": "organization.assignment",
+                    "match": {
+                      "employee": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "is-primary": true
+                    },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "organization-legacy-positions-base": {
+        "version": 1,
+        "title": {
+          "en": "Legacy positions, all",
+          "fa": "سمت‌های قدیمی، پایه"
+        },
+        "description": {
+          "en": "Legacy positions, all",
+          "fa": "سمت‌های قدیمی، پایه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "id",
+              "first-name",
+              "last-name",
+              "legacy-position"
+            ],
+            "where": {
+              "legacy-position": {
+                "isNull": false
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "employeeId": "id",
+              "legacyPositionId": "legacy-position"
+            },
+            "lookups": [
+              {
+                "name": "legacyTitle",
+                "field": "legacy-position",
+                "label": "title",
+                "columns": {
+                  "legacyActive": "is-active"
+                }
+              }
+            ],
+            "counts": [
+              {
+                "name": "primaryPositionId",
+                "recordType": "organization.assignment",
+                "parent": "employee",
+                "on": "id",
+                "measure": "list",
+                "field": "position",
+                "where": {
+                  "is-active": true,
+                  "is-primary": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "employeeName",
+                "expression": "trim(row['first-name'] + ' ' + row['last-name'])"
+              },
+              {
+                "name": "status",
+                "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
+              },
+              {
+                "name": "settled",
+                "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0"
+              }
+            ]
+          }
+        }
+      },
+      "organization-legacy-positions-rows": {
+        "version": 1,
+        "title": {
+          "en": "Legacy positions",
+          "fa": "سمت‌های قدیمی"
+        },
+        "description": {
+          "en": "Legacy positions",
+          "fa": "سمت‌های قدیمی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "sources": [
+              "organization-legacy-positions-base"
+            ],
+            "sort": [
+              "settled",
+              "employeeName"
+            ]
+          }
+        }
       }
     }
   }

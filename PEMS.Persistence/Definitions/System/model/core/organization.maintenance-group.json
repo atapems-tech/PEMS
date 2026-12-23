@@ -90,7 +90,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",
@@ -105,6 +106,147 @@
             "permission": "Team.Create"
           }
         ]
+      },
+      "gates": {
+        "all-disciplines": {
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ]
+        },
+        "own-discipline": {
+          "where": {
+            "discipline": "$userDisciplines"
+          }
+        },
+        "scope": {
+          "anyOf": [
+            "all-disciplines",
+            "own-discipline"
+          ],
+          "message": {
+            "en": "You may not do this.",
+            "fa": "اجازه‌ی انجام این کار را ندارید."
+          }
+        }
+      }
+    },
+    "sources": {
+      "team-chart-groups": {
+        "version": 1,
+        "title": {
+          "en": "Chart: maintenance groups",
+          "fa": "نمودار: گروه‌های نگهداری"
+        },
+        "description": {
+          "en": "Chart: maintenance groups",
+          "fa": "نمودار: گروه‌های نگهداری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.maintenance-group",
+            "fields": [
+              "code",
+              "name",
+              "discipline",
+              "parent-group",
+              "is-active"
+            ],
+            "where": {
+              "discipline": "param:disciplineId?"
+            },
+            "sort": [
+              "name"
+            ],
+            "as": {
+              "maintenanceGroupId": "id",
+              "parentGroupId": "parent-group",
+              "disciplineId": "discipline",
+              "isActive": "is-active"
+            },
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "team-chart-discipline-rows": {
+        "version": 1,
+        "title": {
+          "en": "Chart: disciplines of the groups",
+          "fa": "نمودار: دیسیپلین گروه‌ها"
+        },
+        "description": {
+          "en": "Chart: disciplines of the groups",
+          "fa": "نمودار: دیسیپلین گروه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.maintenance-group",
+            "fields": [
+              "discipline"
+            ],
+            "where": {
+              "exists": {
+                "entity": "Discipline",
+                "match": {
+                  "DisciplineId": "discipline"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "value": "discipline"
+            },
+            "lookups": [
+              {
+                "name": "label",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "team-chart-discipline-list": {
+        "version": 1,
+        "title": {
+          "en": "Chart: disciplines",
+          "fa": "نمودار: دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Chart: disciplines",
+          "fa": "نمودار: دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "permission": "Team.View",
+          "parameters": {
+            "sources": [
+              "team-chart-discipline-rows"
+            ],
+            "distinct": "value",
+            "sort": [
+              "label"
+            ]
+          }
+        }
       }
     }
   }
