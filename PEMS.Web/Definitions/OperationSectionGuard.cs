@@ -18,7 +18,7 @@ public sealed record SectionGuardPlan(int WorkOrderId, WoSection Section, WoSect
 
 public static partial class OperationSectionGuard
 {
-    private static readonly HashSet<string> Keys = new(StringComparer.Ordinal) { "section", "action", "workOrderId", "reason", "recordRef", "audit", "recordRefFromResult", "beforeFromResult" };
+    private static readonly CatalogInputs Keys = CatalogInputs.Of("operation.sectionGuard");
 
     [GeneratedRegex(@"\{(\w+)(?::(\w+))?\}")]
     private static partial Regex Placeholder();

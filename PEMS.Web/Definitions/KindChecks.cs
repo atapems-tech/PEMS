@@ -12,7 +12,7 @@ internal static class KindChecks
         => node is JsonObject o && o.Count > 0 && o.All(p => p.Key is "en" or "fa" && p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v))
            && o.ContainsKey("en") && o.ContainsKey("fa");
 
-    public static void UnknownProperties(JsonObject node, string at, HashSet<string> allowed, List<DefinitionFieldError> errors)
+    public static void UnknownProperties(JsonObject node, string at, PEMS.Application.Definitions.CatalogInputs allowed, List<DefinitionFieldError> errors)
     {
         foreach (var p in node) if (!allowed.Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"\"{p.Key}\" is not a property here."));
     }

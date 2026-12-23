@@ -75,7 +75,7 @@ public static class OptionInputs
     public static void CheckOnly(JsonObject? parameters, List<DefinitionFieldError> errors, Func<string, bool> isProperty)
     {
         if (parameters?["only"] is not { } node) return;
-        if (node is not JsonObject only || only.Any(p => p.Key is not ("when" or "any")) || only["any"] is not JsonArray { Count: >= 1 and <= MaxOnly } any
+        if (node is not JsonObject only || only.Any(p => !CatalogInputs.Of("options.only").Contains(p.Key)) || only["any"] is not JsonArray { Count: >= 1 and <= MaxOnly } any
             || only["when"] is { } when && (EntityJson.Str(when) is not { } name || !System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z][A-Za-z0-9]*$")))
         {
             errors.Add(new("/only", "wrong-type", "Def_Err_Type", $"only is {{ when (a request parameter, optional), any: 1 to {MaxOnly} sets of the shape of exclude }}: the rows that match one of the sets are kept."));
@@ -109,7 +109,7 @@ public static class OptionInputs
         foreach (var (name, value) in where.ToList())
         {
             if (value is not JsonObject { Count: 1 } one || one["from"] is not JsonObject from) continue;
-            if (depth > 0 || from.Any(p => p.Key is not ("entity" or "model" or "pick" or "where")) || (from["entity"] is null) == (from["model"] is null) || EntityJson.Str(from["pick"]) is null
+            if (depth > 0 || from.Any(p => !CatalogInputs.Of("options.from").Contains(p.Key)) || (from["entity"] is null) == (from["model"] is null) || EntityJson.Str(from["pick"]) is null
                 || from["where"] is not JsonObject inner || inner.Any(p => p.Value is JsonObject or JsonArray)) return false;
             where[name] = "x";
         }
@@ -120,7 +120,7 @@ public static class OptionInputs
     public static void CheckKeepCurrent(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["keepCurrent"] is not { } node) return;
-        if (node is not JsonObject keep || keep.Any(p => p.Key is not ("id" or "suffix")) || EntityJson.Str(keep["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6
+        if (node is not JsonObject keep || keep.Any(p => !CatalogInputs.Of("options.keep").Contains(p.Key)) || EntityJson.Str(keep["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6
             || !KindChecks.IsText(keep["suffix"]) || parameters["model"] is null || parameters["field"] is null)
             errors.Add(new("/keepCurrent", "wrong-type", "Def_Err_Type", "keepCurrent is { id: \"param:name\", suffix: a text in fa and en } and comes with model and field."));
     }

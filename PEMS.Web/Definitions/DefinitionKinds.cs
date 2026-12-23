@@ -156,12 +156,12 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 /// </summary>
 public sealed class PageDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "layout", "regions", "route", "permission", "template", "args", "public", "context", PEMS.Application.Definitions.PageDetails.Property, RowGrantOpenGate.Property };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
     /// <summary>SCRUM-1270: <c>permission</c> shows the instance only to a user who has that permission (as a page's own <c>permission</c>).</summary>
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "settings", "inputs", "visible", "bindings", "tab", "col", "row", "card", "permission" };
+    private static readonly CatalogInputs AllowedInstance = CatalogInputs.Of("page.instance");
 
     /// <summary>SCRUM-1217: the group (settings or inputs) an error pointer into the merged options of a component belongs to, by its first segment.</summary>
     private static string GroupOf(string component, string pointer)
@@ -417,7 +417,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
     {
         const string at = "/details";
         if (node is not JsonObject block) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "details is an object: { title, description, payload }.")); return; }
-        foreach (var p in block) if (p.Key is not ("title" or "description" or "payload")) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of details."));
+        foreach (var p in block) if (!CatalogInputs.Of("page.details").Contains(p.Key)) errors.Add(new(at + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of details."));
         foreach (var name in new[] { "title", "description" })
             if (block[name] is { } text && !(text is JsonObject to && to.Count > 0 && to.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
                 errors.Add(new(at + "/" + name, "wrong-type", "Def_Err_Type", name + " is a text: { \"en\": ..., \"fa\": ... }."));

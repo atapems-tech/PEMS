@@ -27,8 +27,8 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class RouteDefinitionKind : IDefinitionKind
 {
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "pattern", "target", "permanent", "fromQuery", "oldAddress" };
-    private static readonly HashSet<string> ListAllowed = new(StringComparer.Ordinal) { "routes" };
+    private static readonly CatalogInputs Allowed = CatalogInputs.Of("route");
+    private static readonly CatalogInputs ListAllowed = CatalogInputs.Of("routes");
     public static readonly string[] HostPrefixes = ["/p/", "/f/", "/d/", "/x/", "/a/", "/Files/Download/"];   // SCRUM-1250: /a/ for an action a GET may run (an inline download, an export by link)
     private static readonly Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
 

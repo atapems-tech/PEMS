@@ -410,7 +410,7 @@ public static class ModelAdoptions
         const string at = "/adopt";
         static string Both(string en, string fa) => en + " | " + fa;
         if (node is not JsonObject adopt) { errors.Add(new(at, "wrong-type", "Def_Err_Type", Both("adopt is { entity, columns, system, write }.", "adopt به شکل { entity, columns, system, write } است."))); return; }
-        foreach (var p in adopt) if (p.Key is not ("entity" or "columns" or "system" or "write" or "base" or "table")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of adopt."));
+        foreach (var p in adopt) if (!CatalogInputs.Of("model.adopt").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of adopt."));
         if (root["legacy"] is not null) errors.Add(new("/legacy", "not-applicable", "Def_Err_Type", Both("An adopted model takes no legacy record type: its table is the entity's.", "مدلِ پذیرفته‌شده legacy ندارد: جدول آن جدولِ موجودیت است.")));
         if (root["indexes"] is not null) errors.Add(new("/indexes", "not-applicable", "Def_Err_Type", Both("An adopted model declares no indexes: its table is the entity's.", "مدلِ پذیرفته‌شده ایندکس تعریف نمی‌کند: جدول آن جدولِ موجودیت است.")));
         // SCRUM-1250 (wave 2f): a table named by the definition has no CLR entity: names are checked as identifiers, the field types are the model's own
@@ -447,7 +447,7 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("child" or "key" or "where" or "column" or "table" or "rowKey" or "new")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column, table, rowKey, new)."));
+                if (!CatalogInputs.Of("model.adopt.sideRow").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a side-row column map (child, key, where, column, table, rowKey, new)."));
             if (!IsName(EntityJson.Str(map["child"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["column"])))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است.")));
             // SCRUM-1250 (wave 2): a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
@@ -467,7 +467,7 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("links" or "key" or "value" or "exceptSelf" or "set" or "table")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
+                if (!CatalogInputs.Of("model.adopt.linkList").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
             if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the join table (instead of a mapped entity)."));
             if (!IsName(EntityJson.Str(map["links"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["value"])) || EntityJson.Str(map["key"]) == EntityJson.Str(map["value"]))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است.")));
@@ -493,7 +493,7 @@ public static class ModelAdoptions
         {
             var refAt = $"{at}/columns/{slug}";
             foreach (var refPart in refMap)
-                if (refPart.Key is not ("id" or "type" or "types")) errors.Add(new($"{refAt}/{refPart.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{refPart.Key}' is not a property of a reference column map (id, type, types)."));
+                if (!CatalogInputs.Of("model.adopt.reference").Contains(refPart.Key)) errors.Add(new($"{refAt}/{refPart.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{refPart.Key}' is not a property of a reference column map (id, type, types)."));
             if (!Named(EntityJson.Str(refMap["id"]), t => Fits("number", t)))
                 errors.Add(new(refAt + "/id", "unknown-property", "Def_Err_UnknownProperty", Both($"id is a whole-number property of {entity.Name}, the key of the row the reference points to.", $"id ویژگیِ عددیِ {entity.Name} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند.")));
             if (refMap["type"] is null)
@@ -516,7 +516,7 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (part.Key is not ("column" or "values")) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a stored-values column map (column, values)."));
+                if (!CatalogInputs.Of("model.adopt.storedValues").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a stored-values column map (column, values)."));
             if (!Named(EntityJson.Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
                 errors.Add(new(mapAt + "/column", "unknown-property", "Def_Err_UnknownProperty", Both($"column is a text property of {entity.Name} that holds the field '{slug}'.", $"column ویژگیِ متنیِ {entity.Name} است که فیلدِ «{slug}» را نگه می‌دارد.")));
             if (map["values"] is not JsonObject listed || listed.Count == 0) { errors.Add(new(mapAt + "/values", "required", "Def_Err_Required", Both("values maps each slug of the field to the value the column stores.", "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."))); return; }

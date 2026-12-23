@@ -61,8 +61,8 @@ public static class RecordRanks
 
     public const int MaxScopeFields = 4;
 
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "scope", "active", "gate", "scopeTargets" };
-    private static readonly HashSet<string> TargetProperties = new(StringComparer.Ordinal) { "where", "same", "message" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("rank");
+    private static readonly CatalogInputs TargetProperties = CatalogInputs.Of("rank.target");
     private static readonly HashSet<string> WhereOperators = new(StringComparer.Ordinal) { "in", "notIn", "ne", "not" };
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
