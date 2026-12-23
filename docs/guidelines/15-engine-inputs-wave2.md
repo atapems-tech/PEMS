@@ -883,3 +883,16 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **Staged import, rights by role**: `"permissions": { "roles": ["SystemAdmin"] }`. A model whose `access.everyone` is open must name roles or permissions here, because an import without them uses the create right of the model.
 - **Staged import, reference sheets**: `"template": { "references": [ { "name": "Ref-Places", "source": "places-grid", "columns": [ { "field": "code", "header": "Place" } ] } ] }`, read with the user's own rights.
 - **Pattern, no new input**: an all-or-nothing file has its own review page without the include, exclude and reject buttons (`organization-import-review`).
+
+## ERP finish B3, positions, teams and the organization chart (SCRUM-1108, SCRUM-1111, hamid; spec tests `PEMS.Tests/Definitions/OrganizationTeamShippedTests.cs`; converted, not verified in a running main)
+
+- **`roles` on a data source or an action** (`DefinitionRoles.cs`): `"roles": ["SystemAdmin"]`, beside `permission`; both must hold. For an administration page that no permission of the matrix describes. A list that cannot be read lets nobody in.
+- **`derivedOff` with `read`**: `"access": { "everyone": ["read"], "derivedOff": ["read"] }` keeps the generic record list of the model shut, while its named sources, with their own rights, stay open.
+- **`rows-union` as a whole list** (`RowsUnionList.cs`): `"sort": ["severity", "-date"]` instead of `limit`, and `"where": "row.employeeId != null"` over the joined rows.
+- **Provider `rows-tree`** (`RowsTree.cs`): the rows of sources as nested JSON for a chart or a picker: `source`, `pass`, `id`, `parent`, `children`, and `lists` for the rows of other sources put into each row.
+- **Provider `rows-options`** (`RowsOptions.cs`): the rows of a source as choices of a field: `{ "source": "free-places", "value": "id", "label": "{unitName} - {title}" }`.
+- **`sourceCounts` of a record source** (`RecordSourceCounts.cs`): `[ { "name": "openChecks", "source": "shop-checks", "column": "orderId", "where": "row.severity != 'info'" } ]` counts the rows of another source that name the row.
+- **`via` on a lookup of a record source** (`RecordLookupVia.cs`): `{ "name": "branchName", "via": "unit", "field": "branch", "label": "Name" }` labels a row two steps away.
+- **Where part `endless`** (`RecordEndlessWhere.cs`): `"parent-item": { "endless": true }` finds the rows whose chain of parents never ends. Not inside `$or`.
+- **Three-part placeholders in a list text** (`RecordListTexts.cs`): `{buyer.Department.Name}`.
+- Watch out: an object whose keys are all two letters with text values (`{ "fn": "count" }`, `{ "id": "id" }`) is read as a translated text by the definition store and refused. Add a longer key (`"when": "true"`) or write the value another way.
