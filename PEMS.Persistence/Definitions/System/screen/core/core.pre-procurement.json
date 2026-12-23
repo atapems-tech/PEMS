@@ -204,7 +204,7 @@
                       "width": 150
                     },
                     {
-                      "key": "requisitionNumber",
+                      "key": "requisition",
                       "header": {
                         "en": "MR",
                         "fa": "MR"
@@ -333,7 +333,7 @@
                           }
                         },
                         {
-                          "key": "requisitionNumber",
+                          "key": "requisition",
                           "label": {
                             "en": "Requisition",
                             "fa": "MR"

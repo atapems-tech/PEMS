@@ -285,10 +285,7 @@
                 "name": "source-requisition",
                 "hidden": true
               },
-              {
-                "name": "requisition",
-                "hidden": true
-              },
+              "requisition",
               {
                 "name": "material-item",
                 "hidden": true
@@ -353,7 +350,8 @@
               "procurementDemandId": "id",
               "source": "source-type",
               "raisedAt": "raised-at",
-              "raisedBy": "raised-by-user"
+              "raisedBy": "raised-by-user",
+              "requisition": "requisitionNumber"
             }
           }
         }
@@ -483,7 +481,8 @@
               "materialRequisitionId": "requisition",
               "decisionReason": "decision-reason",
               "decidedAt": "decided-at",
-              "decidedBy": "decided-by-user"
+              "decidedBy": "decided-by-user",
+              "requisition": "requisitionNumber"
             }
           }
         }

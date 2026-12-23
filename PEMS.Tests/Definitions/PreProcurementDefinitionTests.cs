@@ -48,15 +48,15 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal("-status", (string)queue["parameters"]!["sort"]![0]!);   // Open before the decided ones
         var shown = (JsonObject p) => ((JsonArray)p["fields"]!).Where(f => f is JsonValue).Select(f => (string)f!)
             .Select(f => p["as"]!.AsObject().FirstOrDefault(a => (string)a.Value! == f).Key ?? f)
-            .Concat(((JsonArray)p["lookups"]!).Select(l => (string)l!["name"]!)).Concat(((JsonArray)p["computed"]!).Select(c => (string)c!["name"]!)).ToHashSet();
+            .Concat(p["as"]!.AsObject().Select(a => a.Key)).Concat(((JsonArray)p["lookups"]!).Select(l => (string)l!["name"]!)).Concat(((JsonArray)p["computed"]!).Select(c => (string)c!["name"]!)).ToHashSet();
         var queueColumns = shown((JsonObject)queue["parameters"]!);
-        foreach (var column in new[] { "procurementDemandId", "source", "sourceNumber", "item", "quantity", "unit", "warehouse", "status", "raisedAt", "raisedBy", "requisitionNumber" })
+        foreach (var column in new[] { "procurementDemandId", "source", "sourceNumber", "item", "quantity", "unit", "warehouse", "status", "raisedAt", "raisedBy", "requisition" })
             Assert.Contains(column, queueColumns);
 
         var detail = Section("sources", "pre-procurement-detail");
         Assert.Equal("param:id", (string)detail["parameters"]!["where"]!["id"]!);
         var detailColumns = shown((JsonObject)detail["parameters"]!);
-        foreach (var column in new[] { "procurementDemandId", "source", "sourceNumber", "sourceHref", "item", "quantity", "unit", "warehouse", "status", "raisedAt", "raisedBy", "requisitionNumber",
+        foreach (var column in new[] { "procurementDemandId", "source", "sourceNumber", "sourceHref", "item", "quantity", "unit", "warehouse", "status", "raisedAt", "raisedBy", "requisition",
                      "materialRequisitionId", "inCatalogue", "decisionReason", "decidedAt", "decidedBy", "isMaterialRequisition", "isOpen", "canConvert", "canAccept", "canDismiss" })
             Assert.Contains(column, detailColumns);
         var flags = ((JsonArray)detail["parameters"]!["computed"]!).ToDictionary(c => (string)c!["name"]!, c => (string)c!["expression"]!);
