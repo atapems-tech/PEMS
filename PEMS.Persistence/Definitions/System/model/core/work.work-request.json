@@ -400,7 +400,8 @@
     },
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",

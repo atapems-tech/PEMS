@@ -119,6 +119,17 @@ public sealed class WorkRequestModelShippedTests
         Assert.Contains(Type().UniqueRules!, r => r["fields"]!.AsArray().Single()!.GetValue<string>() == "request-number");
     }
 
+    /// <summary>SCRUM-1350: the actions ask WorkRequest.Create themselves; without "create" here the engine also asks m.work.work-request.create, which no role holds, so only an administrator could make a request.</summary>
+    [Fact]
+    public void A_user_with_the_create_permission_of_the_action_may_create()
+    {
+        var everyone = ((JsonArray)ShippedDefinitions.Payload("model", "work.work-request")["everyone"]!).Select(v => (string?)v).ToList();
+        Assert.Contains("create", everyone);
+        Assert.DoesNotContain("edit", everyone);
+        foreach (var key in new[] { "work-request-create", "inspection-raise-work-request", "finding-raise-work-request" })
+            Assert.Equal("WorkRequest.Create", (string?)ShippedDefinitions.Payload("action", key)["permission"]);
+    }
+
     [Fact]
     public void The_create_actions_are_record_creates_of_the_model_and_the_form_one_tells_hse()
     {
