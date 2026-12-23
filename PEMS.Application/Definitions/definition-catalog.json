@@ -1524,6 +1524,21 @@
       "expression": { "type": "string", "description": { "en": "The expression over row that has a database form.", "fa": "عبارت روی row که شکل پایگاه‌داده دارد." } },
       "desc": { "type": "boolean", "description": { "en": "Descending order.", "fa": "ترتیب نزولی." } }
     } },
+    "source:calendar": { "type": "object", "description": { "en": "The parameters of the data provider calendar.", "fa": "پارامترهای فراهم‌کننده داده calendar." }, "properties": {
+      "unit": { "type": "string", "description": { "en": "What a row is: period or month.", "fa": "هر ردیف چیست: period یا month." } },
+      "preset": { "type": "string", "description": { "en": "The period when the request names none.", "fa": "بازه، وقتی درخواست بازه‌ای نام نبرد." } },
+      "openMonths": { "type": "integer", "description": { "en": "How many months a period without a start shows.", "fa": "بازه‌ی بدون آغاز چند ماه را نشان می‌دهد." } }
+    } },
+    "pipeline.unpivot": { "type": "object", "description": { "en": "The inputs of pipeline.unpivot.", "fa": "ورودی‌های pipeline.unpivot." }, "properties": {
+      "columns": { "type": "array", "description": { "en": "The columns that become rows.", "fa": "ستون‌هایی که ردیف می‌شوند." } },
+      "name": { "type": "string", "description": { "en": "The column that holds the name (key).", "fa": "ستون نام (key)." } },
+      "value": { "type": "string", "description": { "en": "The column that holds the value (value).", "fa": "ستون مقدار (value)." } },
+      "skipEmpty": { "type": "boolean", "description": { "en": "Leaves out the empty ones.", "fa": "خالی‌ها را کنار می‌گذارد." } }
+    } },
+    "pipeline.texts": { "type": "object", "description": { "en": "The inputs of a column of pipeline.texts.", "fa": "ورودی‌های یک ستون pipeline.texts." }, "properties": {
+      "of": { "type": "string", "description": { "en": "The column whose value is named.", "fa": "ستونی که مقدارش نام داده می‌شود." } },
+      "texts": { "type": "object", "description": { "en": "A value to its text in fa and en.", "fa": "مقدار به متن آن به فارسی و انگلیسی." } }
+    } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
     } },

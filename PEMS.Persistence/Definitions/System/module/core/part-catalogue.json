@@ -1511,25 +1511,495 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "workbook",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Export",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "culture": "context:culture",
-              "sheet": "param:sheet",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
+            "fileName": "PartCatalogueReport",
+            "sheetParam": "sheet",
+            "datasets": {
+              "summary": {
+                "source": "pc-report-overview",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              },
+              "people": {
+                "source": "pc-report-people",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              },
+              "activity": {
+                "source": "pc-report-activity-rows",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              },
+              "equipment": {
+                "source": "pc-report-equipment",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              },
+              "parts": {
+                "source": "pc-report-part-rows",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              },
+              "stages": {
+                "source": "pc-report-stages",
+                "args": {
+                  "period": "param:period?",
+                  "from": "param:from?",
+                  "to": "param:to?",
+                  "sectionId": "param:sectionId?",
+                  "requestType": "param:requestType?",
+                  "status": "param:status?",
+                  "employeeId": "param:employeeId?",
+                  "equipmentId": "param:equipmentId?"
+                }
+              }
             },
-            "disposition": "attachment"
+            "sheets": [
+              {
+                "key": "summary",
+                "name": {
+                  "en": "Summary",
+                  "fa": "خلاصه"
+                },
+                "dataset": "summary",
+                "columns": [
+                  {
+                    "field": "item",
+                    "header": {
+                      "en": "Item",
+                      "fa": "مورد"
+                    }
+                  },
+                  {
+                    "field": "value",
+                    "header": {
+                      "en": "Value",
+                      "fa": "مقدار"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "people",
+                "name": {
+                  "en": "By person",
+                  "fa": "به تفکیک شخص"
+                },
+                "dataset": "people",
+                "columns": [
+                  {
+                    "field": "employeeName",
+                    "header": {
+                      "en": "Person",
+                      "fa": "شخص"
+                    }
+                  },
+                  {
+                    "field": "created",
+                    "header": {
+                      "en": "Created",
+                      "fa": "ایجاد"
+                    }
+                  },
+                  {
+                    "field": "submitted",
+                    "header": {
+                      "en": "Submitted",
+                      "fa": "ارسال"
+                    }
+                  },
+                  {
+                    "field": "approved",
+                    "header": {
+                      "en": "Approved",
+                      "fa": "تأیید"
+                    }
+                  },
+                  {
+                    "field": "returned",
+                    "header": {
+                      "en": "Returned",
+                      "fa": "برگشت"
+                    }
+                  },
+                  {
+                    "field": "cancelled",
+                    "header": {
+                      "en": "Cancelled",
+                      "fa": "لغو"
+                    }
+                  },
+                  {
+                    "field": "partNumbersRegistered",
+                    "header": {
+                      "en": "Part numbers registered",
+                      "fa": "پارت‌نامبر ثبت‌شده"
+                    }
+                  },
+                  {
+                    "field": "total",
+                    "header": {
+                      "en": "Total",
+                      "fa": "جمع"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "activity",
+                "name": {
+                  "en": "Activity",
+                  "fa": "فعالیت‌ها"
+                },
+                "dataset": "activity",
+                "columns": [
+                  {
+                    "field": "date",
+                    "header": {
+                      "en": "Date",
+                      "fa": "تاریخ"
+                    }
+                  },
+                  {
+                    "field": "employeeName",
+                    "header": {
+                      "en": "Person",
+                      "fa": "شخص"
+                    }
+                  },
+                  {
+                    "field": "actionText",
+                    "header": {
+                      "en": "Action",
+                      "fa": "اقدام"
+                    }
+                  },
+                  {
+                    "field": "request",
+                    "header": {
+                      "en": "Request",
+                      "fa": "درخواست"
+                    }
+                  },
+                  {
+                    "field": "typeText",
+                    "header": {
+                      "en": "Type",
+                      "fa": "نوع"
+                    }
+                  },
+                  {
+                    "field": "manufacturerPartNumber",
+                    "header": {
+                      "en": "Manufacturer part number",
+                      "fa": "شماره قطعه‌ی سازنده"
+                    }
+                  },
+                  {
+                    "field": "assignedPartNumber",
+                    "header": {
+                      "en": "Part number (IFS)",
+                      "fa": "پارت‌نامبر (IFS)"
+                    }
+                  },
+                  {
+                    "field": "technicalClass",
+                    "header": {
+                      "en": "Technical class",
+                      "fa": "کلاس فنی"
+                    }
+                  },
+                  {
+                    "field": "statusText",
+                    "header": {
+                      "en": "Status",
+                      "fa": "وضعیت"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "equipment",
+                "name": {
+                  "en": "By equipment",
+                  "fa": "به تفکیک تجهیز"
+                },
+                "dataset": "equipment",
+                "columns": [
+                  {
+                    "field": "tag",
+                    "header": {
+                      "en": "Equipment",
+                      "fa": "تجهیز"
+                    }
+                  },
+                  {
+                    "field": "name",
+                    "header": {
+                      "en": "Equipment name",
+                      "fa": "نام تجهیز"
+                    }
+                  },
+                  {
+                    "field": "inRegisterText",
+                    "header": {
+                      "en": "In equipment register",
+                      "fa": "در فهرست تجهیزات"
+                    }
+                  },
+                  {
+                    "field": "requests",
+                    "header": {
+                      "en": "Requests",
+                      "fa": "درخواست‌ها"
+                    }
+                  },
+                  {
+                    "field": "registeredPartNumbers",
+                    "header": {
+                      "en": "Registered part numbers",
+                      "fa": "پارت‌نامبرهای ثبت‌شده"
+                    }
+                  },
+                  {
+                    "field": "inProgress",
+                    "header": {
+                      "en": "In progress",
+                      "fa": "در جریان"
+                    }
+                  },
+                  {
+                    "field": "critical",
+                    "header": {
+                      "en": "Critical",
+                      "fa": "بحرانی"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "parts",
+                "name": {
+                  "en": "Parts per equipment",
+                  "fa": "قطعات هر تجهیز"
+                },
+                "dataset": "parts",
+                "columns": [
+                  {
+                    "field": "equipmentTag",
+                    "header": {
+                      "en": "Equipment",
+                      "fa": "تجهیز"
+                    }
+                  },
+                  {
+                    "field": "equipmentName",
+                    "header": {
+                      "en": "Equipment name",
+                      "fa": "نام تجهیز"
+                    }
+                  },
+                  {
+                    "field": "installedQuantity",
+                    "header": {
+                      "en": "Installed quantity",
+                      "fa": "تعداد نصب‌شده"
+                    }
+                  },
+                  {
+                    "field": "assignedPartNumber",
+                    "header": {
+                      "en": "Part number (IFS)",
+                      "fa": "پارت‌نامبر (IFS)"
+                    }
+                  },
+                  {
+                    "field": "request",
+                    "header": {
+                      "en": "Request",
+                      "fa": "درخواست"
+                    }
+                  },
+                  {
+                    "field": "typeText",
+                    "header": {
+                      "en": "Type",
+                      "fa": "نوع"
+                    }
+                  },
+                  {
+                    "field": "statusText",
+                    "header": {
+                      "en": "Status",
+                      "fa": "وضعیت"
+                    }
+                  },
+                  {
+                    "field": "manufacturerName",
+                    "header": {
+                      "en": "Manufacturer",
+                      "fa": "سازنده"
+                    }
+                  },
+                  {
+                    "field": "manufacturerPartNumber",
+                    "header": {
+                      "en": "Manufacturer part number",
+                      "fa": "شماره قطعه‌ی سازنده"
+                    }
+                  },
+                  {
+                    "field": "supplierName",
+                    "header": {
+                      "en": "Supplier",
+                      "fa": "تأمین‌کننده"
+                    }
+                  },
+                  {
+                    "field": "supplierPartNumber",
+                    "header": {
+                      "en": "Supplier part number",
+                      "fa": "شماره قطعه‌ی تأمین‌کننده"
+                    }
+                  },
+                  {
+                    "field": "technicalClass",
+                    "header": {
+                      "en": "Technical class",
+                      "fa": "کلاس فنی"
+                    }
+                  },
+                  {
+                    "field": "commodityGroup",
+                    "header": {
+                      "en": "Commodity group",
+                      "fa": "گروه کالایی"
+                    }
+                  },
+                  {
+                    "field": "unitOfMeasure",
+                    "header": {
+                      "en": "Unit",
+                      "fa": "واحد"
+                    }
+                  },
+                  {
+                    "field": "criticalText",
+                    "header": {
+                      "en": "Critical",
+                      "fa": "بحرانی"
+                    }
+                  },
+                  {
+                    "field": "capitalText",
+                    "header": {
+                      "en": "Capital",
+                      "fa": "سرمایه‌ای"
+                    }
+                  },
+                  {
+                    "field": "attributes",
+                    "header": {
+                      "en": "Specifications",
+                      "fa": "مشخصات"
+                    }
+                  },
+                  {
+                    "field": "requesterName",
+                    "header": {
+                      "en": "Requester",
+                      "fa": "درخواست‌دهنده"
+                    }
+                  },
+                  {
+                    "field": "createdDate",
+                    "header": {
+                      "en": "Created",
+                      "fa": "ایجاد"
+                    }
+                  },
+                  {
+                    "field": "completedDate",
+                    "header": {
+                      "en": "Completed",
+                      "fa": "تکمیل"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "stages",
+                "name": {
+                  "en": "Stages",
+                  "fa": "مراحل"
+                },
+                "dataset": "stages",
+                "columns": [
+                  {
+                    "field": "group",
+                    "header": {
+                      "en": "Group",
+                      "fa": "گروه"
+                    }
+                  },
+                  {
+                    "field": "text",
+                    "header": {
+                      "en": "Item",
+                      "fa": "مورد"
+                    }
+                  },
+                  {
+                    "field": "count",
+                    "header": {
+                      "en": "Count",
+                      "fa": "تعداد"
+                    }
+                  }
+                ]
+              }
+            ]
           }
         }
       },

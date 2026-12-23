@@ -12,10 +12,12 @@ namespace PEMS.Web.Definitions;
 //   union    { source, args?, columns? }             the rows of another source after the rows so far; columns: new name to its column (every column under its own name when left out)
 //   group    { by, measures: { name: { fn, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
 //   window   { by?, order, columns: { name: { fn, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
+//   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
+//   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language; a value without an entry stays as it is
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
-    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "sort", "limit", "select" };
+    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "unpivot", "texts", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "count" };
@@ -23,7 +25,7 @@ public static class RowsPipelineStages
 
     /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join stage names, read before (by the place of the stage).</summary>
     public static List<Dictionary<string, object?>> Run(JsonArray stages, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<int, List<Dictionary<string, object?>>> joined,
-        IReadOnlyDictionary<string, object?> param, DateTime now)
+        IReadOnlyDictionary<string, object?> param, DateTime now, string? culture = null)
     {
         for (var i = 0; i < stages.Count; i++)
         {
@@ -38,6 +40,8 @@ public static class RowsPipelineStages
                 "union" => Union(rows, joined.GetValueOrDefault(i) ?? [], (JsonObject)node!),
                 "group" => Group(rows, (JsonObject)node!, param, now),
                 "window" => Window(rows, (JsonObject)node!),
+                "unpivot" => Unpivot(rows, (JsonObject)node!),
+                "texts" => Texts(rows, (JsonObject)node!, culture),
                 "sort" => Sorted(rows, (JsonArray)node!),
                 "limit" => rows.Take(node!.GetValue<int>()).ToList(),
                 "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal)).ToList(),
@@ -107,6 +111,27 @@ public static class RowsPipelineStages
     // SCRUM-1067: the rows of a second source below the first ones
     private static List<Dictionary<string, object?>> Union(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
         => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal) : o)).ToList();
+
+    // SCRUM-1067: a row of totals as the rows of a list
+    private static List<Dictionary<string, object?>> Unpivot(List<Dictionary<string, object?>> rows, JsonObject stage)
+    {
+        var columns = EntityJson.Names(stage["columns"]);
+        string name = EntityJson.Str(stage["name"]) ?? "key", value = EntityJson.Str(stage["value"]) ?? "value";
+        var skip = stage["skipEmpty"] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+        return rows.SelectMany(row => columns.Where(c => !skip || !string.IsNullOrEmpty(Text(row.GetValueOrDefault(c)))).Select(c =>
+        {
+            var one = row.Where(r => !columns.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
+            one[name] = c; one[value] = row.GetValueOrDefault(c);
+            return one;
+        })).ToList();
+    }
+
+    private static List<Dictionary<string, object?>> Texts(List<Dictionary<string, object?>> rows, JsonObject stage, string? culture)
+    {
+        foreach (var (name, node) in stage)
+            foreach (var row in rows) row[name] = RecordReadColumns.Text((JsonObject)node!, row.GetValueOrDefault(EntityJson.Str(node!["of"])!), culture);
+        return rows;
+    }
 
     private static object? Median(List<double> numbers)
     {

@@ -184,7 +184,7 @@
                     {
                       "field": "sectionId",
                       "source": "/d/pc-report-sections-filter",
-                      "valueField": "sectionId",
+                      "valueField": "id",
                       "labelField": "code"
                     },
                     {
@@ -1513,22 +1513,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Activity",
+            "source": "pc-report-activity-rows",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "limit": 500
+              }
+            ]
           }
         }
       },
@@ -1544,22 +1547,109 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "ByStatus",
+            "source": "pc-report-scope",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "Draft": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'Draft'"
+                    },
+                    "InApproval": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'InApproval'"
+                    },
+                    "Returned": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'Returned'"
+                    },
+                    "OrgResolution": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'OrgResolution'"
+                    },
+                    "Completed": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'Completed'"
+                    },
+                    "Cancelled": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.status == 'Cancelled'"
+                    }
+                  }
+                }
+              },
+              {
+                "unpivot": {
+                  "columns": [
+                    "Draft",
+                    "InApproval",
+                    "Returned",
+                    "OrgResolution",
+                    "Completed",
+                    "Cancelled"
+                  ],
+                  "name": "key",
+                  "value": "count"
+                }
+              },
+              {
+                "where": "row.key != 'OrgResolution' or row.count > 0"
+              },
+              {
+                "compute": {
+                  "label": "row.key",
+                  "labelFa": "''"
+                }
+              },
+              {
+                "texts": {
+                  "text": {
+                    "of": "key",
+                    "texts": {
+                      "Draft": {
+                        "en": "Draft",
+                        "fa": "پیش‌نویس"
+                      },
+                      "InApproval": {
+                        "en": "In approval",
+                        "fa": "در حال تأیید"
+                      },
+                      "Returned": {
+                        "en": "Returned",
+                        "fa": "بازگشتی"
+                      },
+                      "Completed": {
+                        "en": "Completed",
+                        "fa": "تکمیل‌شده"
+                      },
+                      "Cancelled": {
+                        "en": "Cancelled",
+                        "fa": "لغوشده"
+                      },
+                      "OrgResolution": {
+                        "en": "Organization resolution required",
+                        "fa": "نیازمند تکمیل ساختار سازمانی"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -1575,22 +1665,91 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "ByStep",
+            "source": "pc-report-scope",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.createdIn == true and row.own == true and row.status == 'InApproval'"
+              },
+              {
+                "compute": {
+                  "key": "if(isEmpty(row.stepKey), '-', row.stepKey)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "key"
+                  ],
+                  "measures": {
+                    "count": {
+                      "fn": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-step-kinds",
+                  "on": {
+                    "key": "stepKey"
+                  },
+                  "columns": {
+                    "label": "nameEn",
+                    "labelFa": "nameFa",
+                    "order": "order"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "label": "coalesce(row.label, row.key)",
+                  "labelFa": "coalesce(row.labelFa, '')",
+                  "order": "coalesce(row.order, 1000000)"
+                }
+              },
+              {
+                "compute": {
+                  "reader": "'reader'"
+                }
+              },
+              {
+                "texts": {
+                  "language": {
+                    "of": "reader",
+                    "texts": {
+                      "reader": {
+                        "en": "en",
+                        "fa": "fa"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "text": "if(row.language == 'fa' and not isEmpty(row.labelFa), row.labelFa, row.label)"
+                }
+              },
+              {
+                "sort": [
+                  "order",
+                  "key"
+                ]
+              }
+            ]
           }
         }
       },
@@ -1606,14 +1765,40 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Employees",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName"
-            }
+            "source": "pc-report-actor-names",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "pc-report-reader",
+                  "columns": {
+                    "may": "may"
+                  }
+                }
+              },
+              {
+                "where": "row.may == true"
+              },
+              {
+                "compute": {
+                  "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)",
+                  "value": "text(row.employeeId)"
+                }
+              },
+              {
+                "sort": [
+                  "label"
+                ]
+              },
+              {
+                "select": {
+                  "value": "value",
+                  "label": "label"
+                }
+              }
+            ]
           }
         }
       },
@@ -1629,22 +1814,79 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Equipment",
+            "source": "pc-report-part-rows",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "equipmentKey"
+                  ],
+                  "measures": {
+                    "tag": {
+                      "fn": "first",
+                      "of": "equipmentTag"
+                    },
+                    "name": {
+                      "fn": "first",
+                      "of": "equipmentName"
+                    },
+                    "inRegister": {
+                      "fn": "first",
+                      "of": "inRegister"
+                    },
+                    "requests": {
+                      "fn": "countDistinct",
+                      "of": "requestId"
+                    },
+                    "registeredPartNumbers": {
+                      "fn": "countDistinct",
+                      "of": "registeredNumber"
+                    },
+                    "inProgress": {
+                      "fn": "countDistinct",
+                      "of": "openRequest"
+                    },
+                    "critical": {
+                      "fn": "countDistinct",
+                      "of": "criticalRequest"
+                    }
+                  }
+                }
+              },
+              {
+                "texts": {
+                  "inRegisterText": {
+                    "of": "inRegister",
+                    "texts": {
+                      "true": {
+                        "en": "Yes",
+                        "fa": "بله"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-registeredPartNumbers",
+                  "-requests",
+                  "tag"
+                ]
+              }
+            ]
           }
         }
       },
@@ -1660,22 +1902,68 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Months",
+            "source": "pc-report-calendar",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "pc-report-created-months",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "on": {
+                    "key": "month"
+                  },
+                  "columns": {
+                    "created": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-completed-months",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "on": {
+                    "key": "month"
+                  },
+                  "columns": {
+                    "completed": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "select": {
+                  "month": "key",
+                  "created": "created",
+                  "completed": "completed"
+                }
+              }
+            ]
           }
         }
       },
@@ -1691,22 +1979,109 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "OpenAge",
+            "source": "pc-report-scope",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "to7": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen <= 7"
+                    },
+                    "to30": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 7 and row.daysOpen <= 30"
+                    },
+                    "to90": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 30 and row.daysOpen <= 90"
+                    },
+                    "over90": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 90"
+                    }
+                  }
+                }
+              },
+              {
+                "unpivot": {
+                  "columns": [
+                    "to7",
+                    "to30",
+                    "to90",
+                    "over90"
+                  ],
+                  "name": "band",
+                  "value": "count"
+                }
+              },
+              {
+                "texts": {
+                  "key": {
+                    "of": "band",
+                    "texts": {
+                      "to7": {
+                        "en": "0-7",
+                        "fa": "0-7"
+                      },
+                      "to30": {
+                        "en": "8-30",
+                        "fa": "8-30"
+                      },
+                      "to90": {
+                        "en": "31-90",
+                        "fa": "31-90"
+                      },
+                      "over90": {
+                        "en": "90+",
+                        "fa": "90+"
+                      }
+                    }
+                  },
+                  "text": {
+                    "of": "band",
+                    "texts": {
+                      "to7": {
+                        "en": "⁦0-7⁩ days",
+                        "fa": "⁦0-7⁩ روز"
+                      },
+                      "to30": {
+                        "en": "⁦8-30⁩ days",
+                        "fa": "⁦8-30⁩ روز"
+                      },
+                      "to90": {
+                        "en": "⁦31-90⁩ days",
+                        "fa": "⁦31-90⁩ روز"
+                      },
+                      "over90": {
+                        "en": "⁦90+⁩ days",
+                        "fa": "⁦90+⁩ روز"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "label": "row.key",
+                  "labelFa": "''"
+                }
+              }
+            ]
           }
         }
       },
@@ -1722,22 +2097,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Parts",
+            "source": "pc-report-part-rows",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "limit": 500
+              }
+            ]
           }
         }
       },
@@ -1753,22 +2131,69 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "People",
+            "source": "pc-report-activity-rows",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
-            }
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "employeeId"
+                  ],
+                  "measures": {
+                    "employeeName": {
+                      "fn": "first",
+                      "of": "employeeName"
+                    },
+                    "created": {
+                      "fn": "count",
+                      "when": "row.action == 'Create'"
+                    },
+                    "submitted": {
+                      "fn": "count",
+                      "when": "row.action == 'Submit' or row.action == 'Resubmit'"
+                    },
+                    "approved": {
+                      "fn": "count",
+                      "when": "row.action == 'Approve'"
+                    },
+                    "returned": {
+                      "fn": "count",
+                      "when": "row.action == 'Return'"
+                    },
+                    "cancelled": {
+                      "fn": "count",
+                      "when": "row.action == 'Cancel'"
+                    },
+                    "partNumbersRegistered": {
+                      "fn": "count",
+                      "when": "row.action == 'RegisterPartNumber'"
+                    },
+                    "total": {
+                      "fn": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-partNumbersRegistered",
+                  "-total",
+                  "employeeName"
+                ]
+              }
+            ]
           }
         }
       },
@@ -1784,22 +2209,1484 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "PartCatalogueReport",
-            "action": "Summary",
+            "source": "pc-report-scope",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "period": "param:period",
-              "from": "param:from",
-              "to": "param:to",
-              "sectionId": "param:sectionId",
-              "requestType": "param:requestType",
-              "status": "param:status",
-              "employeeId": "param:employeeId",
-              "equipmentId": "param:equipmentId"
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "total": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true"
+                    },
+                    "add": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.requestType == 'Add'"
+                    },
+                    "change": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.requestType == 'Change'"
+                    },
+                    "open": {
+                      "fn": "count",
+                      "when": "row.createdIn == true and row.own == true and row.isOpen == true"
+                    },
+                    "completedInPeriod": {
+                      "fn": "count",
+                      "when": "row.completedIn == true and row.own == true"
+                    },
+                    "averageDaysToComplete": {
+                      "fn": "avg",
+                      "of": "daysTaken",
+                      "when": "row.completedIn == true and row.own == true and row.daysTaken >= 0"
+                    },
+                    "medianDaysToComplete": {
+                      "fn": "median",
+                      "of": "daysTaken",
+                      "when": "row.completedIn == true and row.own == true and row.daysTaken >= 0"
+                    }
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-activity-totals",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "partNumbersRegisteredInPeriod": "registered",
+                    "people": "people"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-period",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "periodStart": "periodStart",
+                    "periodEnd": "periodEnd"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-reader",
+                  "columns": {
+                    "seesAll": "seesAll"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "averageDaysToComplete": "if(row.averageDaysToComplete == null, null, round(row.averageDaysToComplete, 1))",
+                  "medianDaysToComplete": "if(row.medianDaysToComplete == null, null, round(row.medianDaysToComplete, 1))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-reader": {
+        "version": 1,
+        "title": {
+          "en": "What the reader of the report may see",
+          "fa": "خواننده‌ی گزارش چه می‌تواند ببیند"
+        },
+        "description": {
+          "en": "What the reader of the report may see",
+          "fa": "خواننده‌ی گزارش چه می‌تواند ببیند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.step",
+            "fields": [
+              "step-key"
+            ],
+            "sort": [
+              "step-key"
+            ],
+            "computed": [
+              {
+                "name": "may",
+                "expression": "hasPermission('PartCatalogue.View') or hasPermission('PartCatalogue.Review') or hasPermission('PartCatalogue.Approve') or hasPermission('PartCatalogue.Admin')"
+              },
+              {
+                "name": "seesAll",
+                "expression": "hasPermission('PartCatalogue.Review') or hasPermission('PartCatalogue.Approve') or hasPermission('PartCatalogue.Admin')"
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-period": {
+        "version": 1,
+        "title": {
+          "en": "The period of the report",
+          "fa": "بازه‌ی گزارش"
+        },
+        "description": {
+          "en": "The period of the report",
+          "fa": "بازه‌ی گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "calendar",
+          "parameters": {
+            "unit": "period",
+            "preset": "ThisYear"
+          }
+        }
+      },
+      "pc-report-calendar": {
+        "version": 1,
+        "title": {
+          "en": "The months of the report",
+          "fa": "ماه‌های گزارش"
+        },
+        "description": {
+          "en": "The months of the report",
+          "fa": "ماه‌های گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "calendar",
+          "parameters": {
+            "unit": "month",
+            "preset": "ThisYear",
+            "openMonths": 12
+          }
+        }
+      },
+      "pc-report-requests": {
+        "version": 1,
+        "title": {
+          "en": "Requests of the report",
+          "fa": "درخواست‌های گزارش"
+        },
+        "description": {
+          "en": "Requests of the report",
+          "fa": "درخواست‌های گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.request",
+            "fields": [
+              "request-number",
+              "request-type",
+              "status",
+              "current-step-key",
+              "requester",
+              "manufacturer-part-number",
+              "assigned-part-number",
+              "created-at",
+              "submitted-date",
+              "completed-date",
+              "new-manufacturer-name",
+              "supplier-part-number",
+              "is-critical",
+              "is-capital",
+              {
+                "name": "section",
+                "hidden": true
+              },
+              {
+                "name": "technical-class",
+                "hidden": true
+              },
+              {
+                "name": "manufacturer",
+                "hidden": true
+              },
+              {
+                "name": "supplier",
+                "hidden": true
+              },
+              {
+                "name": "commodity-group-1",
+                "hidden": true
+              },
+              {
+                "name": "unit-of-measure",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "section": "param:sectionId?",
+              "request-type": "param:requestType?",
+              "status": "param:status?"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "requesterName",
+                "field": "requester",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "technicalClass",
+                "field": "technical-class",
+                "label": "{code} - {description}"
+              },
+              {
+                "name": "makerName",
+                "field": "manufacturer",
+                "label": "name"
+              },
+              {
+                "name": "supplierName",
+                "field": "supplier",
+                "label": "name"
+              },
+              {
+                "name": "commodityGroup",
+                "field": "commodity-group-1",
+                "label": "{code} - {description}"
+              },
+              {
+                "name": "unitOfMeasure",
+                "field": "unit-of-measure",
+                "label": "Code"
+              }
+            ],
+            "counts": [
+              {
+                "name": "freeText",
+                "recordType": "part-catalogue.request-attribute",
+                "parent": "request",
+                "measure": "list",
+                "text": "{value}",
+                "where": {
+                  "name": "FREE FORMAT TEXT"
+                }
+              },
+              {
+                "name": "otherText",
+                "recordType": "part-catalogue.request-attribute",
+                "parent": "request",
+                "measure": "list",
+                "text": "{name}: {value}",
+                "separator": "; ",
+                "order": "sort-order",
+                "where": {
+                  "name": {
+                    "ne": "FREE FORMAT TEXT"
+                  },
+                  "$expr": "not isEmpty(row.value)"
+                }
+              }
+            ],
+            "as": {
+              "requestNumber": "request-number",
+              "requestType": "request-type",
+              "stepKey": "current-step-key",
+              "requesterId": "requester",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "assignedPartNumber": "assigned-part-number",
+              "created": "created-at",
+              "submitted": "submitted-date",
+              "completed": "completed-date",
+              "newMaker": "new-manufacturer-name",
+              "supplierPartNumber": "supplier-part-number",
+              "isCritical": "is-critical",
+              "isCapital": "is-capital"
             }
+          }
+        }
+      },
+      "pc-report-approvals": {
+        "version": 1,
+        "title": {
+          "en": "Actions on the requests of the report",
+          "fa": "اقدام‌های درخواست‌های گزارش"
+        },
+        "description": {
+          "en": "Actions on the requests of the report",
+          "fa": "اقدام‌های درخواست‌های گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.request-approval",
+            "fields": [
+              "request",
+              "actor",
+              "action",
+              "action-date",
+              "step-key"
+            ],
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "actor",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "employeeId": "actor",
+              "date": "action-date",
+              "stepKey": "step-key"
+            }
+          }
+        }
+      },
+      "pc-report-lines": {
+        "version": 1,
+        "title": {
+          "en": "Equipment of the requests of the report",
+          "fa": "تجهیزات درخواست‌های گزارش"
+        },
+        "description": {
+          "en": "Equipment of the requests of the report",
+          "fa": "تجهیزات درخواست‌های گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "part-catalogue.request-equipment",
+            "fields": [
+              "request",
+              "equipment",
+              "equipment-text",
+              "installed-quantity"
+            ],
+            "where": {
+              "equipment": "param:equipmentId?"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "equipmentText": "equipment-text",
+              "installedQuantity": "installed-quantity"
+            }
+          }
+        }
+      },
+      "pc-report-scope": {
+        "version": 1,
+        "title": {
+          "en": "Requests of the report within its filters",
+          "fa": "درخواست‌های گزارش در محدوده‌ی فیلترها"
+        },
+        "description": {
+          "en": "Requests of the report within its filters",
+          "fa": "درخواست‌های گزارش در محدوده‌ی فیلترها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-requests",
+            "args": {
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "pc-report-reader",
+                  "columns": {
+                    "may": "may"
+                  }
+                }
+              },
+              {
+                "where": "row.may == true"
+              },
+              {
+                "join": {
+                  "source": "pc-report-period",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "periodStart": "periodStart",
+                    "periodEnd": "periodEnd"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-lines",
+                  "args": {
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "on": {
+                    "id": "request"
+                  },
+                  "columns": {
+                    "onEquipment": "request"
+                  }
+                }
+              },
+              {
+                "where": "isEmpty(param.equipmentId) or not isEmpty(row.onEquipment)"
+              },
+              {
+                "compute": {
+                  "createdIn": "row.created != null and (row.periodStart == null or row.created >= row.periodStart) and (row.periodEnd == null or row.created < row.periodEnd)",
+                  "completedIn": "row.status == 'Completed' and row.completed != null and (row.periodStart == null or row.completed >= row.periodStart) and (row.periodEnd == null or row.completed < row.periodEnd)",
+                  "own": "isEmpty(param.employeeId) or text(row.requesterId) == param.employeeId",
+                  "isOpen": "(row.status == 'Draft' or row.status == 'InApproval' or row.status == 'Returned')",
+                  "isRegistered": "row.status == 'Completed' and not isEmpty(row.assignedPartNumber)",
+                  "since": "coalesce(row.submitted, row.created)",
+                  "at": "now()",
+                  "daysTaken": {
+                    "fn": "days",
+                    "from": "submitted",
+                    "to": "completed"
+                  },
+                  "daysOpen": {
+                    "fn": "days",
+                    "from": "since",
+                    "to": "at"
+                  },
+                  "action": "'Create'",
+                  "employeeName": "if(isEmpty(row.requesterName), '#' + text(row.requesterId), row.requesterName)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-activity-rows": {
+        "version": 1,
+        "title": {
+          "en": "Every action of the report",
+          "fa": "همه‌ی اقدام‌های گزارش"
+        },
+        "description": {
+          "en": "Every action of the report",
+          "fa": "همه‌ی اقدام‌های گزارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-approvals",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.action in ['Submit', 'Resubmit', 'Approve', 'Return', 'Cancel', 'RegisterPartNumber']"
+              },
+              {
+                "join": {
+                  "source": "pc-report-period",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "periodStart": "periodStart",
+                    "periodEnd": "periodEnd"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "inPeriod": "row.date != null and (row.periodStart == null or row.date >= row.periodStart) and (row.periodEnd == null or row.date < row.periodEnd)",
+                  "requestId": "row.request",
+                  "employeeName": "if(isEmpty(row.employeeName), '#' + text(row.employeeId), row.employeeName)"
+                }
+              },
+              {
+                "where": "row.inPeriod == true"
+              },
+              {
+                "join": {
+                  "source": "pc-report-scope",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "on": {
+                    "requestId": "id"
+                  },
+                  "columns": {
+                    "requestNumber": "requestNumber",
+                    "requestType": "requestType",
+                    "status": "status",
+                    "manufacturerPartNumber": "manufacturerPartNumber",
+                    "assignedPartNumber": "assignedPartNumber",
+                    "technicalClass": "technicalClass",
+                    "found": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.found)"
+              },
+              {
+                "union": {
+                  "source": "pc-report-scope",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "requestNumber": "requestNumber",
+                    "requestType": "requestType",
+                    "status": "status",
+                    "manufacturerPartNumber": "manufacturerPartNumber",
+                    "assignedPartNumber": "assignedPartNumber",
+                    "technicalClass": "technicalClass",
+                    "requestId": "id",
+                    "date": "created",
+                    "employeeId": "requesterId",
+                    "employeeName": "employeeName",
+                    "action": "action",
+                    "inPeriod": "createdIn"
+                  }
+                }
+              },
+              {
+                "where": "row.inPeriod == true and (isEmpty(param.employeeId) or text(row.employeeId) == param.employeeId)"
+              },
+              {
+                "sort": [
+                  "-date",
+                  "-requestId"
+                ]
+              },
+              {
+                "compute": {
+                  "request": "if(isEmpty(row.requestNumber), '#' + text(row.requestId), row.requestNumber)"
+                }
+              },
+              {
+                "texts": {
+                  "actionText": {
+                    "of": "action",
+                    "texts": {
+                      "Create": {
+                        "en": "Created",
+                        "fa": "ایجاد شد"
+                      },
+                      "Submit": {
+                        "en": "Submitted",
+                        "fa": "ارسال"
+                      },
+                      "Resubmit": {
+                        "en": "Resubmitted",
+                        "fa": "ارسال مجدد"
+                      },
+                      "Approve": {
+                        "en": "Approved",
+                        "fa": "تأیید"
+                      },
+                      "Return": {
+                        "en": "Returned",
+                        "fa": "بازگشت برای اصلاح"
+                      },
+                      "Cancel": {
+                        "en": "Cancelled",
+                        "fa": "لغو"
+                      },
+                      "RegisterPartNumber": {
+                        "en": "Part number registered",
+                        "fa": "ثبت شماره قطعه"
+                      }
+                    }
+                  },
+                  "typeText": {
+                    "of": "requestType",
+                    "texts": {
+                      "Add": {
+                        "en": "Add",
+                        "fa": "افزودن"
+                      },
+                      "Change": {
+                        "en": "Change",
+                        "fa": "تغییر"
+                      }
+                    }
+                  },
+                  "statusText": {
+                    "of": "status",
+                    "texts": {
+                      "Draft": {
+                        "en": "Draft",
+                        "fa": "پیش‌نویس"
+                      },
+                      "InApproval": {
+                        "en": "In approval",
+                        "fa": "در حال تأیید"
+                      },
+                      "Returned": {
+                        "en": "Returned",
+                        "fa": "بازگشتی"
+                      },
+                      "Completed": {
+                        "en": "Completed",
+                        "fa": "تکمیل‌شده"
+                      },
+                      "Cancelled": {
+                        "en": "Cancelled",
+                        "fa": "لغوشده"
+                      },
+                      "OrgResolution": {
+                        "en": "Organization resolution required",
+                        "fa": "نیازمند تکمیل ساختار سازمانی"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "select": {
+                  "date": "date",
+                  "employeeId": "employeeId",
+                  "employeeName": "employeeName",
+                  "action": "action",
+                  "stepKey": "stepKey",
+                  "requestId": "requestId",
+                  "requestNumber": "requestNumber",
+                  "requestType": "requestType",
+                  "status": "status",
+                  "manufacturerPartNumber": "manufacturerPartNumber",
+                  "assignedPartNumber": "assignedPartNumber",
+                  "technicalClass": "technicalClass",
+                  "request": "request",
+                  "actionText": "actionText",
+                  "typeText": "typeText",
+                  "statusText": "statusText"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-activity-totals": {
+        "version": 1,
+        "title": {
+          "en": "Totals of the actions",
+          "fa": "جمع اقدام‌ها"
+        },
+        "description": {
+          "en": "Totals of the actions",
+          "fa": "جمع اقدام‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-activity-rows",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "registered": {
+                      "fn": "count",
+                      "when": "row.action == 'RegisterPartNumber'"
+                    },
+                    "people": {
+                      "fn": "countDistinct",
+                      "of": "employeeId"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-part-rows": {
+        "version": 1,
+        "title": {
+          "en": "Every part of the report by equipment",
+          "fa": "همه‌ی قطعات گزارش به تفکیک تجهیز"
+        },
+        "description": {
+          "en": "Every part of the report by equipment",
+          "fa": "همه‌ی قطعات گزارش به تفکیک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-lines",
+            "args": {
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "requestId": "row.request"
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-scope",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "on": {
+                    "requestId": "id"
+                  },
+                  "columns": {
+                    "requestNumber": "requestNumber",
+                    "requestType": "requestType",
+                    "status": "status",
+                    "assignedPartNumber": "assignedPartNumber",
+                    "newMaker": "newMaker",
+                    "makerName": "makerName",
+                    "manufacturerPartNumber": "manufacturerPartNumber",
+                    "supplierName": "supplierName",
+                    "supplierPartNumber": "supplierPartNumber",
+                    "technicalClass": "technicalClass",
+                    "commodityGroup": "commodityGroup",
+                    "unitOfMeasure": "unitOfMeasure",
+                    "isCritical": "isCritical",
+                    "isCapital": "isCapital",
+                    "freeText": "freeText",
+                    "otherText": "otherText",
+                    "requesterName": "employeeName",
+                    "createdDate": "created",
+                    "completedDate": "completed",
+                    "isRegistered": "isRegistered",
+                    "isOpen": "isOpen",
+                    "createdIn": "createdIn",
+                    "own": "own"
+                  }
+                }
+              },
+              {
+                "where": "row.createdIn == true and row.own == true"
+              },
+              {
+                "compute": {
+                  "inRegister": "not isEmpty(row.equipmentId)",
+                  "equipmentKey": "if(not isEmpty(row.equipmentId), 'E' + text(row.equipmentId), 'T:' + upper(trim(coalesce(row.equipmentText, ''))))",
+                  "equipmentTag": "coalesce(row.tagNumber, trim(coalesce(row.equipmentText, '')))",
+                  "manufacturerName": "coalesce(row.makerName, row.newMaker)",
+                  "attributes": "if(isEmpty(row.freeText), coalesce(row.otherText, ''), if(isEmpty(row.otherText), row.freeText, row.freeText + '; ' + row.otherText))",
+                  "registeredNumber": "if(row.isRegistered == true, trim(row.assignedPartNumber), null)",
+                  "openRequest": "if(row.isOpen == true, row.requestId, null)",
+                  "criticalRequest": "if(row.isCritical == true, row.requestId, null)",
+                  "order": "coalesce(row.assignedPartNumber, row.requestNumber)",
+                  "request": "if(isEmpty(row.requestNumber), '#' + text(row.requestId), row.requestNumber)"
+                }
+              },
+              {
+                "texts": {
+                  "typeText": {
+                    "of": "requestType",
+                    "texts": {
+                      "Add": {
+                        "en": "Add",
+                        "fa": "افزودن"
+                      },
+                      "Change": {
+                        "en": "Change",
+                        "fa": "تغییر"
+                      }
+                    }
+                  },
+                  "statusText": {
+                    "of": "status",
+                    "texts": {
+                      "Draft": {
+                        "en": "Draft",
+                        "fa": "پیش‌نویس"
+                      },
+                      "InApproval": {
+                        "en": "In approval",
+                        "fa": "در حال تأیید"
+                      },
+                      "Returned": {
+                        "en": "Returned",
+                        "fa": "بازگشتی"
+                      },
+                      "Completed": {
+                        "en": "Completed",
+                        "fa": "تکمیل‌شده"
+                      },
+                      "Cancelled": {
+                        "en": "Cancelled",
+                        "fa": "لغوشده"
+                      },
+                      "OrgResolution": {
+                        "en": "Organization resolution required",
+                        "fa": "نیازمند تکمیل ساختار سازمانی"
+                      }
+                    }
+                  },
+                  "criticalText": {
+                    "of": "isCritical",
+                    "texts": {
+                      "true": {
+                        "en": "Yes",
+                        "fa": "بله"
+                      }
+                    }
+                  },
+                  "capitalText": {
+                    "of": "isCapital",
+                    "texts": {
+                      "true": {
+                        "en": "Yes",
+                        "fa": "بله"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "equipmentTag",
+                  "order"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-equipment-totals": {
+        "version": 1,
+        "title": {
+          "en": "Number of equipment",
+          "fa": "تعداد تجهیزات"
+        },
+        "description": {
+          "en": "Number of equipment",
+          "fa": "تعداد تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-part-rows",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "equipment": {
+                      "fn": "countDistinct",
+                      "of": "equipmentKey"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-created-months": {
+        "version": 1,
+        "title": {
+          "en": "Requests created by month",
+          "fa": "درخواست‌های ایجادشده در هر ماه"
+        },
+        "description": {
+          "en": "Requests created by month",
+          "fa": "درخواست‌های ایجادشده در هر ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-scope",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.createdIn == true and row.own == true"
+              },
+              {
+                "compute": {
+                  "month": "left(row.created, 7)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "month"
+                  ],
+                  "measures": {
+                    "count": {
+                      "fn": "count"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-completed-months": {
+        "version": 1,
+        "title": {
+          "en": "Requests completed by month",
+          "fa": "درخواست‌های تکمیل‌شده در هر ماه"
+        },
+        "description": {
+          "en": "Requests completed by month",
+          "fa": "درخواست‌های تکمیل‌شده در هر ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-scope",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.completedIn == true and row.own == true"
+              },
+              {
+                "compute": {
+                  "month": "left(row.completed, 7)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "month"
+                  ],
+                  "measures": {
+                    "count": {
+                      "fn": "count"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-overview": {
+        "version": 1,
+        "title": {
+          "en": "The summary of the report as a list",
+          "fa": "خلاصه‌ی گزارش به‌صورت فهرست"
+        },
+        "description": {
+          "en": "The summary of the report as a list",
+          "fa": "خلاصه‌ی گزارش به‌صورت فهرست"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-summary",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "pc-report-equipment-totals",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "equipment": "equipment"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "pc-report-period",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "period": "period",
+                    "firstDay": "periodStart",
+                    "lastDay": "periodLast"
+                  }
+                }
+              },
+              {
+                "texts": {
+                  "periodName": {
+                    "of": "period",
+                    "texts": {
+                      "ThisMonth": {
+                        "en": "This month",
+                        "fa": "این ماه"
+                      },
+                      "LastMonth": {
+                        "en": "Last month",
+                        "fa": "ماه گذشته"
+                      },
+                      "ThisQuarter": {
+                        "en": "This quarter",
+                        "fa": "این فصل"
+                      },
+                      "ThisYear": {
+                        "en": "This year",
+                        "fa": "امسال"
+                      },
+                      "All": {
+                        "en": "All time",
+                        "fa": "همه‌ی زمان‌ها"
+                      },
+                      "Custom": {
+                        "en": "Custom range",
+                        "fa": "بازه‌ی دلخواه"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "periodText": "if(isEmpty(row.firstDay) and isEmpty(row.lastDay), row.periodName, row.periodName + ' (' + coalesce(row.firstDay, '') + ' – ' + coalesce(row.lastDay, '') + ')')",
+                  "note": "if(row.seesAll == true, '', 'own-requests')"
+                }
+              },
+              {
+                "unpivot": {
+                  "columns": [
+                    "periodText",
+                    "total",
+                    "add",
+                    "change",
+                    "open",
+                    "completedInPeriod",
+                    "partNumbersRegisteredInPeriod",
+                    "averageDaysToComplete",
+                    "medianDaysToComplete",
+                    "equipment",
+                    "people",
+                    "note"
+                  ],
+                  "name": "key",
+                  "value": "value"
+                }
+              },
+              {
+                "where": "row.key != 'note' or not isEmpty(row.value)"
+              },
+              {
+                "texts": {
+                  "item": {
+                    "of": "key",
+                    "texts": {
+                      "periodText": {
+                        "en": "Period",
+                        "fa": "دوره"
+                      },
+                      "total": {
+                        "en": "Requests",
+                        "fa": "درخواست‌ها"
+                      },
+                      "add": {
+                        "en": "Add",
+                        "fa": "افزودن"
+                      },
+                      "change": {
+                        "en": "Change",
+                        "fa": "تغییر"
+                      },
+                      "open": {
+                        "en": "Open",
+                        "fa": "باز"
+                      },
+                      "completedInPeriod": {
+                        "en": "Completed",
+                        "fa": "تکمیل‌شده"
+                      },
+                      "partNumbersRegisteredInPeriod": {
+                        "en": "Part numbers registered",
+                        "fa": "پارت‌نامبرهای ثبت‌شده"
+                      },
+                      "averageDaysToComplete": {
+                        "en": "Average days to complete",
+                        "fa": "میانگین روز تا تکمیل"
+                      },
+                      "medianDaysToComplete": {
+                        "en": "Median days to complete",
+                        "fa": "میانه‌ی روز تا تکمیل"
+                      },
+                      "equipment": {
+                        "en": "Equipment",
+                        "fa": "تجهیزات"
+                      },
+                      "people": {
+                        "en": "People",
+                        "fa": "اشخاص"
+                      },
+                      "note": {
+                        "en": "Note",
+                        "fa": "توضیح"
+                      }
+                    }
+                  },
+                  "value": {
+                    "of": "value",
+                    "texts": {
+                      "own-requests": {
+                        "en": "Only the requests you raised or are an approver on are counted.",
+                        "fa": "فقط درخواست‌هایی شمرده شده‌اند که خودتان ثبت کرده‌اید یا در تأیید آن‌ها هستید."
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-month-rows": {
+        "version": 1,
+        "title": {
+          "en": "The months of the report as a list",
+          "fa": "ماه‌های گزارش به‌صورت فهرست"
+        },
+        "description": {
+          "en": "The months of the report as a list",
+          "fa": "ماه‌های گزارش به‌صورت فهرست"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-months",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "unpivot": {
+                  "columns": [
+                    "created",
+                    "completed"
+                  ],
+                  "name": "which",
+                  "value": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-stages": {
+        "version": 1,
+        "title": {
+          "en": "The stages of the report as a list",
+          "fa": "مراحل گزارش به‌صورت فهرست"
+        },
+        "description": {
+          "en": "The stages of the report as a list",
+          "fa": "مراحل گزارش به‌صورت فهرست"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-by-status",
+            "args": {
+              "period": "param:period?",
+              "from": "param:from?",
+              "to": "param:to?",
+              "sectionId": "param:sectionId?",
+              "requestType": "param:requestType?",
+              "status": "param:status?",
+              "employeeId": "param:employeeId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "text": "text",
+                  "count": "count"
+                }
+              },
+              {
+                "compute": {
+                  "which": "coalesce(row.which, 'status')"
+                }
+              },
+              {
+                "union": {
+                  "source": "pc-report-by-step",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "text": "text",
+                    "count": "count"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "which": "coalesce(row.which, 'step')"
+                }
+              },
+              {
+                "union": {
+                  "source": "pc-report-open-age",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "text": "text",
+                    "count": "count"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "which": "coalesce(row.which, 'age')"
+                }
+              },
+              {
+                "union": {
+                  "source": "pc-report-month-rows",
+                  "args": {
+                    "period": "param:period?",
+                    "from": "param:from?",
+                    "to": "param:to?",
+                    "sectionId": "param:sectionId?",
+                    "requestType": "param:requestType?",
+                    "status": "param:status?",
+                    "employeeId": "param:employeeId?",
+                    "equipmentId": "param:equipmentId?"
+                  },
+                  "columns": {
+                    "which": "which",
+                    "text": "month",
+                    "count": "count"
+                  }
+                }
+              },
+              {
+                "texts": {
+                  "group": {
+                    "of": "which",
+                    "texts": {
+                      "status": {
+                        "en": "By status",
+                        "fa": "بر اساس وضعیت"
+                      },
+                      "step": {
+                        "en": "In approval, by step",
+                        "fa": "در تأیید، به تفکیک مرحله"
+                      },
+                      "age": {
+                        "en": "Age of open requests",
+                        "fa": "سن درخواست‌های باز"
+                      },
+                      "created": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "completed": {
+                        "en": "Completed",
+                        "fa": "تکمیل"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "pc-report-actor-names": {
+        "version": 1,
+        "title": {
+          "en": "People of the requests",
+          "fa": "افراد درخواست‌ها"
+        },
+        "description": {
+          "en": "People of the requests",
+          "fa": "افراد درخواست‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "pc-report-approvals",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "pc-report-requests",
+                  "columns": {
+                    "employeeId": "requesterId",
+                    "employeeName": "requesterName"
+                  }
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "employeeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "fn": "first",
+                      "of": "employeeName"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

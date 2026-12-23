@@ -122,8 +122,10 @@
       }
     ],
     "access": {
+      "everyone": [
+        "read"
+      ],
       "permissions": {
-        "read": "PartCatalogue.Admin",
         "create": "PartCatalogue.Admin",
         "edit": "PartCatalogue.Admin",
         "delete": "PartCatalogue.Admin"
