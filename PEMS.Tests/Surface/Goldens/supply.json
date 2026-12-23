@@ -22398,7 +22398,9 @@
           }
         ],
         "write": {
-          "delete": "supply.contract-approval-rule.delete"
+          "create": "supply.contract-approval-rule.write",
+          "delete": "supply.contract-approval-rule.delete",
+          "edit": "supply.contract-approval-rule.write"
         }
       },
       "supply.contract-ntp": {
