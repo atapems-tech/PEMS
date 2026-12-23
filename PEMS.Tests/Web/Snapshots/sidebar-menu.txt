@@ -49,7 +49,7 @@ sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:En
     proc.wh.irn | link | /p/irn-receipts | bi-truck | Incoming Receipts (IRN) | Module:Inventory&Perm:IRN.View
     proc.wh.ledger | link | /p/inventory-ledger | bi-list-ul | Transaction Ledger | Module:Inventory&Perm:MaterialItem.View
     proc.wh.sr | link | /p/store-requisitions | bi-clipboard-check | Store Requisitions | Module:Inventory&Perm:StoreRequisition.View
-    proc.wh.replenishment | link | /p/replenishment | bi-cart-plus | Repl_Menu | Module:Inventory&Flag:Replenishment
+    proc.wh.replenishment | link | /p/replenishment | bi-cart-plus | Repl_Menu | Module:Inventory&Perm:ReplenishmentRecommendation.View
     proc.wh.masterdata | link | /p/inventory-master-data | bi-collection | Master Data | Module:Inventory&Perm:InventoryMasterData.View
     proc.wh.partcatalogue | link | /p/pc-requests | bi-journal-plus | Pc_Menu | Flag:PartCatalogue
     proc.wh.partcatalogue.reports | link | /p/pc-report | bi-bar-chart-line | PcRpt_Menu | Flag:PartCatalogueReports
