@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
 using PEMS.Tests.TestSupport;
@@ -142,6 +143,40 @@ public sealed class WorkRequestModelShippedTests
         Assert.DoesNotContain("edit", everyone);
         foreach (var key in new[] { "work-request-create", "inspection-raise-work-request", "finding-raise-work-request" })
             Assert.Equal("WorkRequest.Create", (string?)ShippedDefinitions.Payload("action", key)["permission"]);
+    }
+
+    private sealed class ModelStore(PublishedDefinition model) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default) => Task.FromResult(kind == model.Kind && key == model.Key ? model : null);
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>(kind == model.Kind ? [model] : []);
+    }
+
+    /// <summary>A user who is no administrator and holds exactly one permission; what names no permission is open.</summary>
+    private sealed class Holds(string held) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission is null || permission == held);
+    }
+
+    /// <summary>The right as it was until the conversion of 2026-12-22: WorkRequest.Create, for any role. The permission of the action and the gate of its create step, asked as the engine asks them.</summary>
+    [Theory]
+    [InlineData("work-request-create", "WorkRequest.Create", true)]
+    [InlineData("inspection-raise-work-request", "WorkRequest.Create", true)]
+    [InlineData("finding-raise-work-request", "WorkRequest.Create", true)]
+    [InlineData("work-request-create", "WorkRequest.View", false)]
+    [InlineData("inspection-raise-work-request", "WorkRequest.View", false)]
+    [InlineData("finding-raise-work-request", "WorkRequest.View", false)]
+    public async Task Who_holds_the_create_permission_makes_a_request_and_nobody_else(string action, string held, bool may)
+    {
+        var access = new Holds(held);
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(access).AddSingleton(new RecordTypeRegistry(new ModelStore(
+            new PublishedDefinition("model", "work.work-request", "core", 1, ShippedDefinitions.Payload("model", "work.work-request").ToJsonString(), "h")))).BuildServiceProvider();
+        var payload = ShippedDefinitions.Payload("action", action);
+        var create = payload["parameters"]!["steps"] is JsonArray steps ? (JsonObject)steps.Single(x => (string?)x!["handler"] == "record.create")!["parameters"]! : (JsonObject)payload["parameters"]!;
+        Assert.Equal("work.work-request", (string?)create["recordType"]);
+
+        var step = await new RecordCreateAction(services.GetRequiredService<IServiceScopeFactory>()).MayAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Requester"], "ali", create, null, null), default);
+        Assert.True(step);   // the model asks no right of its own: the action's permission decides
+        Assert.Equal(may, await access.CanOpenAsync((string?)payload["permission"], ["Requester"]));
     }
 
     [Fact]
