@@ -188,6 +188,11 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     /// SCRUM-437: the child-section POSTs (SetPlanning, AssignExecutor, SetSchedule) are shipped action definitions (work-order-*.json) run by the generic operation.invoke handler.
     /// This runs the real definition file for <paramref name="who"/> against this test database and mirrors the old controller outcome (a redirect plus a Message/Error toast).
     /// </summary>
+    private sealed class NoTransaction : PEMS.Web.Definitions.IActionTransaction
+    {
+        public Task<PEMS.Web.Definitions.ActionOutcome> RunAsync(Func<Task<PEMS.Web.Definitions.ActionOutcome>> body, CancellationToken ct) => body();
+    }
+
     public async Task<Microsoft.AspNetCore.Mvc.IActionResult> RunSectionActionAsync(Microsoft.AspNetCore.Mvc.Controller toast, WorkOrderActor who, string key, params (string Name, string? Value)[] values)
     {
         // the user the test created for this employee (so the change log names the same user as before); else a user of its own
@@ -197,7 +202,8 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             Ctx.Users.Add(new ApplicationUser { UserName = userName, NormalizedUserName = userName.ToUpperInvariant(), EmployeeId = who.EmployeeId });
             await Ctx.SaveChangesAsync();
         }
-        var parameters = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key)["parameters"]!.AsObject();   // SCRUM-1313: its own file or its container
+        var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key);   // SCRUM-1313: its own file or its container
+        var parameters = payload["parameters"]!.AsObject();
 
         var services = new ServiceCollection()
             .AddSingleton(Ctx)
@@ -208,9 +214,19 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
             .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
+            // SCRUM-1250: a child write that is steps of the page (the section guard steps around the entity handlers) runs on the same database and guard
+            .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
+            {
+                var scopes = sp.GetRequiredService<IServiceScopeFactory>();
+                var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
+                return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
+                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.SectionGuardCheckStep(scopes), new PEMS.Web.Definitions.SectionGuardRecordStep(scopes)];
+            })
             .BuildServiceProvider();
-        var handler = new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
-            PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
+        PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"
+            ? new PEMS.Web.Definitions.StepsAction(services, new NoTransaction())
+            : new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
+                PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
         var outcome = await handler.ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(
             values.ToDictionary(v => v.Name, v => v.Value), "en", who.Roles.ToList(), userName, parameters, "10.0.0.9", null), CancellationToken.None);
 

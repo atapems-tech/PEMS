@@ -36,8 +36,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "WorkOrderPage", "CalendarItems", "WorkOrder.View", null },
         { "WorkOrderPage", "CalendarUnscheduled", "WorkOrder.View", null },
         { "WorkOrderPage", "MoveDay", "WorkOrder.View", null },
-        { "WorkOrderTask", "Complete", "WorkOrder.Edit", null },
-        { "WorkOrderTask", "Reopen", "WorkOrder.Edit", null },
         { "WorkOrderLabor", "AddEntry", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "SetSupplyCode", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "RequestMaterials", "WorkOrder.Edit", null },
