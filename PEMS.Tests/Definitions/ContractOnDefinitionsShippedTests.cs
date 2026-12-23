@@ -17,6 +17,14 @@ public sealed class ContractOnDefinitionsShippedTests
     private static Dictionary<string, JsonObject> Transitions()
         => ShippedDefinitions.Load("workflow", "supply.contract")["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
+    /// <summary>The sectioned container as the package ships it (the sections of a model or a screen, before they are flattened for the engines).</summary>
+    private static JsonObject Container(string kind, string key)
+        => JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, kind, "core", key + ".json")))!["payload"]!.AsObject();
+
+    /// <summary>The JSON text with its quotes as written (the default writer escapes the single quote of an expression).</summary>
+    private static string Plain(JsonNode node)
+        => node.ToJsonString(new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+
     private static FlowAuthority Authority() => ModelFlowAuthority.Parse(Transitions()["approve"]["authority"])!;
 
     private static IReadOnlyDictionary<string, object?> Row(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value);
@@ -79,9 +87,9 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(2, transitions["complete"]["guards"]!.AsArray().Count);
         Assert.All(transitions["complete"]["guards"]!.AsArray(), g => Assert.Contains("requires-inspection", g!["when"]!.GetValue<string>()));
         // signing freezes the value in force when none is set; a reject and a new submit put every review back to Pending
-        Assert.Contains("coalesce(record['current-value'], record['contract-value'])", transitions["sign"]["effects"]!.ToJsonString());
-        Assert.Contains("'Pending'", transitions["reject"]["effects"]!.ToJsonString());
-        Assert.Contains("'Pending'", transitions["submit"]["effects"]!.ToJsonString());
+        Assert.Contains("coalesce(record['current-value'], record['contract-value'])", Plain(transitions["sign"]["effects"]!));
+        Assert.Contains("'Pending'", Plain(transitions["reject"]["effects"]!));
+        Assert.Contains("'Pending'", Plain(transitions["submit"]["effects"]!));
     }
 
     [Fact]
@@ -132,7 +140,7 @@ public sealed class ContractOnDefinitionsShippedTests
     [Fact]
     public void The_contract_actions_are_steps_over_the_models_and_the_approvals_ask_the_access_decision_first()
     {
-        var actions = ShippedDefinitions.Payload("model", "supply.contract")["actions"]!.AsObject();
+        var actions = Container("model", "supply.contract")["actions"]!.AsObject();
 
         Assert.Equal(13, actions.Count);   // the twelve steps of the life cycle and the create
         foreach (var (key, action) in actions)
@@ -171,7 +179,7 @@ public sealed class ContractOnDefinitionsShippedTests
     [Fact]
     public void The_approval_rule_model_keeps_the_checks_of_the_service_and_only_an_administrator_reaches_its_rows()
     {
-        var payload = ShippedDefinitions.Payload("model", "supply.contract-approval-rule");
+        var payload = Container("model", "supply.contract-approval-rule");
         var rules = payload["rules"]!["validation"]!.AsArray();
 
         Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
@@ -182,7 +190,7 @@ public sealed class ContractOnDefinitionsShippedTests
     [Fact]
     public void A_contract_is_created_on_the_model_after_the_access_decision_and_leaves_its_creator_event()
     {
-        var model = ShippedDefinitions.Payload("model", "supply.contract");
+        var model = Container("model", "supply.contract");
         var steps = model["actions"]!["contract-create"]!["payload"]!["parameters"]!["steps"]!.AsArray();
 
         Assert.Equal(new[] { "access.check", "record.create", "access.record" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
@@ -207,8 +215,8 @@ public sealed class ContractOnDefinitionsShippedTests
     public void The_contract_pages_read_the_tables_through_the_grids_and_call_no_operation()
     {
         foreach (var screen in new[] { "core.contracts", "core.contract-details" })
-            Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Payload("screen", screen).ToJsonString());
-        var details = ShippedDefinitions.Payload("screen", "core.contract-details");
+            Assert.DoesNotContain("\"provider\":\"operation\"", Container("screen", screen).ToJsonString());
+        var details = Container("screen", "core.contract-details");
         var head = details["sources"]!["contract-head"]!["payload"]!["parameters"]!;
         Assert.Equal("Contract", head["entity"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
@@ -220,8 +228,8 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(new[] { "record.read", "entity.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["DocumentKind"]!.GetValue<string>());
         // the reviews and the revisions are lists of their models
-        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("model", "supply.contract-review")["sources"]!["contract-reviews"]!["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
-        Assert.Equal("-revision-no", ShippedDefinitions.Payload("model", "supply.contract-revision")["sources"]!["contract-revisions"]!["payload"]!["parameters"]!["sort"]![0]!.GetValue<string>());
+        Assert.Equal("supply.contract-review", Container("model", "supply.contract-review")["sources"]!["contract-reviews"]!["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("-revision-no", Container("model", "supply.contract-revision")["sources"]!["contract-revisions"]!["payload"]!["parameters"]!["sort"]![0]!.GetValue<string>());
     }
 
     private sealed class Numbers(bool scheme) : PEMS.Application.Interfaces.INumberingService
