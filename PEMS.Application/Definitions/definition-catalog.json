@@ -388,7 +388,8 @@
     } },
     "model.adopt.storedValues": { "type": "object", "description": { "en": "The inputs of model.adopt.storedValues.", "fa": "ورودی‌های model.adopt.storedValues." }, "properties": {
       "column": { "description": { "en": "The column that holds the value.", "fa": "ستونی که مقدار را نگه می‌دارد." } },
-      "values": { "description": { "en": "The value the column stores for each slug; statuses of a flow may share one (the open task says which).", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } }
+      "values": { "description": { "en": "The value the column stores for each slug; statuses of a flow may share one (the open task says which).", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } },
+      "empty": { "type": "string", "description": { "en": "The text the column stores for no value, when it takes no NULL.", "fa": "متنی که ستون برای نبودِ مقدار نگه می‌دارد، وقتی NULL نمی‌پذیرد." } }
     } },
     "model.attachments": { "type": "object", "description": { "en": "The inputs of model.attachments.", "fa": "ورودی‌های model.attachments." }, "properties": {
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
@@ -1571,7 +1572,11 @@
     } },
     "action:workflow.start": { "type": "object", "description": { "en": "The parameters of the action handler workflow.start.", "fa": "پارامترهای هندلر کنش workflow.start." }, "properties": {
       "workflow": { "type": "string", "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } },
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } }
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the started record under.", "fa": "نوع شیئی که موتور، رکورد آغازشده را با آن نگه می‌دارد." } },
+      "project": { "type": "string", "description": { "en": "The project of the started instance.", "fa": "پروژه نمونه آغازشده." } },
+      "module": { "type": "string", "description": { "en": "With context, in place of workflow: the module the runtime keeps the workflow under.", "fa": "همراه context و به جای workflow: ماژولی که موتور، گردش‌کار را زیر آن نگه می‌دارد." } },
+      "context": { "type": "string", "description": { "en": "With module, in place of workflow: the context the runtime keeps the workflow under.", "fa": "همراه module و به جای workflow: زمینه‌ای که موتور، گردش‌کار را زیر آن نگه می‌دارد." } }
     } },
     "action:workflow.transition": { "type": "object", "description": { "en": "The parameters of the action handler workflow.transition.", "fa": "پارامترهای هندلر کنش workflow.transition." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

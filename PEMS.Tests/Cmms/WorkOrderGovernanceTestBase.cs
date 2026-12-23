@@ -110,13 +110,18 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
 
     protected static WorkOrderActor WithRoles(WorkOrderActor a, params string[] extra) => new(a.EmployeeId, a.Roles.Concat(extra).ToArray());
 
-    protected int _num;
     protected async Task<int> CreateAsync(string type = "Preventive", WorkOrderActor? creator = null)
     {
-        var (ok, err, id) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest
-        { WorkOrderNumber = "WO-T" + (++_num).ToString("D4"), EquipmentId = EquipmentId, WorkOrderType = type, Priority = "Medium", Description = "t" }, creator ?? Creator);
+        var (ok, err, id) = await TryCreateAsync(creator ?? Creator, type);
         Assert.True(ok, err);
-        return id!.Value;
+        return id;
+    }
+
+    /// <summary>SCRUM-1350: a new work order through the shipped steps of the form (work-order-create), run as <paramref name="who"/>.</summary>
+    protected async Task<(bool Success, string? Error, int Id)> TryCreateAsync(WorkOrderActor who, string type = "Preventive", string priority = "Medium", int? equipment = null)
+    {
+        var outcome = await RunShippedAsync(who, "work-order-create", [("equipmentId", (equipment ?? EquipmentId).ToString()), ("workOrderType", type), ("priority", priority), ("description", "t")]);
+        return outcome.Ok ? (true, null, int.Parse(outcome.Returned!["order.id"]!)) : (false, outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused", 0);
     }
 
     protected async Task Do(int id, string action, WorkOrderActor who, string? comment = null, WorkOrderCompletionData? data = null)

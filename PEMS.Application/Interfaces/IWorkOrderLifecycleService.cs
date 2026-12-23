@@ -20,9 +20,6 @@ public interface IWorkOrderLifecycleService
 
     // ---------------- Phase 3B: چرخه‌عمر حاکمیتی روی Workflow Platform ----------------
 
-    /// <summary>ایجاد Work Order حاکمیتی: Snapshot دیسیپلین/دامنه‌ی مبدأ + شروع Instance چرخه‌عمر (Binding صریح) در یک تراکنش. بدون Binding خطای شفاف.</summary>
-    Task<(bool Success, string? Error, int? Id)> CreateGovernedAsync(WorkOrderCreateRequest request, WorkOrderActor actor);
-
     /// <summary>اجرای اکشن گردش‌کار. مجوز/سازمان/دیسیپلین/SoD سمت‌سرور از Runtime و هوک Work Order؛ قواعد دامنه اینجا.</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrder", "WorkflowAction", "WorkOrder.View")]
     Task<(bool Success, string? Error)> ExecuteWorkflowActionAsync(int workOrderId, string actionType, string? comment, WorkOrderActor actor, WorkOrderCompletionData? completion = null);

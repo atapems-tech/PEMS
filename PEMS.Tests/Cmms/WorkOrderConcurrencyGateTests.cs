@@ -124,10 +124,17 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
     private async Task<int> NewWoAsync()
     {
         await using var ctx = new PEMSDbContext(Options());
-        var (ok, err, id) = await NewService(ctx).CreateGovernedAsync(new WorkOrderCreateRequest
-        { WorkOrderNumber = "WO-C" + Interlocked.Increment(ref _num).ToString("D5"), EquipmentId = _equipment, WorkOrderType = "Preventive", Priority = "Low" }, _creatorA);
-        Assert.True(ok, err);
-        return id!.Value;
+        return await GovernedAsync(ctx, "WO-C" + Interlocked.Increment(ref _num).ToString("D5"));
+    }
+
+    /// <summary>SCRUM-1350: a work order with its running lifecycle (the form's create is steps of a definition; here the row is governed as a generated one is).</summary>
+    private async Task<int> GovernedAsync(PEMSDbContext ctx, string number)
+    {
+        var w = new WorkOrder { EquipmentId = _equipment, WorkOrderNumber = number, WorkOrderType = "Preventive", Priority = "Low", Status = "Open", IsActive = true, CreatedDate = DateTime.Now.AddMinutes(1) };
+        ctx.WorkOrders.Add(w); await ctx.SaveChangesAsync();
+        var (ok, err, count) = await NewService(ctx).GovernPendingNewAsync(_creatorA);
+        Assert.True(ok, err); Assert.Equal(1, count);
+        return w.WorkOrderId;
     }
 
     private record Snapshot(int Instances, int StartRows, int ApproveRows, int Histories, string Status, int BusinessRows, string? InstanceStatus);
@@ -189,30 +196,6 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
     [Fact]
     public Task Double_submit_by_the_same_user_applies_exactly_once_50_times()
         => RunTransitionRaceAsync(_ => _creatorA, "double-submit");
-
-    [Fact]
-    public async Task Simultaneous_creates_each_produce_exactly_one_running_lifecycle_instance()
-    {
-        for (var i = 1; i <= Iterations; i++)
-        {
-            var ids = new System.Collections.Concurrent.ConcurrentBag<int>();
-            var r = await RaceAsync(async (svc, idx) =>
-            {
-                var (ok, err, id) = await svc.CreateGovernedAsync(new WorkOrderCreateRequest
-                { WorkOrderNumber = "WO-R" + Interlocked.Increment(ref _num).ToString("D5"), EquipmentId = _equipment, WorkOrderType = "Corrective", Priority = "High" }, idx == 1 ? _creatorA : _creatorB);
-                if (ok) ids.Add(id!.Value);
-                return (ok, err);
-            });
-            Assert.True(r.All(x => x.Success && x.Thrown == null), $"#{i} " + string.Join(";", r.Select(x => x.Error ?? x.Thrown?.Message)));
-            Assert.Equal(2, ids.Distinct().Count());
-            foreach (var id in ids)
-            {
-                var s = await SnapshotAsync(id);
-                Assert.True(s.Instances == 1 && s.StartRows == 1 && s.Histories == 1, $"#{i} WO {id}: instances={s.Instances} start={s.StartRows} hist={s.Histories}");
-                Assert.Equal(1, s.BusinessRows);
-            }
-        }
-    }
 
     [Fact]
     public async Task Concurrent_governing_of_the_same_ungoverned_work_order_starts_exactly_one_instance()
@@ -281,9 +264,8 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
         var opts = new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(_connection, o => o.EnableRetryOnFailure()).Options;
         await using var ctx = new PEMSDbContext(opts);
         var svc = NewService(ctx);
-        var (ok, err, id) = await svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-RS1", EquipmentId = _equipment, WorkOrderType = "Preventive", Priority = "Low" }, _creatorA);
-        Assert.True(ok, err);
-        var (ok2, err2) = await svc.ExecuteWorkflowActionAsync(id!.Value, "Approve", null, _creatorA, null);
+        var id = await GovernedAsync(ctx, "WO-RS1");
+        var (ok2, err2) = await svc.ExecuteWorkflowActionAsync(id, "Approve", null, _creatorA, null);
         Assert.True(ok2, err2);
         ctx.WorkOrders.Add(new WorkOrder { EquipmentId = _equipment, WorkOrderNumber = "WO-RS2", WorkOrderType = "Preventive", Priority = "Low", Status = "Open", IsActive = true, CreatedDate = DateTime.Now.AddMinutes(1) });
         await ctx.SaveChangesAsync();

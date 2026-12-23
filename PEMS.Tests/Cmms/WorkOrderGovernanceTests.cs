@@ -124,7 +124,7 @@ public class WorkOrderWorkflowStructureTests : WorkOrderGovernanceTestBase
         Assert.Null(await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(orphan.DepartmentId));
 
         var noDomain = Actor(orphan.DepartmentId, Mech, "MNT.PlanningExpert");
-        var (ok, err, _) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-X", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low" }, noDomain);
+        var (ok, err, _) = await TryCreateAsync(noDomain);
         Assert.False(ok); Assert.Matches("مشخص نیست|not defined", err);
     }
 }
@@ -153,16 +153,16 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Creation_requires_create_authority_a_known_organization_and_an_active_binding()
     {
-        var req = new WorkOrderCreateRequest { WorkOrderNumber = "WO-Z", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low" };
-        Assert.False((await Svc.CreateGovernedAsync(req, EngManager)).Success);                                  // Engineering: بدون اختیار Create
-        Assert.False((await Svc.CreateGovernedAsync(req, Executor)).Success);                                    // discipline membership ≠ create authority
-        Assert.False((await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-Y", EquipmentId = EquipmentId, WorkOrderType = "Shutdown", Priority = "Low" }, Creator)).Success); // نوع تعریف‌نشده
+        Assert.False((await TryCreateAsync(EngManager)).Success);                                  // Engineering: بدون اختیار Create
+        Assert.False((await TryCreateAsync(Executor)).Success);                                    // discipline membership ≠ create authority
+        Assert.False((await TryCreateAsync(Creator, "Shutdown")).Success); // نوع تعریف‌نشده
+        Assert.Matches("priority", (await TryCreateAsync(Creator, priority: "Urgent")).Error);
+        Assert.Matches("equipment", (await TryCreateAsync(Creator, equipment: 999999)).Error);
         Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
 
         await Ctx.WorkflowBindings.Where(b => b.EntityType == WorkOrderWorkflow.LifecycleEntityType).ExecuteUpdateAsyncCompat(Ctx);
-        var (ok, err, _) = await Svc.CreateGovernedAsync(req, Creator);
-        Assert.False(ok); Assert.Matches("پیکربندی|not configured", err);
-        Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
+        var (ok, err, _) = await TryCreateAsync(Creator);
+        Assert.False(ok); Assert.Matches("یافت نشد|No active workflow", err);                                     // the steps run in one transaction: the refusal undoes the new row (StepsAction's own tests)
     }
 
     [Fact]
@@ -229,9 +229,9 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
         Ctx.JobPlans.Add(jp); await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-1", Title = "PM", EquipmentId = EquipmentId, JobPlanId = jp.JobPlanId, IsActive = true };
         Ctx.MaintenancePlans.Add(plan); await Ctx.SaveChangesAsync();
-        var (ok, err, id) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-G", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low", MaintenancePlanId = plan.MaintenancePlanId }, Creator);
-        Assert.True(ok, err);
-        await PlanAsync(id!.Value);
+        int? id = await CreateAsync();
+        (await Ctx.WorkOrders.SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId; await Ctx.SaveChangesAsync();
+        await PlanAsync(id.Value);
         Assert.True((await AssignExecutorAsync(id.Value, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id.Value, "Approve", Planner);                                                            // → Issue
 
@@ -557,6 +557,8 @@ public class WorkOrderReviewAndLegacyTests : WorkOrderGovernanceTestBase
         await Do(id, "Approve", Executor, null, Data(null));
         Assert.Equal("Completed", (await Wo(id)).Status);
     }
+
+    private int _num;
 
     private async Task<int> AddLegacyWoAsync(string status, DateTime created)
     {

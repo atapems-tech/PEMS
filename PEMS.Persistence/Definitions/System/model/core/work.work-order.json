@@ -35,14 +35,17 @@
           "assigned-team": "AssignedTeamId",
           "assigned-employee": "AssignedEmployeeId",
           "responsible-discipline": "ResponsibleDisciplineId",
-          "responsible-organization": "ResponsibleOrganization"
+          "responsible-organization": "ResponsibleOrganization",
+          "originating-organization": "OriginatingOrganization",
+          "originating-discipline": "OriginatingDisciplineId",
+          "originating-requested-by": "OriginatingRequestedById"
         },
         "system": {
           "is-active": "IsActive",
           "created-at": "CreatedDate",
-          "created-by": null,
+          "created-by": "CreatedBy",
           "updated-at": null,
-          "updated-by": null
+          "updated-by": "ModifiedBy"
         }
       }
     },
@@ -53,7 +56,9 @@
         "title": {
           "fa": "شماره دستور کار",
           "en": "Work order number"
-        }
+        },
+        "maxLength": 50,
+        "numbering": "WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}"
       },
       {
         "slug": "equipment",
@@ -88,7 +93,8 @@
         "title": {
           "fa": "وضعیت",
           "en": "Status"
-        }
+        },
+        "default": "Open"
       },
       {
         "slug": "due-date",
@@ -171,11 +177,42 @@
           "fa": "سازمان مسئول",
           "en": "Responsible organization"
         }
+      },
+      {
+        "slug": "originating-organization",
+        "type": "text",
+        "title": {
+          "fa": "سازمان مبدأ",
+          "en": "Originating organization"
+        }
+      },
+      {
+        "slug": "originating-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین مبدأ",
+          "en": "Originating discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "originating-requested-by",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requested by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
       }
     ],
     "access": {
       "everyone": [
         "read",
+        "create",
         "edit"
       ],
       "derivedOff": [
@@ -200,6 +237,13 @@
         ]
       },
       "gates": {
+        "create": {
+          "permission": "WorkOrder.Create",
+          "message": {
+            "fa": "شما اختیار ایجاد Work Order را ندارید.",
+            "en": "You do not have Work Order creation authority."
+          }
+        },
         "plan": {
           "permission": "WorkOrder.Plan",
           "message": {

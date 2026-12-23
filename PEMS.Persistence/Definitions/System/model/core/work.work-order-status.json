@@ -25,7 +25,10 @@
         },
         "columns": {
           "work-order": "WorkOrderId",
-          "from-status": "FromStatus",
+          "from-status": {
+            "column": "FromStatus",
+            "empty": ""
+          },
           "to-status": "ToStatus",
           "changed-by": "ChangedById",
           "changed-date": "ChangedDate",
@@ -38,7 +41,7 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -76,7 +79,8 @@
         },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
+        "labelWith": "model",
+        "default": "$employee"
       },
       {
         "slug": "changed-date",
@@ -84,7 +88,8 @@
         "title": {
           "en": "Date",
           "fa": "تاریخ"
-        }
+        },
+        "default": "$now"
       },
       {
         "slug": "reason",
@@ -97,7 +102,8 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",

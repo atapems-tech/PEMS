@@ -62,9 +62,6 @@ public class WorkOrderLifecycleService : IWorkOrderLifecycleService
     //   * این سرویس: قواعد دامنه‌ی Work Order (Release Gate، ISO 14224، FailureRecord، MaintenanceHistory، بازبینی چند-دیسیپلینه)،
     //     Snapshot مبدأ، نگاشت مرحله → WorkOrder.Status، ممیزی کسب‌وکاری (WorkOrderStatusHistory).
     // ==============================================================================
-    private static readonly string[] ValidTypes = { "Preventive", "Corrective", "Emergency", "Predictive" };
-    private static readonly string[] ValidPriorities = { "Low", "Medium", "High", "Critical" };
-
     private async Task<WorkflowInstance?> LifecycleInstanceAsync(int workOrderId)
     {
         var all = await _readModel.FindInstancesForEntityAsync(Module, LifecycleEntityType, workOrderId);
@@ -175,57 +172,6 @@ public class WorkOrderLifecycleService : IWorkOrderLifecycleService
         var status = start?.ToStageId == null ? null
             : await _context.WorkflowStages.Where(s => s.WorkflowStageId == start.ToStageId).Select(s => s.BusinessStatus).FirstOrDefaultAsync();
         return (status ?? "Open", null);
-    }
-
-    public async Task<(bool Success, string? Error, int? Id)> CreateGovernedAsync(WorkOrderCreateRequest r, WorkOrderActor actor)
-    {
-        if (!ValidTypes.Contains(r.WorkOrderType, StringComparer.Ordinal)) return (false, T("نوع WorkOrder نامعتبر است.", "Invalid Work Order type."), null);
-        if (!ValidPriorities.Contains(r.Priority, StringComparer.Ordinal)) return (false, T("اولویت نامعتبر است.", "Invalid priority."), null);
-        if (r.EquipmentId <= 0 || !await _context.Equipments.AnyAsync(x => x.EquipmentId == r.EquipmentId && x.IsActive))
-            return (false, T("تجهیز انتخاب‌شده نامعتبر است.", "The selected equipment is invalid."), null);
-
-        var roles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!roles.Contains(ParticipantPrefix + Perm.Create))
-            return (false, T("شما اختیار ایجاد Work Order را ندارید.", "You do not have Work Order creation authority."), null);
-
-        var (org, disc) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
-        if (org == null || !disc.HasValue)
-            return (false, T("دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.", "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."), null);
-
-        var (startStatus, err) = await ResolveStartAsync();
-        if (err != null) return (false, err, null);
-
-        var wo = new WorkOrder
-        {
-            EquipmentId = r.EquipmentId, WorkOrderNumber = r.WorkOrderNumber, WorkOrderType = r.WorkOrderType, Priority = r.Priority,
-            Description = r.Description, MaintenancePlanId = r.MaintenancePlanId, DueDate = r.DueDate, Status = startStatus!, IsActive = true,
-            CreatedDate = DateTime.Now, OriginatingOrganization = org, OriginatingDisciplineId = disc, OriginatingRequestedById = actor.EmployeeId
-        };
-
-return await InStrategyAsync<(bool, string?, int?)>(async () =>
-        {
-            await using var tx = await BeginAsync();
-            try
-            {
-                _context.WorkOrders.Add(wo);
-                await _context.SaveChangesAsync();
-                await _runtime.StartInstanceAsync(Module, LifecycleEntityType, wo.WorkOrderId, LifecycleContext, null, actor.EmployeeId);
-                _context.WorkOrderStatusHistories.Add(new WorkOrderStatusHistory
-                {
-                    WorkOrderId = wo.WorkOrderId, FromStatus = "", ToStatus = startStatus!, ChangedById = actor.EmployeeId, ChangedDate = DateTime.Now, Reason = "Created"
-                });
-                await _context.SaveChangesAsync();
-                if (tx != null) await tx.CommitAsync();
-                return (true, null, wo.WorkOrderId);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or DbUpdateException)
-            {
-                if (tx != null) await tx.RollbackAsync();
-                _context.ChangeTracker.Clear();
-                return (false, ex is DbUpdateConcurrencyException or WorkflowConcurrencyConflictException ? ConflictMessage() : ex.Message, null);
-            }
-        });
-
     }
 
     public async Task<WorkflowRuntimeViewModel?> GetWorkflowViewAsync(int workOrderId, WorkOrderActor actor)

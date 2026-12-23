@@ -134,14 +134,18 @@ public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictiona
 /// </summary>
 public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, string> Values)
 {
-    /// <summary>The map of a column entry <c>{ column, values }</c>; null when it is not one.</summary>
+    /// <summary>SCRUM-1350: what the column stores for no value, for a text column that takes no NULL (<c>"empty": ""</c>, the empty text its old writers stored); null stores NULL.</summary>
+    public string? Empty { get; init; }
+
+    /// <summary>The map of a column entry <c>{ column, values, empty }</c>; null when it is not one.</summary>
     public static AdoptedValues? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["column"]) is { } column && o["child"] is null   // SCRUM-1250 (P3): { child, ... column } is a side row, not a value map
             ? new AdoptedValues(column, (o["values"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal))
+                { Empty = o["empty"] is JsonValue none && none.TryGetValue<string>(out var text) ? text : null }
             : null;
 
-    /// <summary>The value stored for <paramref name="value"/>: the listed stored value of a slug, anything else as given.</summary>
-    public object? Stored(object? value) => value is string slug && Values.TryGetValue(slug, out var stored) ? stored : value;
+    /// <summary>The value stored for <paramref name="value"/>: the listed stored value of a slug, <see cref="Empty"/> for none, anything else as given.</summary>
+    public object? Stored(object? value) => value is null or DBNull ? Empty ?? value : value is string slug && Values.TryGetValue(slug, out var stored) ? stored : value;
 }
 
 /// <summary>
@@ -538,9 +542,11 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (!CatalogInputs.Of("model.adopt.storedValues").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a stored-values column map (column, values)."));
+                if (!CatalogInputs.Of("model.adopt.storedValues").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a stored-values column map (column, values, empty)."));
             if (!Named(EntityJson.Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
                 errors.Add(new(mapAt + "/column", "unknown-property", "Def_Err_UnknownProperty", Both($"column is a text property of {entity.Name} that holds the field '{slug}'.", $"column ویژگیِ متنیِ {entity.Name} است که فیلدِ «{slug}» را نگه می‌دارد.")));
+            if (map["empty"] is { } none && (none is not JsonValue noneValue || !noneValue.TryGetValue<string>(out _))) errors.Add(new(mapAt + "/empty", "wrong-type", "Def_Err_Type", "empty is the text the column stores for no value."));
+            if (map["values"] is null && map["empty"] is not null) return;   // SCRUM-1350: only what an empty value is stored as
             if (map["values"] is not JsonObject listed || listed.Count == 0) { errors.Add(new(mapAt + "/values", "required", "Def_Err_Required", Both("values maps each slug of the field to the value the column stores.", "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."))); return; }
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (value, stored) in listed)
@@ -683,7 +689,7 @@ public static class ModelAdoptions
         foreach (var (slug, map) in adopt.Values)
         {
             if (ColumnOf(map.Column) is not { } valueColumn) continue;
-            values[slug] = new AdoptedValues(valueColumn, map.Values);
+            values[slug] = map with { Column = valueColumn };
             columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
         var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
@@ -766,7 +772,7 @@ public static class ModelAdoptions
         foreach (var (slug, map) in adopt.Values)
         {
             if (ColumnOf(map.Column) is not { } valueColumn) continue;
-            values[slug] = new AdoptedValues(valueColumn, map.Values);
+            values[slug] = map with { Column = valueColumn };
             columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
         // SCRUM-1302 (A8): a reference on two columns reads as target/id and is written to both

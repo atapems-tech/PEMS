@@ -1466,22 +1466,128 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "Create",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "workOrderType": "field:workOrderType",
-              "priority": "field:priority",
-              "description": "field:description"
-            }
+            "steps": [
+              {
+                "handler": "entity.read",
+                "as": "equipment",
+                "parameters": {
+                  "entity": "Equipment",
+                  "permission": "WorkOrder.Create",
+                  "match": {
+                    "EquipmentId": "equipment"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "missing": {
+                    "fa": "تجهیز انتخاب‌شده نامعتبره.",
+                    "en": "The selected equipment is invalid."
+                  }
+                },
+                "values": {
+                  "equipment": "field:equipmentId"
+                }
+              },
+              {
+                "handler": "person.read",
+                "as": "creator",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "handler": "record.create",
+                "as": "order",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "gate": "create",
+                  "map": {
+                    "equipment": "equipment",
+                    "type": "work-order-type",
+                    "priority": "priority",
+                    "description": "description",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  },
+                  "defaults": {
+                    "status": "Open"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
+                      "message": {
+                        "fa": "نوع WorkOrder نامعتبره.",
+                        "en": "Invalid Work Order type."
+                      }
+                    },
+                    {
+                      "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
+                      "message": {
+                        "fa": "اولویت نامعتبره.",
+                        "en": "Invalid priority."
+                      }
+                    },
+                    {
+                      "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
+                        "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "equipment": "field:equipmentId",
+                  "type": "field:workOrderType",
+                  "priority": "field:priority",
+                  "description": "field:description",
+                  "organization": "step:creator.domain",
+                  "discipline": "step:creator.discipline",
+                  "requestedBy": "step:creator.employee"
+                }
+              },
+              {
+                "handler": "workflow.start",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "module": "WorkOrder",
+                  "objectType": "WorkOrderLifecycle",
+                  "context": "Standard"
+                },
+                "values": {
+                  "recordId": "step:order.id"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-order-status",
+                  "map": {
+                    "order": "work-order",
+                    "from": "from-status",
+                    "to": "to-status",
+                    "reason": "reason"
+                  },
+                  "defaults": {}
+                },
+                "values": {
+                  "order": "step:order.id",
+                  "from": "literal:",
+                  "to": "step:order.status",
+                  "reason": "literal:Created"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The work order was created.",
             "fa": "دستورکار ایجاد شد."
           },
-          "redirect": "/WorkOrder/Details/{result}"
+          "redirect": "/WorkOrder/Details/{order.id}",
+          "permission": "WorkOrder.Create"
         }
       },
       "work-order-set-schedule": {

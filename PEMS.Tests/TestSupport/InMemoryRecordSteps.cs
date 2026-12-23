@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post and view.move over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
+/// SCRUM-1350: the record steps record.read, record.create, record.update, record.post, view.move and workflow.start over an in-memory database, for tests that run a shipped action.steps where the record engine's SQL cannot run. The
 /// rows are the entities of the tables the shipped models adopt; the calculation and the refusals are the engine's own (<see cref="RecordPosting.Change"/>, <see cref="RecordPosting.Refused"/>).
 /// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
 
     public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
-            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move")];
+            new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
@@ -53,7 +53,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         }
 
         private System.Reflection.PropertyInfo Property(string slug)
-            => Clr.GetProperty(slug == "id" ? _id : slug == "is-active" ? _active! : (string)_columns[slug]!) ?? throw new InvalidOperationException($"{slug} has no column.");
+            => Clr.GetProperty(slug == "id" ? _id : slug == "is-active" ? _active! : (string)(_columns[slug] is JsonObject map ? map["column"] : _columns[slug])!) ?? throw new InvalidOperationException($"{slug} has no column.");
 
         public Dictionary<string, object?> Row(object entity)
         {
@@ -63,7 +63,9 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             return row;
         }
 
-        public void Set(object entity, string slug, object? value) => Property(slug).SetValue(entity, To(Property(slug).PropertyType, value));
+        /// <summary>The value as the table stores it: the text a column map names for no value (<c>empty</c>), else the value itself.</summary>
+        public void Set(object entity, string slug, object? value)
+            => Property(slug).SetValue(entity, To(Property(slug).PropertyType, value) ?? (_columns.ContainsKey(slug) && _columns[slug] is JsonObject map ? (string?)map["empty"] : null));
 
         public object New() => Activator.CreateInstance(Clr)!;
 
@@ -105,7 +107,8 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var p = invocation.Parameters!;
         if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
-        return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(db, p, invocation, ct),
+        if (handler == "workflow.start") return await StartAsync(db, p, invocation);
+        return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
 
@@ -127,10 +130,32 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         return ActionOutcome.Done(null, null, Texts(rows[0]));
     }
 
-    private static async Task<ActionOutcome> CreateAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>workflow.start on the platform's own runtime: the record's right to be seen is the engine's.</summary>
+    private static async Task<ActionOutcome> StartAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync();
+        try
+        {
+            var id = await new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(db).StartInstanceAsync((string)p["module"]!, WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!),
+                int.Parse(invocation.Values["recordId"]!, CultureInfo.InvariantCulture), (string)p["context"]!, null, employee);
+            return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = id.ToString(CultureInfo.InvariantCulture) });
+        }
+        catch (InvalidOperationException e) { return ActionOutcome.Refused(TranslatableText.Literal(e.Message)); }
+    }
+
+    private static async Task<ActionOutcome> CreateAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var key = (string)p["recordType"]!;
+        var model = new Model(db, key);
+        if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
+            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var entity = model.New();
+        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
+        foreach (var field in model.Kind.Fields)
+            if (field.Numbering is not null) model.Set(entity, field.Name, $"N-{model.Rows(db).Count + 1:D4}");
+            else if (field.Default is not null) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
+        foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue);
         foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
         db.Add(entity);
         await db.SaveChangesAsync(ct);

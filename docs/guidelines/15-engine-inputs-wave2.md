@@ -1012,6 +1012,9 @@ A page of one module may need a few values of a model its user may not open. The
   `user.domain` say them of the signed-in user. A value that names no employee gives empty values; the rule that follows decides.
 - **`phase.check` returns `phase` and `stage`**: the stage of the running workflow, empty without one or when it has ended, so a rule may ask for a running workflow.
 - **`view.move`** asks the named `gate` (before, it was accepted at load and never asked), and its `deny` rules read `user.employee`, `user.discipline` and `user.domain`, as those of `record.update`.
+- **`workflow.start` with `module` and `context`** (`RecordWorkflow.cs`), in place of `workflow`: starts a workflow that only the runtime's tables hold (no shipped definition), with `objectType` as the name
+  its rows carry. Both are needed; a workflow with a definition keeps `workflow`.
+- **`empty` on an adopted column** (`ModelAdoption.cs`): `{ "column": "FromStatus", "empty": "" }` is the text the column stores for no value, for a text column that takes no NULL. `values` may be left out then.
 - **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `entity-options` with `model` and `field`. Give the page the
   column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
 - **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is
