@@ -24,7 +24,7 @@ public sealed class RowsOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows-options."));
-        RowsReadAction.CheckSource(parameters, MaxRows, errors);
+        RowsReadStep.CheckSource(parameters, MaxRows, errors);
         if (parameters["value"] is { } value && EntityJson.Str(value) is not { Length: > 0 }) errors.Add(new("/value", "wrong-type", "Def_Err_Type", "value is the name of a column of the source."));
         if (EntityJson.Str(parameters["label"]) is not { Length: > 0 }) errors.Add(new("/label", "required", "Def_Err_Required", "label is the text of a choice, with {column} places."));
         return errors;
@@ -52,5 +52,5 @@ public sealed class RowsOptionsProvider(IServiceScopeFactory scopes) : IDataSour
 
     /// <summary>The choices of the rows; a row without a value is no choice. Pure.</summary>
     public static IReadOnlyList<FieldOption> Options(IReadOnlyList<Dictionary<string, object?>> rows, string value, string label)
-        => rows.Select(r => new FieldOption { Value = RowsReadAction.Show(r.GetValueOrDefault(value)) ?? "", Label = TranslatableText.Literal(RowsReadAction.Fill(label, r)) }).Where(o => o.Value.Length > 0).ToList();
+        => rows.Select(r => new FieldOption { Value = RowsReadStep.Show(r.GetValueOrDefault(value)) ?? "", Label = TranslatableText.Literal(RowsReadStep.Fill(label, r)) }).Where(o => o.Value.Length > 0).ToList();
 }
