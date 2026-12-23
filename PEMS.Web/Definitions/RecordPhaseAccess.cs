@@ -203,7 +203,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
     }
 
     /// <summary>A template with its {tokens} filled once (a filled value is not read again).</summary>
-    internal static string Fill(string template, Func<string, string?> value) => Token().Replace(template, m => value(m.Groups[1].Value) ?? "");
+    public static string Fill(string template, Func<string, string?> value) => Token().Replace(template, m => value(m.Groups[1].Value) ?? "");
 
     // ---- the check of a definition (the names it takes are in PhaseInputs)
 
