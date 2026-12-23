@@ -910,33 +910,14 @@
             "maxRows": 50000,
             "stages": [
               {
-                "split": {
-                  "column": "tag-number",
-                  "as": "part",
-                  "separator": "-"
-                }
-              },
-              {
-                "window": {
-                  "by": [
-                    "id"
-                  ],
-                  "columns": {
-                    "place": {
-                      "fn": "rank"
-                    },
-                    "parts": {
-                      "fn": "count"
-                    }
-                  }
-                }
-              },
-              {
-                "where": "row.place == 2 or row.parts == 1"
+                "where": "!isEmpty(trim(row['tag-number']))"
               },
               {
                 "compute": {
-                  "key": "row.place == 2 and matches(row.part, '.*[A-Za-z].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
+                  "tag": "startsWith(row['tag-number'], '-') ? after(row['tag-number'], '-') : row['tag-number']",
+                  "rest": "after(row.tag, '-')",
+                  "part": "before(startsWith(row.rest, '-') ? after(row.rest, '-') : row.rest, '-')",
+                  "key": "matches(row.part, '.*[A-Za-z].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
                   "group": "'Top unclassified tag patterns'"
                 }
               },
@@ -948,7 +929,8 @@
                   ],
                   "measures": {
                     "count": {
-                      "fn": "count"
+                      "fn": "count",
+                      "when": "true"
                     }
                   }
                 }

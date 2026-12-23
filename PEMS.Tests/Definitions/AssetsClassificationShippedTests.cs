@@ -139,12 +139,12 @@ public sealed class AssetsClassificationShippedTests
     public void A_tag_pattern_is_the_second_part_of_the_tag_when_it_has_a_letter()
     {
         var stages = ShippedDefinitions.Payload("data-source", "classification-group-tag")["parameters"]!["stages"]!.AsArray();
-        var tags = new[] { "80-PSH-601305", "81-psh-2", "80-123-9", "NOTAG" }.Select((t, i) => new Dictionary<string, object?> { ["id"] = i, ["tag-number"] = t }).ToList();
+        var tags = new[] { "80-PSH-601305", "81-psh-2", "80-123-9", "NOTAG", "82--PSH-7", " " }.Select((t, i) => new Dictionary<string, object?> { ["id"] = i, ["tag-number"] = t }).ToList();
 
         var rows = RowsPipelineStages.Run(stages, tags, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), new DateTime(2026, 12, 23));
 
         Assert.Equal(new[] { "(بدون الگوی مشخص)", "PSH" }, rows.Select(r => (string)r["key"]!).Order(StringComparer.Ordinal).Reverse());
-        Assert.All(rows, r => Assert.Equal(2, Convert.ToInt32(r["count"])));
+        Assert.Equal(new[] { 3, 2 }, rows.Select(r => Convert.ToInt32(r["count"])));   // PSH three times (an empty part is skipped), two tags without a pattern; a blank tag is left out
         Assert.All(rows, r => Assert.Equal("Top unclassified tag patterns", r["group"]));
     }
 }
