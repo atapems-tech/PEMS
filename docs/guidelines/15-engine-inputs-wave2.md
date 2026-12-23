@@ -999,3 +999,19 @@ A page of one module may need a few values of a model its user may not open. The
 - **Record lookup `from` + `target`**, in place of `field`: `{ "name": "failureModeName", "from": "failureModeId", "target": "entity:FailureMode", "label": "Name" }` labels a row two steps away. `from` names an EARLIER lookup of the list or one of its `columns`, `target` what its value is the id of (a model or `entity:Name`).
 - An unknown property of a record lookup is refused at load (a misspelled `labelAccess` would otherwise hide a column without a word).
 - **Shipped use**: the read-only models `maintenance.strategy` and `maintenance.strategy-assignment` name their tables in `storage.adopt.table` and replace the catalog rows `MaintenanceStrategy` and `MaintenanceStrategyAssignment`; the steps `a` and `s` of `maintenance-plan-form` and `maintenance-plan-create`, the strategy type of `maintenance-plan-list` and the source `maintenance-plan-assignments` read them.
+
+## ERP round 1, e07 work order (2026-12-23): spare parts, lists, histories and the rules of a flow step
+
+- **`record.read` `orderExpr` and `agree`** (`RecordReadPick.cs`): `orderExpr` orders the matched rows by an expression over the row (the row that has a value first, then the newest). `agree` names a
+  field all matched rows must share, with the refusal text when they do not: "one origin, or refuse" needs no code.
+- **`record.post`, a leg keyed by `id`** (`RecordPosting.cs`, `RecordUpserts.cs`): the key of a leg may be the id of the row an earlier step read, together with other fields that must still match. Not
+  with `create`: a new row has no id yet.
+- **After a rollback** (`ActionAfterRollback.cs`): a step may write after the transaction of the steps was undone. Used for the log row of a refused change, which must survive the refusal.
+- **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `entity-options` with `model` and `field`. Give the page the
+  column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
+- **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is
+  enough; `guards` for rules that count or look up other records. My Work leaves a refused step out.
+- **`user.domain`** is the organization domain of the user's employee (own department, else the nearest parent that has one). **`user.steps`** are the steps this user took on this record, so separation
+  of duties is one rule: `"'plan' in user.steps"`. Both are read only when an expression names them; `user.steps` only in the rules of a step.
+- **Statuses that share one stored value**: in `storage.adopt.columns.<status>.values`, several statuses of a flow may map to one value of the table (three phases stored as `Assigned`). The open task of
+  the record says which one it is in; without a task it is the first listed. The readers of the table keep their values and no column is added. Only for a field of type `status`.
