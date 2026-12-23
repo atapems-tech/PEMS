@@ -42,7 +42,7 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Equal("lookup", type.Field("equipment-class")!.Type);
         Assert.Equal("entity:EquipmentClass", type.Field("equipment-class")!.Target);
 
-        var links = (JsonObject)payload["storage"]!["adopt"]!["columns"]!["causes"]!;
+        var links = (JsonObject)payload["adopt"]!["columns"]!["causes"]!;
         Assert.Equal("FailureModeCause", links["links"]!.GetValue<string>());
         Assert.Equal("FailureModeId", links["key"]!.GetValue<string>());
         Assert.Equal("FailureCauseId", links["value"]!.GetValue<string>());
@@ -51,7 +51,7 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Contains(rules["validation"]!.AsArray(), r => r!["when"]!.GetValue<string>() == "len(values.code) < 3");
         Assert.Equal("code", rules["unique"]![0]!["fields"]![0]!.GetValue<string>());
 
-        var gates = (JsonObject)payload["access"]!["gates"]!;
+        var gates = (JsonObject)payload["gates"]!;
         Assert.Equal("MaintenanceMasterData.Create", gates["create"]!["permission"]!.GetValue<string>());
         Assert.Equal("MaintenanceMasterData.Edit", gates["edit"]!["permission"]!.GetValue<string>());
         Assert.Equal("create", ShippedDefinitions.Payload("action", "failure-mode-create")["parameters"]!["gate"]!.GetValue<string>());
