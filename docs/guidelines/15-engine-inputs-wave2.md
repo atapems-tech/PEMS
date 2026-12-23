@@ -1002,11 +1002,12 @@ A page of one module may need a few values of a model its user may not open. The
 
 ## ERP round 1, e07 work order (2026-12-23): spare parts, lists, histories and the rules of a flow step
 
-- **`record.read` `orderExpr` and `agree`** (`RecordReadPick.cs`): `orderExpr` orders the matched rows by an expression over the row (the row that has a value first, then the newest). `agree` names a
-  field all matched rows must share, with the refusal text when they do not: "one origin, or refuse" needs no code.
+- **`record.read` `orderExpr` and `agree`** (`RecordReadPick.cs`): `orderExpr` orders the matched rows by an expression over the row (free stock = on hand less reserved), in place of `order`; equal
+  rows by id, the lowest first. `agree: { fields, message }` names the fields (1 to 5) all matched rows must hold the same values in, with the refusal text when they do not: "one origin, or refuse".
 - **`record.post`, a leg keyed by `id`** (`RecordPosting.cs`, `RecordUpserts.cs`): the key of a leg may be the id of the row an earlier step read, together with other fields that must still match. Not
   with `create`: a new row has no id yet.
-- **After a rollback** (`ActionAfterRollback.cs`): a step may write after the transaction of the steps was undone. Used for the log row of a refused change, which must survive the refusal.
+- **After a rollback** (`ActionAfterRollback.cs`): for engine code only, no input. A step holds a piece of work (the log row of a refused change) that is written after the steps were undone; it is dropped
+  when the action is committed.
 - **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `entity-options` with `model` and `field`. Give the page the
   column names it had with `as`; read the label of a lookup under the permission of the source with `labelAccess: "grid"`. "Mine" is `where: { "assigned-employee": "$userEmployee" }`.
 - **A flow step refuses with its own message**: `deny: [ { "when": "...", "message": { fa, en } } ]` on a transition, over `row` and `user`. `condition` stays for the one rule whose general message is
