@@ -1539,6 +1539,16 @@
       "audit": { "type": "string", "description": { "en": "The text of the change line, with {value} placeholders.", "fa": "متن خط تغییر، با جای‌نگهدارهای {value}." } },
       "before": { "type": "string", "description": { "en": "The text of the row as it was, with {value} placeholders.", "fa": "متن ردیف پیش از تغییر، با جای‌نگهدارهای {value}." } }
     } },
+    "action:account.create": { "type": "object", "description": { "en": "The parameters of the action handler account.create.", "fa": "پارامترهای هندلر کنش account.create." }, "properties": {
+      "secret": { "type": "object", "description": { "en": "The texts of the page that shows the one-time password.", "fa": "متن‌های صفحه‌ای که گذرواژه یک‌بارمصرف را نشان می‌دهد." } }
+    } },
+    "action:account.create.secret": { "type": "object", "description": { "en": "The page that shows a value once.", "fa": "صفحه‌ای که یک مقدار را فقط یک بار نشان می‌دهد." }, "properties": {
+      "title": { "type": "object", "description": { "en": "The title of the page.", "fa": "عنوان صفحه." } },
+      "label": { "type": "object", "description": { "en": "The label of the value.", "fa": "برچسب مقدار." } },
+      "note": { "type": "object", "description": { "en": "What the reader should know about the value.", "fa": "آنچه خواننده باید درباره مقدار بداند." } },
+      "backUrl": { "type": "string", "description": { "en": "Where the page leads back to.", "fa": "نشانی بازگشت صفحه." } },
+      "backLabel": { "type": "object", "description": { "en": "The text of the way back.", "fa": "متن پیوند بازگشت." } }
+    } },
     "action:values.compute": { "type": "object", "description": { "en": "The parameters of the action handler values.compute.", "fa": "پارامترهای هندلر کنش values.compute." }, "properties": {
       "values": { "type": "object", "description": { "en": "Values by name: field or name to a value, text or expression.", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } },
       "refuse": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } }
@@ -1726,6 +1736,9 @@
     } },
     "source:user-options": { "type": "object", "description": { "en": "The parameters of the data provider user-options.", "fa": "پارامترهای فراهم‌کننده داده user-options." }, "properties": {
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows.", "fa": "فقط ردیف‌های فعال." } }
+    } },
+    "source:accounts": { "type": "object", "description": { "en": "The sign-in account of one person.", "fa": "حساب کاربری یک فرد." }, "properties": {
+      "employeeId": { "type": "string", "description": { "en": "The request parameter that names the person (param:name).", "fa": "پارامتر درخواستی که فرد را نام می‌برد (param:name)." } }
     } },
     "source:user-row": { "type": "object", "description": { "en": "The parameters of the data provider user-row.", "fa": "پارامترهای فراهم‌کننده داده user-row." }, "properties": {
       "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable.", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable." } }
