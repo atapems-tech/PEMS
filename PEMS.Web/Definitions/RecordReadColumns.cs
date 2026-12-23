@@ -56,6 +56,7 @@ public static class RecordReadColumns
             if (c["on"] is { } on && !(EntityJson.Str(on) is { } onName && own.Contains(onName)))   // SCRUM-1250 (wave 2c)
                 errors.Add(new(at + "/on", "not-exposed", "Def_Err_NotReadable", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value (not the row's id)."));
             foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
+            RecordAccess.CheckPermission(c[RecordAccess.Permission], at + "/permission", errors);   // SCRUM-1364
             if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A count names the child record type or model it totals (recordType)."));
             if (!RecordSql.IsName(EntityJson.Str(c["parent"]))) errors.Add(new(at + "/parent", "required", "Def_Err_Required", "A count names the child's lookup field to this record (parent)."));
             var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);
@@ -236,9 +237,10 @@ public static class RecordReadColumns
             var child = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(c["recordType"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
             Dictionary<int, object?>? values = null;
             // the child's own read right, row grant and field rights: a reader without them sees no total of it
-            if (await RecordAccess.CanReadAsync(services, child, roles, ct) && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false))
+            // SCRUM-1364: or the permission the count names
+            if (await RecordAccess.ReaderAsync(services, child, EntityJson.Str(c[RecordAccess.Permission]), roles, ct) is { } seen && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false))
             {
-                child = await RecordRowAccess.BindAsync(services, child, roles, ct);
+                child = seen;
                 values = [];
                 if (keys.Count > 0 && (EveryRow(c) || RecordRowAccess.Reaches(child, roles)))
                 {

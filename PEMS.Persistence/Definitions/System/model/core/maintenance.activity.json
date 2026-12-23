@@ -128,15 +128,6 @@
         "rules": [
           {
             "permission": "MaintenanceMasterData.View"
-          },
-          {
-            "permission": "RCMFMEA.View"
-          },
-          {
-            "permission": "Reliability.View"
-          },
-          {
-            "permission": "Equipment.View"
           }
         ]
       }

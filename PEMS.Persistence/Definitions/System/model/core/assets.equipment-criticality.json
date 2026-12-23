@@ -139,21 +139,6 @@
           },
           {
             "permission": "EquipmentCriticality.View"
-          },
-          {
-            "permission": "MaintenancePlan.View"
-          },
-          {
-            "permission": "CriticalityAssessment.View"
-          },
-          {
-            "permission": "CriticalityAssessment.Approve"
-          },
-          {
-            "permission": "EquipmentCriticality.Create"
-          },
-          {
-            "permission": "Reliability.View"
           }
         ]
       },
@@ -527,7 +512,8 @@
                   },
                   "set": {
                     "is-active": "false"
-                  }
+                  },
+                  "permission": "EquipmentCriticality.Create"
                 },
                 "values": {
                   "equipment": "field:equipmentId"

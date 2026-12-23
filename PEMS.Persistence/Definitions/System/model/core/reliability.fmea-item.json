@@ -418,27 +418,32 @@
               {
                 "name": "failureModeName",
                 "field": "failure-mode",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               },
               {
                 "name": "failureCauseName",
                 "field": "cause",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               },
               {
                 "name": "failureEffectName",
                 "field": "effect",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               },
               {
                 "name": "failureConsequenceName",
                 "field": "consequence",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               },
               {
                 "name": "strategyTypeName",
                 "field": "strategy-type",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               }
             ],
             "as": {
@@ -517,7 +522,8 @@
               {
                 "name": "mode",
                 "field": "failure-mode",
-                "label": "name"
+                "label": "name",
+                "permission": "RCMFMEA.View"
               },
               {
                 "name": "analysisTitle",
@@ -562,7 +568,8 @@
                   "missing": {
                     "en": "The failure mode was not found.",
                     "fa": "Failure Mode یافت نشد."
-                  }
+                  },
+                  "permission": "RCMFMEA.Edit"
                 },
                 "values": {
                   "id": "field:failureModeId"
@@ -576,7 +583,8 @@
                   "missing": {
                     "en": "FMEA analysis not found.",
                     "fa": "FMEA analysis not found."
-                  }
+                  },
+                  "permission": "RCMFMEA.Edit"
                 },
                 "values": {
                   "id": "field:fmeaAnalysisId"
@@ -633,7 +641,8 @@
                 "handler": "record.read",
                 "when": "not isEmpty(steps.first.cause)",
                 "parameters": {
-                  "recordType": "maintenance.failure-cause"
+                  "recordType": "maintenance.failure-cause",
+                  "permission": "RCMFMEA.Edit"
                 },
                 "values": {
                   "id": "step:first.cause"

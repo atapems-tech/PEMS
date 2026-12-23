@@ -3200,7 +3200,8 @@
                   "id"
                 ]
               }
-            ]
+            ],
+            "permission": "Relationship.View"
           }
         }
       },

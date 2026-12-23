@@ -503,9 +503,6 @@
         "rules": [
           {
             "permission": "VDR.View"
-          },
-          {
-            "permission": "Relationship.View"
           }
         ]
       },

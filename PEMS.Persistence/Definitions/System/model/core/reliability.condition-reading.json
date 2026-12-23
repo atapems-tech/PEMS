@@ -184,13 +184,7 @@
             ]
           },
           {
-            "permission": "ConditionReadingImport.View"
-          },
-          {
             "permission": "Reliability.View"
-          },
-          {
-            "permission": "Reliability.Edit"
           }
         ]
       },

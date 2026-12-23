@@ -202,12 +202,6 @@
         "rules": [
           {
             "permission": "Reliability.View"
-          },
-          {
-            "permission": "Reliability.Edit"
-          },
-          {
-            "permission": "Reliability.Approve"
           }
         ]
       },
@@ -367,7 +361,8 @@
             "as": {
               "equipmentId": "equipment",
               "code": "failure-mode-code"
-            }
+            },
+            "permission": "Reliability.View"
           }
         }
       },
@@ -405,7 +400,8 @@
             "as": {
               "strategyId": "strategy",
               "equipmentId": "equipment"
-            }
+            },
+            "permission": "Reliability.View"
           }
         }
       },
@@ -676,7 +672,8 @@
                 "label": "strategy-type",
                 "columns": {
                   "failureModeCode": "failure-mode-code"
-                }
+                },
+                "permission": "Reliability.View"
               }
             ],
             "as": {
@@ -768,7 +765,8 @@
                   "missing": {
                     "en": "The recommendation was not found.",
                     "fa": "توصیه یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -807,7 +805,8 @@
                     "by": "reviewed-by",
                     "at": "reviewed-at",
                     "notes": "review-notes"
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "step:r.id",
@@ -851,7 +850,8 @@
                   "missing": {
                     "en": "The recommendation was not found.",
                     "fa": "توصیه یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -890,7 +890,8 @@
                     "by": "reviewed-by",
                     "at": "reviewed-at",
                     "notes": "review-notes"
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "step:r.id",

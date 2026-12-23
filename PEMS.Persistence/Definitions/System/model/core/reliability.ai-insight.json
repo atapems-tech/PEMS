@@ -185,12 +185,6 @@
         "rules": [
           {
             "permission": "Reliability.View"
-          },
-          {
-            "permission": "Reliability.Edit"
-          },
-          {
-            "permission": "Reliability.Approve"
           }
         ]
       },
@@ -280,7 +274,8 @@
               {
                 "name": "equipmentClassName",
                 "field": "equipment-class",
-                "label": "name"
+                "label": "name",
+                "permission": "Reliability.View"
               },
               {
                 "name": "reviewerFirstName",
@@ -527,7 +522,8 @@
                   "missing": {
                     "en": "The insight was not found.",
                     "fa": "بینش یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -566,7 +562,8 @@
                     "employee": "reviewer",
                     "at": "reviewed-at",
                     "notes": "review-comment"
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "step:r.id",
@@ -610,7 +607,8 @@
                   "missing": {
                     "en": "The insight was not found.",
                     "fa": "بینش یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -649,7 +647,8 @@
                     "employee": "reviewer",
                     "at": "reviewed-at",
                     "notes": "review-comment"
-                  }
+                  },
+                  "permission": "Reliability.Approve"
                 },
                 "values": {
                   "id": "step:r.id",

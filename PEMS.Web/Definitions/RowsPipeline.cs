@@ -17,7 +17,8 @@ namespace PEMS.Web.Definitions;
 // args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
 // pass: request parameters handed on as they came. maxRows: the most rows read of one source (5000 when left out, at most 50000); more is refused, never cut. The other filters of the
 // request, its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
-public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+// permission (SCRUM-1090): the record sources of the pipeline that name none are read under it (RecordAccess.Permission), so a base source serves several pages and gives nothing when it is asked directly.
+public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "rows-pipeline";
     public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 4;
@@ -62,6 +63,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
 
         if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
         Known(parameters, Parameters, "");
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         Source(parameters, "");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/pass", "pass is a list of request parameter names.");
         if (parameters["maxRows"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) Wrong("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
@@ -160,7 +162,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             foreach (var source in Sources(request.Parameters))
-                if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return false;
+                if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct, request.Parameters.GetValueOrDefault(RecordAccess.Permission)) != DataStatus.Ok) return false;
             return true;
         }
         finally { Depth.Value--; }
@@ -183,16 +185,16 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     }
 
     /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null)
     {
         var run = Run.Value ??= new(StringComparer.Ordinal);
-        var key = $"{source}\n{maxRows}\n{string.Join('\n', filters.Select(f => f.Key + "=" + f.Value))}";
+        var key = $"{source}\n{under}\n{maxRows}\n{string.Join('\n', filters.Select(f => f.Key + "=" + f.Value))}";
         if (run.GetValueOrDefault(key) is { } read) return read.Select(GridRows.Of).ToList();   // a copy: a stage writes into its rows
         var rows = new List<Dictionary<string, object?>>();
         for (var page = 1; ; page++)
         {
             var query = filters.Append(new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
-            var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct);
+            var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
             if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
             if (result.Status != DataStatus.Ok || result.Items is not { } items) throw new GridQueryException(result.Error ?? $"The data source '{source}' could not be read.");
             if (result.Total > maxRows) throw new GridQueryException($"The data source '{source}' has more than {maxRows} rows; narrow the request.");
@@ -229,11 +231,12 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
 
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
-            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request.Culture, request.Roles, request.UserName, ct);
+            var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
+            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request.Culture, request.Roles, request.UserName, ct, under);
             var joined = new Dictionary<int, List<Dictionary<string, object?>>>();
             for (var i = 0; i < stages.Count; i++)
                 if (Reads(stages[i]) is { } join)
-                    joined[i] = Filters(join["args"] as JsonObject, given) is { } narrowed ? await ReadAsync(executor, EntityJson.Str(join["source"])!, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct) : [];
+                    joined[i] = Filters(join["args"] as JsonObject, given) is { } narrowed ? await ReadAsync(executor, EntityJson.Str(join["source"])!, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under) : [];
 
             var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
             var finished = RowsPipelineStages.Shown(RowsPipelineStages.Run(stages, rows, joined, param, DateTime.Now));

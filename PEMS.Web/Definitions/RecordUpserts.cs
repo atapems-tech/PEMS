@@ -228,6 +228,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
         foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.read."));
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364: the row is read under this permission, not under the model's read right and row access
         if (parameters["match"] is { } m)
         {
             if (m is not JsonObject match || match.Count == 0 || match.Any(x => !RecordSql.IsName(x.Key) || EntityJson.Str(x.Value) is not { Length: > 0 }))
@@ -249,7 +250,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     {
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
-        return type is not null && await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
+        return type is not null && await RecordAccess.ReaderAsync(scope.ServiceProvider, type, EntityJson.Str(invocation.Parameters?[RecordAccess.Permission]), invocation.Roles, ct) is not null;
     }
 
     /// <summary>The read that picks the row of a <c>match</c>: the first row, in the order, whose fields hold the step values, under row access and the where. Null when a field is unknown or a value does not fit.</summary>
@@ -295,8 +296,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var p = invocation.Parameters;
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
         if (p is null || type is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        if (await RecordAccess.ReaderAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        type = readable;
         var db = services.GetRequiredService<PEMSDbContext>();
         var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
             ? ActionOutcome.Refused(Msg(goneEn, goneFa))   // SCRUM-1250 (ERP round 1): the text the definition gives for a posted id that names no row

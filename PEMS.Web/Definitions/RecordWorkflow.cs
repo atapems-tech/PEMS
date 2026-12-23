@@ -84,7 +84,10 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         if (type is null || module is null || context is null) return (null, null, null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct))
             return (null, null, null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
-        return (type, module, context, GateResult.Pass);
+        // SCRUM-1364: bound to the starter (a rule for a permission lets no row of an unbound type through), or under the permission the step names
+        if (await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is not { } rows)
+            return (null, null, null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        return (rows, module, context, GateResult.Pass);
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -103,6 +106,7 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (EntityJson.Str(parameters?["workflow"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/workflow", "required", "Def_Err_Required", "parameters.workflow is the key of a workflow definition."));
+        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
 

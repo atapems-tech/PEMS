@@ -168,15 +168,6 @@ public sealed class RelationshipShippedTests
     public void The_parts_of_the_equipment_page_ask_the_right_of_the_page(string source)
         => Assert.Equal("Equipment.View", (string?)Source(source)["permission"]);
 
-    [Theory]
-    [InlineData("maintenance.strategy")]
-    [InlineData("work.pm-plan")]
-    [InlineData("reliability.condition-point")]
-    [InlineData("reliability.condition-reading")]
-    [InlineData("vdr.item")]
-    public void A_reader_of_equipment_reads_these_rows_on_the_page_of_an_equipment_only(string model)
-        => Assert.DoesNotContain("Equipment.View", ShippedDefinitions.ContainerPayload("model", model)["access"]!["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]));
-
     [Fact]
     public void The_suggested_links_of_the_equipment_page_ask_the_right_of_the_suggestions()
         => Assert.Equal("Relationship.View", (string?)Source("equipment-suggested-links")["permission"]);

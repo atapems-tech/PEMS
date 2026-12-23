@@ -56,6 +56,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                     errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", "symmetric is true or false, on a rule of exactly two fields: (A, B) is the same pair as (B, A)."));
             }
         }
+        if (Changes) RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         RecordEffects.Check(parameters, errors);   // SCRUM-1250 (wave 2, P21): "after"
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (wave 2, P19): "gate" names a row gate of the model
@@ -106,7 +107,10 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         if (ModelAdoptions.LacksActive(type) && targets.Contains(RecordSql.SystemName(type, "isActive"), StringComparer.Ordinal)) return (null, GateResult.Stop(NotSetUp()));   // SCRUM-1250 (P2): the table has no active column
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // SCRUM-1302 (SCRUM-1292): users only read a system model
         if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct)) return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);   // SCRUM-1310: the row grant of the user, for the row checks of the run
+        // SCRUM-1310: the row grant of the user, for the row checks of the run; SCRUM-1364: or, for a change of a row, the permission the step names (the write right and the gate still decide)
+        if (await RecordAccess.RowsForAsync(services, type, Changes ? EntityJson.Str(p[RecordAccess.Permission]) : null, invocation.Roles, ct) is not { } seen)
+            return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        type = seen;
         return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }
 
@@ -241,7 +245,8 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
             }
         }
         if (source["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
-        foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order")))
+        RecordAccess.CheckPermission(source[RecordAccess.Permission], "/source/permission", errors);   // SCRUM-1364: the source rows are read under this permission
+        foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order" or RecordAccess.Permission)))
             errors.Add(new($"/source/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of source."));
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
@@ -273,7 +278,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return GateResult.Stop(NotSetUp());
         var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
         if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return GateResult.Stop(NotSetUp());
-        if (!await RecordAccess.CanReadAsync(services, sourceType, invocation.Roles, ct)) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید.")));
+        if (await RecordAccess.ReaderAsync(services, sourceType, EntityJson.Str(source[RecordAccess.Permission]), invocation.Roles, ct) is null) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید.")));
         // SCRUM-1263: the copied fields are read from the source and written into the child with the user's field roles
         if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(EntityJson.Str(m.Value)) is { } dst && !dst.CanWrite(invocation.Roles)))
             return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
@@ -286,6 +291,9 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var source = (JsonObject)p["source"]!;
         var map = (JsonObject)p["map"]!;
         var sourceType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct))!;
+        // SCRUM-1364: bound to the reader (a rule for a permission lets no row of an unbound type through), or under the permission the source names
+        if (await RecordAccess.RowsForAsync(services, sourceType, EntityJson.Str(source[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return NotSetUp();
+        sourceType = readable;
 
         object? parentId = null;
         if (EntityJson.Str(p["parent"]) is { } parentName)

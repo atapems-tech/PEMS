@@ -117,7 +117,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/rcm-fmea-readiness",
+                    "source": "/d/rcm-fmea-class-rows",
                     "idField": "equipmentClassId",
                     "id": "{{params.id}}"
                   }

@@ -117,9 +117,6 @@
         "rules": [
           {
             "permission": "MaintenanceStrategy.View"
-          },
-          {
-            "permission": "RCMFMEA.View"
           }
         ]
       },

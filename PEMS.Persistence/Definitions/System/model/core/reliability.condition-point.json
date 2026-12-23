@@ -146,9 +146,6 @@
         "rules": [
           {
             "permission": "Reliability.View"
-          },
-          {
-            "permission": "Reliability.Edit"
           }
         ]
       },
@@ -649,7 +646,8 @@
                 "parent": "condition-point",
                 "where": {
                   "is-active": true
-                }
+                },
+                "permission": "Reliability.View"
               }
             ],
             "as": {
@@ -760,7 +758,8 @@
                 "parent": "condition-point",
                 "where": {
                   "is-active": true
-                }
+                },
+                "permission": "Reliability.View"
               }
             ],
             "as": {
@@ -1001,7 +1000,8 @@
             ],
             "as": {
               "pointId": "condition-point"
-            }
+            },
+            "permission": "Reliability.View"
           }
         }
       },
@@ -1054,7 +1054,8 @@
             "as": {
               "nextDueDate": "next-due-date",
               "strategyId": "strategy"
-            }
+            },
+            "permission": "Reliability.View"
           }
         }
       },
@@ -1640,7 +1641,8 @@
                   "missing": {
                     "en": "The monitoring point was not found.",
                     "fa": "نقطه‌ی پایش یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "id": "field:pointId"
@@ -1799,7 +1801,8 @@
                   "missing": {
                     "en": "The reading was not found.",
                     "fa": "قرائت یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "id": "field:readingId"
@@ -1838,7 +1841,8 @@
                   "map": {
                     "status": "evaluation-status",
                     "notes": "notes"
-                  }
+                  },
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "id": "step:r.id",
@@ -1885,7 +1889,8 @@
                   "missing": {
                     "en": "The monitoring point was not found.",
                     "fa": "نقطه‌ی پایش یافت نشد."
-                  }
+                  },
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "id": "field:pointId"
@@ -1921,7 +1926,8 @@
                   "gate": "assignProfile",
                   "map": {
                     "profile": "evaluation-profile"
-                  }
+                  },
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "id": "step:p.id",
@@ -1965,7 +1971,8 @@
                   "where": {
                     "is-active": true
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "Reliability.Edit"
                 },
                 "values": {
                   "equipment": "field:equipmentId",

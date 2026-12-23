@@ -262,12 +262,14 @@
                 "label": "name",
                 "columns": {
                   "modeCode": "code"
-                }
+                },
+                "permission": "Reliability.View"
               },
               {
                 "name": "causeName",
                 "field": "cause",
-                "label": "name"
+                "label": "name",
+                "permission": "Reliability.View"
               },
               {
                 "name": "workOrderNumber",
@@ -712,7 +714,8 @@
                   "-failureCount"
                 ]
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -781,7 +784,8 @@
                   "mttrSampleSize": "coalesce(row.mttrSampleSize, 0)"
                 }
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -1406,7 +1410,8 @@
                   "place"
                 ]
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -1970,7 +1975,8 @@
                   "maintenancePlanCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenancePlan * 100 / row.totalActiveEquipment, 2))"
                 }
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -2884,7 +2890,8 @@
                   "criticalityClass"
                 ]
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -2964,7 +2971,8 @@
                   "criticalityClass"
                 ]
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -3495,7 +3503,8 @@
                   "mtbfSampleSize": "coalesce(row.mtbfSampleSize, 0)"
                 }
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },
@@ -3689,7 +3698,8 @@
               {
                 "name": "evidenceCount",
                 "recordType": "reliability.criticality-evidence",
-                "parent": "assessment"
+                "parent": "assessment",
+                "everyRow": true
               }
             ],
             "as": {
@@ -3884,7 +3894,8 @@
                   "conditionMonitoringStatus": "if(row.conditionReadings > 0, 'PARTIAL', 'NOT_READY')"
                 }
               }
-            ]
+            ],
+            "permission": "Reliability.View"
           }
         }
       },

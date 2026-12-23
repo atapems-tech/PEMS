@@ -2396,7 +2396,8 @@
                   "id"
                 ]
               }
-            ]
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
@@ -2924,7 +2925,8 @@
                   "id"
                 ]
               }
-            ]
+            ],
+            "permission": "Relationship.View"
           }
         }
       }
@@ -3047,7 +3049,8 @@
                   "gate": "link",
                   "map": {
                     "equipment": "equipment"
-                  }
+                  },
+                  "permission": "Relationship.Approve"
                 },
                 "values": {
                   "id": "step:found.target",

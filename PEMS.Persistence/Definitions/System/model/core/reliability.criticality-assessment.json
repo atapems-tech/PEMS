@@ -204,12 +204,6 @@
         "rules": [
           {
             "permission": "CriticalityAssessment.View"
-          },
-          {
-            "permission": "CriticalityAssessment.Create"
-          },
-          {
-            "permission": "Reliability.View"
           }
         ]
       },
@@ -681,7 +675,8 @@
             "recordType": "assets.equipment-class",
             "fields": [
               "name"
-            ]
+            ],
+            "permission": "CriticalityAssessment.View"
           }
         }
       },
@@ -1169,7 +1164,8 @@
                   "criticality-class": "C"
                 }
               }
-            ]
+            ],
+            "permission": "CriticalityAssessment.View"
           }
         }
       },
@@ -1323,7 +1319,8 @@
                       ]
                     }
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "CriticalityAssessment.Create"
                 },
                 "values": {
                   "equipment": "field:equipmentId"
@@ -1403,7 +1400,8 @@
                   "missing": {
                     "en": "The assessment was not found.",
                     "fa": "ارزیابی یافت نشد."
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1464,7 +1462,8 @@
                     "productionScore": "production-score",
                     "environmentScore": "environment-score",
                     "rationale": "rationale"
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id",
@@ -1507,7 +1506,8 @@
                   "missing": {
                     "en": "The assessment was not found.",
                     "fa": "ارزیابی یافت نشد."
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1612,7 +1612,8 @@
                   "missing": {
                     "en": "The assessment was not found.",
                     "fa": "ارزیابی یافت نشد."
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1638,7 +1639,8 @@
                   "match": {
                     "assessment": "assessment"
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "assessment": "step:a.id"
@@ -1693,7 +1695,8 @@
                   "gate": "submit",
                   "map": {
                     "date": "assessment-date"
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id",
@@ -1704,7 +1707,8 @@
                 "as": "move",
                 "handler": "workflow.transition",
                 "parameters": {
-                  "recordType": "reliability.criticality-assessment"
+                  "recordType": "reliability.criticality-assessment",
+                  "permission": "CriticalityAssessment.Edit"
                 },
                 "values": {
                   "id": "field:id",
@@ -1744,7 +1748,8 @@
                   "missing": {
                     "en": "The assessment was not found.",
                     "fa": "ارزیابی یافت نشد."
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -1826,7 +1831,8 @@
                 "as": "move",
                 "handler": "workflow.transition",
                 "parameters": {
-                  "recordType": "reliability.criticality-assessment"
+                  "recordType": "reliability.criticality-assessment",
+                  "permission": "CriticalityAssessment.Approve"
                 },
                 "values": {
                   "id": "field:id",
@@ -1844,7 +1850,8 @@
                   },
                   "set": {
                     "is-active": "false"
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Approve"
                 },
                 "values": {
                   "equipment": "step:a.equipment"
@@ -1910,7 +1917,8 @@
                   "missing": {
                     "en": "The assessment was not found.",
                     "fa": "ارزیابی یافت نشد."
-                  }
+                  },
+                  "permission": "CriticalityAssessment.Approve"
                 },
                 "values": {
                   "id": "field:id"
@@ -1954,7 +1962,8 @@
                 "as": "move",
                 "handler": "workflow.transition",
                 "parameters": {
-                  "recordType": "reliability.criticality-assessment"
+                  "recordType": "reliability.criticality-assessment",
+                  "permission": "CriticalityAssessment.Approve"
                 },
                 "values": {
                   "id": "field:id",

@@ -184,9 +184,6 @@
         "rules": [
           {
             "permission": "RCMFMEA.View"
-          },
-          {
-            "permission": "Reliability.View"
           }
         ]
       },
@@ -668,7 +665,8 @@
                         "fa": "این تحلیل در وضعیت DRAFT نیست."
                       }
                     }
-                  ]
+                  ],
+                  "permission": "RCMFMEA.Edit"
                 },
                 "values": {
                   "id": "field:fmeaAnalysisId",
@@ -713,7 +711,8 @@
                         "fa": "این تحلیل آماده‌ی تایید نیست."
                       }
                     }
-                  ]
+                  ],
+                  "permission": "RCMFMEA.Approve"
                 },
                 "values": {
                   "id": "field:fmeaAnalysisId",
@@ -758,7 +757,8 @@
                         "fa": "این تحلیل آماده‌ی رد نیست."
                       }
                     }
-                  ]
+                  ],
+                  "permission": "RCMFMEA.Approve"
                 },
                 "values": {
                   "id": "field:fmeaAnalysisId",

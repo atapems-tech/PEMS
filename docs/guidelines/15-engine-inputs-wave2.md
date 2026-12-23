@@ -979,3 +979,22 @@ The analytics, RAM and Weibull, simulation, data quality, class and equipment in
 - **A renamed column (`as`) of a record source must be one of its `fields`** (a hidden one is enough), or the column is empty.
 - **Ids of `record.bulk`** are positive whole numbers. A computed list gives its rows one (here the unit times two, plus one for the second kind of link), and the single action reads its row back by that id.
 - **`calc` and `match`** in the pipeline stages are not `fn` and `on` on purpose: an object of which every name has two letters (`{ "fn": "sum", "of": "n" }`, `{ "id": "classId" }`) is read as a text in two languages by the store and the module guard.
+
+## Reading another module's rows under a named permission (SCRUM-1364)
+
+`"permission": "Module.Action"` on the part that reads the rows. Who holds it reads, through this part only, every row the part's own conditions keep; the model's read right and row access are not asked. Field roles, gates and guards still decide. It is the twin of `permission` of `entity.read` (`RecordAccess.RowsForAsync` / `ReaderAsync` in `RecordData.cs`). It is taken by:
+
+- the steps `record.read`, `record.update`, `record.update-where`, `workflow.start` and `workflow.transition` (in `parameters`), and `record.createFrom` (in `source`);
+- the data sources `record` and `record-options` (in `parameters`, beside the permission of the source itself);
+- one entry of `counts` of a record grid;
+- one entry of `lookups` (a grid's or a createFrom source's): the label and columns of its target, a model or a platform entity.
+
+`{ "handler": "record.read", "parameters": { "recordType": "m.request", "permission": "Buying.Edit" }, "values": { "id": "step:d.request" } }`
+
+Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks.
+
+Fixed with it: `workflow.start` and the source of `record.createFrom` asked row access on a type that was not bound to the reader, so a model with a `permission` rule let nobody through.
+
+## A pipeline hands its permission to the sources it reads (SCRUM-1090)
+
+`"permission": "Module.Action"` on `rows-pipeline`: the `record`, `record-aggregate` and `rows-pipeline` sources it reads (its `source`, `join` and `union`) are read under it, unless a source names its own. So one base source serves the pages of several modules: each page's pipeline names the permission of its page, and the base source asked directly gives rows to the model's own readers only. The permission a source itself names is still asked. The counts and lookups of a base source keep their own `permission` (or `everyRow`).

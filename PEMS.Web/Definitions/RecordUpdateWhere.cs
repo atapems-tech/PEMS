@@ -48,6 +48,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         }
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || FirstProperties.Unknown(f).Any() || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
 
@@ -103,7 +104,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (ModelSystemTables.Refuse(type) is { } kept) return kept;
         if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return NotSetUp();
         if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
+        if (await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } rows) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        type = rows;
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var parameters = new List<object?>();

@@ -1380,7 +1380,8 @@
               }
             ],
             "value": "id",
-            "label": "codeName"
+            "label": "codeName",
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },
@@ -1405,7 +1406,8 @@
             "order": "name",
             "where": {
               "is-active": true
-            }
+            },
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },
@@ -1456,7 +1458,8 @@
               }
             ],
             "value": "id",
-            "label": "codeName"
+            "label": "codeName",
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },
@@ -1481,7 +1484,8 @@
             "order": "name",
             "where": {
               "is-active": true
-            }
+            },
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },

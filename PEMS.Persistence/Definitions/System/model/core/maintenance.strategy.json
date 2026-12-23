@@ -243,15 +243,6 @@
         "rules": [
           {
             "permission": "MaintenanceStrategy.View"
-          },
-          {
-            "permission": "RCMFMEA.View"
-          },
-          {
-            "permission": "Reliability.View"
-          },
-          {
-            "permission": "Reliability.Edit"
           }
         ]
       },

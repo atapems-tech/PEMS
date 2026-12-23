@@ -91,18 +91,6 @@
         "rules": [
           {
             "permission": "MaintenanceMasterData.View"
-          },
-          {
-            "permission": "RCMFMEA.View"
-          },
-          {
-            "permission": "CriticalityAssessment.View"
-          },
-          {
-            "permission": "Reliability.View"
-          },
-          {
-            "permission": "Equipment.View"
           }
         ]
       }
@@ -971,7 +959,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "permission": "Equipment.View"
           }
         }
       },
@@ -1059,7 +1048,8 @@
                   "source": "source"
                 }
               }
-            ]
+            ],
+            "permission": "Equipment.View"
           }
         }
       },
@@ -1149,7 +1139,8 @@
                   "source": "source"
                 }
               }
-            ]
+            ],
+            "permission": "Equipment.View"
           }
         }
       },
@@ -1235,7 +1226,8 @@
                   "source": "source"
                 }
               }
-            ]
+            ],
+            "permission": "Equipment.View"
           }
         }
       },
@@ -1321,7 +1313,8 @@
                   "source": "source"
                 }
               }
-            ]
+            ],
+            "permission": "Equipment.View"
           }
         }
       }
