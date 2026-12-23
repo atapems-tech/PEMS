@@ -313,12 +313,6 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction", "IsActive", "CreatedDate").Writable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction"))
         .Add<FunctionalFailure>("FunctionalFailureId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
             .Readable("FunctionalRequirementId", "Code", "Title", "FailureDefinition", "IsActive", "CreatedDate").Writable("FunctionalRequirementId", "Code", "Title", "FailureDefinition"))
-        // SCRUM-1089 (Robust DEC B8): the FMEA and RCM analyses of a class (the class page tabs and the draft / approved analysis choices of the RCM forms), read with RCMFMEA.View as RcmFmeaPage did;
-        // the lifecycle (create, submit, approve, reject) stays on the RcmFmea operations
-        .Add<FMEAAnalysis>("FMEAAnalysisId", e => e.Read("RCMFMEA.View")
-            .Readable("EquipmentClassId", "Title", "Description", "Revision", "Status", "AnalysisDate", "PreparedBy", "ReviewedBy", "ApprovedBy", "ApprovedAt", "IsActive", "CreatedDate"))
-        .Add<RCMAnalysis>("RCMAnalysisId", e => e.Read("RCMFMEA.View")
-            .Readable("EquipmentClassId", "FMEAAnalysisId", "Revision", "Status", "PreparedBy", "ReviewedBy", "ApprovedBy", "ApprovedAt", "IsActive", "CreatedDate"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
         .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
