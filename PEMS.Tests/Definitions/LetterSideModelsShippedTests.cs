@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -191,7 +192,7 @@ public sealed class LetterSideModelsShippedTests
         Assert.Equal("$now", revoke["parameters"]!["defaults"]!["revoked-at"]!.GetValue<string>());
 
         var notify = Action("cartable-delegation-create")["parameters"]!["after"]![0]!.AsObject();
-        Assert.Equal([2], RecordEffects.UserIds(notify, Span(0, 5)));
+        Assert.Equal([2], RecordNotify.UserIds(notify, Span(0, 5)));
     }
 
     // ---------- reminders ----------

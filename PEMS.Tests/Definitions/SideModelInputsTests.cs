@@ -97,7 +97,7 @@ public sealed class SideModelInputsTests
 
     [Fact]
     public void A_notification_may_go_to_the_user_a_field_names()
-        => Assert.Equal([7], RecordEffects.UserIds(Obj("""{ "to": [ { "user": "owner" }, { "user": "nobody" }, { "roles": ["A"] } ] }"""), new Dictionary<string, object?> { ["owner"] = 7, ["nobody"] = null }));
+        => Assert.Equal([7], RecordNotify.UserIds(Obj("""{ "to": [ { "user": "owner" }, { "user": "nobody" }, { "roles": ["A"] } ] }"""), new Dictionary<string, object?> { ["owner"] = 7, ["nobody"] = null }));
 
     [Fact]
     public void A_timed_reminder_names_its_time_and_its_stamp()
