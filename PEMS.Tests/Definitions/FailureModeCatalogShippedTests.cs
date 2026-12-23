@@ -47,9 +47,8 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Equal("FailureModeId", links["key"]!.GetValue<string>());
         Assert.Equal("FailureCauseId", links["value"]!.GetValue<string>());
 
-        var rules = (JsonObject)payload["rules"]!;
-        Assert.Contains(rules["validation"]!.AsArray(), r => r!["when"]!.GetValue<string>() == "len(values.code) < 3");
-        Assert.Equal("code", rules["unique"]![0]!["fields"]![0]!.GetValue<string>());
+        Assert.Contains(payload["rules"]!.AsArray(), r => r!["when"]!.GetValue<string>() == "len(values.code) < 3");
+        Assert.Equal("code", payload["unique"]![0]!["fields"]![0]!.GetValue<string>());
 
         var gates = (JsonObject)payload["gates"]!;
         Assert.Equal("MaintenanceMasterData.Create", gates["create"]!["permission"]!.GetValue<string>());
