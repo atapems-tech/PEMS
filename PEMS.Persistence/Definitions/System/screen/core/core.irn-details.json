@@ -58,21 +58,21 @@
                       }
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "label": {
                         "en": "Vendor",
                         "fa": "فروشنده"
                       }
                     },
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "label": {
                         "en": "Warehouse",
                         "fa": "انبار"
                       }
                     },
                     {
-                      "key": "purchaseOrder",
+                      "key": "poNumber",
                       "label": {
                         "en": "Purchase order",
                         "fa": "سفارش خرید"
@@ -106,7 +106,7 @@
                 "bindings": {
                   "record": {
                     "source": "/d/irn-detail",
-                    "idField": "irnReceiptId",
+                    "idField": "id",
                     "id": "{{params.id}}"
                   }
                 }
@@ -1116,72 +1116,6 @@
       }
     },
     "sources": {
-      "irn-dispositions": {
-        "version": 1,
-        "title": {
-          "en": "IRN dispositions",
-          "fa": "IRN dispositions"
-        },
-        "description": {
-          "en": "IRN dispositions",
-          "fa": "IRN dispositions"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "Dispositions",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "irn-history": {
-        "version": 1,
-        "title": {
-          "en": "IRN status history",
-          "fa": "IRN status history"
-        },
-        "description": {
-          "en": "IRN status history",
-          "fa": "IRN status history"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "History",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "irn-lines": {
-        "version": 1,
-        "title": {
-          "en": "IRN lines",
-          "fa": "IRN lines"
-        },
-        "description": {
-          "en": "IRN lines",
-          "fa": "IRN lines"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "Lines",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "irn-po-lines": {
         "version": 1,
         "title": {
@@ -1203,59 +1137,9 @@
             }
           }
         }
-      },
-      "irn-stock-materials": {
-        "version": 1,
-        "title": {
-          "en": "Stock materials",
-          "fa": "مواد انباری"
-        },
-        "description": {
-          "en": "Stock materials",
-          "fa": "مواد انباری"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Irn",
-            "action": "StockMaterials",
-            "value": "value",
-            "label": "label"
-          }
-        }
       }
     },
     "actions": {
-      "irn-add-line": {
-        "version": 1,
-        "title": {
-          "en": "Add a line",
-          "fa": "افزودن قلم"
-        },
-        "description": {
-          "en": "Add a line",
-          "fa": "افزودن قلم"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "AddLine",
-            "args": {
-              "irnReceiptId": "field:irnReceiptId",
-              "materialItemId": "field:materialItemId",
-              "receivedQuantity": "field:receivedQuantity"
-            }
-          },
-          "success": {
-            "en": "The line was added.",
-            "fa": "قلم افزوده شد."
-          },
-          "redirect": "/p/irn-details?id={irnReceiptId}"
-        }
-      },
       "irn-approve": {
         "version": 1,
         "title": {

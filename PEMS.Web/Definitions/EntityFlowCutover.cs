@@ -634,6 +634,9 @@ public sealed class EntityFlowCutoverStart(IServiceScopeFactory scopes, ILogger<
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();
+        // SCRUM-1359: under the start lock, so two instances that start together never both carry a model over (the ledger row is read before the transaction)
+        await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(),
+            scope.ServiceProvider.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), log, cancellationToken);
         foreach (var problem in await EntityFlowCutoverRun.ApplyAsync(scope.ServiceProvider, cancellationToken))
             log.LogWarning("Entity flow cut-over: {Problem}", problem);
     }

@@ -197,7 +197,6 @@
         "core.mr-details",
         "core.mr-quotations",
         "core.mrs-import",
-        "core.mrs-import-review",
         "core.my-profile",
         "core.my-work",
         "core.navigation-menu",
@@ -1486,7 +1485,7 @@
             },
             {
               "pattern": "Warehouse/MrsImport/Review",
-              "target": "/p/mrs-import-review"
+              "target": "/p/mrs-import"
             },
             {
               "pattern": "Notification/Open",

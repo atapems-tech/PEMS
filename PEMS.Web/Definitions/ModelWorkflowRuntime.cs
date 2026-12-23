@@ -132,6 +132,9 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     /// <summary>SCRUM-1250 (wave 2d): create-record, the labels of rows this record's lookups point to (<c>lookups: [ { name, field, label } ]</c>), readable in <c>values</c> as <c>record.name</c>; null for none.</summary>
     public JsonArray? Lookups { get; init; }
 
+    /// <summary>SCRUM-1250 (ERP round 1): post, the quantity posting of <see cref="RecordPosting"/> as written; null for every other effect.</summary>
+    public JsonObject? Post { get; init; }
+
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the copy's lookup back to this record (a lookup of the model to itself); null for none.</summary>
     public string? Link { get; init; }
 
@@ -140,6 +143,9 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 
     /// <summary>SCRUM-1304 (E1-B9): clone-record, the child models copied under the copy, each with its lookup to this model.</summary>
     public IReadOnlyList<(string Model, string Parent, IReadOnlyList<string> Skip)> Children { get; init; } = [];
+
+    /// <summary>SCRUM-1250 (ERP round 1): the effect as written, for the kinds of <see cref="RecordAllocations"/> (allocate, consume, release, settle); null for the others.</summary>
+    public JsonObject? Raw { get; init; }
 }
 
 /// <summary>One transition of a model workflow.</summary>
@@ -238,8 +244,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                     KindChecks.Str(e["function"]))
                 {
                     Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
+                    Raw = RecordAllocations.IsKind(KindChecks.Str(e["kind"])) ? e : null,   // SCRUM-1250 (ERP round 1)
                     Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = Flag(e["exceptSelf"]), Set = e["set"] as JsonObject,
-                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray,
+                    Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray, Post = e[RecordPosting.Kind] as JsonObject,
                     Children = (e["children"] as JsonArray ?? []).OfType<JsonObject>()
                         .Select(c => (KindChecks.Str(c["model"]) ?? "", KindChecks.Str(c["parent"]) ?? "", Names(c["skip"]))).Where(c => c.Item1.Length > 0 && c.Item2.Length > 0).ToList(),
                 })
@@ -762,9 +769,10 @@ public static class ModelFlows
             if (await RunEffectAsync(services, db, type, id, row, field, transition, current, effect, invocation, ct) is { } refused) return refused;   // the transaction is undone (own is disposed uncommitted)
 
         var role = transition.Roles.FirstOrDefault(r => invocation.Roles.Contains(r, StringComparer.OrdinalIgnoreCase));
-        await WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, role, invocation.UserName, actor, ct);
+        var landed = row.GetValueOrDefault(field.Name) as string ?? transition.To;   // SCRUM-1250 (ERP round 1): a settle effect may land the record in another status than the step's target
+        await WriteHistoryAsync(db, type, id, transition.Slug, current, landed, comment, role, invocation.UserName, actor, ct);
         // SCRUM-1304: the task of the status left is closed and the status entered gets its own (its candidates, or its skips); a Failed resolution undoes the whole move
-        if (await EnterAsync(services, db, flow, type, row, current, transition.To, initiator, invocation, ct) is { } unentered) return unentered;
+        if (await EnterAsync(services, db, flow, type, row, current, landed, initiator, invocation, ct) is { } unentered) return unentered;
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = row.GetValueOrDefault(field.Name) as string ?? transition.To });
     }
 
@@ -811,11 +819,13 @@ public static class ModelFlows
                 return null;
             }
             case "create-record":
-                return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct);
+                return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation));
             case "update-records":
-                return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct);
+                return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation));
             case "clone-record":
                 return await CloneRecordAsync(services, db, type, id, row, effect, invocation, ct);
+            case RecordPosting.Kind:   // SCRUM-1250 (ERP round 1): in the step's transaction, a refusal undoes the step
+                return effect.Post is { } post ? await RecordPosting.RunAsync(services, db, post, id, row, invocation, ct) : NotSetUp();
             case "resolve-notifications":
                 await RecordNotify.ResolveAsync(services, id, effect.Types);
                 return null;
@@ -832,8 +842,25 @@ public static class ModelFlows
                 return result.Ok ? null : ActionOutcome.Refused(Msg(result.ReasonEn ?? result.ReasonFa ?? "The step was refused.", result.ReasonFa ?? result.ReasonEn ?? "گام پذیرفته نشد."));
             }
             default:
-                return NotSetUp();
+                // SCRUM-1250 (ERP round 1): allocate, consume, release and settle (RecordAllocations)
+                return effect.Raw is { } raw ? await RecordAllocations.RunAsync(services, db, type, id, row, statusField, raw, invocation, ct) : NotSetUp();
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1250 (ERP round 1): the <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the step's target, or the
+    /// status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>, <c>toValue</c>), and the posted <c>comment</c>.
+    /// </summary>
+    public static Dictionary<string, object?> StepRoot(RecordType type, RecordField statusField, FlowTransition transition, string? from, IReadOnlyDictionary<string, object?> row, ActionInvocation invocation)
+    {
+        var to = row.GetValueOrDefault(statusField.Name) as string ?? transition.To;
+        return new(StringComparer.Ordinal)
+        {
+            ["slug"] = transition.Slug, ["from"] = from, ["to"] = to,
+            ["fromValue"] = from is null ? null : ModelAdoptions.WriteColumn(type, statusField.Name, from).Value,
+            ["toValue"] = ModelAdoptions.WriteColumn(type, statusField.Name, to).Value,
+            ["comment"] = invocation.Values.GetValueOrDefault("comment"),
+        };
     }
 
     /// <summary>
@@ -841,7 +868,7 @@ public static class ModelFlows
     /// numbering, its own initial status and start, rollups; <see cref="RecordWrites.CreateAsync"/>) in the step's transaction, so a refusal undoes the whole step.
     /// </summary>
     private static async Task<ActionOutcome?> CreateRecordAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record, FlowEffect effect,
-        ActionInvocation invocation, CancellationToken ct)
+        ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? step = null)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
         if (effect.Lookups is { Count: > 0 } lookups)   // SCRUM-1250 (wave 2d): the labels of the rows this record's lookups point to, readable in values as record.name
@@ -850,7 +877,7 @@ public static class ModelFlows
             await RecordLookups.ApplyAsync(services, db, type, labelled, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
             record = labelled[0];
         }
-        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values);
+        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step);
         if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
         return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
     }
@@ -963,7 +990,7 @@ public static class ModelFlows
     /// of any row undoes the whole step.
     /// </summary>
     private static async Task<ActionOutcome?> UpdateRecordsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> row, FlowEffect effect,
-        ActionInvocation invocation, CancellationToken ct)
+        ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? step = null)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
         var parameters = new List<object?>();
@@ -975,15 +1002,15 @@ public static class ModelFlows
             .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         foreach (var matched in ids)
         {
-            if (effect.Transition is { } step)
+            if (effect.Transition is { } transition)
             {
-                var moved = await MoveAsync(services, target, matched, step, null, invocation, ct);
+                var moved = await MoveAsync(services, target, matched, transition, null, invocation, ct);
                 if (!moved.Ok) return moved;
                 continue;
             }
             if (await RecordFields.RowAsync(db, target, matched, ct) is not { } current) continue;
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values) is { } problem) return ActionOutcome.Refused(problem);
+            if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step, current) is { } problem) return ActionOutcome.Refused(problem);
             if (await RecordWrites.UpdateAsync(services, db, target, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
         }
         return null;
@@ -994,7 +1021,8 @@ public static class ModelFlows
     /// the reason when one cannot be worked out or does not fit its field, null when all fit.
     /// </summary>
     public static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into, string? userName,
-        IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null)
+        IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null, IReadOnlyDictionary<string, object?>? step = null,
+        IReadOnlyDictionary<string, object?>? matched = null)
     {
         if (values is null) return null;
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -1002,6 +1030,9 @@ public static class ModelFlows
             ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
             ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5): one user root for every flow expression
             ["posted"] = (posted ?? new Dictionary<string, string?>()).ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),   // SCRUM-1250 (wave 2d): the values the step's request posted
+            // SCRUM-1250 (ERP round 1): the step itself (StepRoot) and, for update-records, the matched row being changed (its own values, a DBNull read as nothing)
+            ["step"] = step?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+            ["row"] = matched?.ToDictionary(p => p.Key, p => p.Value is DBNull ? null : p.Value, StringComparer.Ordinal),
         }, DateTime.Now);
         foreach (var (slug, node) in values)
         {
@@ -1031,7 +1062,7 @@ public static class ModelFlows
     /// worked out or does not fit its field. Pure, so it is tested without a database.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect,
-        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null)
+        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null, IReadOnlyDictionary<string, object?>? step = null)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in target.Fields.Where(f => f.Default is not null))
@@ -1042,7 +1073,7 @@ public static class ModelFlows
         var back = effect.Field is not null ? target.Field(effect.Field) : target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == type.Key);
         if (effect.Field is not null && back is not { Type: "lookup" }) return (null, null);
         if (back is not null) row[back.Name] = id;
-        return Worked(effect.Values, record, target, row, userName, roles, user, posted) is { } problem ? (null, problem) : (row, null);
+        return Worked(effect.Values, record, target, row, userName, roles, user, posted, step) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>

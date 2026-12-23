@@ -4351,6 +4351,8 @@
       "may": {
         "/a/avl-import-row-exclude": true,
         "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
         "/f/avl-entry": true,
         "/f/avl-entry/{id}": true,
         "/f/avl-import-commit": true,

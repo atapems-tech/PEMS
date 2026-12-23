@@ -88,42 +88,38 @@
       }
     },
     "/a/material-item-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "material-item-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MaterialItem",
         "map": {
-          "categoryId": "CategoryId",
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "isCritical": "IsCritical",
-          "isStockItem": "IsStockItem",
-          "longDescription": "LongDescription",
-          "manufacturer": "Manufacturer",
-          "manufacturerPartNumber": "ManufacturerPartNumber",
-          "materialCode": "MaterialCode",
-          "materialGrade": "MaterialGrade",
-          "materialType": "MaterialType",
-          "model": "Model",
-          "size": "Size",
-          "specification": "Specification",
-          "uomId": "UomId",
-          "vendorId": "VendorId"
+          "categoryId": "category",
+          "description": "description",
+          "disciplineId": "discipline",
+          "isCritical": "is-critical",
+          "isStockItem": "is-stock-item",
+          "longDescription": "long-description",
+          "manufacturer": "manufacturer",
+          "manufacturerPartNumber": "manufacturer-part-number",
+          "materialCode": "material-code",
+          "materialGrade": "material-grade",
+          "materialType": "material-type",
+          "model": "model",
+          "size": "size",
+          "specification": "specification",
+          "uomId": "uom",
+          "vendorId": "vendor"
         },
+        "recordType": "warehouse.material-item",
         "required": [
-          "MaterialCode",
-          "Description"
+          "material-code",
+          "description"
         ],
         "unique": [
           {
             "fields": [
-              "MaterialCode"
+              "material-code"
             ],
             "message": {
               "en": "This material code is already used.",
@@ -132,6 +128,7 @@
           }
         ]
       },
+      "permission": "MaterialItem.Create",
       "redirect": "/p/material-items",
       "success": {
         "en": "The material was created.",
@@ -139,38 +136,38 @@
       }
     },
     "/a/material-item-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "material-item-edit",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialItem",
         "map": {
-          "categoryId": "CategoryId",
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "isCritical": "IsCritical",
-          "isStockItem": "IsStockItem",
-          "longDescription": "LongDescription",
-          "manufacturer": "Manufacturer",
-          "manufacturerPartNumber": "ManufacturerPartNumber",
-          "materialCode": "MaterialCode",
-          "materialGrade": "MaterialGrade",
-          "materialType": "MaterialType",
-          "model": "Model",
-          "size": "Size",
-          "specification": "Specification",
-          "uomId": "UomId",
-          "vendorId": "VendorId"
+          "categoryId": "category",
+          "description": "description",
+          "disciplineId": "discipline",
+          "isCritical": "is-critical",
+          "isStockItem": "is-stock-item",
+          "longDescription": "long-description",
+          "manufacturer": "manufacturer",
+          "manufacturerPartNumber": "manufacturer-part-number",
+          "materialCode": "material-code",
+          "materialGrade": "material-grade",
+          "materialType": "material-type",
+          "model": "model",
+          "size": "size",
+          "specification": "specification",
+          "uomId": "uom",
+          "vendorId": "vendor"
         },
+        "recordType": "warehouse.material-item",
         "required": [
-          "MaterialCode",
-          "Description"
+          "material-code",
+          "description"
         ],
         "unique": [
           {
             "fields": [
-              "MaterialCode"
+              "material-code"
             ],
             "message": {
               "en": "This material code is already used.",
@@ -179,6 +176,7 @@
           }
         ]
       },
+      "permission": "MaterialItem.Edit",
       "redirect": "/p/material-items",
       "success": {
         "en": "The material was updated.",
@@ -186,14 +184,14 @@
       }
     },
     "/a/material-item-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "material-item-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialItem",
-        "property": "IsActive"
+        "recordType": "warehouse.material-item"
       },
+      "permission": "MaterialItem.Edit",
       "redirect": "/p/material-items",
       "success": {
         "en": "The material status was updated.",
@@ -201,21 +199,60 @@
       }
     },
     "/a/material-stock-adjust": {
-      "handler": "function.call",
+      "handler": "record.post",
       "handlerGate": true,
       "key": "material-stock-adjust",
       "kind": "action",
       "parameters": {
-        "args": {
-          "employeeId": "context:employeeId",
-          "materialItemId": "field:materialItemId",
-          "movement": "literal:adjust",
-          "newOnHandQuantity": "field:newOnHandQuantity",
-          "reason": "field:reason",
-          "warehouseId": "field:warehouseId"
-        },
-        "function": "warehouse.post-inventory"
+        "legs": [
+          {
+            "balance": "warehouse.stock",
+            "create": true,
+            "key": {
+              "material-item": "posted.materialItemId",
+              "storage-location": "posted.storageLocationId",
+              "warehouse": "posted.warehouseId"
+            },
+            "ledger": {
+              "model": "warehouse.movement",
+              "values": {
+                "employee": "user.employee",
+                "material-item": "posted.materialItemId",
+                "quantity": "delta['on-hand-quantity']",
+                "reason": "posted.reason",
+                "reference-type": "'Manual'",
+                "storage-location": "posted.storageLocationId",
+                "transaction-date": "now()",
+                "transaction-type": "'Adjustment'",
+                "warehouse": "posted.warehouseId"
+              }
+            },
+            "refuse": [
+              {
+                "message": {
+                  "en": "The on-hand quantity cannot go below the reserved quantity ({balance.reserved-quantity}); release the reservations first.",
+                  "fa": "موجودی نمی‌تواند از مقدار رزروشده ({balance.reserved-quantity}) کمتر شود؛ ابتدا رزروها را آزاد کنید."
+                },
+                "when": "delta['on-hand-quantity'] != null && after['on-hand-quantity'] < coalesce(balance['reserved-quantity'], 0)"
+              }
+            ],
+            "set": {
+              "on-hand-quantity": "number(posted.newOnHandQuantity)"
+            },
+            "stamp": "last-updated"
+          }
+        ],
+        "refuse": [
+          {
+            "message": {
+              "en": "The on-hand quantity cannot be negative.",
+              "fa": "موجودی نمی‌تواند منفی باشد."
+            },
+            "when": "coalesce(number(posted.newOnHandQuantity), -1) < 0"
+          }
+        ]
       },
+      "permission": "MaterialItem.Edit",
       "redirect": "/p/material-item-details?id={materialItemId}",
       "success": {
         "en": "The stock adjustment was recorded.",
@@ -223,21 +260,51 @@
       }
     },
     "/a/material-stock-receive": {
-      "handler": "function.call",
+      "handler": "record.post",
       "handlerGate": true,
       "key": "material-stock-receive",
       "kind": "action",
       "parameters": {
-        "args": {
-          "employeeId": "context:employeeId",
-          "materialItemId": "field:materialItemId",
-          "movement": "literal:receive",
-          "quantity": "field:quantity",
-          "reason": "field:reason",
-          "warehouseId": "field:warehouseId"
-        },
-        "function": "warehouse.post-inventory"
+        "legs": [
+          {
+            "add": {
+              "on-hand-quantity": "number(posted.quantity)"
+            },
+            "balance": "warehouse.stock",
+            "create": true,
+            "key": {
+              "material-item": "posted.materialItemId",
+              "storage-location": "posted.storageLocationId",
+              "warehouse": "posted.warehouseId"
+            },
+            "ledger": {
+              "model": "warehouse.movement",
+              "values": {
+                "employee": "user.employee",
+                "material-item": "posted.materialItemId",
+                "quantity": "delta['on-hand-quantity']",
+                "reason": "posted.reason",
+                "reference-type": "'Manual'",
+                "storage-location": "posted.storageLocationId",
+                "transaction-date": "now()",
+                "transaction-type": "'Receipt'",
+                "warehouse": "posted.warehouseId"
+              }
+            },
+            "stamp": "last-updated"
+          }
+        ],
+        "refuse": [
+          {
+            "message": {
+              "en": "The received quantity must be greater than zero.",
+              "fa": "مقدار دریافتی باید بزرگ‌تر از صفر باشد."
+            },
+            "when": "coalesce(number(posted.quantity), 0) <= 0"
+          }
+        ]
       },
+      "permission": "MaterialItem.Create",
       "redirect": "/p/material-item-details?id={materialItemId}",
       "success": {
         "en": "Stock was received.",
@@ -245,22 +312,94 @@
       }
     },
     "/a/material-stock-transfer": {
-      "handler": "function.call",
+      "handler": "record.post",
       "handlerGate": true,
       "key": "material-stock-transfer",
       "kind": "action",
       "parameters": {
-        "args": {
-          "employeeId": "context:employeeId",
-          "fromWarehouseId": "field:fromWarehouseId",
-          "materialItemId": "field:materialItemId",
-          "movement": "literal:transfer",
-          "quantity": "field:quantity",
-          "reason": "field:reason",
-          "toWarehouseId": "field:toWarehouseId"
-        },
-        "function": "warehouse.post-inventory"
+        "legs": [
+          {
+            "activeOnly": true,
+            "add": {
+              "on-hand-quantity": "0 - number(posted.quantity)"
+            },
+            "balance": "warehouse.stock",
+            "key": {
+              "material-item": "posted.materialItemId",
+              "storage-location": "posted.fromStorageLocationId",
+              "warehouse": "posted.fromWarehouseId"
+            },
+            "ledger": {
+              "model": "warehouse.movement",
+              "values": {
+                "employee": "user.employee",
+                "material-item": "posted.materialItemId",
+                "quantity": "number(posted.quantity)",
+                "reason": "isEmpty(posted.reason) ? 'انتقال به انبار ' + posted.toWarehouseId : posted.reason",
+                "reference-type": "'Manual'",
+                "storage-location": "posted.fromStorageLocationId",
+                "transaction-date": "now()",
+                "transaction-type": "'TransferOut'",
+                "warehouse": "posted.fromWarehouseId"
+              }
+            },
+            "refuse": [
+              {
+                "message": {
+                  "en": "Not enough stock to transfer - available at the source warehouse: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}.",
+                  "fa": "موجودی قابل‌انتقال کافی نیست - موجودی قابل‌مصرف در انبار مبدأ: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}."
+                },
+                "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)"
+              }
+            ],
+            "stamp": "last-updated"
+          },
+          {
+            "add": {
+              "on-hand-quantity": "number(posted.quantity)"
+            },
+            "balance": "warehouse.stock",
+            "create": true,
+            "key": {
+              "material-item": "posted.materialItemId",
+              "storage-location": "posted.toStorageLocationId",
+              "warehouse": "posted.toWarehouseId"
+            },
+            "ledger": {
+              "model": "warehouse.movement",
+              "values": {
+                "employee": "user.employee",
+                "material-item": "posted.materialItemId",
+                "quantity": "number(posted.quantity)",
+                "reason": "isEmpty(posted.reason) ? 'انتقال از انبار ' + posted.fromWarehouseId : posted.reason",
+                "reference-type": "'Manual'",
+                "storage-location": "posted.toStorageLocationId",
+                "transaction-date": "now()",
+                "transaction-type": "'TransferIn'",
+                "warehouse": "posted.toWarehouseId"
+              }
+            },
+            "stamp": "last-updated"
+          }
+        ],
+        "refuse": [
+          {
+            "message": {
+              "en": "The transferred quantity must be greater than zero.",
+              "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد."
+            },
+            "when": "coalesce(number(posted.quantity), 0) <= 0"
+          },
+          {
+            "message": {
+              "en": "The source and the target of a transfer cannot be the same.",
+              "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند."
+            },
+            "when": "posted.fromWarehouseId == posted.toWarehouseId && coalesce(posted.fromStorageLocationId, '') == coalesce(posted.toStorageLocationId, '')"
+          }
+        ]
       },
+      "permission": "MaterialItem.Edit",
       "redirect": "/p/material-item-details?id={materialItemId}",
       "success": {
         "en": "The transfer was recorded.",
@@ -340,15 +479,66 @@
       "key": "material-item-detail",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "materialItemId": "param:materialItemId"
+        "as": {
+          "isActive": "is-active",
+          "isCritical": "is-critical",
+          "isStockItem": "is-stock-item",
+          "longDescription": "long-description",
+          "manufacturerPartNumber": "manufacturer-part-number",
+          "materialCode": "material-code",
+          "materialGrade": "material-grade",
+          "materialItemId": "id",
+          "materialType": "material-type"
         },
-        "filterable": [
-          "*"
+        "fields": [
+          "id",
+          "material-code",
+          "material-type",
+          "description",
+          "long-description",
+          "category",
+          "discipline",
+          "uom",
+          "vendor",
+          "manufacturer",
+          "manufacturer-part-number",
+          "specification",
+          "model",
+          "size",
+          "material-grade",
+          "is-stock-item",
+          "is-critical",
+          "is-active"
         ],
-        "query": "warehouse.material-item"
+        "lookups": [
+          {
+            "field": "category",
+            "label": "Name",
+            "name": "categoryName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "uomCode"
+          },
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "warehouse.material-item",
+        "where": {
+          "id": "param:materialItemId"
+        }
       },
-      "provider": "computed",
+      "permission": "MaterialItem.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -371,15 +561,40 @@
       "key": "material-item-imports",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "materialItemId": "param:materialItemId"
+        "as": {
+          "mrsImportBatchId": "batch",
+          "mrsNo": "raw-mrs-no",
+          "poNo": "raw-po-no",
+          "supplier": "raw-supplier"
         },
-        "filterable": [
-          "*"
+        "fields": [
+          "id",
+          "batch",
+          "raw-mrs-no",
+          "raw-supplier",
+          "raw-po-no"
         ],
-        "query": "warehouse.material-item-imports"
+        "lookups": [
+          {
+            "columns": {
+              "importDate": "ImportDate"
+            },
+            "field": "batch",
+            "label": "SourceFileName",
+            "name": "sourceFile"
+          }
+        ],
+        "recordType": "warehouse.import-row",
+        "sort": [
+          "-batch.ImportDate",
+          "-id"
+        ],
+        "where": {
+          "result-material-item": "param:materialItemId"
+        }
       },
-      "provider": "computed",
+      "permission": "MaterialItem.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -387,15 +602,77 @@
       "key": "material-item-stocks",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "materialItemId": "param:materialItemId"
+        "as": {
+          "materialStockId": "id",
+          "maximum": "maximum-quantity",
+          "minimum": "minimum-quantity",
+          "onHand": "on-hand-quantity",
+          "reorderPoint": "reorder-point",
+          "reserved": "reserved-quantity"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "row['on-hand-quantity'] - row['reserved-quantity']",
+            "name": "available"
+          },
+          {
+            "expression": "row['on-hand-quantity'] <= 0 ? 'out' : (row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point'] ? 'low' : 'ok')",
+            "name": "status",
+            "texts": {
+              "low": {
+                "en": "Low",
+                "fa": "Low"
+              },
+              "ok": {
+                "en": "OK",
+                "fa": "OK"
+              },
+              "out": {
+                "en": "Out of stock",
+                "fa": "Out of stock"
+              }
+            }
+          }
         ],
-        "query": "warehouse.material-item-stocks"
+        "fields": [
+          "id",
+          "on-hand-quantity",
+          "reserved-quantity",
+          "minimum-quantity",
+          "maximum-quantity",
+          "reorder-point",
+          {
+            "hidden": true,
+            "name": "warehouse"
+          },
+          {
+            "hidden": true,
+            "name": "storage-location"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "warehouse",
+            "label": "Code",
+            "name": "warehouseCode"
+          },
+          {
+            "field": "storage-location",
+            "label": "Code",
+            "name": "locationCode"
+          }
+        ],
+        "recordType": "warehouse.stock",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "material-item": "param:materialItemId"
+        }
       },
-      "provider": "computed",
+      "permission": "MaterialItem.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -403,15 +680,74 @@
       "key": "material-item-transactions",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "materialItemId": "param:materialItemId"
+        "as": {
+          "date": "transaction-date",
+          "inventoryTransactionId": "id",
+          "type": "transaction-type"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))",
+            "name": "reference"
+          },
+          {
+            "expression": "coalesce(row.employeeName, '-')",
+            "name": "by"
+          },
+          {
+            "expression": "coalesce(row.reason, '-')",
+            "name": "reasonText"
+          }
         ],
-        "query": "warehouse.material-item-transactions"
+        "fields": [
+          "id",
+          "transaction-date",
+          "transaction-type",
+          "quantity",
+          "reference-type",
+          "reference-id",
+          "reason",
+          {
+            "hidden": true,
+            "name": "warehouse"
+          },
+          {
+            "hidden": true,
+            "name": "employee"
+          },
+          {
+            "hidden": true,
+            "name": "material-item"
+          }
+        ],
+        "limit": 20,
+        "lookups": [
+          {
+            "field": "warehouse",
+            "label": "Code",
+            "name": "warehouseCode"
+          },
+          {
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "employeeName"
+          },
+          {
+            "field": "material-item",
+            "label": "MaterialCode",
+            "name": "material"
+          }
+        ],
+        "recordType": "warehouse.movement",
+        "sort": [
+          "-transaction-date"
+        ],
+        "where": {
+          "material-item": "param:materialItemId"
+        }
       },
-      "provider": "computed",
+      "permission": "MaterialItem.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -461,18 +797,136 @@
       "key": "material-items-grid",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "categoryId": "param:categoryId?",
-          "criticalOnly": "param:criticalOnly?",
-          "lowStockOnly": "param:lowStockOnly?",
-          "q": "param:q?"
+        "as": {
+          "isActive": "is-active",
+          "isCritical": "is-critical",
+          "isStockItem": "is-stock-item",
+          "materialCode": "material-code",
+          "materialItemId": "id"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "coalesce(row.onHandSum, 0)",
+            "name": "totalOnHand"
+          },
+          {
+            "expression": "coalesce(row.onHandSum, 0) - coalesce(row.reservedSum, 0)",
+            "name": "totalAvailable"
+          },
+          {
+            "expression": "coalesce(row.lowRows, 0) > 0",
+            "name": "isLowStock"
+          }
         ],
-        "query": "warehouse.material-items"
+        "counts": [
+          {
+            "field": "on-hand-quantity",
+            "measure": "sum",
+            "name": "onHandSum",
+            "on": "id",
+            "parent": "material-item",
+            "recordType": "warehouse.stock",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "field": "reserved-quantity",
+            "measure": "sum",
+            "name": "reservedSum",
+            "on": "id",
+            "parent": "material-item",
+            "recordType": "warehouse.stock",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "name": "lowRows",
+            "on": "id",
+            "parent": "material-item",
+            "recordType": "warehouse.stock",
+            "where": {
+              "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']",
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "material-code",
+          "description",
+          "category",
+          "discipline",
+          "uom",
+          "vendor",
+          "manufacturer",
+          "is-stock-item",
+          "is-critical",
+          "is-active"
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "category",
+            "label": "Name",
+            "name": "categoryName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "uomCode"
+          },
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "warehouse.material-item",
+        "search": [
+          "material-code",
+          "description"
+        ],
+        "searchParam": "q",
+        "sort": [
+          "material-code"
+        ],
+        "where": {
+          "$when": [
+            {
+              "param": "lowStockOnly",
+              "where": {
+                "exists": {
+                  "expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']",
+                  "match": {
+                    "material-item": "id"
+                  },
+                  "model": "warehouse.stock",
+                  "where": {
+                    "is-active": true
+                  }
+                }
+              }
+            },
+            {
+              "param": "criticalOnly",
+              "where": {
+                "is-critical": true
+              }
+            }
+          ],
+          "category": "param:categoryId?",
+          "is-active": true
+        }
       },
-      "provider": "computed",
+      "permission": "MaterialItem.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2697,7 +3151,7 @@
               },
               "hidden": false,
               "hideZero": false,
-              "href": "/p/mrs-import-review?batchId={id}",
+              "href": "/p/mrs-import",
               "inlineActions": 1,
               "key": "sourceFile",
               "revealOnHover": false,
@@ -2802,7 +3256,7 @@
               },
               "hidden": false,
               "hideZero": false,
-              "href": "/p/mrs-import-review?batchId={id}",
+              "href": "/p/mrs-import",
               "inlineActions": 1,
               "key": "sourceFile",
               "revealOnHover": false,
@@ -2844,10 +3298,10 @@
             "materialType",
             "description",
             "longDescription",
-            "category",
-            "discipline",
-            "uom",
-            "vendor",
+            "categoryName",
+            "disciplineName",
+            "uomCode",
+            "vendorName",
             "manufacturer",
             "manufacturerPartNumber",
             "model",
@@ -2859,8 +3313,8 @@
             "isActive"
           ],
           "fields": {
-            "category": {
-              "key": "category",
+            "categoryName": {
+              "key": "categoryName",
               "label": {
                 "en": "Category",
                 "fa": "دسته‌بندی"
@@ -2874,8 +3328,8 @@
               },
               "wide": true
             },
-            "discipline": {
-              "key": "discipline",
+            "disciplineName": {
+              "key": "disciplineName",
               "label": {
                 "en": "Discipline",
                 "fa": "دیسیپلین"
@@ -2971,15 +3425,15 @@
               },
               "wide": true
             },
-            "uom": {
-              "key": "uom",
+            "uomCode": {
+              "key": "uomCode",
               "label": {
                 "en": "Unit",
                 "fa": "واحد"
               }
             },
-            "vendor": {
-              "key": "vendor",
+            "vendorName": {
+              "key": "vendorName",
               "label": {
                 "en": "Vendor",
                 "fa": "فروشنده"
@@ -2989,8 +3443,8 @@
         },
         "stocks": {
           "columnOrder": [
-            "warehouse",
-            "location",
+            "warehouseCode",
+            "locationCode",
             "onHand",
             "reserved",
             "available",
@@ -3017,7 +3471,7 @@
               "type": "number",
               "width": 110
             },
-            "location": {
+            "locationCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3027,7 +3481,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "location",
+              "key": "locationCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3136,7 +3590,7 @@
               "type": "text",
               "width": 110
             },
-            "warehouse": {
+            "warehouseCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3146,7 +3600,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "warehouse",
+              "key": "warehouseCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3165,8 +3619,8 @@
         },
         "stocks.grid": {
           "columnOrder": [
-            "warehouse",
-            "location",
+            "warehouseCode",
+            "locationCode",
             "onHand",
             "reserved",
             "available",
@@ -3193,7 +3647,7 @@
               "type": "number",
               "width": 110
             },
-            "location": {
+            "locationCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3203,7 +3657,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "location",
+              "key": "locationCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3312,7 +3766,7 @@
               "type": "text",
               "width": 110
             },
-            "warehouse": {
+            "warehouseCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3322,7 +3776,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "warehouse",
+              "key": "warehouseCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3342,11 +3796,11 @@
           "columnOrder": [
             "date",
             "type",
-            "warehouse",
+            "warehouseCode",
             "quantity",
             "reference",
             "by",
-            "reason"
+            "reasonText"
           ],
           "columns": {
             "by": {
@@ -3400,17 +3854,16 @@
               "type": "number",
               "width": 100
             },
-            "reason": {
+            "reasonText": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reason",
-                "fa": "دلیل"
+                "*": "reasonText"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "reason",
+              "key": "reasonText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3451,7 +3904,7 @@
               "type": "text",
               "width": 120
             },
-            "warehouse": {
+            "warehouseCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3461,7 +3914,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "warehouse",
+              "key": "warehouseCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3482,11 +3935,11 @@
           "columnOrder": [
             "date",
             "type",
-            "warehouse",
+            "warehouseCode",
             "quantity",
             "reference",
             "by",
-            "reason"
+            "reasonText"
           ],
           "columns": {
             "by": {
@@ -3540,17 +3993,16 @@
               "type": "number",
               "width": 100
             },
-            "reason": {
+            "reasonText": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reason",
-                "fa": "دلیل"
+                "*": "reasonText"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "reason",
+              "key": "reasonText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3591,7 +4043,7 @@
               "type": "text",
               "width": 120
             },
-            "warehouse": {
+            "warehouseCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3601,7 +4053,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "warehouse",
+              "key": "warehouseCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3716,8 +4168,8 @@
           "columnOrder": [
             "materialCode",
             "description",
-            "category",
-            "uom",
+            "categoryName",
+            "uomCode",
             "manufacturer",
             "totalOnHand",
             "totalAvailable",
@@ -3782,7 +4234,7 @@
               "type": "actions",
               "width": 330
             },
-            "category": {
+            "categoryName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3792,7 +4244,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "category",
+              "key": "categoryName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3935,7 +4387,7 @@
               "type": "number",
               "width": 110
             },
-            "uom": {
+            "uomCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3945,7 +4397,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "uom",
+              "key": "uomCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

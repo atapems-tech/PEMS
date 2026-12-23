@@ -23,6 +23,40 @@ dotnet ef migrations add <Name> --project PEMS.Migrations --startup-project PEMS
 dotnet ef migrations has-pending-model-changes --project PEMS.Migrations --startup-project PEMS.Web   # drift gate
 ```
 
+## A restart applies everything (owner rule 2026-12-23, SCRUM-1359)
+
+**Rule:** after a new version is pulled or deployed, starting the application once is all the database needs. No SQL file to run by hand, no "run this once" note, no re-seed, no cache clear, no second restart. A job that cannot meet this says so in its report under "restart".
+
+**How a change reaches an existing database:**
+
+| What changes | Where it goes | Never |
+|---|---|---|
+| Table or column of an EF entity, a data move, a drop | an EF migration in `PEMS.Migrations` (rules: [CODE_FIRST_DATABASE](../deployment/CODE_FIRST_DATABASE.md)) | a script under `scripts/`, an `EnsureCreated` |
+| Table or column of a model (`[module].[model]`) | the model definition; the model schema applier adds it (additive only) | a migration for a model table |
+| Column of an adopted table (`adopt.table`, the entity left the EF model) | a hand-written, guarded migration (`IF COL_LENGTH(...) IS NULL ALTER TABLE ... ADD`): neither EF nor the applier touches that table | a field in the definition with no column behind it |
+| Definitions, permissions matrix, reference rows, settings, menus | the shipped definition files; the system definition seeder and the module-data appliers | a C# seeder for a converted module |
+| A retired screen or model | a definition rule (`replaces`, or simply no longer shipped) | deleting rows by script |
+
+**Order of a start** (`PEMS.Web/Program.cs`; every step is safe to run again, and all of them run under one start lock per database, `StartLock`):
+
+1. The definition files are read and checked (a bad file stops the start before the database is touched).
+2. `database`: create the database when missing, then the pending EF migrations (`DatabaseUpdateService`, optional backup first, a row in `DatabaseUpdateRuns`).
+3. `identity`: roles and the first administrator.
+4. `system definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, retire and archive what is no longer shipped, held by a container, or replaced (`replaces`).
+5. `module data`: record tables, the admin tables of the four kinds, model tables and columns, saved views, rollups, model permissions, permission sets, reference data, old-engine workflows.
+6. `seeders`: the C# seeders of modules not converted yet, in their fixed order.
+7. `sidebar`: the menu sync.
+8. At host start: the two flow cut-overs (once per model, ledger row), then the web server listens.
+
+The log ends with one line, `Start finished in N s (6 steps): ...`, naming each step, its time and what it applied (`StartReport`). A step that fails logs `Start stopped in step '...'` with the steps done before it; fix the cause and start again.
+
+**Write every start step so that:**
+- it is idempotent (adds what is missing, compares before it writes), because a start can stop half-way and the next one repeats all steps;
+- a migration never throws for data it does not like and never depends on a table that an applier makes later in the same start (migrations run first: guard with `OBJECT_ID(...) IS NOT NULL`);
+- a one-time data move records itself (a migration, or a row in `[admin].[schema-ledger]`) and runs inside one transaction.
+
+**What still needs a person (known limits, not to be added to):** a changed old-engine workflow is stored as a draft for an administrator; a definition a customer changed keeps the customer's version; a model field whose type changes or narrows waits for a migration; a database login without `CREATE SCHEMA` needs that right once. The audit behind this section (2026-12-22) is summarised in SCRUM-1359.
+
 ## Verification pointers (no copies here)
 Local tests and the known failures: [../../README.md](../../README.md) "Local tests". Manual UI checks: README.md "Manual checks in the UI". Settings checks: [../../env/README.md](../../env/README.md) "Verifying settings". Deployed environment: [../deployment/DEPLOYMENT_README.md](../deployment/DEPLOYMENT_README.md) section 8. QA procedure: [07](07-qa-check-in-the-ui.md).
 ## Licensing settings and the vendor tool

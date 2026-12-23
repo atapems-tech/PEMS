@@ -19,6 +19,12 @@ public interface IDefinitionKindSchema
 /// </summary>
 public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description, string Source);
 
+/// <summary>
+/// SCRUM-1358: what the catalog adds to the inference of a part. <paramref name="Schema"/>: the declared schema of the document (its keyed places match every entry), resolved in
+/// <paramref name="Root"/>; <paramref name="Like"/>: the edited document, and <paramref name="Discriminators"/>: the property names by which an example must agree with it along the pointer.
+/// </summary>
+public sealed record InferOptions(JsonNode? Schema = null, JsonNode? Root = null, JsonNode? Like = null, IReadOnlyList<string>? Discriminators = null);
+
 /// <summary>The value types the editor shows and edits: one word per JSON shape, with a fa/en language map (<c>texts</c>) told apart from an ordinary object.</summary>
 public static class DefinitionValueTypes
 {
@@ -125,11 +131,26 @@ public static class DefinitionSchemas
     /// Infers the properties at <paramref name="pointer"/> from <paramref name="payloads"/>: every node of every payload that matches the pointer (a numeric segment matches every item of a list)
     /// is a parent; a list parent stands for its items. Required = present in every parent (and at least two parents seen); the type is the most frequent one.
     /// </summary>
-    public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer)
+    public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer) => Infer(payloads, pointer, null);
+
+    /// <summary>
+    /// SCRUM-1358: <see cref="Infer(IEnumerable{JsonNode?}, string?)"/> with what the catalog knows (<see cref="InferOptions"/>): a segment under a keyed place of the declared schema (an object
+    /// with <c>additionalProperties</c>: the imports of a model by key, the members of a section) matches every entry of that place, and the examples are narrowed to the parts that agree with
+    /// the edited one on its discriminators (the parameters of an action are learned from the actions of the same handler). When the narrowing leaves the edited part alone, every example counts.
+    /// </summary>
+    public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer, InferOptions? options)
     {
         var segments = JsonPointer.Segments(pointer);
+        var all = payloads as IReadOnlyList<JsonNode?> ?? payloads.ToList();
+        var keyed = Keyed(options, segments);
         var parents = new List<JsonObject>();
-        foreach (var payload in payloads) Collect(payload, segments, 0, parents);
+        var narrow = options is { Like: not null, Discriminators.Count: > 0 };
+        foreach (var payload in all) Collect(payload, segments, 0, parents, keyed, narrow ? options!.Like : null, narrow ? options!.Discriminators : null, narrow);
+        if (narrow && parents.Count <= 1)
+        {
+            parents.Clear();
+            foreach (var payload in all) Collect(payload, segments, 0, parents, keyed, null, null, false);
+        }
 
         var stats = new Dictionary<string, (int Present, Dictionary<string, int> Types, List<string> Examples, int Order)>(StringComparer.Ordinal);
         foreach (var parent in parents)
@@ -153,9 +174,31 @@ public static class DefinitionSchemas
             .ToList();
     }
 
-    private static void Collect(JsonNode? node, IReadOnlyList<string> segments, int at, List<JsonObject> into)
+    // which segments of the pointer are entries of a keyed place of the declared schema (they match every entry of that place in an example)
+    private static bool[] Keyed(InferOptions? options, IReadOnlyList<string> segments)
+    {
+        var keyed = new bool[segments.Count];
+        if (options?.Schema is null) return keyed;
+        for (var i = 0; i < segments.Count; i++)
+            keyed[i] = !int.TryParse(segments[i], out _) && SchemaAt(options.Root ?? options.Schema, options.Schema, segments.Take(i).ToList()) is JsonObject place
+                && place["additionalProperties"] is JsonObject && !(place["properties"] is JsonObject named && named.ContainsKey(segments[i]));
+        return keyed;
+    }
+
+    // false when the edited part names a discriminator and the example does not carry the same value
+    private static bool Agrees(JsonObject example, JsonNode? like, IReadOnlyList<string>? discriminators)
+    {
+        if (like is not JsonObject mine || discriminators is null) return true;
+        foreach (var name in discriminators)
+            if (mine[name] is JsonValue m && m.GetValueKind() == JsonValueKind.String
+                && !(example[name] is JsonValue e && e.GetValueKind() == JsonValueKind.String && e.GetValue<string>() == m.GetValue<string>())) return false;
+        return true;
+    }
+
+    private static void Collect(JsonNode? node, IReadOnlyList<string> segments, int at, List<JsonObject> into, bool[] keyed, JsonNode? like, IReadOnlyList<string>? discriminators, bool narrow)
     {
         if (node is null) return;
+        if (narrow && node is JsonObject here && !Agrees(here, like, discriminators)) return;
         if (at == segments.Count)
         {
             if (node is JsonObject o && !DefinitionValueTypes.IsTexts(o)) into.Add(o);
@@ -163,13 +206,17 @@ public static class DefinitionSchemas
             return;
         }
         var segment = segments[at];
+        var next = narrow ? JsonPointer.Resolve(like, JsonPointer.Of([segment])) : null;
         switch (node)
         {
+            case JsonObject obj when keyed[at]:
+                foreach (var (_, entry) in obj) Collect(entry, segments, at + 1, into, keyed, next, discriminators, narrow);
+                break;
             case JsonObject obj when obj.TryGetPropertyValue(segment, out var child):
-                Collect(child, segments, at + 1, into);
+                Collect(child, segments, at + 1, into, keyed, next, discriminators, narrow);
                 break;
             case JsonArray array when int.TryParse(segment, out _):
-                foreach (var item in array) Collect(item, segments, at + 1, into);
+                foreach (var item in array) Collect(item, segments, at + 1, into, keyed, next, discriminators, narrow);
                 break;
         }
     }
@@ -178,17 +225,24 @@ public static class DefinitionSchemas
     /// The properties a JSON Schema declares at <paramref name="pointer"/>: follows <c>properties</c> by name and <c>items</c> for a numeric segment, resolves local <c>$ref</c>s (<c>#/...</c>)
     /// and the first object branch of a <c>oneOf</c>/<c>anyOf</c>. A list at the pointer answers the properties of its items. Empty when the schema does not reach the pointer.
     /// </summary>
-    public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? schema, string? pointer)
+    public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? schema, string? pointer) => FromSchema(schema, schema, pointer, null);
+
+    /// <summary>
+    /// SCRUM-1358: <see cref="FromSchema(JsonNode?, string?)"/> for a schema inside a larger document (<paramref name="root"/>: where a <c>$ref</c> is resolved, the catalog), with the description
+    /// in the language asked (a description is a text or a <c>{ fa, en }</c> map; one written beside a <c>$ref</c> wins over the referred one).
+    /// </summary>
+    public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? root, JsonNode? schema, string? pointer, string? culture)
     {
-        var node = SchemaAt(schema, schema, JsonPointer.Segments(pointer));
-        if (node is JsonObject s && DefinitionValueTypes.OfSchema(s) == DefinitionValueTypes.List) node = Deref(schema, s["items"]);
-        if (node is not JsonObject obj || Deref(schema, obj)?["properties"] is not JsonObject properties) return [];
-        var required = (Deref(schema, obj)?["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string?>(StringComparer.Ordinal);
+        var node = SchemaAt(root, schema, JsonPointer.Segments(pointer));
+        if (node is JsonObject s && DefinitionValueTypes.OfSchema(s) == DefinitionValueTypes.List) node = Deref(root, s["items"]);
+        if (node is not JsonObject obj || Deref(root, obj)?["properties"] is not JsonObject properties) return [];
+        var required = (Deref(root, obj)?["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string?>(StringComparer.Ordinal);
         return properties.Select(p =>
         {
-            var ps = Deref(schema, p.Value) as JsonObject;
+            var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples).Select(e => e!.GetValueKind() == JsonValueKind.String ? e.GetValue<string>() : e.ToJsonString()).ToList() ?? new List<string>();
-            return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, ps?["description"]?.ToString(), "schema");
+            var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
+            return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema");
         }).ToList();
     }
 
