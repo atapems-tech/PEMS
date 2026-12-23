@@ -53,63 +53,63 @@
                       "value": "{{params.status}}",
                       "options": [
                         {
-                          "value": "Draft",
+                          "value": "draft",
                           "label": {
                             "en": "Draft",
                             "fa": "پیش‌نویس"
                           }
                         },
                         {
-                          "value": "Submitted",
+                          "value": "submitted",
                           "label": {
                             "en": "Submitted",
                             "fa": "ارسال‌شده"
                           }
                         },
                         {
-                          "value": "Approved",
+                          "value": "approved",
                           "label": {
                             "en": "Approved",
                             "fa": "تأییدشده"
                           }
                         },
                         {
-                          "value": "Reserved",
+                          "value": "reserved",
                           "label": {
                             "en": "Reserved",
                             "fa": "رزروشده"
                           }
                         },
                         {
-                          "value": "PartiallyIssued",
+                          "value": "partially-issued",
                           "label": {
                             "en": "PartiallyIssued",
                             "fa": "تحویل بخشی"
                           }
                         },
                         {
-                          "value": "Issued",
+                          "value": "issued",
                           "label": {
                             "en": "Issued",
                             "fa": "تحویل‌شده"
                           }
                         },
                         {
-                          "value": "Closed",
+                          "value": "closed",
                           "label": {
                             "en": "Closed",
                             "fa": "بسته"
                           }
                         },
                         {
-                          "value": "Rejected",
+                          "value": "rejected",
                           "label": {
                             "en": "Rejected",
                             "fa": "ردشده"
                           }
                         },
                         {
-                          "value": "Cancelled",
+                          "value": "cancelled",
                           "label": {
                             "en": "Cancelled",
                             "fa": "لغوشده"
@@ -161,7 +161,7 @@
                 "inputs": {
                   "id": "requisitions",
                   "url": "/d/store-requisitions-grid?f.status={{params.status|url}}",
-                  "idField": "storeRequisitionId",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "requisitionNumber",
@@ -188,7 +188,7 @@
                       }
                     },
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "header": {
                         "en": "Warehouse",
                         "fa": "انبار"
@@ -297,83 +297,6 @@
               "span": 2
             }
           ]
-        }
-      }
-    },
-    "sources": {
-      "store-requisition-warehouses": {
-        "version": 1,
-        "title": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "description": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "Code",
-            "active": "IsActive"
-          },
-          "permission": "StoreRequisition.View"
-        }
-      },
-      "store-requisitions-grid": {
-        "version": 1,
-        "title": {
-          "en": "Store requisitions",
-          "fa": "درخواست‌های انبار"
-        },
-        "description": {
-          "en": "Store requisitions",
-          "fa": "درخواست‌های انبار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "StoreRequisition",
-            "action": "List",
-            "args": {
-              "status": "param:status"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "store-requisition-create": {
-        "version": 1,
-        "title": {
-          "en": "New store requisition",
-          "fa": "درخواست انبار جدید"
-        },
-        "description": {
-          "en": "New store requisition",
-          "fa": "درخواست انبار جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "StoreRequisition",
-            "action": "Create",
-            "args": {
-              "warehouseId": "field:warehouseId",
-              "purpose": "field:purpose",
-              "workOrderId": "field:workOrderId"
-            }
-          },
-          "success": {
-            "en": "The store requisition was created.",
-            "fa": "درخواست انبار ساخته شد."
-          },
-          "redirect": "/p/store-requisitions"
         }
       }
     }
