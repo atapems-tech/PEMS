@@ -47,9 +47,6 @@ public class WorkRequestDetailDto
     public string? FailureEffect { get; set; }
     public decimal? ReportedDowntimeHours { get; set; }
 
-    /// <summary>ممیزی کسب‌وکاری Work Request (Append-only، جدا از تاریخچه‌ی گردش‌کار).</summary>
-    public List<WorkRequestStatusHistoryDto> StatusHistory { get; set; } = new();
-
     /// <summary>
     /// مدل خواندنی مرکزی گردش‌کار (مراحل، مرحله‌ی جاری، اکشن‌های مجاز، شرکت‌کنندگان، تاریخچه). null = رکورد Legacy
     /// (هنوز Instance ندارد) یا پیش‌نویس (هنوز ارسال نشده). UI ساختار گردش‌کار را فقط از همین می‌خواند.
@@ -65,12 +62,3 @@ public class WorkRequestDetailDto
 
 /// <summary>کاربر اجراکننده: شناسه‌ی کارمند + نقش‌های واقعی. توسط Controller از سشن سمت‌سرور ساخته می‌شود، نه از ورودی کاربر.</summary>
 public sealed record WorkRequestActor(int? EmployeeId, IReadOnlyList<string> Roles);
-
-public class WorkRequestStatusHistoryDto
-{
-    public string FromStatus { get; set; } = "";
-    public string ToStatus { get; set; } = "";
-    public string? ChangedByName { get; set; }
-    public DateTime ChangedDate { get; set; }
-    public string? Reason { get; set; }
-}

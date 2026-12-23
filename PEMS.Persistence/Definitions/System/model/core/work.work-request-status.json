@@ -1,0 +1,125 @@
+{
+  "kind": "model",
+  "key": "work.work-request-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work request status change",
+    "fa": "تغییر وضعیت درخواست کار"
+  },
+  "description": {
+    "en": "The status history of a work request on the WorkRequestStatusHistories table, read only.",
+    "fa": "تاریخچه وضعیت درخواست کار روی جدول WorkRequestStatusHistories، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "work-request-status",
+      "titleField": "to-status"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "WorkRequestStatusHistories",
+          "key": "WorkRequestStatusHistoryId"
+        },
+        "columns": {
+          "work-request": "WorkRequestId",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "changed-by": "ChangedById",
+          "changed-date": "ChangedDate",
+          "reason": "Reason"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-request",
+        "type": "lookup",
+        "title": {
+          "en": "Work request",
+          "fa": "درخواست کار"
+        },
+        "target": "work.work-request"
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "en": "From status",
+          "fa": "از وضعیت"
+        }
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "en": "To status",
+          "fa": "به وضعیت"
+        }
+      },
+      {
+        "slug": "changed-by",
+        "type": "lookup",
+        "title": {
+          "en": "Changed by",
+          "fa": "تغییردهنده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "changed-date",
+        "type": "datetime",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkRequest.View"
+          }
+        ]
+      }
+    }
+  }
+}

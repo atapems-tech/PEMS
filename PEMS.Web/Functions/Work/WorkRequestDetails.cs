@@ -17,7 +17,6 @@ public sealed record WorkRequestHeadRow(int Id, int WorkRequestId, string Reques
 public sealed record WorkRequestStageRow(int Id, int Order, string Stage, string State, string Waiting);
 public sealed record WorkRequestWorkflowActionRow(string ActionType, int WorkRequestId, string Label, string ToStage, bool Allowed, string DeniedReason);
 public sealed record WorkRequestWorkflowHistoryRow(int Id, DateTime ActionDate, string Action, string FromStage, string ToStage, string By, string Reason);
-public sealed record WorkRequestStatusHistoryRow(int Id, string FromStatus, string ToStatus, string ChangedBy, DateTime ChangedDate, string Reason);
 
 /// <summary>
 /// SCRUM-1323 (W2-M): in the named-function home of the module work: the operations of the area WorkRequestDetails, moved without change (same model, action, permission, parameters and texts).
@@ -93,14 +92,5 @@ public sealed class WorkRequestDetailsFunctions(IWorkRequestService service, PEM
         string Who(int? uid) => uid.HasValue ? names.GetValueOrDefault(uid.Value, "#" + uid.Value) : "-";
         var i = 0;
         return wf.HistorySummary.OrderByDescending(h => h.ActionDate).Select(h => new WorkRequestWorkflowHistoryRow(++i, h.ActionDate, h.ActionType, Text(h.FromStageName), Text(h.ToStageName), Who(h.UserId), Text(h.Comment))).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "StatusHistory", "WorkRequest.View")]
-    public async Task<List<WorkRequestStatusHistoryRow>> StatusHistoryAsync(int id)
-    {
-        var wr = await service.GetDetailsAsync(id);
-        if (wr is null) return [];
-        var i = 0;
-        return wr.StatusHistory.Select(h => new WorkRequestStatusHistoryRow(++i, h.FromStatus, h.ToStatus, Text(h.ChangedByName), h.ChangedDate, Text(h.Reason))).ToList();
     }
 }

@@ -235,9 +235,6 @@ public class WorkRequestService : IWorkRequestService
         return await _readModel.GetRuntimeViewAsync(instance.WorkflowInstanceId, new WorkflowUserContext(actor.EmployeeId, roles));
     }
 
-    // طبق سند «PEMS — Global Data Grid Standard» (فاز ۶B - Wave A): قبلاً کل جدول فیلترشده
-    // با ToListAsync (بدون Skip/Take) بارگذاری می‌شد. دو Include قبلی هم غیرضروری بودند - چون
-    // Select پایین‌تر مستقیم فیلد اسکالر می‌گیرد، نه خودِ Entity ناوبری‌شده را.
     public async Task<WorkRequestDetailDto?> GetDetailsAsync(int workRequestId)
     {
         var wr = await _context.WorkRequests
@@ -252,20 +249,6 @@ public class WorkRequestService : IWorkRequestService
             .FirstOrDefaultAsync(x => x.WorkRequestId == workRequestId);
 
         if (wr == null) return null;
-
-        var history = await _context.WorkRequestStatusHistories
-            .Include(x => x.ChangedBy)
-            .Where(x => x.WorkRequestId == workRequestId)
-            .OrderByDescending(x => x.ChangedDate)
-            .Select(x => new WorkRequestStatusHistoryDto
-            {
-                FromStatus = x.FromStatus,
-                ToStatus = x.ToStatus,
-                ChangedByName = x.ChangedBy != null ? x.ChangedBy.FirstName + " " + x.ChangedBy.LastName : null,
-                ChangedDate = x.ChangedDate,
-                Reason = x.Reason
-            })
-            .ToListAsync();
 
         string? criticalityClass = null;
         if (wr.EquipmentId.HasValue)
@@ -307,8 +290,7 @@ public class WorkRequestService : IWorkRequestService
             RiskScore = wr.RiskScore, RiskLevel = wr.RiskLevel, RequestedPriority = wr.RequestedPriority, PriorityRationale = wr.PriorityRationale,
             ResponseDueDate = wr.ResponseDueDate, ResolutionDueDate = wr.ResolutionDueDate,
             FailureModeName = wr.FailureMode != null ? wr.FailureMode.Code + " - " + wr.FailureMode.Name : null,
-            FailureEffect = wr.FailureEffect, ReportedDowntimeHours = wr.ReportedDowntimeHours,
-            StatusHistory = history
+            FailureEffect = wr.FailureEffect, ReportedDowntimeHours = wr.ReportedDowntimeHours
         };
     }
 

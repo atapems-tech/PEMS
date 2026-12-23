@@ -7,7 +7,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350: the work order list, my work orders, the counters, the work request list and the discipline and failure mode choices of the request form are sources over the models
-/// (the operations WorkOrderPage.List, Mine, Counts and WorkRequestPage.List, DisciplineChoices, FailureModeChoices are deleted). What the operations answered, on the shipped sources.
+/// (the operations WorkOrderPage.List, Mine, Counts and WorkRequestPage.List, DisciplineChoices, FailureModeChoices are deleted), and so are the two status histories. What the operations answered, on the shipped sources.
 /// </summary>
 public sealed class WorkListsShippedTests
 {
@@ -85,5 +85,25 @@ public sealed class WorkListsShippedTests
         Assert.Equal(("work.work-request", (string?)field["targetLabel"], "model"), ((string?)disciplines["model"], (string?)disciplines["label"], (string?)field["labelWith"]));
         Assert.Contains("read", request["everyone"]!.AsArray().Select(e => (string?)e));
         Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row
+    }
+
+    [Theory]
+    [InlineData("work-order-status-history", "work.work-order-status", "work-order", "WorkOrder.View", "when,fromStatus,toStatus,reason,by")]
+    [InlineData("work-request-status-history", "work.work-request-status", "work-request", "WorkRequest.View", "fromStatus,toStatus,changedBy,changedDate,reason")]
+    public void A_status_history_reads_the_changes_of_one_record_newest_first(string source, string model, string parent, string permission, string columns)
+    {
+        var p = Parameters(source);
+        Assert.Equal((model, permission), ((string?)p["recordType"], (string?)Payload(source)["permission"]));
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
+        Assert.Equal("param:id", (string?)p["where"]![parent]);
+        Assert.Equal("-changed-date", (string?)p["sort"]![0]);
+        var given = p["fields"]!.AsArray().OfType<JsonValue>().Select(f => (string)f!).Concat(p["lookups"]!.AsArray().Select(l => (string)l!["name"]!)).Concat(((JsonObject)p["as"]!).Select(a => a.Key))
+            .Concat((p["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet(StringComparer.Ordinal);
+        Assert.All(columns.Split(','), c => Assert.Contains(c, given));
+
+        var type = ShippedDefinitions.Payload("model", model);
+        Assert.Equal("none", (string?)type["rowAccess"]!["default"]);
+        Assert.Contains(type["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == permission);
+        Assert.NotEqual(true, (bool?)type["adopt"]!["write"]);   // written by the lifecycle only
     }
 }

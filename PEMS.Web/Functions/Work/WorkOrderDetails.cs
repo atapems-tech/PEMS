@@ -26,7 +26,6 @@ public sealed record WorkOrderStageRow(int Id, int Order, string Stage, string S
 /// <summary>One action of the workflow; <c>FormKey</c> is the form that runs it: with or without the comment being required, and with the completion data (and the failure analysis for corrective and emergency work) while the work is in progress.</summary>
 public sealed record WorkOrderActionRow(string Id, string Label, string ToStage, bool Allowed, string? DeniedReason, bool NeedsReason, string FormKey);
 public sealed record WorkOrderWorkflowHistoryRow(int Id, DateTime When, string Action, string From, string To, string By, string? Comment);
-public sealed record WorkOrderStatusHistoryRow(int Id, DateTime When, string FromStatus, string ToStatus, string? Reason, string By);
 
 public sealed record WorkOrderMaterialRow(int Id, string Material, decimal RequiredQuantity, string SupplyCode, string Sourced, string? Requisitions, bool CanSetSupply, bool CanRemove);
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
@@ -153,11 +152,6 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
         return wf.HistorySummary.OrderByDescending(x => x.ActionDate).Select((h, n) => new WorkOrderWorkflowHistoryRow(n + 1, h.ActionDate, T(h.ActionType), StageByName(wf, h.FromStageName), StageByName(wf, h.ToStageName),
             h.UserId.HasValue ? (names.TryGetValue(h.UserId.Value, out var nm) ? nm : "#" + h.UserId) : "-", h.Comment)).ToList();
     }
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "StatusHistory", "WorkOrder.View")]
-    public async Task<List<WorkOrderStatusHistoryRow>> StatusHistoryAsync(int id)
-        => (await context.WorkOrderStatusHistories.AsNoTracking().Include(x => x.ChangedBy).Where(x => x.WorkOrderId == id).OrderByDescending(x => x.ChangedDate).ToListAsync())
-            .Select(h => new WorkOrderStatusHistoryRow(h.WorkOrderStatusHistoryId, h.ChangedDate, T(h.FromStatus), T(h.ToStatus), h.Reason, h.ChangedBy != null ? h.ChangedBy.FirstName + " " + h.ChangedBy.LastName : "-")).ToList();
 
     private async Task<PEMS.Domain.Entities.WorkOrder?> OrderAsync(int id) => await context.WorkOrders.AsNoTracking().Include(x => x.Equipment).FirstOrDefaultAsync(x => x.WorkOrderId == id);
 

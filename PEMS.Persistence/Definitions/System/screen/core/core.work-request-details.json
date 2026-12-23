@@ -908,12 +908,38 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "WorkRequest.View",
           "parameters": {
-            "model": "WorkRequestDetails",
-            "action": "StatusHistory",
-            "args": {
-              "id": "param:id"
+            "recordType": "work.work-request-status",
+            "fields": [
+              "from-status",
+              "to-status",
+              "reason",
+              "changed-date",
+              {
+                "name": "changed-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "work-request": "param:id"
+            },
+            "sort": [
+              "-changed-date"
+            ],
+            "lookups": [
+              {
+                "name": "changedBy",
+                "field": "changed-by",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "fromStatus": "from-status",
+              "toStatus": "to-status",
+              "changedDate": "changed-date"
             }
           }
         }

@@ -3109,12 +3109,128 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "StatusHistory",
-            "args": {
-              "id": "param:id"
+            "recordType": "work.work-order-status",
+            "fields": [
+              "reason",
+              {
+                "name": "from-status",
+                "hidden": true
+              },
+              {
+                "name": "to-status",
+                "hidden": true
+              },
+              "changed-date",
+              {
+                "name": "changed-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "work-order": "param:id"
+            },
+            "sort": [
+              "-changed-date"
+            ],
+            "lookups": [
+              {
+                "name": "by",
+                "field": "changed-by",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "computed": [
+              {
+                "name": "fromStatus",
+                "expression": "row['from-status']",
+                "texts": {
+                  "Open": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "Assigned": {
+                    "en": "Assigned",
+                    "fa": "واگذارشده"
+                  },
+                  "InProgress": {
+                    "en": "In progress",
+                    "fa": "در حال انجام"
+                  },
+                  "OnHold": {
+                    "en": "OnHold",
+                    "fa": "معلق"
+                  },
+                  "Completed": {
+                    "en": "Completed",
+                    "fa": "تکمیل‌شده"
+                  },
+                  "Closed": {
+                    "en": "Closed",
+                    "fa": "بسته‌شده"
+                  },
+                  "Cancelled": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  },
+                  "Rejected": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "Planned": {
+                    "en": "Planned",
+                    "fa": "زمان‌بندی‌شده"
+                  }
+                }
+              },
+              {
+                "name": "toStatus",
+                "expression": "row['to-status']",
+                "texts": {
+                  "Open": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "Assigned": {
+                    "en": "Assigned",
+                    "fa": "واگذارشده"
+                  },
+                  "InProgress": {
+                    "en": "In progress",
+                    "fa": "در حال انجام"
+                  },
+                  "OnHold": {
+                    "en": "OnHold",
+                    "fa": "معلق"
+                  },
+                  "Completed": {
+                    "en": "Completed",
+                    "fa": "تکمیل‌شده"
+                  },
+                  "Closed": {
+                    "en": "Closed",
+                    "fa": "بسته‌شده"
+                  },
+                  "Cancelled": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  },
+                  "Rejected": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "Planned": {
+                    "en": "Planned",
+                    "fa": "زمان‌بندی‌شده"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "when": "changed-date"
             }
           }
         }

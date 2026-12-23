@@ -18,7 +18,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "WorkOrderDetail", "Stages", "WorkOrder.View", null },
         { "WorkOrderDetail", "WorkflowActions", "WorkOrder.View", null },
         { "WorkOrderDetail", "WorkflowHistory", "WorkOrder.View", null },
-        { "WorkOrderDetail", "StatusHistory", "WorkOrder.View", null },
         { "WorkOrderDetail", "Materials", "WorkOrder.View", null },
         { "WorkOrderDetail", "Intake", "WorkOrder.View", null },
         { "WorkOrderDetail", "Crews", "WorkOrder.View", null },

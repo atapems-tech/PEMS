@@ -22,7 +22,9 @@
         "work.pm-plan",
         "work.work-order",
         "work.job-plan",
-        "work.spare-usage"
+        "work.spare-usage",
+        "work.work-order-status",
+        "work.work-request-status"
       ]
     },
     "forms": {
