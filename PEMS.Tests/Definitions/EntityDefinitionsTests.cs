@@ -1639,7 +1639,7 @@ public sealed class EntityDefinitionsTests
     }
 
     [Fact]
-    public void Shipped_equipment_class_filter_and_mrs_import_rows_validate_against_default_catalog()
+    public void Shipped_equipment_class_filter_validates_against_default_catalog()
     {
         var catalog = EntityCatalog.Default();
         var provider = new EntityGridProvider(null!, catalog);
@@ -1649,7 +1649,7 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("Name", criticalityGrant.Fields);
         Assert.Contains("IsActive", criticalityGrant.Fields);
 
-        foreach (var key in new[] { "equipment-class-filter", "mrs-import-rows" })
+        foreach (var key in new[] { "equipment-class-filter" })   // SCRUM-1250 (ERP round 1): the MRS rows are staged import rows now
         {
             var parameters = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", key)["parameters"]!.AsObject();   // SCRUM-1313: its own file or its container
             Assert.Empty(provider.ValidateParameters(parameters));

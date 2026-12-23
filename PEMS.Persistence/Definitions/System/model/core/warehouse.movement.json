@@ -1,0 +1,304 @@
+{
+  "kind": "model",
+  "key": "warehouse.movement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حرکت موجودی",
+    "en": "Stock movement"
+  },
+  "description": {
+    "fa": "یک ردیف دفتر موجودی روی جدول InventoryTransactions: چه چیزی یک ردیف موجودی را تغییر داد، چه مقدار، برای کدام مرجع و توسط چه کسی. ثبت مقدار آن را می‌نویسد؛ هرگز ویرایش نمی‌شود.",
+    "en": "One row of the inventory ledger, on the table InventoryTransactions: what changed a stock row, by how much, for which reference and by whom. Written by quantity postings; never edited."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "movement",
+      "titleField": "transaction-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "InventoryTransaction",
+        "write": true,
+        "columns": {
+          "material-item": "MaterialItemId",
+          "warehouse": "WarehouseId",
+          "storage-location": "StorageLocationId",
+          "transaction-type": "TransactionType",
+          "quantity": "Quantity",
+          "uom": "UomId",
+          "reference-type": "ReferenceType",
+          "reference-id": "ReferenceId",
+          "work-order": "WorkOrderId",
+          "store-requisition-line": "StoreRequisitionLineId",
+          "material-reservation": "MaterialReservationId",
+          "employee": "EmployeeId",
+          "transaction-date": "TransactionDate",
+          "reason": "Reason",
+          "production-batch": "ProductionBatchId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "fa": "متریال",
+          "en": "Material"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "warehouse",
+        "type": "lookup",
+        "title": {
+          "fa": "انبار",
+          "en": "Warehouse"
+        },
+        "target": "entity:Warehouse",
+        "targetLabel": "Code",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "storage-location",
+        "type": "lookup",
+        "title": {
+          "fa": "محل نگهداری",
+          "en": "Storage location"
+        },
+        "target": "entity:StorageLocation",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "transaction-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "required": true,
+        "maxLength": 30
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار",
+          "en": "Quantity"
+        },
+        "precision": 18,
+        "scale": 3,
+        "required": true
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "reference-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مرجع",
+          "en": "Reference type"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "reference-id",
+        "type": "number",
+        "title": {
+          "fa": "مرجع",
+          "en": "Reference"
+        }
+      },
+      {
+        "slug": "work-order",
+        "type": "number",
+        "title": {
+          "fa": "دستور کار",
+          "en": "Work order"
+        }
+      },
+      {
+        "slug": "store-requisition-line",
+        "type": "number",
+        "title": {
+          "fa": "ردیف درخواست انبار",
+          "en": "Store requisition line"
+        }
+      },
+      {
+        "slug": "material-reservation",
+        "type": "number",
+        "title": {
+          "fa": "رزرو",
+          "en": "Reservation"
+        }
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "توسط",
+          "en": "By"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "transaction-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "production-batch",
+        "type": "number",
+        "title": {
+          "fa": "بچ تولید",
+          "en": "Production batch"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialItem.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "material-item-transactions": {
+        "version": 1,
+        "title": {
+          "en": "Recent transactions of a material",
+          "fa": "تراکنش‌های اخیر یک ماده"
+        },
+        "description": {
+          "en": "Recent transactions of a material",
+          "fa": "تراکنش‌های اخیر یک ماده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaterialItem.View",
+          "parameters": {
+            "recordType": "warehouse.movement",
+            "fields": [
+              "id",
+              "transaction-date",
+              "transaction-type",
+              "quantity",
+              "reference-type",
+              "reference-id",
+              "reason",
+              {
+                "name": "warehouse",
+                "hidden": true
+              },
+              {
+                "name": "employee",
+                "hidden": true
+              },
+              {
+                "name": "material-item",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "material-item": "param:materialItemId"
+            },
+            "sort": [
+              "-transaction-date"
+            ],
+            "limit": 20,
+            "lookups": [
+              {
+                "name": "warehouseCode",
+                "field": "warehouse",
+                "label": "Code"
+              },
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "material",
+                "field": "material-item",
+                "label": "MaterialCode"
+              }
+            ],
+            "computed": [
+              {
+                "name": "reference",
+                "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))"
+              },
+              {
+                "name": "by",
+                "expression": "coalesce(row.employeeName, '-')"
+              },
+              {
+                "name": "reasonText",
+                "expression": "coalesce(row.reason, '-')"
+              }
+            ],
+            "as": {
+              "inventoryTransactionId": "id",
+              "date": "transaction-date",
+              "type": "transaction-type"
+            }
+          }
+        }
+      }
+    }
+  }
+}

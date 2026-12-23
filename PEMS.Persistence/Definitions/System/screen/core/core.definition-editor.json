@@ -146,6 +146,20 @@
                 }
               },
               {
+                "id": "stored",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Sections as stored",
+                    "fa": "بخش‌ها به شکل ذخیره‌شده"
+                  },
+                  "href": "/p/definition-editor?ref={{params.ref|url}}%40stored&pointer=%2F"
+                }
+              },
+              {
                 "id": "history",
                 "component": "button",
                 "settings": {
@@ -327,8 +341,8 @@
                     {
                       "type": "text",
                       "text": {
-                        "en": "From the schema of the kind or the component, and from the other definitions of the same kind. Edit a missing property to add it.",
-                        "fa": "از طرح نوع تعریف یا مؤلفه، و از تعریف‌های دیگر همین نوع. برای افزودن ویژگی موجودنبودن، آن را ویرایش کنید."
+                        "en": "From the definition catalog (sections and inputs with their description), the schema of the kind or the component, and the other definitions of the same kind and the same handler, provider or type. Edit a missing property to add it. \"Sections as stored\" shows a module, model, flow or screen with all its sections.",
+                        "fa": "از کاتالوگ تعریف‌ها (بخش‌ها و ورودی‌ها با توضیحشان)، طرح نوع تعریف یا مؤلفه، و تعریف‌های دیگرِ همین نوع با همان handler، provider یا type. برای افزودن ویژگی‌ای که موجود نیست، آن را ویرایش کنید. «بخش‌ها به شکل ذخیره‌شده» ماژول، مدل، گردش‌کار یا صفحه را با همه بخش‌هایش نشان می‌دهد."
                       }
                     }
                   ]

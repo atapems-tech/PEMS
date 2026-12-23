@@ -78,10 +78,6 @@ public sealed class ModuleFunctionCallTests
     {
         Assert.All(Functions(), f => Assert.IsAssignableFrom<ICodePermission>(f));
         Assert.All(Queries(), q => Assert.IsAssignableFrom<ICodePermission>(q));
-        var post = Assert.IsAssignableFrom<ICodePermission>(Functions().Single(f => f.Name == "warehouse.post-inventory"));
-        Assert.Equal("MaterialItem.Create", post.Permission(new Dictionary<string, object?> { ["movement"] = "receive" }));
-        Assert.Equal("MaterialItem.Edit", post.Permission(new Dictionary<string, object?> { ["movement"] = "adjust" }));
-        Assert.Equal("MaterialItem.Edit", post.Permission(new Dictionary<string, object?> { ["movement"] = "transfer" }));
     }
 
     [Fact]

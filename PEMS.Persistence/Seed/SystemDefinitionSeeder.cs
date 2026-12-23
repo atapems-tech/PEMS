@@ -74,6 +74,10 @@ public static class SystemDefinitionSeeder
         return result;
     }
 
+    /// <summary>SCRUM-1359: what a run shipped, in a few words, for the start report (<see cref="PEMS.Persistence.Initialization.StartReport"/>). Pure.</summary>
+    public static string Describe(DefinitionShipResult result)
+        => $"{result.Created} created, {result.Upgraded} upgraded, {result.Unchanged} unchanged, {result.KeptCustomized} kept as customized, {result.CustomerOwned} owned by customers";
+
     /// <summary>
     /// SCRUM-1250 (N5, X2): the published rows of a kind no longer registered (nothing reads them; they are kept), and in every container an administrator changed or made what nothing reads
     /// (<see cref="PEMS.Persistence.Services.DefinitionService.UnreadErrors"/>). The product's untouched containers are the shipped files, which are checked by the tests.

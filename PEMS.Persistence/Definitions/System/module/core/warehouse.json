@@ -211,49 +211,6 @@
       }
     },
     "sources": {
-      "irn-detail": {
-        "version": 1,
-        "title": {
-          "en": "IRN",
-          "fa": "IRN"
-        },
-        "description": {
-          "en": "IRN",
-          "fa": "IRN"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "Detail",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "irn-purchase-orders": {
-        "version": 1,
-        "title": {
-          "en": "Issued purchase orders",
-          "fa": "سفارش‌های صادرشده"
-        },
-        "description": {
-          "en": "Issued purchase orders",
-          "fa": "سفارش‌های صادرشده"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Irn",
-            "action": "PurchaseOrders",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "irn-vendors": {
         "version": 2,
         "title": {
