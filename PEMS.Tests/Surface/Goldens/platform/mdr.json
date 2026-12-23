@@ -2151,6 +2151,7 @@
       "may": {
         "/a/mdr-import-row-exclude": true,
         "/a/mdr-import-row-include": true,
+        "/d/mdr-import-batches-grid": true,
         "/f/mdr-import-commit": true,
         "/f/mdr-import-commit/{id}": true,
         "/f/mdr-import-discard": true,
