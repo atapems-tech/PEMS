@@ -292,7 +292,7 @@ public static class ModelAdoptions
         var parts = table.Parts ?? throw new ArgumentException("The table is not a table-per-type adoption.", nameof(table));
         var plain = new System.Text.RegularExpressions.Regex(@"\[(?:[^\]]|\]\])+\]");
         // every bracketed column a read or a write names: the plain columns, and the ones inside a reference or value-map expression
-        var names = table.Columns.Where(c => !table.Children.ContainsKey(c.Key) && !table.Links.ContainsKey(c.Key) && !table.Constants.Contains(c.Key)).SelectMany(c => plain.Matches(c.Value).Select(m => m.Value))
+        var names = table.Columns.Where(c => !table.Children.ContainsKey(c.Key) && !table.Links.ContainsKey(c.Key) && !table.Constants.Contains(c.Key)).SelectMany(c => table.Values.GetValueOrDefault(c.Key) is { } mapped ? [mapped.Column] : plain.Matches(c.Value).Select(m => m.Value))
             .Append(parts.Key).Distinct(StringComparer.Ordinal).ToList();
         var selected = names.Select(n => n == parts.Key ? "c." + n : (table.BaseColumns.Contains(n) ? "b." : "c.") + n);
         return $"CREATE OR ALTER VIEW {table.Table} AS SELECT {string.Join(", ", selected)} FROM {parts.Child} c INNER JOIN {parts.Base} b ON b.{parts.BaseKey} = c.{parts.Key}";
@@ -359,9 +359,31 @@ public static class ModelAdoptions
     /// <summary>SCRUM-1323 (G-WA): the one column a write of the field <paramref name="name"/> sets (not a reference on two columns), with its value as stored.</summary>
     public static (string Column, object? Value) WriteColumn(RecordType type, string name, object? value) => WriteColumns(type, name, value)[0];
 
+    /// <summary>SCRUM-1350: what a shared stored value of the status field <paramref name="slug"/> needs to find the record's open task: the model and the record's key column; null for another field.</summary>
+    private static (string Module, string Model, string Key)? FlowOf(RecordType type, string slug, IReadOnlyDictionary<string, string> columns)
+        => type.Field(slug)?.Type == "status" && RecordSql.IsModelKey(type.Key, out var module, out var model) && columns.TryGetValue("id", out var key) ? (module, model, key) : null;
+
     /// <summary>SCRUM-1323 (G-WA): the expression that reads a column with a value map as the model's slugs: a listed stored value as its slug, any other as stored.</summary>
     public static string ValuesReadSql(string column, IReadOnlyDictionary<string, string> values)
-        => values.Count == 0 ? column : $"(CASE {column}{string.Concat(values.Select(v => $" WHEN {Literal(v.Value)} THEN {Literal(v.Key)}"))} ELSE {column} END)";
+        => ValuesReadSql(column, values, null);
+
+    /// <summary>
+    /// SCRUM-1350: the same where several slugs share one stored value (three phases of a flow stored as <c>Assigned</c>, so the readers of the table keep its values): the open task of the record
+    /// (<c>[admin].[workflow-task]</c>, written at every entry into a status) says which of them it is in; without one it is the first listed. <paramref name="flow"/> names the model and the
+    /// record's key column (null: a shared value reads as its first slug). The inner select renames the task's columns, so the key binds to the record's own table, as <see cref="ChildReadSql"/>.
+    /// </summary>
+    public static string ValuesReadSql(string column, IReadOnlyDictionary<string, string> values, (string Module, string Model, string Key)? flow)
+    {
+        if (values.Count == 0) return column;
+        var whens = values.GroupBy(v => v.Value, StringComparer.Ordinal).Select(g =>
+        {
+            var slugs = g.Select(v => v.Key).ToList();
+            if (slugs.Count == 1 || flow is not { } f) return $" WHEN {Literal(g.Key)} THEN {Literal(slugs[0])}";
+            var open = $"SELECT [id] AS [i], [record] AS [r], [status] AS [s] FROM [admin].[workflow-task] WHERE [module] = {Literal(f.Module)} AND [model] = {Literal(f.Model)} AND [closed-at] IS NULL AND [status] IN ({string.Join(", ", slugs.Select(Literal))})";
+            return $" WHEN {Literal(g.Key)} THEN COALESCE((SELECT TOP (1) t.[s] FROM ({open}) t WHERE t.[r] = {f.Key} ORDER BY t.[i] DESC), {Literal(slugs[0])})";
+        });
+        return $"(CASE {column}{string.Concat(whens)} ELSE {column} END)";
+    }
 
     /// <summary>
     /// SCRUM-1323 (G-WA): whether the record has the system column the engine names <paramref name="name"/> (camel case, <see cref="RecordSql.SystemName"/>): a record type and a model with its own
@@ -522,7 +544,7 @@ public static class ModelAdoptions
             if (map["values"] is not JsonObject listed || listed.Count == 0) { errors.Add(new(mapAt + "/values", "required", "Def_Err_Required", Both("values maps each slug of the field to the value the column stores.", "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."))); return; }
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (value, stored) in listed)
-                if (!Slug.IsValid(value) || EntityJson.Str(stored) is not { Length: > 0 } text || !seen.Add(text))
+                if (!Slug.IsValid(value) || EntityJson.Str(stored) is not { Length: > 0 } text || !seen.Add(text) && type != "status")   // SCRUM-1350: statuses of a flow may share one
                     errors.Add(new($"{mapAt}/values/{value}", "wrong-type", "Def_Err_Type", Both("Each slug maps to its own non-empty stored value.", "هر مقدار به مقدارِ ذخیره‌شده‌ی ناتهیِ خودش نگاشت می‌شود.")));
         }
         foreach (var (slug, type) in fieldTypes)
@@ -662,7 +684,7 @@ public static class ModelAdoptions
         {
             if (ColumnOf(map.Column) is not { } valueColumn) continue;
             values[slug] = new AdoptedValues(valueColumn, map.Values);
-            columns[slug] = ValuesReadSql(valueColumn, map.Values);
+            columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
         var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
         foreach (var (slug, map) in adopt.References)
@@ -745,7 +767,7 @@ public static class ModelAdoptions
         {
             if (ColumnOf(map.Column) is not { } valueColumn) continue;
             values[slug] = new AdoptedValues(valueColumn, map.Values);
-            columns[slug] = ValuesReadSql(valueColumn, map.Values);
+            columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
         // SCRUM-1302 (A8): a reference on two columns reads as target/id and is written to both
         var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);

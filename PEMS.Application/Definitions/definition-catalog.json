@@ -388,7 +388,7 @@
     } },
     "model.adopt.storedValues": { "type": "object", "description": { "en": "The inputs of model.adopt.storedValues.", "fa": "ورودی‌های model.adopt.storedValues." }, "properties": {
       "column": { "description": { "en": "The column that holds the value.", "fa": "ستونی که مقدار را نگه می‌دارد." } },
-      "values": { "description": { "en": "Values by name: field or name to a value, text or expression.", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } }
+      "values": { "description": { "en": "The value the column stores for each slug; statuses of a flow may share one (the open task says which).", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } }
     } },
     "model.attachments": { "type": "object", "description": { "en": "The inputs of model.attachments.", "fa": "ورودی‌های model.attachments." }, "properties": {
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
@@ -1087,6 +1087,7 @@
       "guards": { "type": "array", "description": { "en": "Rules that refuse the move, each with its message.", "fa": "قاعده‌هایی که جابه‌جایی را رد می‌کنند، هرکدام با پیام خود." } },
       "check": { "description": { "en": "A named function (module.name) that decides the move.", "fa": "تابع نام‌داری (module.name) که درباره جابه‌جایی تصمیم می‌گیرد." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفیِ نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
+      "deny": { "type": "array", "description": { "en": "Rules over row and user that refuse the move, each with its message (user.domain, user.steps: the moves this user already took on the record).", "fa": "قاعده‌هایی بر پایه row و user که جابه‌جایی را رد می‌کنند، هرکدام با پیام خود (user.domain، user.steps: گام‌هایی که همین کاربر پیش‌تر روی رکورد برداشته است)." } },
       "lifecycle": { "description": { "en": "flow or legacy: for which records the move is offered.", "fa": "flow یا legacy: این جابه‌جایی برای کدام رکوردها عرضه می‌شود." } },
       "inbox": { "description": { "en": "false keeps the step out of My Work.", "fa": "مقدار false این گام را از «کارهای من» بیرون نگه می‌دارد." } }
     } },

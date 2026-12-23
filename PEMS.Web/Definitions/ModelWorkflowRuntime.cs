@@ -172,6 +172,17 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1304: the permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too (the old RequiredPermission); without it only the candidates are checked there.</summary>
     public bool RequirePermission { get; init; }
 
+    /// <summary>SCRUM-1350: rules over <c>row</c> and <c>user</c> that refuse the step, each with its own message (<c>[{ when, message }]</c>, the shape of an action's deny rules); null for none.</summary>
+    public JsonArray? Deny { get; init; }
+
+    /// <summary>SCRUM-1350: the message of the first <see cref="Deny"/> rule that holds for the record and the user; null when none does.</summary>
+    public TranslatableText? Denied(IReadOnlyDictionary<string, object?> row, FlowUser user)
+    {
+        if (Deny is null) return null;
+        try { return EntityJson.Denied(Deny, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), new Dictionary<string, string?>(), user); }
+        catch (ExpressionException) { return TranslatableText.Of(("en", "The rule of this step could not be worked out."), ("fa", "قاعده‌ی این گام قابل محاسبه نبود.")); }   // fail closed, as a condition
+    }
+
     /// <summary>SCRUM-1304 (E1-B11): the approve or reject step of a vote status it leaves: a participant taking it casts that vote, and the votes take it.</summary>
     public bool ByVote { get; init; }
 
@@ -260,6 +271,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 Guards = RecordRules.Parse(t["guards"]) ?? [],
                 CheckFunction = KindChecks.Str(t["check"]),
                 Gate = KindChecks.Str(t["gate"]),   // SCRUM-1250 (G2)
+                Deny = t["deny"] as JsonArray,   // SCRUM-1350
             });
         }
         // SCRUM-1304 (E1-B12): the timers of the flow
@@ -542,6 +554,11 @@ public static class ModelFlows
         if (transition.Gate is { } gate && (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } gateId
             || !await RecordGates.AllowsAsync(services, services.GetRequiredService<PEMSDbContext>(), type, gate, gateId, roles, userName, ct)))
             return new(false, true, RecordGates.MessageOf(type, gate));
+        // SCRUM-1350: the step's own refusals over the record and the user (organization domain, steps already taken), each with its message
+        if (transition.Deny is { } deny
+            && transition.Denied(row, await FlowUser.ForStepAsync(services.GetRequiredService<PEMSDbContext>(), type, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, roles,
+                FlowUser.Whens(deny).ToList(), ct)) is { } denied)
+            return new(false, true, denied);
         if (ModelFlowActors.Needs(transition))
         {
             if (parties is null)
@@ -555,7 +572,7 @@ public static class ModelFlows
         }
         // SCRUM-1250 (E5): the condition reads user.employee and user.discipline too (read only when it names them)
         if (transition.Condition is { Length: > 0 } condition
-            && Unmet(condition, row, FlowUser.Needs(condition) ? await FlowUser.OfAsync(services.GetRequiredService<PEMSDbContext>(), userName, roles, ct, parties?.Actor) : FlowUser.Of(userName, roles)) is { } unmet)
+            && Unmet(condition, row, FlowUser.Needs(condition) ? await FlowUser.OfAsync(services.GetRequiredService<PEMSDbContext>(), userName, roles, ct, parties?.Actor, FlowUser.NeedsDomain(condition)) : FlowUser.Of(userName, roles)) is { } unmet)
             return unmet;
         // SCRUM-1304 (E1-B5): the guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); one that holds refuses the step with its message
         if (transition.Guards.Count > 0

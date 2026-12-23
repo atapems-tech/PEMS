@@ -8,7 +8,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>
 /// Thin facade (IOrganizationResolver). Delegates to the existing authoritative pieces; adds no organizational logic of its own:
 ///   manager      → OrganizationManagerChain
-///   domain       → WorkOrderWorkflow.ResolveDepartmentDomainAsync (Department hierarchy)
+///   domain       → the Department hierarchy (own or nearest parent)
 ///   primary pos. → EmployeeAssignment (active, primary, effective)
 /// </summary>
 public class OrganizationResolver : IOrganizationResolver
@@ -17,8 +17,20 @@ public class OrganizationResolver : IOrganizationResolver
 
     public OrganizationResolver(PEMSDbContext ctx) => _ctx = ctx;
 
-    public Task<string?> ResolveDomainAsync(int departmentId, CancellationToken ct = default) =>
-        WorkOrderWorkflow.ResolveDepartmentDomainAsync(_ctx, departmentId);
+    /// <summary>The domain of the department, or of its nearest parent (at most 12 levels) that has one; null when none has (SCRUM-1350: moved here from the work order workflow).</summary>
+    public async Task<string?> ResolveDomainAsync(int departmentId, CancellationToken ct = default)
+    {
+        int? current = departmentId;
+        for (var depth = 0; depth < 12 && current.HasValue; depth++)
+        {
+            var d = await _ctx.Departments.AsNoTracking().Where(x => x.DepartmentId == current.Value)
+                .Select(x => new { x.OrganizationDomain, x.ParentDepartmentId }).FirstOrDefaultAsync(ct);
+            if (d == null) return null;
+            if (!string.IsNullOrWhiteSpace(d.OrganizationDomain)) return d.OrganizationDomain;
+            current = d.ParentDepartmentId;
+        }
+        return null;
+    }
 
     public async Task<(string? Domain, int? DisciplineId)> GetDomainAndDisciplineAsync(int? employeeId, CancellationToken ct = default)
     {

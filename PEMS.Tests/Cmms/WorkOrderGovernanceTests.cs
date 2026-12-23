@@ -103,9 +103,9 @@ public class WorkOrderWorkflowStructureTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Department_domains_are_backfilled_by_name_and_engineering_and_maintenance_mechanical_are_distinct_identities()
     {
-        Assert.Equal(OrganizationDomains.Maintenance, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptMaint));
-        Assert.Equal(OrganizationDomains.Engineering, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptEng));
-        Assert.Equal(OrganizationDomains.Operations, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptOps));
+        Assert.Equal(OrganizationDomains.Maintenance, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptMaint));
+        Assert.Equal(OrganizationDomains.Engineering, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptEng));
+        Assert.Equal(OrganizationDomains.Operations, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptOps));
         var m = await WorkOrderWorkflow.ResolveEmployeeAsync(Ctx, Executor.EmployeeId);
         var e = await WorkOrderWorkflow.ResolveEmployeeAsync(Ctx, EngVerifier.EmployeeId);
         Assert.Equal(m.DisciplineId, e.DisciplineId);          // همان دیسیپلین Mechanical
@@ -120,8 +120,8 @@ public class WorkOrderWorkflowStructureTests : WorkOrderGovernanceTestBase
         var child = new Department { Name = "Child", Code = "C", ParentDepartmentId = parent.DepartmentId };
         var orphan = new Department { Name = "Orphan", Code = "O" };
         Ctx.Departments.AddRange(child, orphan); await Ctx.SaveChangesAsync();
-        Assert.Equal(OrganizationDomains.Maintenance, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, child.DepartmentId));
-        Assert.Null(await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, orphan.DepartmentId));
+        Assert.Equal(OrganizationDomains.Maintenance, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(child.DepartmentId));
+        Assert.Null(await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(orphan.DepartmentId));
 
         var noDomain = Actor(orphan.DepartmentId, Mech, "MNT.PlanningExpert");
         var (ok, err, _) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-X", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low" }, noDomain);
