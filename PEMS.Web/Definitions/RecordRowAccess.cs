@@ -263,7 +263,7 @@ public static class RecordRowAccess
         if (!name.Contains('.')) return false;
         var parts = name.Split('.');
         if (parts.Length is < 2 or > RecordPathHops.MaxParts || !parts.Skip(1).All(part => Slug.IsValid(part)) || RecordFields.Of(type, parts[0]) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
-            errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A path is lookup.field (or lookup.lookup.field): a lookup of this record to a model, then a field of that model."));
+            errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A path is lookup.field (or lookup.lookup.field, up to three lookups): a lookup of this record to a model, then a field of that model."));
         else if (value is JsonObject or JsonArray && !(value is JsonObject o && o.Count == 1 && (o["in"] ?? o["notIn"]) is JsonArray))
             errors.Add(new(at, "wrong-type", "Def_Err_Type", "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] } or { \"notIn\": [ ... ] }."));
         return true;
@@ -568,7 +568,7 @@ public static class RecordRowAccess
             }
             finally { Binding.Value = false; }
         }
-        foreach (var deep in wheres.SelectMany(w => w.Select(e => e.Key)).Select(k => k.Split('.')).Where(k => k.Length == RecordPathHops.MaxParts))
+        foreach (var deep in wheres.SelectMany(w => w.Select(e => e.Key)).Select(k => k.Split('.')).Where(k => k.Length > 2))
             await RecordPathHops.BindHopAsync(services, type, targets, deep, ct);
         return type with { RowBound = new RowAccessBound(held, entities) { Targets = targets, Roles = roles } };
     }

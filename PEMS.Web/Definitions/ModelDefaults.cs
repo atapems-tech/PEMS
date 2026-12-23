@@ -908,6 +908,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity
         if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
             return await ModelAsync(parts[0], parts[1], appKey, ct) is { } owner && owner.Field(parts[2]) is { Type: "lookup", TargetEntity: not null } entityLookup
+                   && !owner.DerivedOff.Contains(ModelDerivedOff.Read)
                    && ModelDefaults.EntityOptions(entityLookup, Catalog, owner) is { } entityOptions
                 ? Make(kind, key, entityOptions, owner, owner.Title)
                 : null;
@@ -928,6 +929,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         // SCRUM-1283: a fixed key of the model is derived only when DerivedKeys lists it (a screen key m.x.s is a page or form of its own)
         var screenKey = kind is "page" or "form" && last is not null && last != ModelDefaults.DetailSuffix;
         if (!screenKey && !DerivedKeys(Slug.Address(parts[0], parts[1])).Contains((kind, key))) return null;
+        if (!screenKey && kind is "page" or "data-source" && model.DerivedOff.Contains(ModelDerivedOff.Read)) return null;   // SCRUM-1086: the model gives its rows only through its own sources
 
         switch (kind)
         {
