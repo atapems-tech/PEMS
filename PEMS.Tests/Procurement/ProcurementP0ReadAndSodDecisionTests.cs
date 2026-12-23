@@ -17,7 +17,8 @@ namespace PEMS.Tests.Procurement;
 /// تصمیم‌های مالک ۲۰۲۶-۱۰-۱۴ برای گیت P0:
 ///  * P0-09 / D-OPEN-02: صفحات خواندنی خرید/انبار مجوز View می‌خواهند؛ نقش‌هایی که روی همان ماژول مجوز دیگری دارند View می‌گیرند.
 ///  * P0-10 / D-OPEN-04: ایجادکننده‌ی مناقصه نمی‌تواند آن را تأیید کند؛ SystemAdmin مستثنا با ثبت ممیزی.
-/// (D-OPEN-05، ویرایشگر قرارداد ≠ تأییدکننده، در ContractWorkflowServiceTests با پیشوند P010_ است.)
+/// (P0-10 is on the definitions now: TenderShippedTests.The_one_who_made_the_tender_may_not_approve_it_and_an_administrator_who_does_leaves_an_event.)
+/// (D-OPEN-05، ویرایشگر قرارداد ≠ تأییدکننده، در ContractOnDefinitionsShippedTests است.)
 /// </summary>
 public class ProcurementP0ReadAndSodDecisionTests
 {
@@ -30,7 +31,7 @@ public class ProcurementP0ReadAndSodDecisionTests
 
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync();
+        await permissions.SeedDefaultsAsync(); await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "contracts-governance");   // SCRUM-1250: the contract rows are the matrix of that set
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
@@ -47,9 +48,10 @@ public class ProcurementP0ReadAndSodDecisionTests
     [Fact]
     public async Task Contract_CreateForm_WithoutPermission_IsForbidden()
     {
-        // the create form is /f/contract-create (form permission Contracts.Create) and its action runs ContractPage.Create, whose permission the engine checks before the call
-        var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        Assert.Equal("Contracts.Create", catalog.Get("ContractPage", "Create")!.Permission);
+        // the create form is /f/contract-create (form permission Contracts.Create) of the model supply.contract; its action asks the access decision and creates under the gate of that permission
+        var model = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(PEMS.Tests.TestSupport.ShippedDefinitions.Folder, "model", "core", "supply.contract.json")))!["payload"]!;   // the sectioned container
+        Assert.Equal("Contracts.Create", model["forms"]!["contract-create"]!["payload"]!["permission"]!.GetValue<string>());
+        Assert.Equal("Contracts.Create", model["access"]!["gates"]!["create"]!["permission"]!.GetValue<string>());
         var (ctx, permissions, access) = await CreateAsync(nameof(Contract_CreateForm_WithoutPermission_IsForbidden));
         Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.Viewer }, "Contracts", "Create"));
     }
@@ -118,107 +120,5 @@ public class ProcurementP0ReadAndSodDecisionTests
         await ProcurementReadViewSeeder.EnsureAsync(ctx);
 
         Assert.Single(ctx.RoleModuleActions.Where(a => a.RoleName == SystemRoles.Finance && a.Module == "StoreRequisition" && a.Action == "View"));
-    }
-
-    // ==============================================================================
-    // P0-10 / D-OPEN-04: ایجادکننده‌ی مناقصه ≠ تأییدکننده (SystemAdmin مستثنا با ثبت ممیزی)
-    // ==============================================================================
-
-    private static async Task<(PEMSDbContext Ctx, TenderLifecycle Service, int TenderId, int NegotiationId)> TenderAsync(string name, string? creator)
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"P0Tender_{name}");
-        ctx.CurrentUserName = creator;                                // همان مسیری که DbContext در برنامه CreatedBy را می‌نویسد
-        var tender = new Tender { TenderNumber = "TN-1", Title = "Pumps", Status = "Evaluation", ProcurementPackageId = 1 };
-        ctx.Tenders.Add(tender);
-        await ctx.SaveChangesAsync();
-        var bid = new Bid { BidNumber = "B-1", TenderId = tender.TenderId, VendorId = 1 };
-        ctx.Bids.Add(bid);
-        await ctx.SaveChangesAsync();
-        var negotiation = new BidNegotiation { BidId = bid.BidId, RoundNo = 1, NegotiatedValue = 90m };
-        ctx.BidNegotiations.Add(negotiation);
-        await ctx.SaveChangesAsync();
-        ctx.CurrentUserName = null;
-        return (ctx, new TenderLifecycle(ctx, new FakeNumberingService()), tender.TenderId, negotiation.BidNegotiationId);
-    }
-
-    [Fact]
-    public async Task Tender_Creator_CannotApproveIt()
-    {
-        var (_, svc, tenderId, _) = await TenderAsync(nameof(Tender_Creator_CannotApproveIt), "alice");
-
-        Assert.Equal(TenderApprovalSeparation.DeniedCreator, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 7, "alice", false));
-        Assert.Equal(TenderApprovalSeparation.DeniedCreator, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 7, "ALICE", false));
-    }
-
-    [Fact]
-    public async Task Tender_Creator_ApprovingThroughANegotiation_IsAlsoDenied()
-    {
-        var (_, svc, _, negotiationId) = await TenderAsync(nameof(Tender_Creator_ApprovingThroughANegotiation_IsAlsoDenied), "alice");
-
-        Assert.Equal(TenderApprovalSeparation.DeniedCreator, await svc.CheckCreatorApproverSeparationAsync(null, negotiationId, 7, "alice", false));
-    }
-
-    [Fact]
-    public async Task Tender_AnotherUser_IsAllowed_WithoutAnExemptionRow()
-    {
-        var (ctx, svc, tenderId, _) = await TenderAsync(nameof(Tender_AnotherUser_IsAllowed_WithoutAnExemptionRow), "alice");
-
-        Assert.Equal(TenderApprovalSeparation.Allowed, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 8, "bob", false));
-        Assert.Empty(ctx.AuthorizationAuditLogs);
-    }
-
-    [Fact]
-    public async Task Tender_SystemAdminCreator_IsExempt_AndTheExemptionIsAudited()
-    {
-        var (ctx, svc, tenderId, _) = await TenderAsync(nameof(Tender_SystemAdminCreator_IsExempt_AndTheExemptionIsAudited), "admin");
-
-        var result = await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 1, "admin", true, "10.0.0.5");
-
-        Assert.Equal(TenderApprovalSeparation.AllowedBySystemAdminExemption, result);
-        var row = Assert.Single(ctx.AuthorizationAuditLogs);
-        Assert.Equal(1, row.UserId);
-        Assert.Equal("Tender", row.ResourceName);
-        Assert.Equal(tenderId.ToString(), row.ResourceId);
-        Assert.Contains("D-OPEN-04", row.Reason);
-        Assert.Equal("10.0.0.5", row.IpAddress);
-    }
-
-    [Fact]
-    public async Task Tender_UnknownCurrentUser_FailsClosed()
-    {
-        var (_, svc, tenderId, _) = await TenderAsync(nameof(Tender_UnknownCurrentUser_FailsClosed), "alice");
-
-        Assert.Equal(TenderApprovalSeparation.DeniedUnverifiable, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, null, null, false));
-    }
-
-    [Fact]
-    public async Task Tender_LegacyRecordWithoutCreator_IsNotBlocked()
-    {
-        var (_, svc, tenderId, _) = await TenderAsync(nameof(Tender_LegacyRecordWithoutCreator_IsNotBlocked), null);
-
-        Assert.Equal(TenderApprovalSeparation.Allowed, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 7, "alice", false));
-    }
-
-    [Fact]
-    public async Task TenderOperations_ApproveNegotiation_ByTheTenderCreator_IsRefused_AndNothingChanges()
-    {
-        var (ctx, svc, tenderId, negotiationId) = await TenderAsync(nameof(TenderOperations_ApproveNegotiation_ByTheTenderCreator_IsRefused_AndNothingChanges), "alice");
-        foreach (var roleName in SystemRoles.All)
-            ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
-        await ctx.SaveChangesAsync();
-        var access = new AccessControlService(ctx);
-        var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync();
-        var services = new ServiceCollection(); services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-
-        var user = new FakeCurrentUserService { UserId = 7, UserName = "alice", Roles = new List<string> { SystemRoles.ContractManager } };
-        var operations = new PEMS.Web.Functions.Supply.TenderApprovals(ctx, null!, null!, null!, null!, null!, user, svc, permissions, access);
-
-        var result = await operations.ApproveNegotiationAsync(tenderId, negotiationId, null);
-
-        Assert.False(result.Success);
-        Assert.Contains("تفکیک وظایف", result.Error);
-        Assert.Equal("Proposed", ctx.BidNegotiations.Single().Status);
     }
 }

@@ -54,49 +54,4 @@ public class IdentifierValidationTests
         Assert.Equal(2, await ctx.PurchaseOrders.CountAsync());
         Assert.All(ctx.PurchaseOrders, po => Assert.Equal("Draft", po.Status));            // رفتار Draft قبلی دست‌نخورده
     }
-
-    // -------------------------------------------------------------- Contract
-    [Fact]
-    public async Task Contract_BlankDuplicateNegativeValueAndInvertedDates_AreRejected()
-    {
-        var ctx = NewCtx(nameof(Contract_BlankDuplicateNegativeValueAndInvertedDates_AreRejected));
-        var service = new ContractService(ctx);
-        await service.CreateAsync("CT-1", 1, 1, null, 100m, null, null);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("  ", 1, 1, null, 1m, null, null));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(" CT-1 ", 1, 1, null, 1m, null, null));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("CT-2", 1, 1, null, -5m, null, null));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("CT-3", 1, 1, null, 5m, DateTime.Today, DateTime.Today.AddDays(-1)));
-
-        Assert.Equal(1, await ctx.Contracts.CountAsync());
-    }
-
-    [Fact]
-    public async Task Contract_ValidCreate_StillCreatesADraft_WithATrimmedNumber()
-    {
-        var ctx = NewCtx(nameof(Contract_ValidCreate_StillCreatesADraft_WithATrimmedNumber));
-        var service = new ContractService(ctx);
-
-        var id = await service.CreateAsync(" CT-9 ", 1, 1, "scope", 500m, DateTime.Today, DateTime.Today.AddYears(1));
-
-        var contract = await ctx.Contracts.SingleAsync(c => c.ContractId == id);
-        Assert.Equal("CT-9", contract.ContractNo);
-        Assert.Equal("Draft", contract.Status);
-    }
-
-    // -------------------------------------------------------------- Procurement package
-    [Fact]
-    public async Task Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage()
-    {
-        var ctx = NewCtx(nameof(Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage));
-        var service = new ProcurementPackageLifecycle(ctx);
-        await service.CreateAsync("PP-1", 1, null, "Pumps", null);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("   ", 1, null, "x", null));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(" PP-1 ", 1, null, "y", null));
-
-        var package = await ctx.ProcurementPackages.SingleAsync();
-        Assert.Equal("Open", package.Status);
-        Assert.Equal("MR", package.Stage);
-    }
 }

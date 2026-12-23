@@ -67,10 +67,17 @@ public class PurchaseOrderApprovalServiceTests
         };
     }
 
+    // SCRUM-1250: the authority table is the model core.po-authority-rule (its page saves the rows); the service only reads them, so a test writes the rows
+    private static async Task RuleAsync(Env e, int level, decimal min, decimal? max, string currency, string role, bool active = true)
+    {
+        e.Db.PurchaseOrderAuthorityRules.Add(new PurchaseOrderAuthorityRule { Level = level, MinAmount = min, MaxAmount = max, Currency = currency, ApproverRole = role, IsActive = active });
+        await e.Db.SaveChangesAsync();
+    }
+
     private static async Task RulesAsync(Env e)
     {
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, 1000, "IRR", "PRC.Manager", "up to 1000", true), Buyer)).Success);
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 2, 1000.01m, null, "IRR", "DIR", "above", true), Buyer)).Success);
+        await RuleAsync(e, 1, 0, 1000, "IRR", "PRC.Manager");
+        await RuleAsync(e, 2, 1000.01m, null, "IRR", "DIR");
     }
 
     private static async Task<int> PoAsync(Env e)
@@ -258,8 +265,8 @@ public class PurchaseOrderApprovalServiceTests
     public async Task A_rule_of_another_currency_or_an_inactive_rule_is_never_used()
     {
         var e = await NewAsync();
-        await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "USD", "PRC.Manager", null, true), Buyer);
-        await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "IRR", "DIR", null, false), Buyer);
+        await RuleAsync(e, 1, 0, null, "USD", "PRC.Manager");
+        await RuleAsync(e, 1, 0, null, "IRR", "DIR", active: false);
         var poId = await ReadyPoAsync(e);
 
         Assert.Equal("Po_ResponsibleNotSet", (await e.Service.SubmitAsync(poId, Buyer)).Error);
@@ -330,19 +337,6 @@ public class PurchaseOrderApprovalServiceTests
         Assert.Equal(PurchaseOrderStatuses.Issued, (await e.Db.PurchaseOrders.SingleAsync()).Status);
     }
 
-    // ------------------------------------------------------------ authority table
-
-    [Fact]
-    public async Task Rules_need_an_existing_role_and_a_valid_range()
-    {
-        var e = await NewAsync();
-
-        Assert.Equal("Po_Err_RuleRole", (await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "IRR", "NoSuchRole", null, true), Buyer)).Error);
-        Assert.Equal("Po_Err_RuleRange", (await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 500, 100, "IRR", "DIR", null, true), Buyer)).Error);
-        Assert.Equal("Po_Err_RuleIncomplete", (await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "", "DIR", null, true), Buyer)).Error);
-        Assert.Empty(await e.Service.GetRulesAsync());
-    }
-
     [Fact]
     public async Task Creating_and_editing_lines_need_the_purchase_order_permissions()
     {
@@ -358,39 +352,6 @@ public class PurchaseOrderApprovalServiceTests
     // ------------------------------------------------------------ SCRUM-546: authority rules and re-routing
 
     [Fact]
-    public async Task SCRUM546_A_rule_refuses_a_role_without_purchase_order_approve_and_the_approver_list_leaves_it_out()
-    {
-        var e = await NewAsync();
-        e.Perms.DeniedForRole.Add(("DIR", "PurchaseOrder", "Approve"));
-
-        Assert.Equal("Po_Err_RuleRoleNoApprove", (await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "IRR", "DIR", null, true), Buyer)).Error);
-        Assert.Empty(await e.Service.GetRulesAsync());
-        Assert.Equal(new[] { "PRC.Manager" }, await e.Service.GetApproverRolesAsync());
-
-        // an inactive rule routes nothing: the admin can still switch off an old rule whose role lost the permission
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "IRR", "DIR", null, false), Buyer)).Success);
-    }
-
-    [Fact]
-    public async Task SCRUM546_An_active_rule_may_not_overlap_another_active_rule_of_the_same_currency()
-    {
-        var e = await NewAsync();
-        await RulesAsync(e);   // level 1: 0 - 1000, level 2: 1000.01 - no limit (IRR)
-
-        var overlap = await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 2, 1000.01m, null, "irr", "PRC.Manager", null, true), Buyer);
-        Assert.Equal("Po_Err_RuleOverlap", overlap.Error);
-        Assert.Equal(2, overlap.Args![0]);
-        Assert.Equal("Po_Err_RuleOverlap", (await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 3, 500, 600, "IRR", "DIR", null, true), Buyer)).Error);
-        Assert.Equal(2, (await e.Service.GetRulesAsync()).Count);
-
-        // another currency, an inactive rule, and editing a rule in place are all fine
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 1, 0, null, "USD", "DIR", null, true), Buyer)).Success);
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(null, 3, 500, 600, "IRR", "DIR", null, false), Buyer)).Success);
-        var level2 = (await e.Service.GetRulesAsync()).Single(r => r.Currency == "IRR" && r.Level == 2);
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(level2.Id, 2, 1000.01m, null, "IRR", "PRC.Manager", null, true), Buyer)).Success);
-    }
-
-    [Fact]
     public async Task SCRUM546_A_PO_whose_role_lost_the_approve_permission_is_routed_again_and_the_old_task_is_cancelled()
     {
         var e = await NewAsync();
@@ -402,8 +363,8 @@ public class PurchaseOrderApprovalServiceTests
         var oldInstance = await e.Runtime.GetInstanceAsync(PurchaseOrderApprovalFlow.BusinessObjectType, poId);
 
         // the admin moves level 2 to PRC.Manager: the PO still waits for DIR
-        var level2 = (await e.Service.GetRulesAsync()).Single(r => r.Level == 2);
-        Assert.True((await e.Service.SaveRuleAsync(new PoAuthorityRuleInput(level2.Id, 2, 1000.01m, null, "IRR", "PRC.Manager", null, true), Buyer)).Success);
+        (await e.Db.PurchaseOrderAuthorityRules.SingleAsync(r => r.Level == 2)).ApproverRole = "PRC.Manager";
+        await e.Db.SaveChangesAsync();
         e.Db.ChangeTracker.Clear();
         Assert.True((await e.Service.GetAsync(poId))!.RouteInvalid);
 

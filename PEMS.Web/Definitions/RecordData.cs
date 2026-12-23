@@ -167,7 +167,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull };
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
     /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
@@ -185,6 +185,12 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             if (op == EntityFilters.IsNull)
             {
                 Add(RecordSql.Column(type, name) + (value is JsonValue nv && nv.TryGetValue<bool>(out var isNull) && !isNull ? " IS NOT NULL" : " IS NULL"));
+                continue;
+            }
+            if (op is RecordCodeKey.Equal or RecordCodeKey.Has)   // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
+            {
+                if (RecordFields.Of(type, name) is not { IsText: true }) throw new GridQueryException($"'{op}' compares a text field.");
+                Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
                 continue;
             }
             foreach (var filter in EntityFilters.FromWhere(new JsonObject { [name] = new JsonObject { [op] = value?.DeepClone() } }))

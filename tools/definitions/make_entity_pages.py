@@ -311,8 +311,7 @@ SPECS += [
                  {"prop": "Priority", "kind": "number", "en": "Priority (smaller is checked first)", "fa": "اولویت (کوچک‌تر اول بررسی می‌شود)", "min": 0},
                  {"prop": "Description", "kind": "textArea", "en": "Description", "fa": "توضیحات", "maxLength": 500, "span": 2}],
                 []),
-         defaults={"IsActive": True}, sort=["Priority", "-ContractApprovalAuthorityRuleId"],
-         validate={"model": "ContractApprovalRule", "action": "Validate", "args": {"minValue": "field:minValue", "maxValue": "field:maxValue", "criticalityClass": "field:criticalityClass", "requiredApproverRole": "field:requiredApproverRole"}}),
+         defaults={"IsActive": True}, sort=["Priority", "-ContractApprovalAuthorityRuleId"]),
     # ---- W1 administration: AI routing rules and confidence thresholds (SCRUM-645): the service writes (cache invalidation), the entity loads the form
     dict(simple("routing-rules", "RoutingRule", "RoutingRuleId", ("AI routing rules", "قواعد مسیریابی هوش مصنوعی"), ("Routing rule", "قاعده‌ی مسیریابی"),
                 [("DocumentCategory", "Category", "دسته", "text", 220, True), ("TargetModule", "Target module", "ماژول مقصد", "text", 160, True), ("AllowAutoRouting", "Auto route", "مسیریابی خودکار", "bool", 130), ("Description", "Description", "توضیحات", "text", 320, True)],

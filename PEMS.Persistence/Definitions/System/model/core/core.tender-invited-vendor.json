@@ -1,0 +1,139 @@
+{
+  "kind": "model",
+  "key": "core.tender-invited-vendor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فروشنده‌ی دعوت‌شده",
+    "en": "Invited vendor"
+  },
+  "description": {
+    "fa": "فروشندگان دعوت‌شده به یک مناقصه روی جدول TenderInvitedVendors؛ صلاحیت فروشنده در لحظه‌ی دعوت روی همین ردیف می‌ماند.",
+    "en": "The vendors invited to a tender, on the table TenderInvitedVendors; the vendor's qualification at the time of the invitation stays on the row."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "tender-invited-vendor",
+      "titleField": "invited-date"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TenderInvitedVendor",
+        "table": {
+          "name": "TenderInvitedVendors",
+          "key": "TenderInvitedVendorId"
+        },
+        "write": true,
+        "columns": {
+          "tender": "TenderId",
+          "vendor": "VendorId",
+          "invited-date": "InvitedDate",
+          "qualification-confirmed": "QualificationConfirmed"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "tender",
+        "type": "lookup",
+        "title": {
+          "fa": "مناقصه",
+          "en": "Tender"
+        },
+        "target": "core.tender",
+        "required": true
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        },
+        "required": true,
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "invited-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ دعوت",
+          "en": "Invited"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "qualification-confirmed",
+        "type": "bool",
+        "title": {
+          "fa": "صلاحیت تأییدشده",
+          "en": "Qualification confirmed"
+        },
+        "default": false
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "tender",
+            "vendor"
+          ],
+          "message": {
+            "fa": "این فروشنده قبلاً دعوت شده است.",
+            "en": "This vendor has already been invited."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Tender.View"
+          },
+          {
+            "permission": "Tender.Edit"
+          },
+          {
+            "permission": "Tender.Approve"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "Tender.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    }
+  }
+}
