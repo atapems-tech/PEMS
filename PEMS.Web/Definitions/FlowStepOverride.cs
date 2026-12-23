@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
