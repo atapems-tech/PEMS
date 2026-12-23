@@ -98,11 +98,12 @@
       },
       {
         "slug": "strategy-assignment",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "تخصیص استراتژی",
           "en": "Strategy assignment"
-        }
+        },
+        "target": "maintenance.strategy-assignment"
       },
       {
         "slug": "job-plan",

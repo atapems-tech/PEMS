@@ -266,48 +266,15 @@ public class RcmAssignmentTests
     }
 
     [Fact]
-    public async Task TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders()
+    public async Task TagIdentity_ShowsClassAndCriticality()
     {
-        var env = await Env(nameof(TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
+        var env = await Env(nameof(TagIdentity_ShowsClassAndCriticality));
+        var (classId, _) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "BI-1", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "B");
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
-        var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
-        await env.AddPlanAsync(assignmentId, "Monthly check BI-1", 30, DateTime.Today.AddDays(3), jp.JobPlanId);
-        var planId = env.Ctx.MaintenancePlans.Single().MaintenancePlanId;
-        env.Ctx.WorkOrders.Add(new WorkOrder { EquipmentId = tag.EquipmentId, MaintenancePlanId = planId, WorkOrderNumber = "WO-1", WorkOrderType = "Preventive", Status = "Open", IsActive = true });
-        await env.Ctx.SaveChangesAsync();
 
-        var tagView = await env.Assignments.GetTagViewAsync(tag.EquipmentId);
+        var identity = await env.Assignments.GetEquipmentIdentityAsync(tag.EquipmentId);
 
-        Assert.NotNull(tagView);
-        Assert.Equal(("BI-1", "B", "Test PUMP_T"), (tagView!.Equipment.Tag, tagView.Equipment.CriticalityClass, tagView.Equipment.EquipmentClassName));
-        Assert.Single(tagView.Assignments);
-        Assert.Single(tagView.Plans);
-        Assert.Equal("WO-1", Assert.Single(tagView.OpenWorkOrders).WorkOrderNumber);
-    }
-
-    [Fact]
-    public async Task PlanEligibleAssignments_HaveDistinctLabels_AndExcludeUnscheduledStrategies()
-    {
-        var env = await Env(nameof(PlanEligibleAssignments_HaveDistinctLabels_AndExcludeUnscheduledStrategies));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var mode2 = await RcmTestFactory.AddModeAsync(env.Ctx, classId, "PUMP_T_VIB");
-        var pm = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        var cbm = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, mode2.FailureModeId, "CBM");
-        var rtfMode = await RcmTestFactory.AddModeAsync(env.Ctx, classId, "PUMP_T_NOISE");
-        var rtf = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, rtfMode.FailureModeId, "RunToFailure");
-        var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "EL-1", classId);
-        foreach (var s in new[] { pm, cbm, rtf })
-            await env.Assignments.AssignAsync(s, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-
-        var choices = await env.Assignments.GetPlanEligibleAssignmentsAsync(tag.EquipmentId);
-
-        Assert.Equal(2, choices.Count); // RTF خارج است
-        Assert.Equal(2, choices.Select(c => c.Label).Distinct().Count()); // برچسب‌ها متمایزند (نه «Preventive (Quarterly)» ×۵)
-        Assert.All(choices, c => Assert.Contains("EL-1", c.Label));
+        Assert.Equal(("BI-1", "B", "Test PUMP_T"), (identity!.Tag, identity.CriticalityClass, identity.EquipmentClassName));
     }
 }

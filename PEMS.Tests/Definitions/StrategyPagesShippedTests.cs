@@ -41,6 +41,9 @@ public sealed class StrategyPagesShippedTests
     [InlineData("strategy-assignments", "strategy-details", "assignments")]
     [InlineData("strategy-plans", "strategy-details", "plans")]
     [InlineData("strategy-history", "strategy-details", "history")]
+    [InlineData("strategy-tag-assignments", "strategy-tag", "strategy-tag-assignments")]
+    [InlineData("strategy-tag-plans", "strategy-tag", "strategy-tag-plans")]
+    [InlineData("strategy-tag-work-orders", "strategy-tag", "strategy-tag-work-orders")]
     public void A_table_of_the_strategy_pages_is_a_valid_record_source_that_gives_every_shown_column_under_the_old_permission(string source, string page, string part)
     {
         Assert.Equal(("record", View), ((string?)Payload(source)["provider"], (string?)Payload(source)["permission"]));
@@ -50,6 +53,9 @@ public sealed class StrategyPagesShippedTests
         Assert.NotEmpty(shown);
         var given = Given(p);
         Assert.Empty(shown.Where(c => !given.Contains(c)));
+        // a lookup reads through a lookup field of the model (a number is no way to another row)
+        var type = ((string)p["recordType"]!).Split('.') is var k ? ModelRecords.Parse(k[0], k[1], ShippedDefinitions.Payload("model", (string)p["recordType"]!)) : null;
+        Assert.All((p["lookups"] as JsonArray ?? []).Where(l => l!["field"] is not null), l => Assert.Equal("lookup", type!.Field((string)l!["field"]!)?.Type));
         Assert.All(p["lookups"] as JsonArray ?? [], l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the page, as before
     }
 
@@ -93,6 +99,17 @@ public sealed class StrategyPagesShippedTests
         Assert.Equal("""{"strategy":"param:id","is-active":true}""", Parameters("strategy-assignments")["where"]!.ToJsonString());
         Assert.True((bool)Parameters("strategy-assignments")["counts"]![0]!["everyRow"]!);
         Assert.Equal("""{"is-active":true,"status":{"ne":"Superseded"}}""", Parameters("strategy-list")["where"]!.ToJsonString());
+    }
+
+    /// <summary>The tag page: the active assignments of the tag, its plans by due date, and its open work orders with the newest first, whoever may see the strategies.</summary>
+    [Fact]
+    public void The_tag_page_reads_the_assignments_plans_and_open_work_orders_of_the_tag()
+    {
+        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-assignments")["where"]!.ToJsonString());
+        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-plans")["where"]!.ToJsonString());
+        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}""", Parameters("strategy-tag-work-orders")["where"]!.ToJsonString());
+        Assert.Equal(("next-due-date", "-created-at"), ((string?)Parameters("strategy-tag-plans")["sort"]![0], (string?)Parameters("strategy-tag-work-orders")["sort"]![0]));
+        Assert.All(new[] { "strategy-tag-plans", "strategy-tag-work-orders" }, s => Assert.True((bool)Parameters(s)["allRows"]!));
     }
 
     /// <summary>The computed columns of a shipped source over one row as the grid read gives it.</summary>

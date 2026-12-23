@@ -42,8 +42,6 @@ public static class EquipmentIdentityProjection   // SCRUM-1319: public, the cov
 public class StrategyAssignmentService : IStrategyAssignmentService
 {
     public const int MaxAssignBatch = 2000;
-    private static readonly string[] OpenWorkOrderStatuses = { "Open", "Assigned", "InProgress", "OnHold", "Completed" };
-
     private readonly PEMSDbContext _context;
 
     public StrategyAssignmentService(PEMSDbContext context)
@@ -291,85 +289,6 @@ public class StrategyAssignmentService : IStrategyAssignmentService
             a.Equipment?.TagNumber, comment, actor);
         await _context.SaveChangesAsync();
         return OpResult.Ok(a.MaintenanceStrategyAssignmentId);
-    }
-
-    // ==================== Tag view / choices ====================
-
-    public async Task<TagMaintenanceViewDto?> GetTagViewAsync(int equipmentId)
-    {
-        var identity = await GetEquipmentIdentityAsync(equipmentId);
-        if (identity == null) return null;
-
-        var view = new TagMaintenanceViewDto { Equipment = identity };
-
-        view.Assignments = await _context.MaintenanceStrategyAssignments.AsNoTracking()
-            .Where(a => a.EquipmentId == equipmentId && a.IsActive)
-            .OrderBy(a => a.MaintenanceStrategyId)
-            .Select(a => new StrategyAssignmentRowDto
-            {
-                AssignmentId = a.MaintenanceStrategyAssignmentId,
-                MaintenanceStrategyId = a.MaintenanceStrategyId,
-                StrategyVersion = a.MaintenanceStrategy!.VersionNumber,
-                Status = a.Status,
-                OverrideStatus = a.OverrideStatus,
-                OverrideIntervalDays = a.OverrideIntervalDays,
-                OverrideTaskNote = a.OverrideTaskNote,
-                OverrideJustification = a.OverrideJustification,
-                AssignedDate = a.AssignedDate,
-                Equipment = identity,
-                PlanCount = _context.MaintenancePlans.Count(p => p.IsActive && p.MaintenanceStrategyAssignmentId == a.MaintenanceStrategyAssignmentId)
-            }).ToListAsync();
-
-        view.Plans = await _context.MaintenancePlans.AsNoTracking()
-            .Where(p => p.IsActive && p.EquipmentId == equipmentId)
-            .OrderBy(p => p.NextDueDate)
-            .Select(p => new TagPlanRowDto
-            {
-                MaintenancePlanId = p.MaintenancePlanId,
-                PlanNumber = p.PlanNumber,
-                Title = p.Title,
-                NextDueDate = p.NextDueDate,
-                StrategyId = p.MaintenanceStrategyId,
-                StrategyVersion = p.MaintenanceStrategy != null ? p.MaintenanceStrategy.VersionNumber : (int?)null
-            }).Take(100).ToListAsync();
-
-        view.OpenWorkOrders = await _context.WorkOrders.AsNoTracking()
-            .Where(w => w.IsActive && w.EquipmentId == equipmentId && OpenWorkOrderStatuses.Contains(w.Status))
-            .OrderByDescending(w => w.WorkOrderId)
-            .Select(w => new TagWorkOrderRowDto { WorkOrderId = w.WorkOrderId, WorkOrderNumber = w.WorkOrderNumber, Status = w.Status, Priority = w.Priority })
-            .Take(50).ToListAsync();
-
-        return view;
-    }
-
-    public async Task<List<AssignmentChoiceDto>> GetPlanEligibleAssignmentsAsync(int? equipmentId = null, int? strategyId = null)
-    {
-        var query = _context.MaintenanceStrategyAssignments.AsNoTracking()
-            .Where(a => a.IsActive && a.Status == RcmCodes.AssignmentStatus.Active
-                        && a.MaintenanceStrategy!.IsActive
-                        && RcmCodes.Status.Usable.Contains(a.MaintenanceStrategy.Status)
-                        && RcmCodes.StrategyType.PlanGenerating.Contains(a.MaintenanceStrategy.StrategyType));
-
-        if (equipmentId.HasValue) query = query.Where(a => a.EquipmentId == equipmentId.Value);
-        if (strategyId.HasValue) query = query.Where(a => a.MaintenanceStrategyId == strategyId.Value);
-
-        var rows = await query.OrderBy(a => a.Equipment!.TagNumber).ThenBy(a => a.MaintenanceStrategyId)
-            .Select(a => new AssignmentChoiceDto
-            {
-                AssignmentId = a.MaintenanceStrategyAssignmentId,
-                Tag = a.Equipment!.TagNumber,
-                StrategyType = a.MaintenanceStrategy!.StrategyType,
-                FailureModeName = a.MaintenanceStrategy.FailureMode != null ? a.MaintenanceStrategy.FailureMode.Name : null,
-                FailureModeNameFa = a.MaintenanceStrategy.FailureMode != null ? a.MaintenanceStrategy.FailureMode.NameFa : null,
-                StrategyVersion = a.MaintenanceStrategy.VersionNumber,
-                EquipmentClassName = a.MaintenanceStrategy.EquipmentClass != null ? a.MaintenanceStrategy.EquipmentClass.Name : null
-            })
-            .Take(500).ToListAsync();
-
-        // برچسب متمایز: تگ · نوع · حالت خرابی · نسخه (رفع «برچسب‌های یکسان» لیست)
-        foreach (var r in rows)
-            r.Label = $"{r.Tag} · {r.StrategyType} · {r.FailureModeName ?? "-"} · v{r.StrategyVersion}";
-        return rows;
     }
 
     public Task<EquipmentIdentityDto?> GetEquipmentIdentityAsync(int equipmentId)

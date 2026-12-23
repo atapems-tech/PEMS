@@ -67,21 +67,6 @@ public class EquipmentIdentityDto
     public string? CriticalityClass { get; set; }
 }
 
-public class StrategyAssignmentRowDto
-{
-    public int AssignmentId { get; set; }
-    public int MaintenanceStrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-    public string Status { get; set; } = "";
-    public string OverrideStatus { get; set; } = "None";
-    public int? OverrideIntervalDays { get; set; }
-    public string? OverrideTaskNote { get; set; }
-    public string? OverrideJustification { get; set; }
-    public DateTime AssignedDate { get; set; }
-    public int PlanCount { get; set; }
-}
-
 // ==================== تخصیص (Assignment) ====================
 
 public class BulkAssignFilter
@@ -144,18 +129,6 @@ public class BulkAssignResultDto
 
 // ==================== Plan ====================
 
-public class AssignmentChoiceDto
-{
-    public int AssignmentId { get; set; }
-    public string Label { get; set; } = "";
-    public string Tag { get; set; } = "";
-    public string StrategyType { get; set; } = "";
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public int StrategyVersion { get; set; }
-    public string? EquipmentClassName { get; set; }
-}
-
 // ==================== Coverage ====================
 
 public class CoverageRowDto
@@ -182,33 +155,6 @@ public class StrategyCoverageDto
     public int CriticalWithoutStrategyTotal { get; set; }
     public int UnratedEquipment { get; set; }
     public int UnclassifiedEquipment { get; set; }
-}
-
-/// <summary>نمای دوطرفه: از تگ همه‌ی استراتژی‌ها/Planها/WOهای باز.</summary>
-public class TagMaintenanceViewDto
-{
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-    public List<StrategyAssignmentRowDto> Assignments { get; set; } = new();
-    public List<TagPlanRowDto> Plans { get; set; } = new();
-    public List<TagWorkOrderRowDto> OpenWorkOrders { get; set; } = new();
-}
-
-public class TagPlanRowDto
-{
-    public int MaintenancePlanId { get; set; }
-    public string PlanNumber { get; set; } = "";
-    public string Title { get; set; } = "";
-    public DateTime? NextDueDate { get; set; }
-    public int? StrategyId { get; set; }
-    public int? StrategyVersion { get; set; }
-}
-
-public class TagWorkOrderRowDto
-{
-    public int WorkOrderId { get; set; }
-    public string WorkOrderNumber { get; set; } = "";
-    public string Status { get; set; } = "";
-    public string Priority { get; set; } = "";
 }
 
 // ==================== Import ====================
