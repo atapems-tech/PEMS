@@ -1,30 +1,20 @@
 using System.Globalization;
 using Hangfire;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
-/// SCRUM-759, 817; SCRUM-1321 (W1-S): the tender commands of the old TenderOperations, moved unchanged into the home of the supply functions: the list, the queued email invitations
-/// and the guarded approvals (the negotiation, the winner, the contract from the winning bid) with the shared access decision (separation of
-/// duties, audited) and the creator-approver separation in the same order as before. The supply functions (SupplyFunctions.cs) call it.
+/// SCRUM-759, 817; SCRUM-1321 (W1-S); SCRUM-1250 (ERP round 1): what is left of the tender commands: the queued email invitations and the contract from the winning bid with the shared
+/// access decision (separation of duties, audited) and the creator-approver separation. The list, the negotiation approval and the award are actions and sources of the model core.tender.
 /// </summary>
-public sealed class TenderApprovals(PEMSDbContext context, TenderInvitations invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
+public sealed class TenderApprovals(TenderInvitations invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
     IConfiguration configuration, ICurrentUserService currentUser, TenderLifecycle tenders, IPermissionService permissions, IAccessControlService accessControl)
 {
-    public async Task<List<TenderRow>> TendersAsync(int? procurementPackageId = null)
-    {
-        var query = context.Tenders.AsNoTracking().Include(x => x.ProcurementPackage).Include(x => x.Bids).AsQueryable();
-        if (procurementPackageId.HasValue) query = query.Where(x => x.ProcurementPackageId == procurementPackageId.Value);
-        return (await query.OrderByDescending(x => x.TenderId).Take(500).ToListAsync()).Select(t => new TenderRow(t.TenderId, t.TenderNumber, t.Title, t.ProcurementPackage?.PackageNumber ?? "", t.ProcurementPackageId, t.Status, t.IssueDate, t.ResponseDeadline, t.Bids.Count, t.ContractId)).ToList();
-    }
-
     public async Task<(bool Success, string? Error)> SendInvitationsAsync(string? userName, int tenderId, int? vendorId = null)
     {
         var template = new TenderInvitationTemplate(localizer["Tinv_MailSubject"].Value, localizer["Tinv_MailBody"].Value, CultureInfo.CurrentUICulture, configuration["Letterhead:CompanyName"]);
@@ -36,9 +26,6 @@ public sealed class TenderApprovals(PEMSDbContext context, TenderInvitations inv
 
     // ---- SCRUM-817: the guarded commands of TenderController (separation of duties and creator separation), as operations. The permission Tender.Approve is checked by the engine; the shared
     // access decision (role, identity, scope, separation of duties, audit row) and the creator-approver separation run here, as in the controller.
-
-    private async Task<int?> EmployeeIdAsync() =>
-        currentUser.UserId.HasValue ? await context.Users.Where(u => u.Id == currentUser.UserId.Value).Select(u => u.EmployeeId).FirstOrDefaultAsync() : null;
 
     /// <summary>Null = go on; else the refusal.</summary>
     private async Task<TenderStep?> GuardAsync(int tenderId, string? ip)
@@ -58,22 +45,6 @@ public sealed class TenderApprovals(PEMSDbContext context, TenderInvitations inv
             TenderApprovalSeparation.DeniedUnverifiable => new(false, "You may not do this."),
             _ => null
         };
-    }
-
-    public async Task<TenderStep> ApproveNegotiationAsync(int tenderId, int bidNegotiationId, string? ip)
-    {
-        // the tender is taken from the negotiation itself, not from the form (P0-10)
-        if (await SeparationAsync(null, bidNegotiationId, ip) is { } refused) return refused;
-        var result = await tenders.ApproveNegotiationAsync(bidNegotiationId, await EmployeeIdAsync());
-        return new(result.Success, result.Error);
-    }
-
-    public async Task<TenderStep> SelectWinnerAsync(int tenderId, int bidId, string? ip)
-    {
-        if (await GuardAsync(tenderId, ip) is { } blocked) return blocked;
-        if (await SeparationAsync(tenderId, null, ip) is { } refused) return refused;
-        var result = await tenders.SelectWinnerAsync(tenderId, bidId, await EmployeeIdAsync());
-        return new(result.Success, result.Error);
     }
 
     public async Task<TenderStep> CreateContractAsync(int tenderId, string contractNo, DateTime? startDate, DateTime? endDate, string? ip)
@@ -110,7 +81,5 @@ public sealed class TenderApprovals(PEMSDbContext context, TenderInvitations inv
         return new(false, result.Error);
     }
 }
-
-public sealed record TenderRow(int TenderId, string TenderNumber, string Title, string Package, int? PackageId, string Status, DateTime? IssueDate, DateTime? ResponseDeadline, int BidCount, int? ContractId);
 
 public sealed record TenderStep(bool Success, string? Error, object?[]? Args = null, int? NewId = null);

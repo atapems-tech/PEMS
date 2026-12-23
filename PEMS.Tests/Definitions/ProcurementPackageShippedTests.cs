@@ -53,7 +53,7 @@ public sealed class ProcurementPackageShippedTests
     [Fact]
     public void Every_action_is_steps_the_engine_accepts_and_none_calls_a_function()
     {
-        var steps = ShippedKinds.ActionHandlers().Single(h => h.Key == "action.steps");
+        var steps = ShippedKinds.StepsHandler();
         foreach (var key in Actions)
         {
             var payload = ShippedDefinitions.Payload("action", key);
@@ -88,7 +88,7 @@ public sealed class ProcurementPackageShippedTests
         Assert.True(fields["package-number"]["required"]!.GetValue<bool>());
         Assert.Equal("MR", fields["stage"]["default"]!.GetValue<string>());
         Assert.Equal("Open", fields["package-status"]["default"]!.GetValue<string>());
-        Assert.Equal("package-number", payload["rules"]!["unique"]![0]!["fields"]![0]!.GetValue<string>());
+        Assert.Equal("package-number", payload["unique"]![0]!["fields"]![0]!.GetValue<string>());
         // the Allow event of the creator, which the separation of duties of the approval reads
         var record = Steps("procurement-package-create")[1]!;
         Assert.Equal("access.record", record["handler"]!.GetValue<string>());
@@ -148,9 +148,10 @@ public sealed class ProcurementPackageShippedTests
     [Fact]
     public void A_response_adds_a_history_row_and_keeps_the_latest_answer_on_the_communication()
     {
-        foreach (var (action, gate) in new[] { ("procurement-package-respond", "edit"), ("tender-respond-clarification", "clarify") })
+        // the tender's steps read the tender first: its package is taken from the tender, not from the form
+        foreach (var (action, gate, first) in new[] { ("procurement-package-respond", "edit", 0), ("tender-respond-clarification", "clarify", 1) })
         {
-            var steps = Steps(action);
+            var steps = Steps(action).Skip(first).ToArray();
             Assert.Equal(new[] { "record.read", "record.create", "record.update" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
             Assert.Equal("core.procurement-communication-response", steps[1]!["parameters"]!["recordType"]!.GetValue<string>());
             Assert.Equal("literal:Answered", steps[2]!["values"]!["actionStatus"]!.GetValue<string>());
@@ -159,9 +160,11 @@ public sealed class ProcurementPackageShippedTests
         }
         // the tender's clarification carries its tender and is written under the tender's own edit right
         var raise = Steps("tender-raise-clarification");
-        Assert.Equal("tender", raise[1]!["parameters"]!["map"]!["tenderId"]!.GetValue<string>());
+        Assert.Equal("core.tender", raise[0]!["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("step:tender.package", raise[1]!["values"]!["packageId"]!.GetValue<string>());
+        Assert.Equal("tender", raise[2]!["parameters"]!["map"]!["tenderId"]!.GetValue<string>());
         Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("action", "tender-raise-clarification")["permission"]!.GetValue<string>());
-        Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("model", "core.procurement-communication")["access"]!["gates"]!["clarify"]!["permission"]!.GetValue<string>());
+        Assert.Equal("Tender.Edit", ShippedDefinitions.Payload("model", "core.procurement-communication")["gates"]!["clarify"]!["permission"]!.GetValue<string>());
     }
 
     [Fact]

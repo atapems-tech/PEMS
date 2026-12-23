@@ -71,15 +71,8 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         await ctx.SaveChangesAsync();
 
         var service = new TenderLifecycle(ctx, _numbering);
-        var tenderId = await service.CreateAsync(package.ProcurementPackageId, $"Pump Tender {n}", null, null, false, null, null, null, null);
-        await service.InviteVendorAsync(tenderId, vendor.VendorId);
-        await service.OpenForBiddingAsync(tenderId);
-        var bid = await service.SubmitBidAsync(tenderId, vendor.VendorId, 100000m, "USD", null, null);
-        await service.CloseBiddingAsync(tenderId);
-        Assert.True((await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", null, "Engineering", "Passed", null)).Success);
-        Assert.True((await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", null, "Finance", "Passed", null)).Success);
-        var award = await service.SelectWinnerAsync(tenderId, bid.BidId!.Value, null);
-        Assert.True(award.Success, award.Error);
+        var (tenderId, bidId) = await TenderSeed.ClosedAsync(ctx, package.ProcurementPackageId, vendor.VendorId, $"Pump Tender {n}");
+        await TenderSeed.AwardAsync(ctx, tenderId, bidId);
         return tenderId;
     }
 
@@ -669,7 +662,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         // the approver and fails closed with Forbid
         var user2 = new FakeCurrentUserService { UserId = m1, UserName = ManagerOne, Roles = new[] { SystemRoles.ContractManager } };
         var tenderService = new TenderLifecycle(ctx, _numbering);
-        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
         ctx.CurrentUserName = ManagerOne;
         return new Rig(operations, ctx, user2, accessControl, faults, m1, m2);
     }

@@ -37,8 +37,8 @@ public class TenderAwardHardeningTests
 
     private sealed record Arrange(PEMSDbContext Ctx, TenderLifecycle Service, int TenderId, int BidId);
 
-    /// <summary>مناقصه‌ی بسته‌شده با یک پیشنهاد؛ ارزیابی‌ها را هر تست خودش ثبت می‌کند.</summary>
-    private static async Task<Arrange> ClosedTenderWithBidAsync(string db, FailOnNthSave? interceptor = null)
+    /// <summary>An awarded tender: bidding closed, one bid with both evaluations passed, chosen as the winner (the rows are seeded; the award itself is the action tender-select-winner).</summary>
+    private static async Task<Arrange> AwardedAsync(string db, FailOnNthSave? interceptor = null)
     {
         var ctx = NewContext(db, interceptor);
         var project = new Project { ProjectCode = "P1", ProjectName = "Project One", IsActive = true };
@@ -51,133 +51,12 @@ public class TenderAwardHardeningTests
         await ctx.SaveChangesAsync();
 
         var service = new TenderLifecycle(ctx, new FakeNumberingService());
-        var tenderId = await service.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
-        await service.InviteVendorAsync(tenderId, vendor.VendorId);
-        await service.OpenForBiddingAsync(tenderId);
-        var bid = await service.SubmitBidAsync(tenderId, vendor.VendorId, 100000m, "USD", null, null);
-        await service.CloseBiddingAsync(tenderId);
-        return new Arrange(ctx, service, tenderId, bid.BidId!.Value);
-    }
-
-    private static Task Evaluate(Arrange a, string type, string decision)
-        => a.Service.RecordBidEvaluationAsync(a.BidId, type, 1, type == "Technical" ? "Engineering" : "Finance", decision, null);
-
-    private static async Task AssertNotAwardedAsync(Arrange a, (bool Success, string? Error) result)
-    {
-        Assert.False(result.Success);
-        var tender = await a.Ctx.Tenders.SingleAsync();
-        Assert.Equal("Closed", tender.Status);
-        Assert.Null(tender.AwardedBidId);
-        Assert.NotEqual("Won", (await a.Ctx.Bids.SingleAsync()).Status);
-    }
-
-    // ----------------------------------------------------------- F-02 : ماتریس صلاحیت برنده
-    [Fact]
-    public async Task Winner_PassPass_IsEligible()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_PassPass_IsEligible));
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Passed");
-
-        var result = await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1);
-
-        Assert.True(result.Success);
-        Assert.Equal("Awarded", (await a.Ctx.Tenders.SingleAsync()).Status);
-    }
-
-    [Fact]
-    public async Task Winner_FailOnly_Technical_IsRejected_WithAFailureMessage()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_FailOnly_Technical_IsRejected_WithAFailureMessage));
-        await Evaluate(a, "Technical", "Failed");
-        await Evaluate(a, "Commercial", "Passed");
-
-        var result = await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1);
-
-        await AssertNotAwardedAsync(a, result);
-        Assert.Contains("مردود", result.Error);
-    }
-
-    [Fact]
-    public async Task Winner_TechnicalPassedThenFailed_IsRejected_TheFailureIsNotIgnored()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_TechnicalPassedThenFailed_IsRejected_TheFailureIsNotIgnored));
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Technical", "Failed");
-        await Evaluate(a, "Commercial", "Passed");
-
-        await AssertNotAwardedAsync(a, await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1));
-    }
-
-    [Fact]
-    public async Task Winner_TechnicalFailedThenPassed_IsRejected_ConservativeRule()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_TechnicalFailedThenPassed_IsRejected_ConservativeRule));
-        await Evaluate(a, "Technical", "Failed");
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Passed");
-
-        await AssertNotAwardedAsync(a, await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1));
-    }
-
-    [Fact]
-    public async Task Winner_CommercialPassedThenFailed_IsRejected()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_CommercialPassedThenFailed_IsRejected));
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Passed");
-        await Evaluate(a, "Commercial", "Failed");
-
-        await AssertNotAwardedAsync(a, await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1));
-    }
-
-    [Theory]
-    [InlineData("Technical")]
-    [InlineData("Commercial")]
-    public async Task Winner_MissingMandatoryEvaluation_IsRejected(string passedOnly)
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_MissingMandatoryEvaluation_IsRejected) + passedOnly);
-        await Evaluate(a, passedOnly, "Passed");
-
-        await AssertNotAwardedAsync(a, await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1));
-    }
-
-    [Fact]
-    public async Task Winner_PendingEvaluationIsNeverACountedPass()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_PendingEvaluationIsNeverACountedPass));
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Pending");
-
-        await AssertNotAwardedAsync(a, await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1));
-    }
-
-    [Fact]
-    public async Task Winner_InactiveFailedEvaluation_IsNotApplicable_AndDoesNotBlock()
-    {
-        var a = await ClosedTenderWithBidAsync(nameof(Winner_InactiveFailedEvaluation_IsNotApplicable_AndDoesNotBlock));
-        await Evaluate(a, "Technical", "Failed");
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Passed");
-        var failed = await a.Ctx.BidEvaluations.SingleAsync(x => x.EvaluationType == "Technical" && x.Decision == "Failed");
-        failed.IsActive = false;                         // ارزیابی باطل‌شده‌ی مدیریتی: دیگر «قابل‌اعمال» نیست
-        await a.Ctx.SaveChangesAsync();
-
-        var result = await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1);
-
-        Assert.True(result.Success);
+        var (tenderId, bidId) = await TenderSeed.ClosedAsync(ctx, package.ProcurementPackageId, vendor.VendorId, evaluator: 1);
+        await TenderSeed.AwardAsync(ctx, tenderId, bidId, 1);
+        return new Arrange(ctx, service, tenderId, bidId);
     }
 
     // ----------------------------------------------------------- F-03 : ساخت قرارداد از برنده
-    private static async Task<Arrange> AwardedAsync(string db, FailOnNthSave? interceptor = null)
-    {
-        var a = await ClosedTenderWithBidAsync(db, interceptor);
-        await Evaluate(a, "Technical", "Passed");
-        await Evaluate(a, "Commercial", "Passed");
-        Assert.True((await a.Service.SelectWinnerAsync(a.TenderId, a.BidId, 1)).Success);
-        return a;
-    }
-
     [Fact]
     public async Task CreateContract_RetryAfterSuccess_IsRejected_AndNeverDuplicatesTheContract()
     {

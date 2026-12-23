@@ -71,73 +71,17 @@ public class TenderOperationP0Tests
         await ctx.SaveChangesAsync();
 
         var tenderService = new TenderLifecycle(ctx, new FakeNumberingService());
-        var tenderId = await tenderService.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
-        await tenderService.InviteVendorAsync(tenderId, vendor.VendorId);
-        await tenderService.OpenForBiddingAsync(tenderId);
-        var bid = await tenderService.SubmitBidAsync(tenderId, vendor.VendorId, 100000m, "USD", null, null);
-        await tenderService.CloseBiddingAsync(tenderId);
-        await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", 1, "Engineering", "Passed", null);
-        await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", 1, "Finance", "Passed", null);
+        var (tenderId, bidId) = await TenderSeed.ClosedAsync(ctx, package.ProcurementPackageId, vendor.VendorId, "Pump Tender", evaluator: 1);
 
-        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
         return new Arrange(operations, ctx, accessControl, user, tenderId, actorUserId) with { };
     }
 
     private static int BidIdOf(PEMSDbContext ctx) => ctx.Bids.Single().BidId;
 
-    // ------------------------------------------------------------------ انتخاب برنده
-    [Fact]
-    public async Task SelectWinner_ByAuthorizedUser_Awards_AndWritesAnAllowAuditRowForTheTender()
-    {
-        var a = await CreateAsync(nameof(SelectWinner_ByAuthorizedUser_Awards_AndWritesAnAllowAuditRowForTheTender), SystemRoles.ContractManager);
-
-        var result = await a.Operations.SelectWinnerAsync(a.TenderId, BidIdOf(a.Ctx), null);
-
-        Assert.True(result.Success);
-        Assert.Equal("Awarded", (await a.Ctx.Tenders.SingleAsync()).Status);
-        Assert.Contains(a.Ctx.AuthorizationAuditLogs.ToList(), l =>
-            l.UserId == a.ActorUserId && l.ResourceName == "Tender" && l.ActionName == "Approve"
-            && l.ResourceId == a.TenderId.ToString() && l.Decision == nameof(AccessDecisionReason.Allow));
-    }
-
-    [Fact]
-    public async Task SelectWinner_ByRoleWithoutApprove_IsForbidden_AndAwardsNothing()
-    {
-        var a = await CreateAsync(nameof(SelectWinner_ByRoleWithoutApprove_IsForbidden_AndAwardsNothing), SystemRoles.DisciplineEngineer);
-
-        var result = await a.Operations.SelectWinnerAsync(a.TenderId, BidIdOf(a.Ctx), null);
-
-        Assert.False(result.Success);
-        Assert.Equal("Closed", (await a.Ctx.Tenders.SingleAsync()).Status);
-        Assert.Contains(a.Ctx.AuthorizationAuditLogs.ToList(), l => l.ResourceName == "Tender" && l.ActionName == "Approve" && l.Decision != nameof(AccessDecisionReason.Allow));
-    }
-
-    [Fact]
-    public async Task SelectWinner_WithoutAnAuthenticatedUserId_IsFailClosed()
-    {
-        var a = await CreateAsync(nameof(SelectWinner_WithoutAnAuthenticatedUserId_IsFailClosed), SystemRoles.ContractManager);
-        a.User.UserId = null;
-
-        var result = await a.Operations.SelectWinnerAsync(a.TenderId, BidIdOf(a.Ctx), null);
-
-        Assert.False(result.Success);
-        Assert.Equal("Closed", (await a.Ctx.Tenders.SingleAsync()).Status);
-    }
-
-    [Fact]
-    public async Task SelectWinner_BySystemAdminWithoutAnExplicitGrant_IsForbidden()
-    {
-        var a = await CreateAsync(nameof(SelectWinner_BySystemAdminWithoutAnExplicitGrant_IsForbidden), SystemRoles.SystemAdmin);
-
-        var result = await a.Operations.SelectWinnerAsync(a.TenderId, BidIdOf(a.Ctx), null);
-
-        Assert.False(result.Success);
-        Assert.Equal("Closed", (await a.Ctx.Tenders.SingleAsync()).Status);
-    }
-
     // ------------------------------------------------------------------ ساخت قرارداد از برنده
     private static async Task AwardAsync(Arrange a)
-        => Assert.True((await a.Operations.SelectWinnerAsync(a.TenderId, BidIdOf(a.Ctx), null)).Success);
+        => await TenderSeed.AwardAsync(a.Ctx, a.TenderId, BidIdOf(a.Ctx));
 
     [Fact]
     public async Task CreateContract_RecordsTheCreator_SoTheSameUserIsDeniedBySoDOnApproval()

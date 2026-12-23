@@ -14,15 +14,21 @@ internal static class ShippedKinds
         var cat = entities ?? EntityCatalog.Default();
         var reader = new OperationReader(null!, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
         var others = ActionHandlers(cat);
-        var handlerServices = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-        foreach (var h in others) handlerServices.AddSingleton(typeof(IActionHandler), h);
-        var steps = new StepsAction(handlerServices.BuildServiceProvider(), null!);
+        var steps = StepsHandler(others);
         return
         [
             new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new RouteDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new RecordTypeKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
             new DataSourceDefinitionKind(OptionsProviders(cat), GridProviders(cat)),
             new ActionDefinitionKind([.. others, steps])
         ];
+    }
+
+    /// <summary>The action.steps handler over the given step handlers (every registered one when none is given), so a test validates the steps of a shipped action as the loader does.</summary>
+    public static IActionHandler StepsHandler(IActionHandler[]? handlers = null)
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        foreach (var h in handlers ?? ActionHandlers()) services.AddSingleton(typeof(IActionHandler), h);
+        return new StepsAction(services.BuildServiceProvider(), null!);
     }
 
     /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too: the shipped warehouses-create-with-location uses it).</summary>

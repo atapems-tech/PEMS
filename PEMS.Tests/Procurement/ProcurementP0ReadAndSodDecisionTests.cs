@@ -198,27 +198,4 @@ public class ProcurementP0ReadAndSodDecisionTests
 
         Assert.Equal(TenderApprovalSeparation.Allowed, await svc.CheckCreatorApproverSeparationAsync(tenderId, null, 7, "alice", false));
     }
-
-    [Fact]
-    public async Task TenderOperations_ApproveNegotiation_ByTheTenderCreator_IsRefused_AndNothingChanges()
-    {
-        var (ctx, svc, tenderId, negotiationId) = await TenderAsync(nameof(TenderOperations_ApproveNegotiation_ByTheTenderCreator_IsRefused_AndNothingChanges), "alice");
-        foreach (var roleName in SystemRoles.All)
-            ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
-        await ctx.SaveChangesAsync();
-        var access = new AccessControlService(ctx);
-        var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync();
-        var services = new ServiceCollection(); services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-
-        var user = new FakeCurrentUserService { UserId = 7, UserName = "alice", Roles = new List<string> { SystemRoles.ContractManager } };
-        var operations = new PEMS.Web.Functions.Supply.TenderApprovals(ctx, null!, null!, null!, null!, user, svc, permissions, access);
-
-        var result = await operations.ApproveNegotiationAsync(tenderId, negotiationId, null);
-
-        Assert.False(result.Success);
-        Assert.Contains("تفکیک وظایف", result.Error);
-        Assert.Equal("Proposed", ctx.BidNegotiations.Single().Status);
-    }
 }

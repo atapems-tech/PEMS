@@ -155,7 +155,7 @@ public class TenderInvitationTests
         Assert.Single(e.Mail.Sent);
         Assert.Equal("sales@pumpco.example", e.Mail.Sent[0].ToAddress);
 
-        var log = await e.Svc.GetLogAsync(e.TenderId);
+        var log = e.Db.TenderInvitationDispatches.Where(d => d.TenderId == e.TenderId).ToList();
         Assert.Equal(3, log.Count);   // nothing is deleted: failed, sent, skipped
     }
 

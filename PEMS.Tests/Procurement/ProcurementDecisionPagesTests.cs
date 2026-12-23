@@ -60,7 +60,7 @@ public class ProcurementDecisionPagesTests
     {
         var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "core." + slug);
         Assert.NotEmpty(PEMS.Web.Definitions.ModelRecords.Parse("core", slug, payload.ToJsonString()).Fields);
-        Assert.Equal(table, (string)payload["storage"]!["adopt"]!["table"]!["name"]!);
+        Assert.Equal(table, (string)payload["adopt"]!["table"]!["name"]!);
     }
 
     [Fact]

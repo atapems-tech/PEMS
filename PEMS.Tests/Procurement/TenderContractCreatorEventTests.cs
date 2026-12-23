@@ -77,14 +77,8 @@ public class TenderContractCreatorEventTests
         await ctx.SaveChangesAsync();
 
         var service = new TenderLifecycle(ctx, new FakeNumberingService());
-        var tenderId = await service.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
-        await service.InviteVendorAsync(tenderId, vendor.VendorId);
-        await service.OpenForBiddingAsync(tenderId);
-        var bid = await service.SubmitBidAsync(tenderId, vendor.VendorId, 100000m, "USD", null, null);
-        await service.CloseBiddingAsync(tenderId);
-        await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", 1, "Engineering", "Passed", null);
-        await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", 1, "Finance", "Passed", null);
-        Assert.True((await service.SelectWinnerAsync(tenderId, bid.BidId!.Value, 1)).Success);
+        var (tenderId, bidId) = await TenderSeed.ClosedAsync(ctx, package.ProcurementPackageId, vendor.VendorId, "Pump Tender", evaluator: 1);
+        await TenderSeed.AwardAsync(ctx, tenderId, bidId, 1);
 
         faults.Disarm();
         return new Arrange(db, ctx, faults, service, tenderId, creator.Id, retrier.Id);

@@ -106,15 +106,8 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         await ctx.SaveChangesAsync();
 
         var service = new TenderLifecycle(ctx, _numbering);
-        var tenderId = await service.CreateAsync(package.ProcurementPackageId, $"Pump Tender M{n}", null, null, false, null, null, null, null);
-        await service.InviteVendorAsync(tenderId, vendor.VendorId);
-        await service.OpenForBiddingAsync(tenderId);
-        var bid = await service.SubmitBidAsync(tenderId, vendor.VendorId, 100000m, "USD", null, null);
-        await service.CloseBiddingAsync(tenderId);
-        Assert.True((await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", null, "Engineering", "Passed", null)).Success);
-        Assert.True((await service.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", null, "Finance", "Passed", null)).Success);
-        var award = await service.SelectWinnerAsync(tenderId, bid.BidId!.Value, null);
-        Assert.True(award.Success, award.Error);
+        var (tenderId, bidId) = await TenderSeed.ClosedAsync(ctx, package.ProcurementPackageId, vendor.VendorId, $"Pump Tender M{n}");
+        await TenderSeed.AwardAsync(ctx, tenderId, bidId);
         return tenderId;
     }
 
