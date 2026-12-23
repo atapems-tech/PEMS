@@ -64,9 +64,9 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "SetActionGuard", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetActionGuardAsync(string reference, string resource, string action, string? resourceId, string? mode, string actor);
 
-    /// <summary>The section guard of an operation action (setting <c>sectionGuard</c>): section, action and the sources of the work order, the reason and the record reference.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "SetSectionGuard", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SetSectionGuardAsync(string reference, string section, string action, string? workOrderId, string? reason, string? recordRef, string actor);
+    /// <summary>The phase guard of an operation action (setting <c>phaseGuard</c>): the model with the phase access, the part, the action and the sources of the record, the reason and the record reference.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SetPhaseGuard", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SetPhaseGuardAsync(string reference, string recordType, string part, string action, string? recordId, string? reason, string? recordRef, string actor);
 
     // ---- SCRUM-812: the data-source designer edits the settings of an entity list
 

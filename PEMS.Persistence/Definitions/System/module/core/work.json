@@ -19,128 +19,12 @@
       "models": [
         "work.work-request",
         "work.maintenance-history",
-        "work.pm-plan"
+        "work.pm-plan",
+        "work.work-order",
+        "work.job-plan"
       ]
     },
     "forms": {
-      "job-plan": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan / Edit the job plan (one form, create and edit modes)",
-          "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "job-plan",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "jobPlanId",
-              "label": {
-                "en": "Job plan id",
-                "fa": "شناسه‌ی طرح کار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "scope",
-              "label": {
-                "en": "Scope",
-                "fa": "محدوده"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "estimatedDurationHours",
-              "label": {
-                "en": "Estimated hours",
-                "fa": "ساعت تخمینی"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "safetyRequirements",
-              "label": {
-                "en": "Safety requirements",
-                "fa": "الزامات ایمنی"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class",
-                "fa": "کلاس تجهیز"
-              },
-              "kind": "select",
-              "optionsFrom": "job-plan-equipment-classes"
-            },
-            {
-              "name": "permitRequired",
-              "label": {
-                "en": "Permit required",
-                "fa": "نیازمند مجوز کار"
-              },
-              "kind": "checkbox"
-            },
-            {
-              "name": "lotoRequired",
-              "label": {
-                "en": "LOTO required",
-                "fa": "نیازمند LOTO"
-              },
-              "kind": "checkbox"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "en": "New job plan",
-                "fa": "طرح کار جدید"
-              },
-              "submitLabel": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "actionKey": "job-plan-create",
-              "fields": {
-                "jobPlanId": null
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit the job plan",
-                "fa": "ویرایش طرح کار"
-              },
-              "actionKey": "job-plan-edit",
-              "load": {
-                "model": "JobPlan",
-                "action": "One",
-                "args": {
-                  "jobPlanId": "param:jobPlanId"
-                }
-              }
-            }
-          }
-        }
-      },
       "work-order-advance": {
         "version": 1,
         "title": {
@@ -1292,28 +1176,6 @@
       }
     },
     "sources": {
-      "job-plan-equipment-classes": {
-        "version": 1,
-        "title": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "description": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
-        }
-      },
       "job-plan-skills": {
         "version": 1,
         "title": {
@@ -1490,75 +1352,6 @@
       }
     },
     "actions": {
-      "job-plan-create": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "JobPlan",
-            "action": "Create",
-            "args": {
-              "title": "field:title",
-              "scope": "field:scope",
-              "estimatedDurationHours": "field:estimatedDurationHours",
-              "safetyRequirements": "field:safetyRequirements",
-              "equipmentClassId": "field:equipmentClassId",
-              "permitRequired": "field:permitRequired",
-              "lotoRequired": "field:lotoRequired",
-              "currentUserName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The job plan was created.",
-            "fa": "Job Plan ساخته شد."
-          },
-          "redirect": "/p/job-plans"
-        }
-      },
-      "job-plan-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
-        },
-        "description": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "JobPlan",
-            "action": "Update",
-            "args": {
-              "title": "field:title",
-              "scope": "field:scope",
-              "estimatedDurationHours": "field:estimatedDurationHours",
-              "safetyRequirements": "field:safetyRequirements",
-              "equipmentClassId": "field:equipmentClassId",
-              "permitRequired": "field:permitRequired",
-              "lotoRequired": "field:lotoRequired",
-              "jobPlanId": "field:jobPlanId",
-              "currentUserName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The job plan was updated.",
-            "fa": "Job Plan ویرایش شد."
-          },
-          "redirect": "/JobPlan/Details/{jobPlanId}"
-        }
-      },
       "work-order-advance": {
         "version": 1,
         "title": {
@@ -1642,10 +1435,11 @@
           "parameters": {
             "model": "WorkOrder",
             "action": "Schedule",
-            "sectionGuard": {
-              "section": "Schedule",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "Schedule",
               "action": "Edit",
-              "workOrderId": "field:id",
+              "recordId": "field:id",
               "audit": "PlannedStart={plannedStart:O}; PlannedFinish={plannedFinish:O}"
             },
             "args": {

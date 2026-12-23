@@ -285,16 +285,16 @@ public static class ModelViews
     // ---- the order of the checks of view.move
 
     /// <summary>
-    /// The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, lane), in the order of today's scheduler (ruling 2 of the re-review): the section guard first, as operation.invoke runs
-    /// OperationSectionGuard before the service; then ScheduleWorkOrderAsync's order, finish after start (duration), the row, then deny, the guards (the running workflow, status and discipline),
+    /// The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, lane), in the order of today's scheduler (ruling 2 of the re-review): the phase guard first, as operation.invoke runs
+    /// PhaseGuard before the service; then ScheduleWorkOrderAsync's order, finish after start (duration), the row, then deny, the guards (the running workflow, status and discipline),
     /// the named check (the actor) and the write. A day move reads the row before the duration, because its new end comes from the row (MoveDay's "Not found"); a lane move has no span. Empty for
     /// an unknown mode.
     /// </summary>
     public static IReadOnlyList<string> MoveSteps(string? mode) => mode switch
     {
-        "span" => ["section-guard", "duration", "row", "deny", "guards", "check", "write"],
-        "day" => ["section-guard", "row", "duration", "deny", "guards", "check", "write"],
-        "lane" => ["section-guard", "row", "deny", "guards", "check", "write"],
+        "span" => ["phase-guard", "duration", "row", "deny", "guards", "check", "write"],
+        "day" => ["phase-guard", "row", "duration", "deny", "guards", "check", "write"],
+        "lane" => ["phase-guard", "row", "deny", "guards", "check", "write"],
         _ => [],
     };
 
@@ -603,9 +603,9 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
 /// <summary>
 /// SCRUM-1294 (E2 IB1c): <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version }</c>; the time of
 /// day and the duration kept), a timeline span (<c>span</c>, <c>{ id, start, end, version }</c>) or a lane (<c>lane</c>, <c>{ id, to, version }</c>). A record write (the edit permission before the
-/// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): <c>sectionGuard</c> (OperationSectionGuard, as operation.invoke asks it, the guard logging its
+/// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): <c>phaseGuard</c> (PhaseGuard, as operation.invoke asks it, the phase access logging its
 /// own refusal), the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
-/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written) and the section audit.
+/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written) and the log row of the phase access.
 /// </summary>
 public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, ScreenViews.MoveHandler)
 {
@@ -629,11 +629,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
             errors.Add(new("/guards", "wrong-type", "Def_Err_Type", "guards is a list of rules { when, message }: one that holds refuses the move with its message."));
         if (parameters?["check"] is { } check && EntityJson.Str(check) is not { Length: > 0 })
             errors.Add(new("/check", "wrong-type", "Def_Err_Type", "check is the name of a named function (module.name) that decides the move."));
-        if (parameters?["sectionGuard"] is { } guard)
-        {
-            if (guard is JsonObject sectionGuard) errors.AddRange(OperationSectionGuard.Validate(sectionGuard, IsSource));
-            else errors.Add(new("/sectionGuard", "wrong-type", "Def_Err_Type", "sectionGuard is { section, action, workOrderId, audit }."));
-        }
+        errors.AddRange(PhaseGuard.Validate(parameters?[PhaseGuard.Setting], IsSource));
         return errors;
     }
 
@@ -669,24 +665,24 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         Dictionary<string, object?>? row = null;
         ViewMove? moved = null;
         ActionOutcome? stopped = null;
-        SectionGuardPlan? plan = null;
-        WoCaller? caller = null;
+        PhaseGuardPlan? plan = null;
+        PhaseCaller? caller = null;
         TranslatableText? Stop(ActionOutcome outcome) { stopped = outcome; return outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? Msg("The move was refused.", "جابه‌جایی پذیرفته نشد."); }
 
         async Task<TranslatableText?> Step(string step)
         {
             switch (step)
             {
-                case "section-guard":
-                    if (p["sectionGuard"] is not JsonObject sectionGuard) return null;
+                case "phase-guard":
+                    if (p[PhaseGuard.Setting] is not JsonObject phaseGuard) return null;
                     var identity = invocation.UserName is null ? null
                         : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
                     var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                         { ["employeeId"] = identity?.EmployeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture };
                     string? Resolve(string? source) => source is null ? null : source.StartsWith("literal:", StringComparison.Ordinal) ? source[8..]
                         : source.StartsWith("context:", StringComparison.Ordinal) ? EntityJson.Show(context.GetValueOrDefault(source[8..])) : values.GetValueOrDefault(source[6..]);
-                    caller = new WoCaller(identity?.Id, invocation.UserName, identity?.EmployeeId, invocation.Roles.ToList(), invocation.IpAddress);
-                    var (guardRefusal, guardPlan) = await OperationSectionGuard.AuthorizeAsync(services, sectionGuard, Resolve, invocation.Culture, caller);
+                    caller = new PhaseCaller(identity?.Id, invocation.UserName, identity?.EmployeeId, invocation.Roles.ToList(), invocation.IpAddress);
+                    var (guardRefusal, guardPlan) = await PhaseGuard.AuthorizeAsync(services, phaseGuard, Resolve, caller);
                     if (guardRefusal is not null) return Stop(guardRefusal);
                     plan = guardPlan;
                     return null;
@@ -743,7 +739,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
         if (await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) is { } unwritten) return unwritten;
         if (plan is not null && caller is not null)
-            await OperationSectionGuard.RecordAsync(services, plan, caller, values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal));
+            await PhaseGuard.RecordAsync(services, plan, caller, values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal));
         return ActionOutcome.Done();
     }
 }

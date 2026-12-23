@@ -130,7 +130,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12) |
+| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess` (guideline 15) |
 | `list` | columns, sort, filters, search, buttons, page size; `page` (old `listPage`) |
 | `form` | the derived form: steps or sections, each listing field slugs |
 | `detail` | the derived detail: sections and tabs; `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
@@ -243,6 +243,7 @@ the platform permission sets.
 | model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
+| model | `phaseAccess` | `access.phaseAccess` (SCRUM-1250 ERP round 1: what each phase of a record lets a user do with its parts) |
 | model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
 | workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
 | workflow | `stages` | `statuses` |
@@ -418,7 +419,7 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 ## 11. Adopted tables and two lifecycles (SCRUM-1323, fast wave W2-M)
 
 - **`storage.adopt`** holds the old model property `adopt` (F1 of the fast waves: an EF table is adopted, never moved): `{ "entity", "columns", "system", "write" }`, the shape of
-  `ModelAdoption.cs`. The entity must be in the EntityCatalog; a writable adoption may not adopt an entity the catalog writes (one writer per table, F2).
+  `ModelAdoption.cs`. **A model you write or convert names its table itself: `"table": { "name", "key" }` next to `columns`. It needs no entity class, no `DbSet` and no EntityCatalog row** (SCRUM-1250 wave 2f, 34 shipped models; `"entity"` is then only the label of the audit trail). Only an old adoption without `table` reads its entity from the EntityCatalog; do not add a row for it, give it a `table`. A writable adoption may not adopt an entity the catalog writes (one writer per table, F2).
 - **G-WA, a table without every system column.** A writable adoption names every system column, each mapped to a property or to `null` when the table has no such column:
   `"system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }`. `is-active` and `created-at` are always
   properties. A write stamps only the columns the table has (`ModelAdoptions.Stamp`, `HasSystem`); a name left out is still refused (the definition says what the table lacks).

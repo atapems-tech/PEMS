@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -18,6 +19,7 @@ namespace PEMS.Web.Definitions;
 //                     "permission": "Module.Action" },
 //     "values": { "id": "field:exampleId" } }
 // Without match the posted id names the row; with it the first row (by key) whose properties hold the named step values and the fixed where. The row is read inside the entity's row scope,
+// "filter" adds the conditions equality cannot say, in the grammar of a grid's fixed where ({ "Status": { "notIn": [..] }, "Parent.IsActive": true }). The row is read
 // under the entity's read right, or under the named permission when the step belongs to another module's action (as entity.update takes one). No row refuses ("missing", else "The record no
 // longer exists."); with "optional" the step goes on and returns only "defaults". "deny" refuses on the row read (roots row, values, user). Returned for step:{as}.{name}: every readable
 // property, "id" (the key) and each composed text of "texts" ({Prop}, or {Prop:format} for a date or a number).
@@ -59,6 +61,18 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         Names("where", false);
         Names("defaults", false);
         if (parameters["match"] is null && parameters["where"] is not null) errors.Add(new("/match", "required", "Def_Err_Required", "where picks among the rows of a match; without match the posted id names the row."));
+        if (parameters["filter"] is { } filter)
+        {
+            // the conditions plain equality cannot say: an operator ({ "notIn": [..] }), a value of a related row ("Parent.IsActive": true), the signed-in user; the grammar of a grid's fixed where
+            if (parameters["match"] is null) errors.Add(new("/match", "required", "Def_Err_Required", "filter picks among the rows of a match; without match the posted id names the row."));
+            if (filter is not JsonObject conditions || conditions.Count == 0) errors.Add(new("/filter", "wrong-type", "Def_Err_Type", "filter is an object: the conditions of a fixed where (an operator, a path, a user value)."));
+            else
+            {
+                foreach (var (name, node) in conditions)
+                    if (!EntityFilters.IsFilterForm(name, node)) errors.Add(new($"/filter/{name}", "wrong-type", "Def_Err_Type", "A plain value belongs in where; filter takes an operator, a path or a user value."));
+                errors.AddRange(EntityFilters.Validate(entity, conditions, "/filter", catalog));
+            }
+        }
         if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
         if (parameters["defaults"] is not null && !Optional(parameters)) errors.Add(new("/defaults", "required", "Def_Err_Required", "defaults are what an optional read returns when no row fits."));
         if (parameters["texts"] is { } texts)
@@ -144,10 +158,11 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         return conditions;
     }
 
-    private static async Task<object?> PickAsync<T>(PEMSDbContext db, LambdaExpression? visible, string keyProperty, List<(PropertyInfo Property, object? Value)> conditions, CancellationToken ct) where T : class
+    private static async Task<object?> PickAsync<T>(PEMSDbContext db, LambdaExpression? visible, string keyProperty, List<(PropertyInfo Property, object? Value)> conditions, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog catalog, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var rows = EntityRows.Of<T>(db, visible);
+        if (filters.Count > 0) rows = EntityFilters.Apply(rows, entity, filters, catalog);
         foreach (var (property, value) in conditions)
             rows = rows.Where(Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(x, property), Expression.Constant(value, property.PropertyType)), x));
         var key = typeof(T).GetProperty(keyProperty)!;
@@ -167,8 +182,9 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         object? row = null;
         if (Conditions(entity, p, invocation.Values) is { } conditions)
         {
+            var filters = p["filter"] is JsonObject filter ? EntityFilters.FromWhere(filter, SignedInUser.From(services, invocation.UserName)) : [];
             var visible = entity.RowScope is null ? null : await EntityRows.VisibleAsync(services, db, entity, invocation.Roles, invocation.UserName, ct, catalog: catalog);
-            row = await (Task<object?>)typeof(EntityReadAction).GetMethod(nameof(PickAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, visible, entity.KeyProperty, conditions, ct])!;
+            row = await (Task<object?>)typeof(EntityReadAction).GetMethod(nameof(PickAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, visible, entity.KeyProperty, conditions, entity, filters, catalog, ct])!;
         }
         else if (p["match"] is not null) return notSetUp;
         if (row is null) return Optional(p) ? ActionOutcome.Done(null, null, Defaults(entity, p)) : notFound;

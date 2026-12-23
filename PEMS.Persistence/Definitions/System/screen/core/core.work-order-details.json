@@ -905,8 +905,8 @@
                 "component": "def:related-table",
                 "inputs": {
                   "id": "spares",
-                  "url": "/d/work-order-spares?f.id={{params.id|url}}",
-                  "idField": "id",
+                  "url": "/d/work-order-spares?f.workOrderId=eq:{{params.id|url}}",
+                  "idField": "maintenanceSpareUsageId",
                   "columns": [
                     {
                       "key": "material",
@@ -944,7 +944,7 @@
                       }
                     },
                     {
-                      "key": "returnedQuantity",
+                      "key": "returned",
                       "width": 120,
                       "type": "number",
                       "header": {
@@ -970,7 +970,7 @@
                       "actions": [
                         {
                           "key": "return",
-                          "url": "/f/work-order-return-spare-usage?workOrderId={{params.id}}&maintenanceSpareUsageId={id}",
+                          "url": "/f/work-order-return-spare-usage?workOrderId={{params.id}}&maintenanceSpareUsageId={maintenanceSpareUsageId}",
                           "method": "get",
                           "showWhen": "row.canReturn == true",
                           "label": {
@@ -1006,8 +1006,8 @@
                 "component": "def:related-table",
                 "inputs": {
                   "id": "tasks",
-                  "url": "/d/work-order-tasks?f.id={{params.id|url}}",
-                  "idField": "id",
+                  "url": "/d/work-order-tasks?f.workOrderId=eq:{{params.id|url}}",
+                  "idField": "workOrderTaskId",
                   "columns": [
                     {
                       "key": "number",
@@ -1027,7 +1027,7 @@
                       }
                     },
                     {
-                      "key": "done",
+                      "key": "isCompleted",
                       "width": 90,
                       "type": "bool",
                       "header": {
@@ -1061,7 +1061,7 @@
                       "actions": [
                         {
                           "key": "complete",
-                          "url": "/f/work-order-complete-task?workOrderId={{params.id}}&workOrderTaskId={id}",
+                          "url": "/f/work-order-complete-task?workOrderId={{params.id}}&workOrderTaskId={workOrderTaskId}",
                           "method": "get",
                           "showWhen": "row.canComplete == true",
                           "label": {
@@ -1071,7 +1071,7 @@
                         },
                         {
                           "key": "reopen",
-                          "url": "/f/work-order-reopen-task?workOrderId={{params.id}}&workOrderTaskId={id}",
+                          "url": "/f/work-order-reopen-task?workOrderId={{params.id}}&workOrderTaskId={workOrderTaskId}",
                           "method": "get",
                           "showWhen": "row.canReopen == true",
                           "label": {
@@ -1107,8 +1107,8 @@
                 "component": "def:related-table",
                 "inputs": {
                   "id": "skills",
-                  "url": "/d/work-order-skills?f.id={{params.id|url}}",
-                  "idField": "id",
+                  "url": "/d/work-order-skills?f.workOrderId=eq:{{params.id|url}}",
+                  "idField": "requiredSkillId",
                   "columns": [
                     {
                       "key": "skill",
@@ -1119,7 +1119,7 @@
                       }
                     },
                     {
-                      "key": "minimumLevel",
+                      "key": "minimumProficiencyLevel",
                       "width": 140,
                       "header": {
                         "en": "Minimum Level",
@@ -1144,7 +1144,7 @@
                       "actions": [
                         {
                           "key": "remove",
-                          "url": "/f/work-order-remove-required-skill?workOrderId={{params.id}}&requiredSkillId={id}",
+                          "url": "/f/work-order-remove-required-skill?workOrderId={{params.id}}&requiredSkillId={requiredSkillId}",
                           "method": "get",
                           "showWhen": "row.canRemove == true",
                           "tone": "danger"
@@ -2988,12 +2988,32 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Skills",
-            "args": {
-              "id": "param:id"
+            "entity": "RequiredSkill",
+            "fields": [
+              "WorkOrderId",
+              "SkillId",
+              "MinimumProficiencyLevel",
+              "PlannedHours"
+            ],
+            "where": {
+              "WorkOrderId": "param:workOrderId"
+            },
+            "lookups": [
+              {
+                "name": "skill",
+                "entity": "Skill",
+                "foreignKey": "SkillId",
+                "label": "Name"
+              }
+            ],
+            "phase": {
+              "recordType": "work.work-order",
+              "record": "WorkOrderId",
+              "columns": {
+                "canRemove": "controls:RequiredSkills"
+              }
             }
           }
         }
@@ -3010,13 +3030,48 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Spares",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "MaintenanceSpareUsage",
+            "fields": [
+              "WorkOrderId",
+              "MaterialItemId",
+              "Quantity",
+              "UnitCost",
+              "TotalCost",
+              "ReturnedQuantity",
+              "UsageDate"
+            ],
+            "where": {
+              "WorkOrderId": "param:workOrderId",
+              "IsActive": true
+            },
+            "lookups": [
+              {
+                "name": "material",
+                "entity": "MaterialItem",
+                "foreignKey": "MaterialItemId",
+                "label": "{MaterialCode} - {Description}"
+              }
+            ],
+            "phase": {
+              "recordType": "work.work-order",
+              "record": "WorkOrderId",
+              "columns": {
+                "canIssue": "controls:SpareParts"
+              }
+            },
+            "computed": [
+              {
+                "name": "returned",
+                "expression": "coalesce(ReturnedQuantity, 0)",
+                "sortable": true
+              },
+              {
+                "name": "canReturn",
+                "expression": "canIssue && coalesce(ReturnedQuantity, 0) < Quantity"
+              }
+            ]
           }
         }
       },
@@ -3076,13 +3131,46 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Tasks",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "WorkOrderTask",
+            "fields": [
+              "WorkOrderId",
+              "TaskNumber",
+              "Title",
+              "Description",
+              "IsCompleted",
+              "CompletedBy",
+              "CompletedDate"
+            ],
+            "where": {
+              "WorkOrderId": "param:workOrderId"
+            },
+            "sort": [
+              "TaskNumber"
+            ],
+            "phase": {
+              "recordType": "work.work-order",
+              "record": "WorkOrderId",
+              "columns": {
+                "canCheck": "controls:JobPlanTasks"
+              }
+            },
+            "computed": [
+              {
+                "name": "number",
+                "expression": "TaskNumber",
+                "sortable": true
+              },
+              {
+                "name": "canComplete",
+                "expression": "canCheck && !IsCompleted"
+              },
+              {
+                "name": "canReopen",
+                "expression": "canCheck && IsCompleted"
+              }
+            ]
           }
         }
       },
@@ -3183,10 +3271,11 @@
               "actorEmployeeId": "context:employeeId",
               "userRoles": "context:roles"
             },
-            "sectionGuard": {
-              "section": "Labor",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "Labor",
               "action": "Add",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "reason": "field:correctionReason",
               "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}"
             }
@@ -3210,22 +3299,97 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderMaterial",
-            "action": "Add",
-            "sectionGuard": {
-              "section": "RequiredMaterials",
-              "action": "Add",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:materialItemId",
-              "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}"
-            },
-            "args": {
-              "workOrderId": "field:workOrderId",
-              "materialItemId": "field:materialItemId",
-              "requiredQuantity": "field:requiredQuantity"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Add"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:materialItemId"
+                }
+              },
+              {
+                "as": "item",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaterialItem",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "MaterialItemId": "materialItemId"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "missing": {
+                    "fa": "قلم کالا پیدا نشد یا غیرفعال است.",
+                    "en": "The material item was not found or is inactive."
+                  }
+                },
+                "values": {
+                  "materialItemId": "field:materialItemId"
+                }
+              },
+              {
+                "as": "material",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "WorkOrderMaterial",
+                  "permission": "WorkOrder.Edit",
+                  "map": {
+                    "workOrderId": "WorkOrderId",
+                    "materialItemId": "MaterialItemId",
+                    "requiredQuantity": "RequiredQuantity"
+                  },
+                  "required": [
+                    "WorkOrderId",
+                    "MaterialItemId"
+                  ],
+                  "defaults": {
+                    "CreatedDate": "$now"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "WorkOrderId",
+                        "MaterialItemId"
+                      ],
+                      "message": {
+                        "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.",
+                        "en": "This material is already a required material of this work order."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "materialItemId": "field:materialItemId",
+                  "requiredQuantity": "field:requiredQuantity"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Add",
+                  "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:materialItemId",
+                  "materialItemId": "field:materialItemId",
+                  "requiredQuantity": "field:requiredQuantity"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The required material was added.",
@@ -3246,23 +3410,79 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderSkill",
-            "action": "Add",
-            "sectionGuard": {
-              "section": "RequiredSkills",
-              "action": "Add",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:skillId",
-              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}"
-            },
-            "args": {
-              "workOrderId": "field:workOrderId",
-              "skillId": "field:skillId",
-              "minimumProficiencyLevel": "field:minimumProficiencyLevel",
-              "plannedHours": "field:plannedHours"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredSkills",
+                  "action": "Add"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:skillId"
+                }
+              },
+              {
+                "as": "skill",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "RequiredSkill",
+                  "permission": "WorkOrder.Edit",
+                  "map": {
+                    "workOrderId": "WorkOrderId",
+                    "skillId": "SkillId",
+                    "minimumProficiencyLevel": "MinimumProficiencyLevel",
+                    "plannedHours": "PlannedHours"
+                  },
+                  "required": [
+                    "WorkOrderId",
+                    "SkillId"
+                  ],
+                  "defaults": {
+                    "CreatedDate": "$now"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "WorkOrderId",
+                        "SkillId"
+                      ],
+                      "message": {
+                        "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.",
+                        "en": "This skill is already a required skill of this work order."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "skillId": "field:skillId",
+                  "minimumProficiencyLevel": "field:minimumProficiencyLevel",
+                  "plannedHours": "field:plannedHours"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredSkills",
+                  "action": "Add",
+                  "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:skillId",
+                  "skillId": "field:skillId",
+                  "minimumProficiencyLevel": "field:minimumProficiencyLevel",
+                  "plannedHours": "field:plannedHours"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The required skill was added.",
@@ -3287,10 +3507,11 @@
           "parameters": {
             "model": "WorkOrderSpare",
             "action": "AddUsage",
-            "sectionGuard": {
-              "section": "SpareParts",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "SpareParts",
               "action": "Add",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "recordRef": "field:materialItemId",
               "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
               "reason": "field:correctionReason"
@@ -3326,10 +3547,11 @@
           "parameters": {
             "model": "WorkOrder",
             "action": "AssignExecutor",
-            "sectionGuard": {
-              "section": "ExecutorAssignment",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "ExecutorAssignment",
               "action": "Edit",
-              "workOrderId": "field:id",
+              "recordId": "field:id",
               "audit": "TeamId={teamId}; EmployeeId={employeeId}"
             },
             "args": {
@@ -3388,21 +3610,77 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderTask",
-            "action": "Complete",
-            "args": {
-              "workOrderTaskId": "field:workOrderTaskId",
-              "workOrderId": "field:workOrderId",
-              "userName": "context:userName"
-            },
-            "sectionGuard": {
-              "section": "JobPlanTasks",
-              "action": "Edit",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "JobPlanTasks",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderTaskId"
+                }
+              },
+              {
+                "as": "task",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "WorkOrderTask",
+                  "permission": "WorkOrder.Edit",
+                  "map": {
+                    "done": "IsCompleted",
+                    "by": "CompletedBy",
+                    "at": "CompletedDate"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "message": {
+                        "fa": "این ردیف به این Work Order تعلق ندارد.",
+                        "en": "This row does not belong to this work order."
+                      }
+                    }
+                  ],
+                  "transform": {
+                    "CompletedBy": [
+                      {
+                        "kind": "default",
+                        "value": "$user.name"
+                      }
+                    ],
+                    "CompletedDate": [
+                      {
+                        "kind": "default",
+                        "value": "$now"
+                      }
+                    ]
+                  }
+                },
+                "values": {
+                  "id": "field:workOrderTaskId",
+                  "workOrderId": "field:workOrderId",
+                  "done": "literal:true"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "JobPlanTasks",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderTaskId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The task was marked complete.",
@@ -3427,10 +3705,11 @@
           "parameters": {
             "model": "Crew",
             "action": "Create",
-            "sectionGuard": {
-              "section": "Crew",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "Crew",
               "action": "Add",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "recordRef": "field:code",
               "audit": "Code={code}; Name={name}",
               "recordRefFromResult": true
@@ -3521,21 +3800,108 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderMaterial",
-            "action": "Remove",
-            "sectionGuard": {
-              "section": "RequiredMaterials",
-              "action": "Remove",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId",
-              "beforeFromResult": true
-            },
-            "args": {
-              "workOrderMaterialId": "field:workOrderMaterialId",
-              "workOrderId": "field:workOrderId"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Remove"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "as": "supplied",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "StoreRequisitionLine",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "WorkOrderMaterialId": "line"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "filter": {
+                    "StoreRequisition.IsActive": true,
+                    "StoreRequisition.Status": {
+                      "notIn": [
+                        "Rejected",
+                        "Cancelled"
+                      ]
+                    }
+                  },
+                  "optional": true,
+                  "deny": [
+                    {
+                      "when": "row.StoreRequisitionId != null",
+                      "message": {
+                        "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
+                        "en": "A store requisition already supplies this line. Cancel that requisition first."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "line": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "as": "was",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "WorkOrderMaterial",
+                  "permission": "WorkOrder.Edit",
+                  "texts": {
+                    "before": "MaterialItemId={MaterialItemId}; RequiredQuantity={RequiredQuantity}"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "message": {
+                        "fa": "این ردیف به این Work Order تعلق ندارد.",
+                        "en": "This row does not belong to this work order."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:workOrderMaterialId",
+                  "workOrderId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "entity.delete",
+                "parameters": {
+                  "entity": "WorkOrderMaterial",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "id": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Remove",
+                  "before": "{was}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderMaterialId",
+                  "was": "step:was.before"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The required material was removed.",
@@ -3556,21 +3922,72 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderSkill",
-            "action": "Remove",
-            "sectionGuard": {
-              "section": "RequiredSkills",
-              "action": "Remove",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:requiredSkillId",
-              "beforeFromResult": true
-            },
-            "args": {
-              "requiredSkillId": "field:requiredSkillId",
-              "workOrderId": "field:workOrderId"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredSkills",
+                  "action": "Remove"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:requiredSkillId"
+                }
+              },
+              {
+                "as": "was",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "RequiredSkill",
+                  "permission": "WorkOrder.Edit",
+                  "texts": {
+                    "before": "SkillId={SkillId}; Level={MinimumProficiencyLevel}; PlannedHours={PlannedHours}"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "message": {
+                        "fa": "این ردیف به این Work Order تعلق ندارد.",
+                        "en": "This row does not belong to this work order."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:requiredSkillId",
+                  "workOrderId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "entity.delete",
+                "parameters": {
+                  "entity": "RequiredSkill",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "id": "field:requiredSkillId"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredSkills",
+                  "action": "Remove",
+                  "before": "{was}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:requiredSkillId",
+                  "was": "step:was.before"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The required skill was removed.",
@@ -3622,20 +4039,63 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderTask",
-            "action": "Reopen",
-            "args": {
-              "workOrderTaskId": "field:workOrderTaskId",
-              "workOrderId": "field:workOrderId"
-            },
-            "sectionGuard": {
-              "section": "JobPlanTasks",
-              "action": "Edit",
-              "workOrderId": "field:workOrderId",
-              "recordRef": "field:workOrderTaskId"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "JobPlanTasks",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderTaskId"
+                }
+              },
+              {
+                "as": "task",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "WorkOrderTask",
+                  "permission": "WorkOrder.Edit",
+                  "map": {
+                    "done": "IsCompleted",
+                    "by": "CompletedBy",
+                    "at": "CompletedDate"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "message": {
+                        "fa": "این ردیف به این Work Order تعلق ندارد.",
+                        "en": "This row does not belong to this work order."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:workOrderTaskId",
+                  "workOrderId": "field:workOrderId",
+                  "done": "literal:false"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "JobPlanTasks",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderTaskId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The task was reopened.",
@@ -3697,10 +4157,11 @@
               "ipAddress": "context:ip",
               "userAgent": "context:userAgent"
             },
-            "sectionGuard": {
-              "section": "DisciplineReview",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "DisciplineReview",
               "action": "Add",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "audit": "DisciplineIds={disciplineIds}"
             }
           },
@@ -3792,10 +4253,11 @@
           "parameters": {
             "model": "WorkOrderSpare",
             "action": "ReturnUsage",
-            "sectionGuard": {
-              "section": "SpareParts",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "SpareParts",
               "action": "Edit",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "recordRef": "field:maintenanceSpareUsageId",
               "audit": "ReturnQuantity={returnQuantity}",
               "reason": "field:reason"
@@ -3831,10 +4293,11 @@
           "parameters": {
             "model": "WorkOrder",
             "action": "SetPlanning",
-            "sectionGuard": {
-              "section": "ResponsibleDiscipline",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "ResponsibleDiscipline",
               "action": "Edit",
-              "workOrderId": "field:id",
+              "recordId": "field:id",
               "audit": "ResponsibleDisciplineId={responsibleDisciplineId}"
             },
             "args": {
@@ -3873,10 +4336,11 @@
               "workOrderId": "field:workOrderId",
               "supplyCode": "field:supplyCode"
             },
-            "sectionGuard": {
-              "section": "RequiredMaterials",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "RequiredMaterials",
               "action": "Edit",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:workOrderId",
               "recordRef": "field:workOrderMaterialId"
             }
           },

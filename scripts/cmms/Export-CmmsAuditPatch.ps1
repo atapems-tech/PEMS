@@ -16,14 +16,14 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 # Files owned by this work (existing files that were modified + new files)
 $paths = @(
-  'PEMS.Application/Common/LaborRateMissingException.cs','PEMS.Application/Common/WorkOrderSectionPolicy.cs','PEMS.Application/Common/WorkRequestPolicyOptions.cs',
+  'PEMS.Application/Common/LaborRateMissingException.cs','PEMS.Application/Common/WorkRequestPolicyOptions.cs',
   'PEMS.Application/Common/WorkRequestRiskAssessor.cs','PEMS.Application/Common/WorkflowActionRules.cs','PEMS.Application/DTOs/FailureOption.cs','PEMS.Application/DTOs/WorkRequestDto.cs',
-  'PEMS.Application/Interfaces/IWorkOrderSectionGuard.cs','PEMS.Application/Interfaces/IWorkOrderLaborService.cs','PEMS.Application/Interfaces/IWorkOrderLifecycleService.cs','PEMS.Application/Interfaces/IWorkRequestService.cs',
+  'PEMS.Application/Interfaces/IWorkOrderLaborService.cs','PEMS.Application/Interfaces/IWorkOrderLifecycleService.cs','PEMS.Application/Interfaces/IWorkRequestService.cs',
   'PEMS.Domain/Entities/WorkOrder.cs','PEMS.Domain/Entities/WorkRequest.cs','PEMS.Domain/Entities/WorkOrderChangeLog.cs',
   'PEMS.Persistence/Configurations/WorkOrderChangeLogConfiguration.cs','PEMS.Persistence/Context/PEMSDbContext.cs','PEMS.Persistence/Migrations',
   'PEMS.Persistence/Seed/DisciplineSeeder.cs','PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs','PEMS.Persistence/Seed/WorkOrderReopenPermissionSeeder.cs',
   'PEMS.Persistence/Servises/CrewService.cs','PEMS.Persistence/Servises/NumberingService.cs','PEMS.Persistence/Servises/WorkOrderLaborService.cs','PEMS.Persistence/Servises/WorkOrderLifecycleService.cs',
-  'PEMS.Persistence/Servises/WorkOrderSectionGuard.cs','PEMS.Persistence/Servises/WorkRequestService.cs',
+  'PEMS.Persistence/Servises/WorkRequestService.cs',
   'PEMS.WorkflowPlatform/Interfaces/WorkflowPlatformContracts.cs','PEMS.WorkflowPlatform/Services/WorkflowRuntimeService.cs',
   'PEMS.Web/Areas/Admin/Controllers/UsersController.cs','PEMS.Web/Controllers/CrewController.cs','PEMS.Web/Controllers/HomeController.cs','PEMS.Web/Controllers/WorkOrderController.cs','PEMS.Web/Controllers/WorkRequestController.cs',
   'PEMS.Web/Models/DashboardDefinitions.cs','PEMS.Web/Models/DashboardViewModel.cs','PEMS.Web/Models/KpiCardViewModel.cs',
@@ -39,4 +39,4 @@ git -c core.safecrlf=false diff --binary -- $paths 2>$null | Set-Content -Encodi
 $untracked = git ls-files --others --exclude-standard -- $paths
 foreach ($u in $untracked) { git -c core.safecrlf=false diff --no-index --binary -- NUL $u 2>$null | Add-Content -Encoding utf8 $out }
 git -c core.safecrlf=false diff -- PEMS.Web/Program.cs 2>$null | Set-Content -Encoding utf8 (Join-Path $OutDir 'Program.cs.full-diff.patch')
-Write-Host "Patch written to $OutDir. Program.cs contains other pending edits; apply only these hunks by hand: IWorkOrderSectionGuard DI, WorkRequestPolicyOptions registration, WorkOrderReopenPermissionSeeder call."
+Write-Host "Patch written to $OutDir. Program.cs contains other pending edits; apply only these hunks by hand: WorkRequestPolicyOptions registration, WorkOrderReopenPermissionSeeder call."

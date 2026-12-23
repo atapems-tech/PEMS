@@ -195,4 +195,48 @@ public sealed class EntityReadStepTests
         Assert.Equal("literal:Linked", (string?)steps[3]["values"]!["status"]);
         Assert.All(new[] { 0, 1, 3 }, i => Assert.Equal("WorkRequest.Create", (string?)steps[i]["parameters"]!["permission"]));
     }
+    // SCRUM-1250 (ERP round 1, e07): "filter", the conditions equality cannot say (an operator, a value of a related row), in the grammar of a grid's fixed where
+    private static readonly EntityCatalog Lines = new EntityCatalog()
+        .Add<StoreRequisition>("StoreRequisitionId", e => e.Read("StoreRequisition.View").Readable("Status", "IsActive"))
+        .Add<StoreRequisitionLine>("StoreRequisitionLineId", e => e.Read("StoreRequisition.View").Readable("StoreRequisitionId", "WorkOrderMaterialId", "IsActive"));
+
+    private const string LiveLine = """
+        { "entity": "StoreRequisitionLine", "permission": "WorkOrder.Edit", "match": { "WorkOrderMaterialId": "line" }, "where": { "IsActive": true },
+          "filter": { "StoreRequisition.IsActive": true, "StoreRequisition.Status": { "notIn": ["Rejected", "Cancelled"] } }, "optional": true,
+          "deny": [ { "when": "row.StoreRequisitionId != null", "message": { "fa": "تامین شده", "en": "Supplied." } } ] }
+        """;
+
+    [Theory]
+    [InlineData("Submitted", true, true)]
+    [InlineData("Cancelled", true, false)]
+    [InlineData("Rejected", true, false)]
+    [InlineData("Approved", false, false)]
+    public async Task A_filter_picks_by_an_operator_and_by_a_value_of_a_related_row(string status, bool active, bool found)
+    {
+        var db = "entity-read-" + Guid.NewGuid();
+        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(true)).BuildServiceProvider();
+        var read = new EntityReadAction(sp.GetRequiredService<IServiceScopeFactory>(), Lines);
+        using (var seed = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var head = new StoreRequisition { RequisitionNumber = "SR-1", Status = status, IsActive = active };
+            seed.StoreRequisitions.Add(head);
+            seed.StoreRequisitionLines.Add(new StoreRequisitionLine { StoreRequisition = head, MaterialItemId = 1, RequestedQuantity = 1, WorkOrderMaterialId = 40, IsActive = true });
+            await seed.SaveChangesAsync();
+        }
+        Assert.Empty(read.ValidateParameters((JsonObject)JsonNode.Parse(LiveLine)!));
+        var outcome = await read.ExecuteAsync(Invocation(LiveLine, ("line", "40")), default);
+        // a live requisition line is found, and the deny rule on it refuses; none found: the optional read passes
+        Assert.Equal(!found, outcome.Ok);
+        if (found) Assert.Equal("Supplied.", outcome.FormError?.Resolve(CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Fact]
+    public void A_filter_needs_a_match_and_takes_no_plain_value_of_the_entity_itself()
+    {
+        var action = new EntityReadAction(null!, Lines);
+        var errors = action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "entity": "StoreRequisitionLine", "match": { "WorkOrderMaterialId": "line" }, "filter": { "IsActive": true } }""")!);
+        Assert.Contains(errors, e => e.Pointer == "/filter/IsActive");
+        errors = action.ValidateParameters((JsonObject)JsonNode.Parse("""{ "entity": "StoreRequisitionLine", "filter": { "StoreRequisition.IsActive": true } }""")!);
+        Assert.Contains(errors, e => e.Pointer == "/match");
+    }
 }

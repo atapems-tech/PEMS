@@ -287,7 +287,7 @@ internal static class EntityCatalogDefaults
         // Robust DEC B8 REL (SCRUM-1083): the finding screens, with the permissions IFindingOperations checked (list and choices CMFinding.View, record and close CMFinding.Create)
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
-            .Writable("Status", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId"))   // the close, and the record from a reading or an inspection
+            .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId"))   // the close, the link to the work request raised from it, and the record from a reading or an inspection
         // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
         .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureConsequence>("FailureConsequenceId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
@@ -321,15 +321,22 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentClassId", "FMEAAnalysisId", "Revision", "Status", "PreparedBy", "ReviewedBy", "ApprovedBy", "ApprovedAt", "IsActive", "CreatedDate"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
         .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
-        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
-        // the prepare command still writes them through the shift handover service
-        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))
-        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the handover and its status history, read only, with ShiftHandover.View as the ShiftHandoverPage List/Head/History operations checked;
-        // create, prepare, acknowledge and complete stay on the shift handover service (they write the history and the carried items)
-        .Add<ShiftHandover>("ShiftHandoverId", e => e.Read("ShiftHandover.View")
-            .Readable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate", "IsActive", "CreatedDate"))
-        .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View")
-            .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
+        // SCRUM-1250 (ERP round 1): the prepare step writes them (entity.createMany of the action shift-handover-prepare, under ShiftHandover.Prepare)
+        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Prepare").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate")
+            .Writable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"))
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the handover and its status history, read with ShiftHandover.View as the ShiftHandoverPage List/Head/History operations checked;
+        // SCRUM-1250 (ERP round 1): create, prepare, acknowledge and complete are steps of the screen actions (each names its own permission); the shift handover service is deleted
+        .Add<ShiftHandover>("ShiftHandoverId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create").Edit("ShiftHandover.Prepare")
+            .Readable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate", "IsActive", "CreatedDate")
+            .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
+        .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
+            .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
+        // SCRUM-1250 (ERP round 1): what a shift handover carries at prepare, read with Permit.View (or under the permission a step names): permits, isolation points, gas tests and SIMOPS conflicts
+        .Add<Permit>("PermitId", e => e.Read("Permit.View").Readable("PermitNumber", "PermitType", "Title", "Status", "IsActive"))
+        .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
+        .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
+        .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
         // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
         .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
             .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
@@ -370,7 +377,7 @@ internal static class EntityCatalogDefaults
         .Add<JobPlanRequiredMaterial>("JobPlanRequiredMaterialId", e => e.Read("JobPlan.View").Create("JobPlan.Edit").Edit("JobPlan.Edit").Delete("JobPlan.Edit")
             .Readable("JobPlanId", "MaterialItemId", "RequiredQuantity", "UomId", "CreatedDate")
             .Writable("JobPlanId", "MaterialItemId", "RequiredQuantity"))
-        // Robust DEC B7 MNT, job plans (SCRUM-1127): the job plan list and head, read only with JobPlan.View as JobPlanPage.List/Head checked; create and update stay on the job plan service (numbering)
+        // Robust DEC B7 MNT, job plans (SCRUM-1127): the job plan list and head, read only with JobPlan.View as JobPlanPage.List/Head checked; SCRUM-1250: create and update are the model work.job-plan (one writer per table: the catalog writes nothing here)
         .Add<JobPlan>("JobPlanId", e => e.Read("JobPlan.View")
             .Readable("JobPlanNumber", "Title", "Scope", "EstimatedDurationHours", "SafetyRequirements", "EquipmentClassId", "PermitRequired", "LOTORequired", "IsActive", "CreatedDate")
             // SCRUM-1128: the job plan choices of the maintenance plan form ("number - title", active), under MaintenancePlan.Create as MaintenancePlanPage.JobPlanChoices checked
@@ -398,6 +405,16 @@ internal static class EntityCatalogDefaults
                 "ResponsibleOrganization", "ResponsibleDisciplineId")
             // SCRUM-1107: the open work order choices of the crew form (number, newest first) under Crew.View, the permission CrewAdmin.WorkOrderChoices checked
             .ReadFields("Crew.View", "WorkOrderNumber", "Status", "IsActive", "CreatedDate"))
+        // SCRUM-1250 (ERP round 1): the task check-off, the required skills and the required materials of a work order are steps of the details page (read with WorkOrder.View, written with
+        // WorkOrder.Edit, the permission the WorkOrderTask, WorkOrderSkill and WorkOrderMaterial operations checked); the store requisition rows only answer "does a live requisition supply this line"
+        .Add<WorkOrderTask>("WorkOrderTaskId", e => e.Read("WorkOrder.View").Edit("WorkOrder.Edit")
+            .Readable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate", "CreatedDate").Writable("IsCompleted", "CompletedBy", "CompletedDate"))
+        .Add<RequiredSkill>("RequiredSkillId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
+            .Readable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate").Writable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate"))
+        .Add<WorkOrderMaterial>("WorkOrderMaterialId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
+            .Readable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "SupplyCode", "CreatedDate").Writable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "CreatedDate"))
+        .Add<StoreRequisition>("StoreRequisitionId", e => e.Read("StoreRequisition.View").Readable("Status", "IsActive"))
+        .Add<StoreRequisitionLine>("StoreRequisitionLineId", e => e.Read("StoreRequisition.View").Readable("StoreRequisitionId", "WorkOrderMaterialId", "IsActive"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
         // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today

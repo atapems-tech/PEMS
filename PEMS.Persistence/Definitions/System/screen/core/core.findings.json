@@ -434,14 +434,112 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "Finding",
-            "action": "RaiseWorkRequest",
-            "args": {
-              "employeeId": "context:employeeId",
-              "findingId": "field:findingId"
-            }
+            "steps": [
+              {
+                "as": "f",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "Finding",
+                  "permission": "WorkRequest.Create",
+                  "deny": [
+                    {
+                      "when": "row.WorkRequestId != null",
+                      "message": {
+                        "fa": "این یافته از قبل به یک Work Request متصل است.",
+                        "en": "This finding is already linked to a work request."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.employeeId)",
+                      "message": {
+                        "fa": "کارمند مرتبط با این کاربر پیدا نشد.",
+                        "en": "No employee is linked to this user."
+                      }
+                    }
+                  ],
+                  "texts": {
+                    "title": "Finding - {Condition} - Equipment #{EquipmentId}",
+                    "reported": "یافته ({Condition}) در تاریخ {ObservedAt:yyyy-MM-dd}: {Description}",
+                    "source": "Finding#{id}"
+                  }
+                },
+                "values": {
+                  "id": "field:findingId",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "ConditionPriorityMapping",
+                  "permission": "WorkRequest.Create",
+                  "match": {
+                    "Condition": "condition"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "optional": true,
+                  "defaults": {
+                    "Priority": "Medium"
+                  }
+                },
+                "values": {
+                  "condition": "step:f.Condition"
+                }
+              },
+              {
+                "as": "wr",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-request",
+                  "map": {
+                    "title": "title",
+                    "description": "description",
+                    "requestedBy": "requested-by",
+                    "equipmentId": "equipment",
+                    "reportedCondition": "reported-condition",
+                    "requestedPriority": "requested-priority",
+                    "sourceType": "source-type",
+                    "sourceIdentifier": "source-identifier"
+                  },
+                  "required": [
+                    "title"
+                  ]
+                },
+                "values": {
+                  "title": "step:f.title",
+                  "description": "step:f.reported",
+                  "requestedBy": "context:employeeId",
+                  "equipmentId": "step:f.EquipmentId",
+                  "reportedCondition": "step:f.reported",
+                  "requestedPriority": "step:m.Priority",
+                  "sourceType": "literal:Finding",
+                  "sourceIdentifier": "step:f.source"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "Finding",
+                  "permission": "WorkRequest.Create",
+                  "map": {
+                    "workRequestId": "WorkRequestId",
+                    "status": "Status"
+                  }
+                },
+                "values": {
+                  "id": "field:findingId",
+                  "workRequestId": "step:wr.id",
+                  "status": "literal:Linked"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The work request was created from the finding.",

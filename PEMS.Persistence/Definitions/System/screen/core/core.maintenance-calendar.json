@@ -829,10 +829,11 @@
               "id": "field:id",
               "date": "field:date"
             },
-            "sectionGuard": {
-              "section": "Schedule",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "Schedule",
               "action": "Edit",
-              "workOrderId": "field:id",
+              "recordId": "field:id",
               "audit": "Date={date}"
             }
           },

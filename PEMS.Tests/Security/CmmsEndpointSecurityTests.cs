@@ -8,7 +8,7 @@ namespace PEMS.Tests.Security;
 /// <summary>
 /// E23: بازبینی ساختاری (Reflection) نقاط ورود CMMS/Admin: هر POST/PUT/DELETE ضدجعل (ValidateAntiForgeryToken یا AutoValidate در سطح کلاس) دارد؛ هر کنترلر ناحیه‌ی Admin
 /// فقط برای SystemAdmin است؛ و اکشن‌های جهشی Work Request / Work Order / Crew حتماً بررسی مجوز سمت‌سرور دارند (مجوز در بدنه‌ی اکشن یا Attribute). IDOR فرزندان
-/// Work Order با تست‌های Section Guard (رکورد متعلق به Work Order دیگر) پوشش داده شده است. احراز هویت سراسری با AuthorizeFilter در Program.cs اعمال می‌شود.
+/// Work Order با تست‌های Phase Access (رکورد متعلق به Work Order دیگر) پوشش داده شده است. احراز هویت سراسری با AuthorizeFilter در Program.cs اعمال می‌شود.
 /// </summary>
 public class CmmsEndpointSecurityTests
 {
@@ -80,7 +80,7 @@ public class CmmsEndpointSecurityTests
             var idx = text.IndexOf(" " + action + "(", StringComparison.Ordinal);
             if (idx < 0) return false;
             var body = text.Substring(idx, Math.Min(900, text.Length - idx));
-            return body.Contains("HasPermissionAsync") || body.Contains("AuthorizeAsync") || body.Contains("_sectionGuard") || body.Contains("GuardChildAsync") || body.Contains("GuardWorkOrderCrewAsync");
+            return body.Contains("HasPermissionAsync") || body.Contains("AuthorizeAsync") || body.Contains("_phaseAccess") || body.Contains("GuardChildAsync") || body.Contains("GuardWorkOrderCrewAsync");
         }
         return false;
     }
