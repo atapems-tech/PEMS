@@ -362,7 +362,11 @@
               "is-active": true
             },
             "fields": [
-              "failure-mode-code"
+              "failure-mode-code",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
             ],
             "sort": [
               "id"
@@ -395,7 +399,15 @@
               "status": "Active"
             },
             "fields": [
-              "status"
+              "status",
+              {
+                "name": "strategy",
+                "hidden": true
+              },
+              {
+                "name": "equipment",
+                "hidden": true
+              }
             ],
             "sort": [
               "id"
@@ -495,7 +507,11 @@
           "parameters": {
             "recordType": "reliability.rcm-recommendation",
             "fields": [
-              "reason"
+              "reason",
+              {
+                "name": "strategy",
+                "hidden": true
+              }
             ],
             "where": {
               "status": "PENDING"
@@ -613,7 +629,47 @@
             "fields": [
               "evidence",
               "status",
-              "reason"
+              "reason",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "strategy",
+                "hidden": true
+              },
+              {
+                "name": "repeat-failure-count",
+                "hidden": true
+              },
+              {
+                "name": "failure-count",
+                "hidden": true
+              },
+              {
+                "name": "downtime-hours",
+                "hidden": true
+              },
+              {
+                "name": "window-days",
+                "hidden": true
+              },
+              {
+                "name": "generated-date",
+                "hidden": true
+              },
+              {
+                "name": "reviewed-by",
+                "hidden": true
+              },
+              {
+                "name": "reviewed-at",
+                "hidden": true
+              },
+              {
+                "name": "review-notes",
+                "hidden": true
+              }
             ],
             "sort": [
               "-generated-date"

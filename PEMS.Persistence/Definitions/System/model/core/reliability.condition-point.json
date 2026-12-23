@@ -572,7 +572,15 @@
               "tag",
               "unit",
               "alarm-low",
-              "alarm-high"
+              "alarm-high",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "evaluation-profile",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true
@@ -678,7 +686,15 @@
               "tag",
               "unit",
               "alarm-low",
-              "alarm-high"
+              "alarm-high",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "evaluation-profile",
+                "hidden": true
+              }
             ],
             "where": {
               "id": "param:id"
@@ -904,7 +920,11 @@
               "reading-date",
               "value",
               "evaluation-status",
-              "is-alarm"
+              "is-alarm",
+              {
+                "name": "point",
+                "hidden": true
+              }
             ],
             "sort": [
               "reading-date"
@@ -982,7 +1002,11 @@
               "id"
             ],
             "fields": [
-              "strategy-type"
+              "strategy-type",
+              {
+                "name": "condition-point",
+                "hidden": true
+              }
             ],
             "as": {
               "pointId": "condition-point"
@@ -1016,7 +1040,15 @@
               }
             },
             "fields": [
-              "next-due-date"
+              "next-due-date",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "strategy",
+                "hidden": true
+              }
             ],
             "sort": [
               "next-due-date"

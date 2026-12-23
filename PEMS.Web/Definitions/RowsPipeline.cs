@@ -23,6 +23,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 4;
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:rows-pipeline"), SplitInputs = CatalogInputs.Of("pipeline.split"), JoinInputs = CatalogInputs.Of("pipeline.join"), UnionInputs = CatalogInputs.Of("pipeline.union"),
+        AncestorsInputs = CatalogInputs.Of("pipeline.ancestors"), SimulateInputs = CatalogInputs.Of("pipeline.simulate"),
         GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute");
     private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();   // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
@@ -100,11 +101,15 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     Known(body, JoinInputs, at); Source(body, at);
                     if (body["on"] is not null) foreach (var (name, other) in Named(body["on"], at + "/on") ?? []) ColumnAt(other, $"{at}/on/{name}");
                     foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    if (body["many"] is { } many && !(many is JsonValue flag && flag.TryGetValue<bool>(out _))) Wrong(at + "/many", "many is true or false.");
                     if (body["default"] is { } missing && missing is not JsonValue) Wrong(at + "/default", "default is one value.");
                     break;
                 case "union":
                     Known(body, UnionInputs, at); Source(body, at);
                     foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    break;
+                case "ancestors" or "simulate":
+                    Known(body, kind == "ancestors" ? AncestorsInputs : SimulateInputs, at); RowsPipelineSeries.Validate(kind, body, at, ColumnAt, errors);
                     break;
                 case "group":
                     Known(body, GroupInputs, at); Columns(body["by"], at + "/by");

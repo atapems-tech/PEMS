@@ -290,7 +290,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "assets.equipment-class",
             "fields": [
@@ -320,7 +319,6 @@
         "payload": {
           "kind": "grid",
           "provider": "entity-aggregate",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "entity": "Equipment",
             "groupBy": "EquipmentClassId",
@@ -349,7 +347,6 @@
         "payload": {
           "kind": "grid",
           "provider": "entity-aggregate",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "entity": "FunctionalRequirement",
             "groupBy": "EquipmentClassId",
@@ -378,7 +375,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "maintenance.failure-mode",
             "fields": [
@@ -431,7 +427,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-mode-rows",
             "stages": [
@@ -472,7 +467,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-mode-rows",
             "stages": [
@@ -512,10 +506,17 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "maintenance.activity",
             "fields": [
+              {
+                "name": "strategy-types",
+                "hidden": true
+              },
+              {
+                "name": "standards",
+                "hidden": true
+              },
               {
                 "name": "classes",
                 "hidden": true
@@ -529,7 +530,9 @@
               "id"
             ],
             "as": {
-              "classIds": "classes"
+              "classIds": "classes",
+              "standardIds": "standards",
+              "strategyTypeIds": "strategy-types"
             }
           }
         }
@@ -547,7 +550,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-activity-rows",
             "stages": [
@@ -586,7 +588,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "maintenance.strategy-type",
             "fields": [
@@ -614,7 +615,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-strategy-type-rows",
             "stages": [
@@ -645,7 +645,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-classes",
             "stages": [

@@ -46,13 +46,8 @@ public class EquipmentClassificationAuthorizationTests
         public Task<bool> RejectSuggestionAsync(int suggestionId, string reviewedBy, string? comment) => Task.FromResult(true);
     }
 
-    private class FakeCoverageService : IEquipmentClassCoverageService
-    {
-        public Task<MaintenanceIntelligenceCoverageSummaryDto> GetCoverageMatrixAsync() => Task.FromResult(new MaintenanceIntelligenceCoverageSummaryDto());
-    }
-
     private static PEMS.Web.Functions.Reliability.RegisterPagesFunctions Ops(string dbName)
-        => new(PemsDbContextFactory.CreateInMemory($"EquipClassOps_{dbName}"), new FakeClassificationService(), new FakeCoverageService());
+        => new(PemsDbContextFactory.CreateInMemory($"EquipClassOps_{dbName}"), new FakeClassificationService());
 
     [Fact]
     public async Task Summary_NoMaintenanceMasterDataPermission_IsNotAllowed()
@@ -89,14 +84,4 @@ public class EquipmentClassificationAuthorizationTests
         Assert.Empty(await Ops("queue").ReviewQueueAsync());
     }
 
-    [Fact]
-    public async Task Coverage_NoPermission_IsNotAllowed()
-        => Assert.False(await MayAsync(nameof(Coverage_NoPermission_IsNotAllowed), SystemRoles.QAManager, "CoverageSummaryAsync"));
-
-    [Fact]
-    public async Task Coverage_RoleWithView_IsAllowed()
-    {
-        Assert.True(await MayAsync(nameof(Coverage_RoleWithView_IsAllowed), SystemRoles.Viewer, "CoverageSummaryAsync"));
-        Assert.Single(await Ops("coverage").CoverageSummaryAsync());
-    }
 }

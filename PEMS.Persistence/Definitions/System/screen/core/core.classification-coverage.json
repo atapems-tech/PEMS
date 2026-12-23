@@ -281,46 +281,6 @@
           "permission": "MaintenanceMasterData.View"
         }
       }
-    },
-    "sources": {
-      "classification-coverage-classes": {
-        "version": 1,
-        "title": {
-          "en": "classification coverage classes",
-          "fa": "classification coverage classes"
-        },
-        "description": {
-          "en": "classification coverage classes",
-          "fa": "classification coverage classes"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "CoverageClasses"
-          }
-        }
-      },
-      "classification-coverage-summary": {
-        "version": 1,
-        "title": {
-          "en": "classification coverage summary",
-          "fa": "classification coverage summary"
-        },
-        "description": {
-          "en": "classification coverage summary",
-          "fa": "classification coverage summary"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "CoverageSummary"
-          }
-        }
-      }
     }
   }
 }

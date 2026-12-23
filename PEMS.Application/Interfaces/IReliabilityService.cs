@@ -9,5 +9,4 @@ namespace PEMS.Application.Interfaces;
 public interface IReliabilityService
 {
     Task<List<EquipmentReliabilityDto>> GetFleetReliabilityAsync();
-    Task<EquipmentReliabilityDto?> GetEquipmentReliabilityAsync(int equipmentId);
 }

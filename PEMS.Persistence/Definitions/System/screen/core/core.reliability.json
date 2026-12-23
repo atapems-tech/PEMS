@@ -684,55 +684,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-failure-cause-pareto": {
-        "version": 1,
-        "title": {
-          "en": "rel failure cause pareto",
-          "fa": "rel failure cause pareto"
-        },
-        "description": {
-          "en": "rel failure cause pareto",
-          "fa": "rel failure cause pareto"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "FailureCausePareto",
-            "args": {
-              "from": "param:from",
-              "to": "param:to",
-              "top": "param:top"
-            }
-          }
-        }
-      },
-      "rel-monthly-trend": {
-        "version": 1,
-        "title": {
-          "en": "rel monthly trend",
-          "fa": "rel monthly trend"
-        },
-        "description": {
-          "en": "rel monthly trend",
-          "fa": "rel monthly trend"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "MonthlyTrend",
-            "args": {
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      }
     }
   }
 }

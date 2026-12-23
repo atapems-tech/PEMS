@@ -8,14 +8,15 @@ namespace PEMS.Web.Definitions;
 //   split    { column, as, separator? }              one row per part of a list text (",", trimmed); a row whose text is empty is left out
 //   where    "expression over row and param"         keeps the rows for which it holds (one that cannot be worked out does not hold)
 //   compute  { name: "expression" | { fn, ... } }    adds columns in order (a later one may read an earlier one); fn: days or hours { from, to } with the time of day, ln, exp { of }, pow { of, by }
-//   join     { source, args?, on?, columns, default? }  columns of the first row of another source whose keys are equal (on: own column to its column); without on the first row, for every row
+//   join     { source, args?, on?, columns, default?, many? }  columns of the first row of another source whose keys are equal (on: own column to its column); without on the first row, for every row; many: true gives one row per matching row
 //   union    { source, args?, columns }             adds the rows of another source below: the named columns, each from a column of it
 //   group    { by, measures: { name: { fn, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
 //   window   { by?, order, columns: { name: { fn, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
+//   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
-    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "sort", "limit", "select" };
+    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "ancestors", "simulate", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "first", "last", "slope", "intercept" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "count" };
@@ -38,6 +39,8 @@ public static class RowsPipelineStages
                 "union" => [.. rows, .. (joined.GetValueOrDefault(i) ?? []).Select(r => ((JsonObject)node!["columns"]!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal))],
                 "group" => Group(rows, (JsonObject)node!, param, now),
                 "window" => Window(rows, (JsonObject)node!),
+                "ancestors" => RowsPipelineSeries.Ancestors(rows, (JsonObject)node!),
+                "simulate" => RowsPipelineSeries.Simulate(rows, (JsonObject)node!),
                 "sort" => Sorted(rows, (JsonArray)node!),
                 "limit" => rows.Take(node!.GetValue<int>()).ToList(),
                 "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal)).ToList(),
@@ -94,6 +97,16 @@ public static class RowsPipelineStages
         var on = (stage["on"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
         var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
         var missing = Plain(stage["default"]);
+        if (stage["many"]?.GetValue<bool>() == true)   // one row per matching row; a row without a match is left out
+        {
+            var matches = others.Select(o => (Key: Key(o, on.Select(p => p.Other)), Row: o)).Where(o => o.Key is not null).ToLookup(o => o.Key!, o => o.Row, StringComparer.OrdinalIgnoreCase);
+            return rows.SelectMany(row => (Key(row, on.Select(o => o.Own)) is { } key ? matches[key] : []).Select(match =>
+            {
+                var joined = new Dictionary<string, object?>(row, StringComparer.Ordinal);
+                foreach (var (name, other) in columns) joined[name] = match.GetValueOrDefault(other);
+                return joined;
+            })).ToList();
+        }
         var byKey = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         foreach (var other in others) if (Key(other, on.Select(o => o.Other)) is { } key) byKey.TryAdd(key, other);
         foreach (var row in rows)
@@ -224,9 +237,9 @@ public static class RowsPipelineStages
         return parts.Any(string.IsNullOrEmpty) ? null : string.Join('\u001f', parts);
     }
 
-    private static string? Text(object? value) => value switch { null => null, DateTime d => d.ToString("O", CultureInfo.InvariantCulture), _ => Convert.ToString(value, CultureInfo.InvariantCulture) };
+    internal static string? Text(object? value) => value switch { null => null, DateTime d => d.ToString("O", CultureInfo.InvariantCulture), _ => Convert.ToString(value, CultureInfo.InvariantCulture) };
 
-    private static double? Number(object? value) => value switch
+    internal static double? Number(object? value) => value switch
     {
         null or bool or DateTime => null,
         string s => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null,

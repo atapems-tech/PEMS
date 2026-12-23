@@ -184,6 +184,9 @@
         "rules": [
           {
             "permission": "RCMFMEA.View"
+          },
+          {
+            "permission": "Reliability.View"
           }
         ]
       },
@@ -546,7 +549,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "reliability.fmea-analysis",
             "where": {

@@ -4,7 +4,7 @@ namespace PEMS.Application.DTOs;
 /// طبق «PEMS Phase 3.5 — Data Quality + Maintenance Intelligence Coverage Gate» بند ۱۵-۲۳: برای
 /// هر EquipmentClass، پوشش هوش نگهداری را به‌صورت شفاف (نه یک Health Score مبهم) نشان می‌دهد -
 /// Direct (تعریف‌شده دقیقاً روی همین کلاس) در برابر Inherited (فقط از طریق سلسله‌مراتب Parent/
-/// Grandparent به ارث رسیده، طبق همان الگوریتم MaintenanceIntelligenceService). یک شمارنده صفر
+/// Grandparent به ارث رسیده، طبق زنجیره‌ی کلاس‌های بالاتر). یک شمارنده صفر
 /// به‌تنهایی «نقص» نیست - GapReasons صریحاً می‌گوید این خلأ به چه معناست (بند ۱۶).
 /// </summary>
 public class EquipmentClassCoverageDto

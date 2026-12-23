@@ -228,6 +228,12 @@
           },
           {
             "permission": "RCMFMEA.View"
+          },
+          {
+            "permission": "Reliability.View"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       },

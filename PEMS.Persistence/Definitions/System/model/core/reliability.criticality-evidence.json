@@ -114,6 +114,9 @@
         "rules": [
           {
             "permission": "CriticalityAssessment.View"
+          },
+          {
+            "permission": "Reliability.View"
           }
         ]
       },

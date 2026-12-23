@@ -1,0 +1,88 @@
+{
+  "kind": "model",
+  "key": "reliability.predictive-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Predictive result",
+    "fa": "نتیجه‌ی پیش‌بینانه"
+  },
+  "description": {
+    "en": "What a predictive model said about an equipment, on the PredictiveMaintenanceResults table (read only).",
+    "fa": "آنچه یک مدل پیش‌بینانه درباره‌ی یک تجهیز گفته، روی جدول PredictiveMaintenanceResults (فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "predictive-result",
+      "titleField": "model"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "PredictiveMaintenanceResults",
+          "key": "PredictiveMaintenanceResultId"
+        },
+        "columns": {
+          "model": "PredictiveMaintenanceModelId",
+          "equipment": "EquipmentId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "model",
+        "type": "lookup",
+        "title": {
+          "en": "Model",
+          "fa": "مدل"
+        },
+        "target": "reliability.predictive-model",
+        "targetLabel": "target-name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Reliability.View"
+          }
+        ]
+      }
+    }
+  }
+}

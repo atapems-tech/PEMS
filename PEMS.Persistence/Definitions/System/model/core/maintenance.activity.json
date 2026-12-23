@@ -31,7 +31,20 @@
             "key": "MaintenanceActivityId",
             "value": "EquipmentClassId",
             "table": "MaintenanceActivityEquipmentClasses"
-          }
+          },
+          "standards": {
+            "links": "MaintenanceActivityStandardReference",
+            "key": "MaintenanceActivityId",
+            "value": "StandardReferenceId",
+            "table": "MaintenanceActivityStandardReferences"
+          },
+          "strategy-types": {
+            "links": "MaintenanceActivityStrategyType",
+            "key": "MaintenanceActivityId",
+            "value": "MaintenanceStrategyTypeId",
+            "table": "MaintenanceActivityStrategyTypes"
+          },
+          "group": "MaintenanceGroupId"
         },
         "system": {
           "is-active": "IsActive",
@@ -67,6 +80,35 @@
           "fa": "کلاس‌های تجهیز"
         },
         "maxLength": 2000
+      },
+      {
+        "slug": "standards",
+        "type": "text",
+        "title": {
+          "en": "Standards",
+          "fa": "استانداردها"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "strategy-types",
+        "type": "text",
+        "title": {
+          "en": "Strategy types",
+          "fa": "نوع‌های استراتژی"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "group",
+        "type": "lookup",
+        "title": {
+          "en": "Group",
+          "fa": "گروه"
+        },
+        "target": "entity:MaintenanceGroup",
+        "targetLabel": "Name",
+        "labelWith": "model"
       }
     ],
     "access": {
@@ -89,6 +131,12 @@
           },
           {
             "permission": "RCMFMEA.View"
+          },
+          {
+            "permission": "Reliability.View"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       }

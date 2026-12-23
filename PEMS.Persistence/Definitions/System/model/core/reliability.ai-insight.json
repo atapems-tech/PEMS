@@ -227,7 +227,47 @@
             },
             "fields": [
               "confidence",
-              "status"
+              "status",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "equipment-class",
+                "hidden": true
+              },
+              {
+                "name": "reviewer",
+                "hidden": true
+              },
+              {
+                "name": "type",
+                "hidden": true
+              },
+              {
+                "name": "suggestion",
+                "hidden": true
+              },
+              {
+                "name": "facts",
+                "hidden": true
+              },
+              {
+                "name": "model-name",
+                "hidden": true
+              },
+              {
+                "name": "reviewed-at",
+                "hidden": true
+              },
+              {
+                "name": "review-comment",
+                "hidden": true
+              },
+              {
+                "name": "generated-date",
+                "hidden": true
+              }
             ],
             "sort": [
               "-generated-date"

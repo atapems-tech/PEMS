@@ -684,6 +684,39 @@
       "to": { "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
+    "pipeline.ancestors": {
+      "type": "object",
+      "description": {
+        "en": "The inputs of pipeline.ancestors.",
+        "fa": "ورودی‌های pipeline.ancestors."
+      },
+      "properties": {
+        "id": {
+          "description": {
+            "en": "The column with the id of a row.",
+            "fa": "ستون شناسه‌ی ردیف."
+          }
+        },
+        "parent": {
+          "description": {
+            "en": "The column with the id of the row above it.",
+            "fa": "ستون شناسه‌ی ردیف بالاتر."
+          }
+        },
+        "as": {
+          "description": {
+            "en": "The new column with the id of the row itself and of each row above it.",
+            "fa": "ستون تازه با شناسه‌ی خود ردیف و هر ردیف بالاتر."
+          }
+        },
+        "level": {
+          "description": {
+            "en": "The new column with how far above that row is; 0 is the row itself.",
+            "fa": "ستون تازه با فاصله تا آن ردیف؛ ۰ خود ردیف است."
+          }
+        }
+      }
+    },
     "pipeline.compute": { "type": "object", "description": { "en": "The inputs of pipeline.compute.", "fa": "ورودی‌های pipeline.compute." }, "properties": {
       "fn": { "description": { "en": "The function: days, hours, ln, exp or pow.", "fa": "تابع: days، hours، ln، exp یا pow." } },
       "from": { "description": { "en": "The column with the start date and time.", "fa": "ستونی که تاریخ و ساعت آغاز را دارد." } },
@@ -696,6 +729,12 @@
       "measures": { "description": { "en": "The totals of a group: name to function, column and condition.", "fa": "جمع‌بندی‌های هر گروه: نام به تابع، ستون و شرط." } }
     } },
     "pipeline.join": { "type": "object", "description": { "en": "The inputs of pipeline.join.", "fa": "ورودی‌های pipeline.join." }, "properties": {
+      "many": {
+        "description": {
+          "en": "true gives one row per matching row of the other source; a row without a match is left out.",
+          "fa": "true برای هر ردیف هم‌خوان منبع دیگر یک ردیف می‌دهد؛ ردیف بی‌هم‌خوان کنار می‌رود."
+        }
+      },
       "source": { "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود." } },
       "args": { "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
       "on": { "description": { "en": "Which rows belong together: own column to the column of the other source.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: ستون خودی به ستون منبع دیگر." } },
@@ -708,6 +747,57 @@
       "over": { "description": { "en": "The column the regression runs over (slope, intercept).", "fa": "ستونی که رگرسیون روی آن است (slope، intercept)." } },
       "when": { "description": { "en": "A condition on the rows that count, over row and param.", "fa": "شرط ردیف‌هایی که شمرده می‌شوند، روی row و param." } }
     } },
+    "pipeline.simulate": {
+      "type": "object",
+      "description": {
+        "en": "The inputs of pipeline.simulate.",
+        "fa": "ورودی‌های pipeline.simulate."
+      },
+      "properties": {
+        "shape": {
+          "description": {
+            "en": "The column with the Weibull shape of the working time.",
+            "fa": "ستون شکل وایبل برای زمان کارکرد."
+          }
+        },
+        "scale": {
+          "description": {
+            "en": "The column with the Weibull scale of the working time.",
+            "fa": "ستون مقیاس وایبل برای زمان کارکرد."
+          }
+        },
+        "repairMean": {
+          "description": {
+            "en": "The column with the mean repair time.",
+            "fa": "ستون میانگین زمان تعمیر."
+          }
+        },
+        "horizon": {
+          "description": {
+            "en": "The column with the time that is simulated.",
+            "fa": "ستون زمانی که شبیه‌سازی می‌شود."
+          }
+        },
+        "runs": {
+          "description": {
+            "en": "The column with the number of runs.",
+            "fa": "ستون شمار اجراها."
+          }
+        },
+        "seed": {
+          "description": {
+            "en": "The column with the seed; the same seed gives the same numbers.",
+            "fa": "ستون دانه‌ی تصادفی؛ دانه‌ی یکسان عددهای یکسان می‌دهد."
+          }
+        },
+        "columns": {
+          "description": {
+            "en": "The columns added: name to availability, availabilityP10, availabilityP90, downtime or stops.",
+            "fa": "ستون‌های افزوده: نام به availability، availabilityP10، availabilityP90، downtime یا stops."
+          }
+        }
+      }
+    },
     "pipeline.split": { "type": "object", "description": { "en": "The inputs of pipeline.split.", "fa": "ورودی‌های pipeline.split." }, "properties": {
       "column": { "description": { "en": "The column with the list text.", "fa": "ستونی که متن فهرست را دارد." } },
       "as": { "description": { "en": "The new column with one part of the list.", "fa": "ستون تازه با یک بخش از فهرست." } },

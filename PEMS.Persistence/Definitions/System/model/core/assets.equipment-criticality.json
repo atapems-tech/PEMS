@@ -151,6 +151,9 @@
           },
           {
             "permission": "EquipmentCriticality.Create"
+          },
+          {
+            "permission": "Reliability.View"
           }
         ]
       },
@@ -185,7 +188,11 @@
               "risk-level",
               "safety-impact",
               "production-impact",
-              "environment-impact"
+              "environment-impact",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true
