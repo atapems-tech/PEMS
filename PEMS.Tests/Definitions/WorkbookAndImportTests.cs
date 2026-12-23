@@ -79,8 +79,8 @@ public sealed class WorkbookAndImportTests
     {
         var held = new Dictionary<string, object?> { ["name"] = "Red", ["is-active"] = true };
         var settle = new Dictionary<string, object?> { ["to-confirm"] = false };
-        Assert.Empty(RecordImportAction.Changes(held, new Dictionary<string, object?> { ["name"] = "Red", ["is-active"] = true }, settle));
-        var changes = RecordImportAction.Changes(held, new Dictionary<string, object?> { ["name"] = "Dark red", ["is-active"] = true }, settle);
+        Assert.Empty(RecordImportAction.ChangedValues(held, new Dictionary<string, object?> { ["name"] = "Red", ["is-active"] = true }, settle));
+        var changes = RecordImportAction.ChangedValues(held, new Dictionary<string, object?> { ["name"] = "Dark red", ["is-active"] = true }, settle);
         Assert.Equal(["name", "to-confirm"], changes.Keys.Order());
     }
 

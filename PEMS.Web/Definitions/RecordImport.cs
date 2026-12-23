@@ -96,7 +96,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     }
 
     /// <summary>The changes a held row needs: every field of <paramref name="wanted"/> that differs; with one of them the <paramref name="settle"/> values too. Empty: nothing to write. Pure.</summary>
-    public static Dictionary<string, object?> Changes(IReadOnlyDictionary<string, object?> held, IReadOnlyDictionary<string, object?> wanted, IReadOnlyDictionary<string, object?> settle)
+    public static Dictionary<string, object?> ChangedValues(IReadOnlyDictionary<string, object?> held, IReadOnlyDictionary<string, object?> wanted, IReadOnlyDictionary<string, object?> settle)
     {
         var changes = wanted.Where(w => !Same(w.Value, held.GetValueOrDefault(w.Key))).ToDictionary(w => w.Key, w => w.Value, StringComparer.Ordinal);
         if (changes.Count > 0) foreach (var (field, value) in settle) changes[field] = value;
@@ -172,7 +172,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 {
                     if (!update) { unchanged++; continue; }
                     var wanted = values.Where(v => v.Key != key).Concat(restore).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
-                    var changes = Changes(row, wanted, settle);
+                    var changes = ChangedValues(row, wanted, settle);
                     if (changes.Count == 0) { unchanged++; continue; }
                     var id = RecordLookups.Id(row["id"])!.Value;
                     if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) { skipped++; continue; }
