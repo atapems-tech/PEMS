@@ -295,7 +295,7 @@ internal static class EntityCatalogDefaults
         // Robust DEC B8 REL (SCRUM-1083): the finding screens, with the permissions IFindingOperations checked (list and choices CMFinding.View, record and close CMFinding.Create)
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
-            .Writable("Status", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, and the record from a reading or an inspection
+            .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, the link to the work request raised from it, and the record from a reading or an inspection
             .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive")   // SCRUM-1090: the open findings of an equipment on its page
             .ReadFields("Reliability.View", "Status", "IsActive"))
         // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
