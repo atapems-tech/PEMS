@@ -124,6 +124,9 @@ public sealed class MaintenanceCalendarShippedTests
             Wo(13, null, null, null, status: "Assigned"),                                     // no responsible discipline: not offered
             Wo(14, null, null, null, status: "Open", discipline: 2));                         // not assigned yet: not offered
         await ctx.SaveChangesAsync();
+        // the context stamps the created date of a new row with now: the dates the order is tested with are set after the insert
+        foreach (var (id, daysAgo) in new[] { (10, 3), (11, 1), (12, 9) }) ctx.WorkOrders.Local.First(w => w.WorkOrderId == id).CreatedDate = Today.AddDays(-daysAgo);
+        await ctx.SaveChangesAsync();
         return scopes;
     }
 
