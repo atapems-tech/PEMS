@@ -61,7 +61,9 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-LOCK_VERSION = 5   # 5: growth is added code only (a re-attributed, renamed or moved file is not growth), OWNERS count next to the admins,
+LOCK_VERSION = 6   # 6: good work passes (owner 2026-12-23): code lines with an old module name moved between engine files, a class moved between
+                   #    module files; the refusal of a name in an engine says which definition input to use.
+                   # 5: growth is added code only (a re-attributed, renamed or moved file is not growth), OWNERS count next to the admins,
                    #    a type name read from the raw text needs the shape of a declaration (prose in a comment is no class).
                    # 4: MODULE_PLACES / OPEN_PLACES, engines uncapped, teaching messages, WORD_KEYS / MODULE_WORDS / PLATFORM_OPERATIONS,
                    #    per-model places and calls. 3: own job, git objects only, tokens.
@@ -1028,7 +1030,9 @@ WHY = {   # key: (headline, why it is bad manners)
 FIXED = {   # problems that have one answer, not a pattern of the table
     "build-items": "write the code as an ordinary .cs file in an engine or platform folder; keep project files to references and packages",
     "escapes": "write the identifier plainly",
-    "engine-names": "take the name as an input of the engine (a slug, a table, a column or a type is a value of the definition) and read it generically; "
+    "engine-names": "take the name as an input of the engine (a slug, a table, a column or a type is a value of the definition) and read it generically. "
+                    "A table a model uses: write `storage.adopt.table` (name, key) and `columns` in the model; it needs no EntityCatalog row, no entity class "
+                    "and no DbSet (guideline 14 section 11). A list of names in an engine: a list in the module or model definition that the engine reads; "
                     "a module's own permission or menu text belongs in its module definition. Existing names only go down (the item numbers of one file and "
                     "name count), so deleting one is always fine",
     "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
@@ -1039,7 +1043,8 @@ FIXED = {   # problems that have one answer, not a pattern of the table
                    "model's pattern instead (python tools/module-guard/plan_check.py <module>)",
 }
 BUG_FIX = (f"a real bug fix in this module code: ask an admin for an approving review with `bug-fix: SCRUM-n` on the last commit "
-           f"(up to {FIX_LINES} code lines in the pull request, no new name)")
+           f"(up to {FIX_LINES} code lines in the pull request, no new name). An old caller of code you deleted: put the engine call in place of the "
+           f"old lines so the file gets no larger, or convert the caller as well")
 NOISE = {"async", "service", "services", "functions", "function", "handler", "provider", "operation", "operations", "public", "private",
          "static", "string", "int", "bool", "task", "var", "return", "await", "new", "class", "record", "sealed", "page", "cs", "pems",
          "web", "null", "this", "context", "id", "x", "s", "a", "to", "of", "by", "for", "and", "the", "dto"}
@@ -1164,8 +1169,8 @@ def measure(rel: str, text: str) -> tuple[int, int]:
     return size(text, True) if "/wwwroot/lib/" in rel else size(lex(text, os.path.splitext(rel)[1].lower())[1])
 
 
-def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> tuple[dict, dict, dict]:
-    """(credit, origin, renamed). renamed: {head file: base file} of the module files renamed or moved with the same code. Growth is ADDED code, so each file is compared with its own content at the base (owner 2026-12-23, SCRUM-1344).
+def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts: dict[str, str] | None) -> tuple[dict, dict]:
+    """(credit, origin). Growth is ADDED code, so each file is compared with its own content at the base (owner 2026-12-23, SCRUM-1344).
     origin: {head file: (base file, its base place or '', tokens, lines)} for a module file that the base commit counted elsewhere:
       - the same path under another module place: the file lost its last [PemsOperation] or one of its operation models, so the whole
         file is counted under 'operations of <the models left>' or under the module its name says;
@@ -1180,7 +1185,6 @@ def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts
     others count as new: stricter)."""
     B, H = base["file-sizes"], head["file-sizes"]
     origin: dict[str, tuple[str, str, int, int]] = {}
-    renamed: dict[str, str] = {}
     gone: dict[str, list[str]] = {}
     if texts is not None and base_texts is not None:
         for rel in sorted(base_texts):
@@ -1199,7 +1203,6 @@ def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts
             old = next((o for o in olds if o in B), None)   # only module code moves; a file from an open place is new here
             if old is not None:
                 olds.remove(old)
-                renamed[rel] = old
                 if B[old][0] != place:   # the same place: its total already holds the old file
                     origin[rel] = (old, B[old][0], B[old][1], B[old][2])
     credit = {place: list(s) for place, s in base["size"].items()}
@@ -1210,7 +1213,7 @@ def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts
         if old_place:
             credit[old_place][0] -= c
             credit[old_place][1] -= k
-    return credit, origin, renamed
+    return credit, origin
 
 
 def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False, patterns: dict | None = None,
@@ -1222,7 +1225,21 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
     module_named = set(base["module-named"]) | set(head["module-named"])
     problems, notes, growth = [], [], []
     refused_files: set[str] = set()
-    credit, origin, renamed = base_credit(base, head, texts, base_texts)
+    credit, origin = base_credit(base, head, texts, base_texts)
+    def moved_lines(rel: str, name: str, where, only=None) -> bool:
+        """Every line of rel at the head that holds name and is new in rel stood as it is in a base file that `where` accepts (only: just
+        the lines this pattern finds, a class's own declaration)."""
+        if texts is None or base_texts is None:
+            return False
+        lines = lambda t: {x.strip() for x in t.splitlines() if name in x and (only is None or only.search(x))}
+        new = lines(texts.get(rel, "")) - lines(base_texts.get(rel, ""))
+        return new <= {x for other, t in base_texts.items() if name in t and where(other) for x in lines(t)}
+
+    # a module name inside the engines is counted over all engine files: splitting or tidying an engine file moves names, it adds none
+    named_total = lambda snap: Counter(x.split(" :: ", 1)[1].rsplit(" #", 1)[0] for x in snap["engine-names"])
+    names_b, names_h = named_total(base), named_total(head)
+    # classes the engines find by name that left their module file: as many of the same name may stand in another module file (a split)
+    left = Counter(x.split(" @ ")[0] for x in set(base["named-classes"]) - set(head["named-classes"]))
     for key, (headline, _) in WHY.items():
         if key == "lock-files":
             if not bootstrap:
@@ -1232,8 +1249,14 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
         for item in sorted(set(head[key]) - set(base[key])):
             if key == "targets" and not module_target(item, modules, module_named):
                 continue   # a new engine key: good
-            if key == "named-classes" and f"{item.split(' @ ')[0]} @ {renamed.get(item.split(' @ ')[-1])}" in base[key]:
-                continue   # the same class in a renamed or moved module file (v5): not new
+            if key == "engine-names":
+                name = item.split(" :: ", 1)[1].rsplit(" #", 1)[0]
+                if names_h[name] <= names_b[name] and moved_lines(item.split(" :: ", 1)[0], name.split(" ", 1)[1], is_engine):
+                    continue   # the same code lines from another engine file: the engines name it no more often than before
+            if key == "named-classes" and left[item.split(" @ ")[0]] > 0 \
+                    and moved_lines(item.split(" @ ")[1], item.split(" @ ")[0], lambda rel: rel in base["file-sizes"], DECL):
+                left[item.split(" @ ")[0]] -= 1
+                continue   # the same class in another module file (a rename or a split): not new, and its size is counted
             if key == "files":
                 place = head["file-sizes"].get(item, [None])[0]
                 if place and all(h <= b for h, b in zip(head["size"].get(place, [0, 0]), credit.get(place, [0, 0]))):
@@ -1417,6 +1440,9 @@ def self_test() -> int:
         + op.format(a="Ship") + "\n    int Ship(int id);\n}\n",
         "PEMS.Persistence/Servises/OrderDesk.cs": "namespace PEMS.Persistence.Services;\npublic class OrderDesk : IOrderDesk\n{\n    public int Ship(int id) => id;\n}\n",
         "PEMS.Web/wwwroot/js/shop.js": "var a = 1;\n",
+        "PEMS.Web/Definitions/Slugs.cs": "namespace PEMS.Web.Definitions;\npublic static class Slugs\n{\n    public const string Old = \"shop.order\";\n}\n",
+        "PEMS.Web/Services/ShopFatService.cs": "namespace PEMS.Web.Services;\npublic class ShopFatService\n{\n"
+        + "".join(f"    public int F{i}(int x) => x * {i} + {i};\n" for i in range(60)) + "}\n",
         "PEMS.Web/wwwroot/lib/chart/chart.js": "var c=1;\n",
         "PEMS.Web/Views/Shop/Index.cshtml": "<div>@Model.Name</div>\n",
         **{f"{DEFS}/module/core/{k}.json": "{}" for k in ("moc", "correspondence", "tasks", "quality", "work", "ai", "help", "survey",
@@ -1454,17 +1480,16 @@ def self_test() -> int:
         head = {**base_files, **changes}
         return base_files, {k: v for k, v in head.items() if v is not None}
 
+    base_snap: dict = {}
+
     def run(changes: dict, approval: str = "", body: str = "", bootstrap: bool = False) -> list[str]:
         old = os.environ.get("PR_BODY")
         os.environ["PR_BODY"] = body   # the pull request text changes nothing
         try:
-            with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
-                for root, files in zip((b, h), trees(changes)):
-                    for rel, text in files.items():
-                        Path(root, rel).parent.mkdir(parents=True, exist_ok=True)
-                        Path(root, rel).write_text(text, encoding="utf-8")
-                base, head = read_tree(Path(b), None), read_tree(Path(h), None)
-                return compare(snapshot(base), snapshot(head, module_names(base), set(base)), approval, bootstrap, patterns, head, base)[0]
+            base, head = ({rel: text for rel, text in files.items() if relevant(rel)} for files in trees(changes))   # in memory: fast
+            if not base_snap:
+                base_snap.update(snapshot(base))   # the same base for every case
+            return compare(base_snap, snapshot(head, module_names(base), set(base)), approval, bootstrap, patterns, head, base)[0]
         finally:
             if old is None:
                 os.environ.pop("PR_BODY", None)
@@ -1549,10 +1574,20 @@ def self_test() -> int:
     wrs = "PEMS.Persistence/Servises/WorkRequestService.cs"
     rows = "PEMS.Web/Definitions/RecordRows.cs"
     tags = "PEMS.Web/Functions/Shop/Tags.cs"
+    slugs = "PEMS.Web/Definitions/Slugs.cs"
+    fat = "PEMS.Web/Services/ShopFatService.cs"
+    fat_gone = {fat: None}
+    split_a, split_b = base_files[tags].split("public sealed class Vote")
+    vote = "public sealed class Vote" + split_b
+    one_more = base_files[orders].replace("=> 1;", "=> Engine.Run(1, 2);\n    private int Row() => Engine.Row(3);")
     no_request_op = edit(iwr, "    [PemsOperation(\"WorkRequest\", \"Raise\")]\n", "")
     gutted = {wrs: "public class WorkRequestService : IWorkRequestService\n{\n    public int Raise() => 1;\n}\n"}
     good += [
         ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags]}, "R9: a renamed module file keeps its named classes (not new)"),
+        ({eng: None, "PEMS.Web/Definitions/ModelLists.cs": base_files[eng]}, "G1: an engine file is renamed"),
+        ({slugs: base_files[slugs].replace(" \"shop.order\";", " \"\";"), "PEMS.Web/Definitions/SlugParts.cs": "namespace PEMS.Web.Definitions;\npublic static class "
+          "SlugParts\n{\n    public const string Old = \"shop.order\";\n}\n"}, "G1: an old module name moves to another engine file when the engine is split: no more names"),
+        ({tags: split_a, orders: base_files[orders] + vote}, "G2: a named class moves to another module file with its code"),
         ({**no_request_op, **gutted}, "R0: a re-counted service that also shrinks is moved, not grown"),
         (no_stock_op, "F1 (PR 1347): an interface loses its last [PemsOperation]; it and its unchanged service are counted under the module "
                       "their name says, and nothing grew"),
@@ -1563,6 +1598,13 @@ def self_test() -> int:
                                                                                  "prose, not a new class named engine"),
     ]
     cases = [(run(changes) == [], "GOOD: " + what) for changes, what in good]
+    with tempfile.TemporaryDirectory() as d:   # the working tree reader: a BOM and Windows line ends are no change
+        for rel, text in base_files.items():
+            Path(d, rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(d, rel).write_bytes(b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8"))
+        disk = read_tree(Path(d), None)
+        cases.append((len(disk) > 20 and compare(base_snap, snapshot(disk, module_names(base_files), set(base_files)), "", False, patterns, disk, base_files)[0] == [],
+                      "GOOD: the same tree read from disk with a BOM and CRLF"))
     bad = [   # BAD: refused, and the message teaches (text it must contain, pattern id or None)
         (new_file, "new file", "flow", "a new Functions file"),
         (append(orders, "public class More\n{\n" + logic + "}\n"), "Functions/Shop: ", None, "a grown Functions file"),
@@ -1660,6 +1702,18 @@ def self_test() -> int:
           + "\n    public int Reopen() => 1;\n" + logic + "}\n"}, "Shop.Reopen", None, "R8: C# in a folder named node_modules is read"),
         ({tags: None, "PEMS.Web/Functions/Shop/TagQueries.cs": base_files[tags] + "public sealed class More : INamedQuery\n{\n    public string Name => \"shop.more\";\n}\n"},
          "More @", None, "R9: a renamed file with one more named class"),
+        # good work passes (v6), and the same change with something bad in it stays red
+        ({slugs: base_files[slugs], "PEMS.Web/Definitions/SlugParts.cs": "namespace PEMS.Web.Definitions;\npublic static class SlugParts\n{\n    public const string "
+          "New = \"shop.order\";\n}\n"}, "names a module", None, "G1: one more use of an old module name in another engine file"),
+        ({tags: split_a, orders: base_files[orders] + vote + "public sealed class Vote2 : NamedCommand\n{\n    public override string Name => \"shop.vote2\";\n}\n"},
+         "Vote2 @", None, "G2: a split file with one more named class"),
+        ({tags: split_a, orders: base_files[orders] + vote, svc: base_files[svc] + vote}, "Vote @", None, "G2: a moved class that stands twice"),
+        ({orders: one_more}, "Functions/Shop", None, "G3: an old caller grows and nothing is deleted"),
+        ({**fat_gone, orders: one_more}, "Functions/Shop", None, "G3: deleting one module file does not pay for growth in another place"),
+        ({**fat_gone, **reopen}, "Shop.Reopen", None, "G3: a deletion does not pay for a new operation"),
+        ({slugs: base_files[slugs].replace(" \"shop.order\";", " \"\";"), **edit(eng, 'm == "x"', 'm == "shop.order"')}, "names a module", None,
+         "G1: a removed name does not pay for a slug condition in another engine file"),
+        ({tags: split_a, orders: base_files[orders] + vote.replace("NamedCommand", "IActionHandler")}, "Vote @", None, "G2: a class of the same name that is another kind of piece"),
         # the review of SCRUM-1344: what a moved file brings is its own, and only module code moves
         ({**no_request_op, **gutted, "PEMS.Persistence/Servises/WorkService.cs": "public class WorkService\n{\n"
           + "".join(f"    public int B{i}(int x) => x * {i};\n" for i in range(6)) + "}\n"}, "work code in PEMS.Persistence/Servises", None,
