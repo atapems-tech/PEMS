@@ -41,12 +41,6 @@ public interface ILetterCartableService
 /// <summary>درخت برچسب‌ها (سازمانی + شخصی) و اعمال گروهی برچسب روی نامه‌ها.</summary>
 public interface ILetterTagTreeService
 {
-    Task<List<LetterTagNodeDto>> GetTreeAsync(int userId, bool canManageOrganizational, bool withCounts, bool canViewConfidential);
-
-    Task<TagTreeOpResult> CreateAsync(string name, string? color, int? parentTagId, bool personal, int userId, bool canManageOrganizational);
-    Task<TagTreeOpResult> UpdateAsync(int tagId, string name, string? color, int? parentTagId, int sortOrder, int userId, bool canManageOrganizational);
-    Task<TagTreeOpResult> DeactivateAsync(int tagId, int userId, bool canManageOrganizational);
-
     /// <summary>زدن/برداشتن یک برچسب روی چند نامه‌ی قابل‌دیدن. برچسب باید برای کاربر قابل‌استفاده باشد (سازمانی یا شخصیِ خودش).</summary>
     Task<CartableOpResult> ApplyAsync(int tagId, IReadOnlyCollection<int> letterIds, bool attach, int userId, bool canViewConfidential);
 }
@@ -56,19 +50,6 @@ public interface ILetterUserSettingsService
 {
     Task<PEMS.Application.Common.LetterUserSettingsRules.Settings> GetAsync(int userId);
     Task SaveAsync(int userId, PEMS.Application.Common.LetterUserSettingsRules.Settings settings);
-}
-
-/// <summary>تفویض اختیار کارتابل (فقط دیدن) با انتخاب تفویض‌گیرنده از چارت سازمانی.</summary>
-public interface ILetterDelegationService
-{
-    /// <summary>تفویض‌هایی که من داده‌ام و آن‌هایی که به من داده شده.</summary>
-    Task<(List<LetterDelegationDto> Given, List<LetterDelegationDto> Received)> GetAsync(int userId);
-
-    /// <summary>کارمندان فعالِ دارای حساب کاربری، با نسبت سازمانی نسبت به کاربر (مدیر/زیردست/هم‌تراز/سایر).</summary>
-    Task<List<DelegateCandidateDto>> GetCandidatesAsync(int userId);
-
-    Task<CartableOpResult> CreateAsync(int delegatorUserId, int delegateUserId, DateTime fromDate, DateTime toDate, string? note);
-    Task<CartableOpResult> RevokeAsync(int delegationId, int userId);
 }
 
 /// <summary>قوانین مسیریابی خودکار شخصی.</summary>
@@ -84,28 +65,6 @@ public interface ILetterRoutingRuleService
     /// و ارسال/ثبت نامه را متوقف نمی‌کند. تعداد قانون‌های اجراشده را برمی‌گرداند.
     /// </summary>
     Task<int> ApplyToArrivedLetterAsync(int letterId);
-}
-
-/// <summary>مخاطبین (چارت سازمانی + طرف‌حساب‌های خارجی) و گروه‌های توزیع.</summary>
-public interface ILetterContactService
-{
-    Task<List<LetterContactDto>> SearchAsync(string? query, int take = 30);
-    Task<List<LetterContactGroupDto>> GetGroupsAsync(int userId, bool canManageOrganizational);
-    Task<CartableOpResult> SaveGroupAsync(int? groupId, string name, bool personal, IReadOnlyCollection<int> employeeIds,
-        IReadOnlyCollection<int> partyIds, int userId, bool canManageOrganizational);
-    Task<CartableOpResult> DeleteGroupAsync(int groupId, int userId, bool canManageOrganizational);
-}
-
-/// <summary>یادآورهای شخصی روی نامه.</summary>
-public interface ILetterPersonalReminderService
-{
-    Task<List<LetterReminderDto>> GetAsync(int userId, bool includeDone = false);
-    Task<CartableOpResult> AddAsync(int letterId, DateTime remindAt, string? note, int userId, bool canViewConfidential);
-    Task<CartableOpResult> CompleteAsync(int reminderId, int userId);
-    Task<CartableOpResult> DeleteAsync(int reminderId, int userId);
-
-    /// <summary>برای یادآورهای سررسیده اعلان می‌سازد (فقط یک‌بار برای هر یادآور). تعداد اعلان‌های ساخته‌شده را برمی‌گرداند.</summary>
-    Task<int> DispatchDueAsync(DateTime now);
 }
 
 /// <summary>گزارش شخصی کارتابل، SLA و عملکرد زیردستان (چارت سازمانی).</summary>

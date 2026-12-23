@@ -127,21 +127,6 @@ public sealed class TreeRulesTests
     }
 
     [Fact]
-    public void Tag_rules_answer_as_before()
-    {
-        var nodes = new Dictionary<int, TagTreeRules.Node>
-        {
-            [1] = new(1, null, null, true), [2] = new(2, 1, null, true), [3] = new(3, 2, null, true), [4] = new(4, 3, null, true), [5] = new(5, null, 7, true),
-        };
-        Assert.Equal(TagTreeRules.ErrSelfParent, TagTreeRules.ValidateParent(2, 2, null, nodes));
-        Assert.Equal(TagTreeRules.ErrCycle, TagTreeRules.ValidateParent(2, 3, null, nodes));
-        Assert.Equal(TagTreeRules.ErrTooDeep, TagTreeRules.ValidateParent(null, 4, null, nodes));
-        Assert.Equal(TagTreeRules.ErrScopeMismatch, TagTreeRules.ValidateParent(null, 5, null, nodes));
-        Assert.Null(TagTreeRules.ValidateParent(4, 1, null, nodes));
-        Assert.Null(TagTreeRules.ValidateParent(null, 3, null, nodes));
-    }
-
-    [Fact]
     public void Tree_on_a_lookup_to_another_model_is_refused()
     {
         Assert.Empty(new ModelDefinitionKind().Validate(Location, new DefinitionLimits()));

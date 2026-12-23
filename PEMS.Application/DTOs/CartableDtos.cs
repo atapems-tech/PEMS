@@ -34,28 +34,6 @@ public class LetterThreadMemberDto
     public bool IsCurrent { get; set; }
 }
 
-public class LetterTagNodeDto
-{
-    public int TagId { get; set; }
-    public int? ParentTagId { get; set; }
-    public string Name { get; set; } = "";
-    public string Color { get; set; } = "secondary";
-    public bool IsPersonal { get; set; }
-    public int SortOrder { get; set; }
-    public int Depth { get; set; }
-    public int LetterCount { get; set; }
-    public bool CanEdit { get; set; }
-}
-
-public class TagTreeOpResult
-{
-    public bool Success { get; set; }
-    public string? ErrorKey { get; set; }
-    public int TagId { get; set; }
-    public static TagTreeOpResult Ok(int id) => new() { Success = true, TagId = id };
-    public static TagTreeOpResult Fail(string key) => new() { Success = false, ErrorKey = key };
-}
-
 public class CartableOpResult
 {
     public bool Success { get; set; }
@@ -64,32 +42,6 @@ public class CartableOpResult
     public int Id { get; set; }
     public static CartableOpResult Ok(int affected = 1, int id = 0) => new() { Success = true, Affected = affected, Id = id };
     public static CartableOpResult Fail(string key) => new() { Success = false, ErrorKey = key };
-}
-
-public class LetterDelegationDto
-{
-    public int LetterDelegationId { get; set; }
-    public int DelegatorUserId { get; set; }
-    public string DelegatorName { get; set; } = "";
-    public int DelegateUserId { get; set; }
-    public string DelegateName { get; set; } = "";
-    public string? DelegatePosition { get; set; }
-    public DateTime FromDate { get; set; }
-    public DateTime ToDate { get; set; }
-    public string? Note { get; set; }
-    public bool IsActive { get; set; }
-    public bool IsEffectiveNow { get; set; }
-}
-
-public class DelegateCandidateDto
-{
-    public int UserId { get; set; }
-    public int EmployeeId { get; set; }
-    public string Name { get; set; } = "";
-    public string? Position { get; set; }
-    public string? Department { get; set; }
-    /// <summary>Manager | Subordinate | Peer | Other - نسبت سازمانی با درخواست‌کننده از روی چارت سازمانی.</summary>
-    public string Relation { get; set; } = "Other";
 }
 
 public class LetterRoutingRuleDto
@@ -113,48 +65,6 @@ public class LetterRoutingRuleDto
     public string? ReferInstruction { get; set; }
     public int MatchCount { get; set; }
     public DateTime? LastMatchedDate { get; set; }
-}
-
-public class LetterContactGroupDto
-{
-    public int LetterContactGroupId { get; set; }
-    public string Name { get; set; } = "";
-    public bool IsPersonal { get; set; }
-    public bool CanEdit { get; set; }
-    public List<LetterContactMemberDto> Members { get; set; } = new();
-    /// <summary>SCRUM-845: the member names as one text, for the group list (a grid shows simple values only).</summary>
-    public string MemberNames => string.Join(", ", Members.Select(m => m.Name));
-}
-
-public class LetterContactMemberDto
-{
-    public int LetterContactGroupMemberId { get; set; }
-    public int? EmployeeId { get; set; }
-    public int? CorrespondentPartyId { get; set; }
-    public string Name { get; set; } = "";
-    public string? Subtitle { get; set; }
-}
-
-/// <summary>مخاطب جستجوپذیر: کارمند چارت سازمانی یا طرف‌حساب خارجی.</summary>
-public class LetterContactDto
-{
-    /// <summary>Employee | Party</summary>
-    public string Kind { get; set; } = "Employee";
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-    public string? Subtitle { get; set; }
-}
-
-public class LetterReminderDto
-{
-    public int LetterReminderId { get; set; }
-    public int LetterId { get; set; }
-    public string LetterNumber { get; set; } = "";
-    public string Subject { get; set; } = "";
-    public DateTime RemindAt { get; set; }
-    public string? Note { get; set; }
-    public bool IsDone { get; set; }
-    public bool IsDue { get; set; }
 }
 
 /// <summary>گزارش شخصی کارتابل + SLA + (برای مدیران) عملکرد زیردستان از چارت سازمانی.</summary>

@@ -47,16 +47,13 @@ public class CartableSettingsServicesTests
 
     // ------------------------------------------------------------------ delegation
     [Fact]
-    public async Task Delegation_CreateValidatesAndGivesViewOnlyDelegatedFolder()
+    public async Task Delegation_GivesAViewOnlyDelegatedFolder_WhileItIsActive()
     {
-        var ctx = World(nameof(Delegation_CreateValidatesAndGivesViewOnlyDelegatedFolder));
-        var svc = new LetterDelegationService(ctx, Org(ctx));
-
-        Assert.Equal(LetterDelegationRules.ErrSelf, (await svc.CreateAsync(U2, U2, DateTime.Today, DateTime.Today.AddDays(3), null)).ErrorKey);
-        Assert.Equal("Del_Err_DelegateInvalid", (await svc.CreateAsync(U2, 999, DateTime.Today, DateTime.Today.AddDays(3), null)).ErrorKey);
-        var ok = await svc.CreateAsync(U2, U3, DateTime.Today, DateTime.Today.AddDays(3), "مرخصی");
-        Assert.True(ok.Success);
-        Assert.Equal(LetterDelegationRules.ErrOverlap, (await svc.CreateAsync(U2, U3, DateTime.Today.AddDays(1), DateTime.Today.AddDays(2), null)).ErrorKey);
+        var ctx = World(nameof(Delegation_GivesAViewOnlyDelegatedFolder_WhileItIsActive));
+        // the create, its rules and the revoke are data of the model correspondence.delegation (LetterSideModelsShippedTests); here the folder reads the rows it writes
+        var row = new LetterDelegation { DelegatorUserId = U2, DelegateUserId = U3, FromDate = DateTime.Today, ToDate = DateTime.Today.AddDays(3), IsActive = true };
+        ctx.LetterDelegations.Add(row);
+        await ctx.SaveChangesAsync();
 
         var letterForDelegator = Sent(ctx, U1, new[] { 2 }, "for-2");
         var hidden = Sent(ctx, U1, new[] { 2 }, "secret", conf: "Restricted");
@@ -67,18 +64,10 @@ public class CartableSettingsServicesTests
         Assert.Contains(mine.Items, i => i.LetterId == letterForDelegator.LetterId);
         Assert.DoesNotContain(mine.Items, i => i.LetterId == hidden.LetterId);
 
-        var (given, received) = await svc.GetAsync(U3);
-        Assert.Empty(given);
-        Assert.True(Assert.Single(received).IsEffectiveNow);
-        Assert.Equal("مرخصی", received[0].Note);
-
-        // لغو: فقط تفویض‌کننده؛ بعد از لغو پوشه‌ی تفویضی خالی است
-        Assert.False((await svc.RevokeAsync(ok.Id, U3)).Success);
-        Assert.True((await svc.RevokeAsync(ok.Id, U2)).Success);
+        row.IsActive = false;
+        await ctx.SaveChangesAsync();
         var after = await letters.SearchAsync(null, null, null, null, null, null, null, null, null, null, 1, 100, false, U3, false, new LetterAdvancedFilter { Folder = LetterFolders.Delegated });
         Assert.Empty(after.Items);
-        Assert.False(ctx.LetterDelegations.Single().IsActive);
-        Assert.NotNull(ctx.LetterDelegations.Single().RevokedDate);   // ردیف حذف نمی‌شود
     }
 
     [Fact]
@@ -92,19 +81,6 @@ public class CartableSettingsServicesTests
 
         var r = await letters.SearchAsync(null, null, null, null, null, null, null, null, null, null, 1, 100, false, U3, false, new LetterAdvancedFilter { Folder = LetterFolders.Delegated });
         Assert.Empty(r.Items);
-    }
-
-    [Fact]
-    public async Task Delegation_CandidatesAreLabelledByOrgRelation()
-    {
-        var ctx = World(nameof(Delegation_CandidatesAreLabelledByOrgRelation));
-        var cands = await new LetterDelegationService(ctx, Org(ctx)).GetCandidatesAsync(U3);   // کارمند 3: مدیر مستقیم=2، مدیر بالاتر=1، هم‌تراز=4
-        Assert.DoesNotContain(cands, c => c.UserId == U3);
-        Assert.Equal("Manager", cands.Single(c => c.UserId == U2).Relation);
-        Assert.Equal("Manager", cands.Single(c => c.UserId == U1).Relation);
-        Assert.Equal("Peer", cands.Single(c => c.UserId == U4).Relation);
-        Assert.Equal("Other", cands.Single(c => c.UserId == U5).Relation);
-        Assert.Equal("Manager", cands.First().Relation);   // مدیران اول
     }
 
     // ------------------------------------------------------------------ routing rules
@@ -205,92 +181,6 @@ public class CartableSettingsServicesTests
         // کاربر ۲ گیرنده‌ی نامه‌ی محرمانه است → می‌بیند → اجرا می‌شود (گیرنده بودن اجازه‌ی دیدن می‌دهد)
         var secret = Sent(ctx, U1, new[] { 2 }, priority: "Urgent", conf: "Restricted");
         Assert.Equal(1, await svc.ApplyToArrivedLetterAsync(secret.LetterId));
-    }
-
-    // ------------------------------------------------------------------ contacts / groups
-    [Fact]
-    public async Task Contacts_SearchAndGroups()
-    {
-        var ctx = World(nameof(Contacts_SearchAndGroups));
-        ctx.CorrespondentParties.Add(new CorrespondentParty { CorrespondentPartyId = 1, Name = "ACME Petrochemical", PartyType = "Vendor", IsActive = true });
-        await ctx.SaveChangesAsync();
-        var svc = new LetterContactService(ctx);
-
-        var hits = await svc.SearchAsync("ACME");
-        Assert.Equal("Party", Assert.Single(hits).Kind);
-        Assert.Contains(await svc.SearchAsync("E1"), c => c.Kind == "Employee" && c.Id == 1);
-
-        Assert.Equal("Grp_Err_Name", (await svc.SaveGroupAsync(null, " ", true, new[] { 2 }, Array.Empty<int>(), U1, false)).ErrorKey);
-        Assert.Equal("Grp_Err_Empty", (await svc.SaveGroupAsync(null, "G", true, Array.Empty<int>(), Array.Empty<int>(), U1, false)).ErrorKey);
-        Assert.Equal("Grp_Err_InvalidMember", (await svc.SaveGroupAsync(null, "G", true, new[] { 999 }, Array.Empty<int>(), U1, false)).ErrorKey);
-        Assert.Equal("Grp_Err_NoPermission", (await svc.SaveGroupAsync(null, "Org", personal: false, new[] { 2 }, Array.Empty<int>(), U1, canManageOrganizational: false)).ErrorKey);
-
-        var g = await svc.SaveGroupAsync(null, "Project team", true, new[] { 2, 3 }, new[] { 1 }, U1, false);
-        Assert.True(g.Success);
-        Assert.Equal("Grp_Err_Duplicate", (await svc.SaveGroupAsync(null, "Project team", true, new[] { 2 }, Array.Empty<int>(), U1, false)).ErrorKey);
-        var org = await svc.SaveGroupAsync(null, "All engineers", false, new[] { 2, 3, 4 }, Array.Empty<int>(), U5, true);
-        Assert.True(org.Success);
-
-        var mine = await svc.GetGroupsAsync(U1, false);
-        Assert.Equal(new[] { "All engineers", "Project team" }, mine.Select(x => x.Name).OrderBy(x => x));
-        Assert.Equal(3, mine.Single(x => x.Name == "Project team").Members.Count);
-        Assert.True(mine.Single(x => x.Name == "Project team").CanEdit);
-        Assert.False(mine.Single(x => x.Name == "All engineers").CanEdit);
-        Assert.DoesNotContain(await svc.GetGroupsAsync(U2, false), x => x.Name == "Project team");   // شخصی دیگران دیده نمی‌شود
-
-        // ویرایش اعضا جایگزین می‌شود
-        Assert.True((await svc.SaveGroupAsync(g.Id, "Project team", true, new[] { 4 }, Array.Empty<int>(), U1, false)).Success);
-        Assert.Single((await svc.GetGroupsAsync(U1, false)).Single(x => x.Name == "Project team").Members);
-        Assert.False((await svc.DeleteGroupAsync(g.Id, U2, false)).Success);
-        Assert.True((await svc.DeleteGroupAsync(g.Id, U1, false)).Success);
-        Assert.DoesNotContain(await svc.GetGroupsAsync(U1, false), x => x.Name == "Project team");
-    }
-
-    // ------------------------------------------------------------------ personal reminders
-    [Fact]
-    public async Task Reminders_AddValidatesVisibilityAndDispatchesOnce()
-    {
-        var ctx = World(nameof(Reminders_AddValidatesVisibilityAndDispatchesOnce));
-        var notes = new LetterTestNotifications();
-        var svc = new LetterPersonalReminderService(ctx, notes);
-        var l = Sent(ctx, U1, new[] { 2 });
-        var secret = Sent(ctx, U1, new[] { 3 }, conf: "Restricted");
-
-        Assert.Equal("Rem_Err_Past", (await svc.AddAsync(l.LetterId, DateTime.Now.AddDays(-1), null, U2, false)).ErrorKey);
-        Assert.Equal("Rem_Err_NoLetter", (await svc.AddAsync(secret.LetterId, DateTime.Now.AddDays(1), null, U5, false)).ErrorKey);   // نامه‌ی نادیدنی
-        var ok = await svc.AddAsync(l.LetterId, DateTime.Now.AddMinutes(30), "پیگیری", U2, false);
-        Assert.True(ok.Success);
-
-        Assert.Equal(0, await svc.DispatchDueAsync(DateTime.Now));                        // هنوز نرسیده
-        Assert.Equal(1, await svc.DispatchDueAsync(DateTime.Now.AddHours(1)));            // رسیده → یک اعلان
-        Assert.Equal(0, await svc.DispatchDueAsync(DateTime.Now.AddHours(2)));            // فقط یک‌بار
-        var n = Assert.Single(notes.Sent);
-        Assert.Equal(U2, n.UserId);
-        Assert.Contains("پیگیری", n.Message);
-
-        Assert.False((await svc.CompleteAsync(ok.Id, U3)).Success);                        // یادآور دیگری
-        Assert.True((await svc.CompleteAsync(ok.Id, U2)).Success);
-        Assert.Empty(await svc.GetAsync(U2));
-        Assert.Single(await svc.GetAsync(U2, includeDone: true));
-        Assert.True((await svc.DeleteAsync(ok.Id, U2)).Success);
-    }
-
-    [Fact]
-    public async Task Reminders_DoNotNotifyWhenAlreadyDoneAndListHidesNowInvisibleLetters()
-    {
-        var ctx = World(nameof(Reminders_DoNotNotifyWhenAlreadyDoneAndListHidesNowInvisibleLetters));
-        var notes = new LetterTestNotifications();
-        var svc = new LetterPersonalReminderService(ctx, notes);
-        var l = Sent(ctx, U1, new[] { 2 });
-        var r = await svc.AddAsync(l.LetterId, DateTime.Now.AddMinutes(5), null, U2, false);
-        await svc.CompleteAsync(r.Id, U2);
-        Assert.Equal(0, await svc.DispatchDueAsync(DateTime.Now.AddDays(1)));
-        Assert.Empty(notes.Sent);
-
-        var secret = Sent(ctx, U1, new[] { 2 }, conf: "Restricted");
-        ctx.LetterReminders.Add(new LetterReminder { LetterId = secret.LetterId, OwnerUserId = U5, RemindAt = DateTime.Now.AddDays(1) });
-        await ctx.SaveChangesAsync();
-        Assert.Empty(await svc.GetAsync(U5));   // محرمانگی بعد از ثبت یادآور هم رعایت می‌شود
     }
 
     // ------------------------------------------------------------------ settings

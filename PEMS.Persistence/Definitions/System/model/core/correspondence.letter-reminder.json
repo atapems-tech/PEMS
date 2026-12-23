@@ -124,58 +124,60 @@
         ]
       }
     },
-    "rules": [
-      {
-        "on": "create",
-        "when": "values['remind-at'] <= addDays(now(), -0.0007)",
-        "field": "remind-at",
-        "message": {
-          "fa": "زمانی در آینده انتخاب کنید.",
-          "en": "Choose a time in the future."
-        }
-      },
-      {
-        "on": "create",
-        "when": "values['remind-at'] > addDays(now(), 730)",
-        "field": "remind-at",
-        "message": {
-          "fa": "یادآور حداکثر دو سال آینده می‌تواند باشد.",
-          "en": "A reminder can be at most two years ahead."
-        }
-      },
-      {
-        "on": "create",
-        "when": "lookups.letter['is-active'] != true",
-        "missing": true,
-        "lookups": {
-          "letter": "letter"
-        },
-        "field": "letter",
-        "message": {
-          "fa": "نامه پیدا نشد یا اجازه‌ی دیدن آن را ندارید.",
-          "en": "The letter was not found or you may not view it."
-        }
-      },
-      {
-        "on": "create",
-        "when": "counts.open >= 200",
-        "counts": {
-          "open": {
-            "recordType": "correspondence.letter-reminder",
-            "match": {
-              "owner": "owner"
-            },
-            "where": {
-              "is-done": false
-            }
+    "rules": {
+      "validation": [
+        {
+          "on": "create",
+          "when": "values['remind-at'] <= addDays(now(), -0.0007)",
+          "field": "remind-at",
+          "message": {
+            "fa": "زمانی در آینده انتخاب کنید.",
+            "en": "Choose a time in the future."
           }
         },
-        "message": {
-          "fa": "حداکثر ۲۰۰ یادآور باز می‌توانید داشته باشید.",
-          "en": "You can keep at most 200 open reminders."
+        {
+          "on": "create",
+          "when": "values['remind-at'] > addDays(now(), 730)",
+          "field": "remind-at",
+          "message": {
+            "fa": "یادآور حداکثر دو سال آینده می‌تواند باشد.",
+            "en": "A reminder can be at most two years ahead."
+          }
+        },
+        {
+          "on": "create",
+          "when": "lookups.letter['is-active'] != true",
+          "missing": true,
+          "lookups": {
+            "letter": "letter"
+          },
+          "field": "letter",
+          "message": {
+            "fa": "نامه پیدا نشد یا اجازه‌ی دیدن آن را ندارید.",
+            "en": "The letter was not found or you may not view it."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.open >= 200",
+          "counts": {
+            "open": {
+              "recordType": "correspondence.letter-reminder",
+              "match": {
+                "owner": "owner"
+              },
+              "where": {
+                "is-done": false
+              }
+            }
+          },
+          "message": {
+            "fa": "حداکثر ۲۰۰ یادآور باز می‌توانید داشته باشید.",
+            "en": "You can keep at most 200 open reminders."
+          }
         }
-      }
-    ],
+      ]
+    },
     "reminders": [
       {
         "name": "due-with-note",

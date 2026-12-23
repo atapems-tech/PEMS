@@ -165,98 +165,100 @@
         }
       }
     },
-    "rules": [
-      {
-        "on": "create",
-        "when": "values.delegate == values.delegator",
-        "field": "delegate",
-        "message": {
-          "fa": "نمی‌توانید به خودتان تفویض کنید.",
-          "en": "You cannot delegate to yourself."
-        }
-      },
-      {
-        "on": "create",
-        "when": "values['to-date'] < values['from-date']",
-        "field": "to-date",
-        "message": {
-          "fa": "تاریخ پایان قبل از تاریخ شروع است.",
-          "en": "The end date is before the start date."
-        }
-      },
-      {
-        "on": "create",
-        "when": "values['to-date'] < today()",
-        "field": "to-date",
-        "message": {
-          "fa": "بازه‌ی تفویض از قبل تمام شده است.",
-          "en": "The delegation has already ended."
-        }
-      },
-      {
-        "on": "create",
-        "when": "diffDays(values['to-date'], values['from-date']) > 180",
-        "field": "to-date",
-        "message": {
-          "fa": "یک تفویض حداکثر ۱۸۰ روز می‌تواند باشد.",
-          "en": "A delegation can last at most 180 days."
-        }
-      },
-      {
-        "on": "create",
-        "when": "counts.same > 0",
-        "field": "delegate",
-        "counts": {
-          "same": {
-            "recordType": "correspondence.delegation",
-            "match": {
-              "delegator": "delegator",
-              "delegate": "delegate"
-            },
-            "where": {
-              "active": true,
-              "from-date": {
-                "lte": "param:to-date"
-              },
-              "to-date": {
-                "gte": "param:from-date"
-              }
-            }
+    "rules": {
+      "validation": [
+        {
+          "on": "create",
+          "when": "values.delegate == values.delegator",
+          "field": "delegate",
+          "message": {
+            "fa": "نمی‌توانید به خودتان تفویض کنید.",
+            "en": "You cannot delegate to yourself."
           }
         },
-        "message": {
-          "fa": "در بازه‌ی هم‌پوشان قبلاً به همین فرد تفویض داده‌اید.",
-          "en": "You already delegated to this person in an overlapping period."
-        }
-      },
-      {
-        "on": "create",
-        "when": "counts.back > 0",
-        "field": "delegate",
-        "counts": {
-          "back": {
-            "recordType": "correspondence.delegation",
-            "match": {
-              "delegator": "delegate",
-              "delegate": "delegator"
-            },
-            "where": {
-              "active": true,
-              "from-date": {
-                "lte": "param:to-date"
-              },
-              "to-date": {
-                "gte": "param:from-date"
-              }
-            }
+        {
+          "on": "create",
+          "when": "values['to-date'] < values['from-date']",
+          "field": "to-date",
+          "message": {
+            "fa": "تاریخ پایان قبل از تاریخ شروع است.",
+            "en": "The end date is before the start date."
           }
         },
-        "message": {
-          "fa": "آن فرد در بازه‌ی هم‌پوشان به شما تفویض داده است.",
-          "en": "That person has delegated to you in an overlapping period."
+        {
+          "on": "create",
+          "when": "values['to-date'] < today()",
+          "field": "to-date",
+          "message": {
+            "fa": "بازه‌ی تفویض از قبل تمام شده است.",
+            "en": "The delegation has already ended."
+          }
+        },
+        {
+          "on": "create",
+          "when": "diffDays(values['to-date'], values['from-date']) > 180",
+          "field": "to-date",
+          "message": {
+            "fa": "یک تفویض حداکثر ۱۸۰ روز می‌تواند باشد.",
+            "en": "A delegation can last at most 180 days."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.same > 0",
+          "field": "delegate",
+          "counts": {
+            "same": {
+              "recordType": "correspondence.delegation",
+              "match": {
+                "delegator": "delegator",
+                "delegate": "delegate"
+              },
+              "where": {
+                "active": true,
+                "from-date": {
+                  "lte": "param:to-date"
+                },
+                "to-date": {
+                  "gte": "param:from-date"
+                }
+              }
+            }
+          },
+          "message": {
+            "fa": "در بازه‌ی هم‌پوشان قبلاً به همین فرد تفویض داده‌اید.",
+            "en": "You already delegated to this person in an overlapping period."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.back > 0",
+          "field": "delegate",
+          "counts": {
+            "back": {
+              "recordType": "correspondence.delegation",
+              "match": {
+                "delegator": "delegate",
+                "delegate": "delegator"
+              },
+              "where": {
+                "active": true,
+                "from-date": {
+                  "lte": "param:to-date"
+                },
+                "to-date": {
+                  "gte": "param:from-date"
+                }
+              }
+            }
+          },
+          "message": {
+            "fa": "آن فرد در بازه‌ی هم‌پوشان به شما تفویض داده است.",
+            "en": "That person has delegated to you in an overlapping period."
+          }
         }
-      }
-    ],
+      ]
+    },
     "forms": {
       "cartable-delegation-create": {
         "version": 1,

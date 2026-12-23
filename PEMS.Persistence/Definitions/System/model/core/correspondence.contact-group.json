@@ -164,50 +164,52 @@
         }
       }
     },
-    "rules": [
-      {
-        "when": "isEmpty(values.employees) and isEmpty(values.parties)",
-        "field": "employees",
-        "message": {
-          "fa": "حداقل یک عضو اضافه کنید.",
-          "en": "Add at least one member."
-        }
-      },
-      {
-        "on": "create",
-        "when": "values.owner != null and counts.mine >= 50",
-        "counts": {
-          "mine": {
-            "recordType": "correspondence.contact-group",
-            "match": {
-              "owner": "owner"
-            },
-            "where": {
-              "is-active": true
-            }
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values.employees) and isEmpty(values.parties)",
+          "field": "employees",
+          "message": {
+            "fa": "حداقل یک عضو اضافه کنید.",
+            "en": "Add at least one member."
           }
         },
-        "message": {
-          "fa": "حداکثر ۵۰ گروه شخصی می‌توانید داشته باشید.",
-          "en": "You can keep at most 50 personal groups."
+        {
+          "on": "create",
+          "when": "values.owner != null and counts.mine >= 50",
+          "counts": {
+            "mine": {
+              "recordType": "correspondence.contact-group",
+              "match": {
+                "owner": "owner"
+              },
+              "where": {
+                "is-active": true
+              }
+            }
+          },
+          "message": {
+            "fa": "حداکثر ۵۰ گروه شخصی می‌توانید داشته باشید.",
+            "en": "You can keep at most 50 personal groups."
+          }
         }
-      }
-    ],
-    "unique": [
-      {
-        "fields": [
-          "name",
-          "owner"
-        ],
-        "where": {
-          "is-active": true
-        },
-        "message": {
-          "fa": "گروهی با این نام وجود دارد.",
-          "en": "A group with this name already exists."
+      ],
+      "unique": [
+        {
+          "fields": [
+            "name",
+            "owner"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "گروهی با این نام وجود دارد.",
+            "en": "A group with this name already exists."
+          }
         }
-      }
-    ],
+      ]
+    },
     "forms": {
       "cartable-group-create": {
         "version": 1,

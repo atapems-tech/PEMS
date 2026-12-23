@@ -232,64 +232,66 @@
         }
       }
     },
-    "rules": [
-      {
-        "when": "lookups.up['is-active'] != true",
-        "missing": true,
-        "lookups": {
-          "up": "parent"
-        },
-        "field": "parent",
-        "message": {
-          "fa": "برچسب والد وجود ندارد یا غیرفعال است.",
-          "en": "The parent tag does not exist or is inactive."
-        }
-      },
-      {
-        "when": "lookups.up.owner != null and lookups.up.owner != values.owner",
-        "lookups": {
-          "up": "parent"
-        },
-        "field": "parent",
-        "message": {
-          "fa": "برچسب سازمانی را نمی‌توان زیر برچسب شخصی گذاشت و برچسب شخصی را نمی‌توان زیر برچسب شخصیِ دیگری گذاشت.",
-          "en": "An organizational tag cannot sit under a personal tag, and personal tags cannot sit under another person's tag."
-        }
-      },
-      {
-        "on": "delete",
-        "when": "counts.children > 0",
-        "counts": {
-          "children": {
-            "recordType": "correspondence.tag",
-            "parent": "parent",
-            "where": {
-              "is-active": true
-            }
+    "rules": {
+      "validation": [
+        {
+          "when": "lookups.up['is-active'] != true",
+          "missing": true,
+          "lookups": {
+            "up": "parent"
+          },
+          "field": "parent",
+          "message": {
+            "fa": "برچسب والد وجود ندارد یا غیرفعال است.",
+            "en": "The parent tag does not exist or is inactive."
           }
         },
-        "message": {
-          "fa": "ابتدا زیرمجموعه‌های برچسب را حذف یا منتقل کنید.",
-          "en": "Remove or move the sub-tags first."
-        }
-      }
-    ],
-    "unique": [
-      {
-        "fields": [
-          "name",
-          "parent",
-          "owner"
-        ],
-        "where": {
-          "is-active": true
+        {
+          "when": "lookups.up.owner != null and lookups.up.owner != values.owner",
+          "lookups": {
+            "up": "parent"
+          },
+          "field": "parent",
+          "message": {
+            "fa": "برچسب سازمانی را نمی‌توان زیر برچسب شخصی گذاشت و برچسب شخصی را نمی‌توان زیر برچسب شخصیِ دیگری گذاشت.",
+            "en": "An organizational tag cannot sit under a personal tag, and personal tags cannot sit under another person's tag."
+          }
         },
-        "message": {
-          "fa": "برچسبی با این نام در همین جایگاه وجود دارد.",
-          "en": "A tag with this name already exists here."
+        {
+          "on": "delete",
+          "when": "counts.children > 0",
+          "counts": {
+            "children": {
+              "recordType": "correspondence.tag",
+              "parent": "parent",
+              "where": {
+                "is-active": true
+              }
+            }
+          },
+          "message": {
+            "fa": "ابتدا زیرمجموعه‌های برچسب را حذف یا منتقل کنید.",
+            "en": "Remove or move the sub-tags first."
+          }
         }
-      }
-    ],
+      ],
+      "unique": [
+        {
+          "fields": [
+            "name",
+            "parent",
+            "owner"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "برچسبی با این نام در همین جایگاه وجود دارد.",
+            "en": "A tag with this name already exists here."
+          }
+        }
+      ]
+    },
     "forms": {
       "cartable-tag-edit": {
         "version": 1,

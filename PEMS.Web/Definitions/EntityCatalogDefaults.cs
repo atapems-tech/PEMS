@@ -462,20 +462,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
             // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
             .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))
-        // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and
-        // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
-        .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
+        // Robust DEC B4 COR, cartable (SCRUM-1075): a personal routing rule belongs to its owner (OwnerUserId): the owner alone reads, switches and deletes it, with no bypass and no
+        // permission. The list and the save stay operations. Reminders, contact groups and delegations are models that adopt their tables (SCRUM-1080)
         .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"))
-        // Robust DEC B4 COR (SCRUM-1075): a contact group is personal (OwnerUserId) or shared (no owner). Every user reads their own groups and the shared ones; a delete (IsActive off)
-        // writes the user's own group, or a shared group with Correspondence.Approve (and SystemAdmin), never another user's personal group, as LetterContactService had it (SCRUM-1182).
-        // The list and the save (member lists) stay operations
-        .Add<LetterContactGroup>("LetterContactGroupId", e => e.Rows(s => s
-                .Owner("OwnerUserId", sharedWhenEmpty: true)
-                .All(g => g.Empty("OwnerUserId").Permission("Correspondence.Approve")))
-            .Readable("Name", "OwnerUserId", "IsActive").Writable("IsActive"))
-        // Robust DEC B4 COR (SCRUM-1075): a letter delegation belongs to the user who gave it (DelegatorUserId): only they revoke it, as LetterDelegationService.RevokeAsync had it
-        // (no permission). The revoke turns IsActive off and stamps RevokedDate with the server time (entity.update transform). The lists and the create stay operations
-        .Add<LetterDelegation>("LetterDelegationId", e => e.Owner("DelegatorUserId").Readable("IsActive", "RevokedDate").Writable("IsActive"))
         // Robust DEC B4 COR (SCRUM-1081): correspondent parties, read with Correspondence.Create as the LetterCompose.Parties operation checked; the party choices of the compose and
         // contact group forms. Read only; party writes stay where they are
         .Add<CorrespondentParty>("CorrespondentPartyId", e => e.Read("Correspondence.Create").Readable("Name", "IsActive"))
