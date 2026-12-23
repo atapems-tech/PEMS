@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -439,6 +440,23 @@ public class WorkOrderSectionGuardTests : WorkOrderGovernanceTestBase
 
         Assert.Equal("entity:WorkOrder", field["target"]!.GetValue<string>());
         Assert.NotNull(field["mustExist"]!["message"]!["fa"]);
+    }
+
+    private async Task<int> SeedRateAsync(int employeeId, decimal rate = 100, decimal overtime = 150)
+    {
+        Ctx.EmployeeLaborRates.AddRange(
+            new EmployeeLaborRate { EmployeeId = employeeId, RateType = "Normal", Rate = rate, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true },
+            new EmployeeLaborRate { EmployeeId = employeeId, RateType = "Overtime", Rate = overtime, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
+        await Ctx.SaveChangesAsync();
+        return employeeId;
+    }
+
+    private async Task<int> UserForAsync(WorkOrderActor actor)
+    {
+        var u = new ApplicationUser { UserName = "u" + actor.EmployeeId, NormalizedUserName = "U" + actor.EmployeeId, EmployeeId = actor.EmployeeId, Email = "u" + actor.EmployeeId + "@t.local" };
+        Ctx.Users.Add(u);
+        await Ctx.SaveChangesAsync();
+        return u.Id;
     }
 
     [Fact]
