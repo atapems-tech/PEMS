@@ -163,6 +163,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1250 (wave 2, P19): the named row gates and conditions of a model (null = none); see <see cref="RecordGates"/>.</summary>
     public RecordGateSet? Gates { get; init; }
 
+    /// <summary>SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts (null = none); see <see cref="RecordPhaseAccess"/>.</summary>
+    public RecordPhaseAccess? PhaseAccess { get; init; }
+
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 
@@ -873,6 +876,7 @@ public static class ModelRecords
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
+            PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),   // SCRUM-1250 (ERP round 1)
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),

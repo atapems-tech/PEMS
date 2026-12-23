@@ -22,7 +22,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup", "reference" };
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system",
-        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property, "gates", "conditions", ModelLinks.Property, ModelLinks.PaletteProperty };   // SCRUM-1250 (E6, E6c, T3, E7, wave 3 link and palette)
+        ModelOpenAccess.Property, ModelDerivedOff.Property, "detailPage", ModelAttachments.Property, "gates", "conditions", RecordPhaseAccess.Property, ModelLinks.Property, ModelLinks.PaletteProperty };   // SCRUM-1250 (E6, E6c, T3, E7, wave 3 link and palette)
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
         { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "numberingScope", "filter", "targetLabel", "requireActive", "profile", "maxFileMb", "format", "images", "rank", "targets", "tree", "maxDepth", ModelLabelWith.Property, "twin", "normalize", "sanitize", "codec", "clampInsteadOfRefuse", "mustExist" };   // SCRUM-1250 (E6b): labelWith; (wave 2, P6): twin
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
@@ -171,6 +171,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // SCRUM-1250 (wave 2, P19): the named row gates
+        RecordPhaseAccess.Validate(root[RecordPhaseAccess.Property], parsed, errors);   // SCRUM-1250 (ERP round 1): what each phase lets a user do with a part of a record
         // SCRUM-1302 (A7): a model may adopt a catalog entity's dbo table
         if (root["adopt"] is not null)
             ModelAdoptions.Validate(root, fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"]))).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)

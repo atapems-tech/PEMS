@@ -833,3 +833,29 @@ File `PEMS.Web/Definitions/StagedImportUse.cs` (call sites in `StagedImportActio
 - **`cells: { exact: { header: name }, names: { normalised header: name }, ignore: "characters" }`** - every filled cell of a line is kept in its staged row (`payloadJson.$cells`: `column`, `header` as written, `name`, `value`); `name` is the stable name of the header (the exact text first, then the normalised header without the `ignore` characters), null when it has none. The reader gives the header texts of a sheet (`Sheet.Headers`).
 - **`sheets.nameFrom`** - the form field that names the sheet; when it has a value that sheet is read, else the profile's mode. **Lookup `codeNormalizer`** - the code of each candidate is normalised before it is compared (a prefix the file does not write). **Normalizers `capture:<regex>`** (the first group that matched, the match of a pattern without groups, else empty; it is the last step of a spec, so the pattern may hold commas), **`date`** (a date text as ISO; year/month/day with a year between 1300 and 1500 is a Jalali date; no date gives empty) and **`number`** (invariant, group marks dropped; no number gives empty).
 - Not in it: a retry when two commits make the same code at the same moment (the unique index refuses the second line, it stays pending); the old MRS tables (`MrsImportBatches`, `MrsImportRows`, `MrsImportRowMetadata`) are not written any more and not converted.
+
+## ERP round 1, phase access of a model (SCRUM-1250, e07-work-order, hamid; spec tests `PEMS.Tests/Definitions/RecordPhaseAccessTests.cs`, `PEMS.Tests/Definitions/WorkOrderPhaseAccessShippedTests.cs`; used by: model `work.work-order`, the actions of the work order page, the calendar and the crews; converted, not verified in a running main)
+
+File `PEMS.Web/Definitions/RecordPhaseAccess.cs`. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable in each phase, for the holders of a permission. One decision answers the page and every write.
+```json
+"access": { "phaseAccess": {
+  "status": "status",
+  "stage": { "instanceKey": "Shop|OrderLife|{id}" },
+  "phases": [ { "key": "Draft", "title": { "fa": "...", "en": "..." }, "status": "New", "default": true },
+              { "key": "Checked", "title": { "fa": "...", "en": "..." }, "stage": "Checked" },
+              { "key": "Done", "title": { "fa": "...", "en": "..." }, "status": "Done", "final": true } ],
+  "parts": { "Lines": { "title": { "fa": "...", "en": "..." }, "permission": "Order.Edit", "default": "read", "access": { "Draft": "edit", "Checked": "correct" } } },
+  "correct": { "permission": "Order.Correct" },
+  "flags": { "canReopen": { "phases": ["Done"], "permission": "Order.Reopen" } },
+  "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "...", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {}, "permission": {}, "correctPermission": {}, "reason": {}, "missing": {}, "noRecord": {} },
+  "log": { "entity": "OrderChangeLog", "map": { "OrderId": "recordId", "Part": "part", "Action": "action", "Outcome": "outcome", "Code": "code" } },
+  "denial": { "resource": "Order", "action": "Change:{part}.{action}", "reason": "A {phase} order ({code})." } } }
+```
+- **Phase**: a final phase by its status, else the stage by its exact name, else `stageStartsWith` (case ignored), else the status, else the one `default` phase. The stage is the current stage of the newest workflow instance with `instanceKey`.
+- **Access** `hidden`, `read`, `edit` (the permission of the part), `correct` (also `correct.permission` and a reason); `default` is every phase that is not listed. All eight `messages` are required; a text takes `{part}`, `{phase}` (titles) and `{permission}`.
+- **`log`**: one row per refused and per saved change in an entity of the context. Values: `recordId`, `part`, `action`, `recordRef`, `outcome`, `code`, `status`, `stage`, `employeeId`, `userId`, `userName`, `now`, `reason`, `before`, `after`, `security`, `ip`. A refusal for a permission or in a final phase is a security event; one in a final phase is also an access denial (`denial`).
+- **Setting `phaseGuard`** of `operation.invoke` and `view.move`: `{ recordType, part, action, recordId, reason, recordRef, audit, recordRefFromResult, beforeFromResult }`; `action` is Add, Edit or Remove; `recordId`, `reason` and `recordRef` are sources.
+- **Steps `phase.check` and `phase.record`** of `action.steps`: parameters `recordType`, `part`, `action`, `optional` (a row that belongs to no record passes), for `phase.record` also `audit` and `before`; values `recordId`, `recordRef`, `reason`.
+- **`phase` of an entity grid**: `{ "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }`; a column is `controls:Part`, `access:Part`, `flag:name`, `phase`, `phaseTitle`, `final` or `canCorrect`, and a computed column may read it. For a grid on one record or a few (each record is asked once).
+- It replaces the setting `sectionGuard` and the steps `section-guard.check` and `section-guard.record` (removed, no alias). A part that the model does not have is refused when it runs, not at load.
+- Not in it: the status must be a text, choice or status field; `record.*` writes do not ask it by themselves (put `phase.check` before them); no `phase` columns on a record grid.

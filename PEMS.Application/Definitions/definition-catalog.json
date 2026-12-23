@@ -120,7 +120,19 @@
             "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
             "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
             "gates": { "type": "object", "description": { "en": "Named row gates: a write right by permission, membership or a condition on the row.", "fa": "دروازه‌های ردیفیِ نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرطی روی ردیف." }, "additionalProperties": { "$ref": "#/definitions/gate" } },
-            "conditions": { "type": "object", "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." }, "additionalProperties": { "type": "object" } }
+            "conditions": { "type": "object", "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." }, "additionalProperties": { "type": "object" } },
+            "phaseAccess": { "type": "object", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." },
+              "properties": {
+                "status": { "type": "string", "description": { "en": "The field that holds the status of a record.", "fa": "فیلدی که وضعیت رکورد را نگه می‌دارد." } },
+                "stage": { "type": "object", "description": { "en": "The workflow instance whose current stage names the phase (instanceKey, with {id}).", "fa": "نمونه گردش‌کاری که مرحله جاری آن فاز را تعیین می‌کند (instanceKey با {id})." } },
+                "phases": { "type": "array", "description": { "en": "The phases, each known by its status or its stage; one is the default.", "fa": "فازها؛ هرکدام با وضعیت یا مرحله شناخته می‌شود و یکی پیش‌فرض است." } },
+                "parts": { "type": "object", "description": { "en": "The parts of a record: title, permission and the access in each phase.", "fa": "بخش‌های رکورد: عنوان، مجوز و دسترسی در هر فاز." } },
+                "correct": { "type": "object", "description": { "en": "The permission a correction also needs.", "fa": "مجوزی که اصلاح نیز لازم دارد." } },
+                "flags": { "type": "object", "description": { "en": "Named page flags: on in the listed phases for the holders of a permission.", "fa": "نشانه‌های نام‌دار صفحه: در فازهای فهرست‌شده برای دارندگان یک مجوز روشن‌اند." } },
+                "messages": { "type": "object", "description": { "en": "The code and the text of each refusal.", "fa": "کد و متن هر رد." } },
+                "log": { "type": "object", "description": { "en": "The change log: its entity and the value of each property.", "fa": "گزارش تغییرات: موجودیت آن و مقدار هر ویژگی." } },
+                "denial": { "type": "object", "description": { "en": "The access denial recorded for a refused change in a final phase.", "fa": "رد دسترسی که برای تغییر ردشده در فاز پایانی ثبت می‌شود." } }
+              } }
           }
         },
         "list": { "type": "object", "description": { "en": "The list of the model; page is the page that shows it.", "fa": "فهرست مدل؛ page صفحه‌ای است که آن را نشان می‌دهد." }, "properties": { "page": { "type": "string" } } },

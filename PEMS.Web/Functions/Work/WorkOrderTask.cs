@@ -10,9 +10,9 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Functions.Work;
 
 /// <summary>
-/// SCRUM-1334 (W4-M): in the named-function home of the module work: the labor entry, supply code and warehouse request operations of the work order; SCRUM-1250: the task check-off is steps of the details page (entity.update behind the section guard steps). Was moved without change (same model, action, permission, parameters and texts).
-/// Was: SCRUM-764: the task check-off, labor entry, supply code and warehouse request of WorkOrderController (same rules and messages); the section guard is the sectionGuard of the action definition.
-/// Contract: SCRUM-764: the task check-off, the labor entry and the warehouse and supply commands of WorkOrderController as operations. The work order section guard (section x phase x permission, with the denial record and the change log) is the <c>sectionGuard</c> of each action definition; the module permission floor (WorkOrder.Edit) is the one of the operation. The details page, the status steps, create and the discipline review stay on the controller.
+/// SCRUM-1334 (W4-M): in the named-function home of the module work: the labor entry, supply code and warehouse request operations of the work order; SCRUM-1250: the task check-off is steps of the details page (entity.update behind the phase steps). Was moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-764: the task check-off, labor entry, supply code and warehouse request of WorkOrderController (same rules and messages); the phase access of the work order is the phaseGuard of the action definition.
+/// Contract: SCRUM-764: the task check-off, the labor entry and the warehouse and supply commands of WorkOrderController as operations. The phase access of the work order (part x phase x permission, with the denial record and the change log) is the <c>phaseGuard</c> of each action definition; the module permission floor (WorkOrder.Edit) is the one of the operation. The details page, the status steps, create and the discipline review stay on the controller.
 /// </summary>
 public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLaborService labor, IWarehouseIntakeService warehouseIntake, IStringLocalizer<SharedResource> localizer, IPreProcurementService? preProcurement = null)
 {

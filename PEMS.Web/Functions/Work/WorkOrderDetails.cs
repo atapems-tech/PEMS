@@ -4,6 +4,7 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -13,7 +14,7 @@ namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// The one-row head of the work order details page: the work order itself, the totals, the failure analysis and every flag the page needs to show or hide a control (legacy path buttons, the discipline/executor/schedule forms, the
-/// sections of the section matrix). The flags are the rules of the old controller and view: the permission, the status and the phase matrix of IWorkOrderSectionGuard.
+/// parts of the work order). The flags are the rules of the old controller and view: the permission, the status and the phase access of the model work.work-order.
 /// </summary>
 public sealed record WorkOrderHeadRow(int Id, string WorkOrderNumber, string Status, string StatusCode, string Priority, string WorkOrderType, int EquipmentId, string? EquipmentTag, string? EquipmentName, string? Assigned, string? PlannedWindow,
     DateTime? StartDate, DateTime? CompletionDate, string? FromPlan, string? Description, string? OriginatingDiscipline, string? ResponsibleDiscipline, int? SourceWorkRequestId, string? FailureAnalysis, decimal LaborCost, decimal SpareCost,
@@ -27,9 +28,6 @@ public sealed record WorkOrderActionRow(string Id, string Label, string ToStage,
 public sealed record WorkOrderWorkflowHistoryRow(int Id, DateTime When, string Action, string From, string To, string By, string? Comment);
 public sealed record WorkOrderStatusHistoryRow(int Id, DateTime When, string FromStatus, string ToStatus, string? Reason, string By);
 
-public sealed record WorkOrderSpareRow(int Id, string Material, decimal Quantity, decimal? UnitCost, decimal? TotalCost, decimal ReturnedQuantity, DateTime UsageDate, bool CanReturn);
-public sealed record WorkOrderTaskRow(int Id, int Number, string Title, string? Description, bool Done, string? CompletedBy, DateTime? CompletedDate, bool CanComplete, bool CanReopen);
-public sealed record WorkOrderSkillRow(int Id, string Skill, string? MinimumLevel, decimal? PlannedHours, bool CanRemove);
 public sealed record WorkOrderMaterialRow(int Id, string Material, decimal RequiredQuantity, string SupplyCode, string Sourced, string? Requisitions, bool CanSetSupply, bool CanRemove);
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
 public sealed record WorkOrderCrewRow(int Id, string Code, string Name, string Members);
@@ -42,8 +40,10 @@ public sealed record WorkOrderChoiceRow(string Value, string Label);
 /// Contract: SCRUM-831: the read side of WorkOrderController.Details, in sections (the page is a definition over these rows; the commands are the existing work-order-* actions). WorkOrder.View is the right the controller checked.
 /// </summary>
 public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissions, IWorkOrderLifecycleService lifecycle, IWorkOrderReviewService review,
-    IWorkOrderLaborService labor, IWorkOrderSectionGuard sectionGuard, IWarehouseIntakeService warehouseIntake, IStrategyAssignmentService strategyAssignments, IStringLocalizer<SharedResource> localizer)
+    IWorkOrderLaborService labor, IRecordPhaseAccess phaseAccess, IWarehouseIntakeService warehouseIntake, IStrategyAssignmentService strategyAssignments, IStringLocalizer<SharedResource> localizer)
 {
+    // the model whose phase access (access.phaseAccess) says what each part of a work order allows
+    private const string Model = "work.work-order";
 
     private static readonly string[] StatusFlow = { "Open", "Assigned", "InProgress", "Completed", "Closed" };
 
@@ -78,9 +78,8 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
         var legacy = wf == null;
         var roles = currentUser.Roles;
         bool canEdit = await permissions.HasPermissionAsync(roles, "WorkOrder", "Edit"), canApprove = await permissions.HasPermissionAsync(roles, "WorkOrder", "Approve");
-        var employeeId = await EmployeeIdAsync();
-        var page = await sectionGuard.GetPageAsync(id, new WoCaller(currentUser.UserId, currentUser.UserName, employeeId, roles));
-        bool Ctl(WoSection s) => page != null && page.Controls(s);
+        var page = await PageAsync(id);
+        bool Ctl(string part) => page?.Shows(part) ?? false;
         var hasPendingReview = await review.HasPendingDisciplineReviewAsync(id);
         var next = legacy ? NextStatus(wo.Status) : null;
         var disciplines = await context.Disciplines.AsNoTracking().Where(d => d.DisciplineId == wo.OriginatingDisciplineId || d.DisciplineId == wo.ResponsibleDisciplineId).ToDictionaryAsync(d => d.DisciplineId, d => d.Name);
@@ -101,8 +100,8 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
             laborCost, spareCost, legacy, hasPendingReview, next, wf == null ? null : string.Join(" | ", wf.Warnings),
             legacy && next != null && canEdit, legacy && next == "Completed" && canEdit, legacy && canEdit && wo.Status is "Assigned" or "InProgress", legacy && canEdit && wo.Status == "OnHold", legacy && canApprove && wo.Status == "Open",
             legacy && canApprove && wo.Status is "Open" or "Assigned" or "InProgress" or "OnHold", !legacy && (wf?.AvailableActions.Count ?? 0) > 0, wo.Status == "InProgress", wo.WorkOrderType is "Corrective" or "Emergency",
-            page?.CanReopen ?? false, Ctl(WoSection.ResponsibleDiscipline), Ctl(WoSection.ExecutorAssignment), Ctl(WoSection.Schedule), Ctl(WoSection.RequiredSkills), Ctl(WoSection.RequiredMaterials), Ctl(WoSection.Crew),
-            Ctl(WoSection.Labor), Ctl(WoSection.SpareParts), Ctl(WoSection.DisciplineReview), Ctl(WoSection.JobPlanTasks),
+            page?.Flag("canReopen") ?? false, Ctl("ResponsibleDiscipline"), Ctl("ExecutorAssignment"), Ctl("Schedule"), Ctl("RequiredSkills"), Ctl("RequiredMaterials"), Ctl("Crew"),
+            Ctl("Labor"), Ctl("SpareParts"), Ctl("DisciplineReview"), Ctl("JobPlanTasks"),
             legacy && next != null && canEdit ? (next == "Completed" ? (wo.WorkOrderType is "Corrective" or "Emergency" ? "work-order-advance-complete-failure" : "work-order-advance-complete") : next == "Assigned" ? "work-order-advance-assign" : "work-order-advance") : null,
             wo.ResponsibleDisciplineId, wo.PlannedStart?.ToString("yyyy-MM-ddTHH:mm"), wo.PlannedFinish?.ToString("yyyy-MM-ddTHH:mm"), laborCost + spareCost,
             identity?.EquipmentClassName ?? "-", string.IsNullOrEmpty(areaUnit) ? "-" : areaUnit, T("Rcm_Criticality_" + (identity?.CriticalityClass ?? "Unrated")))];
@@ -162,41 +161,12 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
 
     private async Task<PEMS.Domain.Entities.WorkOrder?> OrderAsync(int id) => await context.WorkOrders.AsNoTracking().Include(x => x.Equipment).FirstOrDefaultAsync(x => x.WorkOrderId == id);
 
-    private async Task<WoSectionPage?> PageAsync(int id) => await sectionGuard.GetPageAsync(id, new WoCaller(currentUser.UserId, currentUser.UserName, await EmployeeIdAsync(), currentUser.Roles));
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Spares", "WorkOrder.View")]
-    public async Task<List<WorkOrderSpareRow>> SparesAsync(int id)
-    {
-        var page = await PageAsync(id);
-        var can = page != null && page.Controls(WoSection.SpareParts);
-        return (await context.MaintenanceSpareUsages.AsNoTracking().Include(x => x.MaterialItem).Where(x => x.WorkOrderId == id && x.IsActive).ToListAsync())
-            .Select(x => new WorkOrderSpareRow(x.MaintenanceSpareUsageId, x.MaterialItem != null ? x.MaterialItem.MaterialCode + " - " + x.MaterialItem.Description : "-", x.Quantity, x.UnitCost, x.TotalCost, x.ReturnedQuantity ?? 0, x.UsageDate,
-                can && (x.ReturnedQuantity ?? 0) < x.Quantity)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Tasks", "WorkOrder.View")]
-    public async Task<List<WorkOrderTaskRow>> TasksAsync(int id)
-    {
-        var page = await PageAsync(id);
-        var can = page != null && page.Controls(WoSection.JobPlanTasks);
-        return (await context.WorkOrderTasks.AsNoTracking().Where(x => x.WorkOrderId == id).OrderBy(x => x.TaskNumber).ToListAsync())
-            .Select(x => new WorkOrderTaskRow(x.WorkOrderTaskId, x.TaskNumber, x.Title, x.Description, x.IsCompleted, x.CompletedBy, x.CompletedDate, can && !x.IsCompleted, can && x.IsCompleted)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Skills", "WorkOrder.View")]
-    public async Task<List<WorkOrderSkillRow>> SkillsAsync(int id)
-    {
-        var page = await PageAsync(id);
-        var can = page != null && page.Controls(WoSection.RequiredSkills);
-        return (await context.RequiredSkills.AsNoTracking().Include(x => x.Skill).Where(x => x.WorkOrderId == id).ToListAsync())
-            .Select(x => new WorkOrderSkillRow(x.RequiredSkillId, x.Skill?.Name ?? "-", x.MinimumProficiencyLevel, x.PlannedHours, can)).ToList();
-    }
+    private Task<PhasePage?> PageAsync(int id) => phaseAccess.PageAsync(Model, id, currentUser.Roles);
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Materials", "WorkOrder.View")]
     public async Task<List<WorkOrderMaterialRow>> MaterialsAsync(int id)
     {
-        var page = await PageAsync(id);
-        var can = page != null && page.Controls(WoSection.RequiredMaterials);
+        var can = (await PageAsync(id))?.Shows("RequiredMaterials") ?? false;
         var intake = await warehouseIntake.GetAsync(id);
         var rows = await context.WorkOrderMaterials.AsNoTracking().Include(x => x.MaterialItem).Where(x => x.WorkOrderId == id).ToListAsync();
         return rows.Select(rm =>

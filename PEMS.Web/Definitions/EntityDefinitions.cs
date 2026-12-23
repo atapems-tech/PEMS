@@ -956,6 +956,7 @@ internal static class EntityJson
 /// column of the grid like a field, so the grid sorts and filters it, and the default <c>sort</c> may name it.
 /// SCRUM-1076 (B2): <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000, as the <c>entity-options</c> limit): the first rows under the fixed <c>where</c> and the default <c>sort</c>;
 /// the user's filters, sort and paging then work within them, so the total and the page count never pass the cap (a "newest 20" list).
+/// SCRUM-1250 (ERP round 1): <c>phase</c>: the phase access of the record a row belongs to, as columns (<see cref="PhaseColumns"/>).
 /// </summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
@@ -1001,6 +1002,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (!entity.Readable.Contains(f)) errors.Add(new("/fields", "not-readable", "Def_Err_NotReadable", $"'{f}' is not a readable property of {entity.Name}."));
         foreach (var s in EntityJson.Names(parameters["search"]))
             if (entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)) errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
+        PhaseColumns.Validate(parameters[PhaseColumns.Property], entity, fields, errors);   // SCRUM-1250 (ERP round 1): the phase access of the record a row belongs to
         // SCRUM-1177 (B9): computed columns, an expression over the fields of this data source; a sortable one must be one the database can run
         var sortableComputed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (parameters["computed"] is JsonNode computedNode)
@@ -1020,7 +1022,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                     try
                     {
                         if (sortable) ComputedSelector(entity.ClrType, expression, fields);
-                        else ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields));
+                        else ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields, PhaseColumns.Names(parameters[PhaseColumns.Property])));
                         if (sortable && !string.IsNullOrWhiteSpace(name)) sortableComputed.Add(name);
                     }
                     catch (ExpressionException e) { errors.Add(new($"/computed/{i}/expression", e.Code, "Def_Err_Expression", e.Message)); }
@@ -1211,14 +1213,18 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1146: the {{name}} tokens of the template fields, filled from the definition's values (fields already read and covered above)
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("template") ?? "null") is JsonObject textTemplate)
             foreach (var row in items) TextTemplate.Fill(textTemplate, row, request.Culture);
+        // SCRUM-1250 (ERP round 1): the phase columns of the record each row belongs to; a computed column may read them
+        var phase = JsonNode.Parse(request.Parameters.GetValueOrDefault(PhaseColumns.Property) ?? "null");
+        await PhaseColumns.FillAsync(scope.ServiceProvider, phase, entity, items, request.Roles, request.Culture);
+        var phaseColumns = PhaseColumns.Names(phase);
         // SCRUM-1177 (B9): computed columns, worked out per row of this page by the expression engine over the row's fields (already read and covered above), the values the rule
         // expressions see (numbers as numbers, dates as text); an expression that fails on a row leaves that cell empty
         foreach (var (name, expression, _) in computed)
         {
             CompiledExpression compiled;
-            try { compiled = ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields)); }
+            try { compiled = ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields, phaseColumns)); }
             catch (ExpressionException) { foreach (var row in items) row[name] = null; continue; }   // the catalog no longer has a field the definition was checked with
-            var roots = compiled.Roots.Select(r => (Root: r, Key: EntityCatalog.Camel(fields.First(f => string.Equals(f, r, StringComparison.OrdinalIgnoreCase))))).ToList();
+            var roots = compiled.Roots.Select(r => (Root: r, Key: phaseColumns.FirstOrDefault(c => string.Equals(c, r, StringComparison.OrdinalIgnoreCase)) ?? EntityCatalog.Camel(fields.First(f => string.Equals(f, r, StringComparison.OrdinalIgnoreCase))))).ToList();
             foreach (var row in items)
             {
                 try
@@ -1244,7 +1250,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     }
 
     /// <summary>SCRUM-1177 (B9): the names a computed column may read: the data source's fields, in any case.</summary>
-    private static HashSet<string> FieldRoots(Type type, IEnumerable<string> fields) => new(fields.Where(f => type.GetProperty(f) is not null), StringComparer.OrdinalIgnoreCase);
+    private static HashSet<string> FieldRoots(Type type, IEnumerable<string> fields, IEnumerable<string>? more = null) => new(fields.Where(f => type.GetProperty(f) is not null).Concat(more ?? []), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// SCRUM-1177 (B9): a sortable computed column as a selector the database runs (<c>x =&gt; x.OnHandQuantity - x.ReservedQuantity</c>, see <see cref="CompiledExpression.ToLinq"/>); it gives what

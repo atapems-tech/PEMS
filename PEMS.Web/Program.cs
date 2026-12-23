@@ -496,7 +496,6 @@ builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationImportServ
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationConsistencyService, OrganizationConsistencyService>();
 
-builder.Services.AddScoped<IWorkOrderSectionGuard, WorkOrderSectionGuard>();
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env
 builder.Services.Configure<PEMS.Application.Interfaces.ProcurementOptions>(builder.Configuration.GetSection("Procurement"));
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();

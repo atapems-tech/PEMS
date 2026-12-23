@@ -45,7 +45,7 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         await Ctx.SaveChangesAsync();
         var user = new FakeCurrentUserService { UserId = 77, Roles = Executor.Roles.ToList() };
         var ctl = new WorkOrderController(Ctx, null!, user, new PermissionService(Ctx, AccessControl), new WorkOrderLaborService(Ctx, AccessControl), Svc, new CrewService(Ctx), null!, null!,
-            new WorkOrderSectionGuard(Ctx, AccessControl)).WithTempData().As(this, Executor);
+            PhaseAccess).WithTempData().As(this, Executor);
 
         await ctl.AddLaborEntry(id, Executor.EmployeeId!.Value, null, DateTime.Today, 2, 0, null);
 
@@ -118,7 +118,7 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         var id = await CreateAsync(); await PlanAsync(id);
         var teamId = AddTeam(Mech);
         var ctl = new WorkOrderController(Ctx, null!, new FakeCurrentUserService { Roles = DisciplineHead.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            null!, Svc, new CrewService(Ctx), null!, null!, new WorkOrderSectionGuard(Ctx, AccessControl)).WithTempData();
+            null!, Svc, new CrewService(Ctx), null!, null!, PhaseAccess).WithTempData();
 
         foreach (var (team, emp) in new (int?, int?)[] { (null, null), (teamId, null), (null, Executor.EmployeeId), (teamId, Executor.EmployeeId), (999999, null), (null, 999999) })
         {

@@ -18,6 +18,7 @@
     "contents": {
       "models": [
         "work.work-request",
+        "work.work-order",
         "work.job-plan"
       ]
     },
@@ -1702,10 +1703,11 @@
           "parameters": {
             "model": "WorkOrder",
             "action": "Schedule",
-            "sectionGuard": {
-              "section": "Schedule",
+            "phaseGuard": {
+              "recordType": "work.work-order",
+              "part": "Schedule",
               "action": "Edit",
-              "workOrderId": "field:id",
+              "recordId": "field:id",
               "audit": "PlannedStart={plannedStart:O}; PlannedFinish={plannedFinish:O}"
             },
             "args": {

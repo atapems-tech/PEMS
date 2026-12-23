@@ -229,17 +229,17 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             return null;
         });
 
-    public Task<(bool Success, string? Error)> SetSectionGuardAsync(string reference, string section, string action, string? workOrderId, string? reason, string? recordRef, string actor)
-        => EditAsync(reference, actor, "Designer: section guard", root =>
+    public Task<(bool Success, string? Error)> SetPhaseGuardAsync(string reference, string recordType, string part, string action, string? recordId, string? reason, string? recordRef, string actor)
+        => EditAsync(reference, actor, "Designer: phase guard", root =>
         {
             var parameters = ActionParameters(root, out var error);
             if (parameters is null) return error;
-            if (string.IsNullOrWhiteSpace(section) || string.IsNullOrWhiteSpace(action)) return "A section guard names the section and the action.";
-            var guard = new JsonObject { ["section"] = section.Trim(), ["action"] = action.Trim() };
-            if (Clean(workOrderId) is { } w) guard["workOrderId"] = w;
+            if (string.IsNullOrWhiteSpace(recordType) || string.IsNullOrWhiteSpace(part) || string.IsNullOrWhiteSpace(action)) return "A phase guard names the model, the part and the action.";
+            var guard = new JsonObject { ["recordType"] = recordType.Trim(), ["part"] = part.Trim(), ["action"] = action.Trim() };
+            if (Clean(recordId) is { } id) guard["recordId"] = id;
             if (Clean(reason) is { } rs) guard["reason"] = rs;
             if (Clean(recordRef) is { } rr) guard["recordRef"] = rr;
-            parameters["sectionGuard"] = guard;
+            parameters["phaseGuard"] = guard;
             return null;
         });
 

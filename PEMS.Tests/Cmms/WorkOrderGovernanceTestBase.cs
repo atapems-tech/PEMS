@@ -28,6 +28,8 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected readonly PEMSDbContext Ctx = PemsDbContextFactory.CreateInMemory("wo-gov-" + Guid.NewGuid());
     protected readonly IAccessControlService AccessControl;
     protected readonly WorkOrderLifecycleService Svc;
+    /// <summary>The phase access of the shipped model work.work-order over this database.</summary>
+    protected readonly PEMS.Web.Definitions.IRecordPhaseAccess PhaseAccess;
     protected int Mech, Elec, Instr, Civil, EquipmentId;
     protected int DeptMaint, DeptEng, DeptOps;
 
@@ -89,6 +91,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         ElecExecutor = Actor(DeptMaint, Elec, "MNT.Expert");
 
         AccessControl = new AccessControlService(Ctx);
+        PhaseAccess = ShippedPhaseAccess.Over(Ctx, AccessControl);
         Svc = new WorkOrderLifecycleService(Ctx, new WorkOrderReleaseGateService(Ctx), AccessControl);
     }
 
@@ -212,15 +215,15 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<ICrewService>(new CrewService(Ctx))
             .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
-            .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
+            .AddSingleton(PhaseAccess)
             .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
-            // SCRUM-1250: a child write that is steps of the page (the section guard steps around the entity handlers) runs on the same database and guard
+            // SCRUM-1250: a child write that is steps of the page (the phase steps around the entity handlers) runs on the same database and phase access
             .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
-                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.SectionGuardCheckStep(scopes), new PEMS.Web.Definitions.SectionGuardRecordStep(scopes)];
+                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"
