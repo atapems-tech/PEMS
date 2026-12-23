@@ -1,0 +1,266 @@
+{
+  "kind": "model",
+  "key": "reliability.failure-record",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Failure record",
+    "fa": "رکورد خرابی"
+  },
+  "description": {
+    "en": "A failure of an equipment on the FailureRecords table, as work and the history import write it (read only here).",
+    "fa": "خرابی یک تجهیز روی جدول FailureRecords، چنان‌که کار نگهداری و ایمپورت سوابق آن را می‌نویسد (اینجا فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "failure-record",
+      "titleField": "failure-date"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "FailureRecords",
+          "key": "FailureRecordId"
+        },
+        "columns": {
+          "equipment": "EquipmentId",
+          "work-order": "WorkOrderId",
+          "failure-date": "FailureDate",
+          "mode": "FailureModeId",
+          "mode-text": "FailureMode",
+          "cause": "FailureCauseId",
+          "cause-text": "FailureCause",
+          "effect": "FailureEffect",
+          "root-cause": "RootCause",
+          "corrective-action": "CorrectiveAction",
+          "downtime-hours": "DowntimeHours",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستورکار"
+        },
+        "target": "entity:WorkOrder",
+        "targetLabel": "WorkOrderNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "failure-date",
+        "type": "datetime",
+        "title": {
+          "en": "Failure date",
+          "fa": "تاریخ خرابی"
+        },
+        "required": true
+      },
+      {
+        "slug": "mode",
+        "type": "lookup",
+        "title": {
+          "en": "Failure mode",
+          "fa": "مد خرابی"
+        },
+        "target": "maintenance.failure-mode",
+        "targetLabel": "name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "mode-text",
+        "type": "text",
+        "title": {
+          "en": "Failure mode (text)",
+          "fa": "مد خرابی (متن)"
+        }
+      },
+      {
+        "slug": "cause",
+        "type": "lookup",
+        "title": {
+          "en": "Failure cause",
+          "fa": "علت خرابی"
+        },
+        "target": "maintenance.failure-cause",
+        "targetLabel": "name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "cause-text",
+        "type": "text",
+        "title": {
+          "en": "Failure cause (text)",
+          "fa": "علت خرابی (متن)"
+        }
+      },
+      {
+        "slug": "effect",
+        "type": "text",
+        "title": {
+          "en": "Failure effect",
+          "fa": "اثر خرابی"
+        }
+      },
+      {
+        "slug": "root-cause",
+        "type": "text",
+        "title": {
+          "en": "Root cause",
+          "fa": "علت ریشه‌ای"
+        }
+      },
+      {
+        "slug": "corrective-action",
+        "type": "text",
+        "title": {
+          "en": "Corrective action",
+          "fa": "اقدام اصلاحی"
+        }
+      },
+      {
+        "slug": "downtime-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Downtime (hours)",
+          "fa": "توقف (ساعت)"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Reliability.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "failure-rows": {
+        "version": 1,
+        "title": {
+          "en": "Failure records with their equipment, work order and coded mode and cause",
+          "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار"
+        },
+        "description": {
+          "en": "Failure records with their equipment, work order and coded mode and cause",
+          "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "reliability.failure-record",
+            "where": {
+              "is-active": true
+            },
+            "fields": [
+              "effect",
+              "description"
+            ],
+            "sort": [
+              "failure-date",
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "equipment",
+                "label": "TagNumber",
+                "columns": {
+                  "equipmentType": "EquipmentType",
+                  "equipmentClassId": "EquipmentClassId"
+                }
+              },
+              {
+                "name": "modeName",
+                "field": "mode",
+                "label": "name",
+                "columns": {
+                  "modeCode": "code"
+                }
+              },
+              {
+                "name": "causeName",
+                "field": "cause",
+                "label": "name"
+              },
+              {
+                "name": "workOrderNumber",
+                "field": "work-order",
+                "label": "WorkOrderNumber",
+                "columns": {
+                  "workStart": "StartDate",
+                  "workEnd": "CompletionDate"
+                }
+              }
+            ],
+            "as": {
+              "failureRecordId": "id",
+              "equipmentId": "equipment",
+              "workOrderId": "work-order",
+              "failureModeId": "mode",
+              "failureCauseId": "cause",
+              "failureDate": "failure-date",
+              "failureMode": "mode-text",
+              "failureCause": "cause-text",
+              "failureEffect": "effect",
+              "rootCause": "root-cause",
+              "correctiveAction": "corrective-action",
+              "downtimeHours": "downtime-hours"
+            }
+          }
+        }
+      }
+    }
+  }
+}

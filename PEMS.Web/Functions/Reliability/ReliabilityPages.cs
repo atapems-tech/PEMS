@@ -9,8 +9,8 @@ namespace PEMS.Web.Functions.Reliability;
 /// Contract: The reads of the reliability pages as operations (SCRUM-746): each one answers what the service already answers (the DTOs of the analytics, intelligence, RAM, condition monitoring, predictive and AI services), the operation data source turns an answer into rows and a nested list is reached with its <c>path</c>. The permission is the one ReliabilityController checked on every read: Reliability.View. The commands are in IReliabilityOperations; the page that was a POST (the Monte Carlo simulation) is a read with its parameters.
 /// </summary>
 public sealed class ReliabilityPagesFunctions(IReliabilityService reliability, IReliabilityAnalyticsService analytics, IReliabilityDataQualityService dataQuality, IReliabilityIntelligenceService intelligence,
-    IRcmFeedbackService rcmFeedback, IRamWeibullService ramWeibull, IReliabilitySimulationService simulation, IConditionMonitoringService monitoring, IPredictiveMaintenanceService predictive,
-    IAIReliabilityInsightService aiInsights, IClassIntelligenceService classIntelligence, IEquipmentIntelligenceService equipmentIntelligence)
+    IRamWeibullService ramWeibull, IReliabilitySimulationService simulation, IPredictiveMaintenanceService predictive,
+    IClassIntelligenceService classIntelligence, IEquipmentIntelligenceService equipmentIntelligence)
 {
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "Fleet", "Reliability.View")]
     public Task<List<EquipmentReliabilityDto>> FleetAsync() => reliability.GetFleetReliabilityAsync();
@@ -63,9 +63,6 @@ public sealed class ReliabilityPagesFunctions(IReliabilityService reliability, I
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "CriticalityMaintenanceMatrix", "Reliability.View")]
     public Task<List<CriticalityFailureMaintenanceRowDto>> CriticalityMaintenanceMatrixAsync() => intelligence.GetCriticalityFailureMaintenanceMatrixAsync();
 
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "Recommendations", "Reliability.View")]
-    public Task<List<RcmReviewRecommendationDto>> RecommendationsAsync(string? status = null) => rcmFeedback.GetRecommendationsAsync(string.IsNullOrWhiteSpace(status) ? null : status);
-
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "Ram", "Reliability.View")]
     public Task<RamAnalysisDto> RamAsync(int id) => ramWeibull.GetRamAnalysisAsync(id);
 
@@ -81,41 +78,9 @@ public sealed class ReliabilityPagesFunctions(IReliabilityService reliability, I
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "ClassIntelligence", "Reliability.View")]
     public Task<ClassIntelligenceProfileDto?> ClassIntelligenceAsync(int id) => classIntelligence.GetClassIntelligenceAsync(id);
 
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "CbmDashboard", "Reliability.View")]
-    public Task<CbmDashboardDto> CbmDashboardAsync() => monitoring.GetCbmDashboardAsync();
-
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "ConditionFoundation", "Reliability.View")]
-    public Task<ConditionMonitoringFoundationStatusDto> ConditionFoundationAsync() => monitoring.GetFoundationStatusAsync();
-
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "ConditionPoints", "Reliability.View")]
-    public Task<List<ConditionMonitoringPointDto>> ConditionPointsAsync(int equipmentId) => monitoring.GetPointsForEquipmentAsync(equipmentId);
-
-    // the range of the trend is always bounded: a preset (7, 30, 90, 365 days) or a custom range of at most two years, never the whole history
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "Trend", "Reliability.View")]
-    public Task<ConditionMonitoringTrendDto?> TrendAsync(int pointId, string range = "30", DateTime? from = null, DateTime? to = null)
-    {
-        DateTime fromDate, toDate;
-        if (range == "custom" && from.HasValue && to.HasValue)
-        {
-            fromDate = from.Value.Date;
-            toDate = to.Value.Date.AddDays(1).AddTicks(-1);
-            if ((toDate - fromDate).TotalDays > 730) fromDate = toDate.AddDays(-730);
-        }
-        else
-        {
-            var days = range switch { "7" => 7, "90" => 90, "365" => 365, _ => 30 };
-            toDate = DateTime.Now;
-            fromDate = toDate.AddDays(-days);
-        }
-        return monitoring.GetTrendAsync(pointId, fromDate, toDate);
-    }
-
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "PredictiveReadiness", "Reliability.View")]
     public Task<PredictiveMaintenanceReadinessDto> PredictiveReadinessAsync() => predictive.GetReadinessAsync();
 
     [PEMS.Application.Common.PemsOperation("ReliabilityPage", "PredictiveModels", "Reliability.View")]
     public Task<List<PredictiveMaintenanceModelDto>> PredictiveModelsAsync() => predictive.GetModelsAsync();
-
-    [PEMS.Application.Common.PemsOperation("ReliabilityPage", "AiInsights", "Reliability.View")]
-    public Task<List<AIReliabilityInsightDto>> AiInsightsAsync(string? status = null) => aiInsights.GetInsightsAsync(string.IsNullOrWhiteSpace(status) ? null : status);
 }

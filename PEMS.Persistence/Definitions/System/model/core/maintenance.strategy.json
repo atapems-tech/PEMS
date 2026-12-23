@@ -37,7 +37,9 @@
           "approved-by": "ApprovedBy",
           "approved-at": "ApprovedAt",
           "version-number": "VersionNumber",
-          "family": "FamilyId"
+          "family": "FamilyId",
+          "equipment": "EquipmentId",
+          "condition-point": "ConditionMonitoringPointId"
         },
         "system": {
           "is-active": "IsActive",
@@ -195,6 +197,28 @@
         },
         "maxLength": 36,
         "default": "$guid"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "condition-point",
+        "type": "lookup",
+        "title": {
+          "en": "Monitoring point",
+          "fa": "نقطه‌ی پایش"
+        },
+        "target": "reliability.condition-point",
+        "targetLabel": "tag",
+        "labelWith": "model"
       }
     ],
     "access": {
@@ -218,12 +242,21 @@
           },
           {
             "permission": "RCMFMEA.View"
+          },
+          {
+            "permission": "Reliability.View"
+          },
+          {
+            "permission": "Reliability.Edit"
           }
         ]
       },
       "gates": {
         "fromDecision": {
           "permission": "RCMFMEA.Approve"
+        },
+        "fromCondition": {
+          "permission": "Reliability.Edit"
         }
       }
     }

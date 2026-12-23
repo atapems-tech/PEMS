@@ -17,13 +17,17 @@
     },
     "contents": {
       "models": [
+        "reliability.ai-insight",
+        "reliability.condition-point",
         "reliability.condition-reading",
         "reliability.criticality-assessment",
         "reliability.criticality-evidence",
+        "reliability.failure-record",
         "reliability.fmea-analysis",
         "reliability.fmea-item",
         "reliability.rcm-analysis",
-        "reliability.rcm-decision"
+        "reliability.rcm-decision",
+        "reliability.rcm-recommendation"
       ]
     },
     "forms": {
@@ -149,25 +153,6 @@
           "parameters": {
             "model": "ReliabilityPage",
             "action": "ClassReliability"
-          }
-        }
-      },
-      "rel-condition-foundation": {
-        "version": 1,
-        "title": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
-        },
-        "description": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "ConditionFoundation"
           }
         }
       },

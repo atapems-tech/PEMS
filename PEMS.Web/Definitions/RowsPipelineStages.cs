@@ -9,18 +9,19 @@ namespace PEMS.Web.Definitions;
 //   where    "expression over row and param"         keeps the rows for which it holds (one that cannot be worked out does not hold)
 //   compute  { name: "expression" | { fn, ... } }    adds columns in order (a later one may read an earlier one); fn: days or hours { from, to } with the time of day, ln, exp { of }, pow { of, by }
 //   join     { source, args?, on?, columns, default? }  columns of the first row of another source whose keys are equal (on: own column to its column); without on the first row, for every row
+//   union    { source, args?, columns }             adds the rows of another source below: the named columns, each from a column of it
 //   group    { by, measures: { name: { fn, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
 //   window   { by?, order, columns: { name: { fn, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
-    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "group", "window", "sort", "limit", "select" };
+    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "first", "last", "slope", "intercept" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "count" };
     public static readonly string[] Roots = ["row", "param"];
 
-    /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join stage names, read before (by the place of the stage).</summary>
+    /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join or union stage names, read before (by the place of the stage).</summary>
     public static List<Dictionary<string, object?>> Run(JsonArray stages, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<int, List<Dictionary<string, object?>>> joined,
         IReadOnlyDictionary<string, object?> param, DateTime now)
     {
@@ -34,6 +35,7 @@ public static class RowsPipelineStages
                 "where" => Where(rows, EntityJson.Str(node)!, param, now),
                 "compute" => Compute(rows, (JsonObject)node!, param, now),
                 "join" => Join(rows, joined.GetValueOrDefault(i) ?? [], (JsonObject)node!),
+                "union" => [.. rows, .. (joined.GetValueOrDefault(i) ?? []).Select(r => ((JsonObject)node!["columns"]!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal))],
                 "group" => Group(rows, (JsonObject)node!, param, now),
                 "window" => Window(rows, (JsonObject)node!),
                 "sort" => Sorted(rows, (JsonArray)node!),

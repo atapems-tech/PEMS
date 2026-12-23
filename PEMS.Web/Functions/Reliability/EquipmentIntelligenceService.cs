@@ -22,12 +22,10 @@ public class EquipmentIntelligenceService : IEquipmentIntelligenceService
     private readonly IRamWeibullService _ramWeibullService;
     private readonly IRcmFmeaReadinessService _rcmFmeaReadinessService;
     private readonly IPredictiveMaintenanceService _predictiveMaintenanceService;
-    private readonly IConditionMonitoringService _conditionMonitoringService;
 
     public EquipmentIntelligenceService(PEMSDbContext context, IReliabilityService reliabilityService,
         IReliabilityAnalyticsService analyticsService, IRamWeibullService ramWeibullService,
-        IRcmFmeaReadinessService rcmFmeaReadinessService, IPredictiveMaintenanceService predictiveMaintenanceService,
-        IConditionMonitoringService conditionMonitoringService)
+        IRcmFmeaReadinessService rcmFmeaReadinessService, IPredictiveMaintenanceService predictiveMaintenanceService)
     {
         _context = context;
         _reliabilityService = reliabilityService;
@@ -35,7 +33,6 @@ public class EquipmentIntelligenceService : IEquipmentIntelligenceService
         _ramWeibullService = ramWeibullService;
         _rcmFmeaReadinessService = rcmFmeaReadinessService;
         _predictiveMaintenanceService = predictiveMaintenanceService;
-        _conditionMonitoringService = conditionMonitoringService;
     }
 
     public async Task<EquipmentIntelligenceProfileDto?> GetProfileAsync(int equipmentId)
@@ -163,9 +160,7 @@ public class EquipmentIntelligenceService : IEquipmentIntelligenceService
         var predictiveReadiness = await _predictiveMaintenanceService.GetReadinessAsync();
         dto.PredictiveStatus = predictiveReadiness.ProductionModelStatus;
 
-        var conditionPoints = await _conditionMonitoringService.GetPointsForEquipmentAsync(equipmentId);
-        dto.ConditionMonitoringStatus = conditionPoints.Count == 0 ? "NOT_READY"
-            : conditionPoints.Any(p => p.ReadingCount > 0) ? "PARTIAL" : "NOT_READY";
+        dto.ConditionMonitoringStatus = await _context.ConditionReadings.AnyAsync(x => x.ConditionMonitoringPoint!.EquipmentId == equipmentId && x.ConditionMonitoringPoint.IsActive) ? "PARTIAL" : "NOT_READY";
 
         return dto;
     }

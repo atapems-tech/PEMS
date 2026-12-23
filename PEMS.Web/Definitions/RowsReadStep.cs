@@ -1,0 +1,96 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1090 (batch B5): rows.read, a step that reads the rows of a grid data source for the steps after it.
+//   { "as": "top", "handler": "rows.read", "values": { "classId": "field:classId" }, "parameters": {
+//       "source": "top-items", "args": { "classId": "param:classId?" }, "maxRows": 20,
+//       "first": { "best": "name" },                                              a value of the first row (empty without a row)
+//       "texts": { "summary": { "row": "{name}={count} times", "separator": "; " } } } }     one text over all rows
+// It returns count, the names of first and the names of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
+// permission, gate and row access; a refused source refuses the step.
+public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+{
+    public const string HandlerKey = "rows.read";
+    public const int DefaultRows = 200, MaxRows = 5000;
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:rows.read"), TextProperties = CatalogInputs.Of("action:rows.read.text");
+    private static readonly Regex Name = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled), Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
+        => [.. (parameters?["first"] as JsonObject ?? []).Select(f => f.Key), .. (parameters?["texts"] as JsonObject ?? []).Select(t => t.Key), "count"];
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
+        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows.read."));
+        CheckSource(parameters, MaxRows, errors);
+        var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
+        foreach (var section in new[] { "first", "texts" })
+        {
+            if (parameters[section] is not { } node) continue;
+            if (node is not JsonObject { Count: > 0 and <= 10 } values) { errors.Add(new("/" + section, "wrong-type", "Def_Err_Type", section + " is an object of 1 to 10 values.")); continue; }
+            foreach (var (name, value) in values)
+            {
+                var at = $"/{section}/{name}";
+                if (!Name.IsMatch(name) || !names.Add(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A value has a name of letters and digits that starts with a small letter, each once; count is the number of rows."));
+                if (section == "first" ? EntityJson.Str(value) is not { Length: > 0 } : value is not JsonObject text || TextProperties.Unknown(text).Any() || EntityJson.Str(text["row"]) is not { Length: > 0 } || text["separator"] is { } s && EntityJson.Str(s) is null)
+                    errors.Add(new(at, "wrong-type", "Def_Err_Type", section == "first" ? "A value of first names a column of the source." : "A text is { row, separator }: the text of one row with {column} places."));
+            }
+        }
+        return errors;
+    }
+
+    /// <summary>The check of <c>source</c>, <c>args</c> and <c>maxRows</c>, shared with the step that writes one record per row.</summary>
+    internal static void CheckSource(JsonObject parameters, int most, List<DefinitionFieldError> errors)
+    {
+        if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Add(new("/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+        if (parameters["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
+            errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's."));
+        if (parameters["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {most}."));
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return EntityJson.Str(invocation.Parameters?["source"]) is not { } source
+            || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
+    }
+
+    /// <summary>The rows of the source of a step for its values (no rows when a required value is empty), or the refusal.</summary>
+    internal static async Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsAsync(IServiceProvider services, ActionInvocation invocation, int defaultRows, CancellationToken ct)
+    {
+        var p = invocation.Parameters!;
+        if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) return ([], null);
+        var maxRows = p["maxRows"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
+        try { return (await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct), null); }
+        catch (UnauthorizedAccessException) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")))); }
+        catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
+    }
+
+    /// <summary>What the step returns for the rows: their number, the named columns of the first one and the composed texts. Pure.</summary>
+    public static Dictionary<string, string?> Returned(JsonObject parameters, IReadOnlyList<Dictionary<string, object?>> rows)
+    {
+        static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
+        var returned = new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) };
+        foreach (var (name, column) in parameters["first"] as JsonObject ?? []) returned[name] = rows.Count == 0 ? null : Show(rows[0].GetValueOrDefault(EntityJson.Str(column) ?? ""));
+        foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
+            returned[name] = string.Join(EntityJson.Str(text?["separator"]) ?? "; ", rows.Select(row => Slot.Replace(EntityJson.Str(text?["row"]) ?? "", m => Show(row.GetValueOrDefault(m.Groups[1].Value)) ?? "")));
+        return returned;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var (rows, refused) = await RowsAsync(scope.ServiceProvider, invocation, DefaultRows, ct);
+        return refused ?? ActionOutcome.Done(null, null, Returned(invocation.Parameters!, rows));
+    }
+}

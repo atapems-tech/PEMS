@@ -256,6 +256,9 @@
           },
           {
             "permission": "RCMFMEA.Approve"
+          },
+          {
+            "permission": "Reliability.View"
           }
         ]
       },

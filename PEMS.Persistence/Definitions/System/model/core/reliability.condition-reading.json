@@ -34,7 +34,9 @@
           "evaluation-profile": "EvaluationProfileId",
           "evaluation-profile-version": "EvaluationProfileVersion",
           "evaluation-status": "EvaluationStatus",
-          "notes": "Notes"
+          "notes": "Notes",
+          "instrument": "InstrumentId",
+          "recorded-by": "RecordedBy"
         },
         "system": {
           "is-active": null,
@@ -142,6 +144,26 @@
           "en": "Notes"
         },
         "multiline": true
+      },
+      {
+        "slug": "instrument",
+        "type": "lookup",
+        "title": {
+          "en": "Instrument",
+          "fa": "ابزار"
+        },
+        "target": "entity:Instrument",
+        "targetLabel": "LoopNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "recorded-by",
+        "type": "text",
+        "title": {
+          "en": "Recorded by",
+          "fa": "ثبت‌کننده"
+        },
+        "maxLength": 200
       }
     ],
     "access": {
@@ -166,8 +188,24 @@
           },
           {
             "permission": "Reliability.View"
+          },
+          {
+            "permission": "Reliability.Edit"
           }
         ]
+      },
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "gates": {
+        "record": {
+          "permission": "Reliability.Edit"
+        },
+        "markReview": {
+          "permission": "Reliability.Edit"
+        }
       }
     },
     "import": {
