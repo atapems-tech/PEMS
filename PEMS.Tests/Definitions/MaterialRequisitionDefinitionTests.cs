@@ -51,7 +51,8 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.Equal(("approved", "issued", "edit"), moves["issue"]);
         Assert.Equal(("issued", "closed", "edit"), moves["close"]);
         Assert.Equal(("draft,submitted,technical-review,approved", "cancelled", "edit"), moves["cancel"]);
-        Assert.Equal(6, moves.Count);
+        Assert.Equal(("issued", "approved", "return"), moves["return"]);   // the buyer returns its demand (PreProcurementDefinitionTests)
+        Assert.Equal(7, moves.Count);
 
         var gates = (JsonObject)File("model", Requisition)["access"]!["gates"]!;
         Assert.Equal("MaterialRequisition.Edit", (string)gates["edit"]!["permission"]!);

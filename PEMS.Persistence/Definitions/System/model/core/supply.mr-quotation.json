@@ -225,7 +225,11 @@
               "technical",
               "commercial",
               "approval",
-              "notes"
+              "notes",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
             ],
             "sort": [
               "-created-at",

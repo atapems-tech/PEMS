@@ -16,12 +16,14 @@ namespace PEMS.Web.Definitions;
 // The one root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most 8) is asked first: the first
 // rule that holds refuses the action with its message. A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
 // text, a number without grouping, an empty result as an empty text). The step has no right of its own: the rights are those of the write steps of the action.
+// The second root is user (name, roles; hasRole('X') reads it), so a refusal or a value may depend on who runs the action (the one who made the record may not approve it):
+//   "refuse": [ { "when": "lower(values.maker) == lower(user.name) and !hasRole('Supervisor')", "message": { ... } } ]
 
 public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
     public const int MaxValues = 20, MaxRefusals = 8, MaxExpression = 2000;
-    public static readonly IReadOnlyCollection<string> Roots = ["values"];
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "user"];
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -69,7 +71,7 @@ public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
     {
         var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
         var context = new ExpressionContext(new Dictionary<string, object?>
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal) }, DateTime.Now);
+            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = FlowUser.Of(invocation.UserName, invocation.Roles).Root() }, DateTime.Now);
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())

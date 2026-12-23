@@ -2965,11 +2965,6 @@
           "redirect": "/p/vendors"
         }
       }
-    },
-    "settings": {
-      "roles": {
-        "material-requisition": "supply.material-requisition"
-      }
     }
   }
 }

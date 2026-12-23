@@ -156,8 +156,25 @@
         "rules": [
           {
             "permission": "MaterialRequisition.View"
+          },
+          {
+            "permission": "PreProcurement.Edit"
           }
         ]
+      },
+      "gates": {
+        "add": {
+          "anyOf": [
+            {
+              "on": "requisition",
+              "gate": "edit"
+            }
+          ],
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
+          }
+        }
       }
     }
   }

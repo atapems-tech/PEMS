@@ -8,13 +8,23 @@
     "fa": "وضعیت درخواست خرید کالا"
   },
   "description": {
-    "en": "Draft, submitted, under technical review, approved, issued to procurement, closed; cancelled from the first four. Every move asks the edit right, the approval also the approve right.",
+    "en": "Draft, submitted, under technical review, approved, issued to procurement, closed; cancelled from the first four; back to approved when the buyer returns it. Every move asks the edit right, the approval also the approve right.",
     "fa": "پیش‌نویس، ارسال‌شده، در بررسی فنی، تأییدشده، ارسال به خرید، بسته؛ لغو از چهار وضعیت اول. هر تغییر مجوز ویرایش می‌خواهد و تأیید مجوز تأیید را هم."
   },
   "payload": {
     "flow": {
       "slug": "material-requisition",
-      "model": "material-requisition"
+      "model": "material-requisition",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.material-requisition",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
     },
     "statuses": [
       {
@@ -169,6 +179,45 @@
         "to": "cancelled",
         "gate": "edit",
         "inbox": false
+      },
+      {
+        "slug": "return",
+        "title": {
+          "en": "Returned to engineering",
+          "fa": "برگشت به مهندسی"
+        },
+        "from": [
+          "issued"
+        ],
+        "to": "approved",
+        "gate": "return",
+        "inbox": false,
+        "guards": [
+          {
+            "when": "counts.live > 0",
+            "message": {
+              "en": "The requisition goes back only when the buyer returns its demand.",
+              "fa": "MR فقط با برگشت‌دادن مورد آن در کارتابل تدارکات برمی‌گردد."
+            },
+            "counts": {
+              "live": {
+                "recordType": "supply.demand",
+                "match": {
+                  "source-requisition": "id"
+                },
+                "where": {
+                  "source-type": "MaterialRequisition",
+                  "status": {
+                    "in": [
+                      "Open",
+                      "Accepted"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   }

@@ -9,38 +9,6 @@ public sealed record PreProcurementResult(bool Success, string? Error, int? Id =
     public static PreProcurementResult Fail(string error) => new(false, error);
 }
 
-/// <summary>One row of the procurement queue.</summary>
-public sealed record ProcurementDemandRow(
-    int ProcurementDemandId,
-    string SourceType,
-    int SourceId,
-    string? SourceNumber,
-    string? MaterialCode,
-    string Description,
-    decimal Quantity,
-    string? UnitName,
-    string? WarehouseCode,
-    string Status,
-    DateTime RaisedAt,
-    string? RaisedBy,
-    int? MaterialRequisitionId,
-    string? MaterialRequisitionNumber);
-
-/// <summary>A demand with what the buyer needs to decide it.</summary>
-public sealed record ProcurementDemandDetails(
-    ProcurementDemandRow Row,
-    int? MaterialItemId,
-    int? WorkOrderId,
-    int? ProjectId,
-    string? DecisionReason,
-    DateTime? DecidedAt,
-    string? DecidedBy,
-    // Draft MRs the line can be added to
-    IReadOnlyList<(int Id, string Number, string Description)> DraftRequisitions);
-
-/// <summary>Data for a new MR the buyer raises from a demand.</summary>
-public sealed record NewRequisitionInput(string? MrNumber, int ProjectId, int DisciplineId, string? Description, DateTime? RequiredDate);
-
 /// <summary>
 /// SCRUM-471: the pre-procurement intake. Every purchase enters the procurement queue of My Work as a <c>ProcurementDemand</c>
 /// (owner decision 2026-10-29) and the buyer decides it. A live demand exists at most once per source.
@@ -54,24 +22,8 @@ public interface IPreProcurementService
     /// <summary>Raises the direct-purchase lines of a released work order that are not raised yet (<c>Count</c> = new items).</summary>
     Task<PreProcurementResult> RaiseDirectPurchaseLinesAsync(int workOrderId, PreProcurementActor actor);
 
-    Task<IReadOnlyList<ProcurementDemandRow>> GetQueueAsync(string? status, string? sourceType);
-
-    Task<ProcurementDemandDetails?> GetAsync(int procurementDemandId);
-
     /// <summary>Source ids that already have a live demand (for showing "sent" on the source pages).</summary>
     Task<IReadOnlySet<int>> GetLiveSourceIdsAsync(string sourceType, IReadOnlyCollection<int> sourceIds);
-
-    /// <summary>Adds a material demand as a line to an existing Draft MR (<paramref name="existingMrId"/>) or to a new MR.</summary>
-    [PEMS.Application.Common.PemsOperation("PreProcurement", "Convert", "PreProcurement.Edit")]
-    Task<PreProcurementResult> ConvertToRequisitionAsync(int procurementDemandId, int? existingMrId, NewRequisitionInput? newMr, PreProcurementActor actor);
-
-    /// <summary>Accepts an engineering MR into procurement.</summary>
-    [PEMS.Application.Common.PemsOperation("PreProcurement", "Accept", "PreProcurement.Edit")]
-    Task<PreProcurementResult> AcceptAsync(int procurementDemandId, PreProcurementActor actor);
-
-    /// <summary>Dismisses a material demand, or returns an engineering MR to engineering (status back to Approved). A reason is required.</summary>
-    [PEMS.Application.Common.PemsOperation("PreProcurement", "Dismiss", "PreProcurement.Edit")]
-    Task<PreProcurementResult> DismissAsync(int procurementDemandId, string reason, PreProcurementActor actor);
 }
 
 /// <summary>

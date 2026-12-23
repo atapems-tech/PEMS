@@ -164,6 +164,14 @@
             "fa": "مهندس مسئول انتخاب‌شده نامعتبر یا غیرفعال است."
           }
         }
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
       }
     ],
     "rules": {
@@ -199,6 +207,9 @@
         "rules": [
           {
             "permission": "MaterialRequisition.View"
+          },
+          {
+            "permission": "PreProcurement.Edit"
           }
         ]
       },
@@ -215,6 +226,20 @@
           "message": {
             "en": "You do not have permission for this action.",
             "fa": "شما اجازه‌ی این کار را ندارید."
+          }
+        },
+        "create": {
+          "permission": "MaterialRequisition.Create",
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
+          }
+        },
+        "return": {
+          "permission": "PreProcurement.Edit",
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
           }
         }
       }
