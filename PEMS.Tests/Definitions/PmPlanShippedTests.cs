@@ -42,6 +42,10 @@ public sealed class PmPlanShippedTests
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.View", (string?)source["permission"]);
         Assert.Equal("work.pm-plan", (string?)list["recordType"]);
+        // the strategy type is read under the right of the list: a reader of the plans needs no MaintenanceStrategy.View
+        var strategy = list["lookups"]!.AsArray().OfType<JsonObject>().Single(l => (string?)l["name"] == "strategyType");
+        Assert.Equal(("strategy", "strategy-type", "grid"), ((string?)strategy["field"], (string?)strategy["label"], (string?)strategy["labelAccess"]));
+        Assert.Equal("maintenance.strategy", Type().Field("strategy")!.Target);
         Assert.True((bool)list["where"]!["is-active"]!);
         Assert.Equal("next-due-date", (string?)((JsonArray)list["sort"]!)[0]);   // the nearest due first, as the old list
         Assert.Equal(500, (int)list["limit"]!);

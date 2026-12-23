@@ -7,7 +7,7 @@ using Xunit;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the plan create page is definitions: the assignment choices are an entity grid, the values the form starts with are the steps-row source
+/// SCRUM-1250 (ERP round 1): the plan create page is definitions: the assignment choices are a record grid over the read-only model <c>maintenance.strategy-assignment</c>, the values the form starts with are the steps-row source
 /// <c>maintenance-plan-form</c> and the create is the steps action <c>maintenance-plan-create</c> of the SHIPPED model <c>work.pm-plan</c>. MaintenancePlanCommandService, PlanRules and the
 /// operations MaintenancePlanPage.AssignmentChoices, FormOf and Create are deleted. Spec tests on the shipped definitions for what that code did (the cases of the deleted
 /// RcmRulesTests plan rules and RcmPlanAndSchedulingTests D15 to D18). Pure: no database; the steps that work out values run as the engine runs them.
@@ -82,12 +82,22 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("record.create", (string?)plan["handler"]);
         Assert.Equal("work.pm-plan", (string?)plan["parameters"]!["recordType"]);
         Assert.Equal("create", (string?)plan["parameters"]!["gate"]);
-        Assert.Equal("step:a.EquipmentId", (string?)plan["values"]!["equipment"]);
-        Assert.Equal("step:a.MaintenanceStrategyId", (string?)plan["values"]!["strategy"]);
+        Assert.Equal("step:a.equipment", (string?)plan["values"]!["equipment"]);
+        Assert.Equal("step:a.strategy", (string?)plan["values"]!["strategy"]);
         Assert.Equal("step:a.id", (string?)plan["values"]!["assignment"]);
         Assert.Equal("field:id", (string?)Step(CreateSteps(), "a")["values"]!["id"]);
         Assert.Equal("The assignment was not found.", (string?)Step(CreateSteps(), "a")["parameters"]!["missing"]!["en"]);
-        foreach (var name in new[] { "a", "s" }) Assert.Equal("MaintenancePlan.Create", (string?)Step(CreateSteps(), name)["parameters"]!["permission"]);
+        // the assignment and its strategy are rows of the read-only models, read under the right of the page (not under MaintenanceStrategy.View)
+        foreach (var steps in new[] { CreateSteps(), FormSteps() })
+        {
+            foreach (var (name, recordType) in new[] { ("a", "maintenance.strategy-assignment"), ("s", "maintenance.strategy") })
+            {
+                var read = Step(steps, name);
+                Assert.Equal(("record.read", recordType, "MaintenancePlan.Create"), ((string?)read["handler"], (string?)read["parameters"]!["recordType"], (string?)read["parameters"]!["permission"]));
+                Assert.NotNull(read["parameters"]!["missing"]!["fa"]);
+            }
+            Assert.Equal("step:a.strategy", (string?)Step(steps, "s")["values"]!["id"]);
+        }
 
         // the title is unique among the active plans of the tag, the job plan is an active one, the number is PM-{tag}-{3 digits} of the tag's counter
         var unique = plan["parameters"]!["unique"]![0]!;
@@ -258,7 +268,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("Unrated", Run(FormSteps(), "b", new() { ["type"] = "Preventive", ["ostatus"] = "None", ["defaultinterval"] = "30" }).Returned!["cls"]);
 
         // the failure mode is read only when the strategy names one; the criticality is the active one of the tag
-        Assert.Equal("not isEmpty(steps.s.FailureModeId)", (string?)Step(FormSteps(), "f")["when"]);
+        Assert.Equal("not isEmpty(steps.s['failure-mode'])", (string?)Step(FormSteps(), "f")["when"]);
         Assert.True((bool)Step(FormSteps(), "c")["parameters"]!["where"]!["IsActive"]!);
         Assert.Equal("literal:Fixed", (string?)ShippedDefinitions.Payload("data-source", "maintenance-plan-form")["parameters"]!["row"]!["scheduleMode"]);
     }
@@ -268,30 +278,66 @@ public sealed class PmPlanCreateShippedTests
     {
         var source = ShippedDefinitions.Payload("data-source", "maintenance-plan-assignments");
         var list = (JsonObject)source["parameters"]!;
-        Assert.Equal("entity", (string?)source["provider"]);
+        Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.Create", (string?)source["permission"]);
-        Assert.Equal("MaintenanceStrategyAssignment", (string?)list["entity"]);
-        Assert.Empty(ShippedKinds.GridProviders().Single(p => p.Key == "entity").ValidateParameters(list));
+        Assert.Equal("maintenance.strategy-assignment", (string?)list["recordType"]);
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(list));
 
         var where = (JsonObject)list["where"]!;
-        Assert.True((bool)where["IsActive"]!);
-        Assert.Equal("Active", (string?)where["Status"]);
-        Assert.True((bool)where["MaintenanceStrategy.IsActive"]!);
-        Assert.Equal(new[] { "Approved", "Active" }, where["MaintenanceStrategy.Status"]!["in"]!.AsArray().Select(s => (string)s!));
-        Assert.Equal(new[] { "Preventive", "Predictive", "CBM", "FailureFinding" }, where["MaintenanceStrategy.StrategyType"]!["in"]!.AsArray().Select(s => (string)s!));
-        Assert.Equal("param:equipmentId?", (string?)where["EquipmentId"]);
-        Assert.Equal("param:strategyId?", (string?)where["MaintenanceStrategyId"]);
+        Assert.True((bool)where["is-active"]!);
+        Assert.Equal("Active", (string?)where["status"]);
+        Assert.True((bool)where["strategy.is-active"]!);
+        Assert.Equal(new[] { "Approved", "Active" }, where["strategy.status"]!["in"]!.AsArray().Select(s => (string)s!));
+        Assert.Equal(new[] { "Preventive", "Predictive", "CBM", "FailureFinding" }, where["strategy.strategy-type"]!["in"]!.AsArray().Select(s => (string)s!));
+        Assert.Equal("param:equipmentId?", (string?)where["equipment"]);
+        Assert.Equal("param:strategyId?", (string?)where["strategy"]);
         Assert.Equal(500, (int)list["limit"]!);
 
         // the failure mode and the equipment class are two rows away: the chained lookups read the key an earlier lookup gave
         var lookups = list["lookups"]!.AsArray().OfType<JsonObject>().ToDictionary(l => (string)l["name"]!);
-        Assert.Equal(("FailureMode", "failureModeId", "Name", "NameFa"), ((string?)lookups["failureMode"]["entity"], (string?)lookups["failureMode"]["from"], (string?)lookups["failureMode"]["label"], (string?)lookups["failureMode"]["labelFallback"]));
-        Assert.Equal(("EquipmentClass", "equipmentClassId", "Name"), ((string?)lookups["equipmentClass"]["entity"], (string?)lookups["equipmentClass"]["from"], (string?)lookups["equipmentClass"]["label"]));
+        Assert.Equal(("version-number", "failure-mode"), ((string?)lookups["strategyType"]["columns"]!["strategyVersion"], (string?)lookups["strategyType"]["columns"]!["failureModeId"]));
+        Assert.Equal(("entity:FailureMode", "failureModeId", "Name", "NameFa"), ((string?)lookups["failureModeName"]["target"], (string?)lookups["failureModeName"]["from"], (string?)lookups["failureModeName"]["label"], (string?)lookups["failureModeName"]["columns"]!["failureModeNameFa"]));
+        Assert.Equal(("entity:EquipmentClass", "equipmentClassId", "Name"), ((string?)lookups["equipmentClass"]["target"], (string?)lookups["equipmentClass"]["from"], (string?)lookups["equipmentClass"]["label"]));
+
+        // every label is read under the right of the page: a planner without MaintenanceStrategy.View, Equipment.View or the master data right sees the list as before
+        Assert.All(lookups.Values, l => Assert.True(RecordLookups.UnderGrid(l)));
+
+        // the failure mode shows its name, else its Persian name
+        var computed = (JsonArray)list["computed"]!;
+        var rows = new List<Dictionary<string, object?>>
+        {
+            new() { ["failureModeName"] = "Seal leakage", ["failureModeNameFa"] = "نشتی" }, new() { ["failureModeName"] = "", ["failureModeNameFa"] = "نشتی" }, new() { ["failureModeName"] = null, ["failureModeNameFa"] = null }
+        };
+        RecordReadColumns.FillComputed(rows, computed, new Dictionary<string, object?>(), [], DateTime.Now);
+        Assert.Equal(new object?[] { "Seal leakage", "نشتی" }, rows.Take(2).Select(r => r["failureMode"]));
+        Assert.True(string.IsNullOrEmpty((string?)rows[2]["failureMode"]));
+
+        // the row keeps the names the page and the form link read
+        var second = (JsonObject)list["as"]!;
+        Assert.Equal(("id", "equipment", "strategy"), ((string?)second["maintenanceStrategyAssignmentId"], (string?)second["equipmentId"], (string?)second["maintenanceStrategyId"]));
 
         // the page binds the names the source gives, and opens the form of the picked assignment
         var page = JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.maintenance-plan-assignments.json")))!["payload"]!["pages"]!["maintenance-plan-assignments"]!["payload"]!["args"]!;
         Assert.Equal("/d/maintenance-plan-assignments", (string?)page["url"]);
         Assert.Equal("maintenanceStrategyAssignmentId", (string?)page["idField"]);
-        foreach (var column in page["columns"]!.AsArray().OfType<JsonObject>().Select(c => (string)c["key"]!).Where(k => !k.StartsWith('_'))) Assert.Contains(column, lookups.Keys);
+        foreach (var column in page["columns"]!.AsArray().OfType<JsonObject>().Select(c => (string)c["key"]!).Where(k => !k.StartsWith('_')))
+            Assert.Contains(column, lookups.Keys.Concat(computed.OfType<JsonObject>().Select(c => (string)c["name"]!)));
+    }
+
+    /// <summary>The owner's rule: a table a model uses is named by <c>storage.adopt.table</c> of a model, never by a row of the entity catalog. The rights are those the two rows had.</summary>
+    [Theory]
+    [InlineData("strategy", "MaintenanceStrategy", "MaintenanceStrategies", "MaintenanceStrategy.View")]
+    [InlineData("strategy-assignment", "MaintenanceStrategyAssignment", "MaintenanceStrategyAssignments", "MaintenancePlan.Create")]
+    public void The_two_tables_are_read_only_models_and_no_catalog_rows(string slug, string entity, string table, string permission)
+    {
+        Assert.Null(EntityCatalog.Default().Get(entity));
+
+        var type = ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
+        var adopt = (JsonObject)ShippedDefinitions.Payload("model", "maintenance." + slug)["adopt"]!;
+        Assert.Equal((table, entity + "Id"), ((string?)adopt["table"]!["name"], (string?)adopt["table"]!["key"]));
+        Assert.False((bool)adopt["write"]!);
+        Assert.False(type.RowAccessDefaultAll);   // no row for a reader without the right
+        Assert.Equal(new[] { permission }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
+        Assert.DoesNotContain(type.RowAccess!, r => r.Everyone);
     }
 }

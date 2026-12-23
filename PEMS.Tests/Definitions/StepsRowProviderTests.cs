@@ -94,20 +94,20 @@ public sealed class StepsRowProviderTests
     {
         JsonObject Grid(params JsonObject[] lookups) => new()
         {
-            ["entity"] = "MaintenanceStrategyAssignment", ["fields"] = new JsonArray("MaintenanceStrategyId"), ["lookups"] = new JsonArray(lookups)
+            ["entity"] = "ConditionMonitoringPoint", ["fields"] = new JsonArray("EquipmentId"), ["lookups"] = new JsonArray(lookups)
         };
-        JsonObject Key() => new() { ["name"] = "failureModeId", ["entity"] = "MaintenanceStrategy", ["foreignKey"] = "MaintenanceStrategyId", ["label"] = "FailureModeId" };
-        JsonObject Chained() => new() { ["name"] = "failureMode", ["entity"] = "FailureMode", ["from"] = "failureModeId", ["label"] = "Name" };
+        JsonObject Key() => new() { ["name"] = "equipmentClassId", ["entity"] = "Equipment", ["foreignKey"] = "EquipmentId", ["label"] = "EquipmentClassId" };
+        JsonObject Chained() => new() { ["name"] = "equipmentClass", ["entity"] = "EquipmentClass", ["from"] = "equipmentClassId", ["label"] = "Name" };
         var grid = ShippedKinds.GridProviders().Single(p => p.Key == "entity");
 
         Assert.Empty(grid.ValidateParameters(Grid(Key(), Chained())));
         // a later lookup, and from together with a foreign key, are refused
         Assert.Contains(grid.ValidateParameters(Grid(Chained(), Key())), e => e.Pointer == "/lookups/0/from");
-        var both = Chained(); both["foreignKey"] = "MaintenanceStrategyId";
+        var both = Chained(); both["foreignKey"] = "EquipmentId";
         Assert.Contains(grid.ValidateParameters(Grid(Key(), both)), e => e.Pointer == "/lookups/1/from");
 
         // only a text that reads as a key of the looked-up entity is looked up
-        var target = EntityCatalog.Default().Get("FailureMode")!;
+        var target = EntityCatalog.Default().Get("EquipmentClass")!;
         Assert.True(EntityGridProvider.FitsKey(target, "12"));
         Assert.False(EntityGridProvider.FitsKey(target, ""));
         Assert.False(EntityGridProvider.FitsKey(target, "Seal leakage"));

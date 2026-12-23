@@ -15,6 +15,12 @@
     "module": {
       "slug": "maintenance"
     },
+    "contents": {
+      "models": [
+        "maintenance.strategy",
+        "maintenance.strategy-assignment"
+      ]
+    },
     "forms": {
       "spare-parts": {
         "version": 1,

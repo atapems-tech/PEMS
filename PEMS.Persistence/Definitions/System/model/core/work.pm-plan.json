@@ -93,9 +93,7 @@
           "fa": "استراتژی نگهداری",
           "en": "Maintenance strategy"
         },
-        "target": "entity:MaintenanceStrategy",
-        "targetLabel": "StrategyType",
-        "labelWith": "model",
+        "target": "maintenance.strategy",
         "required": true
       },
       {
@@ -603,7 +601,8 @@
               {
                 "name": "strategyType",
                 "field": "strategy",
-                "label": "StrategyType"
+                "label": "strategy-type",
+                "labelAccess": "grid"
               }
             ],
             "counts": [
@@ -665,12 +664,9 @@
             "steps": [
               {
                 "as": "a",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaintenanceStrategyAssignment",
-                  "match": {
-                    "MaintenanceStrategyAssignmentId": "id"
-                  },
+                  "recordType": "maintenance.strategy-assignment",
                   "missing": {
                     "fa": "تخصیص یافت نشد.",
                     "en": "The assignment was not found."
@@ -683,12 +679,9 @@
               },
               {
                 "as": "s",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaintenanceStrategy",
-                  "match": {
-                    "MaintenanceStrategyId": "sid"
-                  },
+                  "recordType": "maintenance.strategy",
                   "missing": {
                     "fa": "تخصیص یافت نشد.",
                     "en": "The assignment was not found."
@@ -696,7 +689,7 @@
                   "permission": "MaintenancePlan.Create"
                 },
                 "values": {
-                  "sid": "step:a.MaintenanceStrategyId"
+                  "id": "step:a.strategy"
                 }
               },
               {
@@ -714,13 +707,13 @@
                   "permission": "MaintenancePlan.Create"
                 },
                 "values": {
-                  "eid": "step:a.EquipmentId"
+                  "eid": "step:a.equipment"
                 }
               },
               {
                 "as": "f",
                 "handler": "entity.read",
-                "when": "not isEmpty(steps.s.FailureModeId)",
+                "when": "not isEmpty(steps.s['failure-mode'])",
                 "parameters": {
                   "entity": "FailureMode",
                   "match": {
@@ -730,7 +723,7 @@
                   "permission": "MaintenancePlan.Create"
                 },
                 "values": {
-                  "fid": "step:s.FailureModeId"
+                  "fid": "step:s.failure-mode"
                 }
               },
               {
@@ -748,18 +741,18 @@
                   "permission": "MaintenancePlan.Create"
                 },
                 "values": {
-                  "eid": "step:a.EquipmentId"
+                  "eid": "step:a.equipment"
                 }
               },
               {
                 "as": "b",
                 "handler": "values.compute",
                 "values": {
-                  "type": "step:s.StrategyType",
-                  "ostatus": "step:a.OverrideStatus",
-                  "ointerval": "step:a.OverrideIntervalDays",
-                  "inspection": "step:s.InspectionIntervalDays",
-                  "defaultinterval": "step:s.DefaultIntervalDays",
+                  "type": "step:s.strategy-type",
+                  "ostatus": "step:a.override-status",
+                  "ointerval": "step:a.override-interval-days",
+                  "inspection": "step:s.inspection-interval-days",
+                  "defaultinterval": "step:s.default-interval-days",
                   "cls": "step:c.CriticalityClass"
                 },
                 "parameters": {
@@ -804,9 +797,9 @@
                 "values": {
                   "tag": "step:e.TagNumber",
                   "sid": "step:s.id",
-                  "ver": "step:s.VersionNumber",
-                  "type": "step:s.StrategyType",
-                  "recommended": "step:s.RecommendedTriggerType",
+                  "ver": "step:s.version-number",
+                  "type": "step:s.strategy-type",
+                  "recommended": "step:s.recommended-trigger-type",
                   "fmname": "step:f.Name",
                   "fmfa": "step:f.NameFa",
                   "days": "step:i.days",
@@ -949,12 +942,9 @@
             "steps": [
               {
                 "as": "a",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaintenanceStrategyAssignment",
-                  "match": {
-                    "MaintenanceStrategyAssignmentId": "id"
-                  },
+                  "recordType": "maintenance.strategy-assignment",
                   "missing": {
                     "fa": "تخصیص یافت نشد.",
                     "en": "The assignment was not found."
@@ -967,12 +957,9 @@
               },
               {
                 "as": "s",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaintenanceStrategy",
-                  "match": {
-                    "MaintenanceStrategyId": "sid"
-                  },
+                  "recordType": "maintenance.strategy",
                   "missing": {
                     "fa": "تخصیص یافت نشد.",
                     "en": "The assignment was not found."
@@ -980,7 +967,7 @@
                   "permission": "MaintenancePlan.Create"
                 },
                 "values": {
-                  "sid": "step:a.MaintenanceStrategyId"
+                  "id": "step:a.strategy"
                 }
               },
               {
@@ -988,10 +975,10 @@
                 "handler": "values.compute",
                 "values": {
                   "posted": "field:triggerType",
-                  "type": "step:s.StrategyType",
-                  "recommended": "step:s.RecommendedTriggerType",
-                  "active": "step:s.IsActive",
-                  "status": "step:s.Status"
+                  "type": "step:s.strategy-type",
+                  "recommended": "step:s.recommended-trigger-type",
+                  "active": "step:s.is-active",
+                  "status": "step:s.status"
                 },
                 "parameters": {
                   "values": {
@@ -1004,10 +991,10 @@
                 "as": "r",
                 "handler": "values.compute",
                 "values": {
-                  "type": "step:s.StrategyType",
+                  "type": "step:s.strategy-type",
                   "status": "step:t.status",
-                  "aactive": "step:a.IsActive",
-                  "astatus": "step:a.Status",
+                  "aactive": "step:a.is-active",
+                  "astatus": "step:a.status",
                   "title": "field:title",
                   "trigger": "step:t.trigger",
                   "interval": "field:intervalDays",
@@ -1082,8 +1069,8 @@
                 "as": "n",
                 "handler": "values.compute",
                 "values": {
-                  "type": "step:s.StrategyType",
-                  "inspection": "step:s.InspectionIntervalDays",
+                  "type": "step:s.strategy-type",
+                  "inspection": "step:s.inspection-interval-days",
                   "trigger": "step:t.trigger",
                   "interval": "field:intervalDays",
                   "due": "field:nextDueDate",
@@ -1151,8 +1138,8 @@
                 "handler": "record.create",
                 "values": {
                   "title": "step:r.title",
-                  "equipment": "step:a.EquipmentId",
-                  "strategy": "step:a.MaintenanceStrategyId",
+                  "equipment": "step:a.equipment",
+                  "strategy": "step:a.strategy",
                   "assignment": "step:a.id",
                   "jobPlan": "field:jobPlanId",
                   "trigger": "step:t.trigger",

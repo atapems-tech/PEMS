@@ -119,25 +119,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenancePlan.Create",
           "parameters": {
-            "entity": "MaintenanceStrategyAssignment",
+            "recordType": "maintenance.strategy-assignment",
             "fields": [
-              "EquipmentId",
-              "MaintenanceStrategyId"
+              "equipment",
+              "strategy"
             ],
             "where": {
-              "IsActive": true,
-              "Status": "Active",
-              "MaintenanceStrategy.IsActive": true,
-              "MaintenanceStrategy.Status": {
+              "is-active": true,
+              "status": "Active",
+              "strategy.is-active": true,
+              "strategy.status": {
                 "in": [
                   "Approved",
                   "Active"
                 ]
               },
-              "MaintenanceStrategy.StrategyType": {
+              "strategy.strategy-type": {
                 "in": [
                   "Preventive",
                   "Predictive",
@@ -145,66 +145,63 @@
                   "FailureFinding"
                 ]
               },
-              "EquipmentId": "param:equipmentId?",
-              "MaintenanceStrategyId": "param:strategyId?"
+              "equipment": "param:equipmentId?",
+              "strategy": "param:strategyId?"
             },
             "sort": [
-              "EquipmentId",
-              "MaintenanceStrategyId"
+              "equipment",
+              "strategy"
             ],
             "limit": 500,
             "lookups": [
               {
                 "name": "tag",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
+                "field": "equipment",
                 "label": "TagNumber",
+                "columns": {
+                  "equipmentClassId": "EquipmentClassId"
+                },
                 "labelAccess": "grid"
               },
               {
                 "name": "strategyType",
-                "entity": "MaintenanceStrategy",
-                "foreignKey": "MaintenanceStrategyId",
-                "label": "StrategyType",
+                "field": "strategy",
+                "label": "strategy-type",
+                "columns": {
+                  "strategyVersion": "version-number",
+                  "failureModeId": "failure-mode"
+                },
                 "labelAccess": "grid"
               },
               {
-                "name": "strategyVersion",
-                "entity": "MaintenanceStrategy",
-                "foreignKey": "MaintenanceStrategyId",
-                "label": "VersionNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "failureModeId",
-                "entity": "MaintenanceStrategy",
-                "foreignKey": "MaintenanceStrategyId",
-                "label": "FailureModeId",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "failureMode",
-                "entity": "FailureMode",
+                "name": "failureModeName",
                 "from": "failureModeId",
+                "target": "entity:FailureMode",
                 "label": "Name",
-                "labelFallback": "NameFa",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "equipmentClassId",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "EquipmentClassId",
+                "columns": {
+                  "failureModeNameFa": "NameFa"
+                },
                 "labelAccess": "grid"
               },
               {
                 "name": "equipmentClass",
-                "entity": "EquipmentClass",
                 "from": "equipmentClassId",
+                "target": "entity:EquipmentClass",
                 "label": "Name",
                 "labelAccess": "grid"
               }
-            ]
+            ],
+            "computed": [
+              {
+                "name": "failureMode",
+                "expression": "isEmpty(row['failureModeName']) ? row['failureModeNameFa'] : row['failureModeName']"
+              }
+            ],
+            "as": {
+              "maintenanceStrategyAssignmentId": "id",
+              "equipmentId": "equipment",
+              "maintenanceStrategyId": "strategy"
+            }
           }
         }
       }
