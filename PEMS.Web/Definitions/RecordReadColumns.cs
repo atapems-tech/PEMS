@@ -25,8 +25,14 @@ namespace PEMS.Web.Definitions;
 public static class RecordReadColumns
 {
     public const int MaxColumns = 20, MaxLimit = 5000;
-    public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list" };
+    public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list", Running };
     public static readonly string[] Roots = ["row", "user"];
+    /// <summary>SCRUM-1350 (ERP round 1): <c>"measure": "running"</c>, on a source of the same record type and with <c>on</c> = the field of <c>parent</c>: for each row, the sum of <c>field</c> over
+    /// the rows before it (by id) that hold the same value there, under the where (what the earlier lines of a delivery already used of an ordered line).</summary>
+    public const string Running = "running";
+    /// <summary>SCRUM-1350 (ERP round 1): <c>"parent": "id"</c> with <c>on</c>: the row the field <c>on</c> points to itself, counted under the where (1 when it holds, else 0).</summary>
+    private const string Itself = "id";
+    private static string ParentColumn(RecordType child, string parent) => parent == Itself ? RecordSql.Sys(child, "id") : RecordSql.Column(child, parent);
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("count");
 
     /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
@@ -65,6 +71,9 @@ public static class RecordReadColumns
             else if (measure == "sum" && c["expr"] is not null) { if (c["field"] is not null || RecordMeasureAction.SumNames(EntityJson.Str(c["expr"])) is null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "expr is a number expression over row that the database can work out, on a sum without field.")); }
             else if (c["expr"] is not null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "Only a sum has expr."));
             else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
+            if (measure == Running && EntityJson.Str(c["on"]) != EntityJson.Str(c["parent"]))
+                errors.Add(new(at + "/on", "required", "Def_Err_Required", "A running total is over the rows of the source itself: on and parent name the same field, whose value groups the rows."));
+            if (EntityJson.Str(c["parent"]) == Itself && c["on"] is null) errors.Add(new(at + "/on", "required", "Def_Err_Required", "parent id is the row a field points to: on names that field."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
             if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
@@ -129,11 +138,12 @@ public static class RecordReadColumns
             if (!types.TryGetValue(EntityJson.Str(c["recordType"]) ?? "", out var child)) { yield return $"{at}: the record type '{EntityJson.Str(c["recordType"])}' does not exist."; continue; }
             // SCRUM-1250 (wave 2g): with "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it, a lookup to this type
             var parentField = child.Field(EntityJson.Str(c["parent"]));
-            if (!(parentField is { Type: "lookup" } lookup && (c["on"] is not null || lookup.Target == parent.Key) || c["on"] is not null && parentField is { Type: "number" }))
+            if (EntityJson.Str(c["parent"]) != Itself && !(parentField is { Type: "lookup" } lookup && (c["on"] is not null || lookup.Target == parent.Key) || c["on"] is not null && parentField is { Type: "number" }))
                 yield return $"{at}: '{EntityJson.Str(c["parent"])}' is not a lookup of {child.Key} to {parent.Key}.";
             var measure = EntityJson.Str(c["measure"]) ?? "count";
-            if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure == "sum" && totalled.Type is not ("number" or "decimal")))
-                yield return $"{at}: '{field}' is not a {(measure == "sum" ? "number or decimal " : "")}field of {child.Key}.";
+            if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure is "sum" or Running && totalled.Type is not ("number" or "decimal")))
+                yield return $"{at}: '{field}' is not a {(measure is "sum" or Running ? "number or decimal " : "")}field of {child.Key}.";
+            if (measure == Running && child.Key != parent.Key) yield return $"{at}: a running total is over the rows of the source itself ({parent.Key}), not of {child.Key}.";
             if (c["expr"] is { } expr && RecordMeasureAction.SumSql(child, EntityJson.Str(expr)) is null) yield return $"{at}: the expression of expr names a field {child.Key} does not have.";
             if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
@@ -150,10 +160,12 @@ public static class RecordReadColumns
         var filter = new RecordFilter(child, parameters) { Targets = targets };
         if (!EveryRow(count)) RecordRowAccess.Apply(filter, child, roles, userName);   // SCRUM-1250 (wave 2): a total of every child row shows a number, never a row
         filter.Fixed(count["where"] as JsonObject, userName);
-        var parent = RecordSql.Column(child, EntityJson.Str(count["parent"])!);
+        var parent = ParentColumn(child, EntityJson.Str(count["parent"])!);
         filter.Add($"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
         var column = EntityJson.Str(count["field"]) is { } field ? RecordSql.Column(child, field) : RecordMeasureAction.SumSql(child, EntityJson.Str(count["expr"]));   // SCRUM-1350: or the sum's expression
         var measure = EntityJson.Str(count["measure"]) ?? "count";
+        if (measure == Running)   // a row per row of the source: k is its own id
+            return $"SELECT {RecordSql.Sys(child, "id")} AS [k], COALESCE(SUM({column}) OVER (PARTITION BY {parent} ORDER BY {RecordSql.Sys(child, "id")} ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql};";
         if (measure == "latest")   // the field of the newest child row by order, then by id (as the stored rollup)
         {
             var order = EntityJson.Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
@@ -170,7 +182,7 @@ public static class RecordReadColumns
     {
         foreach (var row in rows)
             row[name] = values is not null && RecordLookups.Id(row.GetValueOrDefault(on ?? "id")) is { } id && values.TryGetValue(id, out var value) ? value
-                : measure == "count" || measure == "sum" && values is not null ? 0 : null;
+                : measure == "count" || measure is "sum" or Running && values is not null ? 0 : null;
     }
 
     /// <summary>Writes the composed text columns into the rows (an empty text reads as nothing).</summary>
@@ -258,7 +270,7 @@ public static class RecordReadColumns
                     }
                 }
             }
-            FillCount(rows, name, measure, values, on);
+            FillCount(rows, name, measure, values, measure == Running ? null : on);
         }
         FillLabels(rows, labels);
         if (computed is null) return;

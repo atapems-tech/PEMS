@@ -268,6 +268,134 @@
           }
         ]
       }
+    },
+    "actions": {
+      "po-release-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Release the inspection",
+          "fa": "آزادسازی بازرسی"
+        },
+        "description": {
+          "en": "Release the inspection",
+          "fa": "آزادسازی بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "IRN.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "match": {
+                    "id": "lineKey"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  }
+                },
+                "values": {
+                  "lineKey": "field:lineId"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "PurchaseOrder",
+                  "match": {
+                    "PoId": "orderId"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  },
+                  "permission": "IRN.Approve"
+                },
+                "values": {
+                  "orderId": "step:line.order"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Issued'",
+                      "message": {
+                        "en": "The purchase order is not issued.",
+                        "fa": "سفارش خرید صادر نشده است."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.released)",
+                      "message": {
+                        "en": "This line is already released for shipment.",
+                        "fa": "این ردیف قبلاً برای ارسال آزاد شده است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "by": "user.name"
+                  }
+                },
+                "values": {
+                  "status": "step:po.Status",
+                  "released": "step:line.inspection-released-at"
+                }
+              },
+              {
+                "as": "plan",
+                "when": "!isEmpty(values.inspectionTestPlanId)",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.inspection-plan",
+                  "match": {
+                    "id": "planKey"
+                  },
+                  "missing": {
+                    "en": "The selected ITP was not found.",
+                    "fa": "ITP انتخاب‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "planKey": "field:inspectionTestPlanId"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "where": {
+                    "id": "param:lineKey"
+                  },
+                  "set": {
+                    "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)",
+                    "inspection-released-at": "now()",
+                    "inspection-released-by": "values.by"
+                  }
+                },
+                "values": {
+                  "lineKey": "step:line.id",
+                  "plan": "field:inspectionTestPlanId",
+                  "by": "step:c.by"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The inspection was released.",
+            "fa": "بازرسی آزاد شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      }
     }
   }
 }

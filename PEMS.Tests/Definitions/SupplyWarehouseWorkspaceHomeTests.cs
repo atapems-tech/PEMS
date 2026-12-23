@@ -11,9 +11,6 @@ public class SupplyWarehouseWorkspaceHomeTests
 {
     public static TheoryData<string, string, string?> Operations => new()
     {
-        { "Irn", "PoLines", "IRN.View" },
-        { "Irn", "Osd", "IRN.View" },
-        { "Irn", "ReceiveFromPo", "IRN.Create" },
         { "Notification", "Inbox", null },
         { "Notification", "MarkRead", null },
         { "Notification", "Dismiss", null },

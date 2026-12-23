@@ -1027,60 +1027,6 @@
           ]
         }
       }
-    },
-    "sources": {
-      "purchase-order-receiving": {
-        "version": 1,
-        "title": {
-          "en": "Purchase order receiving",
-          "fa": "Purchase order receiving"
-        },
-        "description": {
-          "en": "Purchase order receiving",
-          "fa": "Purchase order receiving"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "PurchaseOrder",
-            "action": "Receiving",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "po-release-inspection": {
-        "version": 1,
-        "title": {
-          "en": "Release the inspection",
-          "fa": "آزادسازی بازرسی"
-        },
-        "description": {
-          "en": "Release the inspection",
-          "fa": "آزادسازی بازرسی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "PurchaseOrder",
-            "action": "ReleaseInspection",
-            "args": {
-              "purchaseOrderLineId": "field:lineId",
-              "inspectionTestPlanId": "field:inspectionTestPlanId"
-            }
-          },
-          "success": {
-            "en": "The inspection was released.",
-            "fa": "بازرسی آزاد شد."
-          },
-          "redirect": "/p/purchase-order-details?id={id}"
-        }
-      }
     }
   }
 }

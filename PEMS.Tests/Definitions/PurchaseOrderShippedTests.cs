@@ -71,7 +71,7 @@ public sealed class PurchaseOrderShippedTests
         var called = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
             .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), "\"model\":\\s*\"PurchaseOrder\",\\s*\"action\":\\s*\"(\\w+)\"").Select(m => m.Groups[1].Value))
             .Distinct().Order().ToArray();
-        Assert.Equal(["Receiving", "ReleaseInspection"], called);   // what is left is the receiving side (its own unit)
+        Assert.Empty(called);
     }
 
     [Fact]

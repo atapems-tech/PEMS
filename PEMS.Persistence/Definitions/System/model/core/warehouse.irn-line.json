@@ -40,7 +40,10 @@
           "hold-resolved-at": "HoldResolvedAt",
           "storage-location": "StorageLocationId",
           "hold-resolved-by": "HoldResolvedByUserName",
-          "hold-resolution-notes": "HoldResolutionNotes"
+          "hold-resolution-notes": "HoldResolutionNotes",
+          "order-line": "PurchaseOrderLineId",
+          "rejection-decided-at": "RejectionDecidedAt",
+          "rejection-decided-by": "RejectionDecidedByUserName"
         },
         "system": {
           "is-active": "IsActive",
@@ -200,6 +203,32 @@
           "en": "Hold resolution notes"
         },
         "maxLength": 1000
+      },
+      {
+        "slug": "order-line",
+        "type": "lookup",
+        "title": {
+          "en": "Order line",
+          "fa": "ردیف سفارش"
+        },
+        "target": "warehouse.order-line"
+      },
+      {
+        "slug": "rejection-decided-at",
+        "type": "datetime",
+        "title": {
+          "en": "Rejection decided at",
+          "fa": "زمان تصمیم درباره‌ی ردشده"
+        }
+      },
+      {
+        "slug": "rejection-decided-by",
+        "type": "text",
+        "title": {
+          "en": "Rejection decided by",
+          "fa": "تصمیم‌گیرنده درباره‌ی ردشده"
+        },
+        "maxLength": 256
       }
     ],
     "rules": {
@@ -305,6 +334,343 @@
           },
           "redirect": "/p/irn-details?id={irnReceiptId}"
         }
+      },
+      "irn-receive-from-po": {
+        "version": 1,
+        "title": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "description": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "IRN.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "irn",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.irn",
+                  "match": {
+                    "id": "irnKey"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  }
+                },
+                "values": {
+                  "irnKey": "field:id"
+                }
+              },
+              {
+                "as": "head",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can only be added while the receipt is in Draft.",
+                        "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.order)",
+                      "message": {
+                        "en": "This receipt is not linked to a purchase order.",
+                        "fa": "این رسید به سفارش خرید وصل نیست."
+                      }
+                    },
+                    {
+                      "when": "coalesce(number(values.quantity), 0) == 0",
+                      "message": {
+                        "en": "Enter a quantity for at least one line.",
+                        "fa": "حداقل برای یک ردیف مقدار وارد کنید."
+                      }
+                    },
+                    {
+                      "when": "number(values.quantity) < 0",
+                      "message": {
+                        "en": "Quantities cannot be negative.",
+                        "fa": "مقدار نمی‌تواند منفی باشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'yes'"
+                  }
+                },
+                "values": {
+                  "state": "step:irn.state",
+                  "order": "step:irn.purchase-order",
+                  "quantity": "field:quantity"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "PurchaseOrder",
+                  "match": {
+                    "PoId": "orderId"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  },
+                  "permission": "IRN.Create"
+                },
+                "values": {
+                  "orderId": "step:irn.purchase-order"
+                }
+              },
+              {
+                "as": "order",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Issued'",
+                      "message": {
+                        "en": "The purchase order is not issued.",
+                        "fa": "سفارش خرید صادر نشده است."
+                      }
+                    },
+                    {
+                      "when": "text(values.orderVendor) != text(values.vendor)",
+                      "message": {
+                        "en": "The receipt vendor differs from the PO vendor.",
+                        "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'yes'"
+                  }
+                },
+                "values": {
+                  "status": "step:po.Status",
+                  "orderVendor": "step:po.VendorId",
+                  "vendor": "step:irn.vendor"
+                }
+              },
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.order-line",
+                  "match": {
+                    "id": "lineKey",
+                    "order": "orderKey"
+                  },
+                  "missing": {
+                    "en": "A line does not belong to the PO of this receipt.",
+                    "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست."
+                  }
+                },
+                "values": {
+                  "lineKey": "field:purchaseOrderLineId",
+                  "orderKey": "step:irn.purchase-order"
+                }
+              },
+              {
+                "as": "item",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.material)",
+                      "message": {
+                        "en": "A non-catalogued PO line cannot be received into stock.",
+                        "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'yes'"
+                  }
+                },
+                "values": {
+                  "material": "step:line.material-item"
+                }
+              },
+              {
+                "as": "material",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaterialItem",
+                  "match": {
+                    "MaterialItemId": "materialId"
+                  },
+                  "missing": {
+                    "en": "A non-catalogued PO line cannot be received into stock.",
+                    "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
+                  },
+                  "permission": "IRN.Create"
+                },
+                "values": {
+                  "materialId": "step:line.material-item"
+                }
+              },
+              {
+                "as": "made",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "map": {
+                    "irnKey": "irn",
+                    "lineKey": "order-line",
+                    "materialId": "material-item",
+                    "quantity": "received-quantity",
+                    "uomId": "uom"
+                  }
+                },
+                "values": {
+                  "irnKey": "field:id",
+                  "lineKey": "step:line.id",
+                  "materialId": "step:line.material-item",
+                  "quantity": "field:quantity",
+                  "uomId": "step:material.UomId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The line was received.",
+            "fa": "قلم دریافت شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-decide-rejection": {
+        "version": 1,
+        "title": {
+          "en": "The buyer's decision on a rejected line",
+          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
+        },
+        "description": {
+          "en": "The buyer's decision on a rejected line",
+          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "match": {
+                    "id": "lineKey"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  }
+                },
+                "values": {
+                  "lineKey": "field:lineId"
+                }
+              },
+              {
+                "as": "irn",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.irn",
+                  "match": {
+                    "id": "irnKey"
+                  },
+                  "missing": {
+                    "en": "Not found.",
+                    "fa": "پیدا نشد."
+                  }
+                },
+                "values": {
+                  "irnKey": "step:line.irn"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.decision != 'Replace' and values.decision != 'CloseShort'",
+                      "message": {
+                        "en": "Unknown decision.",
+                        "fa": "تصمیم نامعتبر است."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.orderLine)",
+                      "message": {
+                        "en": "This receipt line is not linked to a PO line.",
+                        "fa": "این ردیف رسید به ردیف PO وصل نیست."
+                      }
+                    },
+                    {
+                      "when": "values.state != 'closed'",
+                      "message": {
+                        "en": "The decision is possible after the disposition is approved.",
+                        "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است."
+                      }
+                    },
+                    {
+                      "when": "coalesce(number(values.rejected), 0) + coalesce(number(values.held), 0) <= 0",
+                      "message": {
+                        "en": "Nothing was rejected on this line.",
+                        "fa": "در این ردیف مقداری رد نشده است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "by": "user.name"
+                  }
+                },
+                "values": {
+                  "decision": "field:action",
+                  "orderLine": "step:line.order-line",
+                  "state": "step:irn.state",
+                  "rejected": "step:line.rejected-quantity",
+                  "held": "step:line.hold-rejected-quantity"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "where": {
+                    "id": "param:lineKey"
+                  },
+                  "set": {
+                    "rejection-action": "values.decision",
+                    "rejection-decided-at": "now()",
+                    "rejection-decided-by": "values.by"
+                  }
+                },
+                "values": {
+                  "lineKey": "step:line.id",
+                  "decision": "field:action",
+                  "by": "step:c.by"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The decision was recorded.",
+            "fa": "تصمیم ثبت شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
       }
     },
     "sources": {
@@ -385,6 +751,177 @@
               "rejected": "rejected-quantity",
               "hold": "hold-quantity",
               "rejectionAction": "rejection-action"
+            }
+          }
+        }
+      },
+      "irn-osd": {
+        "version": 1,
+        "title": {
+          "en": "Over, short and damaged report of a receipt",
+          "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید"
+        },
+        "description": {
+          "en": "Over, short and damaged report of a receipt",
+          "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "IRN.View",
+          "parameters": {
+            "recordType": "warehouse.irn-line",
+            "fields": [
+              "id",
+              "received-quantity",
+              "notes",
+              "rejection-action",
+              {
+                "name": "order-line",
+                "hidden": true
+              },
+              {
+                "name": "material-item",
+                "hidden": true
+              },
+              {
+                "name": "accepted-quantity",
+                "hidden": true
+              },
+              {
+                "name": "rejected-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-accepted-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-rejected-quantity",
+                "hidden": true
+              },
+              {
+                "name": "hold-resolved-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "irn": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 2000,
+            "lookups": [
+              {
+                "name": "material",
+                "field": "material-item",
+                "label": "MaterialCode"
+              },
+              {
+                "name": "orderLineText",
+                "field": "order-line",
+                "label": "description",
+                "columns": {
+                  "poLineNo": "line-no",
+                  "orderQuantity": "quantity"
+                }
+              }
+            ],
+            "counts": [
+              {
+                "name": "receivedBefore",
+                "recordType": "warehouse.irn-line",
+                "parent": "order-line",
+                "measure": "sum",
+                "field": "received-quantity",
+                "where": {
+                  "is-active": true,
+                  "irn.is-active": true,
+                  "irn.state": {
+                    "in": [
+                      "submitted",
+                      "pending-approval",
+                      "closed"
+                    ]
+                  },
+                  "irn": {
+                    "lt": "param:id"
+                  }
+                },
+                "everyRow": true,
+                "on": "order-line"
+              },
+              {
+                "name": "replacedBefore",
+                "recordType": "warehouse.irn-line",
+                "parent": "order-line",
+                "measure": "sum",
+                "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+                "where": {
+                  "is-active": true,
+                  "irn.is-active": true,
+                  "irn.state": "closed",
+                  "irn": {
+                    "lt": "param:id"
+                  }
+                },
+                "everyRow": true,
+                "on": "order-line"
+              },
+              {
+                "name": "earlierOnThisReceipt",
+                "recordType": "warehouse.irn-line",
+                "parent": "order-line",
+                "on": "order-line",
+                "measure": "running",
+                "field": "received-quantity",
+                "where": {
+                  "irn": "param:id",
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "ordered",
+                "expression": "coalesce(row.orderQuantity, 0)"
+              },
+              {
+                "name": "openBefore",
+                "expression": "row['order-line'] == null ? 0 : max(0, max(0, row.ordered - row.receivedBefore + row.replacedBefore) - row.earlierOnThisReceipt)"
+              },
+              {
+                "name": "over",
+                "expression": "row['order-line'] == null ? 0 : max(0, row['received-quantity'] - row.openBefore)"
+              },
+              {
+                "name": "short",
+                "expression": "row['order-line'] == null ? 0 : max(0, row.openBefore - row['received-quantity'])"
+              },
+              {
+                "name": "accepted",
+                "expression": "row['accepted-quantity'] == null ? null : row['accepted-quantity'] + coalesce(row['hold-accepted-quantity'], 0)"
+              },
+              {
+                "name": "rejected",
+                "expression": "coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0)"
+              },
+              {
+                "name": "hold",
+                "expression": "row['hold-resolved-at'] == null ? coalesce(row['hold-quantity'], 0) : 0"
+              }
+            ],
+            "as": {
+              "irnReceiptLineId": "id",
+              "thisReceipt": "received-quantity",
+              "action": "rejection-action"
             }
           }
         }

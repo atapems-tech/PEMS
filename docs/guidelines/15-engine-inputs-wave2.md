@@ -925,3 +925,14 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **The stored view**: a reference ending in `@stored` (`ServedDefinitions.StoredMark`; button "Sections as stored" of the editor page) is the row as it is stored, not the old document of its head. The parts grid, the schema grid, the problems, the value forms and every `Designer.*` operation work on it unchanged, because they pass the reference to each other. It is the way to see and change what no old document has: a model's `import`, `list`, `detail`, `defaults`, `access.permissions`; a screen's `screen.replaces`; a module's `contents` and `module.slug`. Save, validate and publish run the container checks as before (`DefinitionMembers.ContainerErrors`, the unread places N5). A flat draft over a container is refused there (publish or discard it first).
 - **How a new input reaches the editor from now on**: (1) ship a definition that uses it (rule 3 of the round): it appears by itself as `inferred`, under its handler, provider or type; (2) when it is a property of a section, add one line to the catalog with `description: { en, fa }` (the spec test `Every_declared_input_is_used_by_a_shipped_definition` refuses a declared name nothing ships); (3) a new section: add it to the catalog only (the engines read the name from there) and to chapter 14. No editor file is edited in any of the three.
 - **Not done here**: the engines still check their inputs with their own allow-lists (about 170 sets in `PEMS.Web/Definitions`); the catalog is shared for the sections only. The typed designers (`designer-model`, `designer-workflow`, `designer-module`) keep their fixed forms; the new inputs are reached through their "editor" button.
+
+## e01 purchase, receiving (SCRUM-1350)
+
+Two words of `counts` of a record grid (`RecordReadColumns.cs`):
+
+- `"measure": "running"` with `field`, on a source of the same model, `on` = `parent` = the field that groups the rows: for each row, the sum of `field` over the rows before it (by id) with the same value there, under `where`. What the earlier lines of a delivery already used of an ordered line:
+  `{ "name": "earlierOnThisReceipt", "recordType": "m.line", "parent": "order-line", "on": "order-line", "measure": "running", "field": "quantity", "where": { "delivery": "param:id" } }`
+- `"parent": "id"` with `on`: the row the field `on` points to itself, counted under `where` (1 or 0). A yes / no about a pointed row, one more step through a path of the where:
+  `{ "name": "inspected", "recordType": "m.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true } }`
+
+Pattern: a second, read-only model on the same table shows another module only the columns it may see (the order line without its price for the warehouse).
