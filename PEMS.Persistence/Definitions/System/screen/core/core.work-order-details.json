@@ -4484,7 +4484,8 @@
                     {
                       "balance": "work.spare-usage",
                       "key": {
-                        "id": "posted.maintenanceSpareUsageId"
+                        "id": "posted.maintenanceSpareUsageId",
+                        "work-order": "posted.workOrderId"
                       },
                       "add": {
                         "returned-quantity": "number(posted.returnQuantity)"

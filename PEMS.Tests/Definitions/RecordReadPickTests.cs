@@ -52,7 +52,7 @@ public class RecordReadPickTests
         Assert.Empty(new RecordReadAction(null!).ValidateParameters(p));
         var (sql, parameters) = RecordReadPick.DiffersSql(Shelf(), p, null, Values, new Dictionary<string, object?> { ["store"] = 7, ["bin"] = null }, [], "sara")!.Value;
         Assert.StartsWith("SELECT COUNT(*) FROM ", sql);
-        Assert.EndsWith("[item] = @p0 AND ([store] IS NULL OR [store] <> @p1 OR [bin] IS NOT NULL);", sql.Replace("(([store] IS NULL OR [store] <> @p1) OR", "([store] IS NULL OR [store] <> @p1 OR"));
+        Assert.EndsWith("[item] = @p0 AND (([store] IS NULL OR [store] <> @p1) OR [bin] IS NOT NULL);", sql);
         Assert.Equal(new object?[] { 3, 7 }, parameters);
         Assert.Null(RecordReadPick.DiffersSql(Shelf(), Obj("""{ "match": { "item": "itemId" }, "agree": { "fields": ["nothing"] } }"""), null, Values, new Dictionary<string, object?>(), [], "sara"));
     }
