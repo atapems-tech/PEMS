@@ -89,9 +89,13 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
                     .ToListAsync(ct)
                 : (await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), [found.Kind], ct))
                     .Take(MaxExamples).Select(d => d.PayloadJson).ToList();
+            // SCRUM-1358: a kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back). The catalog also tells the keyed places
+            // (every entry is an example) and the names by which the examples are narrowed to the parts like the edited one (the same handler, provider, type).
             var declared = scope.ServiceProvider.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == found.Kind)?.Schema;
-            properties = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(declared, pointer),
-                DefinitionSchemas.Infer(examples.Select(DefinitionEditorPayload.Parse).Append(current), pointer));
+            var root = declared ?? DefinitionCatalog.Root;
+            declared ??= DefinitionCatalog.SchemaFor(found.Kind, current as JsonObject);
+            properties = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(root, declared, pointer, request.Culture),
+                DefinitionSchemas.Infer(examples.Select(DefinitionEditorPayload.Parse).Append(current), pointer, new InferOptions(declared, root, current, DefinitionCatalog.Discriminators)));
         }
 
         var rows = Rows(reference, pointer, JsonPointer.Resolve(current, pointer), properties);

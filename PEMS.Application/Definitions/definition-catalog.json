@@ -1,0 +1,267 @@
+{
+  "about": "SCRUM-1358: the one catalog of the four definition kinds (docs/guidelines/14-four-kinds-structure.md). The section names and their order are the engines' own (DefinitionSections.Sections reads them from here); the definition editor shows every section and declared input from here, with its description in fa and en, and adds what the published definitions use. A new section or a new input of a section is written here once.",
+  "discriminators": [ "handler", "provider", "component", "kind", "type" ],
+  "heads": { "record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module" },
+  "definitions": {
+    "texts": { "type": "object", "additionalProperties": { "type": "string" } },
+    "member": {
+      "type": "object",
+      "required": [ "title", "payload" ],
+      "properties": {
+        "version": { "type": "integer", "description": { "en": "The member's own version, a whole number above 0.", "fa": "نسخه خود این عضو، عدد صحیح بزرگ‌تر از صفر." } },
+        "title": { "$ref": "#/definitions/texts", "description": { "en": "The title of the held definition in fa and en.", "fa": "عنوان تعریف نگه‌داشته‌شده به فارسی و انگلیسی." } },
+        "description": { "$ref": "#/definitions/texts" },
+        "payload": { "type": "object", "description": { "en": "The held definition itself; the editor opens it under its own kind and key.", "fa": "خود تعریف نگه‌داشته‌شده؛ ویرایشگر آن را با نوع و کلید خودش باز می‌کند." } },
+        "appKey": { "type": "string" }
+      }
+    },
+    "members": { "type": "object", "additionalProperties": { "$ref": "#/definitions/member" } },
+    "effects": { "type": "array", "items": { "type": "object", "properties": {
+      "kind": { "type": "string", "description": { "en": "What the effect does: set-field, create-record, update-records, clone-record, notify.", "fa": "کاری که اثر انجام می‌دهد: set-field، create-record، update-records، clone-record، notify." } },
+      "field": { "type": "string" },
+      "value": { },
+      "model": { "type": "string", "description": { "en": "The model (module.slug) the effect writes to.", "fa": "مدلی (module.slug) که اثر در آن می‌نویسد." } },
+      "set": { "type": "object" },
+      "match": { "type": "object" }
+    } } },
+    "gate": { "type": "object", "properties": {
+      "permission": { "type": "string", "description": { "en": "The permission that passes the gate for any row.", "fa": "مجوزی که برای هر ردیف از این دروازه عبور می‌دهد." } },
+      "message": { "$ref": "#/definitions/texts", "description": { "en": "The refusal shown when the gate does not pass.", "fa": "پیام ردی که هنگام عبورنکردن از دروازه نشان داده می‌شود." } },
+      "where": { "type": "object", "description": { "en": "A condition on the row that passes the gate.", "fa": "شرطی روی ردیف که از دروازه عبور می‌دهد." } },
+      "any": { "type": "array", "description": { "en": "Names of access.conditions; one that holds passes the gate.", "fa": "نام شرط‌های access.conditions؛ برقراربودن یکی کافی است." } },
+      "anyOf": { "type": "array" },
+      "values": { "type": "object" }
+    } }
+  },
+  "kinds": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "object",
+          "description": { "en": "The head of the model: its module, slug, title field, flow and flags.", "fa": "سرِ مدل: ماژول، نامک، فیلد عنوان، گردش‌کار و نشانه‌های آن." },
+          "properties": {
+            "module": { "type": "string", "description": { "en": "The slug of the module that owns the model.", "fa": "نامک ماژولی که مالک مدل است." } },
+            "slug": { "type": "string", "description": { "en": "The model's slug inside its module.", "fa": "نامک مدل در ماژول خودش." } },
+            "titleField": { "type": "string", "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
+            "workflow": { "type": "string", "description": { "en": "The slug of the flow of this model.", "fa": "نامک گردش‌کار این مدل." } },
+            "system": { "type": "boolean", "description": { "en": "A platform model: not offered as a business record.", "fa": "مدل سکویی: به‌عنوان رکورد کسب‌وکاری عرضه نمی‌شود." } },
+            "legacy": { "description": { "en": "The old record type or entity key the model came from.", "fa": "کلید نوع رکورد یا موجودیت قدیمی که مدل از آن آمده است." } },
+            "origin": { "type": "object", "description": { "en": "Written by the converter: the old kind, key and property names of the head.", "fa": "نوشته مبدل: نوع، کلید و نام ویژگی‌های قدیمیِ سر." } }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
+          "properties": {
+            "adopt": { "type": "object", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." },
+              "properties": { "entity": { "type": "string" }, "table": { "type": "object" }, "columns": { "type": "object" }, "system": { "type": "object" }, "write": { "type": "boolean" } } },
+            "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
+            "attachments": { "type": "object", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." },
+              "properties": { "link": { }, "folder": { "type": "string" }, "profile": { "type": "string" }, "maxFileMb": { "type": "number" } } }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "description": { "en": "The fields of the model; every input of a field is set here.", "fa": "فیلدهای مدل؛ هر ورودیِ فیلد همین‌جا تنظیم می‌شود." },
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": { "type": "string", "description": { "en": "The field's slug (a model of the new shape).", "fa": "نامک فیلد (مدل با شکل جدید)." } },
+              "name": { "type": "string", "description": { "en": "The field's name (a converted record type).", "fa": "نام فیلد (نوع رکورد تبدیل‌شده)." } },
+              "title": { "$ref": "#/definitions/texts" },
+              "type": { "type": "string", "description": { "en": "The value type: text, number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
+              "required": { "type": "boolean" },
+              "unique": { "type": "boolean" },
+              "maxLength": { "type": "integer" },
+              "target": { "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
+              "targetLabel": { "description": { "en": "The label of the target row: a property or a template such as {FirstName} {LastName}.", "fa": "برچسب ردیف مقصد: یک ویژگی یا الگویی مانند {FirstName} {LastName}." } },
+              "labelWith": { "type": "string", "description": { "en": "model: the target's label is read with the model's read right.", "fa": "model: برچسب مقصد با حق خواندن خود مدل خوانده می‌شود." } },
+              "mustExist": { "type": "boolean", "description": { "en": "An entity lookup is refused when the target row does not exist.", "fa": "جست‌وجوی موجودیت وقتی ردیف مقصد وجود ندارد رد می‌شود." } },
+              "choices": { "type": "array" },
+              "default": { },
+              "formula": { "type": "string", "description": { "en": "An expression over the record's fields that gives the value.", "fa": "عبارتی روی فیلدهای رکورد که مقدار را می‌دهد." } },
+              "compute": { },
+              "rollup": { "type": "object", "description": { "en": "A value counted from child rows: recordType, parent, measure, where, field.", "fa": "مقداری که از ردیف‌های فرزند حساب می‌شود: recordType، parent، measure، where، field." } },
+              "numbering": { "description": { "en": "The number pattern of the field, for example C-{seq:3}; given on create.", "fa": "الگوی شماره فیلد، مانند C-{seq:3}؛ هنگام ایجاد داده می‌شود." } },
+              "numberingScope": { "type": "array", "description": { "en": "Up to four fields: the sequence counts only among rows with the same values in them.", "fa": "حداکثر چهار فیلد: دنباله فقط میان ردیف‌هایی با مقدار یکسان در آن‌ها شمرده می‌شود." } },
+              "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, { cut: n }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، { cut: n }." } },
+              "sanitize": { "type": "string", "description": { "en": "Server-side cleaning of the text on every write, for example rich-text.", "fa": "پاک‌سازی سمت سرور روی متن در هر نوشتن، مانند rich-text." } },
+              "codec": { "type": "string", "description": { "en": "A named codec: the stored form differs from the edited text.", "fa": "کدک نام‌دار: شکل ذخیره‌شده با متن ویرایش‌شده فرق دارد." } },
+              "twin": { "type": "string", "description": { "en": "The field that holds the same text in the other language.", "fa": "فیلدی که همین متن را به زبان دیگر نگه می‌دارد." } },
+              "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "precision": { "type": "integer" },
+              "scale": { "type": "integer" },
+              "multiline": { "type": "boolean" },
+              "searchable": { "type": "boolean" },
+              "sortable": { "type": "boolean" },
+              "help": { "$ref": "#/definitions/texts" }
+            }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "description": { "en": "Rules over a whole record: validation and unique combinations.", "fa": "قاعده‌های کل رکورد: اعتبارسنجی و ترکیب‌های یکتا." },
+          "properties": {
+            "validation": { "type": "array", "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
+            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند." } }
+          }
+        },
+        "numbering": { "description": { "en": "Reserved: the number pattern of a model is the numbering input of its field.", "fa": "رزرو: الگوی شماره مدل همان ورودی numbering روی فیلد است." } },
+        "access": {
+          "type": "object",
+          "description": { "en": "Who reads and writes: rights, row access, named gates and conditions.", "fa": "چه کسی می‌خواند و می‌نویسد: حق‌ها، دسترسی ردیفی، دروازه‌ها و شرط‌های نام‌دار." },
+          "properties": {
+            "permissions": { "type": "object", "description": { "en": "The permission of each right of a converted record type.", "fa": "مجوز هر حق در نوع رکورد تبدیل‌شده." } },
+            "rights": { "type": "object", "description": { "en": "The permission of each right of the model (read, create, edit, delete).", "fa": "مجوز هر حق مدل (خواندن، ایجاد، ویرایش، حذف)." } },
+            "rowAccess": { "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
+            "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
+            "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+            "gates": { "type": "object", "description": { "en": "Named row gates: a write right by permission, membership or a condition on the row.", "fa": "دروازه‌های ردیفیِ نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرطی روی ردیف." }, "additionalProperties": { "$ref": "#/definitions/gate" } },
+            "conditions": { "type": "object", "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." }, "additionalProperties": { "type": "object" } }
+          }
+        },
+        "list": { "type": "object", "description": { "en": "The list of the model; page is the page that shows it.", "fa": "فهرست مدل؛ page صفحه‌ای است که آن را نشان می‌دهد." }, "properties": { "page": { "type": "string" } } },
+        "form": { "description": { "en": "Reserved: the derived form of the model.", "fa": "رزرو: فرم مشتق‌شده مدل." } },
+        "detail": { "type": "object", "description": { "en": "The detail of a record; page is the address with {id} a record's links open.", "fa": "جزئیات رکورد؛ page نشانی‌ای با {id} است که پیوندهای رکورد باز می‌کنند." }, "properties": { "page": { "type": "string" } } },
+        "views": { "description": { "en": "Reserved: calendar, board, timeline and tree views.", "fa": "رزرو: نماهای تقویم، تابلو، خط زمان و درخت." } },
+        "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." } },
+        "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
+        "search": { "type": "object", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." },
+          "properties": { "fields": { "type": "array" }, "title": { }, "label": { }, "subLabel": { }, "url": { "type": "string" }, "icon": { "type": "string" }, "weights": { "type": "object" }, "where": { "type": "object" }, "project": { } } },
+        "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain." },
+          "properties": { "target": { "type": "string" }, "type": { "type": "string" }, "text": { "type": "array" }, "plain": { "type": "array" } } },
+        "defaults": { "type": "object", "description": { "en": "Default values of a converted record type, by field.", "fa": "مقدارهای پیش‌فرض نوع رکورد تبدیل‌شده، به تفکیک فیلد." }, "additionalProperties": { } },
+        "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped rows of this model (reference data), by key.", "fa": "ردیف‌های عرضه‌شده این مدل (داده مرجع)، به تفکیک کلید." } },
+        "import": {
+          "type": "object",
+          "description": { "en": "The staged imports of the model, by import key; each gives the six actions key-stage, -commit, -discard, -reject, -template, -errors.", "fa": "ایمپورت‌های مرحله‌ای مدل، به تفکیک کلید؛ هرکدام شش کنش key-stage، ‎-commit، ‎-discard، ‎-reject، ‎-template و ‎-errors را می‌دهد." },
+          "additionalProperties": {
+            "type": "object",
+            "required": [ "label", "stage" ],
+            "properties": {
+              "label": { "$ref": "#/definitions/texts", "description": { "en": "The name of the import in fa and en.", "fa": "نام ایمپورت به فارسی و انگلیسی." } },
+              "stage": { "type": "object", "description": { "en": "The parameters of the staging; profile, recordType and redirect are given by the engine.", "fa": "پارامترهای مرحله‌بندی؛ profile، recordType و redirect را موتور می‌دهد." },
+                "properties": {
+                  "file": { "type": "string", "description": { "en": "The form field that holds the workbook.", "fa": "فیلد فرمی که فایل اکسل را دارد." } },
+                  "folder": { "type": "string", "description": { "en": "The folder the uploaded workbook is kept in.", "fa": "پوشه‌ای که فایل بارگذاری‌شده در آن نگه داشته می‌شود." } },
+                  "maxRows": { "type": "integer" },
+                  "mappingVersion": { },
+                  "sheets": { "description": { "en": "The sheets that are read.", "fa": "برگه‌هایی که خوانده می‌شوند." } },
+                  "header": { },
+                  "columns": { "description": { "en": "Workbook column to field of the model.", "fa": "ستون فایل به فیلد مدل." } },
+                  "required": { "type": "array" },
+                  "normalizers": { },
+                  "identityKey": { "description": { "en": "The fields that tell whether a row already exists.", "fa": "فیلدهایی که می‌گویند ردیف از پیش وجود دارد یا نه." } },
+                  "existing": { },
+                  "inFileDuplicate": { },
+                  "lookups": { },
+                  "groups": { },
+                  "derive": { },
+                  "permissions": { },
+                  "contextMap": { }
+                } },
+              "success": { "$ref": "#/definitions/texts", "description": { "en": "The message after staging.", "fa": "پیام پس از مرحله‌بندی." } },
+              "review": { "type": "string", "description": { "en": "Where stage and commit go; default the staged import review of the key.", "fa": "مقصد پس از stage و commit؛ پیش‌فرض صفحه بازبینی ایمپورت مرحله‌ای همین کلید." } },
+              "back": { "type": "string", "description": { "en": "Where discard and reject go; default /p/{key}.", "fa": "مقصد پس از discard و reject؛ پیش‌فرض ‎/p/{key}." } }
+            }
+          }
+        },
+        "link": { "type": "object", "description": { "en": "The page of a record by document type: a type name or kind:<Kind> to { address }.", "fa": "صفحه رکورد بر پایه نوع سند: نام نوع یا kind:<Kind> به { address }." },
+          "additionalProperties": { "type": "object", "properties": { "address": { "type": "string", "description": { "en": "A local address with {id}.", "fa": "نشانی محلی با {id}." } } } } },
+        "palette": { "type": "array", "description": { "en": "The command palette actions of the model: url, icon, title, permission.", "fa": "کنش‌های پالت فرمان مدل: url، icon، title، permission." },
+          "items": { "type": "object", "properties": { "url": { "type": "string" }, "icon": { "type": "string" }, "title": { "$ref": "#/definitions/texts" }, "permission": { "type": "string" } } } },
+        "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources this model owns, by key.", "fa": "منبع‌های داده این مدل، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "properties": {
+        "flow": { "type": "object", "description": { "en": "The head of the flow: its module, model or context, name and slug.", "fa": "سرِ گردش‌کار: ماژول، مدل یا زمینه، نام و نامک آن." },
+          "properties": { "module": { "type": "string" }, "model": { "type": "string" }, "context": { "type": "string" }, "name": { "type": "string" }, "slug": { "type": "string" }, "description": { "type": "string" }, "origin": { "type": "object" } } },
+        "statuses": { "type": "array", "description": { "en": "The statuses (old stages) of the flow.", "fa": "وضعیت‌های گردش‌کار (مرحله‌های قدیمی)." },
+          "items": { "type": "object", "properties": {
+            "slug": { "type": "string" }, "title": { "$ref": "#/definitions/texts" }, "initial": { "type": "boolean" }, "final": { "type": "boolean" },
+            "responsible": { "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } },
+            "vote": { "type": "object", "description": { "en": "A vote in this status: participants, strategy, perRole, eachVote.", "fa": "رأی‌گیری در این وضعیت: participants، strategy، perRole، eachVote." } },
+            "timeoutHours": { "type": "number" }, "escalationRole": { "type": "string" }
+          } } },
+        "transitions": { "type": "array", "description": { "en": "The moves between statuses, with who may take them and what follows.", "fa": "جابه‌جایی میان وضعیت‌ها، با اینکه چه کسی مجاز است و چه در پی دارد." },
+          "items": { "type": "object", "properties": {
+            "slug": { "type": "string" }, "title": { "$ref": "#/definitions/texts" }, "from": { "type": "string" }, "to": { "type": "string" },
+            "roles": { "type": "array" }, "permission": { "type": "string" }, "condition": { "type": "string" },
+            "guards": { "type": "array" },
+            "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفیِ نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
+            "forbidInitiator": { "type": "boolean", "description": { "en": "Whoever started the record may not take this move.", "fa": "آغازکننده رکورد نمی‌تواند این جابه‌جایی را انجام دهد." } },
+            "effects": { "$ref": "#/definitions/effects", "description": { "en": "What the move does after it is taken.", "fa": "کاری که پس از انجام جابه‌جایی صورت می‌گیرد." } }
+          } } },
+        "actors": { "description": { "en": "Reserved: responsible people, chains and votes.", "fa": "رزرو: مسئولان، زنجیره‌ها و رأی‌ها." } },
+        "timers": { "description": { "en": "The timers of the flow.", "fa": "زمان‌سنج‌های گردش‌کار." } },
+        "effects": { "description": { "en": "Reserved: effects are written on their transition.", "fa": "رزرو: اثرها روی جابه‌جایی خودشان نوشته می‌شوند." } },
+        "legacy": { "type": "object", "description": { "en": "The old workflow key and the map from stage key to status slug.", "fa": "کلید گردش‌کار قدیمی و نگاشت کلید مرحله به نامک وضعیت." } },
+        "rows": { "type": "object", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." },
+          "properties": {
+            "scope": { }, "statuses": { }, "transitions": { }, "field": { "type": "string" }, "gate": { "type": "string" }, "resolve": { }, "notify": { },
+            "mirror": { "type": "object", "description": { "en": "A field kept in step with the status: field, by, values.", "fa": "فیلدی که با وضعیت هم‌گام می‌ماند: field، by، values." } },
+            "onFinal": { "type": "array", "description": { "en": "Effects when a final status is reached.", "fa": "اثرها هنگام رسیدن به وضعیت پایانی." } },
+            "onReopen": { "type": "array", "description": { "en": "Effects when a record leaves a final status.", "fa": "اثرها هنگام خروج رکورد از وضعیت پایانی." } }
+          } }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "properties": {
+        "screen": { "type": "object", "description": { "en": "The head of the screen: its module, slug and the screens it replaces.", "fa": "سرِ صفحه: ماژول، نامک و صفحه‌هایی که جایگزینشان شده است." },
+          "properties": {
+            "module": { "type": "string" }, "slug": { "type": "string" },
+            "replaces": { "type": "array", "description": { "en": "The old screens this screen took over (a slug of the module, or module.slug); archived at start.", "fa": "صفحه‌های قدیمی که این صفحه جایشان را گرفته (نامک در همین ماژول یا module.slug)؛ هنگام شروع بایگانی می‌شوند." } },
+            "purpose": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "openIn": { "type": "string" },
+            "origin": { "type": "object" }
+          } },
+        "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "The actions of the screen, by key.", "fa": "کنش‌های صفحه، به تفکیک کلید." } }
+      }
+    },
+    "module": {
+      "type": "object",
+      "properties": {
+        "module": { "type": "object", "description": { "en": "The head of the module: slug, enabled and order.", "fa": "سرِ ماژول: نامک، فعال‌بودن و ترتیب." },
+          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
+        "contents": { "type": "object", "description": { "en": "The container keys of the module's models, flows and screens.", "fa": "کلید ظرف‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول." },
+          "properties": { "models": { "type": "array" }, "flows": { "type": "array" }, "screens": { "type": "array" } } },
+        "menu": { "type": "object", "description": { "en": "The module's sidebar section and its items.", "fa": "بخش نوار کناری ماژول و آیتم‌های آن." },
+          "properties": {
+            "rule": { "type": "string" }, "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" }, "icon": { "type": "string" }, "hidden": { "type": "boolean" },
+            "menuTitle": { "$ref": "#/definitions/texts" }, "linkSuffix": { "type": "string" },
+            "items": { "type": "array", "items": { "type": "object", "properties": {
+              "key": { "type": "string" }, "parent": { "type": "string" }, "kind": { "type": "string" }, "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" },
+              "icon": { "type": "string" }, "rule": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "url": { "type": "string" }
+            } } }
+          } },
+        "permissions": { "$ref": "#/definitions/members", "description": { "en": "The permission sets of the module (permissions, roles, grants: the permissions matrix), by key.", "fa": "مجموعه‌های مجوز ماژول (مجوزها، نقش‌ها، اعطاها: ماتریس دسترسی)، به تفکیک کلید." } },
+        "settings": { "type": "object", "description": { "en": "The settings groups of the module, read by the shell and the engines.", "fa": "گروه‌های تنظیمات ماژول که پوسته و موتورها می‌خوانند." },
+          "properties": {
+            "roles": { "type": "object", "description": { "en": "A role code asks for, to the key this module ships for it (a model, a data source or an action).", "fa": "نقشی که کد می‌خواهد، به کلیدی که این ماژول برایش عرضه می‌کند (مدل، منبع داده یا کنش)." }, "additionalProperties": { "type": "string" } },
+            "context": { "type": "object", "description": { "en": "The context drawer of the top bar: contextUrl, articleUrl, indexUrl, icons and texts.", "fa": "کشوی زمینه در نوار بالا: contextUrl، articleUrl، indexUrl، نمادها و متن‌ها." } },
+            "topbarLinks": { "type": "array", "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
+            "linkTargets": { "type": "object", "description": { "en": "A business object type to the address of its record page ({id}).", "fa": "نوع شیء کسب‌وکاری به نشانی صفحه رکورد آن ({id})." }, "additionalProperties": { "type": "string" } },
+            "documentTargets": { "type": "object", "description": { "en": "The page of a document by its type name or kind:<Kind>: address or model, id, when.", "fa": "صفحه سند بر پایه نام نوع یا kind:<Kind>: address یا model، id، when." }, "additionalProperties": { } },
+            "codeMatchers": { "type": "object", "description": { "en": "Named code lists for imports: entity, code, name, aliases, active, steps.", "fa": "فهرست‌های کد نام‌دار برای ایمپورت: entity، code، name، aliases، active، steps." }, "additionalProperties": { "type": "object" } }
+          } },
+        "routes": { "$ref": "#/definitions/members", "description": { "en": "Route tables and legacy redirects, by key.", "fa": "جدول‌های مسیر و تغییر مسیرهای قدیمی، به تفکیک کلید." } },
+        "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped reference data that belongs to no single model, by key.", "fa": "داده مرجع عرضه‌شده‌ای که به یک مدل تنها تعلق ندارد، به تفکیک کلید." } },
+        "pages": { "$ref": "#/definitions/members", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
+        "forms": { "$ref": "#/definitions/members", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
+        "sources": { "$ref": "#/definitions/members", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
+        "actions": { "$ref": "#/definitions/members", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } }
+      }
+    }
+  }
+}
