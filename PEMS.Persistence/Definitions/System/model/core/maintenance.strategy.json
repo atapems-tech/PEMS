@@ -39,7 +39,8 @@
           "version-number": "VersionNumber",
           "family": "FamilyId",
           "equipment": "EquipmentId",
-          "condition-point": "ConditionMonitoringPointId"
+          "condition-point": "ConditionMonitoringPointId",
+          "frequency": "Frequency"
         },
         "system": {
           "is-active": "IsActive",
@@ -153,6 +154,15 @@
         "default": "Calendar"
       },
       {
+        "slug": "frequency",
+        "type": "text",
+        "title": {
+          "en": "Frequency",
+          "fa": "بسامد"
+        },
+        "maxLength": 4000
+      },
+      {
         "slug": "status",
         "type": "text",
         "title": {
@@ -248,6 +258,9 @@
           },
           {
             "permission": "Reliability.Edit"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       },

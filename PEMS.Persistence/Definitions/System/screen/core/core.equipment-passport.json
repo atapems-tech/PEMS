@@ -2777,46 +2777,104 @@
       "equipment-condition-monitoring": {
         "version": 1,
         "title": {
-          "en": "equipment condition monitoring",
-          "fa": "equipment condition monitoring"
+          "en": "Condition monitoring of the equipment in short",
+          "fa": "پایش وضعیت تجهیز در یک نگاه"
         },
         "description": {
-          "en": "equipment condition monitoring",
-          "fa": "equipment condition monitoring"
+          "en": "Condition monitoring of the equipment in short",
+          "fa": "پایش وضعیت تجهیز در یک نگاه"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
+            "source": "condition-point-rows",
             "args": {
-              "id": "param:id"
+              "equipmentId": "param:id"
             },
-            "path": "ConditionMonitoring"
+            "stages": [
+              {
+                "join": {
+                  "source": "cbm-plan-rows",
+                  "match": {
+                    "id": "pointId"
+                  },
+                  "columns": {
+                    "due": "nextDueDate"
+                  }
+                }
+              },
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "pointCount": {
+                      "calc": "count"
+                    },
+                    "strategies": {
+                      "calc": "sum",
+                      "of": "cbmStrategyCount"
+                    },
+                    "nextDueDate": {
+                      "calc": "min",
+                      "of": "due"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.pointCount > 0"
+              },
+              {
+                "join": {
+                  "source": "equipment-open-findings",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "columns": {
+                    "openFindingCount": "openFindingCount"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "hasCbmStrategy": "row.strategies > 0"
+                }
+              }
+            ]
           }
         }
       },
       "equipment-condition-points": {
         "version": 1,
         "title": {
-          "en": "equipment condition points",
-          "fa": "equipment condition points"
+          "en": "Condition monitoring points of the equipment",
+          "fa": "نقطه‌های پایش وضعیت تجهیز"
         },
         "description": {
-          "en": "equipment condition points",
-          "fa": "equipment condition points"
+          "en": "Condition monitoring points of the equipment",
+          "fa": "نقطه‌های پایش وضعیت تجهیز"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
+            "source": "condition-point-rows",
             "args": {
-              "id": "param:id"
+              "equipmentId": "param:id"
             },
-            "path": "ConditionMonitoring.Points"
+            "stages": [
+              {
+                "compute": {
+                  "conditionMonitoringPointId": "row.id",
+                  "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)",
+                  "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)"
+                }
+              }
+            ]
           }
         }
       },
@@ -3006,69 +3064,135 @@
       "equipment-plans": {
         "version": 1,
         "title": {
-          "en": "equipment plans",
-          "fa": "equipment plans"
+          "en": "Maintenance plans of the equipment, the next one first",
+          "fa": "برنامه‌های نگهداری تجهیز، نزدیک‌ترین اول"
         },
         "description": {
-          "en": "equipment plans",
-          "fa": "equipment plans"
+          "en": "Maintenance plans of the equipment, the next one first",
+          "fa": "برنامه‌های نگهداری تجهیز، نزدیک‌ترین اول"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
+            "source": "equipment-plan-list-rows",
             "args": {
               "id": "param:id"
             },
-            "path": "Plans"
+            "stages": [
+              {
+                "compute": {
+                  "undated": "if(isEmpty(row.nextDueDate), 1, 0)"
+                }
+              },
+              {
+                "sort": [
+                  "undated",
+                  "nextDueDate"
+                ]
+              }
+            ]
           }
         }
       },
       "equipment-strategies": {
         "version": 1,
         "title": {
-          "en": "equipment strategies",
-          "fa": "equipment strategies"
+          "en": "Maintenance strategies of the equipment",
+          "fa": "استراتژی‌های نگهداری تجهیز"
         },
         "description": {
-          "en": "equipment strategies",
-          "fa": "equipment strategies"
+          "en": "Maintenance strategies of the equipment",
+          "fa": "استراتژی‌های نگهداری تجهیز"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Equipment.View",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
-            "args": {
-              "id": "param:id"
+            "recordType": "maintenance.strategy",
+            "fields": [
+              "frequency",
+              {
+                "name": "strategy-type",
+                "hidden": true
+              },
+              {
+                "name": "trigger",
+                "hidden": true
+              },
+              {
+                "name": "consequence",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": "param:id"
             },
-            "path": "Strategies"
+            "sort": [
+              "strategy-type",
+              "id"
+            ],
+            "as": {
+              "maintenanceStrategyId": "id",
+              "strategyType": "strategy-type",
+              "recommendedTriggerType": "trigger",
+              "consequenceCategory": "consequence"
+            }
           }
         }
       },
       "equipment-suggested-links": {
         "version": 1,
         "title": {
-          "en": "equipment suggested links",
-          "fa": "equipment suggested links"
+          "en": "Suggested links of the equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز"
         },
         "description": {
-          "en": "equipment suggested links",
-          "fa": "equipment suggested links"
+          "en": "Suggested links of the equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "Passport",
+            "source": "relationship-suggested-requisitions",
             "args": {
-              "id": "param:id"
+              "equipmentId": "param:id"
             },
-            "path": "SuggestedLinks"
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-suggested-documents",
+                  "args": {
+                    "equipmentId": "param:id"
+                  },
+                  "columns": {
+                    "id": "id",
+                    "nodeType": "nodeType",
+                    "targetId": "targetId",
+                    "label": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "nodeId": "row.targetId",
+                  "relationshipType": "'RelatesTo'",
+                  "isAIProposed": "true",
+                  "isConfirmed": "false"
+                }
+              },
+              {
+                "sort": [
+                  "id"
+                ]
+              }
+            ]
           }
         }
       },
@@ -3161,6 +3285,92 @@
               "id": "param:id"
             },
             "path": "WorkRequests"
+          }
+        }
+      },
+      "equipment-plan-list-rows": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance plans of one equipment",
+          "fa": "برنامه‌های نگهداری یک تجهیز"
+        },
+        "description": {
+          "en": "Maintenance plans of one equipment",
+          "fa": "برنامه‌های نگهداری یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "fields": [
+              "title",
+              {
+                "name": "plan-number",
+                "hidden": true
+              },
+              {
+                "name": "trigger-type",
+                "hidden": true
+              },
+              {
+                "name": "interval-days",
+                "hidden": true
+              },
+              {
+                "name": "last-execution-date",
+                "hidden": true
+              },
+              {
+                "name": "next-due-date",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": "param:id"
+            },
+            "sort": [
+              "next-due-date",
+              "id"
+            ],
+            "as": {
+              "maintenancePlanId": "id",
+              "planNumber": "plan-number",
+              "triggerType": "trigger-type",
+              "intervalDays": "interval-days",
+              "lastExecutionDate": "last-execution-date",
+              "nextDueDate": "next-due-date"
+            }
+          }
+        }
+      },
+      "equipment-open-findings": {
+        "version": 1,
+        "title": {
+          "en": "Open findings of one equipment",
+          "fa": "یافته‌های باز یک تجهیز"
+        },
+        "description": {
+          "en": "Open findings of one equipment",
+          "fa": "یافته‌های باز یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Finding",
+            "where": {
+              "IsActive": true,
+              "Status": "Open",
+              "EquipmentId": "param:id"
+            },
+            "measures": [
+              {
+                "name": "openFindingCount",
+                "fn": "count"
+              }
+            ]
           }
         }
       }

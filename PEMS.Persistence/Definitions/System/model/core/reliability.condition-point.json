@@ -149,6 +149,9 @@
           },
           {
             "permission": "Reliability.Edit"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       },
@@ -564,7 +567,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Reliability.View",
           "parameters": {
             "recordType": "reliability.condition-point",
             "fields": [
@@ -989,7 +991,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Reliability.View",
           "parameters": {
             "recordType": "maintenance.strategy",
             "where": {
@@ -1027,7 +1028,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Reliability.View",
           "parameters": {
             "recordType": "work.pm-plan",
             "where": {
@@ -1080,7 +1080,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "Reliability.View",
           "parameters": {
             "source": "cbm-due-plans",
             "maxRows": 50000,

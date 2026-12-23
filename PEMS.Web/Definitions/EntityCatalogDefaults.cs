@@ -296,6 +296,7 @@ internal static class EntityCatalogDefaults
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, and the record from a reading or an inspection
+            .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive")   // SCRUM-1090: the open findings of an equipment on its page
             .ReadFields("Reliability.View", "Status", "IsActive"))
         // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
         .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
@@ -470,6 +471,7 @@ internal static class EntityCatalogDefaults
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
                 "RelatedDocumentId", "IsActive", "CreatedDate")
+            .ReadFields("Equipment.View", "MRNumber")   // SCRUM-1349: the suggested links of an equipment on its page
             .ReadFields("Relationship.View", "MRNumber", "EquipmentTagNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the requisition a document refers to when it does not exist
             .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate")
@@ -515,6 +517,7 @@ internal static class EntityCatalogDefaults
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
             .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate")
+            .ReadFields("Equipment.View", "PoNumber")   // SCRUM-1349: the suggested links of an equipment on its page
             .ReadFields("Relationship.View", "PoNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the purchase order a document refers to when it does not exist
             .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate")

@@ -71,11 +71,4 @@ public class RelationshipExplorationDto
     // طبق ممیزی نهایی §13: ITP های وصل‌شده به Contract/Package باید با لینک درست (QC/ItpDetails)
     // دیده شوند - نه داخل «نگهداری/دستور کار» که کنترلر متفاوتی دارد
     public List<RelationshipNodeDto> InspectionTestPlans { get; set; } = new();
-
-    // ==============================================================================
-    // پیشنهادهای بازبینی‌نشده (IsAIProposed=true) - از روی MRNumberRaw/PONumberRaw تجهیز با
-    // MR/VDRItem های موجود (نه ساخته‌شده) منطبق شده‌اند. تا کاربر تایید نکند
-    // (کنش relationship-confirm-suggestion)، FK واقعی برقرار نمی‌شود.
-    // ==============================================================================
-    public List<RelationshipNodeDto> SuggestedLinks { get; set; } = new();
 }

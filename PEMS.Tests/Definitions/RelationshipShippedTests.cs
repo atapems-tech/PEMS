@@ -102,4 +102,55 @@ public sealed class RelationshipShippedTests
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["source"] = "a" }), e => e.Pointer.EndsWith("label"));
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["source"] = "a", ["label"] = "{x}", ["lable"] = "y" }), e => e.Code == "unknown-property");
     }
+
+    [Fact]
+    public void The_equipment_page_lists_the_suggestions_of_the_rows_it_asked_for()
+    {
+        var rows = Links().Read("equipment-suggested-links", ("id", "2"));   // the stored rows of the test are not narrowed, the filter is the one of the source
+
+        Assert.Equal(3, rows.Count);
+        Assert.Equal(["70", "70", "500"], rows.Select(r => Convert.ToString(r["nodeId"])));
+        Assert.All(rows, r => Assert.Equal(true, r["isAIProposed"]));
+        Assert.Equal("param:equipmentId?", (string?)Source("relationship-equipment-rows")["parameters"]!["where"]!["EquipmentId"]);
+        Assert.Equal("param:id", (string?)Source("equipment-suggested-links")["parameters"]!["args"]!["equipmentId"]);
+    }
+
+    [Fact]
+    public void The_plans_of_the_equipment_page_start_with_the_next_one_and_end_with_the_ones_without_a_date()
+    {
+        var rows = new ShippedRows(Now, new(StringComparer.Ordinal)
+        {
+            ["equipment-plan-list-rows"] = [Row(("maintenancePlanId", 1), ("nextDueDate", null)), Row(("maintenancePlanId", 2), ("nextDueDate", new DateTime(2027, 3, 1))), Row(("maintenancePlanId", 3), ("nextDueDate", new DateTime(2027, 1, 1)))]
+        });
+
+        Assert.Equal([3, 2, 1], rows.Read("equipment-plans", ("id", "1")).Select(r => r["maintenancePlanId"]));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]   // no monitoring point: no line, so the tab stays away
+    public void The_equipment_page_shows_the_condition_monitoring_in_one_line(bool monitored, int lines)
+    {
+        var rows = new ShippedRows(Now, new(StringComparer.Ordinal)
+        {
+            ["condition-point-rows"] = monitored ? [Row(("id", 1), ("cbmStrategyCount", 1)), Row(("id", 2), ("cbmStrategyCount", 0))] : [],
+            ["cbm-due-plans"] = [Row(("id", 9), ("strategyId", 5), ("nextDueDate", new DateTime(2027, 1, 1)))], ["cbm-strategy-points"] = [Row(("id", 5), ("pointId", 1))],
+            ["equipment-open-findings"] = [Row(("openFindingCount", 4))]
+        }).Read("equipment-condition-monitoring", ("id", "1"));
+
+        Assert.Equal(lines, rows.Count);
+        if (!monitored) return;
+        Assert.Equal([2, 4], new[] { "pointCount", "openFindingCount" }.Select(c => Convert.ToInt32(rows[0][c])));
+        Assert.Equal(true, rows[0]["hasCbmStrategy"]);
+        Assert.Equal(new DateTime(2027, 1, 1), Convert.ToDateTime(rows[0]["nextDueDate"], System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("equipment-strategies")]
+    [InlineData("equipment-plans")]
+    [InlineData("equipment-condition-monitoring")]
+    [InlineData("equipment-condition-points")]
+    [InlineData("equipment-suggested-links")]
+    public void The_parts_of_the_equipment_page_ask_the_right_of_the_page(string source)
+        => Assert.Equal("Equipment.View", (string?)Source(source)["permission"]);
 }

@@ -29,7 +29,7 @@ public class EquipmentPassportWorkRequestTests
         ctx.WorkOrders.Add(new WorkOrder { WorkOrderId = 1, WorkOrderNumber = "WO-1", EquipmentId = 1, Status = "Open" });
         await ctx.SaveChangesAsync();
 
-        var svc = new EquipmentService(ctx, new RelationshipService(ctx), new FunctionalLocationService(ctx));
+        var svc = new EquipmentService(ctx, new FunctionalLocationService(ctx));
         var passport = await svc.GetPassportAsync(1);
 
         Assert.NotNull(passport);
@@ -53,7 +53,7 @@ public class EquipmentPassportWorkRequestTests
         ctx.MaintenancePlans.Add(new MaintenancePlan { MaintenancePlanId = 1, EquipmentId = 1, MaintenanceStrategyId = 1, PlanNumber = "PM-1", Title = "T", NextDueDate = DateTime.Today });
         await ctx.SaveChangesAsync();
 
-        var svc = new EquipmentService(ctx, new RelationshipService(ctx), new FunctionalLocationService(ctx));
+        var svc = new EquipmentService(ctx, new FunctionalLocationService(ctx));
         var passport = await svc.GetPassportAsync(1);
 
         Assert.Equal(new[] { "Preventive" }, passport!.Strategies.Select(x => x.StrategyType));

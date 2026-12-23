@@ -191,6 +191,9 @@
           },
           {
             "permission": "Reliability.Edit"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       },

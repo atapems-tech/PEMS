@@ -506,6 +506,9 @@
           },
           {
             "permission": "Relationship.View"
+          },
+          {
+            "permission": "Equipment.View"
           }
         ]
       },

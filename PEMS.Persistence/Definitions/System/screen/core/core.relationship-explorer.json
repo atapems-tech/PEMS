@@ -2582,7 +2582,8 @@
             ],
             "where": {
               "IsActive": true,
-              "ProjectId": "param:projectId?"
+              "ProjectId": "param:projectId?",
+              "EquipmentId": "param:equipmentId?"
             },
             "sort": [
               "EquipmentId"
@@ -2763,7 +2764,8 @@
           "parameters": {
             "source": "relationship-equipment-rows",
             "args": {
-              "projectId": "param:projectId?"
+              "projectId": "param:projectId?",
+              "equipmentId": "param:equipmentId?"
             },
             "maxRows": 50000,
             "stages": [
@@ -2832,7 +2834,8 @@
           "parameters": {
             "source": "relationship-equipment-rows",
             "args": {
-              "projectId": "param:projectId?"
+              "projectId": "param:projectId?",
+              "equipmentId": "param:equipmentId?"
             },
             "maxRows": 50000,
             "stages": [

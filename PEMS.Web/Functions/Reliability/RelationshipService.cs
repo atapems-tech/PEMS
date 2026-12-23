@@ -563,56 +563,6 @@ public class RelationshipService : IRelationshipService
             AddUnique(result.TechnicalQueries, "TechnicalQuery", t.TechnicalQueryId, t.QueryNumber, $"{t.QueryType} — {t.Status}",
                 plannedOrDueDate: t.RequiredResponseDate, priority: t.IsOverdue ? "Urgent" : null);
 
-        // ==============================================================================
-        // رفع باگ ایمپورت تجهیزات: اگر تجهیز شماره‌ی MRQ/PO خام دارد (از ستون اکسل، بدون
-        // اتصال خودکار)، این‌جا فقط در داده‌ی موجود (نه ساخت جدید) دنبال منطبق می‌گردیم و
-        // به‌عنوان پیشنهاد (نه رابطه‌ی قطعی) نشان می‌دهیم. کاربر باید صریحاً تایید کند
-        // (کنش relationship-confirm-suggestion) تا FK واقعی برقرار شود.
-        // ==============================================================================
-        if (!string.IsNullOrWhiteSpace(equipment.MRNumberRaw) && !equipment.RelatedMRId.HasValue)
-        {
-            var candidateMr = await _context.MaterialRequisitions
-                .FirstOrDefaultAsync(x => x.MRNumber.ToLower() == equipment.MRNumberRaw!.Trim().ToLower());
-
-            if (candidateMr != null && result.MaterialRequisitions.All(x => x.NodeId != candidateMr.MRId))
-            {
-                result.SuggestedLinks.Add(new RelationshipNodeDto
-                {
-                    NodeType = "MR",
-                    NodeId = candidateMr.MRId,
-                    Label = candidateMr.MRNumber,
-                    SubLabel = $"طبق شماره‌ی خام «{equipment.MRNumberRaw}» - نیاز به تایید",
-                    IsAIProposed = true,
-                    IsConfirmed = false
-                });
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(equipment.PONumberRaw))
-        {
-            // an unlinked vendor document of an order with that number (the orders by number, then the first document of them)
-            var poNumber = equipment.PONumberRaw!.Trim().ToLower();
-            var poIds = await _context.PurchaseOrders.AsNoTracking().Where(p => p.PoNumber.ToLower() == poNumber).Select(p => p.PoId).Take(40).ToListAsync();
-            var candidateVdrItem = poIds.Count == 0 ? null : (await VdrAsync(new System.Text.Json.Nodes.JsonObject
-            {
-                ["equipment"] = new System.Text.Json.Nodes.JsonObject { ["null"] = true },
-                ["po"] = new System.Text.Json.Nodes.JsonObject { ["in"] = new System.Text.Json.Nodes.JsonArray(poIds.Select(i => (System.Text.Json.Nodes.JsonNode?)i).ToArray()) },
-            })).FirstOrDefault();
-
-            if (candidateVdrItem != null)
-            {
-                result.SuggestedLinks.Add(new RelationshipNodeDto
-                {
-                    NodeType = "VDR",
-                    NodeId = candidateVdrItem.DocumentId,
-                    Label = candidateVdrItem.DocumentNumber,
-                    SubLabel = $"طبق شماره‌ی PO خام «{equipment.PONumberRaw}» - نیاز به تایید",
-                    IsAIProposed = true,
-                    IsConfirmed = false
-                });
-            }
-        }
-
         await MergeAIProposedRelationshipsAsync(result, "Equipment", equipment.EquipmentId);
 
         return result;
