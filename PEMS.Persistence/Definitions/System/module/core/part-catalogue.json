@@ -934,6 +934,13 @@
                 "descending": true,
                 "columns": {
                   "partNumber": "assigned-part-number",
+                  "text": {
+                    "join": [
+                      "assigned-part-number",
+                      "free-format-text"
+                    ],
+                    "separator": " — "
+                  },
                   "description": "free-format-text",
                   "manufacturerName": [
                     "manufacturerName",
@@ -970,6 +977,13 @@
                 "order": "material-code",
                 "columns": {
                   "partNumber": "material-code",
+                  "text": {
+                    "join": [
+                      "material-code",
+                      "description"
+                    ],
+                    "separator": " — "
+                  },
                   "description": "description",
                   "manufacturerName": "manufacturer",
                   "manufacturerPartNumber": "manufacturer-part-number",

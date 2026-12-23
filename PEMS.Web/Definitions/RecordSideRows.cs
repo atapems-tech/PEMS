@@ -77,6 +77,16 @@ public static class RecordSideRows
             statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0;", [id]));
             var fixedValues = links.Set.OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
             var place = 0;
+            if (links.Text is { } text)   // SCRUM-1069: named texts, one line each
+            {
+                foreach (var (name, value) in links.Lines(posted))
+                {
+                    place++;
+                    statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}, {text}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1, @p2{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
+                        [id, name, value]));
+                }
+                continue;
+            }
             foreach (var linked in links.Ids(posted, id))
             {
                 place++;   // SCRUM-1067: a list that keeps its order writes the place of each id

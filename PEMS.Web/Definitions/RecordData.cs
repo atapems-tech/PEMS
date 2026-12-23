@@ -64,7 +64,7 @@ public static class RecordAccess
     }
 
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or (SCRUM-1258) <c>model</c> for a model of the redesign.</summary>
-    private static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
+    internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
 }
 
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction like an entity write.</summary>

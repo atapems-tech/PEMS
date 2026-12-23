@@ -9,7 +9,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Functions.Supply;
 
 /// <summary>SCRUM-1250: a registered part (a completed part catalogue request, else a material item) as the data sources answer it: the search by a typed text (q) and the part with exactly a typed number (partNumber).</summary>
-public sealed record RegisteredPart(string Source, int Id, string PartNumber, string Description, string Unit) { public const string SearchSource = "pc-existing-parts", ExactSource = "pc-registered-part"; }
+public sealed record RegisteredPart(string Source, int Id, string PartNumber, string Description, string Unit) { public const string ExactSource = "pc-registered-part"; }
 
 public class MaterialRequisitionService : IMaterialRequisitionService
 {

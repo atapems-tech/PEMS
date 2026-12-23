@@ -27,6 +27,7 @@ namespace PEMS.Web.Definitions;
 //                      "order": "completed-at", "descending": true } ] } }
 //   A code is compared by its letters and digits in upper case (SimilarNames.Key): "6ES7 214-1AG40" is "6ES72141AG40". The rows are narrowed in the database (the stored code without
 //   space - / . _ in upper case) and compared again after the read. "allRows" reads past the model's row access (its read right stays): the rows are always bound by the typed code.
+//                      a column is a field or lookup name, a list (the first that has a value) or { "join": ["part-number", "description"], "separator": " - " }
 //   Rows: source, id, code, matchedOn (the name of the code or text that hit), match ("Exact" | "Partial"), holder ("Same" | "Other" | "Unknown", with a top "holder") and the columns.
 //   Order: mode "has": exact rows, then by code; mode "is" with a holder: same, unknown, other, then by code; else the sources in their order.
 
@@ -99,6 +100,10 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     private static bool IsBool(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
 
     /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
+    /// <summary>SCRUM-1067: the names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
+    private static List<string>? ColumnNames(JsonNode? node) => node is not JsonObject join ? Names(node)
+        : join["join"] is JsonArray && join.All(p => p.Key is "join" or "separator") && (join["separator"] is null || EntityJson.Str(join["separator"]) is { Length: > 0 and <= 10 }) ? Names(join["join"]) : null;
+
     private static List<string>? Names(JsonNode? node) => node switch
     {
         JsonArray list when list.Count is >= 1 and <= 5 && list.All(n => RecordLookups.IsName(EntityJson.Str(n))) => list.Select(n => EntityJson.Str(n)!).ToList(),
@@ -155,8 +160,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => EntityJson.Str(l["field"])));
             RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
             if (s["holder"] is { } rowHolder && Names(rowHolder) is null) Wrong(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
-            if (s["columns"] is { } columns && !(columns is JsonObject map && map.Count <= 20 && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && Names(c.Value) is not null)))
-                Wrong(at + "/columns", "columns is { column name: a field or lookup name, or a list of up to 5 (the first that has a value) }; source, id, code, matchedOn, match and holder are taken.");
+            if (s["columns"] is { } columns && !(columns is JsonObject map && map.Count <= 20 && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && ColumnNames(c.Value) is not null)))
+                Wrong(at + "/columns", "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; source, id, code, matchedOn, match and holder are taken.");
             if (s["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) Wrong(at + "/order", "order names the field the rows of the source are read by.");
         }
         return errors;
@@ -229,7 +234,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
             var lookups = (s["lookups"] as JsonArray ?? []).OfType<JsonObject>().ToList();
             var lookupNames = lookups.Select(l => EntityJson.Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
             var rowHolder = Names(s["holder"]) ?? [];
-            var columns = (s["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => Names(c.Value) ?? [], StringComparer.Ordinal);
+            var columns = (s["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
+            var joined = (s["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject).ToDictionary(c => c.Key, c => EntityJson.Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);   // SCRUM-1067
             // the fields read: the codes, the texts, the lookup fields and every field a column or the holder names
             var fields = new[] { codeField }.Concat(codes.Select(c => c.Field)).Concat(texts.Select(t => t.Field)).Concat(lookups.Select(l => EntityJson.Str(l["field"])).OfType<string>())
                 .Concat(rowHolder.Concat(columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n))).Distinct(StringComparer.Ordinal).ToList();
@@ -269,8 +275,9 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
                 if (CodeMatches.Classify(has, codes.Select(c => (c.Name, Text(row, c.Field))).ToList(), probes, compare, texts.Select(t => (t.Name, Text(row, t.Field))).ToList(), typedText) is not { } hit) continue;
                 var answer = new Dictionary<string, object?>(StringComparer.Ordinal)
                     { ["source"] = EntityJson.Str(s["name"]), ["id"] = RecordLookups.Id(row["id"]), ["code"] = code, ["matchedOn"] = hit.On, ["match"] = hit.Match };
+                static string Joined(Dictionary<string, object?> row, IEnumerable<string> names, string separator) => string.Join(separator, names.Select(n => Text(row, n)?.Trim()).Where(t => !string.IsNullOrEmpty(t)));
                 if (holder is not null) answer["holder"] = CodeMatches.Holder(typedHolder, First(row, rowHolder));
-                foreach (var (column, names) in columns) answer[column] = First(row, names)?.Trim() ?? "";
+                foreach (var (column, names) in columns) answer[column] = joined.TryGetValue(column, out var separator) ? Joined(row, names, separator) : First(row, names)?.Trim() ?? "";
                 rows.Add(answer);
             }
             seen.UnionWith(own.Where(c => c.Length > 0));
