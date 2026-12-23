@@ -784,6 +784,17 @@ File `PEMS.Web/Definitions/RecordPosting.cs`. One object, as the parameters of t
 - Not in it: an application lock, an idempotency key, reservation rows (flow effects `allocate` / `consume` / `release` of the requisition job).
 Converted, not verified against a database: the run (`RunAsync`) has no SQL test yet.
 
+**Where entry `$when`** (`PEMS.Web/Definitions/RecordWhereWhen.cs`; spec tests `PEMS.Tests/Definitions/StockReadsShippedTests.cs`; used by: source `material-items-grid` of model `warehouse.material-item`). A part of a record where that holds only while the request asks for it, for an on/off page filter whose condition is not one field (an `exists`, an `$expr`); a choice on one field stays `byParam`:
+```json
+"where": { "is-active": true,
+  "$when": [ { "param": "lowOnly", "where": { "exists": { "model": "shop.stock", "match": { "item": "id" }, "expr": "row['on-hand'] <= row['reorder-point']" } } },
+             { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } } ] }
+```
+- 1 to 5 entries, only at the top level of a where. `param` is read as `param:` is (the grid filter `f.name`, else the query value) and is consumed (it is no column filter); the entry applies when the value is `equals` (default `true`, case ignored).
+- The inner `where` is the where grammar without `$when` and without `byParam`; it may hold `param:` values. Its keys may not repeat a key of the where around it or of another entry.
+- Every read that prepares its where (`RecordWhere.PrepareAsync`: record grid, aggregate, options) applies it; a read that does not prepare keeps no row (never a wider read).
+- The same job moved the reads of the material master and of the inventory home to model sources and record aggregates (no new input): counts `sum` with `on`, `computed`, `lookups.columns`, a measure `where`.
+
 ## ERP round 1, store requisition (SCRUM-1250, e04-requisition, hamid; spec tests `PEMS.Tests/Definitions/StoreRequisitionShippedTests.cs`; converted, not verified in a running main)
 
 - **Flow effects `allocate`, `consume`, `release`** (`RecordAllocations.cs`): a quantity of ONE balance row held for the child lines of a record, taken out, or given back. `lines` { model, parent, where, quantity (expression over `line`), issued }, `balance` { model, match { field: expression }, where, onHand, reserved, stamp }, `allocation` { model, line, parent, quantity, consumed, status, statuses { active, partial, full, released }, values }, `ledger` { model, values }, optional `only` and `amount` (posted values, one line of a consume), `orphans`, `texts`. allocate adds only what the line still needs beyond its live allocations (a second run adds nothing); consume takes oldest first and refuses a negative amount, more than held, more than the line; release ends an allocation as full or released. The balance changes by one conditional UPDATE; several balance rows for one line refuse the step; the part never creates a balance row (plain postings are `record.post`).
