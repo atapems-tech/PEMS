@@ -1345,6 +1345,8 @@
       "refuse": { "type": "array", "description": { "en": "Rules asked first; the first that holds refuses with its message.", "fa": "قاعده‌هایی که اول پرسیده می‌شوند؛ نخستین قاعده برقرار، با پیام خود رد می‌کند." } }
     } },
     "action:entity.create": { "type": "object", "description": { "en": "The parameters of the action handler entity.create.", "fa": "پارامترهای هندلر کنش entity.create." }, "properties": {
+      "exists": { "type": "array", "description": { "en": "The rows of other entities the posted keys must name, each with field, entity, active and message.", "fa": "ردیف‌های موجودیت‌های دیگر که کلیدهای ارسالی باید نام ببرند، هر کدام با field، entity، active و message." } },
+      "tree": { "type": "object", "description": { "en": "The parent property that makes the rows a tree: the parent exists, is not the row itself and not one of its descendants.", "fa": "ویژگی والد که ردیف‌ها را درخت می‌کند: والد موجود است و خود ردیف یا یکی از فرزندان آن نیست." } },
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "map": { "type": "object", "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } },
       "required": { "type": "array", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
@@ -1366,6 +1368,8 @@
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } }
     } },
     "action:entity.update": { "type": "object", "description": { "en": "The parameters of the action handler entity.update.", "fa": "پارامترهای هندلر کنش entity.update." }, "properties": {
+      "exists": { "type": "array", "description": { "en": "The rows of other entities the posted keys must name, each with field, entity, active and message.", "fa": "ردیف‌های موجودیت‌های دیگر که کلیدهای ارسالی باید نام ببرند، هر کدام با field، entity، active و message." } },
+      "tree": { "type": "object", "description": { "en": "The parent property that makes the rows a tree: the parent exists, is not the row itself and not one of its descendants.", "fa": "ویژگی والد که ردیف‌ها را درخت می‌کند: والد موجود است و خود ردیف یا یکی از فرزندان آن نیست." } },
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "map": { "type": "object", "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } },
       "required": { "type": "array", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
@@ -1606,7 +1610,39 @@
       "fileName": { "type": "string", "description": { "en": "The name of the file, without extension or path.", "fa": "نام فایل، بدون پسوند و مسیر." } },
       "disposition": { "type": "string", "description": { "en": "inline or attachment.", "fa": "inline یا attachment." } }
     } },
+    "source:record-text-match": { "type": "object", "description": { "en": "The inputs of source:record-text-match.", "fa": "ورودی‌های source:record-text-match." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model the rows are read from.", "fa": "مدلی که ردیف‌ها از آن خوانده می‌شوند." } },
+      "where": { "type": "object", "description": { "en": "The rows that are compared.", "fa": "ردیف‌هایی که مقایسه می‌شوند." } },
+      "code": { "type": "string", "description": { "en": "The field that holds the code.", "fa": "فیلدی که کد را دارد." } },
+      "name": { "type": "string", "description": { "en": "The field that holds the standard name.", "fa": "فیلدی که نام استاندارد را دارد." } },
+      "text": { "type": "string", "description": { "en": "The request parameter that carries the typed text.", "fa": "پارامتر درخواست که متن تایپ‌شده را دارد." } },
+      "codePattern": { "type": "string", "description": { "en": "The pattern a code in the text fits.", "fa": "الگویی که کد درون متن با آن جور است." } },
+      "label": { "type": "string", "description": { "en": "The template of the label over the code and the name.", "fa": "قالب برچسب از کد و نام." } },
+      "max": { "type": "number", "description": { "en": "The most rows answered.", "fa": "بیشترین تعداد ردیف پاسخ." } }
+    } },
+    "source:record-similar": { "type": "object", "description": { "en": "The inputs of source:record-similar.", "fa": "ورودی‌های source:record-similar." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model the rows are read from.", "fa": "مدلی که ردیف‌ها از آن خوانده می‌شوند." } },
+      "where": { "type": "object", "description": { "en": "The rows that are compared.", "fa": "ردیف‌هایی که مقایسه می‌شوند." } },
+      "field": { "type": "string", "description": { "en": "The field whose text is compared.", "fa": "فیلدی که متن آن مقایسه می‌شود." } },
+      "normalized": { "type": "string", "description": { "en": "The field that stores the compared form of the text.", "fa": "فیلدی که شکل مقایسه‌ای متن را نگه می‌دارد." } },
+      "text": { "type": "string", "description": { "en": "The request parameter that carries the typed name.", "fa": "پارامتر درخواست که نام تایپ‌شده را دارد." } },
+      "min": { "type": "number", "description": { "en": "The fewest characters that are compared.", "fa": "کمترین تعداد نویسه برای مقایسه." } },
+      "max": { "type": "number", "description": { "en": "The most similar rows answered.", "fa": "بیشترین تعداد ردیف مشابه پاسخ." } }
+    } },
+    "record.linkTexts": { "type": "object", "description": { "en": "The inputs of record.linkTexts.", "fa": "ورودی‌های record.linkTexts." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The name of the added column.", "fa": "نام ستون افزوده." } },
+      "field": { "type": "string", "description": { "en": "The link-list field of the grid.", "fa": "فیلد فهرست پیوند جدول." } },
+      "entity": { "type": "string", "description": { "en": "The registered entity of the linked rows.", "fa": "موجودیت ثبت‌شده‌ی ردیف‌های پیوندخورده." } },
+      "label": { "type": "string", "description": { "en": "The property shown for a linked row.", "fa": "ویژگی نمایش داده‌شده از ردیف پیوندخورده." } },
+      "second": { "type": "string", "description": { "en": "The property added after the label when it is not empty.", "fa": "ویژگی افزوده پس از برچسب اگر خالی نباشد." } },
+      "active": { "type": "string", "description": { "en": "The yes or no property a shown row has.", "fa": "ویژگی بله/خیر که ردیف نمایش داده‌شده دارد." } },
+      "separator": { "type": "string", "description": { "en": "The text between two names.", "fa": "متن میان دو نام." } }
+    } },
     "source:record": { "type": "object", "description": { "en": "The parameters of the data provider record.", "fa": "پارامترهای فراهم‌کننده داده record." }, "properties": {
+      "value": { "type": "string", "description": { "en": "The column given as value of an option (the id when left out).", "fa": "ستونی که مقدار گزینه است (بدون آن شناسه)." } },
+      "label": { "type": "string", "description": { "en": "The column given as label of an option (the title field when left out).", "fa": "ستونی که برچسب گزینه است (بدون آن فیلد عنوان)." } },
+      "linkTexts": { "type": "array", "description": { "en": "Read-time columns with the names of the rows a link-list field links.", "fa": "ستون‌های زمان خواندن با نام ردیف‌هایی که یک فیلد فهرست پیوند به آن‌ها پیوند دارد." } },
+      "searchWords": { "type": "boolean", "description": { "en": "The search text is split into words and every word must be found in one of the searched columns.", "fa": "متن جست‌وجو به واژه‌ها شکسته می‌شود و هر واژه باید در یکی از ستون‌های جست‌وجو پیدا شود." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "fields": { "type": "array", "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
       "sort": { "type": "array", "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },

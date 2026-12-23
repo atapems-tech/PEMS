@@ -72,7 +72,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
     public const int MaxCompared = 500;
     public string Key => "record-similar";
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "recordType", "where", "field", "normalized", "text", "min", "max" };
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-similar");
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
