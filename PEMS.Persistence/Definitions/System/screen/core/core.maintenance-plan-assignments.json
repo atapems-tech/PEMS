@@ -37,7 +37,7 @@
           "template": "entity-list",
           "args": {
             "url": "/d/maintenance-plan-assignments",
-            "idField": "assignmentId",
+            "idField": "maintenanceStrategyAssignmentId",
             "columns": [
               {
                 "key": "tag",
@@ -119,14 +119,92 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
+          "permission": "MaintenancePlan.Create",
           "parameters": {
-            "model": "MaintenancePlanPage",
-            "action": "AssignmentChoices",
-            "args": {
-              "equipmentId": "param:equipmentId",
-              "strategyId": "param:strategyId"
-            }
+            "entity": "MaintenanceStrategyAssignment",
+            "fields": [
+              "EquipmentId",
+              "MaintenanceStrategyId"
+            ],
+            "where": {
+              "IsActive": true,
+              "Status": "Active",
+              "MaintenanceStrategy.IsActive": true,
+              "MaintenanceStrategy.Status": {
+                "in": [
+                  "Approved",
+                  "Active"
+                ]
+              },
+              "MaintenanceStrategy.StrategyType": {
+                "in": [
+                  "Preventive",
+                  "Predictive",
+                  "CBM",
+                  "FailureFinding"
+                ]
+              },
+              "EquipmentId": "param:equipmentId?",
+              "MaintenanceStrategyId": "param:strategyId?"
+            },
+            "sort": [
+              "EquipmentId",
+              "MaintenanceStrategyId"
+            ],
+            "limit": 500,
+            "lookups": [
+              {
+                "name": "tag",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "strategyType",
+                "entity": "MaintenanceStrategy",
+                "foreignKey": "MaintenanceStrategyId",
+                "label": "StrategyType",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "strategyVersion",
+                "entity": "MaintenanceStrategy",
+                "foreignKey": "MaintenanceStrategyId",
+                "label": "VersionNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "failureModeId",
+                "entity": "MaintenanceStrategy",
+                "foreignKey": "MaintenanceStrategyId",
+                "label": "FailureModeId",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "failureMode",
+                "entity": "FailureMode",
+                "from": "failureModeId",
+                "label": "Name",
+                "labelFallback": "NameFa",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentClassId",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "EquipmentClassId",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentClass",
+                "entity": "EquipmentClass",
+                "from": "equipmentClassId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ]
           }
         }
       }

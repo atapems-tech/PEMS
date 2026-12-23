@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //       "refuse": [ { "when": "isEmpty(values.actor)", "message": { "fa": "...", "en": "..." } } ],
 //       "values": { "due": "isEmpty(values.interval) ? '' : addDays(values.date, number(values.interval))", "title": "'Check - ' + values.tag" } } }
 // The one root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most 8) is asked first: the first
-// rule that holds refuses the action with its message. A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
+// rule that holds refuses the action with its message ({name} in the message shows a value of the step). A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
 // text, a number without grouping, an empty result as an empty text). The step has no right of its own: the rights are those of the write steps of the action.
 
 public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
@@ -74,7 +74,9 @@ public sealed class ValuesComputeStep : IActionHandler, IStepResultKeys
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
                 if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
-                    return Task.FromResult(ActionOutcome.Refused(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."))));
+                    // SCRUM-1250 (ERP round 1): the message may show a value of the step: {name} (a name of small letters and digits), as the refusal of a save rule shows a field (RecordWrites.Fill)
+                    return Task.FromResult(ActionOutcome.Refused(RecordWrites.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
+                        invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal))));
 
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var (name, node) in Values(invocation.Parameters))

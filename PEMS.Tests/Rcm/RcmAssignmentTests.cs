@@ -222,12 +222,12 @@ public class RcmAssignmentTests
         Assert.Contains(self.Errors, e => e.Code == "Rcm_Err_SeparationOfDuties");
 
         // پیش از تایید، Plan از Override استفاده نمی‌کند
-        var before = await env.Plans().GetFormContextAsync(assignmentId);
-        Assert.Equal(30, before!.SuggestedIntervalDays);
+        // (the plan form takes the override interval only when it is approved: PmPlanCreateShippedTests)
+        Assert.Equal("Pending", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
 
         Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6))).Success);
-        var after = await env.Plans().GetFormContextAsync(assignmentId);
-        Assert.Equal(14, after!.SuggestedIntervalDays);
+        var after = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
+        Assert.Equal(("Approved", 14), (after.OverrideStatus, after.OverrideIntervalDays));
         Assert.Contains(await env.Queries.GetHistoryAsync(id), h => h.Action == "OverrideApproved");
     }
 
@@ -245,7 +245,7 @@ public class RcmAssignmentTests
         Assert.Contains((await env.Assignments.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6))).Errors, e => e.Code == "Rcm_Err_RejectCommentRequired");
         Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6))).Success);
 
-        Assert.Equal(30, (await env.Plans().GetFormContextAsync(assignmentId))!.SuggestedIntervalDays);
+        Assert.Equal("Rejected", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
     }
 
     // ---------- Unassign / tag view ----------
@@ -276,11 +276,7 @@ public class RcmAssignmentTests
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
-        await env.Plans().CreateAsync(new PlanInputDto
-        {
-            MaintenanceStrategyAssignmentId = assignmentId, Title = "Monthly check BI-1", TriggerType = "Calendar", IntervalDays = 30,
-            NextDueDate = DateTime.Today.AddDays(3), JobPlanId = jp.JobPlanId
-        }, RcmTestFactory.Actor(5));
+        await env.AddPlanAsync(assignmentId, "Monthly check BI-1", 30, DateTime.Today.AddDays(3), jp.JobPlanId);
         var planId = env.Ctx.MaintenancePlans.Single().MaintenancePlanId;
         env.Ctx.WorkOrders.Add(new WorkOrder { EquipmentId = tag.EquipmentId, MaintenancePlanId = planId, WorkOrderNumber = "WO-1", WorkOrderType = "Preventive", Status = "Open", IsActive = true });
         await env.Ctx.SaveChangesAsync();

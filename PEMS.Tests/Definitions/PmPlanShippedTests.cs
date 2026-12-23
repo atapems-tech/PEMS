@@ -56,7 +56,7 @@ public sealed class PmPlanShippedTests
         foreach (var key in new[] { "counts", "computed" })
             foreach (var c in ((JsonArray)list[key]!).OfType<JsonObject>()) names.Add((string)c["name"]!);
 
-        var page = ShippedDefinitions.Text("screen", "core.maintenance-plans");
+        var page = System.IO.File.ReadAllText(System.IO.Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.maintenance-plans.json"));   // the screen file itself (a sectioned screen is shipped as its page, sources and actions)
         var grid = JsonNode.Parse(page)!["payload"]!["pages"]!["maintenance-plans"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>().Single(r => (string?)r["id"] == "plans")["inputs"]!;
         Assert.Equal("/d/maintenance-plan-list", (string?)grid["url"]);
         Assert.Contains((string)grid["idField"]!, names);
@@ -126,6 +126,6 @@ public sealed class PmPlanShippedTests
         Assert.Equal("work.pm-plan", (string?)action["parameters"]!["recordType"]);
         Assert.True((bool)action["parameters"]!["deactivate"]!);
         Assert.Equal("edit", (string?)action["parameters"]!["gate"]);
-        Assert.Equal("MaintenancePlan.Edit", (string?)ShippedDefinitions.Payload("model", "work.pm-plan")["access"]!["gates"]!["edit"]!["permission"]);
+        Assert.Equal("MaintenancePlan.Edit", (string?)ShippedDefinitions.Payload("model", "work.pm-plan")["gates"]!["edit"]!["permission"]);
     }
 }

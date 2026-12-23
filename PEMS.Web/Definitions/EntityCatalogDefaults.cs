@@ -380,7 +380,13 @@ internal static class EntityCatalogDefaults
             .Readable("JobPlanId", "IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
         // SCRUM-1250 (ERP round 1): the strategy a maintenance plan follows, only so the plan list labels it by its type (work.pm-plan strategy, "labelWith": "model"); read only
-        .Add<MaintenanceStrategy>("MaintenanceStrategyId", e => e.Read("MaintenanceStrategy.View").Readable("StrategyType", "IsActive"))
+        // the plan create steps (work module: entity.read under MaintenancePlan.Create) and the assignment choice list read the version, status, failure mode and the suggested trigger and intervals too
+        .Add<MaintenanceStrategy>("MaintenanceStrategyId", e => e.Read("MaintenanceStrategy.View").Readable("StrategyType", "IsActive", "Status", "VersionNumber", "FailureModeId", "RecommendedTriggerType",
+            "DefaultIntervalDays", "InspectionIntervalDays"))
+        // SCRUM-1250 (ERP round 1): the assignment of a strategy to a tag, read only: the list of the assignments a maintenance plan can be created from and the plan create steps read it, with
+        // MaintenancePlan.Create as MaintenancePlanPage.AssignmentChoices, FormOf and Create checked (the catalog writes nothing here)
+        .Add<MaintenanceStrategyAssignment>("MaintenanceStrategyAssignmentId", e => e.Read("MaintenancePlan.Create")
+            .Readable("MaintenanceStrategyId", "EquipmentId", "Status", "IsActive", "OverrideStatus", "OverrideIntervalDays"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
         // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")

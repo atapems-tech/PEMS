@@ -27,8 +27,8 @@ public sealed class MaintenanceHistoryImportShippedTests
         foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
             Assert.True(ShippedDefinitions.Exists("action", "history-import-" + verb), verb);
         Assert.True(ShippedDefinitions.Exists("data-source", "history-import-batches-grid"));
-        Assert.True(ShippedDefinitions.Exists("screen", "core.history-import"));
-        Assert.False(ShippedDefinitions.Exists("screen", "core.history-import-review"));   // the generic review page took it over
+        Assert.True(ShippedDefinitions.Exists("page", "history-import"));   // the page of the screen core.history-import
+        Assert.False(ShippedDefinitions.Exists("page", "history-import-review"));   // the generic review page took it over
         foreach (var form in new[] { "upload", "commit", "discard", "reject" })
             Assert.True(ShippedDefinitions.Exists("form", "history-import-" + form), form);
     }

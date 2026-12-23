@@ -1285,7 +1285,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     }
 
     /// <summary>SCRUM-1250 (ERP round 1): whether a text an earlier lookup gave reads as a key of <paramref name="target"/> (an empty or foreign text labels nothing).</summary>
-    internal static bool FitsKey(EntityRegistration target, object value)
+    public static bool FitsKey(EntityRegistration target, object value)
     {
         var key = target.ClrType.GetProperty(target.KeyProperty)!.PropertyType;
         try { return value is not string { Length: 0 } && System.Convert.ChangeType(value, Nullable.GetUnderlyingType(key) ?? key, CultureInfo.InvariantCulture) is not null; }
