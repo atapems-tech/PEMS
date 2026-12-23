@@ -16,7 +16,7 @@ namespace PEMS.Web.Functions.Supply;
 /// (owner 2026-10-30), never a silent change.</item>
 /// <item>Quantities per PO line come from <see cref="PoLineSupply"/> (one rule set for the PO view, the OS&amp;D report and net demand).</item>
 /// <item>D6b: the buyer decides replace / close short for a rejected quantity; D7: the Warehouse Manager resolves Hold from My Work
-/// (posting stays in <see cref="IIrnReceiptService"/>).</item>
+/// (the posting is the step resolve-hold of the flow warehouse.irn).</item>
 /// <item>As <see cref="IIncomingSupplyProvider"/>: open quantity of stock lines of <b>issued</b> POs, at the line's delivery warehouse,
 /// plus quantity in QC at the IRN warehouse. Imported POs without lines carry no quantities and are left out (D8).</item>
 /// </list>
@@ -27,14 +27,12 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
 
     private readonly PEMSDbContext _context;
     private readonly IPermissionService _permissions;
-    private readonly IIrnReceiptService _irn;
     private readonly IWorkflowRuntime _runtime;
 
-    public PurchaseOrderReceivingService(PEMSDbContext context, IPermissionService permissions, IIrnReceiptService irn, IWorkflowRuntime runtime)
+    public PurchaseOrderReceivingService(PEMSDbContext context, IPermissionService permissions, IWorkflowRuntime runtime)
     {
         _context = context;
         _permissions = permissions;
-        _irn = irn;
         _runtime = runtime;
     }
 
@@ -162,22 +160,17 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
         return PoReceivingResult.Ok();
     }
 
-    public async Task<PoReceivingResult> ResolveHoldAsync(int irnReceiptLineId, decimal accepted, decimal rejected, string? notes, PoReceivingActor actor)
+    public async Task<PoReceivingResult> CloseHoldTaskAsync(int irnReceiptId, PoReceivingActor actor)
     {
         if (!await _permissions.HasPermissionAsync(actor.Roles, "IRN", "Edit")) return PoReceivingResult.Fail("Rcv_Err_Forbidden");
-        if (!actor.Roles.Contains(RoleCatalog.WarehouseManager) && !actor.Roles.Contains(SystemRoles.SystemAdmin))
-            return PoReceivingResult.Fail("Rcv_Err_NotWarehouseManager");
 
-        var (ok, error, irnId) = await _irn.ResolveHoldAsync(irnReceiptLineId, accepted, rejected, notes, actor.UserName, actor.EmployeeId);
-        if (!ok) return PoReceivingResult.Fail(error ?? "Rcv_Err_NotFound");
-
-        var anyOpen = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnId && l.IsActive && l.HoldQuantity > 0m && l.HoldResolvedAt == null);
+        var anyOpen = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnReceiptId && l.IsActive && l.HoldQuantity > 0m && l.HoldResolvedAt == null);
         if (anyOpen) return PoReceivingResult.Ok();
 
         // the last Hold of the IRN is resolved: the task in My Work is done (stock is already posted, so a failure here is only a warning)
         try
         {
-            var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId!.Value);
+            var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId);
             if (instance?.Status == Running)
                 await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles, "Hold resolved", null, null);
         }

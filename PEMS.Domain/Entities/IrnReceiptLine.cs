@@ -18,7 +18,7 @@ public class IrnReceiptLine : BaseEntity
     // عمداً nullable (نه یک Enum سراسری) چون تا وقتی Disposition ثبت نشده، این سه فیلد باید
     // null بمانند (نه صفر) تا "هنوز بررسی نشده" با "بررسی شد و مقدار صفر تایید شد" اشتباه گرفته
     // نشود. AcceptedQuantity+RejectedQuantity+HoldQuantity باید دقیقاً برابر ReceivedQuantity شود
-    // (اعتبارسنجی در IrnReceiptService، نه این‌جا). فقط AcceptedQuantity به InventoryTransaction/
+    // (اعتبارسنجی در قاعده‌های مدل warehouse.irn-line و گردش warehouse.irn، نه این‌جا). فقط AcceptedQuantity به InventoryTransaction/
     // MaterialStock تبدیل می‌شود - Rejected/Hold هرگز به موجودی Post نمی‌شوند (طبق اصل «Received
     // ≠ Available» - نه با یک ستون Condition جدید روی MaterialStock، بلکه با این‌که اصلاً چیزی
     // برای مقدار رد/بلوکه‌شده Post نمی‌شود).

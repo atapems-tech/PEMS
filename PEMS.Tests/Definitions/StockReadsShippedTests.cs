@@ -174,7 +174,7 @@ public sealed class StockReadsShippedTests
     public void A_new_receipt_is_a_draft_of_the_users_employee_and_its_order_is_the_vendors()
     {
         var type = ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString());
-        Assert.Equal("Draft", (string?)RecordFields.Of(type, "status")!.Default);
+        Assert.Equal("status", RecordFields.Of(type, "state")!.Type);   // a new receipt starts in the first status of the flow warehouse.irn (draft, stored as Draft)
         Assert.Equal("$employee", (string?)RecordFields.Of(type, "received-by")!.Default);
         Assert.Equal("$now", (string?)RecordFields.Of(type, "receiving-date")!.Default);
         var rule = Assert.Single(type.Rules!);
@@ -184,18 +184,18 @@ public sealed class StockReadsShippedTests
         Assert.Equal(["PoId", "VendorId"], count.Match!.Select(m => m.Key));
         // the create posts only what the form sends: the status and the receiver are never posted
         var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;
-        Assert.DoesNotContain(map, m => (string?)m.Value is "status" or "received-by" or "irn-number");
+        Assert.DoesNotContain(map, m => (string?)m.Value is "status" or "state" or "received-by" or "irn-number");
     }
 
     [Fact]
     public void A_line_needs_a_quantity_above_zero_and_a_receipt_that_is_a_draft()
     {
         var type = ModelRecords.Parse("warehouse", "irn-line", ShippedDefinitions.Payload("model", "warehouse.irn-line").ToJsonString());
-        Assert.Equal(2, type.Rules!.Count);
+        Assert.Equal(5, type.Rules!.Count);   // the two of a new line and the three of the disposition and hold quantities (IrnFlowShippedTests)
         Assert.Equal("received-quantity", type.Rules[0].Field);
         Assert.Equal("create", type.Rules[1].On);
         Assert.Equal("irn", type.Rules[1].Lookups["receipt"]);
-        Assert.Contains("'Draft'", type.Rules[1].When);
+        Assert.Contains("'draft'", type.Rules[1].When);
     }
 
     [Fact]

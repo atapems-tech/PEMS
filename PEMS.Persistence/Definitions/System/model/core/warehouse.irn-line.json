@@ -37,7 +37,10 @@
           "rejection-action": "RejectionAction",
           "hold-accepted-quantity": "HoldAcceptedQuantity",
           "hold-rejected-quantity": "HoldRejectedQuantity",
-          "hold-resolved-at": "HoldResolvedAt"
+          "hold-resolved-at": "HoldResolvedAt",
+          "storage-location": "StorageLocationId",
+          "hold-resolved-by": "HoldResolvedByUserName",
+          "hold-resolution-notes": "HoldResolutionNotes"
         },
         "system": {
           "is-active": "IsActive",
@@ -168,6 +171,35 @@
           "fa": "زمان رفع تعلیق",
           "en": "Hold resolved at"
         }
+      },
+      {
+        "slug": "storage-location",
+        "type": "lookup",
+        "title": {
+          "fa": "محل نگهداری",
+          "en": "Storage location"
+        },
+        "target": "entity:StorageLocation",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "hold-resolved-by",
+        "type": "text",
+        "title": {
+          "fa": "رفع‌کننده‌ی تعلیق",
+          "en": "Hold resolved by"
+        },
+        "maxLength": 256
+      },
+      {
+        "slug": "hold-resolution-notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت رفع تعلیق",
+          "en": "Hold resolution notes"
+        },
+        "maxLength": 1000
       }
     ],
     "rules": {
@@ -182,7 +214,7 @@
         },
         {
           "on": "create",
-          "when": "lookups.receipt.status != 'Draft'",
+          "when": "lookups.receipt.state != 'draft'",
           "lookups": {
             "receipt": "irn"
           },
@@ -191,13 +223,41 @@
             "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.",
             "en": "Lines can only be added while the IRN is in Draft status."
           }
+        },
+        {
+          "on": "update",
+          "when": "coalesce(values['accepted-quantity'], 0) < 0 or coalesce(values['rejected-quantity'], 0) < 0 or coalesce(values['hold-quantity'], 0) < 0",
+          "field": "accepted-quantity",
+          "message": {
+            "fa": "مقادیر Disposition نمی‌توانند منفی باشند.",
+            "en": "Disposition quantities cannot be negative."
+          }
+        },
+        {
+          "on": "update",
+          "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']",
+          "field": "accepted-quantity",
+          "message": {
+            "fa": "جمع Accepted+Rejected+Hold هر خط باید دقیقاً برابر مقدار دریافتی آن باشد.",
+            "en": "Accepted + Rejected + Hold of a line must equal exactly its received quantity."
+          }
+        },
+        {
+          "on": "update",
+          "when": "coalesce(values['hold-accepted-quantity'], 0) < 0 or coalesce(values['hold-rejected-quantity'], 0) < 0",
+          "field": "hold-accepted-quantity",
+          "message": {
+            "fa": "مقدار نمی‌تواند منفی باشد.",
+            "en": "Quantities cannot be negative."
+          }
         }
       ]
     },
     "access": {
       "everyone": [
         "read",
-        "create"
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",

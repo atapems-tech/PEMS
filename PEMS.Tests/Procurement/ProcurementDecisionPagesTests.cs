@@ -36,10 +36,10 @@ public class ProcurementDecisionPagesTests
     [Fact]
     public void SCRUM547_The_IRN_QA_decision_needs_IRN_Approve_as_an_operation_floor()
     {
-        // SCRUM-655: the QA decision is the operation Irn.Approve; a definition can only add to the floor
-        var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        Assert.Equal("IRN.Approve", catalog.Get("Irn", "Approve")!.Permission);
-        Assert.Equal("IRN.Edit", catalog.Get("Irn", "Disposition")!.Permission);
+        // SCRUM-1250 (ERP round 1): the QA decision and the disposition are steps of the flow warehouse.irn; the floor is the permission of their gates on the model
+        var gates = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "warehouse.irn")["gates"]!;
+        Assert.Equal("IRN.Approve", (string?)gates["approve"]!["permission"]);
+        Assert.Equal("IRN.Edit", (string?)gates["disposition"]!["permission"]);
     }
 
     private static PEMSDbContext NewDb() => new(new DbContextOptionsBuilder<PEMSDbContext>()

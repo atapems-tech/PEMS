@@ -24,7 +24,7 @@
           "name": "IrnReceiptStatusHistories",
           "key": "IrnReceiptStatusHistoryId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "irn": "IrnReceiptId",
           "from-status": "FromStatus",
@@ -105,7 +105,8 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",
