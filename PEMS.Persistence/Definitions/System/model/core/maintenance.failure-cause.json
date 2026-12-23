@@ -28,7 +28,13 @@
           "name": "Name",
           "name-fa": "NameFa",
           "display-order": "DisplayOrder",
-          "system-default": "IsSystemDefault"
+          "system-default": "IsSystemDefault",
+          "mechanisms": {
+            "links": "FailureCauseMechanism",
+            "key": "FailureCauseId",
+            "value": "FailureMechanismId",
+            "table": "FailureCauseMechanisms"
+          }
         },
         "system": {
           "is-active": "IsActive",
@@ -83,6 +89,15 @@
           "en": "Shipped row",
           "fa": "ردیف پیش‌فرض سامانه"
         }
+      },
+      {
+        "slug": "mechanisms",
+        "type": "text",
+        "title": {
+          "en": "Failure mechanisms",
+          "fa": "مکانیزم‌های خرابی"
+        },
+        "maxLength": 2000
       }
     ],
     "access": {
@@ -105,6 +120,9 @@
           },
           {
             "permission": "MaintenanceStrategy.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
           }
         ]
       }

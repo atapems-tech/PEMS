@@ -1,0 +1,92 @@
+{
+  "kind": "model",
+  "key": "assets.equipment-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment class",
+    "fa": "کلاس تجهیز"
+  },
+  "description": {
+    "en": "The equipment classes on the EquipmentClasses table (read only).",
+    "fa": "کلاس‌های تجهیز روی جدول EquipmentClasses (فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment-class",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "EquipmentClasses",
+          "key": "EquipmentClassId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Persian name",
+          "fa": "نام فارسی"
+        },
+        "maxLength": 200
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      }
+    }
+  }
+}

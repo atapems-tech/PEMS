@@ -1,0 +1,128 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy-assignment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strategy assignment",
+    "fa": "تخصیص استراتژی"
+  },
+  "description": {
+    "en": "The assignment of a maintenance strategy to an equipment tag on the MaintenanceStrategyAssignments table.",
+    "fa": "تخصیص یک استراتژی نگهداری به یک تگ تجهیز روی جدول MaintenanceStrategyAssignments."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy-assignment"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceStrategyAssignments",
+          "key": "MaintenanceStrategyAssignmentId"
+        },
+        "columns": {
+          "strategy": "MaintenanceStrategyId",
+          "equipment": "EquipmentId",
+          "status": "Status",
+          "assigned-date": "AssignedDate",
+          "override-status": "OverrideStatus"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "target": "maintenance.strategy",
+        "targetLabel": "strategy-type",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 20,
+        "default": "Active"
+      },
+      {
+        "slug": "assigned-date",
+        "type": "datetime",
+        "title": {
+          "en": "Assigned on",
+          "fa": "تاریخ تخصیص"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "override-status",
+        "type": "text",
+        "title": {
+          "en": "Override status",
+          "fa": "وضعیت استثنا"
+        },
+        "maxLength": 20,
+        "default": "None"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceStrategy.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      },
+      "gates": {
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        }
+      }
+    }
+  }
+}

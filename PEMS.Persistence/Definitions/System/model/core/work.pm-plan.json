@@ -253,6 +253,9 @@
           },
           {
             "permission": "MaintenancePlan.View"
+          },
+          {
+            "permission": "RCMFMEA.Approve"
           }
         ]
       },
@@ -262,6 +265,9 @@
         },
         "create": {
           "permission": "MaintenancePlan.Create"
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
         }
       }
     },

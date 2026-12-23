@@ -1,0 +1,74 @@
+{
+  "kind": "flow",
+  "key": "reliability.rcm-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM decision lifecycle",
+    "fa": "چرخه‌ی تصمیم RCM"
+  },
+  "description": {
+    "en": "A decision is a draft until it is approved; an approved decision may be applied to an equipment of the class.",
+    "fa": "تصمیم تا تایید پیش‌نویس است؛ تصمیم تاییدشده را می‌توان بر تجهیزی از همان کلاس اعمال کرد."
+  },
+  "payload": {
+    "flow": {
+      "slug": "rcm-decision",
+      "model": "rcm-decision",
+      "origin": {
+        "kind": "workflow",
+        "key": "reliability.rcm-decision",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "en": "Draft",
+          "fa": "پیش‌نویس"
+        },
+        "initial": true
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "en": "Approved",
+          "fa": "تاییدشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Approve",
+          "fa": "تایید"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "user"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-at",
+            "value": "now"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance strategy",
+    "fa": "استراتژی نگهداری"
+  },
+  "description": {
+    "en": "The maintenance strategy of an equipment class and failure mode on the MaintenanceStrategies table. The strategy screens still use the strategy service; this model writes the strategies that come from an approved RCM decision.",
+    "fa": "استراتژی نگهداری یک کلاس تجهیز و حالت خرابی روی جدول MaintenanceStrategies. صفحه‌های استراتژی هنوز از سرویس استراتژی استفاده می‌کنند؛ این مدل استراتژی‌های برآمده از تصمیم تاییدشده‌ی RCM را می‌نویسد."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceStrategies",
+          "key": "MaintenanceStrategyId"
+        },
+        "columns": {
+          "equipment-class": "EquipmentClassId",
+          "strategy-type": "StrategyType",
+          "type-ref": "MaintenanceStrategyTypeId",
+          "failure-mode": "FailureModeId",
+          "failure-mode-code": "FailureModeCode",
+          "consequence": "ConsequenceCategory",
+          "hidden-failure": "IsHiddenFailure",
+          "justification": "Justification",
+          "source": "Source",
+          "trigger": "RecommendedTriggerType",
+          "status": "Status",
+          "approved-by": "ApprovedBy",
+          "approved-at": "ApprovedAt",
+          "version-number": "VersionNumber",
+          "family": "FamilyId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment-class",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment class",
+          "fa": "کلاس تجهیز"
+        },
+        "target": "entity:EquipmentClass",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "strategy-type",
+        "type": "text",
+        "title": {
+          "en": "Strategy type",
+          "fa": "نوع استراتژی"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "type-ref",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy type (catalogue)",
+          "fa": "نوع استراتژی (کاتالوگ)"
+        },
+        "target": "maintenance.strategy-type",
+        "targetLabel": "name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "failure-mode",
+        "type": "lookup",
+        "title": {
+          "en": "Failure mode",
+          "fa": "حالت خرابی"
+        },
+        "target": "maintenance.failure-mode",
+        "targetLabel": "name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "failure-mode-code",
+        "type": "text",
+        "title": {
+          "en": "Failure mode code",
+          "fa": "کد حالت خرابی"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "consequence",
+        "type": "text",
+        "title": {
+          "en": "Consequence category",
+          "fa": "دسته‌ی پیامد"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "hidden-failure",
+        "type": "bool",
+        "title": {
+          "en": "Hidden failure",
+          "fa": "خرابی پنهان"
+        },
+        "default": false
+      },
+      {
+        "slug": "justification",
+        "type": "text",
+        "title": {
+          "en": "Justification",
+          "fa": "توجیه"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "slug": "source",
+        "type": "text",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "trigger",
+        "type": "text",
+        "title": {
+          "en": "Recommended trigger",
+          "fa": "محرک پیشنهادی"
+        },
+        "maxLength": 30,
+        "default": "Calendar"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 20,
+        "default": "Draft"
+      },
+      {
+        "slug": "approved-by",
+        "type": "text",
+        "title": {
+          "en": "Approved by",
+          "fa": "تاییدکننده"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "approved-at",
+        "type": "datetime",
+        "title": {
+          "en": "Approved on",
+          "fa": "زمان تایید"
+        }
+      },
+      {
+        "slug": "version-number",
+        "type": "number",
+        "title": {
+          "en": "Version",
+          "fa": "نسخه"
+        },
+        "default": 1
+      },
+      {
+        "slug": "family",
+        "type": "text",
+        "title": {
+          "en": "Family",
+          "fa": "خانواده"
+        },
+        "maxLength": 36,
+        "default": "$guid"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceStrategy.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      },
+      "gates": {
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        }
+      }
+    }
+  }
+}

@@ -17,7 +17,11 @@
     },
     "contents": {
       "models": [
-        "reliability.condition-reading"
+        "reliability.condition-reading",
+        "reliability.fmea-analysis",
+        "reliability.fmea-item",
+        "reliability.rcm-analysis",
+        "reliability.rcm-decision"
       ]
     },
     "forms": {

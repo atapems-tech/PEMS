@@ -1,0 +1,135 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance strategy history",
+    "fa": "تاریخچه‌ی استراتژی نگهداری"
+  },
+  "description": {
+    "en": "The history rows of a maintenance strategy on the MaintenanceStrategyHistories table.",
+    "fa": "ردیف‌های تاریخچه‌ی استراتژی نگهداری روی جدول MaintenanceStrategyHistories."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy-history"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceStrategyHistories",
+          "key": "MaintenanceStrategyHistoryId"
+        },
+        "columns": {
+          "strategy": "MaintenanceStrategyId",
+          "version-number": "VersionNumber",
+          "action": "Action",
+          "to-status": "ToStatus",
+          "comment": "Comment",
+          "actor-name": "ActorName"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "Timestamp",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "target": "maintenance.strategy",
+        "targetLabel": "strategy-type",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "version-number",
+        "type": "number",
+        "title": {
+          "en": "Version",
+          "fa": "نسخه"
+        },
+        "default": 1
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "en": "To status",
+          "fa": "به وضعیت"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "en": "Comment",
+          "fa": "توضیح"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      },
+      {
+        "slug": "actor-name",
+        "type": "text",
+        "title": {
+          "en": "By",
+          "fa": "انجام‌دهنده"
+        },
+        "maxLength": 200
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceStrategy.View"
+          },
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      },
+      "gates": {
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        }
+      }
+    }
+  }
+}

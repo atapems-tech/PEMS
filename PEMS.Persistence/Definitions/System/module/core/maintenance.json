@@ -21,7 +21,11 @@
         "maintenance.failure-cause",
         "maintenance.failure-effect",
         "maintenance.failure-consequence",
-        "maintenance.strategy-type"
+        "maintenance.strategy-type",
+        "maintenance.strategy",
+        "maintenance.strategy-history",
+        "maintenance.strategy-assignment",
+        "maintenance.activity"
       ]
     },
     "seed": {
