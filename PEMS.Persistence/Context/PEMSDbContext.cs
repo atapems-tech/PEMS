@@ -375,10 +375,6 @@ public class PEMSDbContext
     // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §3.7
     public DbSet<ConditionPriorityMapping> ConditionPriorityMappings { get; set; }
 
-    // طبق «Functional Location Master Data Import»
-    public DbSet<FunctionalLocationImportBatch> FunctionalLocationImportBatches { get; set; }
-    public DbSet<FunctionalLocationImportRow> FunctionalLocationImportRows { get; set; }
-
     // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import»: همون الگوی
     // Staging/Batch بالا - فقط برای پیشنهاد/تایید تخصیص Equipment.FunctionalLocationId موجود،
     // نه ساخت رکورد جدید.

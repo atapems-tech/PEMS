@@ -124,7 +124,6 @@
         "core.failure-mode-catalog",
         "core.findings",
         "core.fl-import",
-        "core.fl-import-review",
         "core.functional-locations",
         "core.global-search",
         "core.history-import",
@@ -1280,7 +1279,18 @@
             },
             {
               "pattern": "FunctionalLocationImport/Review",
-              "target": "/p/fl-import-review"
+              "target": "/p/staged-import-review?import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "target": "/p/staged-import-review?import=fl-import"
             },
             {
               "pattern": "FunctionalLocationImport/Upload",

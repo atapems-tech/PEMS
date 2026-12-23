@@ -5842,87 +5842,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("FunctionalLocations");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocationImportBatch", b =>
-                {
-                    b.Property<int>("FunctionalLocationImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FunctionalLocationImportBatchId"));
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("FunctionalLocationImportBatchId");
-
-                    b.HasIndex("ImportedById");
-
-                    b.ToTable("FunctionalLocationImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocationImportRow", b =>
-                {
-                    b.Property<int>("FunctionalLocationImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FunctionalLocationImportRowId"));
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("CreatedFunctionalLocationId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FunctionalLocationImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsUpdate")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SourceRowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("FunctionalLocationImportRowId");
-
-                    b.HasIndex("FunctionalLocationImportBatchId");
-
-                    b.ToTable("FunctionalLocationImportRows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.FunctionalRequirement", b =>
                 {
                     b.Property<int>("FunctionalRequirementId")
@@ -22053,26 +21972,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocationImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ImportedBy")
-                        .WithMany()
-                        .HasForeignKey("ImportedById");
-
-                    b.Navigation("ImportedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocationImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.FunctionalLocationImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("FunctionalLocationImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.FunctionalRequirement", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.EquipmentClass", "EquipmentClass")
@@ -26013,11 +25912,6 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocation", b =>
                 {
                     b.Navigation("Children");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.FunctionalLocationImportBatch", b =>
-                {
-                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.FunctionalRequirement", b =>

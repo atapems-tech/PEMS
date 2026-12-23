@@ -235,6 +235,103 @@
           }
         }
       }
+    },
+    "import": {
+      "fl-import": {
+        "label": {
+          "en": "Functional locations",
+          "fa": "محل‌های عملکردی"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "functional-location/imports",
+          "maxRows": 20000,
+          "mappingVersion": "functional-location-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "areaname",
+                "areacode"
+              ],
+              "match": "contains"
+            }
+          },
+          "columns": {
+            "name": [
+              "areaname",
+              "area"
+            ],
+            "code": [
+              "areacode",
+              "code"
+            ],
+            "area": [
+              "areaname",
+              "area"
+            ]
+          },
+          "normalizers": {
+            "name": "trim",
+            "code": "trim",
+            "area": "trim"
+          },
+          "split": {
+            "field": "code",
+            "separators": [
+              ",",
+              ";",
+              "/"
+            ],
+            "parent": {
+              "code": "{name}"
+            }
+          },
+          "commit": {
+            "parentKey": "parent"
+          },
+          "identityKey": [
+            "code"
+          ],
+          "conflictOn": [
+            "name"
+          ],
+          "existing": "skip",
+          "existingFirst": true,
+          "statuses": {
+            "new": "New",
+            "existing": "Existing",
+            "conflict": "Conflict",
+            "duplicateInFile": "Conflict",
+            "contradiction": "Conflict",
+            "invalid": "Invalid"
+          },
+          "actions": {
+            "new": "Create",
+            "existing": "Skip",
+            "conflict": "Conflict",
+            "duplicateInFile": "Conflict",
+            "contradiction": "Conflict",
+            "invalid": "Reject"
+          },
+          "previewTitle": "{code}",
+          "previewSubtitle": "{name}",
+          "permissions": {
+            "stage": "FunctionalLocationImport.Create",
+            "commit": "FunctionalLocationImport.Approve",
+            "discard": "FunctionalLocationImport.Delete",
+            "reject": "FunctionalLocationImport.Approve",
+            "read": "FunctionalLocationImport.View"
+          }
+        },
+        "success": {
+          "en": "The workbook was staged; review the rows before the commit.",
+          "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
+        }
+      }
     }
   }
 }
