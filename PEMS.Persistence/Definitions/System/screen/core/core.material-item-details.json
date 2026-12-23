@@ -74,28 +74,28 @@
                       "wide": true
                     },
                     {
-                      "key": "category",
+                      "key": "categoryName",
                       "label": {
                         "en": "Category",
                         "fa": "دسته‌بندی"
                       }
                     },
                     {
-                      "key": "discipline",
+                      "key": "disciplineName",
                       "label": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
                       }
                     },
                     {
-                      "key": "uom",
+                      "key": "uomCode",
                       "label": {
                         "en": "Unit",
                         "fa": "واحد"
                       }
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "label": {
                         "en": "Vendor",
                         "fa": "فروشنده"
@@ -416,7 +416,7 @@
                         "fa": "فایل"
                       },
                       "width": 240,
-                      "href": "/p/mrs-import-review?batchId={id}"
+                      "href": "/p/mrs-import"
                     },
                     {
                       "key": "importDate",
@@ -600,56 +600,6 @@
             ]
           },
           "permission": "MaterialItem.View"
-        }
-      }
-    },
-    "sources": {
-      "material-item-detail": {
-        "version": 1,
-        "title": {
-          "en": "Material",
-          "fa": "ماده"
-        },
-        "description": {
-          "en": "Material",
-          "fa": "ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "material-item-imports": {
-        "version": 1,
-        "title": {
-          "en": "Import sources of a material",
-          "fa": "منبع ورود یک ماده"
-        },
-        "description": {
-          "en": "Import sources of a material",
-          "fa": "منبع ورود یک ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item-imports",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
         }
       }
     }
