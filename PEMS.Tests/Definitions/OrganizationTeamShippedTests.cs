@@ -163,4 +163,19 @@ public sealed class OrganizationTeamShippedTests
         RecordLookups.Check(new JsonObject { ["lookups"] = new JsonArray(Row(lookup)) }, ["unit"], "fields", errors);
         Assert.Equal(valid, errors.Count == 0);
     }
+
+    [Fact]
+    public void The_default_rows_of_the_team_module_are_a_permission_set_of_the_module()
+    {
+        var rows = ShippedDefinitions.Payload("permission-set", "organization-defaults")["matrix"]!.AsArray().Select(r => (JsonObject)r!).ToList();
+        Assert.All(rows, r => Assert.Equal("Team", (string?)r["module"]));
+        foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager" })
+        {
+            var row = rows.Single(r => (string?)r["role"] == role);
+            Assert.True((bool)row["create"]! && (bool)row["edit"]!);
+        }
+        foreach (var role in new[] { "DisciplineEngineer", "Viewer" })   // they read the members of a team in the work order
+            Assert.False(rows.Single(r => (string?)r["role"] == role).ContainsKey("edit"));
+        Assert.Equal(5, rows.Count);
+    }
 }

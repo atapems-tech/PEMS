@@ -220,6 +220,50 @@
           }
         }
       }
+    },
+    "permissions": {
+      "organization-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Organization default access",
+          "fa": "دسترسی پیش‌فرض سازمان"
+        },
+        "description": {
+          "en": "The default rows of the permission matrix of the team pages. Added only for a role that has no row of that module. The positions, the chart, the import and the employees go by role, not by the matrix.",
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز صفحه‌های تیم. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود. سمت‌ها، چارت، ایمپورت و کارمندان بر پایه‌ی نقش‌اند، نه ماتریس."
+        },
+        "payload": {
+          "module": "Organization",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Team",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Team",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Team",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Team"
+            },
+            {
+              "role": "Viewer",
+              "module": "Team"
+            }
+          ]
+        }
+      }
     }
   }
 }

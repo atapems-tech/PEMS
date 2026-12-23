@@ -582,17 +582,7 @@ public class PermissionService : IPermissionService
         // MaintenanceEngineer/EngineeringSupervisor/EngineeringManager)، نه SystemAdmin-فقط،
         // مطابق بند ۳۷-۳۸ («Master Data لزوماً Admin نیست»).
         // ==============================================================================
-        await SeedMissingRolesAsync("Team", new List<RolePermission>
-        {
-            New(SystemRoles.MaintenanceEngineer, "Team", create: true, edit: true),
-            New(SystemRoles.EngineeringSupervisor, "Team", create: true, edit: true),
-            New(SystemRoles.EngineeringManager, "Team", create: true, edit: true),
-            // GetTeamMembers توسط فرم WorkOrder هم مصرف می‌شود - همون سطح View که ماژول
-            // WorkOrder به این دو نقش می‌دهد، اینجا هم لازم است (وگرنه دیدن اعضای تیم در
-            // بازبینی WorkOrder برایشان می‌شکند).
-            New(SystemRoles.DisciplineEngineer, "Team"),
-            New(SystemRoles.Viewer, "Team")
-        });
+        // (the Team rows are the permission set organization-defaults of the module organization, SCRUM-1111)
 
         await SeedMissingRolesAsync("Crew", new List<RolePermission>
         {
